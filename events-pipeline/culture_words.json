@@ -1,0 +1,1138 @@
+{
+ "_source": "extracted from caravan-events.js (REGIONS, COMMUNITY, NOT_COMMUNITY, RELIGIOUS)",
+ "REGIONS": {
+  "south-asia": [
+   "India",
+   "Pakistan",
+   "Bangladesh",
+   "Nepal",
+   "Sri Lanka",
+   "Bhutan",
+   "Maldives",
+   "Afghanistan"
+  ],
+  "east-asia": [
+   "China",
+   "Japan",
+   "South Korea",
+   "Korea",
+   "Taiwan",
+   "Hong Kong",
+   "Macau",
+   "Mongolia",
+   "North Korea"
+  ],
+  "southeast-asia": [
+   "Vietnam",
+   "Thailand",
+   "Indonesia",
+   "Philippines",
+   "Malaysia",
+   "Singapore",
+   "Myanmar",
+   "Cambodia",
+   "Laos",
+   "Brunei",
+   "Timor-Leste"
+  ],
+  "middle-east": [
+   "Iran",
+   "Iraq",
+   "Saudi Arabia",
+   "United Arab Emirates",
+   "UAE",
+   "Qatar",
+   "Kuwait",
+   "Bahrain",
+   "Oman",
+   "Yemen",
+   "Jordan",
+   "Lebanon",
+   "Syria",
+   "Israel",
+   "Palestine",
+   "Turkey",
+   "Türkiye",
+   "Egypt"
+  ],
+  "africa": [
+   "Nigeria",
+   "Ghana",
+   "Kenya",
+   "Ethiopia",
+   "South Africa",
+   "Uganda",
+   "Tanzania",
+   "Rwanda",
+   "Zimbabwe",
+   "Zambia",
+   "Cameroon",
+   "Senegal",
+   "Côte d'Ivoire",
+   "Ivory Coast",
+   "Morocco",
+   "Algeria",
+   "Tunisia",
+   "Sudan",
+   "Somalia",
+   "Botswana",
+   "Malawi",
+   "Mozambique",
+   "Namibia",
+   "Angola",
+   "Democratic Republic of the Congo",
+   "Congo",
+   "Mali",
+   "Burkina Faso",
+   "Niger",
+   "Benin",
+   "Togo",
+   "Sierra Leone",
+   "Liberia",
+   "Gambia",
+   "Guinea",
+   "Eritrea",
+   "Libya",
+   "Madagascar",
+   "Mauritius",
+   "Burundi",
+   "Cabo Verde",
+   "Central African Republic",
+   "Chad",
+   "Comoros",
+   "Côte d’Ivoire",
+   "Djibouti",
+   "Equatorial Guinea",
+   "Eswatini",
+   "Gabon",
+   "Guinea-Bissau",
+   "Lesotho",
+   "Mauritania",
+   "São Tomé and Príncipe",
+   "Seychelles",
+   "South Sudan"
+  ],
+  "latin-america": [
+   "Mexico",
+   "Brazil",
+   "Argentina",
+   "Colombia",
+   "Chile",
+   "Peru",
+   "Venezuela",
+   "Ecuador",
+   "Bolivia",
+   "Paraguay",
+   "Uruguay",
+   "Guatemala",
+   "Honduras",
+   "El Salvador",
+   "Nicaragua",
+   "Costa Rica",
+   "Panama",
+   "Belize"
+  ],
+  "caribbean": [
+   "Jamaica",
+   "Trinidad and Tobago",
+   "Haiti",
+   "Dominican Republic",
+   "Cuba",
+   "Bahamas",
+   "Barbados",
+   "Puerto Rico",
+   "Guyana",
+   "Suriname",
+   "Antigua and Barbuda",
+   "Dominica",
+   "Grenada",
+   "Saint Kitts and Nevis",
+   "Saint Lucia",
+   "Saint Vincent and the Grenadines"
+  ],
+  "europe": [
+   "United Kingdom",
+   "UK",
+   "Germany",
+   "France",
+   "Italy",
+   "Spain",
+   "Portugal",
+   "Netherlands",
+   "Belgium",
+   "Switzerland",
+   "Austria",
+   "Sweden",
+   "Norway",
+   "Denmark",
+   "Finland",
+   "Ireland",
+   "Poland",
+   "Greece",
+   "Russia",
+   "Ukraine",
+   "Romania",
+   "Czech Republic",
+   "Czechia",
+   "Hungary",
+   "Serbia",
+   "Croatia",
+   "Bulgaria",
+   "Slovakia",
+   "Lithuania",
+   "Latvia",
+   "Estonia",
+   "Iceland",
+   "Albania",
+   "Andorra",
+   "Belarus",
+   "Bosnia and Herzegovina",
+   "Cyprus",
+   "Kosovo",
+   "Liechtenstein",
+   "Luxembourg",
+   "Malta",
+   "Moldova",
+   "Monaco",
+   "Montenegro",
+   "North Macedonia",
+   "San Marino",
+   "Slovenia",
+   "Vatican City",
+   "Armenia",
+   "Azerbaijan",
+   "Georgia"
+  ],
+  "north-america": [
+   "Canada",
+   "United States"
+  ],
+  "oceania": [
+   "Australia",
+   "New Zealand",
+   "Fiji",
+   "Papua New Guinea",
+   "Samoa",
+   "Tonga",
+   "Kiribati",
+   "Marshall Islands",
+   "Micronesia",
+   "Nauru",
+   "Palau",
+   "Solomon Islands",
+   "Tuvalu",
+   "Vanuatu"
+  ]
+ },
+ "COMMUNITY": {
+  "India": [
+   "Indian",
+   "india",
+   "desi",
+   "hindi",
+   "tamil",
+   "telugu",
+   "kannada",
+   "malayalam",
+   "marathi",
+   "gujarati",
+   "punjabi",
+   "bengali",
+   "odia",
+   "bollywood",
+   "bhangra",
+   "garba",
+   "dandiya",
+   "diwali",
+   "deepavali",
+   "holi",
+   "navratri",
+   "onam",
+   "pongal",
+   "carnatic",
+   "kathak",
+   "bharatanatyam",
+   "utsav"
+  ],
+  "Pakistan": [
+   "Pakistani",
+   "pakistan",
+   "urdu",
+   "punjabi"
+  ],
+  "Bangladesh": [
+   "Bangladeshi",
+   "bangladesh",
+   "bengali",
+   "bangla"
+  ],
+  "Nepal": [
+   "Nepali",
+   "nepalese",
+   "nepal"
+  ],
+  "Sri Lanka": [
+   "Sri Lankan",
+   "sri lanka",
+   "sinhala",
+   "tamil"
+  ],
+  "Bhutan": [
+   "Bhutanese",
+   "bhutan"
+  ],
+  "Maldives": [
+   "Maldivian",
+   "maldives"
+  ],
+  "Afghanistan": [
+   "Afghan",
+   "afghanistan",
+   "nowruz"
+  ],
+  "China": [
+   "Chinese",
+   "china",
+   "mandarin",
+   "lunar new year",
+   "mid-autumn"
+  ],
+  "Japan": [
+   "Japanese",
+   "japan",
+   "anime"
+  ],
+  "South Korea": [
+   "Korean",
+   "korea",
+   "k-pop",
+   "kpop",
+   "chuseok"
+  ],
+  "Korea": [
+   "Korean",
+   "korea",
+   "k-pop",
+   "kpop",
+   "chuseok"
+  ],
+  "Taiwan": [
+   "Taiwanese",
+   "taiwan"
+  ],
+  "Hong Kong": [
+   "Hong Kong",
+   "hongkong",
+   "cantonese"
+  ],
+  "Macau": [
+   "Macanese",
+   "macau"
+  ],
+  "Mongolia": [
+   "Mongolian",
+   "mongolia"
+  ],
+  "Vietnam": [
+   "Vietnamese",
+   "vietnam",
+   "tết"
+  ],
+  "Thailand": [
+   "Thai",
+   "thailand",
+   "songkran"
+  ],
+  "Indonesia": [
+   "Indonesian",
+   "indonesia"
+  ],
+  "Philippines": [
+   "Filipino",
+   "filipina",
+   "filipinx",
+   "philippines",
+   "pilipino"
+  ],
+  "Malaysia": [
+   "Malaysian",
+   "malaysia"
+  ],
+  "Singapore": [
+   "Singaporean",
+   "singapore"
+  ],
+  "Myanmar": [
+   "Burmese",
+   "myanmar"
+  ],
+  "Cambodia": [
+   "Cambodian",
+   "cambodia",
+   "khmer"
+  ],
+  "Laos": [
+   "Lao",
+   "laotian",
+   "laos"
+  ],
+  "Brunei": [
+   "Bruneian",
+   "brunei"
+  ],
+  "Timor-Leste": [
+   "Timorese",
+   "timor-leste"
+  ],
+  "Iran": [
+   "Iranian",
+   "iran",
+   "persian",
+   "nowruz"
+  ],
+  "Iraq": [
+   "Iraqi",
+   "iraq"
+  ],
+  "Saudi Arabia": [
+   "Saudi"
+  ],
+  "United Arab Emirates": [
+   "Emirati",
+   "uae"
+  ],
+  "UAE": [
+   "Emirati",
+   "uae"
+  ],
+  "Qatar": [
+   "Qatari",
+   "qatar"
+  ],
+  "Kuwait": [
+   "Kuwaiti",
+   "kuwait"
+  ],
+  "Bahrain": [
+   "Bahraini",
+   "bahrain"
+  ],
+  "Oman": [
+   "Omani",
+   "oman"
+  ],
+  "Yemen": [
+   "Yemeni",
+   "yemen"
+  ],
+  "Jordan": [
+   "Jordanian"
+  ],
+  "Lebanon": [
+   "Lebanese",
+   "lebanon"
+  ],
+  "Syria": [
+   "Syrian",
+   "syria"
+  ],
+  "Israel": [
+   "Israeli",
+   "israel"
+  ],
+  "Palestine": [
+   "Palestinian",
+   "palestine"
+  ],
+  "Turkey": [
+   "Turkish",
+   "türkiye"
+  ],
+  "Türkiye": [
+   "Turkish",
+   "türkiye"
+  ],
+  "Egypt": [
+   "Egyptian",
+   "egypt"
+  ],
+  "Nigeria": [
+   "Nigerian",
+   "nigeria",
+   "naija"
+  ],
+  "Ghana": [
+   "Ghanaian",
+   "ghana"
+  ],
+  "Kenya": [
+   "Kenyan",
+   "kenya"
+  ],
+  "Ethiopia": [
+   "Ethiopian",
+   "ethiopia",
+   "habesha"
+  ],
+  "South Africa": [
+   "South African"
+  ],
+  "Uganda": [
+   "Ugandan",
+   "uganda"
+  ],
+  "Tanzania": [
+   "Tanzanian",
+   "tanzania"
+  ],
+  "Rwanda": [
+   "Rwandan",
+   "rwanda"
+  ],
+  "Zimbabwe": [
+   "Zimbabwean",
+   "zimbabwe"
+  ],
+  "Zambia": [
+   "Zambian",
+   "zambia"
+  ],
+  "Cameroon": [
+   "Cameroonian",
+   "cameroon"
+  ],
+  "Senegal": [
+   "Senegalese",
+   "senegal"
+  ],
+  "Côte d'Ivoire": [
+   "Ivorian",
+   "côte d'ivoire",
+   "ivory coast"
+  ],
+  "Ivory Coast": [
+   "Ivorian",
+   "côte d'ivoire",
+   "ivory coast"
+  ],
+  "Morocco": [
+   "Moroccan",
+   "morocco"
+  ],
+  "Algeria": [
+   "Algerian",
+   "algeria"
+  ],
+  "Tunisia": [
+   "Tunisian",
+   "tunisia"
+  ],
+  "Sudan": [
+   "Sudanese",
+   "sudan"
+  ],
+  "Somalia": [
+   "Somali",
+   "somalia"
+  ],
+  "Botswana": [
+   "Motswana",
+   "botswana"
+  ],
+  "Malawi": [
+   "Malawian",
+   "malawi"
+  ],
+  "Mozambique": [
+   "Mozambican",
+   "mozambique"
+  ],
+  "Namibia": [
+   "Namibian",
+   "namibia"
+  ],
+  "Angola": [
+   "Angolan",
+   "angola"
+  ],
+  "Democratic Republic of the Congo": [
+   "Congolese",
+   "congo"
+  ],
+  "Congo": [
+   "Congolese",
+   "congo"
+  ],
+  "Mali": [
+   "Malian"
+  ],
+  "Burkina Faso": [
+   "Burkinabè",
+   "burkina faso"
+  ],
+  "Niger": [
+   "Nigerien"
+  ],
+  "Benin": [
+   "Beninese",
+   "benin"
+  ],
+  "Togo": [
+   "Togolese",
+   "togo"
+  ],
+  "Sierra Leone": [
+   "Sierra Leonean",
+   "sierra leone"
+  ],
+  "Liberia": [
+   "Liberian",
+   "liberia"
+  ],
+  "Gambia": [
+   "Gambian",
+   "gambia"
+  ],
+  "Guinea": [
+   "Guinean"
+  ],
+  "Eritrea": [
+   "Eritrean",
+   "eritrea",
+   "habesha"
+  ],
+  "Libya": [
+   "Libyan",
+   "libya"
+  ],
+  "Madagascar": [
+   "Malagasy",
+   "madagascar"
+  ],
+  "Mauritius": [
+   "Mauritian",
+   "mauritius"
+  ],
+  "Mexico": [
+   "Mexican",
+   "méxico",
+   "mexico",
+   "folklórico",
+   "folklorico",
+   "día de los muertos",
+   "dia de los muertos"
+  ],
+  "Brazil": [
+   "Brazilian",
+   "brazil",
+   "brasil"
+  ],
+  "Argentina": [
+   "Argentine",
+   "argentinian",
+   "argentina"
+  ],
+  "Colombia": [
+   "Colombian",
+   "colombia",
+   "colombians"
+  ],
+  "Chile": [
+   "Chilean"
+  ],
+  "Peru": [
+   "Peruvian",
+   "peru"
+  ],
+  "Venezuela": [
+   "Venezuelan",
+   "venezuela"
+  ],
+  "Ecuador": [
+   "Ecuadorian",
+   "ecuador"
+  ],
+  "Bolivia": [
+   "Bolivian",
+   "bolivia"
+  ],
+  "Paraguay": [
+   "Paraguayan",
+   "paraguay"
+  ],
+  "Uruguay": [
+   "Uruguayan",
+   "uruguay"
+  ],
+  "Guatemala": [
+   "Guatemalan",
+   "guatemala"
+  ],
+  "Honduras": [
+   "Honduran",
+   "honduras"
+  ],
+  "El Salvador": [
+   "Salvadoran",
+   "el salvador"
+  ],
+  "Nicaragua": [
+   "Nicaraguan",
+   "nicaragua"
+  ],
+  "Costa Rica": [
+   "Costa Rican",
+   "costa rica"
+  ],
+  "Panama": [
+   "Panamanian",
+   "panama"
+  ],
+  "Jamaica": [
+   "Jamaican",
+   "jamaica"
+  ],
+  "Trinidad and Tobago": [
+   "Trinidadian",
+   "trinidad",
+   "tobago",
+   "trini"
+  ],
+  "Haiti": [
+   "Haitian",
+   "haiti"
+  ],
+  "Dominican Republic": [
+   "Dominican",
+   "dominican republic"
+  ],
+  "Cuba": [
+   "Cuban",
+   "cuba"
+  ],
+  "Bahamas": [
+   "Bahamian",
+   "bahamas"
+  ],
+  "Barbados": [
+   "Barbadian",
+   "barbados",
+   "bajan"
+  ],
+  "Puerto Rico": [
+   "Puerto Rican",
+   "puerto rico",
+   "boricua"
+  ],
+  "Guyana": [
+   "Guyanese",
+   "guyana"
+  ],
+  "Suriname": [
+   "Surinamese",
+   "suriname"
+  ],
+  "United Kingdom": [
+   "British",
+   "united kingdom",
+   "uk"
+  ],
+  "UK": [
+   "British",
+   "united kingdom",
+   "uk"
+  ],
+  "Germany": [
+   "German",
+   "germany",
+   "deutsch"
+  ],
+  "France": [
+   "French",
+   "france",
+   "francophone"
+  ],
+  "Italy": [
+   "Italian",
+   "italy"
+  ],
+  "Spain": [
+   "Spanish",
+   "spain",
+   "español"
+  ],
+  "Portugal": [
+   "Portuguese",
+   "portugal"
+  ],
+  "Netherlands": [
+   "Dutch",
+   "netherlands"
+  ],
+  "Belgium": [
+   "Belgian",
+   "belgium"
+  ],
+  "Switzerland": [
+   "Swiss",
+   "switzerland"
+  ],
+  "Austria": [
+   "Austrian",
+   "austria"
+  ],
+  "Sweden": [
+   "Swedish",
+   "sweden"
+  ],
+  "Norway": [
+   "Norwegian",
+   "norway"
+  ],
+  "Denmark": [
+   "Danish",
+   "denmark"
+  ],
+  "Finland": [
+   "Finnish",
+   "finland"
+  ],
+  "Ireland": [
+   "Irish",
+   "ireland"
+  ],
+  "Poland": [
+   "Polish",
+   "poland"
+  ],
+  "Greece": [
+   "Greek",
+   "greece",
+   "hellenic"
+  ],
+  "Russia": [
+   "Russian",
+   "russia"
+  ],
+  "Ukraine": [
+   "Ukrainian",
+   "ukraine"
+  ],
+  "Romania": [
+   "Romanian",
+   "romania"
+  ],
+  "Czech Republic": [
+   "Czech",
+   "czechia"
+  ],
+  "Czechia": [
+   "Czech",
+   "czechia"
+  ],
+  "Hungary": [
+   "Hungarian",
+   "hungary"
+  ],
+  "Serbia": [
+   "Serbian",
+   "serbia"
+  ],
+  "Croatia": [
+   "Croatian",
+   "croatia"
+  ],
+  "Bulgaria": [
+   "Bulgarian",
+   "bulgaria"
+  ],
+  "Slovakia": [
+   "Slovak",
+   "slovakia"
+  ],
+  "Lithuania": [
+   "Lithuanian",
+   "lithuania"
+  ],
+  "Latvia": [
+   "Latvian",
+   "latvia"
+  ],
+  "Estonia": [
+   "Estonian",
+   "estonia"
+  ],
+  "Iceland": [
+   "Icelandic",
+   "iceland"
+  ],
+  "Canada": [
+   "Canadian",
+   "canada"
+  ],
+  "Australia": [
+   "Australian",
+   "australia"
+  ],
+  "New Zealand": [
+   "New Zealand",
+   "kiwi",
+   "māori",
+   "maori"
+  ],
+  "Fiji": [
+   "Fijian",
+   "fiji"
+  ],
+  "Papua New Guinea": [
+   "Papua New Guinean",
+   "papua new guinea"
+  ],
+  "Samoa": [
+   "Samoan",
+   "samoa"
+  ],
+  "Tonga": [
+   "Tongan",
+   "tonga"
+  ],
+  "Albania": [
+   "Albanian",
+   "albania"
+  ],
+  "Andorra": [
+   "Andorran",
+   "andorra"
+  ],
+  "Antigua and Barbuda": [
+   "Antiguan",
+   "barbudan",
+   "antigua"
+  ],
+  "Armenia": [
+   "Armenian",
+   "armenia"
+  ],
+  "Azerbaijan": [
+   "Azerbaijani",
+   "azeri",
+   "azerbaijan"
+  ],
+  "Belarus": [
+   "Belarusian",
+   "belarus"
+  ],
+  "Belize": [
+   "Belizean",
+   "belize"
+  ],
+  "Bosnia and Herzegovina": [
+   "Bosnian",
+   "herzegovinian",
+   "bosnia"
+  ],
+  "Burundi": [
+   "Burundian",
+   "burundi"
+  ],
+  "Cabo Verde": [
+   "Cape Verdean",
+   "cabo verde",
+   "cape verde"
+  ],
+  "Central African Republic": [
+   "Central African"
+  ],
+  "Chad": [
+   "Chadian"
+  ],
+  "Comoros": [
+   "Comorian",
+   "comoros"
+  ],
+  "Côte d’Ivoire": [
+   "Ivorian",
+   "côte d'ivoire",
+   "côte d’ivoire",
+   "ivory coast"
+  ],
+  "Cyprus": [
+   "Cypriot",
+   "cyprus"
+  ],
+  "Djibouti": [
+   "Djiboutian",
+   "djibouti"
+  ],
+  "Dominica": [
+   "Dominica"
+  ],
+  "Equatorial Guinea": [
+   "Equatorial Guinean",
+   "equatorial guinea"
+  ],
+  "Eswatini": [
+   "Swazi",
+   "eswatini",
+   "swaziland"
+  ],
+  "Gabon": [
+   "Gabonese",
+   "gabon"
+  ],
+  "Georgia": [
+   "Georgian"
+  ],
+  "Grenada": [
+   "Grenadian",
+   "grenada"
+  ],
+  "Guinea-Bissau": [
+   "Bissau-Guinean",
+   "guinea-bissau"
+  ],
+  "Kazakhstan": [
+   "Kazakh",
+   "kazakhstani",
+   "kazakhstan"
+  ],
+  "Kiribati": [
+   "I-Kiribati",
+   "kiribati"
+  ],
+  "Kosovo": [
+   "Kosovar",
+   "kosovo"
+  ],
+  "Kyrgyzstan": [
+   "Kyrgyz",
+   "kyrgyzstan"
+  ],
+  "Lesotho": [
+   "Basotho",
+   "lesotho"
+  ],
+  "Liechtenstein": [
+   "Liechtensteiner",
+   "liechtenstein"
+  ],
+  "Luxembourg": [
+   "Luxembourgish",
+   "luxembourger",
+   "luxembourg"
+  ],
+  "Malta": [
+   "Maltese",
+   "malta"
+  ],
+  "Marshall Islands": [
+   "Marshallese",
+   "marshall islands"
+  ],
+  "Mauritania": [
+   "Mauritanian",
+   "mauritania"
+  ],
+  "Micronesia": [
+   "Micronesian",
+   "micronesia"
+  ],
+  "Moldova": [
+   "Moldovan",
+   "moldova"
+  ],
+  "Monaco": [
+   "Monégasque",
+   "monegasque",
+   "monaco"
+  ],
+  "Montenegro": [
+   "Montenegrin",
+   "montenegro"
+  ],
+  "Nauru": [
+   "Nauruan",
+   "nauru"
+  ],
+  "North Korea": [
+   "North Korean",
+   "north korea"
+  ],
+  "North Macedonia": [
+   "Macedonian",
+   "north macedonia"
+  ],
+  "Palau": [
+   "Palauan",
+   "palau"
+  ],
+  "Saint Kitts and Nevis": [
+   "Kittitian",
+   "nevisian",
+   "st. kitts",
+   "saint kitts"
+  ],
+  "Saint Lucia": [
+   "Saint Lucian",
+   "st. lucia",
+   "saint lucia"
+  ],
+  "Saint Vincent and the Grenadines": [
+   "Vincentian",
+   "st. vincent",
+   "saint vincent"
+  ],
+  "San Marino": [
+   "Sammarinese",
+   "san marino"
+  ],
+  "São Tomé and Príncipe": [
+   "São Toméan",
+   "são tomé",
+   "sao tome"
+  ],
+  "Seychelles": [
+   "Seychellois",
+   "seychelles"
+  ],
+  "Slovenia": [
+   "Slovenian",
+   "slovene",
+   "slovenia"
+  ],
+  "Solomon Islands": [
+   "Solomon Islander",
+   "solomon islands"
+  ],
+  "South Sudan": [
+   "South Sudanese",
+   "south sudan"
+  ],
+  "Tajikistan": [
+   "Tajik",
+   "tajikistan"
+  ],
+  "Turkmenistan": [
+   "Turkmen",
+   "turkmenistan"
+  ],
+  "Tuvalu": [
+   "Tuvaluan",
+   "tuvalu"
+  ],
+  "Uzbekistan": [
+   "Uzbek",
+   "uzbekistan"
+  ],
+  "Vanuatu": [
+   "Ni-Vanuatu",
+   "vanuatu"
+  ],
+  "Vatican City": [
+   "Vatican"
+  ],
+  "United States": null
+ },
+ "NOT_COMMUNITY": "asian pacific islander desi|apida|american indian|indian country|native american|indigenous|west indian|new mexico|jiu[- ]?jitsu|papua new guinea(?=.*guinean)|turkey trot|french fries|spanish (i{1,3}|[0-9])\\b",
+ "RELIGIOUS": "muslim|islamic|hindu|sikh|jewish|hillel|chabad|christian|buddhis|catholic|church|ministr|fellowship|shabbos|shabbat|satsang|koinonia|bible|gospel"
+}

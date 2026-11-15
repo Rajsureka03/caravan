@@ -1,0 +1,98 @@
+/* Caravan assistant. Every rule is scoped to .gta. Colors come from page tokens
+   when present (light and dark), with fallbacks so it also works on the dark prototype index. */
+.gta{
+  --a-bg:var(--l-bg,#FDFBF7); --a-surface:var(--l-surface,#ffffff); --a-ink:var(--l-ink,#1E293B);
+  --a-muted:var(--l-muted,#57534E); --a-line:var(--l-line,#EDE4D6); --a-primary:var(--l-blue,#C2410C);
+  --a-primary-ink:var(--l-blue-ink,#ffffff); --a-badge:var(--l-sun,#D97706); --a-badge-ink:#1E293B;
+  --a-bubble:var(--l-band,#1E293B); --a-bubble-ink:var(--l-band-ink,#FDFBF7); --a-err:var(--l-coral,#DC2626);
+  --a-tint:color-mix(in srgb,var(--a-primary) 12%,var(--a-surface));
+  --a-warn:color-mix(in srgb,var(--a-badge) 28%,var(--a-surface));
+  --a-display:var(--l-display,"Gabarito",Newsreader,Georgia,serif);
+  --a-body:var(--l-body,"Hanken Grotesk","Figtree",system-ui,-apple-system,sans-serif);
+  --a-mono:var(--l-mono,"DM Mono",ui-monospace,Menlo,monospace);
+  color:var(--a-ink); font-family:var(--a-body); font-size:15px; line-height:1.5; text-align:left;
+}
+.gta *{box-sizing:border-box}
+.gta a{color:var(--a-primary)}
+.gta button{font:inherit;cursor:pointer}
+.gta :focus-visible{outline:2px solid var(--a-primary);outline-offset:2px}
+.gta .gta-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:14px}
+.gta .gta-coverage{font-family:var(--a-mono);font-size:13px;color:var(--a-muted)}
+.gta .gta-grid{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:820px){.gta .gta-grid{grid-template-columns:minmax(0,1fr)}.gta .gta-chat{order:-1}}
+.gta .gta-profile{background:var(--a-surface);border:1px solid var(--a-line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.gta .gta-profile h2{margin:0;font-family:var(--a-display);font-size:20px;font-weight:700;letter-spacing:0;line-height:1.2}
+.gta .gta-hint{margin:0;font-size:13px;color:var(--a-muted)}
+.gta .gta-field{display:flex;flex-direction:column;gap:6px;margin:0}
+.gta .gta-field>label,.gta .gta-lbl{font-size:13px;font-weight:700}
+.gta select,.gta input[type=text]{height:42px;width:100%;padding:0 12px;border:1px solid var(--a-line);border-radius:10px;background:var(--a-bg);color:var(--a-ink);font:inherit;font-size:15px}
+.gta .gta-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.gta .gta-seg button{min-height:38px;border:1px solid var(--a-line);border-radius:10px;background:var(--a-bg);color:var(--a-ink);font-size:13px;font-weight:700}
+.gta .gta-seg button[aria-pressed=true]{background:var(--a-primary);color:var(--a-primary-ink);border-color:var(--a-primary)}
+.gta .gta-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0}
+.gta .gta-chip{min-height:32px;padding:0 12px;border:1px solid var(--a-line);border-radius:999px;background:var(--a-bg);color:var(--a-ink);font-size:13px}
+.gta .gta-chip[aria-pressed=true]{background:var(--a-tint);border-color:var(--a-primary);font-weight:700}
+.gta .gta-combo{position:relative}
+.gta .gta-combo-list{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:5;display:flex;flex-direction:column;gap:2px;padding:4px;background:var(--a-surface);border:1px solid var(--a-line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16);max-height:300px;overflow-y:auto}
+.gta .gta-combo-list button{flex-shrink:0;line-height:1.3;display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;min-height:40px;padding:6px 10px;border:0;border-radius:8px;background:transparent;color:var(--a-ink);font-size:14px}
+.gta .gta-combo-list button[aria-selected=true],.gta .gta-combo-list button:hover{background:var(--a-tint)}
+.gta .gta-loc{font-size:12px;color:var(--a-muted);white-space:nowrap}
+.gta .gta-badge{font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 7px;border-radius:999px;background:var(--a-badge);color:var(--a-badge-ink);white-space:nowrap}
+.gta .gta-schoolhint{font-size:12.5px;color:var(--a-muted)}
+.gta .gta-notice{margin:0;font-size:12.5px;color:var(--a-muted);border-top:1px solid var(--a-line);padding-top:12px}
+.gta .gta-chat{background:var(--a-surface);border:1px solid var(--a-line);border-radius:16px;display:flex;flex-direction:column;min-width:0}
+.gta .gta-log{overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;height:min(62vh,640px);min-height:380px}
+.gta .gta-msg{display:flex;flex-direction:column;gap:8px;max-width:760px;min-width:0}
+.gta .gta-msg.user{align-self:flex-end;align-items:flex-end}
+.gta .gta-msg.user .gta-txt{background:var(--a-bubble);color:var(--a-bubble-ink);padding:10px 14px;border-radius:16px 16px 4px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.gta .gta-who{font-family:var(--a-mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--a-primary)}
+.gta .gta-txt{overflow-wrap:anywhere}
+.gta .gta-txt p{margin:0 0 8px}
+.gta .gta-txt ul{margin:0 0 8px;padding-left:20px;list-style:disc}
+.gta .gta-txt li{margin-bottom:4px}
+.gta .gta-cite{font-size:11px;font-weight:700;vertical-align:super;text-decoration:none;padding:0 2px}
+.gta .gta-thinking{color:var(--a-muted);font-style:italic}
+.gta .gta-sources{display:flex;flex-direction:column;gap:4px;font-size:13px;border-left:3px solid var(--a-badge);padding-left:10px}
+.gta .gta-sources b{font-family:var(--a-mono);font-size:12px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--a-muted)}
+.gta .gta-sources a{overflow-wrap:anywhere}
+.gta .gta-passage{background:var(--a-bg);border:1px solid var(--a-line);border-radius:12px;padding:10px 12px;font-size:14px}
+.gta .gta-passage .t{font-weight:700;margin-bottom:4px}
+.gta .gta-sugg{display:flex;flex-wrap:wrap;gap:8px}
+.gta .gta-sugg button{min-height:36px;padding:6px 12px;border:1px solid var(--a-primary);border-radius:999px;background:transparent;color:var(--a-primary);font-size:13.5px;text-align:left}
+.gta .gta-composer{border-top:1px solid var(--a-line);padding:12px;display:flex;gap:8px;align-items:flex-end}
+.gta .gta-composer textarea{flex:1;min-width:0;min-height:44px;max-height:140px;resize:none;padding:11px 12px;border:1px solid var(--a-line);border-radius:12px;background:var(--a-bg);color:var(--a-ink);font:inherit;font-size:15px}
+.gta .gta-send{height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--a-primary);color:var(--a-primary-ink);font-weight:700}
+.gta .gta-send:disabled{opacity:.6;cursor:default}
+.gta .gta-stop{height:44px;padding:0 14px;border:1px solid var(--a-line);border-radius:12px;background:transparent;color:var(--a-ink)}
+.gta .gta-banner{margin:12px 20px 0;padding:10px 12px;border-radius:10px;background:var(--a-warn);color:var(--a-ink);font-size:13.5px}
+.gta .gta-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.gta .gta-msg{animation:gta-in .18s ease-out}@keyframes gta-in{from{transform:translateY(4px)}to{transform:none}}}
+/* Team review screen */
+.gta .gtr{display:flex;flex-direction:column;gap:16px}
+.gta .gtr-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.gta .gtr-stat{background:var(--a-surface);border:1px solid var(--a-line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.gta .gtr-stat b{font-family:var(--a-display);font-size:22px;font-variant-numeric:tabular-nums}
+.gta .gtr-stat span{font-size:12.5px;color:var(--a-muted)}
+.gta .gtr-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.gta .gtr-card{background:var(--a-surface);border:1px solid var(--a-line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.gta .gtr-card h3{margin:0;font-family:var(--a-display);font-size:18px;line-height:1.25}
+.gta .gtr-card textarea{width:100%;padding:10px 12px;border:1px solid var(--a-line);border-radius:10px;background:var(--a-bg);color:var(--a-ink);font:inherit;font-size:14px;resize:vertical}
+.gta .gtr-item{border-top:1px solid var(--a-line);padding-top:10px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
+.gta .gtr-item p{margin:0}
+.gta .gtr-item ul{margin:0;padding-left:18px;list-style:disc}
+.gta .gtr-meta{font-size:12.5px;color:var(--a-muted)}
+.gta .gtr-tags{display:flex;flex-wrap:wrap;gap:6px}
+.gta .gtr-tags span{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--a-warn)}
+.gta .gtr-note{font-style:italic}
+.gta .gtr-ans{font-size:13.5px;color:var(--a-muted);white-space:pre-wrap}
+.gta .gtr-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gta .gtr-actions button:not(.gta-send){min-height:34px;padding:0 12px;border:1px solid var(--a-line);border-radius:10px;background:transparent;color:var(--a-ink);font-size:13px}
+.gta .gtr-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.gta .gtr-form .gtr-wide{grid-column:1/-1}
+.gta .gtr-form textarea{min-height:90px}
+/* Theme bridges */
+.gta.gta-app{--a-bg:var(--ground,#FBF7F0);--a-surface:var(--card,#fff);--a-ink:var(--ink,#1E293B);--a-muted:var(--muted,#57534E);--a-line:var(--line,#D6CCBD);--a-primary:var(--green,#C2410C);--a-primary-ink:#fff;--a-badge:var(--lime,#c6f06a);--a-bubble:var(--forest-2,#1E293B);--a-bubble-ink:var(--on-dark,#FBF7F0);--a-display:var(--display);--a-body:var(--body)}
+.gta.gta-dark{--a-bg:#1E293B;--a-surface:#1E293B;--a-ink:#FBF7F0;--a-muted:#D6CCBD;--a-line:#475569;--a-primary:#c6f06a;--a-primary-ink:#1E293B;--a-badge:#c6f06a;--a-bubble:#475569;--a-bubble-ink:#FBF7F0;--a-err:#ff9d85;--a-display:"Bricolage Grotesque","Figtree",system-ui,sans-serif;--a-body:"Figtree",system-ui,sans-serif;--a-mono:ui-monospace,Menlo,monospace;color-scheme:dark}
+.gta [hidden]{display:none!important}
+
+.gta.gta-caravan{--a-bg:#FDFBF7;--a-surface:#FFFFFF;--a-ink:#1E293B;--a-muted:#57534E;--a-line:#EDE4D6;--a-primary:#C2410C;--a-primary-ink:#FFFFFF;--a-badge:#D97706;--a-badge-ink:#3A2600;--a-bubble:#1E293B;--a-bubble-ink:#F8F5EF;--a-display:Newsreader,Georgia,serif;--a-body:"Figtree",system-ui,sans-serif}

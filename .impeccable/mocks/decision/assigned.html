@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calling-Card Rack</title>
+<style>
+:root{--cobalt:#1636C9;--sun:#FFD200;--mag:#E5177E;--grass:#1FA552;--counter:#F2F4F7;--ink:#121318}
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;background:var(--counter);font-family:"Archivo",Helvetica,Arial,sans-serif;color:var(--ink)}
+.peg{position:absolute;inset:0;background-image:radial-gradient(circle,#c9ced6 3px,transparent 3.5px);background-size:36px 36px}
+nav{position:absolute;top:0;left:0;right:0;height:72px;display:flex;align-items:center;gap:40px;padding:0 48px;background:var(--ink);color:#fff;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+nav b{font-size:26px;letter-spacing:-.02em;text-transform:none;color:var(--sun)}
+nav span:last-child{margin-left:auto;background:var(--sun);color:var(--ink);padding:10px 16px;border-radius:8px}
+.hero{position:absolute;left:470px;top:128px;width:500px;height:700px;border-radius:28px;background:var(--cobalt);color:#fff;padding:36px;box-shadow:0 30px 60px -20px rgba(18,19,24,.5)}
+.hero h1{font-size:76px;line-height:.92;letter-spacing:-.04em;font-weight:900;text-transform:uppercase}
+.hero p{margin-top:14px;font-size:20px;max-width:360px}
+.globe{position:absolute;right:-60px;top:240px;width:330px;height:330px;border-radius:50%;background:conic-gradient(from 20deg,#3a5cf0,#0d23a0,#3a5cf0,#0d23a0,#3a5cf0);border:6px solid var(--sun)}
+.globe:before{content:"";position:absolute;inset:40px;border-radius:50%;border:3px dashed rgba(255,255,255,.5)}
+.strip{position:absolute;left:36px;right:36px;bottom:36px;height:92px;border-radius:14px;background:repeating-linear-gradient(45deg,#c7cbd2 0 10px,#aeb3bb 10px 20px);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;color:var(--ink);text-transform:uppercase;letter-spacing:.04em}
+.card{position:absolute;width:300px;height:190px;border-radius:20px;padding:20px;color:#fff;box-shadow:0 16px 30px -14px rgba(18,19,24,.45)}
+.card h3{font-size:40px;font-weight:900;letter-spacing:-.03em;line-height:.95}
+.card .n{position:absolute;right:20px;bottom:16px;font-size:44px;font-weight:900}
+.card small{display:block;margin-top:8px;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.9}
+.hole{position:absolute;top:10px;left:50%;width:30px;height:12px;margin-left:-15px;border-radius:8px;background:var(--counter)}
+</style></head><body><div class="peg"></div>
+<nav><b>Caravan</b><span>People</span><span>Events</span><span>Jobs</span><span>Market</span><span>Food &amp; nights</span><span>Join</span></nav>
+<div class="card" style="left:90px;top:140px;background:var(--mag);transform:rotate(-6deg)"><div class="hole"></div><h3>नमस्ते Atlanta</h3><small>Indian events this month</small><div class="n">38</div></div>
+<div class="card" style="left:110px;top:380px;background:var(--grass);transform:rotate(4deg)"><div class="hole"></div><h3>¿Qué onda?</h3><small>Mexican &amp; Latino events</small><div class="n">52</div></div>
+<div class="card" style="left:80px;top:620px;background:var(--sun);color:var(--ink);transform:rotate(-3deg)"><div class="hole"></div><h3>أهلاً</h3><small>Lebanese &amp; Arab events</small><div class="n">11</div></div>
+<div class="card" style="left:1050px;top:140px;background:var(--ink);transform:rotate(5deg)"><div class="hole"></div><h3>السلام</h3><small>Pakistani events</small><div class="n">9</div></div>
+<div class="card" style="left:1060px;top:380px;background:var(--mag);transform:rotate(-4deg)"><div class="hole"></div><h3>নমস্কার</h3><small>Bangladeshi events</small><div class="n">7</div></div>
+<div class="card" style="left:1040px;top:620px;background:var(--cobalt);transform:rotate(3deg)"><div class="hole"></div><h3>Sponsored jobs</h3><small>visa-sponsoring roles</small><div class="n">2,196</div></div>
+<div class="hero"><h1>Call home.<br>Meet here.</h1><p>Find your people, and everyone else's, in the US city you live in now.</p><div class="globe"></div><div class="strip">Scratch: pick where you're from</div></div>
+</body></html>

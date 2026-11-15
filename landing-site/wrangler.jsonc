@@ -1,0 +1,12 @@
+{
+  // Caravan showcase (marketing) site, Nov 11, 2026. INDEPENDENT of the Caravan app:
+  //   - its own Worker name (caravan-landing), so a deploy from this folder can never replace caravan-preview or caravan-student;
+  //   - static files only (no Worker code, no bindings, no secrets, no Durable Objects, no routes or custom domains);
+  //   - served at https://caravan-landing.<account>.workers.dev.
+  // Deploy from THIS folder only: npx wrangler deploy
+  "name": "caravan-landing",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./site", "not_found_handling": "404-page" },
+  "workers_dev": true,
+  "preview_urls": false
+}

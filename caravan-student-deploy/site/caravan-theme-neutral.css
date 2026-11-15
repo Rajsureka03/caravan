@@ -1,0 +1,101 @@
+/* Caravan neutral look (Nov 11, 2026). Loaded by caravan-theme.js on top of caravan-theme-forest.css when the look is
+   Light, which is now the default (the dark look stays available from the account menu).
+   Rules: off-white canvas, white cards, charcoal text, 1px grey borders (Tailwind gray scale), ONE muted green accent,
+   no gradients, no glows, no lift-on-hover. Structure comes from borders and a light tint on hover, not shadows.
+   Contrast (measured): text #1F2937 on #F9FAFB 14.1:1 · secondary #4B5563 on #F3F4F6 6.9:1 · meta #636A75 on #F3F4F6 4.6:1
+   · accent #2F5D50 on #FFFFFF 7.5:1 and white on accent 7.5:1 · input borders #8B929C on #FFFFFF 3.2:1. */
+html:root[data-theme="forest"][data-tone="neutral"] {
+  /* neutral ramp (Tailwind gray), replacing the warm sand ramp */
+  --n-50: #F9FAFB; --n-100: #F3F4F6; --n-150: #EEF0F2; --n-200: #E5E7EB; --n-300: #8B929C; --n-400: #9CA3AF;
+  --n-500: #636A75; --n-600: #4B5563; --n-700: #374151; --n-800: #1F2937; --n-900: #111827; --n-950: #030712;
+  --surface: #FFFFFF;
+  /* the single accent: a muted green. Every former amber/orange highlight maps to it. */
+  --accent: #2F5D50; --accent-on-dark: #A7C8BC; --accent-strong: #2F5D50; --accent-soft: #EEF4F1; --accent-line: #C7DAD2;
+  --fx-canvas: #F9FAFB; --fx-card: #FFFFFF; --fx-sand: #F3F4F6; --fx-sand-2: #E5E7EB; --fx-line: #E5E7EB; --fx-line-2: #D1D5DB;
+  --fx-forest: #2F5D50; --fx-forest-2: #264D42; --fx-forest-3: #1E3F36;
+  --fx-amber: #2F5D50; --fx-amber-2: #2F5D50; --fx-amber-bg: #EEF4F1; --fx-amber-line: #C7DAD2;
+  --fx-ink: #1F2937; --fx-muted: #4B5563; --fx-faint: #636A75; --fx-cream: #F9FAFB;
+  /* no decorative shadows; menus and drawers keep one quiet shadow so they read as layered */
+  --fx-s1: none; --fx-s2: none; --fx-s3: 0 12px 32px -16px rgba(17, 24, 39, 0.18);
+  --shadow-1: none; --shadow-2: none; --shadow-3: 0 12px 32px -16px rgba(17, 24, 39, 0.18); --shadow-button: none;
+  --fx-lift: none; --lift: none;
+  --fx-focus-ring: 0 0 0 3px rgba(47, 93, 80, 0.2); --focus-ring: 0 0 0 3px rgba(47, 93, 80, 0.2);
+  --scrim: rgba(17, 24, 39, 0.32);
+  /* header navigation (caravan-nav.css): light bar, charcoal labels, accent for the current tab */
+  --nv-bg: #FFFFFF; --nv-line: #8B929C; --nv-ic: #4B5563; --nv-tx: #4B5563; --nv-hover: #111827;
+  --nv-on-line: #2F5D50; --nv-on-ic: #2F5D50; --nv-on-tx: #111827; --nv-on-fill: #EEF4F1; --nv-edge: #E5E7EB;
+}
+html:root[data-theme="forest"][data-tone="neutral"], html:root[data-theme="forest"][data-tone="neutral"] body { background: #F9FAFB !important; color: #1F2937; }
+html:root[data-theme="forest"][data-tone="neutral"] ::selection { background: #C7DAD2; color: #111827; }
+
+/* ---------- header: white bar, 1px border, no tint or shadow ---------- */
+html:root[data-theme="forest"][data-tone="neutral"] header.cv-top {
+  background: #FFFFFF !important; color: #1F2937 !important; border-bottom: 1px solid #E5E7EB !important; box-shadow: none !important;
+}
+html:root[data-theme="forest"][data-tone="neutral"] header.cv-top > div:first-child svg :is(circle, path) { stroke: #2F5D50 !important; }
+html:root[data-theme="forest"][data-tone="neutral"] header.cv-top > div:first-child span { color: #111827 !important; }
+html:root[data-theme="forest"][data-tone="neutral"] header.cv-top nav button { color: var(--nv-tx) !important; }
+html:root[data-theme="forest"][data-tone="neutral"] header.cv-top nav button:hover { color: #111827 !important; background: transparent !important; }
+html:root[data-theme="forest"][data-tone="neutral"] header.cv-top nav button:is([aria-current="page"], [aria-current="true"]) { color: #111827 !important; background: transparent !important; }
+html:root[data-theme="forest"][data-tone="neutral"] header.cv-top > div:last-child :is(button, a):not([role="menuitem"]):not([aria-haspopup="menu"]) {
+  background: #FFFFFF !important; color: #374151 !important; border: 1px solid #E5E7EB !important; box-shadow: none !important;
+}
+html:root[data-theme="forest"][data-tone="neutral"] header.cv-top > div:last-child :is(button, a):not([role="menuitem"]):not([aria-haspopup="menu"]):hover { background: #F3F4F6 !important; border-color: #D1D5DB !important; }
+html:root[data-theme="forest"][data-tone="neutral"] header.cv-top button[aria-haspopup="menu"] { background: #F3F4F6 !important; color: #111827 !important; border: 1px solid #E5E7EB !important; }
+html:root[data-theme="forest"][data-tone="neutral"] header.cv-top [role="menu"] { background: #FFFFFF !important; border: 1px solid #E5E7EB !important; }
+html:root[data-theme="forest"][data-tone="neutral"] header.cv-top [role="menu"] button:hover { background: #F3F4F6 !important; }
+
+/* ---------- cards: 1px border at rest, darker border + faint tint on hover, never a lift or shadow ---------- */
+html:root[data-theme="forest"][data-tone="neutral"] :is(article, [data-cv-card], .card, .ask-card, .cve-card, .cvj-card, .cvd-card, .cvf-card, .cvm-card) {
+  box-shadow: none !important;
+}
+html:root[data-theme="forest"][data-tone="neutral"] :is(article, [data-cv-card])[data-nx-bd],
+html:root[data-theme="forest"][data-tone="neutral"] :is(.cve-card, .cvj-card, .cvd-card, .cvf-card, .cvm-card, .card)[data-nx-bd] { border: 1px solid #E5E7EB !important; }
+html:root[data-theme="forest"][data-tone="neutral"] :is(article, [data-cv-card])[data-nx-bd]:hover,
+html:root[data-theme="forest"][data-tone="neutral"] :is(.cve-card, .cvj-card, .cvd-card, .cvf-card, .cvm-card, .card)[data-nx-bd]:hover {
+  transform: none !important; box-shadow: none !important; border-color: #D1D5DB !important; background-color: #FCFCFD !important;
+}
+html:root[data-theme="forest"][data-tone="neutral"] div[data-nx-bg="glass"][data-nx-bd],
+html:root[data-theme="forest"][data-tone="neutral"] [data-nx-bg="glass2"] :is(button, input, select)[data-nx-bg="glass"],
+html:root[data-theme="forest"][data-tone="neutral"] .ask-form, html:root[data-theme="forest"][data-tone="neutral"] .ask-starters button { box-shadow: none !important; }
+html:root[data-theme="forest"][data-tone="neutral"] .ask-form { border-color: #D1D5DB !important; }
+html:root[data-theme="forest"][data-tone="neutral"] .ask-form:focus-within { border-color: #2F5D50 !important; box-shadow: var(--fx-focus-ring) !important; }
+html:root[data-theme="forest"][data-tone="neutral"] .ask-starters button:hover { background: #F3F4F6 !important; border-color: #D1D5DB !important; }
+
+/* ---------- gradients and glows removed: solid fills only ---------- */
+html:root[data-theme="forest"][data-tone="neutral"] [data-cv-card] div[style*="height: 6px"] > div,
+html:root[data-theme="forest"][data-tone="neutral"] .cvdm .prog i { background: #2F5D50 !important; }
+html:root[data-theme="forest"][data-tone="neutral"] [data-cv-card] div[style*="height: 6px"] { background: #E5E7EB !important; }
+html:root[data-theme="forest"][data-tone="neutral"] .cv-view > section > div:first-child { background: #F3F4F6 !important; }
+html:root[data-theme="forest"][data-tone="neutral"] :is(.cvd .card.sample, .cvd .loc, .cvmk .loc, .cvc2 .box, .cvbg .badge, .jb .sfy, .jb .agent) {
+  background: #FFFFFF !important; border: 1px solid #E5E7EB !important; box-shadow: none !important;
+}
+html:root[data-theme="forest"][data-tone="neutral"] :is(#cvc .sav, #cvc .sl i) { background: #2F5D50 !important; }
+html:root[data-theme="forest"][data-tone="neutral"] #cvc .evc .eban { background: #F3F4F6 !important; }
+html:root[data-theme="forest"][data-tone="neutral"] .cvm-card::after { display: none !important; }   /* the amber hover sheen */
+
+/* ---------- controls: crisp borders, accent focus ---------- */
+html:root[data-theme="forest"][data-tone="neutral"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { box-shadow: none !important; }
+html:root[data-theme="forest"][data-tone="neutral"] :is(input, select, textarea):focus-visible { outline: none !important; border-color: #2F5D50 !important; box-shadow: var(--fx-focus-ring) !important; }
+html:root[data-theme="forest"][data-tone="neutral"] :is(button, a, [role="button"], [tabindex="0"]):focus-visible { outline: 2px solid #2F5D50 !important; outline-offset: 2px !important; }
+
+/* ---------- job board promise banner: a bordered card instead of a solid colour block ---------- */
+html:root[data-theme="forest"][data-tone="neutral"] .jb .promise { background: #FFFFFF !important; border: 1px solid #E5E7EB !important; color: #1F2937 !important; box-shadow: none !important; }
+html:root[data-theme="forest"][data-tone="neutral"] .jb .promise :is(b, strong, span, p, div, small) { color: inherit !important; }
+html:root[data-theme="forest"][data-tone="neutral"] .jb .promise .seal { background: #2F5D50 !important; color: #FFFFFF !important; }
+html:root[data-theme="forest"][data-tone="neutral"] .jb .promise summary { color: #2F5D50 !important; }
+html:root[data-theme="forest"][data-tone="neutral"] .jb .promise details :is(ul, li) { color: #374151 !important; }
+
+/* ---------- job detail modal on the neutral look (Nov 11): the theme recoloured these for the old palette, which left
+   the sponsorship box, Save and the arrow/Close buttons near-invisible on white. Specificity (0,6,2) beats it. ---------- */
+html:root[data-theme="forest"][data-tone="neutral"] body .jb .ov { background: rgba(17, 24, 39, 0.45) !important; }
+html:root[data-theme="forest"][data-tone="neutral"] body .jb .ov .modal :is(.vbox, .vbox.t1) { background: #F9FAFB !important; border: 1px solid #E5E7EB !important; color: #1F2937 !important; -webkit-text-fill-color: #1F2937 !important; }
+html:root[data-theme="forest"][data-tone="neutral"] body .jb .ov .modal .vbox :is(h4, span, q, ul, li, b, div, p) { color: inherit !important; -webkit-text-fill-color: inherit !important; opacity: 1 !important; }
+html:root[data-theme="forest"][data-tone="neutral"] body .jb .ov .modal .vbox .muted { color: #4B5563 !important; -webkit-text-fill-color: #4B5563 !important; }
+html:root[data-theme="forest"][data-tone="neutral"] body .jb .ov .modal .vbox .stat { background: #FFFFFF !important; border: 1px solid #E5E7EB !important; color: #4B5563 !important; -webkit-text-fill-color: #4B5563 !important; }
+html:root[data-theme="forest"][data-tone="neutral"] body .jb .ov .modal .vbox .stat b { color: #111827 !important; -webkit-text-fill-color: #111827 !important; }
+html:root[data-theme="forest"][data-tone="neutral"] body .jb .ov .modal :is(.save, .mbtn, select) { background: #FFFFFF !important; border: 1px solid #D1D5DB !important; color: #1F2937 !important; -webkit-text-fill-color: #1F2937 !important; box-shadow: none !important; opacity: 1 !important; }
+html:root[data-theme="forest"][data-tone="neutral"] body .jb .ov .modal :is(.save, .mbtn):hover:not(:disabled) { background: #F3F4F6 !important; }
+html:root[data-theme="forest"][data-tone="neutral"] body .jb .ov .modal .mbtn:disabled { color: #9CA3AF !important; -webkit-text-fill-color: #9CA3AF !important; }
+html:root[data-theme="forest"][data-tone="neutral"] body .jb .ov .modal .save[aria-pressed="true"] { background: #1F2937 !important; border-color: #1F2937 !important; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; }
+html:root[data-theme="forest"][data-tone="neutral"] body .jb .ov .modal :is(.save, .mbtn) * { color: inherit !important; -webkit-text-fill-color: inherit !important; }

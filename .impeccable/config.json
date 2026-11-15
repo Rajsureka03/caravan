@@ -1,0 +1,98 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "landing-site/site/index.html"
+        ],
+        "createdAt": "2026-11-11T02:10:31.776Z",
+        "reason": "assistant decided: sections have clamp() vertical padding of 48-136px and list rows have 14-22px row padding plus a top divider; rendered screenshots at 390/820/1440 px show no text touching any border or background edge"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "landing-site/site/index.html"
+        ],
+        "createdAt": "2026-11-12T19:52:09.058Z",
+        "reason": "User-approved landing plan (Nov 12, 2026): breathing live dots on the sample feed and Ask card are part of the requested Sentinel-style motion; they stop with reduced motion"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "landing-site/site/index.html"
+        ],
+        "createdAt": "2026-11-12T19:52:09.085Z",
+        "reason": "User-approved landing plan (Nov 12, 2026): slow school ticker requested; pauses on hover, off screen and becomes a static list with reduced motion"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "landing-site/site/index.html"
+        ],
+        "createdAt": "2026-11-12T20:21:01.590Z",
+        "reason": "User-requested orbit/particle backgrounds (Nov 12, 2026): soft halos on the orbit travellers and dust mirror the hero's glowing particles; decorative layer only, never on text or controls"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/assigned.html"
+        ],
+        "createdAt": "2026-11-13T23:29:18.150Z",
+        "reason": "assistant decided: throwaway decision-round sketch rendered as a skeleton on the choice page, never shipped"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-dumbar.html"
+        ],
+        "createdAt": "2026-11-13T23:29:18.169Z",
+        "reason": "assistant decided: throwaway decision-round sketch rendered as a skeleton on the choice page, never shipped"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/canon.html"
+        ],
+        "createdAt": "2026-11-13T23:29:18.183Z",
+        "reason": "assistant decided: the canon card deliberately depicts the generic dark-glow category look the user rejected; throwaway sketch"
+      },
+      {
+        "rule": "overused-font",
+        "value": "helvetica",
+        "files": [
+          ".impeccable/mocks/decision/model-pick.html"
+        ],
+        "createdAt": "2026-11-13T23:43:46.625Z",
+        "reason": "assistant decided: throwaway decision-round sketch rendered as a skeleton on the choice page, never shipped"
+      },
+      {
+        "rule": "overused-font",
+        "value": "helvetica",
+        "files": [
+          ".impeccable/mocks/decision/challenger-dumbar.html"
+        ],
+        "createdAt": "2026-11-13T23:43:46.644Z",
+        "reason": "assistant decided: throwaway decision-round sketch rendered as a skeleton on the choice page, never shipped"
+      },
+      {
+        "rule": "overused-font",
+        "value": "helvetica",
+        "files": [
+          ".impeccable/mocks/decision/canon.html"
+        ],
+        "createdAt": "2026-11-13T23:43:46.660Z",
+        "reason": "assistant decided: throwaway decision-round sketch rendered as a skeleton on the choice page, never shipped"
+      }
+    ]
+  }
+}

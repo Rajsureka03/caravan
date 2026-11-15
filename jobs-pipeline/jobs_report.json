@@ -1,0 +1,101 @@
+{
+ "built": "2026-11-15T00:03:17+00:00",
+ "seconds": 669,
+ "count": 5133,
+ "by_source": {
+  "Lever": 354,
+  "Workday": 1691,
+  "Ashby": 646,
+  "YC": 157,
+  "Oracle": 300,
+  "Greenhouse": 1953,
+  "Hacker News": 14,
+  "Eightfold": 18
+ },
+ "by_type": {
+  "Internship": 3691,
+  "New grad": 1442
+ },
+ "by_sponsorship": {
+  "unspecified": 3214,
+  "no": 1064,
+  "yes": 49,
+  "citizens": 806
+ },
+ "h1b_data": false,
+ "counters": {
+  "discovery": {
+   "greenhouse": 313,
+   "lever": 91,
+   "ashby": 309,
+   "workday postings": 2972,
+   "extra greenhouse": 59,
+   "extra lever": 7,
+   "extra ashby": 8
+  },
+  "Ashby": {
+   "skipped: not intern/new-grad": 12769,
+   "kept": 693,
+   "skipped: outside the US": 118,
+   "skipped: older than 120 days": 92
+  },
+  "Workday": {
+   "skipped: not intern/new-grad": 192,
+   "kept": 1903,
+   "skipped: outside the US": 343,
+   "unavailable: HTTP 422": 43,
+   "unavailable: HTTP 403": 6,
+   "unavailable: HTTP 429": 21,
+   "unavailable: redirect target disallowed by robots": 1
+  },
+  "Eightfold": {
+   "skipped: outside the US": 35,
+   "skipped: not intern/new-grad": 16,
+   "kept": 19,
+   "skipped: older than 120 days": 2
+  },
+  "Oracle": {
+   "kept": 322,
+   "skipped: not intern/new-grad": 20,
+   "skipped: outside the US": 47,
+   "skipped: older than 120 days": 1
+  },
+  "Greenhouse": {
+   "skipped: not intern/new-grad": 36757,
+   "kept": 1971,
+   "skipped: older than 120 days": 247,
+   "skipped: outside the US": 513
+  },
+  "Lever": {
+   "skipped: not intern/new-grad": 5457,
+   "kept": 357,
+   "skipped: outside the US": 140,
+   "skipped: older than 120 days": 94
+  },
+  "YC": {
+   "raw": 513,
+   "skipped: experience required": 353,
+   "kept": 157,
+   "skipped: outside the US": 3
+  },
+  "Hacker News": {
+   "raw": 244,
+   "kept": 14
+  },
+  "sponsor history": {
+   "partial": 272,
+   "exact": 2804,
+   "no record": 1484,
+   "brand": 573,
+   "data window": 0,
+   "from 2024-10-01 to 2026-09-30": 1
+  }
+ },
+ "errors": [
+  {
+   "source": "ashby:whatnot",
+   "error": "HTTP 404"
+  }
+ ],
+ "error_count": 1
+}

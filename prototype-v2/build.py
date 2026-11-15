@@ -1,0 +1,37 @@
+import json,sys,os
+d=os.path.dirname(os.path.abspath(__file__))
+s=open(os.path.join(d,'src.html'),encoding='utf-8').read()
+data=open(os.path.join(d,'data.json'),encoding='utf-8').read()
+# merge the multi-source collector output (events-pipeline -> events.json) when present; drop events that already started
+ev_path=os.path.join(d,'events.json')
+if os.path.exists(ev_path):
+    import datetime
+    D=json.loads(data); E=json.load(open(ev_path,encoding='utf-8'))
+    cut=datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(hours=6)
+    def fresh(e):
+        try: return datetime.datetime.fromisoformat(e['start'])>=cut
+        except Exception: return False
+    for k,c in E['cities'].items():
+        c['ev']={r:[e for e in L if fresh(e)] for r,L in c['ev'].items()}
+        c['ev']={r:L for r,L in c['ev'].items() if L}
+    D['cities']={k:c for k,c in E['cities'].items() if c['ev']}
+    D['eventSources']=E.get('sources',{})
+    data=json.dumps(D,separators=(',',':'))
+    print('merged events.json:',len(D['cities']),'cities')
+topo=open(sys.argv[1],encoding='utf-8').read()
+geo=open(os.path.join(d,'geo.json'),encoding='utf-8').read()   # make_geo.py output
+schools=open(os.path.join(d,'schools.json'),encoding='utf-8').read()   # make_schools.py output
+flags=open(os.path.join(d,'flags.json'),encoding='utf-8').read()   # make_flags.cjs output
+safe=lambda x: x.replace('</','<\\/')
+s=s.replace('/*__DATA__*/null',safe(data)).replace('/*__TOPO__*/null',safe(topo)).replace('/*__GEO__*/null',safe(geo)).replace('/*__SCHOOLS__*/null',safe(schools)).replace('/*__FLAGS__*/null',safe(flags))
+open(os.path.join(d,'index.html'),'w',encoding='utf-8').write(s)
+print('built', len(s))
+# claude.ai artifact variant: the publish step adds the document skeleton itself
+import re
+a=s
+a=re.sub(r'^<!doctype html>\s*<html[^>]*>\s*<head>\s*','',a,flags=re.I)
+a=re.sub(r'<meta charset="utf-8">\s*<meta name="viewport"[^>]*>\s*','',a)
+a=a.replace('</head>\n<body>\n','',1)
+a=re.sub(r'</body>\s*</html>\s*$','',a)
+open(os.path.join(d,'artifact.html'),'w',encoding='utf-8').write(a)
+print('artifact', len(a), a[:60].replace('\n',' '))

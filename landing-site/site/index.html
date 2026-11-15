@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caravan · For international students at US schools</title>
+<meta name="description" content="Caravan is an app for international students at about 50 US schools: school answers with sources, verified classmates, calls that ask first, jobs you can take on your visa, and housing. See what it does and help support it.">
+<meta name="theme-color" content="#07090E">
+<meta property="og:title" content="Caravan · For international students at US schools">
+<meta property="og:description" content="School answers with sources, verified classmates, jobs you can take on your visa, and housing, in one app.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Newsreader:opsz,wght@6..72,700&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="Caravan, back to top">
+      <svg class="brand-mark" viewBox="0 0 34 34" fill="none" aria-hidden="true"><circle cx="17" cy="17" r="15" stroke="#F97316" stroke-width="2.5"/><path d="M6 21c4-6 8-9 11-9s7 3 11 9" stroke="#F97316" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span>Caravan</span>
+    </a>
+    <div class="vw" role="group" aria-label="Who this page is for">
+      <a href="#top" data-view="students">Students</a>
+      <a href="#staff" data-view="staff">University staff</a>
+    </div>
+    <nav class="nav nav-students" id="nav" aria-label="Page sections">
+      <a href="#questions">What it answers</a>
+      <a href="#safety">Safety</a>
+      <a href="#involved">Get involved</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <nav class="nav nav-staff" id="nav-staff" aria-label="Staff page sections">
+      <a href="#staff-why">Why Caravan</a>
+      <a href="#staff-how">How it works</a>
+      <a href="#staff-faq">FAQ</a>
+    </nav>
+    <div class="top-cta">
+      <a class="btn btn-primary btn-sm only-staff" data-staff-mail href="#">Request campus demo</a>
+      <a class="link-quiet only-students" data-app="login" href="https://caravan-preview.rajsureka03.workers.dev/">Log in</a>
+      <a class="btn btn-primary btn-sm only-students" data-app="start" href="https://caravan-preview.rajsureka03.workers.dev/">Get started</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- Hero: Ask Caravan answering real school questions with their sources -->
+<section class="hero" id="hero" aria-labelledby="hero-h">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="hero-glow"></div>
+    <svg class="hero-contours" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke-width="1">
+        <ellipse cx="1180" cy="760" rx="260" ry="150"/><ellipse cx="1180" cy="760" rx="400" ry="232"/><ellipse cx="1180" cy="760" rx="560" ry="325"/>
+        <ellipse cx="1180" cy="760" rx="740" ry="430"/><ellipse cx="1180" cy="760" rx="940" ry="546"/><ellipse cx="1180" cy="760" rx="1160" ry="674"/>
+      </g>
+      <path class="hero-horizon" d="M260 900c260-330 560-500 920-500s660 170 920 500" fill="none" stroke-width="1.5"/>
+    </svg>
+    <div class="hero-grid"></div>
+      <canvas class="hero-canvas" id="hero-canvas"></canvas>
+    <div class="hero-light"></div>
+    <div class="hero-fade"></div>
+  </div>
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <h1 id="hero-h">Find your people <em>before</em> you land.</h1>
+      <p class="lede">A community for international students, whether you're still choosing a school, packing your bags, or already on campus. Verified classmates, answers from your school's own pages, events, jobs you can take on your visa, and somewhere to live, for about 50 US schools.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" data-app="start" href="https://caravan-preview.rajsureka03.workers.dev/">Get started</a>
+        <a class="btn btn-secondary" href="#questions">
+          See a demo
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+      <p class="hero-note"><a href="#involved">Interested in supporting Caravan? Tell us who you are.</a></p>
+    </div>
+
+    <div class="ask" id="ask" aria-label="Ask Caravan example">
+      <div class="ask-bar">
+        <span class="ask-title"><span class="mascot m-hero" data-mascot="hero" aria-hidden="true"></span>Ask Caravan</span>
+        <span class="ask-live" aria-hidden="true">Sources included</span>
+      </div>
+      <div class="ask-schools" role="group" aria-label="Pick a school">
+        <button type="button" class="chip" data-school="pomona" aria-pressed="true">Pomona</button>
+        <button type="button" class="chip" data-school="cmc" aria-pressed="false">Claremont McKenna</button>
+        <button type="button" class="chip" data-school="tufts" aria-pressed="false">Tufts</button>
+        <button type="button" class="chip" data-school="uw" aria-pressed="false">Washington</button>
+      </div>
+      <div class="ask-body" id="ask-body">
+        <div class="ask-thread" id="ask-thread" aria-live="polite">
+          <p class="ask-q"><span class="ask-q-text" id="ask-q">Can I skip the school's health insurance?</span><span class="caret" aria-hidden="true"></span></p>
+          <div class="ask-a" id="ask-a">
+            <p id="ask-a-text">No. Pomona requires international students to be enrolled in the Student Health Insurance Plan (SHIP), and it can't be waived.</p>
+            <a class="src" id="ask-src" href="https://www.pomona.edu/financial-aid/cost" target="_blank" rel="noopener">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+              <span id="ask-src-t">pomona.edu · cost and financial aid</span>
+            </a>
+          </div>
+        </div>
+        <div class="ask-sugg" id="ask-sugg" role="group" aria-label="Try a question"></div>
+        <form class="ask-form" id="ask-form" autocomplete="off">
+          <label class="sr" for="ask-in">Ask a question about <span class="ask-school-name">Pomona</span></label>
+          <input id="ask-in" type="text" maxlength="120" placeholder="Ask about Pomona…">
+          <button type="submit" class="ask-send" aria-label="Ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </form>
+      </div>
+      <p class="ask-foot">Answers come from each school's official pages (collected Oct 2026). Check the source before you act.</p>
+    </div>
+  </div>
+  <div class="wrap hero-schools">
+      <p class="tk-label">Guides for about 50 US schools, including</p>
+      <div class="ticker" id="ticker" aria-label="Schools with Caravan guides"></div>
+    </div>
+  </section>
+
+<!-- Journey: drag from acceptance to first job; each stop shows what Caravan surfaces -->
+<section class="journey" id="journey" aria-labelledby="jr-h">
+  <div class="wrap">
+    <div class="jr-head">
+      <h2 id="jr-h" class="sec-h">From acceptance letter to your first job.</h2>
+      <p class="sec-p">Drag along the year. Caravan changes what it puts in front of you as you go.</p>
+    </div>
+    <div class="jr">
+      <div class="jr-track">
+        <input type="range" id="jr-range" min="0" max="6" step="1" value="0" aria-label="Stage of your first year" aria-valuetext="Admitted">
+        <div class="jr-fill" id="jr-fill" aria-hidden="true"></div>
+        <ol class="jr-stops" id="jr-stops"></ol>
+      </div>
+      <div class="jr-panel" id="jr-panel" aria-live="polite">
+        <div class="jr-text">
+          <p class="jr-when" id="jr-when"></p>
+          <h3 class="jr-title" id="jr-title"></h3>
+          <p class="jr-body" id="jr-body"></p>
+        </div>
+        <ul class="jr-feed" id="jr-feed" aria-label="What Caravan shows at this stage"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="qs" id="questions" aria-label="Questions Caravan answers">
+
+  <!-- 1. Arrival checklist -->
+  <article class="q" aria-labelledby="q1-h">
+    <div class="wrap q-in">
+      <div class="q-copy">
+        <h2 id="q1-h" class="q-h">“What do I still have to do before I land?”</h2>
+        <p>Every student gets an arrival checklist for their school: visa steps, health insurance, housing, the first week. Tick things off as you go, and Caravan keeps your place.</p>
+        <p class="feat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"/></svg>Arrival checklist, inside Ask Caravan</p>
+      </div>
+      <div class="demo" id="check-demo">
+        <div class="trip" id="trip" aria-label="Before you fly (example)">
+          <div class="trip-top"><span class="demo-name">Before you fly</span><span class="trip-ready" id="trip-ready">Ready to fly</span></div>
+          <div class="trip-rail" aria-hidden="true">
+            <svg class="trip-line" viewBox="0 0 400 8" preserveAspectRatio="none"><path d="M4 4H396" pathLength="1"/></svg>
+            <span class="mascot m-trip" data-mascot="trip"></span>
+            <span class="trip-flag"><svg class="ic" viewBox="0 0 24 24"><path d="M2.5 19.5h19M3.5 13l4.2 1.7L14 9.5l6.2-1.3a1.6 1.6 0 0 1 .7 3.1L7 15.2 3.5 13zM8.5 10.5 6 7.6l2-.6 4 2"/></svg></span>
+          </div>
+          <ul class="docs">
+            <li><span class="doc-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg></span><span><b>I-20 form</b><small>Signed</small></span></li>
+            <li><span class="doc-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="11" r="3.2"/><path d="M8 17h8"/></svg></span><span><b>F-1 visa stamp</b><small>In passport</small></span></li>
+            <li><span class="doc-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19.5h19M3.5 13l4.2 1.7L14 9.5l6.2-1.3a1.6 1.6 0 0 1 .7 3.1L7 15.2 3.5 13z"/></svg></span><span><b>Flight itinerary</b><small>Lands Aug 14</small></span></li>
+            <li><span class="doc-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-5h4v5"/></svg></span><span><b>Housing</b><small>Confirmed</small></span></li>
+          </ul>
+        </div>
+        <div class="demo-top"><span class="demo-name">Your arrival checklist</span><span class="count" id="check-count">2 of 6 done</span></div>
+        <div class="meter" aria-hidden="true"><i id="check-meter" style="transform:scaleX(.3333)"></i></div>
+        <ul class="checks" aria-label="Arrival checklist (example)">
+          <li><label><input type="checkbox" checked><span class="box" aria-hidden="true"></span><span>Pay the SEVIS I-901 fee</span></label></li>
+          <li><label><input type="checkbox" checked><span class="box" aria-hidden="true"></span><span>Book your F-1 visa interview</span></label></li>
+          <li><label><input type="checkbox"><span class="box" aria-hidden="true"></span><span>Register for the airport pickup</span></label></li>
+          <li><label><input type="checkbox"><span class="box" aria-hidden="true"></span><span>Confirm your student health insurance</span></label></li>
+          <li><label><input type="checkbox"><span class="box" aria-hidden="true"></span><span>Choose a meal plan</span></label></li>
+          <li><label><input type="checkbox"><span class="box" aria-hidden="true"></span><span>Check in with the international office</span></label></li>
+        </ul>
+        <p class="sample">Example list. Real checklists follow each school's own steps.</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 2. Community -->
+  <article class="q q-flip" aria-labelledby="q2-h">
+    <div class="wrap q-in">
+      <div class="q-copy">
+        <h2 id="q2-h" class="q-h">“Who else from my school is coming?”</h2>
+        <p>Community shows other verified students at your school, with the reasons you might get along: same program, same home country, same start date. You choose who to connect with.</p>
+        <p class="feat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"/></svg>Community, verified students only</p>
+          <div class="cohort" id="cohort" role="img" aria-label="Students from around the world gathering around one university (example)">
+            <span class="hub"><span class="hub-ring" aria-hidden="true"></span><span class="hub-in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 5l9 4.5-9 4.5zM6.5 11.3V16c1.6 1.4 3.5 2 5.5 2s3.9-.6 5.5-2v-4.7"/></svg>Your university</span></span>
+            <span class="pill p1">CS · Mumbai</span><span class="pill p2">HCI · Seoul</span><span class="pill p3">Robotics · São Paulo</span>
+            <span class="pill p4">Finance · Lagos</span><span class="pill p5">Biology · Hanoi</span><span class="pill p6">MBA · Mexico City</span>
+          </div>
+      </div>
+      <div class="demo" id="comm-demo">
+        <div class="person">
+          <div class="av" aria-hidden="true">AN<i class="dot"></i></div>
+          <div class="person-main">
+            <p class="person-name">Ananya N.</p>
+            <p class="person-meta">MS Computer Science · Starting Fall 2026 · Online</p>
+            <ul class="tags" aria-label="Why you might get along">
+              <li class="tag tag-why">Same program</li>
+              <li class="tag tag-why">From India</li>
+              <li class="tag">Hiking</li>
+              <li class="tag">Cricket</li>
+            </ul>
+          </div>
+        </div>
+        <div class="connect" id="connect">
+          <button type="button" class="btn btn-primary btn-sm" id="connect-btn">Connect</button>
+          <div class="consent" id="consent" hidden>
+            <p class="consent-h">Send a connect request to Ananya?</p>
+            <label class="switch"><input type="checkbox" id="meet-ok"><span class="track" aria-hidden="true"></span><span>Allow future in-person meetup requests</span></label>
+            <p class="consent-note">Off unless you turn it on. You can change it any time.</p>
+            <div class="consent-act">
+              <button type="button" class="btn btn-primary btn-sm" id="send-req">Send request</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="cancel-req">Cancel</button>
+            </div>
+          </div>
+          <p class="sent" id="sent" role="status" hidden></p>
+        </div>
+        <p class="sample">Sample student. Real profiles are visible only to verified students.</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 3. Ping First calls -->
+  <article class="q" aria-labelledby="q3-h">
+    <div class="wrap q-in">
+      <div class="q-copy">
+        <h2 id="q3-h" class="q-h">“Can I call someone without it being weird?”</h2>
+        <p>Calls in Caravan never ring out of nowhere. You send a quiet request with a short topic; they have 45 seconds to join, ask for two minutes, reply in text, or say they're busy. Only connected students can call, and Focus Mode turns requests off.</p>
+        <p class="feat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 8-6 4 6 4V8zM2 6h14v12H2z"/></svg>Ping First audio and video calls</p>
+      </div>
+      <div class="demo demo-call" id="call-demo">
+        <div class="chat" id="chat" aria-label="Messages (example)">
+          <p class="msg them m1"><span class="av av-xs" aria-hidden="true">MR</span><span class="bub">Hey! Flying in Aug 14. Anyone splitting an airport cab?</span></p>
+          <p class="typing" aria-hidden="true"><i></i><i></i><i></i></p>
+          <p class="msg me m2"><span class="bub">I land at 4 PM too! Let's coordinate.</span></p>
+        </div>
+        <form class="compose" id="compose" autocomplete="off">
+          <label for="topic" class="compose-l">Try it: write a topic for your request</label>
+          <div class="compose-row">
+            <input id="topic" type="text" maxlength="80" placeholder="e.g. Quick question about the lab" aria-describedby="topic-n">
+            <button type="submit" class="btn btn-primary btn-sm">Send</button>
+          </div>
+          <p class="compose-n" id="topic-n">Optional · under 10 words</p>
+        </form>
+        <div class="banner" id="ping">
+          <div class="banner-top">
+            <div class="av av-sm" aria-hidden="true">DK</div>
+            <div>
+              <p class="banner-h">Daniel K. requested a quick 1:1 sync</p>
+              <p class="banner-topic">“Notes from Tuesday's lab?” · Video call</p>
+            </div>
+            <span class="ttl" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="ttl-arc" id="ttl-arc" cx="18" cy="18" r="15"/></svg><b id="ttl-n">45</b></span>
+          </div>
+          <div class="banner-act" role="group" aria-label="Answer the request">
+            <button type="button" class="btn btn-primary btn-sm" data-ans="join">Join now</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-ans="delay">Give me 2 mins</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-ans="text">Reply in text</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-ans="busy">Busy</button>
+          </div>
+        </div>
+        <p class="call-result" id="call-result" role="status"></p>
+        <button type="button" class="link-btn" id="call-replay" hidden>Show the request again</button>
+        <p class="sample">Example request. Nothing is sent.</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 4. Job board -->
+  <article class="q q-flip" aria-labelledby="q4-h">
+    <div class="wrap q-in">
+      <div class="q-copy">
+        <h2 id="q4-h" class="q-h">“Can I take this job on F-1?”</h2>
+        <p>The job board shows visa signals next to every posting. Filter for OPT or CPT and you only see postings where that was confirmed, not guessed.</p>
+        <p class="feat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3"/></svg>Job board with OPT and CPT filters</p>
+      </div>
+      <div class="demo" id="jobs-demo">
+        <div class="policy" id="policy">
+          <div class="policy-top"><span class="demo-name">Working on F-1</span><span class="count">Summary</span></div>
+          <ul class="policy-badges" aria-label="Work rules covered">
+            <li>On-campus · 20 hr/wk</li><li>CPT eligibility</li><li>OPT timeline</li>
+          </ul>
+          <ol class="policy-rows">
+            <li><b>On campus</b><span>Up to 20 hours a week while classes are in session</span></li>
+            <li><b>CPT</b><span>Usually after one academic year, approved by your school</span></li>
+            <li><b>OPT</b><span>Up to 12 months; apply as early as 90 days before you finish</span></li>
+          </ol>
+          <span class="policy-bar" aria-hidden="true"></span>
+          <p class="policy-note">General rules. Your international office confirms what applies to you.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Filter postings">
+          <button type="button" data-f="all" aria-pressed="true">All</button>
+          <button type="button" data-f="opt" aria-pressed="false">OPT confirmed</button>
+          <button type="button" data-f="cpt" aria-pressed="false">CPT confirmed</button>
+        </div>
+        <p class="count" id="jobs-count" aria-live="polite">5 postings</p>
+        <ul class="jobs" id="jobs">
+          <li data-v="opt cpt"><div><p class="job-t">Data Analyst Intern</p><p class="job-m">Research lab · On campus · Summer</p></div><ul class="tags"><li class="tag tag-why">CPT</li><li class="tag tag-why">OPT</li></ul></li>
+          <li data-v="opt"><div><p class="job-t">Junior Software Engineer</p><p class="job-m">Fintech · Hybrid · Full time</p></div><ul class="tags"><li class="tag tag-why">OPT</li><li class="tag tag-why">H-1B sponsor</li></ul></li>
+          <li data-v=""><div><p class="job-t">Campaign Associate</p><p class="job-m">Nonprofit · Remote · Part time</p></div><ul class="tags"><li class="tag">Visa not stated</li></ul></li>
+          <li data-v="cpt"><div><p class="job-t">Mechanical Design Co-op</p><p class="job-m">Manufacturing · On site · Fall</p></div><ul class="tags"><li class="tag tag-why">CPT</li></ul></li>
+          <li data-v=""><div><p class="job-t">Barista</p><p class="job-m">Café · Off campus · Part time</p></div><ul class="tags"><li class="tag">US work authorization required</li></ul></li>
+        </ul>
+        <p class="sample">Sample postings.</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 5. Subleases -->
+  <article class="q" aria-labelledby="q5-h">
+    <div class="wrap q-in">
+      <div class="q-copy">
+        <h2 id="q5-h" class="q-h">“Where do I live next semester?”</h2>
+        <p>Students sublease rooms to other students, with rent, utilities, distance to campus and lease terms up front. Apply in four short steps; supporting documents are optional and stay private between you and the subleaser.</p>
+        <p class="feat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg>Subleases, in the student marketplace</p>
+      </div>
+      <div class="demo" id="sub-demo">
+        <div class="stack" id="stack">
+          <div class="cmp c2" aria-hidden="true"><span>Shared room · 3-bedroom</span><b>$720<small>/mo</small></b></div>
+          <div class="cmp c1" aria-hidden="true"><span>Studio · 1.6 mi to campus</span><b>$1,380<small>/mo</small></b></div>
+        <div class="listing">
+          <span class="match" aria-label="Best match">Best match · 10 min walk to campus</span>
+          <div class="listing-top">
+            <p class="listing-t">Private room in a 3-bedroom</p>
+            <p class="price">$1,050<span>/mo</span></p>
+          </div>
+          <ul class="facts">
+            <li>Utilities about $60/mo</li><li>0.6 mi to campus</li><li>Jan to May</li><li>Furnished</li><li>No guarantor needed</li>
+          </ul>
+        </div>
+        </div>
+        <ol class="steps" id="steps" aria-label="Application steps">
+          <li data-s="1" class="on"><span>1</span>About you</li>
+          <li data-s="2"><span>2</span>Dates</li>
+          <li data-s="3"><span>3</span>Preferences</li>
+          <li data-s="4"><span>4</span>Message</li>
+        </ol>
+        <div class="step-panel" id="step-panel" aria-live="polite">
+          <p id="step-text">Your name, school and program. Caravan fills these in from your profile.</p>
+          <div class="step-act">
+            <button type="button" class="btn btn-ghost btn-sm" id="step-back" disabled>Back</button>
+            <button type="button" class="btn btn-primary btn-sm" id="step-next">Next</button>
+          </div>
+        </div>
+        <p class="sample">Sample listing.</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 6. Events and meetups -->
+  <article class="q q-flip" aria-labelledby="q6-h">
+    <div class="wrap q-in">
+      <div class="q-copy">
+        <h2 id="q6-h" class="q-h">“Who's going to the welcome mixer?”</h2>
+        <p>Events from your school and its student groups, with RSVPs and invites you can send to classmates.</p>
+        <p class="feat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Events, with invites</p>
+      </div>
+      <div class="demo" id="event-demo">
+        <div class="event">
+          <div class="ev-date" aria-hidden="true"><small>Fri</small><b>22</b><small>Aug</small></div>
+          <div class="ev-main">
+            <p class="ev-t">International student welcome mixer</p>
+            <p class="ev-m">6:00 PM · Student center, main lounge</p>
+            <div class="ev-who">
+              <span class="avs" aria-hidden="true"><span class="av av-xs a1">KM</span><span class="av av-xs a2">JL</span><span class="av av-xs a3">SO</span><span class="av av-xs a4">PN</span><span class="av av-xs a5 new">TA</span></span>
+              <span class="ev-n"><b id="ev-n">25</b> attending</span>
+            </div>
+          </div>
+        </div>
+        <p class="sample">Sample event.</p>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- Everything else in the app -->
+<section class="also" aria-labelledby="also-h">
+  <div class="wrap">
+    <h2 id="also-h" class="sec-h">And the rest of a student's week</h2>
+    <dl class="also-list">
+      <div><dt>Events</dt><dd>What's on at your school this week, with invites you can send to friends.</dd></div>
+      <div><dt>Feed</dt><dd>Short videos about campus life, sorted into rows by topic.</dd></div>
+      <div><dt>Marketplace</dt><dd>Buy and sell furniture, books and tech with students nearby.</dd></div>
+      <div><dt>Messages</dt><dd>Chat with the students you've connected with, and see who's online.</dd></div>
+      <div><dt>Academics</dt><dd>Course and study tools for the term.</dd></div>
+      <div><dt>Meetups</dt><dd>Plan an in-person meetup with a classmate, only if they've allowed meetup requests from you.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- School colours: the page takes on a school's colours, as the app does -->
+<section class="colours" id="colours" aria-labelledby="col-h">
+  <div class="wrap col-in">
+    <div>
+      <h2 id="col-h" class="sec-h">It looks like your school.</h2>
+      <p class="sec-p">Caravan takes on your school's colours, made dark-mode safe so every label stays readable. Try yours: this page will change with it.</p>
+      <form class="col-form" id="col-form" autocomplete="off">
+        <label for="col-in" class="col-label">Your school</label>
+        <div class="col-row">
+          <input id="col-in" list="col-list" type="text" placeholder="Start typing, e.g. Georgia Tech">
+          <button type="button" class="btn btn-ghost btn-sm" id="col-reset" hidden>Reset</button>
+        </div>
+        <datalist id="col-list"></datalist>
+        <p class="col-msg" id="col-msg" role="status"></p>
+      </form>
+      <div class="col-quick" id="col-quick" role="group" aria-label="Quick picks"></div>
+    </div>
+    <div class="col-preview" aria-hidden="true">
+      <div class="mini">
+        <div class="mini-stripe"></div>
+        <div class="mini-top"><svg viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="15" stroke="var(--primary)" stroke-width="2.5"/><path d="M6 21c4-6 8-9 11-9s7 3 11 9" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/></svg><span>Caravan</span><i class="mini-tab on">Community</i><i class="mini-tab">Events</i><i class="mini-tab">Jobs</i></div>
+        <div class="mini-body">
+          <div class="mini-av">ST<b></b></div>
+          <div class="mini-lines"><p class="mini-name" id="mini-school">Your school</p><p class="mini-sub">12 students from your program are online</p><span class="mini-btn">Connect</span></div>
+        </div>
+      </div>
+      <p class="mini-cap" id="mini-cap">Caravan's default coral</p>
+    </div>
+  </div>
+</section>
+
+<!-- Safety -->
+<section class="safety" id="safety" aria-labelledby="safety-h">
+  <div class="wrap safety-in">
+    <div>
+      <h2 id="safety-h" class="sec-h">Safe by default, not as a setting.</h2>
+      <p class="sec-p">International students are new to the country and easy to target. Caravan's rules are built into the product and enforced on the server, not left to good behaviour.</p>
+    </div>
+    <ul class="rules">
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4 3 7.5 7 9 4-1.5 7-5 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg><div><b>Verified students only</b><span>Community, messages and calls are limited to students who verified a school email.</span></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 1.8L7.7 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 1.8-.6l3 .5a2 2 0 0 1 1.7 2z"/></svg><div><b>Calls ask first</b><span>Only connected students can send a call request, it expires after 45 seconds, and there's no "urgent" override.</span></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><div><b>Meetups are opt-in</b><span>In-person meetup requests stay off until you allow them for a specific person.</span></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/></svg><div><b>Answers show their source</b><span>Every school answer links to the official page it came from, so you can check it.</span></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div><b>Private documents stay private</b><span>Sublease documents are optional and readable only by you and the subleaser, through short-lived links.</span></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></svg><div><b>Fair-housing language</b><span>Listings can't filter people out by protected traits. Shared rooms can note the household, nothing more.</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- Staff and universities -->
+<section class="staff" id="universities" aria-labelledby="staff-h">
+  <div class="wrap staff-in">
+    <h2 id="staff-h" class="sec-h">For international offices and universities</h2>
+    <div class="staff-cols">
+      <p class="sec-p">Advisors already answer the same questions every term. Caravan points students to the office's own pages first, and its advisor mode gives staff a dashboard, a student roster and messages in the same app.</p>
+      <p class="sec-p">If you work with international students and want to see how Caravan could fit your school, we'd like to hear from you. Nothing here is a partnership claim: Caravan is an independent project.</p>
+      <p class="sec-p"><a class="btn btn-secondary" href="#staff">See the page for university staff →</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- Get involved -->
+<section class="involved" id="involved" aria-labelledby="inv-h">
+  <div class="wrap inv-in">
+    <div class="inv-copy">
+      <h2 id="inv-h" class="sec-h sec-h-lg">Help Caravan reach more students.</h2>
+      <p class="sec-p">Caravan is early and independent. Tell us who you are and how you'd like to help, and we'll write back.</p>
+    </div>
+    <div class="inv-box">
+      <span class="mascot m-cta" data-mascot="cta" aria-hidden="true"></span>
+      <p class="inv-label" id="who-l">I'm…</p>
+      <div class="seg seg-wide" role="group" aria-labelledby="who-l">
+        <button type="button" data-who="student" aria-pressed="true">A student</button>
+        <button type="button" data-who="staff" aria-pressed="false">University staff</button>
+        <button type="button" data-who="uni" aria-pressed="false">A university</button>
+        <button type="button" data-who="other" aria-pressed="false">Someone else</button>
+      </div>
+      <div class="inv-panel" aria-live="polite">
+        <p class="inv-h" id="inv-h2">Test it and tell us what's missing.</p>
+        <p class="inv-p" id="inv-p">Try Caravan at your school, report what's wrong, or help bring it to your classmates.</p>
+        <a class="btn btn-primary" id="inv-mail" href="#">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          Email us
+        </a>
+        <p class="inv-addr">Opens your email app, addressed to <span id="inv-addr"></span>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq" aria-labelledby="faq-h">
+  <div class="wrap faq-in">
+    <h2 id="faq-h" class="sec-h">Questions about Caravan</h2>
+    <div class="faq-list">
+      <details><summary>Is Caravan part of my university?</summary><p>No. Caravan is an independent project and isn't endorsed by the universities it mentions. School answers link to each school's own official pages, and mascots in the app are original drawings, not official marks.</p></details>
+      <details><summary>Which schools does it cover?</summary><p>About 50 US universities have school guides and arrival checklists today. If yours isn't one of them, <a href="#involved">let us know</a>.</p></details>
+      <details><summary>Who can use Community, messages and calls?</summary><p>Only students who have verified a school email. Calls are limited further: you can only send a call request to someone you're connected with.</p></details>
+      <details><summary>Can I try it now?</summary><p>Yes. The working preview is open: <a href="#questions">take the guided demo</a>, or <a data-app="start" href="https://caravan-preview.rajsureka03.workers.dev/">open the app</a> and create an account. It's still changing, so expect rough edges.</p></details>
+      <details><summary>How do you keep school answers accurate?</summary><p>Answers are drawn from each school's official pages and show the page they came from. Schools change their rules, so always check the source before you act on anything visa-related.</p></details>
+      <details><summary>How can I support the project?</summary><p>Test it and send feedback, introduce it to your international office, or tell us how you'd like to help. <a href="#involved">Get in touch</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- University staff view (Nov 12, 2026): /#staff shows this page instead of the student page (staff.js).
+     Five parts: hero, four benefits, three steps, four questions, closing call to action + footer. -->
+<main class="sv" id="staff-main" hidden aria-labelledby="sv-h">
+
+<section class="sv-hero" id="staff" aria-labelledby="sv-h">
+  <div class="wrap sv-hero-in">
+    <div class="sv-copy">
+      <p class="sv-kick">For international offices and career services</p>
+      <h1 id="sv-h">Fewer repeat questions. Better-prepared international students.</h1>
+      <p class="sv-lede">Caravan gives your students sponsor-verified job matching, OPT/CPT timelines and a peer community limited to verified students, so advisors spend their time on real cases.</p>
+      <div class="sv-ctas">
+        <a class="btn btn-primary" data-staff-mail href="#">Schedule a 15-min walkthrough</a>
+        <a class="btn btn-secondary" href="#questions">Explore the student preview</a>
+      </div>
+    </div>
+    <figure class="sv-shot" aria-label="Example: what a student sees in Caravan">
+      <div class="sv-shot-top"><span class="sv-dot"></span><span>What a student sees</span><span class="sv-tag">Example</span></div>
+      <div class="sv-row">
+        <div class="sv-row-h"><b>File Form I-765 for OPT</b><span class="sv-pill sv-open">Window open</span></div>
+        <p>Feb 14 → Jul 14, 2027 · 56 days left</p>
+        <div class="sv-meter" aria-hidden="true"><i style="width:38%"></i></div>
+        <p class="sv-src">From your office’s OPT page · Confirm dates with your DSO</p>
+      </div>
+      <div class="sv-row">
+        <div class="sv-row-h"><b>Software Engineering Intern</b><span class="sv-pill sv-match">89% match</span></div>
+        <p>NVIDIA · Santa Clara, CA · Summer 2027</p>
+        <div class="sv-chips"><span>OPT / CPT</span><span>H-1B · 500+ filings</span><span>Python, React</span></div>
+      </div>
+      <div class="sv-row sv-row-last">
+        <div class="sv-row-h"><b>12 classmates from your program</b><span class="sv-pill sv-ver">Verified</span></div>
+        <p>Roommates, housing and first-week questions, school email verified</p>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="sv-sec" id="staff-why" aria-labelledby="sv-why-h">
+  <div class="wrap">
+    <h2 id="sv-why-h" class="sec-h">What your office gets</h2>
+    <ul class="sv-grid">
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+        <b>Sponsor-verified job matching</b><span>Only jobs whose postings accept OPT/CPT or whose employers have DOL-certified H-1B filings, ranked against each student’s resume.</span></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h3"/></svg>
+        <b>OPT/CPT timeline guidance</b><span>Student-specific filing windows, countdowns and document checklists that point back to your office, so routine timing questions stop filling the inbox.</span></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4 3 7.5 7 9 4-1.5 7-5 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+        <b>School-email-verified community</b><span>Incoming and current students find roommates, housing and peers. Only verified students can message, call or meet up, and reports reach a person.</span></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <b>No IT project, no student records</b><span>Students sign up themselves with their school email. No SIS integration, and Caravan never needs records from your office.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sv-sec" id="staff-how" aria-labelledby="sv-how-h">
+  <div class="wrap">
+    <h2 id="sv-how-h" class="sec-h">How it works for your campus</h2>
+    <ol class="sv-steps">
+      <li><span class="sv-n">1</span><b>Tell us your school</b><span>We check your official pages are in Caravan’s school guide, or add them.</span></li>
+      <li><span class="sv-n">2</span><b>Share Caravan with students</b><span>In orientation slides, newsletters or a QR code at check-in.</span></li>
+      <li><span class="sv-n">3</span><b>Students verify and start</b><span>A school email unlocks job matching, visa timelines and the peer community.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sv-sec" id="staff-faq" aria-labelledby="sv-faq-h">
+  <div class="wrap faq-in">
+    <h2 id="sv-faq-h" class="sec-h">Questions staff ask</h2>
+    <div class="faq-list">
+      <details><summary>Does this replace DSO advising?</summary><p>No. Caravan answers routine questions from your office’s own pages, links the source, and tells students to confirm visa dates with their DSO.</p></details>
+      <details><summary>How is OPT and H-1B sponsorship checked?</summary><p>A job is listed only if the posting says it sponsors or accepts OPT/CPT, or the employer had H-1B filings certified by the U.S. Department of Labor recently. Past filings aren’t a promise for a specific role.</p></details>
+      <details><summary>Is student data private?</summary><p>Students choose what to share. Resumes are read in the student’s browser and only skills and dates are kept, never the file or contact details. Caravan receives nothing from your office.</p></details>
+      <details><summary>How fast can our students start?</summary><p>There’s nothing to install. If your school is among the 50 or so with guides today, students can start now. If not, email us and we’ll tell you what adding it involves.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="sv-end" aria-labelledby="sv-end-h">
+  <div class="wrap"><div class="sv-end-in">
+    <div>
+      <h2 id="sv-end-h" class="sec-h">See Caravan with your team.</h2>
+      <p class="sv-end-p">A 15-minute walkthrough of the student app and advisor mode. Caravan is an independent project, not affiliated with any university.</p>
+    </div>
+    <div class="sv-ctas">
+      <a class="btn btn-primary" data-staff-mail href="#">Request campus demo</a>
+      <a class="btn btn-secondary" href="#top">Back to the student page</a>
+    </div>
+  </div></div>
+</section>
+
+<footer class="foot sv-foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <span class="brand"><svg class="brand-mark" viewBox="0 0 34 34" fill="none" aria-hidden="true"><circle cx="17" cy="17" r="15" stroke="#F97316" stroke-width="2.5"/><path d="M6 21c4-6 8-9 11-9s7 3 11 9" stroke="#F97316" stroke-width="2.5" stroke-linecap="round"/></svg><span>Caravan</span></span>
+      <p>An independent project for international students. Not affiliated with or endorsed by any university.</p>
+    </div>
+    <nav class="foot-nav" aria-label="Staff page footer">
+      <a href="#top">For students</a>
+      <a href="#staff-faq">FAQ</a>
+      <a data-staff-mail href="#">Email us</a>
+    </nav>
+  </div>
+</footer>
+</main>
+
+<nav class="rail" id="rail" aria-label="Questions on this page" hidden>
+  <ol id="rail-list"></ol>
+  <span class="rail-label" id="rail-label"></span>
+</nav>
+
+<footer class="foot students-foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <span class="brand"><svg class="brand-mark" viewBox="0 0 34 34" fill="none" aria-hidden="true"><circle cx="17" cy="17" r="15" stroke="#F97316" stroke-width="2.5"/><path d="M6 21c4-6 8-9 11-9s7 3 11 9" stroke="#F97316" stroke-width="2.5" stroke-linecap="round"/></svg><span>Caravan</span></span>
+      <p>An independent project for international students. Not affiliated with or endorsed by any university named on this site or in the app.</p>
+    </div>
+    <nav class="foot-nav" aria-label="Footer">
+      <a data-app="start" href="https://caravan-preview.rajsureka03.workers.dev/">Get started</a>
+      <a data-app="login" href="https://caravan-preview.rajsureka03.workers.dev/">Log in</a>
+      <a href="#safety">Safety</a>
+      <a href="#involved">Get involved</a>
+      <a href="#staff">For university staff</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="shared.js" defer></script>
+<script src="bg.js" defer></script>
+<script src="app.js" defer></script>
+<script src="motion.js" defer></script>
+<script src="mascot.js" defer></script>
+<script src="orbits.js" defer></script>
+<script src="staff.js" defer></script>
+</body>
+</html>

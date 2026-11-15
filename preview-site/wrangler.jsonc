@@ -1,0 +1,18 @@
+{
+  // Caravan prototype preview (Nov 8, 2026): static copy of the prototype in website mode, so the Zapier Ask chat embeds.
+  // Separate from the live site (caravan-student). Deploy from this folder only: npx wrangler deploy
+  // Nov 9, 2026: a Worker now runs first for /api/* (DM audio/video calls via Daily.co, src/routes/dmMeetings.ts);
+  // every other path is served straight from ./site as before.
+  // Secret (not in this file): npx wrangler secret put DAILY_API_KEY
+  "name": "caravan-preview",
+  "main": "src/index.ts",
+  // Nov 10, 2026: rebuild site/index.html (static database script first) and check it before every deploy
+  "build": { "command": "sh build-site.sh" },
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": ["/api/*", "/map", "/map/", "/deals", "/caravan", "/sublease", "/subleases", "/market", "/marketplace", "/academics", "/textbooks", "/tutoring", "/class-help", "/academic-support", "/deals/", "/caravan/", "/sublease/", "/subleases/", "/market/", "/marketplace/", "/academics/", "/textbooks/", "/tutoring/", "/class-help/", "/academic-support/", "/people", "/people/", "/threads", "/threads/", "/colleges", "/colleges/", "/community", "/community/", "/feed", "/feed/", "/explore", "/explore/", "/events", "/events/", "/sponsored-jobs", "/sponsored-jobs/", "/internships", "/internships/", "/full-time", "/full-time/", "/on-campus", "/on-campus/", "/my-jobs", "/my-jobs/", "/jobs", "/jobs/", "/ask", "/ask/"] },
+  "vars": {
+    // Public values (the same ones the page already uses); the publishable key is safe to expose.
+    "SUPABASE_URL": "https://javznbuiujiywzavssiw.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_DSOfwJHKa3wuzWqID9OA8g_7U5fsH1l"
+  }
+}

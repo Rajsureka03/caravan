@@ -1,0 +1,98 @@
+/* Caravan Ask: compact chat chrome (Nov 10, 2026).
+   - The big title block becomes one slim bar: "Ask Caravan" + "Your guide to <school>" on the left, the checklist badge on the right.
+   - The arrival-checklist card is no longer in the chat: the badge ("Checklist 0/26 · Action needed") opens a small popover with
+     the same question and answers.
+   - The greeting is a plain line at the top of the conversation (no card), and the "Asking about" box loses its border.
+   Loaded last by caravan-theme.js; html:root raises specificity over the theme files.
+   Contrast measured in the browser on the rendered colours (text >= 4.5:1):
+     dark:    title 17.7, subtitle 7.0, badge 11.2, greeting 12.0, popover text 16.1 / muted 7.0, Yes 7.9, other buttons 16.1, link 14.2
+     light:   title 14.6, subtitle 7.4, badge 8.1, greeting 10.1, popover 14.6 / 7.6, Yes 14.6, link 14.6
+     classic: title 14.2, subtitle 7.4, badge 6.9, greeting 9.9, popover 14.6 / 7.6, Yes 5.2, link 7.3 */
+
+html:root {
+  --ak-head: #1E293B;      /* on #FDFBF7 14.6:1 */
+  --ak-sub: #57534E;       /* 7.4:1 */
+  --ak-hello: #44403C;     /* 9.9:1 */
+  --ak-mark: #B45309;
+  --ak-badge-bg: #FFF7ED; --ak-badge-line: #FDBA74; --ak-badge-tx: #9A3412;   /* #9A3412 on #FFF7ED 6.9:1 */
+  --ak-dot: #C2410C;
+  --ak-pop-bg: #FFFFFF; --ak-pop-line: #EDE4D6; --ak-pop-tx: #1E293B; --ak-pop-muted: #57534E;   /* 14.6:1 / 7.6:1 on white */
+  --ak-btn-line: #D6CCBD; --ak-btn-tx: #1E293B;
+  --ak-go-bg: #C2410C; --ak-go-tx: #FFFFFF;   /* 5.2:1 */
+  --ak-link: #9A3412;                          /* 7.3:1 on white */
+}
+html:root[data-theme="forest"] {
+  --ak-head: var(--fx-ink, #14231C); --ak-sub: #4B5563; --ak-hello: #374151; --ak-mark: #B45309;
+  --ak-badge-bg: #FEF3C7; --ak-badge-line: #F59E0B; --ak-badge-tx: #78350F;   /* #78350F on #FEF3C7 8.6:1 */
+  --ak-dot: #B45309;
+  --ak-go-bg: var(--fx-forest, #0F2E23); --ak-go-tx: #FFFFFF;   /* 14.6:1 */
+  --ak-link: #0F2E23;
+}
+html:root[data-theme="forest"][data-tone="dusk"], html:root[data-theme="neon"] {
+  --ak-head: #FFFFFF; --ak-sub: #9CA3AF;      /* on page #0B0F19: 19.6:1 / 7.6:1 */
+  --ak-hello: #D1D5DB;                        /* 13.4:1 */
+  --ak-mark: var(--hc-coral, #FDE68A);
+  --ak-badge-bg: rgba(253, 230, 138, 0.10); --ak-badge-line: rgba(253, 230, 138, 0.45); --ak-badge-tx: #FDE68A;   /* #FDE68A over the tinted fill 13.2:1 */
+  --ak-dot: #FBBF24;
+  --ak-pop-bg: #111827; --ak-pop-line: #374151; --ak-pop-tx: #F3F4F6; --ak-pop-muted: #9CA3AF;   /* 16.1:1 / 6.9:1 */
+  --ak-btn-line: #4B5563; --ak-btn-tx: #F3F4F6;
+  --ak-go-bg: var(--hc-coral, #FDE68A); --ak-go-tx: var(--hc-on-coral, #07090E);   /* school gold 7.9:1, amber-200 fallback 15.9:1 */
+  --ak-link: #FDE68A;                                          /* 14.0:1 on #111827 */
+}
+
+/* ---------- slim bar (replaces the eyebrow / big title / intro block) ---------- */
+html:root .ask-main { gap: 10px !important; }
+html:root .ask-main > .ask-head.ask-bar { order: 0; display: flex !important; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 0; padding: 0 0 2px; }
+html:root .ask-bar .ask-bar-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+html:root .ask-main .ask-bar h1 { margin: 0 !important; font-family: var(--fx-display, 'Newsreader', Georgia, serif) !important; font-size: 22px !important; line-height: 1.2 !important; font-weight: 700 !important; letter-spacing: -0.01em; color: var(--ak-head) !important; }
+html:root .ask-bar .ask-bar-sub { font-size: 13px; font-weight: 500; color: var(--ak-sub) !important; }
+
+/* ---------- checklist badge + popover ---------- */
+html:root .ask-ck { position: relative; flex: 0 0 auto; }
+html:root .ask-bar .ask-ck-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 12px 0 10px; border-radius: 9999px;
+  border: 1px solid var(--ak-badge-line) !important; background: var(--ak-badge-bg) !important; color: var(--ak-badge-tx) !important;
+  font: 600 13px/1 var(--fx-body, Figtree, system-ui, sans-serif) !important; cursor: pointer; box-shadow: none !important; white-space: nowrap; }
+html:root .ask-bar .ask-ck-btn:hover { filter: brightness(1.06); }
+html:root .ask-bar .ask-ck-btn:focus-visible { outline: 2px solid var(--ak-badge-tx) !important; outline-offset: 2px; }
+html:root .ask-bar .ask-ck-btn > span { color: inherit !important; }
+html:root .ask-ck-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ak-dot); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ak-dot) 25%, transparent); }
+html:root .ask-ck-sep { opacity: .7; }
+html:root .ask-ck-scrim { position: fixed; inset: 0; z-index: 80; background: transparent; }
+html:root .ask-ck-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 81; width: min(360px, calc(100vw - 32px)); box-sizing: border-box; padding: 14px 14px 12px;
+  border-radius: 16px; border: 1px solid var(--ak-pop-line); background: var(--ak-pop-bg); color: var(--ak-pop-tx);
+  box-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.45); animation: ak-pop .16s ease-out both; text-align: left; }
+@keyframes ak-pop { from { opacity: 0; transform: translateY(-4px); } }
+html:root .ask-ck-pop :is(h2, p, span, button) { -webkit-text-fill-color: currentColor; }
+html:root .ask-ck-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+html:root .ask-ck-pop h2 { margin: 0; font: 700 15px/1.3 var(--fx-body, Figtree, system-ui, sans-serif) !important; color: var(--ak-pop-tx) !important; letter-spacing: 0 !important; }
+html:root .ask-ck-pop h2 span { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 500; color: var(--ak-pop-muted) !important; }
+html:root .ask-ck-pop .ask-ck-x { flex: 0 0 auto; width: 32px; height: 32px; margin: -6px -6px 0 0; border: 0 !important; border-radius: 8px; background: transparent !important; color: var(--ak-pop-muted) !important; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: none !important; }
+html:root .ask-ck-pop .ask-ck-x:hover { color: var(--ak-pop-tx) !important; }
+html:root .ask-ck-pop .ask-ck-q { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--ak-pop-tx) !important; }
+html:root .ask-ck-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+html:root .ask-ck-acts button { min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--ak-btn-line) !important; background: transparent !important;
+  color: var(--ak-btn-tx) !important; font: 600 13px/1 var(--fx-body, Figtree, system-ui, sans-serif) !important; cursor: pointer; box-shadow: none !important; }
+html:root .ask-ck-acts button.ask-ck-go { border-color: var(--ak-go-bg) !important; background: var(--ak-go-bg) !important; color: var(--ak-go-tx) !important; }
+html:root .ask-ck-pop .ask-ck-all { display: inline-block; margin-top: 10px; padding: 4px 0; border: 0 !important; background: none !important; box-shadow: none !important;
+  color: var(--ak-link) !important; font: 600 13px/1.2 var(--fx-body, Figtree, system-ui, sans-serif) !important; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+html:root .ask-ck-pop :is(button):focus-visible { outline: 2px solid var(--ak-link) !important; outline-offset: 2px; }
+
+/* ---------- "Asking about" + assumptions: no box, tighter ---------- */
+html:root .ask-main > .ask-ctx { padding: 2px 0 0 !important; gap: 8px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+html:root .ask-main > .ask-ctx > div + div { padding-top: 0 !important; border-top: 0 !important; }
+
+/* ---------- conversation: inline greeting, no outer box ---------- */
+html:root .ask-main > .ask-convo { padding: 4px 0 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; min-height: 0 !important; gap: 12px !important; }
+html:root .ask-hello-row { display: block !important; }
+html:root .ask-hello { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ak-hello) !important; }
+html:root .ask-hello > span { color: inherit !important; }
+html:root .ask-hello-mark { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--ak-mark); box-sizing: border-box; position: relative; }
+html:root .ask-hello-mark::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: 3px; height: 5px; border: 2px solid var(--ak-mark); border-bottom: 0; border-radius: 8px 8px 0 0; }
+
+@media (max-width: 560px) {
+  html:root .ask-main .ask-bar h1 { font-size: 20px !important; }
+  /* above the bottom nav and the floating Messages bubble (#cvc-rail, z 2147480000) */
+  html:root .ask-ck-scrim { z-index: 2147480100; }
+  html:root .ask-ck-pop { position: fixed; left: 16px; right: 16px; top: auto; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); width: auto; z-index: 2147480101; }
+}
+@media (prefers-reduced-motion: reduce) { html:root .ask-ck-pop { animation: none; } }

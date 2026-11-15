@@ -1,0 +1,699 @@
+{
+ "yale": {
+  "seeds": [
+   "https://yaleconnect.yale.edu/oiss/home",
+   "https://yaleconnect.yale.edu/",
+   "https://world.yale.edu/coming-to-yale/admissions-for-international-students",
+   "https://world.yale.edu/",
+   "https://www.yale.edu/admissions/financial-aid",
+   "https://housing.yale.edu/",
+   "https://hospitality.yale.edu/meal-plans",
+   "https://hospitality.yale.edu/",
+   "https://secretary.yale.edu/student-life/student-groups-and-activities",
+   "https://secretary.yale.edu/",
+   "https://www.yale.edu/",
+   "https://world.yale.edu/coming-to-yale/oiss",
+   "https://www.yale.edu/academics/departments-programs",
+   "https://catalog.yale.edu/ycps/majors-by-disciplines/",
+   "https://catalog.yale.edu/",
+   "https://www.yale.edu/life-yale",
+   "https://www.yale.edu/life-yale/health-wellness",
+   "https://www.yale.edu/life-yale/athletics-recreation",
+   "https://www.yale.edu/calendars"
+  ],
+  "allow": [
+   "yaleconnect.yale.edu",
+   "world.yale.edu",
+   "www.yale.edu/admissions",
+   "housing.yale.edu",
+   "hospitality.yale.edu",
+   "secretary.yale.edu",
+   "www.yale.edu",
+   "www.yale.edu/academics",
+   "catalog.yale.edu",
+   "www.yale.edu/life-yale",
+   "www.yale.edu/calendars"
+  ]
+ },
+ "harvard": {
+  "seeds": [
+   "https://www.hio.harvard.edu/",
+   "https://www.hio.harvard.edu/life-community/welcome-guide",
+   "https://college.harvard.edu/admissions/apply/international-applicants",
+   "https://college.harvard.edu/",
+   "https://college.harvard.edu/admissions/choosing-harvard/affordability",
+   "https://www.hio.harvard.edu/life-community/housing",
+   "https://www.dining.harvard.edu/undergraduate-dining/meal-plans",
+   "https://dso.college.harvard.edu/list-student-organizations",
+   "https://dso.college.harvard.edu/",
+   "https://www.harvard.edu/",
+   "https://www.hio.harvard.edu/resources/overview",
+   "https://www.harvard.edu/programs/",
+   "https://ofa.fas.harvard.edu/student-arts-organizations",
+   "https://ofa.fas.harvard.edu/",
+   "https://www.harvard.edu/campus/athletics/",
+   "https://ccl.harvard.edu/"
+  ],
+  "allow": [
+   "www.hio.harvard.edu",
+   "www.hio.harvard.edu/life-community",
+   "college.harvard.edu",
+   "www.dining.harvard.edu/undergraduate-dining",
+   "dso.college.harvard.edu",
+   "www.harvard.edu",
+   "www.hio.harvard.edu/resources",
+   "www.harvard.edu/programs",
+   "ofa.fas.harvard.edu",
+   "www.harvard.edu/campus",
+   "ccl.harvard.edu"
+  ]
+ },
+ "princeton": {
+  "seeds": [
+   "https://davisic.princeton.edu/",
+   "https://davisic.princeton.edu/new-students-scholars/new-students",
+   "https://www.princeton.edu/admission-aid/international-students",
+   "https://admission.princeton.edu/cost-aid",
+   "https://admission.princeton.edu/",
+   "https://www.princeton.edu/one-community/housing-dining",
+   "https://www.princeton.edu/one-community/activities-organizations",
+   "https://www.princeton.edu/",
+   "https://www.princeton.edu/academics/areas-of-study",
+   "https://www.princeton.edu/academics/course-tools",
+   "https://www.princeton.edu/one-community/student-life",
+   "https://www.princeton.edu/one-community/health-wellness",
+   "https://www.princeton.edu/one-community/athletics",
+   "https://www.princeton.edu/events",
+   "https://www.princeton.edu/academics/career-development"
+  ],
+  "allow": [
+   "davisic.princeton.edu",
+   "www.princeton.edu/admission-aid",
+   "admission.princeton.edu",
+   "www.princeton.edu/one-community",
+   "www.princeton.edu",
+   "www.princeton.edu/academics",
+   "www.princeton.edu/events"
+  ]
+ },
+ "caltech": {
+  "seeds": [
+   "https://international.caltech.edu/about/isp",
+   "https://international.caltech.edu/",
+   "https://www.admissions.caltech.edu/apply/first-year-applicants/international-applicants",
+   "https://www.admissions.caltech.edu/afford",
+   "http://housing.caltech.edu/",
+   "http://dining.caltech.edu/",
+   "https://sfe.caltech.edu/student-engagement/clubs",
+   "https://sfe.caltech.edu/",
+   "https://www.caltech.edu/",
+   "https://registrar.caltech.edu/events/international-student-orientation",
+   "https://registrar.caltech.edu/",
+   "https://www.catalog.caltech.edu/",
+   "https://www.admissions.caltech.edu/why-caltech/student-life/clubs-activities",
+   "https://studentaffairs.caltech.edu/partner-offices",
+   "https://studentaffairs.caltech.edu/"
+  ],
+  "allow": [
+   "international.caltech.edu",
+   "www.admissions.caltech.edu/apply",
+   "www.admissions.caltech.edu/afford",
+   "housing.caltech.edu",
+   "dining.caltech.edu",
+   "sfe.caltech.edu",
+   "www.caltech.edu",
+   "registrar.caltech.edu",
+   "www.catalog.caltech.edu",
+   "www.admissions.caltech.edu/why-caltech",
+   "studentaffairs.caltech.edu"
+  ]
+ },
+ "vanderbilt": {
+  "seeds": [
+   "https://www.vanderbilt.edu/isss/",
+   "https://www.vanderbilt.edu/isss/new-students-and-scholars/new-students/",
+   "https://admissions.vanderbilt.edu/",
+   "https://www.vanderbilt.edu/financialaid",
+   "https://www.vanderbilt.edu/student-life/housing-and-dining/",
+   "https://www.vanderbilt.edu/studentorgs/",
+   "https://www.vanderbilt.edu/",
+   "https://www.vanderbilt.edu/welcome/international-students/",
+   "https://www.vanderbilt.edu/isss/overview-and-timeline/",
+   "https://www.vanderbilt.edu/studentorgs/student-involvement-portal",
+   "https://www.vanderbilt.edu/anchorlink"
+  ],
+  "allow": [
+   "www.vanderbilt.edu/isss",
+   "admissions.vanderbilt.edu",
+   "www.vanderbilt.edu/financialaid",
+   "www.vanderbilt.edu/student-life",
+   "www.vanderbilt.edu/studentorgs",
+   "www.vanderbilt.edu",
+   "www.vanderbilt.edu/welcome",
+   "www.vanderbilt.edu/anchorlink"
+  ]
+ },
+ "dartmouth": {
+  "seeds": [
+   "https://ovis-intl.dartmouth.edu/",
+   "https://home.dartmouth.edu/admissions",
+   "https://home.dartmouth.edu/",
+   "https://home.dartmouth.edu/financial-aid",
+   "https://home.dartmouth.edu/campus-life/residential-life",
+   "https://dining.dartmouth.edu/dining-plans/dining-plan-options",
+   "https://dining.dartmouth.edu/",
+   "https://home.dartmouth.edu/campus-life/student-groups-activities",
+   "https://www.dartmouth.edu/",
+   "https://admissions.dartmouth.edu/glossary-question/who-considered-international-student-dartmouth",
+   "https://admissions.dartmouth.edu/",
+   "https://ovis-intl.dartmouth.edu/visas-travel/visas",
+   "https://www.dartmouth.edu/reg/catalog",
+   "https://students.dartmouth.edu/opal/about/resources/student-organizations",
+   "https://students.dartmouth.edu/",
+   "https://sites.dartmouth.edu/"
+  ],
+  "allow": [
+   "ovis-intl.dartmouth.edu",
+   "home.dartmouth.edu",
+   "dining.dartmouth.edu",
+   "www.dartmouth.edu",
+   "admissions.dartmouth.edu",
+   "www.dartmouth.edu/reg",
+   "students.dartmouth.edu",
+   "sites.dartmouth.edu"
+  ]
+ },
+ "rice": {
+  "seeds": [
+   "https://oiss.rice.edu/",
+   "https://oiss.rice.edu/prearrivalinfo",
+   "https://admission.rice.edu",
+   "https://admission.rice.edu/",
+   "https://financialaid.rice.edu",
+   "https://financialaid.rice.edu/",
+   "https://studentlife.rice.edu/",
+   "https://dining.rice.edu/",
+   "https://ga.rice.edu/undergraduate-students/student-services-organizations/clubs-organizations/",
+   "https://ga.rice.edu/",
+   "https://www.rice.edu/",
+   "https://ga.rice.edu/graduate-students/student-services-organizations/clubs-organizations/"
+  ],
+  "allow": [
+   "oiss.rice.edu",
+   "admission.rice.edu",
+   "financialaid.rice.edu",
+   "studentlife.rice.edu",
+   "dining.rice.edu",
+   "ga.rice.edu",
+   "www.rice.edu"
+  ]
+ },
+ "brown": {
+  "seeds": [
+   "https://oisss.brown.edu/",
+   "https://isss.brown.edu/",
+   "https://isss.brown.edu/international-students/new-student-guide",
+   "https://admission.brown.edu/",
+   "https://www.brown.edu/admission/tuition-aid",
+   "https://www.brown.edu/life-brown/housing-dining",
+   "https://www.brown.edu/life-brown/student-organizations",
+   "https://www.brown.edu/",
+   "https://bulletin.brown.edu/",
+   "https://studentactivities.brown.edu/student-groups",
+   "https://studentactivities.brown.edu/"
+  ],
+  "allow": [
+   "oisss.brown.edu",
+   "isss.brown.edu",
+   "admission.brown.edu",
+   "www.brown.edu/admission",
+   "www.brown.edu/life-brown",
+   "www.brown.edu",
+   "bulletin.brown.edu",
+   "studentactivities.brown.edu"
+  ]
+ },
+ "washu": {
+  "seeds": [
+   "https://oiss.washu.edu/",
+   "https://oiss.washu.edu/getting-started/",
+   "http://admissions.washu.edu/",
+   "https://financialaid.washu.edu/",
+   "https://reslife.washu.edu",
+   "https://reslife.washu.edu/",
+   "https://washu.edu/life-at-washu/dining-and-housing/",
+   "https://campuslife.washu.edu/get-involved/student-groups/",
+   "https://campuslife.washu.edu/",
+   "https://www.washu.edu/"
+  ],
+  "allow": [
+   "oiss.washu.edu",
+   "admissions.washu.edu",
+   "financialaid.washu.edu",
+   "reslife.washu.edu",
+   "washu.edu/life-at-washu",
+   "campuslife.washu.edu",
+   "www.washu.edu"
+  ]
+ },
+ "hmc": {
+  "seeds": [
+   "https://hmc.edu/international-students",
+   "https://www.hmc.edu/international-students/admitted-students/",
+   "https://www.hmc.edu/admission/",
+   "https://www.hmc.edu/admission/afford/",
+   "https://www.hmc.edu/residential/",
+   "https://www.hmc.edu/dco/?p=130",
+   "https://www.hmc.edu/campus-life/student-organizations/",
+   "https://www.hmc.edu/",
+   "https://www.hmc.edu/admission/discover/academic/",
+   "https://www.hmc.edu/ashmc/chartered-clubs/"
+  ],
+  "allow": [
+   "hmc.edu/international-students",
+   "www.hmc.edu/international-students",
+   "www.hmc.edu/admission",
+   "www.hmc.edu/residential",
+   "www.hmc.edu/dco",
+   "www.hmc.edu/campus-life",
+   "www.hmc.edu",
+   "www.hmc.edu/ashmc"
+  ]
+ },
+ "uchicago": {
+  "seeds": [
+   "https://internationalaffairs.uchicago.edu",
+   "https://internationalaffairs.uchicago.edu/",
+   "https://collegeadmissions.uchicago.edu/campus-life/international-students",
+   "https://collegeadmissions.uchicago.edu/",
+   "https://financialaid.uchicago.edu/undergraduate/how-aid-works/types-of-aid/undergraduate-international-aid/",
+   "https://financialaid.uchicago.edu/",
+   "https://financialaid.uchicago.edu/undergraduate/how-aid-works/undergraduate-costs/food-and-housing/",
+   "https://dining.uchicago.edu/page/meal-plans",
+   "https://dining.uchicago.edu/",
+   "https://leadership.uchicago.edu/get-involved/recognized-student-organizations-rso",
+   "https://leadership.uchicago.edu/",
+   "https://www.uchicago.edu/",
+   "https://college.uchicago.edu/academics/programs-study",
+   "https://college.uchicago.edu/",
+   "https://leadership.uchicago.edu/get-involved/blueprint"
+  ],
+  "allow": [
+   "internationalaffairs.uchicago.edu",
+   "collegeadmissions.uchicago.edu",
+   "financialaid.uchicago.edu",
+   "dining.uchicago.edu",
+   "leadership.uchicago.edu",
+   "www.uchicago.edu",
+   "college.uchicago.edu"
+  ]
+ },
+ "jhu": {
+  "seeds": [
+   "https://ois.jhu.edu/",
+   "https://apply.jhu.edu/international-applicants",
+   "https://apply.jhu.edu/",
+   "https://e-catalogue.jhu.edu/university-wide-policies-information/admission-aid/tuition-fees",
+   "https://e-catalogue.jhu.edu/",
+   "https://www.jhu.edu/life/housing-dining/",
+   "https://studentaffairs.jhu.edu/dining/meal-plans/first-year/",
+   "https://studentaffairs.jhu.edu/",
+   "https://studentaffairs.jhu.edu/leed/student-organizations",
+   "https://www.jhu.edu/"
+  ],
+  "allow": [
+   "ois.jhu.edu",
+   "apply.jhu.edu",
+   "e-catalogue.jhu.edu",
+   "www.jhu.edu/life",
+   "studentaffairs.jhu.edu",
+   "www.jhu.edu"
+  ]
+ },
+ "pomona": {
+  "seeds": [
+   "https://www.pomona.edu/international-student-scholar-services",
+   "https://www.pomona.edu/admissions/apply/international-applicants/international-applicant-faqs",
+   "https://www.pomona.edu/financial-aid/cost",
+   "https://www.pomona.edu/life-at-pomona",
+   "https://www.pomona.edu/administration/dining/menus/frank",
+   "https://www.pomona.edu/node/3030",
+   "https://www.pomona.edu/"
+  ],
+  "allow": [
+   "www.pomona.edu/international-student-scholar-services",
+   "www.pomona.edu/admissions",
+   "www.pomona.edu/financial-aid",
+   "www.pomona.edu/life-at-pomona",
+   "www.pomona.edu/administration",
+   "www.pomona.edu/node",
+   "www.pomona.edu"
+  ]
+ },
+ "cmc": {
+  "seeds": [
+   "https://www.cmc.edu/admission",
+   "https://www.cmc.edu/financial-aid",
+   "https://www.cmc.edu/dean-of-students/reslife",
+   "https://www.cmc.edu/student-life/residential-life/dining",
+   "https://www.cmc.edu/student-life/student-engagement/student-involvement",
+   "https://www.cmc.edu/",
+   "https://www.cmc.edu/student-life/student-engagement"
+  ],
+  "allow": [
+   "www.cmc.edu/admission",
+   "www.cmc.edu/financial-aid",
+   "www.cmc.edu/dean-of-students",
+   "www.cmc.edu/student-life",
+   "www.cmc.edu"
+  ]
+ },
+ "georgetown": {
+  "seeds": [
+   "https://globalservices.georgetown.edu",
+   "https://globalservices.georgetown.edu/",
+   "https://uadmissions.georgetown.edu/applying/international/",
+   "https://uadmissions.georgetown.edu/",
+   "https://studentaccounts.georgetown.edu/tuition/undergraduate/",
+   "https://studentaccounts.georgetown.edu/",
+   "https://residentialliving.georgetown.edu/move/new",
+   "https://residentialliving.georgetown.edu/",
+   "https://getinvolved.georgetown.edu/student-organizations/",
+   "https://getinvolved.georgetown.edu/",
+   "https://www.georgetown.edu/",
+   "https://bulletin.georgetown.edu/"
+  ],
+  "allow": [
+   "globalservices.georgetown.edu",
+   "uadmissions.georgetown.edu",
+   "studentaccounts.georgetown.edu",
+   "residentialliving.georgetown.edu",
+   "getinvolved.georgetown.edu",
+   "www.georgetown.edu",
+   "bulletin.georgetown.edu"
+  ]
+ },
+ "northwestern": {
+  "seeds": [
+   "https://www.northwestern.edu/international/",
+   "https://admissions.northwestern.edu/",
+   "https://undergradaid.northwestern.edu/",
+   "https://www.northwestern.edu/living/incoming-undergraduates/housing-assignments/",
+   "https://www.northwestern.edu/norris/",
+   "https://www.northwestern.edu/studentorgs/students/",
+   "https://www.northwestern.edu/",
+   "https://admit.northwestern.edu/explore-northwestern/find-your-activities",
+   "https://admit.northwestern.edu/",
+   "https://planitpurple.northwestern.edu/"
+  ],
+  "allow": [
+   "www.northwestern.edu/international",
+   "admissions.northwestern.edu",
+   "undergradaid.northwestern.edu",
+   "www.northwestern.edu/living",
+   "www.northwestern.edu/norris",
+   "www.northwestern.edu/studentorgs",
+   "www.northwestern.edu",
+   "admit.northwestern.edu",
+   "planitpurple.northwestern.edu"
+  ]
+ },
+ "ufl": {
+  "seeds": [
+   "https://internationalcenter.ufl.edu/",
+   "https://admissions.ufl.edu/apply/freshman/international",
+   "https://admissions.ufl.edu/",
+   "https://www.sfa.ufl.edu/",
+   "https://www.ufl.edu/life-at-uf/housing/",
+   "https://www.ufl.edu/",
+   "https://internationalcenter.ufl.edu/about-ufic/our-services",
+   "https://orgs.studentinvolvement.ufl.edu/"
+  ],
+  "allow": [
+   "internationalcenter.ufl.edu",
+   "admissions.ufl.edu",
+   "www.sfa.ufl.edu",
+   "www.ufl.edu/life-at-uf",
+   "www.ufl.edu",
+   "orgs.studentinvolvement.ufl.edu"
+  ]
+ },
+ "emory": {
+  "seeds": [
+   "https://isss.emory.edu/",
+   "https://isss.emory.edu/students/new-students",
+   "https://www.emory.edu/admission-and-aid",
+   "https://isss.emory.edu/life-in-the-us/housing",
+   "https://dining.emory.edu/dining-plan/students/first-year-student.html",
+   "https://dining.emory.edu/",
+   "https://lead.emory.edu/student-organizations/get-involved/explore-student-organizations.html",
+   "https://lead.emory.edu/",
+   "https://www.emory.edu/",
+   "https://lead.emory.edu/student-organizations/index.html"
+  ],
+  "allow": [
+   "isss.emory.edu",
+   "www.emory.edu/admission-and-aid",
+   "dining.emory.edu",
+   "lead.emory.edu",
+   "www.emory.edu"
+  ]
+ },
+ "swarthmore": {
+  "seeds": [
+   "https://www.swarthmore.edu/international-center",
+   "https://www.swarthmore.edu/admissions-aid/international-students",
+   "https://www.swarthmore.edu/financial-aid",
+   "https://www.swarthmore.edu/living-swarthmore",
+   "https://www.swarthmore.edu/swarthmore-dining/meal-plans",
+   "https://www.swarthmore.edu/living-swarthmore/swarthmore-student-organizations",
+   "https://www.swarthmore.edu/",
+   "https://www.swarthmore.edu/international-student-center/current-students",
+   "https://www.swarthmore.edu/living-swarthmore/clubs-activities",
+   "https://clubs.sccs.swarthmore.edu/clubs",
+   "https://clubs.sccs.swarthmore.edu/"
+  ],
+  "allow": [
+   "www.swarthmore.edu/international-center",
+   "www.swarthmore.edu/admissions-aid",
+   "www.swarthmore.edu/financial-aid",
+   "www.swarthmore.edu/living-swarthmore",
+   "www.swarthmore.edu/swarthmore-dining",
+   "www.swarthmore.edu",
+   "www.swarthmore.edu/international-student-center",
+   "clubs.sccs.swarthmore.edu"
+  ]
+ },
+ "unc": {
+  "seeds": [
+   "https://isss.unc.edu/",
+   "https://isss.unc.edu/newstudent/",
+   "https://admissions.unc.edu/apply/international-students/",
+   "https://admissions.unc.edu/",
+   "https://studentaid.unc.edu/incoming/costs/",
+   "https://studentaid.unc.edu/",
+   "https://housing.unc.edu/live/future-residents/first-year-students",
+   "https://housing.unc.edu/",
+   "https://housing.unc.edu/carolina-housing-blog/welcome-to-the-table-a-first-year-guide-to-carolina-dining-services",
+   "https://carolinaunion.unc.edu/departments/student-life-leadership/student-organizations/find-organization/",
+   "https://carolinaunion.unc.edu/",
+   "https://www.unc.edu/"
+  ],
+  "allow": [
+   "isss.unc.edu",
+   "admissions.unc.edu",
+   "studentaid.unc.edu",
+   "housing.unc.edu",
+   "carolinaunion.unc.edu",
+   "www.unc.edu"
+  ]
+ },
+ "davidson": {
+  "seeds": [
+   "https://www.davidson.edu/offices-and-services/international-student-programs",
+   "https://www.davidson.edu/admission-and-financial-aid/apply/international-applicants",
+   "https://www.davidson.edu/admission-and-financial-aid/cost-attendance",
+   "https://www.davidson.edu/offices-and-services/residence-life",
+   "https://www.davidson.edu/offices-and-services/dining",
+   "https://www.davidson.edu/offices-and-services/student-activities/student-organizations",
+   "https://www.davidson.edu/",
+   "https://www.davidson.edu/offices-and-services/international-student-programs/new-international-students",
+   "https://collegecatalog.davidson.edu/",
+   "https://www.davidson.edu/offices-and-services/student-activities/student-organizations/affinity-identity-organizations",
+   "https://davidson.edu/offices-and-services/student-activities/student-organizations"
+  ],
+  "allow": [
+   "www.davidson.edu/offices-and-services",
+   "www.davidson.edu/admission-and-financial-aid",
+   "www.davidson.edu",
+   "collegecatalog.davidson.edu",
+   "davidson.edu/offices-and-services"
+  ]
+ },
+ "middlebury": {
+  "seeds": [
+   "https://www.middlebury.edu/international-student-and-scholar-services",
+   "https://www.middlebury.edu/college/admissions",
+   "https://www.middlebury.edu/college/admissions/financial-aid",
+   "https://www.middlebury.edu/college/student-life/community-living",
+   "https://www.middlebury.edu/dining-services/general-information",
+   "https://www.middlebury.edu/college/student-life/get-involved",
+   "https://www.middlebury.edu/",
+   "https://www.middlebury.edu/international-student-and-scholar-services/students",
+   "https://www.middlebury.edu/college/academics/majors-minors",
+   "https://www.middlebury.edu/college/student-life/student-activities"
+  ],
+  "allow": [
+   "www.middlebury.edu/international-student-and-scholar-services",
+   "www.middlebury.edu/college",
+   "www.middlebury.edu/dining-services",
+   "www.middlebury.edu"
+  ]
+ },
+ "amherst": {
+  "seeds": [
+   "https://careers.amherst.edu/resources/office-of-immigration-services/",
+   "https://careers.amherst.edu/",
+   "https://www.amherst.edu/offices/immigration-services",
+   "https://www.amherst.edu/offices/immigration-services/international-student-resources",
+   "https://www.amherst.edu/admission",
+   "https://www.amherst.edu/tuition",
+   "https://www.amherst.edu/campuslife/housing-dining",
+   "https://www.amherst.edu/campuslife/our-community",
+   "https://www.amherst.edu/",
+   "https://www.amherst.edu/academiclife/college-catalog",
+   "https://www.amherst.edu/academiclife/departments",
+   "https://www.amherst.edu/campuslife/aas",
+   "https://www.amherst.edu/campuslife"
+  ],
+  "allow": [
+   "careers.amherst.edu",
+   "www.amherst.edu/offices",
+   "www.amherst.edu/admission",
+   "www.amherst.edu/tuition",
+   "www.amherst.edu/campuslife",
+   "www.amherst.edu",
+   "www.amherst.edu/academiclife"
+  ]
+ },
+ "tufts": {
+  "seeds": [
+   "https://icenter.tufts.edu/",
+   "https://icenter.tufts.edu/get-started/checklist-for-new-students/",
+   "https://admissions.tufts.edu/",
+   "https://www.tufts.edu/admissions/financial-aid",
+   "https://icenter.tufts.edu/practical-matters/housing-resources/",
+   "https://dining.tufts.edu/your-meal-plan/new-prospective-students",
+   "https://dining.tufts.edu/",
+   "https://students.tufts.edu/student-organizations",
+   "https://students.tufts.edu/",
+   "https://www.tufts.edu/",
+   "https://global.tufts.edu/international-students-and-scholars",
+   "https://global.tufts.edu/"
+  ],
+  "allow": [
+   "icenter.tufts.edu",
+   "admissions.tufts.edu",
+   "www.tufts.edu/admissions",
+   "dining.tufts.edu",
+   "students.tufts.edu",
+   "www.tufts.edu",
+   "global.tufts.edu"
+  ]
+ },
+ "wellesley": {
+  "seeds": [
+   "https://www.wellesley.edu/international",
+   "https://www.wellesley.edu/admission-aid/apply",
+   "https://www.wellesley.edu/admission-aid/student-financial-services",
+   "https://www.wellesley.edu/life-at-wellesley/housing",
+   "https://www.wellesley.edu/life-at-wellesley/campus-dining",
+   "https://www.wellesley.edu/life-at-wellesley/community",
+   "https://www.wellesley.edu/",
+   "https://www1.wellesley.edu/international/current",
+   "https://www1.wellesley.edu/",
+   "https://www1.wellesley.edu/studentlife/campus/clubs",
+   "https://www.wellesley.edu/international/slater-student-org"
+  ],
+  "allow": [
+   "www.wellesley.edu/international",
+   "www.wellesley.edu/admission-aid",
+   "www.wellesley.edu/life-at-wellesley",
+   "www.wellesley.edu",
+   "www1.wellesley.edu"
+  ]
+ },
+ "barnard": {
+  "seeds": [
+   "https://barnard.edu/international-student-services",
+   "https://barnard.edu/international-students",
+   "https://barnard.edu/admissions-aid",
+   "https://catalog.barnard.edu/barnard-college/student-life-services/residential-life/",
+   "https://catalog.barnard.edu/",
+   "https://barnard.edu/bursar/meal-plan-faq",
+   "https://barnard.edu/student-organizations",
+   "https://www.barnard.edu/"
+  ],
+  "allow": [
+   "barnard.edu/international-student-services",
+   "barnard.edu/international-students",
+   "barnard.edu/admissions-aid",
+   "catalog.barnard.edu",
+   "barnard.edu/bursar",
+   "www.barnard.edu"
+  ]
+ },
+ "gsu": {
+  "seeds": [
+   "https://isss.gsu.edu/",
+   "https://isss.gsu.edu/incoming-students/",
+   "https://admissions.gsu.edu/bachelors-degree/apply/international/",
+   "https://admissions.gsu.edu/",
+   "https://admissions.gsu.edu/tuition/",
+   "https://isss.gsu.edu/incoming-students/step-2-pre-arrival/review-housing-options-meal-plans/"
+  ],
+  "allow": [
+   "isss.gsu.edu",
+   "admissions.gsu.edu"
+  ]
+ },
+ "uga": {
+  "seeds": [
+   "https://admissions.uga.edu/apply/other-applicants/international-students/",
+   "https://admissions.uga.edu/",
+   "https://osfa.uga.edu/costs/",
+   "https://osfa.uga.edu/",
+   "https://housing.uga.edu/",
+   "https://dining.uga.edu/meal-plans/first-year-students-living-on-campus/",
+   "https://dining.uga.edu/",
+   "https://els.uga.edu/"
+  ],
+  "allow": [
+   "admissions.uga.edu",
+   "osfa.uga.edu",
+   "housing.uga.edu",
+   "dining.uga.edu",
+   "els.uga.edu"
+  ]
+ },
+ "us": {
+  "seeds": [
+   "https://studyinthestates.dhs.gov/students",
+   "https://studyinthestates.dhs.gov/students/work",
+   "https://studyinthestates.dhs.gov/students/prepare",
+   "https://www.ice.gov/sevis/i901",
+   "https://www.ice.gov/sevis",
+   "https://www.uscis.gov/working-in-the-united-states/students-and-exchange-visitors/optional-practical-training-opt-for-f-1-students",
+   "https://www.uscis.gov/working-in-the-united-states/students-and-exchange-visitors/students-and-employment",
+   "https://www.irs.gov/individuals/international-taxpayers/foreign-students-scholars-teachers-researchers-and-exchange-visitors",
+   "https://www.irs.gov/individuals/international-taxpayers/taxation-of-nonresident-aliens"
+  ],
+  "allow": [
+   "studyinthestates.dhs.gov/students",
+   "studyinthestates.dhs.gov/sevis-help-hub",
+   "www.ice.gov/sevis",
+   "www.uscis.gov/working-in-the-united-states/students-and-exchange-visitors",
+   "www.irs.gov/individuals/international-taxpayers"
+  ]
+ }
+}

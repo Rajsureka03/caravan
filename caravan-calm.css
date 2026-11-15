@@ -1,0 +1,108 @@
+/* Caravan calm layer (Nov 12, 2026): "calm & responsive, never busy". Loaded last (caravan-theme.js), Forest look only.
+   Restraint rules
+   - Nothing on content pages moves unless the student touches it: no loops, pulses, shimmer or pointer-following light.
+     Expressive motion is kept for real milestones only: the mascot connection screen and checklist milestones.
+   - Motion is fast and compositor-only (transform, opacity): 150ms micro-feedback, 180ms state glides, 200ms overlays.
+   - School colour is spent on focal points only (active tab, primary button, focus ring) plus a 7% wash at the top
+     of the page. Cards and backgrounds stay neutral.
+   Timing tokens: --calm-fast 150ms ease-out · --calm-base 180ms ease-out · --calm-overlay 200ms cubic-bezier(.16,1,.3,1)
+   Elevation (dark look): canvas #080D1A · cards #0F172A · overlays #1E293B · hairline rgba(255,255,255,.08) */
+
+:root {
+  --calm-fast: 150ms;
+  --calm-base: 180ms;
+  --calm-overlay: 200ms;
+  --calm-ease: cubic-bezier(0.2, 0, 0, 1);        /* ease-out for micro-feedback and glides */
+  --calm-out: cubic-bezier(0.16, 1, 0.3, 1);      /* overlays: quick start, soft landing, no overshoot */
+  --fx-dur: 150ms;                                /* the Forest theme's single transition token */
+  --fx-press: scale(0.98);
+  --fx-lift: none;
+}
+
+/* ---------- 1. Elevation: three quiet tiers + hairlines (dark look) ---------- */
+html[data-theme="forest"][data-tone="dusk"] {
+  --hc-canvas: #080D1A;
+  --hc-card: #0F172A;
+  --hc-hover: #1E293B;
+  --hc-elev: #1E293B;
+  --hc-line-soft: rgba(255, 255, 255, 0.08);
+  --hc-hair: rgba(255, 255, 255, 0.08);
+  --hc-hair-hi: rgba(255, 255, 255, 0.16);
+  --surface: #0F172A;
+  --fx-card: #0F172A;
+  --n-50: #080D1A;
+  --fx-cream: #080D1A;
+  background-color: #080D1A !important;
+}
+/* the canvas colour is set on <html> only: a background on <body> makes the theme tagger read the whole page as a dark "deep" block */
+/* a faint school-colour wash at the very top of the page (static, 7%), the only ambient colour */
+html[data-theme="forest"][data-tone="dusk"] body::before {
+  content: ""; position: fixed; left: 0; right: 0; top: 0; height: 360px; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--hc-coral-hi, #FB923C) 7%, transparent), transparent);
+}
+html[data-theme="forest"][data-tone="dusk"] header.cv-top { background: rgba(8, 13, 26, 0.94) !important; border-bottom-color: var(--hc-hair) !important; }
+/* cards: hairline edge, no lift; on hover the edge brightens (pointer devices) */
+html[data-theme="forest"][data-tone="dusk"] :is(article, [data-cv-card], .card, .cve-card, .cvj-card, .cvd-card, .cvf-card, .cvm-card) { border-color: var(--hc-hair) !important; }
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="forest"][data-tone="dusk"] :is(article, [data-cv-card], .card, .cve-card, .cvj-card, .cvd-card, .cvf-card, .cvm-card):hover { border-color: var(--hc-hair-hi) !important; }
+}
+html[data-theme="forest"] :is(.cve-card, .cvj-card, .cvd-card, .cvf-card, .cvm-card, .card, article, [data-cv-card])[data-nx-bd]:hover { transform: none !important; }
+html[data-theme="forest"] :is(article, [data-cv-card], .card, .cva a.res)[data-nx-bd]:not(#cvm .card):active { transform: none !important; }
+/* overlays sit one tier up */
+html[data-theme="forest"][data-tone="dusk"] :is(#cvc, #cvm.opened) { background: var(--hc-elev) !important; border-left: 1px solid var(--hc-hair) !important; }
+html[data-theme="forest"][data-tone="dusk"] .cvmk-ov.mk2ov { --mk-card: #1E293B; --mk-fill: #0F172A; --mk-line: rgba(255, 255, 255, 0.08); --mk-line2: rgba(255, 255, 255, 0.14); }
+html[data-theme="forest"][data-tone="dusk"] .cvmk { --mk-card: #0F172A; --mk-line: rgba(255, 255, 255, 0.08); --mk-fill: #1E293B; --mk-page: #080D1A; }
+
+/* ---------- 2. Motion tokens on the shared controls ---------- */
+html[data-theme="forest"] :is(button, [role="button"], [role="tab"], a, input, select, textarea, summary, .chip, article, [data-cv-card], .card) {
+  transition-duration: var(--calm-fast) !important;
+  transition-timing-function: var(--calm-ease) !important;
+}
+/* press: an immediate, small scale on every button (not on cards or links) */
+html[data-theme="forest"] :is(button, [role="button"], a[data-nx-bg], a[data-nx-bd="brand"]):not(:disabled):not([aria-disabled="true"]):active { transform: scale(0.98) !important; }
+html[data-theme="forest"] :is(button, [role="button"]) { transition-property: background-color, border-color, color, box-shadow, transform, opacity !important; }
+
+/* ---------- 3. Overlays: 200ms in, quick out, gentle backdrop fade, no bounce ---------- */
+html[data-theme="forest"] #cvc { animation-duration: var(--calm-overlay) !important; animation-timing-function: var(--calm-out) !important; }
+html[data-theme="forest"] #cvc-scrim { animation-duration: var(--calm-overlay) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-theme="forest"] :is(#cvc.out, #cvc-scrim.out) { animation-duration: 160ms !important; }
+html[data-theme="forest"] #cvm.opened { animation-duration: var(--calm-overlay) !important; animation-timing-function: var(--calm-out) !important; }
+html body .cvmk-ov.mk2ov.mk2ov { opacity: 0; transition: opacity var(--calm-overlay) ease-out !important; }
+html body .cvmk-ov.mk2ov.mk2ov.in { opacity: 1; }
+html body .cvmk-ov.mk2ov.mk2ov.out { opacity: 0; transition-duration: 160ms !important; }
+html body .cvmk-ov.mk2ov.mk2ov .dlg.mk2 { transition: transform var(--calm-overlay) var(--calm-out), opacity var(--calm-overlay) var(--calm-out) !important; }
+html body .cvmk-ov.mk2ov.mk2ov.out .dlg.mk2 { transform: translateY(8px) !important; opacity: 0 !important; transition-duration: 160ms !important; }
+
+/* ---------- 4. Still skeletons (no shimmer) and still status dots ---------- */
+.cva .skel, .cvd .skel, #cvc .sav, #cvc .sl i { animation: none !important; background: rgba(120, 113, 100, 0.12) !important; }
+html[data-tone="dusk"] :is(.cva .skel, .cvd .skel, #cvc .sav, #cvc .sl i) { background: rgba(255, 255, 255, 0.05) !important; }
+:is(#cvc .pres.online, #cvc-rail .pres.online)::after { animation: none !important; opacity: 0.55; }
+.cvdm .dot { animation: none !important; }
+.calm-skel { display: block; border-radius: 12px; background: rgba(120, 113, 100, 0.12); }
+html[data-tone="dusk"] .calm-skel { background: rgba(255, 255, 255, 0.05); }
+.calm-skel-row { display: flex; gap: 12px; align-items: center; padding: 12px 0; }
+.calm-skel-row .calm-skel:first-child { flex: 0 0 44px; height: 44px; }
+.calm-skel-row .calm-skel + div { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+
+/* ---------- 5. Gliding active indicator (caravan-calm.js) ---------- */
+[data-calm] { position: relative; }
+[data-calm] > .calm-ind { position: absolute; left: 0; top: 0; pointer-events: none; transform-origin: 0 0; will-change: transform; }
+[data-calm="bar"] > .calm-ind { height: 2px; border-radius: 2px; background: var(--hc-coral-hi, var(--accent, #D97706)); }
+[data-calm="pill"] > .calm-ind { z-index: 0; border-radius: 999px; background: var(--hc-coral-soft); box-shadow: inset 0 0 0 1.5px var(--hc-coral-hi); }
+html[data-tone="dusk"] [data-calm="pill"] > :is(button, a) { position: relative; z-index: 1; }
+html[data-theme="forest"][data-tone="dusk"] [data-calm="pill"][data-calm="pill"][data-calm="pill"] > :is(button, a):is([aria-current="page"], [aria-current="true"], [aria-pressed="true"]) { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }   /* the indicator draws the wash and edge */
+
+/* ---------- 6. Browser surfaces in the palette ---------- */
+html[data-theme="forest"][data-tone="dusk"] ::selection { background: color-mix(in srgb, var(--hc-coral-hi, #FB923C) 35%, transparent); color: #FFFFFF; }
+html[data-theme="forest"][data-tone="dusk"] { scrollbar-color: #334155 #080D1A; caret-color: var(--hc-coral-hi, #FB923C); }
+html[data-theme="forest"][data-tone="dusk"] :focus-visible { outline-color: var(--hc-coral-hi, #FB923C); }
+
+/* ---------- 7. Reduced motion: nothing moves ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html *, html *::before, html *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  html [data-calm] > .calm-ind { transition: none !important; }
+}
+html[data-theme="forest"][data-tone="dusk"] .cv-map { --m-surface: #0F172A; --m-soft: #131D33; }   /* the map's panels on the card tier */
+/* a selected filter pill whose classic colour was a light tint got read as a "tag" by the theme tagger and dropped to
+   12px; selected pills keep their siblings' size and weight */
+html[data-theme="forest"] button[data-nx-bg^="tint-"]:is([aria-pressed], [aria-current]) { font-size: 14px !important; font-weight: 600 !important; line-height: 1.3 !important; }

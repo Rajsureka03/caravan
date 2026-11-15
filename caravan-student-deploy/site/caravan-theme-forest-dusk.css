@@ -1,0 +1,234 @@
+/* Caravan dark look, high-contrast palette (Nov 8, 2026): the default.
+   Forest's structure, spacing, motion and drawers on a near-black canvas, with solid slate cards, white headings,
+   one coral-orange action colour, indigo for meaningful tags and mint for positive / live signals. No gradients.
+   Loaded after caravan-theme-forest.css, only when caravan-theme.js sets <html data-theme="forest" data-tone="dusk">
+   (the tone keeps its internal name 'dusk'; the menu calls it "Dark"). Light Forest = the page without this file.
+   Most of Forest runs on the n-50..n-950 ramp, so the ramp is inverted here (n-50 = canvas, n-900 = white);
+   the rules below fix places where Forest uses n-900 / --fx-forest as a FILL (header, buttons, drawer cover).
+
+   Contrast (WCAG): #FFFFFF / #F3F4F6 / #9CA3AF on #111827 = 17.7 / 16.1 / 6.9 : 1; on #07090E higher.
+   #07090E on #F97316 (buttons) = 7.0 : 1. #FB923C (orange text) on #111827 = 7.6 : 1. #A5B4FC (indigo tag text)
+   on its tint over #111827 > 8 : 1. #34D399 on #111827 = 9.3 : 1. */
+
+/* ---------- 1. Tokens ---------- */
+html[data-theme="forest"][data-tone="dusk"] {
+  --hc-canvas: #07090E; --hc-card: #111827; --hc-hover: #1F2937; --hc-line: #374151; --hc-line-soft: #1F2937;
+  --hc-head: #FFFFFF; --hc-body: #F3F4F6; --hc-muted: #9CA3AF;
+  --hc-coral: #F97316; --hc-coral-hi: #FB923C; --hc-coral-hover: #FB923C; --hc-on-coral: #07090E; --hc-coral-soft: rgba(249, 115, 22, 0.14); --hc-coral-halo: rgba(249, 115, 22, 0.22);
+  --hc-indigo: #818CF8; --hc-indigo-text: #A5B4FC; --hc-indigo-bg: rgba(129, 140, 248, 0.14); --hc-indigo-line: rgba(129, 140, 248, 0.4);
+  --hc-mint: #34D399;
+  --n-50: #07090E;  --n-100: #1F2937; --n-150: #1F2937; --n-200: #374151; --n-300: #4B5563;
+  --n-400: #6B7280; --n-500: #9CA3AF; --n-600: #9CA3AF; --n-700: #D1D5DB; --n-800: #F3F4F6;
+  --n-900: #FFFFFF; --n-950: #FFFFFF;
+  --surface: #111827;
+  --accent: #F97316; --accent-on-dark: #F97316; --accent-strong: #FB923C;
+  --accent-soft: rgba(249, 115, 22, 0.14); --accent-line: rgba(249, 115, 22, 0.5);
+  --danger: #F87171; --danger-soft: rgba(248, 113, 113, 0.12);
+  --fx-card: #111827;
+  --fx-cream: #07090E;            /* text ON light fills (Forest used cream on dark green) */
+  --fx-amber-2: #F97316;          /* focus + highlight role */
+  --fx-s1: none;
+  --fx-s2: 0 12px 28px -12px rgba(0, 0, 0, 0.8);
+  --fx-s3: 0 30px 70px -20px rgba(0, 0, 0, 0.85);
+  --fx-focus-ring: 0 0 0 3px rgba(249, 115, 22, 0.28);
+  --shadow-1: none; --shadow-2: var(--fx-s2); --shadow-3: var(--fx-s3);
+  --focus-ring: var(--fx-focus-ring);
+  --scrim: rgba(0, 0, 0, 0.66);
+  color-scheme: dark;
+}
+
+/* ---------- 2. Canvas + text ---------- */
+html[data-theme="forest"][data-tone="dusk"], html[data-theme="forest"][data-tone="dusk"] body { background: var(--hc-canvas) !important; color: var(--hc-body); }
+html[data-theme="forest"][data-tone="dusk"] .cv-shell { background: transparent !important; }
+html[data-theme="forest"][data-tone="dusk"] :is(h1, h2, h3, h4), html[data-theme="forest"][data-tone="dusk"] :is(h1, h2, h3, h4)[data-nx-fg] { color: var(--hc-head) !important; }
+html[data-theme="forest"][data-tone="dusk"] h1 { font-weight: 700 !important; }
+html[data-theme="forest"][data-tone="dusk"] [data-nx-fg="ink"] { color: var(--hc-body) !important; }
+html[data-theme="forest"][data-tone="dusk"] [data-nx-fg="muted"] { color: var(--hc-muted) !important; }
+html[data-theme="forest"][data-tone="dusk"] a, html[data-theme="forest"][data-tone="dusk"] [data-nx-fg="link"] { color: var(--hc-coral-hi) !important; }
+html[data-theme="forest"][data-tone="dusk"] :focus-visible { outline: 2px solid var(--hc-coral) !important; outline-offset: 2px !important; }
+html[data-theme="forest"][data-tone="dusk"] ::selection { background: var(--hc-coral-halo); color: #fff; }
+html[data-theme="forest"][data-tone="dusk"] ::-webkit-scrollbar-thumb { background: #374151; }
+
+/* ---------- 3. Cards: solid slate, thin crisp border, hover = lighter slate ---------- */
+html[data-theme="forest"][data-tone="dusk"] [data-nx-bg="glass"] { background-color: var(--hc-card) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-theme="forest"][data-tone="dusk"] [data-nx-bg="glass"][data-nx-bd],
+html[data-theme="forest"][data-tone="dusk"] :is(article, [data-cv-card], .card, .cve-card, .cvj-card, .cvd-card, .cvf-card, .cvm-card) { border-color: var(--hc-line-soft) !important; }
+html[data-theme="forest"][data-tone="dusk"] :is(section, article, aside)[data-nx-bg="glass"][data-nx-bd] { box-shadow: none !important; }
+html[data-theme="forest"][data-tone="dusk"] :is(article, [data-cv-card])[data-nx-bd]:not(.scard):is(:hover, :focus-visible, :has(:focus-visible)),
+html[data-theme="forest"][data-tone="dusk"] :is(.cve-card, .cvj-card, .cvd-card, .cvf-card, .cvm-card, .card)[data-nx-bd]:not(.scard):hover {
+  background-color: var(--hc-hover) !important; border-color: var(--hc-line) !important; box-shadow: var(--fx-s2) !important;
+}
+/* wells inside cards (facts, notes) and secondary surfaces */
+html[data-theme="forest"][data-tone="dusk"] [data-nx-bg="glass2"], html[data-theme="forest"][data-tone="dusk"] .cv-facts > div { background-color: #0B1220 !important; border-color: var(--hc-line-soft) !important; }
+html[data-theme="forest"][data-tone="dusk"] .cv-facts dt { color: var(--hc-muted) !important; }
+html[data-theme="forest"][data-tone="dusk"] .cv-facts dd { color: var(--hc-body) !important; }
+html[data-theme="forest"][data-tone="dusk"] [data-nx-bg="deep"] { background: var(--hc-card) !important; color: var(--hc-body) !important; border-color: var(--hc-line) !important; }
+html[data-theme="forest"][data-tone="dusk"] hr, html[data-theme="forest"][data-tone="dusk"] [data-nx-bd="soft"] { border-color: var(--hc-line) !important; }
+
+/* ---------- 4. Actions: solid coral-orange, near-black text ---------- */
+html[data-theme="forest"][data-tone="dusk"] [data-nx-bg="accent"],
+html[data-theme="forest"][data-tone="dusk"] .cv-view-foot button:first-child,
+html[data-theme="forest"][data-tone="dusk"] .ask-form button[type="submit"], html[data-theme="forest"][data-tone="dusk"] .ask-form > button:last-child {
+  background: var(--hc-coral) !important; color: var(--hc-on-coral) !important; border-color: var(--hc-coral) !important; box-shadow: none !important; font-weight: 700 !important;
+}
+html[data-theme="forest"][data-tone="dusk"] :is([data-nx-bg="accent"], .cv-view-foot button:first-child, .ask-form button[type="submit"], .ask-form > button:last-child) * { color: var(--hc-on-coral) !important; stroke: currentColor; }
+html[data-theme="forest"][data-tone="dusk"] :is(button, a)[data-nx-bg="accent"]:hover,
+html[data-theme="forest"][data-tone="dusk"] :is(.cv-view-foot button:first-child, .ask-form button[type="submit"], .ask-form > button:last-child):hover { background: var(--hc-coral-hover, var(--hc-coral-hi)) !important; border-color: var(--hc-coral-hover, var(--hc-coral-hi)) !important; }   /* hover keeps the fill's text contrast (caravan-school.js) */
+/* secondary buttons: slate with a crisp border */
+html[data-theme="forest"][data-tone="dusk"] :is(button, a)[data-nx-bd="brand"]:not([data-nx-bg="accent"]),
+html[data-theme="forest"][data-tone="dusk"] .cv-view-foot button:not(:first-child) {
+  background: var(--hc-card) !important; border-color: var(--hc-line) !important; color: var(--hc-head) !important;
+}
+html[data-theme="forest"][data-tone="dusk"] :is(button, a)[data-nx-bd="brand"]:not([data-nx-bg="accent"]):hover,
+html[data-theme="forest"][data-tone="dusk"] .cv-view-foot button:not(:first-child):hover { background: var(--hc-hover) !important; border-color: #4B5563 !important; }
+
+/* pills, sub-tabs, filter chips: slate; selected = coral edge + coral wash, white text */
+html[data-theme="forest"][data-tone="dusk"] :is(nav.cv-subnav button, [role="group"][aria-label="Show"] button, .chip) {
+  background: var(--hc-card) !important; border-color: var(--hc-line) !important; color: var(--hc-body) !important; box-shadow: none !important;
+}
+html[data-theme="forest"][data-tone="dusk"] :is(nav.cv-subnav button, [role="group"][aria-label="Show"] button, .chip):hover { background: var(--hc-hover) !important; }
+html[data-theme="forest"][data-tone="dusk"] :is(nav.cv-subnav button[aria-current="page"], nav.cv-subnav button[aria-current="true"], [role="group"][aria-label="Show"] button[aria-pressed="true"], .chip[aria-pressed="true"]),
+html[data-theme="forest"][data-tone="dusk"] :is(nav.cv-subnav button[aria-current="page"], [role="group"][aria-label="Show"] button[aria-pressed="true"], .chip[aria-pressed="true"]):hover {
+  background: var(--hc-coral-soft) !important; border-color: var(--hc-coral-hi) !important; color: #fff !important;
+}
+/* Nov 12, 2026: an active tab is a wash, not a solid fill, so everything inside it is white too (the solid-accent rule
+   above used to paint its label and icon with the dark on-fill ink: "Buy & sell" went dark-on-dark for some schools) */
+html[data-theme="forest"][data-tone="dusk"] :is(nav.cv-subnav button[aria-current="page"], nav.cv-subnav button[aria-current="true"], [role="group"][aria-label="Show"] button[aria-pressed="true"], .chip[aria-pressed="true"]) * { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+/* top-level sub-tabs (Buy & sell / Subleases / Deals, Students / Feed): crisp 1.5px accent edge when active; inactive text never below slate-300 */
+html[data-theme="forest"][data-tone="dusk"] nav.cv-subnav button { color: #E2E8F0 !important; }
+html[data-theme="forest"][data-tone="dusk"] :is(nav.cv-subnav button[aria-current="page"], nav.cv-subnav button[aria-current="true"]) { border-width: 1.5px !important; border-style: solid !important; }
+html[data-theme="forest"][data-tone="dusk"] [data-nx-bg^="pop-"] { background: var(--hc-coral) !important; color: var(--hc-on-coral) !important; }
+
+/* ---------- 5. Tags: neutral by default; indigo for tags that carry meaning ---------- */
+html[data-theme="forest"][data-tone="dusk"] [data-nx-bg^="tint-"] { background: var(--hc-hover) !important; border-color: var(--hc-line) !important; color: var(--n-700) !important; }
+html[data-theme="forest"][data-tone="dusk"] [data-nx-bg="tint-red"] { background: var(--danger-soft) !important; border-color: rgba(248, 113, 113, 0.4) !important; color: #FCA5A5 !important; }
+html[data-theme="forest"][data-tone="dusk"] :is(
+  [data-cv-card] .tag,                         /* Current / Incoming student · Class of */
+  ul[aria-label="Why you match"] > li,         /* match reasons: Also from India, Same major */
+  .jb .jx-tag.is-yes, .jb .jx-tag.is-typ,      /* visa evidence: F-1, OPT, CPT, H-1B */
+  .cv-ev .tag:not(.src),                       /* event types, "for you" reasons, student orgs */
+  .cv-view section span[style*="border-radius: 999px"]   /* drawer status badges */
+) {
+  background: var(--hc-indigo-bg) !important; border: 1px solid var(--hc-indigo-line) !important; color: var(--hc-indigo-text) !important; font-weight: 600 !important;
+}
+html[data-theme="forest"][data-tone="dusk"] :is([data-cv-card] .tag, ul[aria-label="Why you match"] > li, .jb .jx-tag.is-yes, .jb .jx-tag.is-typ, .cv-ev .tag:not(.src)) * { color: inherit !important; }
+html[data-theme="forest"][data-tone="dusk"] .jb .jx-tag.is-yes svg, html[data-theme="forest"][data-tone="dusk"] .jb .jx-tag.is-typ svg { stroke: currentColor !important; }
+
+/* ---------- 6. Positive / live signals: mint ---------- */
+html[data-theme="forest"][data-tone="dusk"] [role="progressbar"] > i,
+html[data-theme="forest"][data-tone="dusk"] div[style*="height: 6px"] > div, html[data-theme="forest"][data-tone="dusk"] div[style*="height: 8px"] > div,
+html[data-theme="forest"][data-tone="dusk"] .bar > i { background: var(--hc-mint) !important; background-image: none !important; }
+html[data-theme="forest"][data-tone="dusk"] div[style*="height: 6px"], html[data-theme="forest"][data-tone="dusk"] div[style*="height: 8px"],
+html[data-theme="forest"][data-tone="dusk"] .bar:not(.cv-ev .bar) { background-color: #1F2937 !important; }
+html[data-theme="forest"][data-tone="dusk"] [data-cv-card] > div > span[style*="font-weight: 600"][style*="white-space: nowrap"] { color: var(--hc-mint) !important; }   /* "Some things in common" */
+html[data-theme="forest"][data-tone="dusk"] .cv-online { background: var(--hc-mint) !important; border-color: var(--hc-card) !important; }
+html[data-theme="forest"][data-tone="dusk"] [data-nx-fg="c-green"] { color: var(--hc-mint) !important; }
+html[data-theme="forest"][data-tone="dusk"] .cv-save[aria-pressed="true"] { color: var(--hc-coral-hi) !important; }
+html[data-theme="forest"][data-tone="dusk"] .cv-save[aria-pressed="true"] svg { fill: var(--hc-coral) !important; }
+html[data-theme="forest"][data-tone="dusk"] input[type="checkbox"], html[data-theme="forest"][data-tone="dusk"] input[type="radio"],
+html[data-theme="forest"][data-tone="dusk"] .cvc input[type="checkbox"] { accent-color: var(--hc-coral) !important; }
+html[data-theme="forest"][data-tone="dusk"] svg[stroke="#C2410C"], html[data-theme="forest"][data-tone="dusk"] svg [stroke="#C2410C"],
+html[data-theme="forest"][data-tone="dusk"] svg[stroke="#B45309"], html[data-theme="forest"][data-tone="dusk"] svg [stroke="#B45309"],
+html[data-theme="forest"][data-tone="dusk"] svg[stroke="#9A3412"], html[data-theme="forest"][data-tone="dusk"] svg [stroke="#9A3412"] { stroke: var(--hc-coral) !important; }
+
+/* ---------- 7. Forms ---------- */
+html[data-theme="forest"][data-tone="dusk"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  background-color: #0B1220 !important; border-color: var(--hc-line) !important; color: var(--hc-head) !important;
+}
+html[data-theme="forest"][data-tone="dusk"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):focus { border-color: var(--hc-coral-hi) !important; box-shadow: var(--fx-focus-ring) !important; }
+html[data-theme="forest"][data-tone="dusk"] select option { background: var(--hc-card); color: var(--hc-body); }
+html[data-theme="forest"][data-tone="dusk"] :is(input, select, textarea) { -webkit-text-fill-color: currentColor !important; }
+html[data-theme="forest"][data-tone="dusk"] :is(input, textarea)::placeholder { color: var(--hc-muted) !important; -webkit-text-fill-color: var(--hc-muted) !important; }
+
+/* ---------- 8. Header: near-black, coral underline on the active tab ---------- */
+html[data-theme="forest"][data-tone="dusk"] header.cv-top {
+  background: rgba(7, 9, 14, 0.94) !important; color: var(--hc-body) !important; border-bottom: 1px solid var(--hc-line-soft) !important;
+  -webkit-backdrop-filter: blur(10px) !important; backdrop-filter: blur(10px) !important; box-shadow: none;
+}
+html[data-theme="forest"][data-tone="dusk"] header.cv-top > div:first-child svg :is(circle, path) { stroke: var(--hc-coral) !important; }
+html[data-theme="forest"][data-tone="dusk"] header.cv-top > div:first-child span { color: #fff !important; }
+html[data-theme="forest"][data-tone="dusk"] header.cv-top nav button { color: #D1D5DB !important; }
+html[data-theme="forest"][data-tone="dusk"] header.cv-top nav button:hover { color: #fff !important; background: var(--hc-hover) !important; }
+html[data-theme="forest"][data-tone="dusk"] header.cv-top nav button[aria-current="page"],
+html[data-theme="forest"][data-tone="dusk"] header.cv-top nav button[aria-current="true"] { color: #fff !important; background: var(--hc-hover) !important; }
+html[data-theme="forest"][data-tone="dusk"] header.cv-top nav button[aria-current]::after { background: var(--hc-coral) !important; }
+html[data-theme="forest"][data-tone="dusk"] header.cv-top > div:last-child :is(button, a):not([role="menuitem"]):not([aria-haspopup="menu"]) {
+  background: var(--hc-card) !important; border-color: var(--hc-line) !important; color: var(--hc-body) !important;
+}
+html[data-theme="forest"][data-tone="dusk"] header.cv-top > div:last-child :is(button, a):not([role="menuitem"]):not([aria-haspopup="menu"]):hover { background: var(--hc-hover) !important; }
+html[data-theme="forest"][data-tone="dusk"] header.cv-top button[aria-haspopup="menu"] { background: var(--hc-hover) !important; color: #fff !important; border: 2px solid var(--hc-coral) !important; }
+html[data-theme="forest"][data-tone="dusk"] header.cv-top [role="menu"] { background: var(--hc-card) !important; border-color: var(--hc-line) !important; }
+html[data-theme="forest"][data-tone="dusk"] header.cv-top [role="menu"] button { color: var(--hc-body) !important; }
+html[data-theme="forest"][data-tone="dusk"] header.cv-top [role="menu"] button:hover { background: var(--hc-hover) !important; }
+html[data-theme="forest"][data-tone="dusk"] #fx-msg .n { background: var(--hc-coral); color: var(--hc-on-coral) !important; border-color: var(--hc-canvas) !important; }
+
+/* ---------- 9. Story bubbles: round shortcuts under the header (built by caravan-theme.js) ---------- */
+#dk-stories { display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; width: 100%; max-width: 1228px; margin: 0 auto; align-self: center; padding: 16px 24px 4px; box-sizing: border-box; }
+#dk-stories::-webkit-scrollbar { display: none; }
+#dk-stories .dk-story { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 7px; width: 74px; padding: 0; border: 0; background: none; cursor: pointer; color: #D1D5DB; font: 500 12px/1.2 var(--fx-body); }
+#dk-stories .dk-ring { position: relative; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; padding: 2.5px; box-sizing: border-box; background: #374151;
+  transition: transform var(--fx-dur) ease-out, background-color var(--fx-dur) ease-out; }
+#dk-stories .dk-bub { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #111827; border: 2px solid #07090E; box-sizing: border-box; color: #F3F4F6; }
+#dk-stories .dk-bub svg { width: 22px; height: 22px; }
+#dk-stories .dk-story:hover .dk-ring { transform: translateY(-2px); background: #6B7280; }
+#dk-stories .dk-story:hover .dk-bub { background: #1F2937; }
+#dk-stories .dk-story:active .dk-ring { transform: var(--fx-press); }
+#dk-stories .dk-story.on .dk-ring { background: var(--hc-coral, #F97316); }
+#dk-stories .dk-story.on { color: #fff; font-weight: 700; }
+#dk-stories .dk-story.me .dk-ring { background: conic-gradient(#34D399 calc(var(--p, 0) * 1%), #374151 0); }
+#dk-stories .dk-story.me .dk-bub { font: 700 15px/1 var(--fx-display); color: #fff; }
+#dk-stories .dk-lbl { max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dk-stories .dk-story:focus-visible { outline: none !important; }
+#dk-stories .dk-story:focus-visible .dk-ring { outline: 2px solid var(--hc-coral, #F97316); outline-offset: 3px; }
+@media (max-width: 640px) { #dk-stories { gap: 12px; padding: 12px 16px 2px; } #dk-stories .dk-story { width: 64px; } #dk-stories .dk-ring { width: 54px; height: 54px; } }
+@media (prefers-reduced-motion: reduce) { #dk-stories .dk-ring { transition: none; } #dk-stories .dk-story:hover .dk-ring { transform: none; } }
+
+/* ---------- 10. Avatar rings: coral ring on every student avatar; online adds a mint dot + soft glow ---------- */
+html[data-theme="forest"][data-tone="dusk"] [data-cv-card] > div:first-of-type > span > span[aria-hidden="true"],
+html[data-theme="forest"][data-tone="dusk"] [data-cv-card] > div > div[aria-hidden="true"],
+html[data-theme="forest"][data-tone="dusk"] .cv-view > section > div:nth-child(2) > div:first-child {
+  background: #1F2937 !important; color: #fff !important; border: 2px solid var(--hc-coral) !important; box-sizing: border-box;
+}
+html[data-theme="forest"][data-tone="dusk"] [data-cv-card] > div:first-of-type > span:has(.cv-online) > span[aria-hidden="true"] { box-shadow: 0 0 0 3px var(--hc-coral-halo); }
+
+/* ---------- 11. Profile cover, drawers ---------- */
+html[data-theme="forest"][data-tone="dusk"] main > section > div[style*="height: 128px"] { background: rgba(129, 140, 248, 0.18) !important; border-bottom: 1px solid var(--hc-indigo-line); }
+html[data-theme="forest"][data-tone="dusk"] .cv-drawer-scrim, html[data-theme="forest"][data-tone="dusk"] #fx-scrim { background: rgba(0, 0, 0, 0.66) !important; }
+html[data-theme="forest"][data-tone="dusk"] .cv-view { background: var(--hc-canvas) !important; border-left-color: var(--hc-line) !important; }
+html[data-theme="forest"][data-tone="dusk"] .cv-view > section > div:first-child { background: rgba(129, 140, 248, 0.18) !important; }
+html[data-theme="forest"][data-tone="dusk"] .cv-view-close { background: var(--hc-card) !important; border-color: var(--hc-line) !important; color: var(--hc-head) !important; }
+html[data-theme="forest"][data-tone="dusk"] .cv-view-foot { background: var(--hc-canvas) !important; border-top-color: var(--hc-line) !important; }
+html[data-theme="forest"][data-tone="dusk"] #cvm.opened .card { background: var(--hc-canvas) !important; border-left-color: var(--hc-line) !important; }
+
+/* ---------- 12. Ask Caravan ---------- */
+html[data-theme="forest"][data-tone="dusk"] .ask-form { background: var(--hc-card) !important; border-color: var(--hc-line) !important; box-shadow: none !important; }
+html[data-theme="forest"][data-tone="dusk"] .ask-form textarea { background: transparent !important; }
+html[data-theme="forest"][data-tone="dusk"] ul.ask-steps > li { background: #0B1220; border-color: var(--hc-line); color: var(--hc-body); }
+html[data-theme="forest"][data-tone="dusk"] ul.ask-steps > li::before { background: var(--hc-coral); color: var(--hc-on-coral); }
+html[data-theme="forest"][data-tone="dusk"] .ask-q { color: var(--hc-head) !important; }
+html[data-theme="forest"][data-tone="dusk"] .ask-q::before { background: var(--accent-soft) !important; color: var(--hc-coral-hi) !important; }
+html[data-theme="forest"][data-tone="dusk"] .ask-turn:has(.ask-card):not(:has(~ .ask-turn .ask-card)) .ask-card { border-color: var(--accent-line) !important; }
+html[data-theme="forest"][data-tone="dusk"] .ask-turn:has(.ask-card):not(:has(~ .ask-turn .ask-card)) .ask-card::after { background: var(--hc-coral); }
+
+/* ---------- 13. Look switch at the page foot ---------- */
+html[data-theme="forest"][data-tone="dusk"] #fx-switch { color: var(--hc-muted); }
+html[data-theme="forest"][data-tone="dusk"] #fx-switch b { color: var(--hc-head); }
+html[data-theme="forest"][data-tone="dusk"] #fx-switch button { color: var(--hc-coral-hi); }
+
+/* ---------- 14. Fixes ---------- */
+/* header tabs: transparent unless current or hovered (the card-surface rule above must not reach them) */
+html[data-theme="forest"][data-tone="dusk"] header.cv-top nav button:not([aria-current="page"]):not([aria-current="true"]):not(:hover) { background: transparent !important; border-color: transparent !important; color: #D1D5DB !important; }
+/* From / Program boxes on student cards: one step lighter than the card so they read as boxes */
+html[data-theme="forest"][data-tone="dusk"] .cv-facts > div { background-color: var(--hc-hover) !important; }
+/* match strength label next to the meter: mint, like the meter */
+html[data-theme="forest"][data-tone="dusk"] [data-cv-card] div:has(> div[style*="height: 6px"]) > span,
+html[data-theme="forest"][data-tone="dusk"] .cv-view div:has(> div[style*="height: 6px"]) > span { color: var(--hc-mint) !important; font-weight: 600 !important; }
+html[data-theme="forest"][data-tone="dusk"] :is([data-cv-card], .cv-view) div:has(> div[style*="height: 6px"]) > span * { color: inherit !important; }
+/* Job board "How we check" link: the classifier dims it to a faint orange; full-strength orange text instead */
+html[data-theme="forest"][data-tone="dusk"] .jb .promise summary { color: var(--hc-coral-hi) !important; }
+/* Ask: the embedded Zapier chat sits in a Caravan card frame (its inside is styled in Zapier's Theme settings) */
+html[data-theme="forest"][data-tone="dusk"] section[aria-label="Ask Caravan chat"] { border-color: var(--hc-line) !important; background: var(--hc-card) !important; border-radius: 16px !important; }
+/* Feed: the selected area (Short-form / Long-form / Saved) reads as selected */
+html[data-theme="forest"][data-tone="dusk"] .cvf [role="tablist"] [role="tab"][aria-selected="true"] { background: var(--hc-coral-soft) !important; border-color: var(--hc-coral-hi) !important; color: #fff !important; }
+html[data-theme="forest"][data-tone="dusk"] .cvf [role="tablist"] [role="tab"][aria-selected="true"] * { color: #fff !important; }
+html[data-theme="forest"][data-tone="dusk"] .cvf .rxb.share { color: var(--hc-body); }

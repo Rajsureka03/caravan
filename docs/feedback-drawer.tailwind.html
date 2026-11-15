@@ -1,0 +1,133 @@
+<!doctype html>
+<!-- Caravan Feedback: header trigger + right slide-over drawer. Tailwind reference for a future rebuild (Nov 8, 2026).
+     The live prototype implements the same behaviour in caravan-feedback.js (no Tailwind there).
+     Accent: one CSS variable, --accent (Caravan coral #F97316 by default; the prototype swaps in the student's school colour).
+     Open this file directly in a browser to try it. -->
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caravan Feedback drawer (Tailwind reference)</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+  :root { --accent: #F97316; --on-accent: #07090E; }
+  @keyframes fbk-in { from { transform: translateX(104%) } to { transform: none } }
+  @keyframes fbk-pop { from { transform: scale(.4); opacity: 0 } to { transform: none; opacity: 1 } }
+  @keyframes fbk-draw { to { stroke-dashoffset: 0 } }
+  .fbk-in { animation: fbk-in .26s cubic-bezier(.2,.9,.3,1) both }
+  .fbk-pop { animation: fbk-pop .5s cubic-bezier(.2,1.4,.4,1) both }
+  .fbk-draw { stroke-dasharray: 30; stroke-dashoffset: 30; animation: fbk-draw .4s .18s ease-out forwards }
+  @media (prefers-reduced-motion: reduce) { .fbk-in, .fbk-pop, .fbk-draw { animation: none; stroke-dashoffset: 0 } }
+</style>
+</head>
+<body class="min-h-screen bg-[#07090E] text-gray-100 font-sans">
+
+<!-- 1. Trigger: an icon button in the header's tool group, between Messages and Checklist -->
+<header class="sticky top-0 z-40 flex items-center justify-between gap-4 border-b border-gray-800 bg-[#07090E]/90 px-6 py-3 backdrop-blur-md">
+  <span class="font-bold">Caravan</span>
+  <nav aria-label="Main" class="hidden gap-1 text-sm text-gray-300 md:flex"><a class="rounded-lg px-3 py-2 hover:bg-gray-800" href="#">Community</a><a class="rounded-lg px-3 py-2 hover:bg-gray-800" href="#" aria-current="page">Academics</a></nav>
+  <div class="flex items-center gap-2">
+    <button type="button" class="inline-flex h-10 items-center gap-2 rounded-xl border border-gray-700 bg-gray-900 px-3 text-sm font-semibold hover:bg-gray-800">Messages</button>
+    <button id="fbk-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Send feedback" title="Send feedback to the Caravan team"
+      class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gray-700 bg-gray-900 transition duration-150 ease-out hover:bg-gray-800 active:translate-y-px aria-expanded:ring-4 aria-expanded:ring-[color:var(--accent)]/25 2xl:w-auto 2xl:gap-2 2xl:px-3">
+      <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v4M12 14.5v.01"/></svg>
+      <span class="hidden text-sm font-semibold 2xl:inline">Feedback</span>
+    </button>
+    <button type="button" class="inline-flex h-10 items-center rounded-xl border border-gray-700 bg-gray-900 px-3 text-sm font-semibold hover:bg-gray-800">Checklist 0/26</button>
+  </div>
+</header>
+<main class="mx-auto max-w-3xl p-6"><h1 class="text-3xl font-bold">Academics</h1><p class="mt-2 text-gray-400">Any page. The drawer opens over it and gives focus back when it closes.</p></main>
+
+<!-- 2. Drawer (hidden until opened) -->
+<div id="fbk-root" hidden>
+  <div data-close class="fixed inset-0 z-50 bg-[#07090E]/55 backdrop-blur-md"></div>
+  <aside id="fbk" role="dialog" aria-modal="true" aria-labelledby="fbk-h"
+    class="fbk-in fixed inset-y-0 right-0 z-50 flex w-full max-w-[460px] flex-col border-l border-gray-800 bg-[#07090E] shadow-2xl">
+    <div class="flex items-center justify-between border-b border-gray-800 px-5 py-4">
+      <h2 id="fbk-h" class="text-xl font-semibold text-white">Feedback</h2>
+      <button type="button" data-close class="h-9 rounded-lg border border-gray-700 px-3 text-sm font-semibold hover:bg-gray-800">Close</button>
+    </div>
+    <div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+      <div role="tablist" aria-label="Kind of feedback" class="grid grid-cols-2 gap-2" id="fbk-tabs"></div>
+      <div id="fbk-panel" role="tabpanel" class="space-y-4"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+// 3. State: one object, one render. open/close manage focus, Esc, scroll lock; submit goes idle -> sending -> done.
+const KINDS = [
+  { id: 'bug', label: 'Report a bug', lead: 'Something broken or confusing? Tell us what happened.', field: 'What happened?' },
+  { id: 'idea', label: 'Feature idea', lead: 'What would make Caravan more useful to you?', field: 'Your idea' },
+  { id: 'ai', label: 'AI answer quality', lead: 'Was an Ask Caravan answer wrong, missing or hard to follow?', field: 'What was wrong with the answer?' },
+  { id: 'general', label: 'General feedback', lead: 'Anything else on your mind about Caravan.', field: 'Your feedback' },
+];
+const S = { open: false, kind: 'bug', text: '', status: 'idle', context: '' };
+const $ = (s, r = document) => r.querySelector(s);
+let opener = null;
+
+function currentSection() { return ($('header nav [aria-current="page"]') || {}).textContent?.trim() || 'Caravan'; }
+
+function open() {
+  opener = document.activeElement; S.open = true; S.status = 'idle'; S.context = currentSection();
+  $('#fbk-root').hidden = false; document.documentElement.style.overflow = 'hidden';
+  $('#fbk-btn').setAttribute('aria-expanded', 'true');
+  render(); $('#fbk [role=tab][aria-selected=true]').focus();
+}
+function close() {
+  S.open = false; $('#fbk-root').hidden = true; document.documentElement.style.overflow = '';
+  $('#fbk-btn').setAttribute('aria-expanded', 'false'); opener?.focus();
+}
+async function submit(e) {
+  e.preventDefault(); if (!S.text.trim() || S.status === 'sending') return;
+  S.status = 'sending'; render();
+  // Replace with your API call, e.g. await fetch('/api/feedback', { method: 'POST', body: JSON.stringify({ kind: S.kind, text: S.text, context: S.context }) })
+  await new Promise(r => setTimeout(r, 600));
+  S.status = 'done'; S.text = ''; render(); $('#fbk-again').focus();
+}
+
+function render() {
+  const tabs = $('#fbk-tabs'); tabs.innerHTML = '';
+  KINDS.forEach((k, i) => {
+    const on = S.kind === k.id, b = document.createElement('button');
+    b.type = 'button'; b.role = 'tab'; b.textContent = k.label; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+    b.className = 'min-h-11 rounded-xl border px-3 py-2 text-left text-sm font-semibold transition duration-150 ease-out ' +
+      (on ? 'border-[color:var(--accent)] bg-[color:var(--accent)]/15 text-white shadow-[0_0_0_3px_rgba(249,115,22,.15)]' : 'border-gray-800 bg-gray-900 text-gray-300 hover:border-gray-600');
+    b.onclick = () => { S.kind = k.id; S.status = 'idle'; render(); tabs.children[i].focus(); };
+    b.onkeydown = (e) => { if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return; const n = (i + (e.key === 'ArrowRight' ? 1 : -1) + KINDS.length) % KINDS.length; S.kind = KINDS[n].id; render(); tabs.children[n].focus(); };
+    tabs.appendChild(b);
+  });
+  const k = KINDS.find(x => x.id === S.kind), p = $('#fbk-panel');
+  if (S.status === 'done') {
+    p.innerHTML = `<div role="status" class="flex flex-col items-center gap-3 py-8 text-center">
+      <div class="fbk-pop grid h-16 w-16 place-items-center rounded-full border-2 border-[color:var(--accent)] bg-[color:var(--accent)]/15">
+        <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="fbk-draw" d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h3 class="text-lg font-semibold text-white">Thanks, it’s with the Caravan team</h3>
+      <p class="max-w-[34ch] text-sm text-gray-400">From ${S.context}. A person reads every one.</p>
+      <button id="fbk-again" type="button" class="h-10 rounded-lg border border-gray-700 px-4 text-sm font-semibold hover:bg-gray-800">Send more feedback</button></div>`;
+    $('#fbk-again').onclick = () => { S.status = 'idle'; render(); };
+    return;
+  }
+  p.innerHTML = `<p class="text-sm text-gray-400">${k.lead}</p>
+    <p class="flex items-center gap-2 text-xs text-gray-400">About <b class="rounded-full border border-gray-700 bg-gray-900 px-2.5 py-1 text-gray-100">${S.context}</b> (added automatically)</p>
+    <form class="space-y-4"><label class="block space-y-1.5 text-sm font-semibold">${k.field}
+      <textarea required maxlength="1500" class="block min-h-24 w-full rounded-xl border border-gray-700 bg-gray-900 px-3 py-2.5 text-[15px] font-normal text-gray-100 placeholder:text-gray-500 focus:border-[color:var(--accent)] focus:outline-none focus:ring-4 focus:ring-[color:var(--accent)]/25">${S.text}</textarea></label>
+      <button type="submit" class="h-12 w-full rounded-xl bg-[color:var(--accent)] text-[15px] font-bold text-[color:var(--on-accent)] transition duration-150 ease-out hover:shadow-[0_8px_22px_-10px_var(--accent)] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
+        ${!S.text.trim() || S.status === 'sending' ? 'disabled' : ''}>${S.status === 'sending' ? 'Sending…' : 'Send feedback'}</button></form>`;
+  const ta = $('textarea', p), btn = $('button[type=submit]', p);
+  ta.oninput = () => { S.text = ta.value; btn.disabled = !S.text.trim(); };
+  $('form', p).onsubmit = submit;
+}
+
+$('#fbk-btn').onclick = () => (S.open ? close() : open());
+document.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); });
+document.addEventListener('keydown', (e) => {
+  if (!S.open) return;
+  if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+  if (e.key !== 'Tab') return;   // keep focus inside the drawer
+  const f = [...$('#fbk').querySelectorAll('button:not([disabled]),textarea,input,a[href]')];
+  if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
+  else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+});
+</script>
+</body>
+</html>

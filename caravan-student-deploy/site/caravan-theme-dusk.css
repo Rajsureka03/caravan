@@ -1,0 +1,121 @@
+/* Caravan "Dusk" theme: the toned-down blue + rose take on the Neon spike (Nov 2026).
+   Loaded ONLY when the theme flag is 'dusk'. It sits on top of caravan-theme-neon.css (which supplies the layout:
+   glass cards, story bubbles, dock) and swaps the loud neon for muted periwinkle blue + dusty rose.
+   Every rule is scoped to html[data-theme="neon"][data-tone="dusk"], so it does nothing in Classic or Neon. */
+
+/* ---------- 1. Tokens ---------- */
+html[data-theme="neon"][data-tone="dusk"] {
+  --nx-bg-0: #0B0F1E;      /* ink navy canvas */
+  --nx-bg-1: #121729;      /* panels, header */
+  --nx-bg-2: #1A2036;      /* raised surface, inputs */
+  --nx-plum: #241E36;      /* dusk plum (background glow only) */
+  --nx-char: #151A2B;
+  --nx-glass: rgba(24, 30, 52, 0.55);
+  --nx-glass-2: rgba(255, 255, 255, 0.04);
+  --nx-line: rgba(200, 210, 255, 0.08);
+  --nx-line-2: rgba(200, 210, 255, 0.14);
+  --nx-ink: #E8EBF5;       /* primary text */
+  --nx-muted: #9AA3BF;     /* secondary text */
+  --nx-faint: #6B7391;     /* hints */
+  --nx-teal: #9DBBF0;      /* (role: link/focus) -> soft periwinkle */
+  --nx-blue: #7FA7E8;      /* primary accent: muted electric blue */
+  --nx-blue-deep: #5B7FC7;
+  --nx-cyan: #8CC8E0;
+  --nx-magenta: #E59BB8;   /* (role: accent) -> dusty rose */
+  --nx-rose-deep: #C7739A;
+  --nx-violet: #A99BD9;    /* lavender bridge between blue and rose */
+  --nx-coral: #E8A08F;
+  --nx-lime: #8FD4C1;      /* (role: progress/success) -> soft mint */
+  --nx-amber: #E8C27E;
+  --nx-grad: linear-gradient(135deg, #7FA7E8 0%, #A99BD9 50%, #E59BB8 100%);
+  --nx-grad-cta: linear-gradient(135deg, #6C8FD8 0%, #9C8BD0 52%, #CF86A9 100%);
+  --nx-glow: 0 0 0 1px rgba(229, 155, 184, 0.14), 0 6px 18px rgba(127, 167, 232, 0.14);
+  --nx-shadow: 0 10px 30px rgba(3, 5, 16, 0.35);
+  --nx-r-card: 18px;
+}
+
+/* ---------- 2. Canvas: faint blue + rose haze, nothing louder ---------- */
+html[data-theme="neon"][data-tone="dusk"] body {
+  background:
+    radial-gradient(1000px 640px at 6% -8%, rgba(127, 167, 232, 0.12), transparent 62%),
+    radial-gradient(860px 560px at 102% 6%, rgba(229, 155, 184, 0.08), transparent 60%),
+    radial-gradient(900px 700px at 55% 115%, rgba(169, 155, 217, 0.07), transparent 60%),
+    linear-gradient(180deg, #0D1222 0%, #0B0F1E 60%) fixed !important;
+}
+html[data-theme="neon"][data-tone="dusk"] :is(h1, h2, h3, h4) { letter-spacing: -0.015em; }
+html[data-theme="neon"][data-tone="dusk"] h1 { font-weight: 700 !important; }
+html[data-theme="neon"][data-tone="dusk"] :is(h2, h3) { font-weight: 600 !important; }
+html[data-theme="neon"][data-tone="dusk"] ::selection { background: rgba(127, 167, 232, 0.3); }
+html[data-theme="neon"][data-tone="dusk"] :focus-visible { outline: 2px solid var(--nx-blue) !important; outline-offset: 2px !important; }
+html[data-theme="neon"][data-tone="dusk"] ::-webkit-scrollbar-thumb { background: rgba(200, 210, 255, 0.1); }
+
+/* ---------- 3. Glass cards: lighter blur, hairline borders, a whisper of light on the top edge ---------- */
+html[data-theme="neon"][data-tone="dusk"] [data-nx-bg="glass"] {
+  -webkit-backdrop-filter: blur(16px) saturate(115%); backdrop-filter: blur(16px) saturate(115%);
+  box-shadow: var(--nx-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
+}
+html[data-theme="neon"][data-tone="dusk"] :is(article, .card)[data-nx-bg="glass"] { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+html[data-theme="neon"][data-tone="dusk"] :is(article, .card)[data-nx-bg="glass"]:hover { transform: translateY(-1px); border-color: rgba(157, 187, 240, 0.2) !important; }
+
+/* ---------- 4. Primary buttons: muted gradient, tiny glow, press feedback ---------- */
+html[data-theme="neon"][data-tone="dusk"] [data-nx-bg="accent"] { box-shadow: var(--nx-glow) !important; }
+html[data-theme="neon"][data-tone="dusk"] :is(button, a)[data-nx-bg="accent"]:hover { filter: brightness(1.06); box-shadow: 0 0 0 1px rgba(229, 155, 184, 0.2), 0 8px 22px rgba(127, 167, 232, 0.2) !important; }
+html[data-theme="neon"][data-tone="dusk"] :is(button, a)[data-nx-bg]:active { transform: scale(0.98); }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-bd="brand"] { border-color: rgba(229, 155, 184, 0.45) !important; box-shadow: 0 0 0 1px rgba(229, 155, 184, 0.12) !important; }
+
+/* ---------- 5. Text colours: desaturated so status colours read as hints ---------- */
+html[data-theme="neon"][data-tone="dusk"] [data-nx-fg="c-red"]    { color: #E9A0AC !important; }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-fg="c-orange"] { color: #E8B39A !important; }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-fg="c-green"]  { color: #93D3B4 !important; }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-fg="c-teal"]   { color: #8FCFCB !important; }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-fg="c-blue"]   { color: #A3BDEB !important; }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-fg="c-purple"] { color: #BDB2E6 !important; }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-fg="c-pink"]   { color: #E8AFC6 !important; }
+
+/* ---------- 6. Tags / chips: low-opacity fills + a hairline in their hue ---------- */
+html[data-theme="neon"][data-tone="dusk"] [data-nx-bg="tint-red"]    { background: rgba(233, 160, 172, 0.1) !important;  color: #EDB0BA !important; box-shadow: inset 0 0 0 1px rgba(233, 160, 172, 0.16); }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-bg="tint-orange"] { background: rgba(229, 155, 184, 0.1) !important;  color: #EDB6CB !important; box-shadow: inset 0 0 0 1px rgba(229, 155, 184, 0.16); }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-bg="tint-amber"]  { background: rgba(232, 194, 126, 0.1) !important;  color: #EBCD96 !important; box-shadow: inset 0 0 0 1px rgba(232, 194, 126, 0.15); }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-bg="tint-green"]  { background: rgba(143, 212, 193, 0.09) !important; color: #A3DCCB !important; box-shadow: inset 0 0 0 1px rgba(143, 212, 193, 0.15); }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-bg="tint-teal"]   { background: rgba(140, 200, 224, 0.09) !important; color: #A6D3E6 !important; box-shadow: inset 0 0 0 1px rgba(140, 200, 224, 0.15); }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-bg="tint-blue"]   { background: rgba(127, 167, 232, 0.11) !important; color: #AFC6EF !important; box-shadow: inset 0 0 0 1px rgba(127, 167, 232, 0.17); }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-bg="tint-purple"] { background: rgba(169, 155, 217, 0.11) !important; color: #C6BCEB !important; box-shadow: inset 0 0 0 1px rgba(169, 155, 217, 0.17); }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-bg="tint-pink"]   { background: rgba(229, 155, 184, 0.11) !important; color: #EDB6CB !important; box-shadow: inset 0 0 0 1px rgba(229, 155, 184, 0.17); }
+/* former bright "pop" blocks become quiet filled chips */
+html[data-theme="neon"][data-tone="dusk"] [data-nx-bg="pop-green"]  { background: rgba(143, 212, 193, 0.18) !important; color: #CFEFE5 !important; }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-bg="pop-blue"]   { background: rgba(127, 167, 232, 0.22) !important; color: #E3EBFA !important; }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-bg="pop-red"]    { background: rgba(233, 160, 172, 0.2) !important;  color: #F6DDE2 !important; }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-bg="pop-amber"]  { background: rgba(232, 194, 126, 0.2) !important;  color: #F5E6C8 !important; }
+html[data-theme="neon"][data-tone="dusk"] :is([data-nx-bg="pop-teal"], [data-nx-bg="pop-purple"], [data-nx-bg="pop-pink"], [data-nx-bg="pop-orange"]) { background: rgba(169, 155, 217, 0.2) !important; color: #ECE8FA !important; }
+html[data-theme="neon"][data-tone="dusk"] [data-nx-bg^="pop-"][data-nx-bg][data-nx-bg] * { color: inherit !important; }
+
+/* ---------- 7. Inputs ---------- */
+html[data-theme="neon"][data-tone="dusk"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { background-color: rgba(255, 255, 255, 0.035) !important; border-color: var(--nx-line-2) !important; }
+html[data-theme="neon"][data-tone="dusk"] :is(input, select, textarea):focus { border-color: rgba(127, 167, 232, 0.6) !important; box-shadow: 0 0 0 3px rgba(127, 167, 232, 0.14) !important; }
+html[data-theme="neon"][data-tone="dusk"] :is(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--nx-blue) !important; }
+
+/* ---------- 8. Header + selected pills: tinted, not filled ---------- */
+html[data-theme="neon"][data-tone="dusk"] header { background: rgba(11, 15, 30, 0.7) !important; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important; }
+html[data-theme="neon"][data-tone="dusk"] header nav button[data-nav][aria-current="page"],
+html[data-theme="neon"][data-tone="dusk"] [aria-pressed="true"][data-nx-bg="deep"], html[data-theme="neon"][data-tone="dusk"] [aria-current="page"][data-nx-bg="deep"] {
+  background: linear-gradient(135deg, rgba(127, 167, 232, 0.18), rgba(229, 155, 184, 0.14)) !important;
+  color: var(--nx-ink) !important; box-shadow: inset 0 0 0 1px rgba(157, 187, 240, 0.26) !important; border-color: transparent !important;
+}
+
+/* ---------- 9. Story bubbles: thin pastel ring, mint progress ---------- */
+html[data-theme="neon"][data-tone="dusk"] .nx-ring { padding: 2px; background: linear-gradient(135deg, rgba(127, 167, 232, 0.75), rgba(229, 155, 184, 0.75)); box-shadow: none; }
+html[data-theme="neon"][data-tone="dusk"] .nx-bub { background: radial-gradient(circle at 30% 25%, #222A47, #121729 72%); border-width: 3px; }
+html[data-theme="neon"][data-tone="dusk"] .nx-story.me .nx-ring[style] { background: conic-gradient(var(--nx-lime) calc(var(--p) * 1%), rgba(200, 210, 255, 0.12) 0); }
+html[data-theme="neon"][data-tone="dusk"] .nx-story.on .nx-ring { background: var(--nx-grad); box-shadow: 0 0 16px rgba(229, 155, 184, 0.22); }
+html[data-theme="neon"][data-tone="dusk"] .nx-story:hover .nx-ring { transform: translateY(-2px); }
+html[data-theme="neon"][data-tone="dusk"] .nx-story:focus-visible .nx-ring { outline: 2px solid var(--nx-blue); }
+
+/* ---------- 10. Floating dock ---------- */
+html[data-theme="neon"][data-tone="dusk"] #nx-dock { background: rgba(18, 23, 41, 0.72); border-color: var(--nx-line-2); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+html[data-theme="neon"][data-tone="dusk"] #nx-dock button { transition: background .18s ease, color .18s ease; }
+html[data-theme="neon"][data-tone="dusk"] #nx-dock button.on { color: var(--nx-ink); background: linear-gradient(135deg, rgba(127, 167, 232, 0.2), rgba(229, 155, 184, 0.16)); box-shadow: inset 0 0 0 1px rgba(157, 187, 240, 0.26); }
+html[data-theme="neon"][data-tone="dusk"] #nx-dock button:active { transform: scale(0.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="neon"][data-tone="dusk"] :is(article, .card)[data-nx-bg="glass"]:hover, html[data-theme="neon"][data-tone="dusk"] :is(button, a)[data-nx-bg]:active, html[data-theme="neon"][data-tone="dusk"] #nx-dock button:active { transform: none; }
+}

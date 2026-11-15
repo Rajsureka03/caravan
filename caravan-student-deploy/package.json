@@ -1,0 +1,8 @@
+{
+  "name": "caravan-student-worker",
+  "private": true,
+  "description": "Caravan preview Worker (static site + /api routes). Dependencies are bundled by wrangler at deploy.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0"
+  }
+}

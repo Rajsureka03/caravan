@@ -1,0 +1,16 @@
+{
+ "greenhouse": [
+  {"slug": "databricks"}, {"slug": "pinterest"}, {"slug": "waymo"}, {"slug": "stripe"}, {"slug": "airbnb"},
+  {"slug": "paulweiss"}, {"slug": "axon"}, {"slug": "robinhood"}, {"slug": "lyft"}, {"slug": "coinbase"},
+  {"slug": "duolingo"}, {"slug": "rubrik"}, {"slug": "dropbox"}, {"slug": "socialfinance"}, {"slug": "roblox"},
+  {"slug": "purestorage"}, {"slug": "anthropic"}, {"slug": "samsungsemiconductor"}, {"slug": "standishmanagement"},
+  {"slug": "alixpartners"}, {"slug": "commvault"}, {"slug": "godaddy"}, {"slug": "mongodb"}, {"slug": "aqr"}
+ ],
+ "lever": [
+  {"slug": "linkedin", "brand": "linkedin", "employer": "LinkedIn Corporation", "jobs": 1},
+  {"slug": "zoox", "brand": "zoox", "employer": "Zoox Inc.", "jobs": 1}
+ ],
+ "ashby": [
+  {"slug": "snowflake", "brand": "snowflake", "employer": "Snowflake Inc.", "jobs": 361}
+ ]
+}

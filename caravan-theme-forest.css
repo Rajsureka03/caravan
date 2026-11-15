@@ -1,0 +1,589 @@
+/* Caravan "Forest" theme (default look, Nov 7 2026). Loaded only when caravan-theme.js picks 'forest'.
+   Warm alabaster canvas, deep forest header and primary actions, amber highlights, 1px sand hairlines,
+   layered soft shadows and quick 180ms ease-out motion. Every rule is scoped to html[data-theme="forest"].
+   caravan-theme.js tags elements by their ORIGINAL colour (data-nx-bg / -fg / -bd / -img); this file maps them. */
+
+/* ---------- 1. Tokens ---------- */
+html[data-theme="forest"] {
+  --fx-canvas: #FAF8F5;
+  --fx-card: #FFFDF9;
+  --fx-sand: #F4EFE6;
+  --fx-sand-2: #EFE8DB;
+  --fx-line: #EAE6DF;
+  --fx-line-2: #DDD6CA;
+  --fx-forest: #0F2E23;
+  --fx-forest-2: #153E31;
+  --fx-forest-3: #1F5440;
+  --fx-amber: #D97706;
+  --fx-amber-2: #F59E0B;
+  --fx-amber-bg: #FDF3E1;
+  --fx-amber-line: #F2D9AA;
+  --fx-ink: #1E2A24;
+  --fx-muted: #5F5C55;
+  --fx-faint: #8E897F;
+  --fx-cream: #F7F2E8;
+  --fx-s1: 0 1px 0 rgba(15, 46, 35, 0.04), 0 1px 2px rgba(15, 46, 35, 0.06);
+  --fx-s2: 0 1px 2px rgba(15, 46, 35, 0.05), 0 8px 18px -8px rgba(15, 46, 35, 0.16), 0 22px 44px -26px rgba(15, 46, 35, 0.22);
+  --fx-s3: 0 2px 4px rgba(15, 46, 35, 0.06), 0 30px 70px -20px rgba(15, 46, 35, 0.4);
+  --fx-ease: cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  /* interaction tokens: one timing, one press distance, one lift */
+  --fx-dur: 160ms;
+  --fx-press: translateY(1px);
+  --fx-lift: translateY(-2px);
+  --fx-focus-ring: 0 0 0 3px rgba(15, 46, 35, 0.1);   /* inputs: n-900 border + this soft forest ring (design.md) */
+  --fx-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+  --fx-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+html[data-nx-reading] *, html[data-nx-reading] *::before, html[data-nx-reading] *::after { transition: none !important; animation-play-state: paused !important; }
+
+/* ---------- 2. Canvas + type ---------- */
+html[data-theme="forest"], html[data-theme="forest"] body { background: var(--fx-canvas) !important; color: var(--fx-ink); }
+html[data-theme="forest"] .cv-shell { background: var(--fx-canvas) !important; }
+html[data-theme="forest"] body, html[data-theme="forest"] body *:not(svg):not(svg *) { font-family: var(--fx-body) !important; }
+html[data-theme="forest"] :is(h1, h2, h3, h4),
+html[data-theme="forest"] [style*="Newsreader"] { font-family: var(--fx-display) !important; letter-spacing: -0.015em !important; }
+html[data-theme="forest"] h1 { font-weight: 600 !important; color: var(--fx-forest) !important; }
+html[data-theme="forest"] :is(h2, h3) { font-weight: 600 !important; }
+html[data-theme="forest"] ::selection { background: rgba(245, 158, 11, 0.28); }
+html[data-theme="forest"] :focus-visible { outline: 2px solid var(--fx-amber-2) !important; outline-offset: 2px !important; }
+html[data-theme="forest"] a { color: var(--fx-forest-3); text-underline-offset: 3px; }
+
+/* ---------- 3. Motion: 160ms ease-out on everything you touch (final rules live in section 21) ---------- */
+html[data-theme="forest"] :is(button, a, [role="button"], input, select, textarea, article, [data-nx-bd]) {
+  transition: transform var(--fx-dur) ease-out, box-shadow var(--fx-dur) ease-out, background-color var(--fx-dur) ease-out, border-color var(--fx-dur) ease-out, color var(--fx-dur) ease-out !important;
+}
+html[data-theme="forest"] button:not(:disabled):active, html[data-theme="forest"] a[data-nx-bg]:active { transform: var(--fx-press); }
+@media (prefers-reduced-motion: reduce) { html[data-theme="forest"] * { transition: none !important; animation: none !important; } }
+
+/* ---------- 4. Surfaces ---------- */
+html[data-theme="forest"] [data-nx-bg="glass"] { background-color: var(--fx-card) !important; }
+html[data-theme="forest"] [data-nx-bg="glass"][data-nx-bd] { border-color: var(--fx-line) !important; }
+html[data-theme="forest"] :is(section, article, aside)[data-nx-bg="glass"][data-nx-bd],
+html[data-theme="forest"] div[data-nx-bg="glass"][data-nx-bd][style*="border-radius: 1"],
+html[data-theme="forest"] div[data-nx-bg="glass"][data-nx-bd][style*="border-radius:1"] { box-shadow: var(--fx-s1) !important; }
+html[data-theme="forest"] [data-nx-bg="glass2"] { background-color: var(--fx-sand) !important; border-color: var(--fx-line) !important; }
+html[data-theme="forest"] [data-nx-img="off"] { background-image: none !important; }
+html[data-theme="forest"] [data-nx-bg="deep"] { background-color: var(--fx-forest) !important; color: var(--fx-cream) !important; border-color: var(--fx-forest) !important; }
+html[data-theme="forest"] [data-nx-bg="deep"] :is([data-nx-fg], span, b, strong, p) { color: inherit !important; }
+
+/* Hover lift on cards (Ramp/Brex): student cards, list cards inside feature modules */
+html[data-theme="forest"] :is(article, [data-cv-card])[data-nx-bd]:hover,
+html[data-theme="forest"] :is(.cve-card, .cvj-card, .cvd-card, .cvf-card, .cvm-card, .card)[data-nx-bd]:hover {
+  transform: translateY(-2px); box-shadow: var(--fx-s2) !important; border-color: #E0D8CB !important;
+}
+html[data-theme="forest"] [data-cv-card] { cursor: pointer; }
+
+/* ---------- 5. Brand accents: orange -> forest (actions) and amber (highlights) ---------- */
+html[data-theme="forest"] [data-nx-bg="accent"] {
+  background: var(--fx-forest) !important; color: var(--fx-cream) !important; border-color: var(--fx-forest) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(15, 46, 35, 0.3), 0 6px 14px -6px rgba(15, 46, 35, 0.5) !important;
+}
+html[data-theme="forest"] [data-nx-bg="accent"] * { color: var(--fx-cream) !important; }
+html[data-theme="forest"] :is(button, a)[data-nx-bg="accent"]:hover { background: #174536 !important; transform: translateY(-1px); }
+html[data-theme="forest"] [data-nx-fg="link"] { color: var(--fx-forest-3) !important; }
+html[data-theme="forest"] [data-nx-bd="brand"] { border-color: var(--fx-line-2) !important; }
+html[data-theme="forest"] :is(button, a)[data-nx-bd="brand"]:hover { border-color: var(--fx-forest-3) !important; background: var(--fx-sand) !important; }
+/* selected cards / checkboxes that used the orange border become amber-selected */
+html[data-theme="forest"] :is(label, div)[data-nx-bd="brand"][data-nx-bg^="tint-"] { border-color: var(--fx-amber) !important; }
+html[data-theme="forest"] input[type="checkbox"], html[data-theme="forest"] input[type="radio"] { accent-color: var(--fx-forest); }
+/* progress / match meters: amber */
+html[data-theme="forest"] [role="progressbar"] > i,
+html[data-theme="forest"] [data-cv-card] div[style*="height: 6px"] > div { background: linear-gradient(90deg, var(--fx-amber), var(--fx-amber-2)) !important; }
+
+/* ---------- 6. Text ---------- */
+html[data-theme="forest"] [data-nx-fg] { -webkit-text-fill-color: currentColor; }
+html[data-theme="forest"] [data-nx-fg="ink"] { color: var(--fx-ink) !important; }
+html[data-theme="forest"] [data-nx-fg="muted"] { color: var(--fx-muted) !important; }
+html[data-theme="forest"] [data-nx-fg="c-orange"] { color: #9A5208 !important; }
+html[data-theme="forest"] [data-nx-fg="c-amber"] { color: #8A4B06 !important; }
+html[data-theme="forest"] [data-nx-fg="c-green"] { color: var(--fx-forest-3) !important; }
+html[data-theme="forest"] [data-nx-fg="c-blue"] { color: #24576A !important; }
+
+/* ---------- 7. Tints (chips, notices) ---------- */
+html[data-theme="forest"] [data-nx-bg="tint-orange"],
+html[data-theme="forest"] [data-nx-bg="tint-amber"] { background: var(--fx-amber-bg) !important; border-color: var(--fx-amber-line) !important; color: #7A4405 !important; }
+html[data-theme="forest"] :is([data-nx-bg="tint-orange"], [data-nx-bg="tint-amber"]) [data-nx-fg] { color: inherit !important; }
+html[data-theme="forest"] [data-nx-bg="tint-green"] { background: #E7F1EA !important; border-color: #CFE2D5 !important; color: #1F5440 !important; }
+html[data-theme="forest"] [data-nx-bg="tint-red"] { background: #FBEAE6 !important; border-color: #F1CFC6 !important; }
+html[data-theme="forest"] [data-nx-bd^="c-"] { border-color: var(--fx-line-2) !important; }
+html[data-theme="forest"] [data-nx-bd="soft"] { border-color: var(--fx-line) !important; }
+html[data-theme="forest"] [data-nx-bg="pop-green"] { background: var(--fx-forest-3) !important; color: #fff !important; }
+html[data-theme="forest"] [data-nx-bg="pop-amber"], html[data-theme="forest"] [data-nx-bg="pop-orange"] { background: var(--fx-amber) !important; color: #fff !important; }
+
+/* ---------- 8. Forms ---------- */
+html[data-theme="forest"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  background-color: var(--fx-card) !important; border-color: var(--fx-line-2) !important; color: var(--fx-ink) !important; border-radius: 12px !important;
+}
+html[data-theme="forest"] :is(input, select, textarea):focus { border-color: var(--fx-forest-3) !important; box-shadow: 0 0 0 3px rgba(31, 84, 64, 0.12) !important; outline: none !important; }
+
+/* ---------- 9. Header: deep forest bar, amber active underline ---------- */
+html[data-theme="forest"] header.cv-top {
+  background: var(--fx-forest) !important; border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important; color: var(--fx-cream) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+}
+html[data-theme="forest"] header.cv-top > div:first-child svg :is(circle, path) { stroke: var(--fx-amber-2) !important; }
+html[data-theme="forest"] header.cv-top > div:first-child span { color: #FBF7EF !important; font-weight: 700 !important; }
+html[data-theme="forest"] header.cv-top nav button {
+  position: relative; background: transparent !important; color: rgba(247, 242, 232, 0.72) !important; border-color: transparent !important; box-shadow: none !important;
+}
+html[data-theme="forest"] header.cv-top nav button:hover { color: #fff !important; background: rgba(255, 255, 255, 0.07) !important; }
+html[data-theme="forest"] header.cv-top nav button[aria-current="page"],
+html[data-theme="forest"] header.cv-top nav button[aria-current="true"] { color: #fff !important; background: rgba(255, 255, 255, 0.11) !important; }
+html[data-theme="forest"] header.cv-top nav button[aria-current="page"]::after,
+html[data-theme="forest"] header.cv-top nav button[aria-current="true"]::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: -13px; height: 2px; border-radius: 2px; background: var(--fx-amber-2);
+}
+/* right-side tools on the dark bar */
+html[data-theme="forest"] header.cv-top > div:last-child :is(button, a):not([role="menuitem"]):not([aria-haspopup="menu"]) {
+  background: rgba(255, 255, 255, 0.06) !important; border: 1px solid rgba(255, 255, 255, 0.14) !important; color: var(--fx-cream) !important; box-shadow: none !important;
+}
+html[data-theme="forest"] header.cv-top > div:last-child :is(button, a):not([role="menuitem"]):not([aria-haspopup="menu"]) * { color: inherit !important; }
+html[data-theme="forest"] header.cv-top > div:last-child :is(button, a):not([role="menuitem"]):not([aria-haspopup="menu"]):hover { background: rgba(255, 255, 255, 0.12) !important; }
+html[data-theme="forest"] header.cv-top button[aria-haspopup="menu"] { background: #E8D9BE !important; color: var(--fx-forest) !important; border: 0 !important; }
+html[data-theme="forest"] header.cv-top [role="menu"] { background: var(--fx-card) !important; border-color: var(--fx-line) !important; box-shadow: var(--fx-s3) !important; }
+html[data-theme="forest"] header.cv-top [role="menu"] button { color: var(--fx-ink) !important; background: transparent !important; border: 0 !important; }
+html[data-theme="forest"] header.cv-top [role="menu"] button:hover { background: var(--fx-sand) !important; }
+#fx-msg { position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 12px; border-radius: 10px; font: 600 14px var(--fx-body); cursor: pointer; }
+#fx-msg .n:empty { display: none; }
+#fx-msg .n { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--fx-amber-2); color: var(--fx-forest) !important; font-size: 11px; display: grid; place-items: center; border: 2px solid var(--fx-forest); animation: fx-bump 0.4s var(--fx-ease); }
+@keyframes fx-bump { 40% { transform: scale(1.3); } }
+@media (max-width: 760px) { #fx-msg .lbl { display: none; } }
+@media (max-width: 900px) { html[data-theme="forest"] header.cv-top nav button[aria-current]::after { bottom: -4px; } }
+
+/* ---------- 10. Community sub-tabs + filter pills: tactile segmented look ---------- */
+html[data-theme="forest"] nav.cv-subnav button,
+html[data-theme="forest"] [role="group"][aria-label="Show"] button {
+  border: 1px solid var(--fx-line) !important; background: var(--fx-card) !important; color: var(--fx-ink) !important; box-shadow: var(--fx-s1) !important;
+}
+html[data-theme="forest"] nav.cv-subnav button:hover,
+html[data-theme="forest"] [role="group"][aria-label="Show"] button:hover { transform: translateY(-1px); border-color: var(--fx-line-2) !important; }
+html[data-theme="forest"] nav.cv-subnav button[aria-current="page"],
+html[data-theme="forest"] nav.cv-subnav button[aria-current="true"],
+html[data-theme="forest"] [role="group"][aria-label="Show"] button[aria-pressed="true"] {
+  background: var(--fx-forest) !important; color: var(--fx-cream) !important; border-color: var(--fx-forest) !important;
+}
+html[data-theme="forest"] nav.cv-subnav button[aria-current="page"] * , html[data-theme="forest"] [role="group"][aria-label="Show"] button[aria-pressed="true"] * { color: inherit !important; }
+
+/* ---------- 11. Save toggle on student cards ---------- */
+html[data-theme="forest"] .cv-save { color: var(--fx-faint); }
+html[data-theme="forest"] .cv-save:hover { background: var(--fx-sand) !important; color: var(--fx-ink); }
+html[data-theme="forest"] .cv-save[aria-pressed="true"] { color: var(--fx-amber); animation: fx-pop 0.35s var(--fx-ease); }
+html[data-theme="forest"] .cv-save[aria-pressed="true"] svg { fill: var(--fx-amber-2); }
+@keyframes fx-pop { 40% { transform: scale(1.28); } }
+
+/* ---------- 12. Profile slide-over drawer ---------- */
+html[data-theme="forest"] .cv-drawer-scrim {
+  display: block; position: fixed; inset: 0; z-index: 990; background: rgba(15, 30, 24, 0.36); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  animation: fx-fade 0.25s ease-out both;
+}
+html[data-theme="forest"] .cv-view {
+  position: fixed !important; top: 0; right: 0; bottom: 0; z-index: 991; width: min(520px, 100%); max-width: 100%; box-sizing: border-box;
+  overflow-y: auto; background: var(--fx-canvas) !important; border-left: 1px solid var(--fx-line);
+  box-shadow: var(--fx-s3); padding: 14px 18px 28px; gap: 14px !important;
+  animation: fx-slide 0.34s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+html[data-theme="forest"] .cv-view > section { border-radius: 16px !important; }
+html[data-theme="forest"] .cv-view > section > div:first-child { height: 64px !important; background: linear-gradient(180deg, var(--fx-forest), var(--fx-forest-2)) !important; }
+html[data-theme="forest"] .cv-view h1 { font-size: 24px !important; }
+html[data-theme="forest"] .cv-view-close {
+  align-self: flex-end !important; min-height: 36px !important; padding: 0 12px !important; border-radius: 10px !important;
+  border: 1px solid var(--fx-line) !important; background: var(--fx-card) !important; color: var(--fx-ink) !important; font-size: 14px !important;
+}
+html[data-theme="forest"] .cv-view-close span { display: none; }
+html[data-theme="forest"] .cv-view-close::after { content: "Close"; }
+html[data-theme="forest"] .cv-view-close svg { transform: rotate(180deg); }
+@keyframes fx-slide { from { transform: translateX(104%); } to { transform: none; } }
+@keyframes fx-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- 13. Messages: a slide-over drawer from the header (no floating rail) ---------- */
+html[data-theme="forest"] #cvm.closed { display: none !important; }
+html[data-theme="forest"] #cvm.opened { top: 0 !important; right: 0 !important; bottom: 0 !important; width: min(440px, 100%) !important; max-width: 100%; z-index: 995 !important; animation: fx-slide 0.34s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+html[data-theme="forest"] #cvm.opened .card { border-radius: 0 !important; border: 0 !important; border-left: 1px solid var(--fx-line) !important; box-shadow: var(--fx-s3) !important; background: var(--fx-canvas) !important; }
+html[data-theme="forest"] #cvm .tog { display: none !important; }
+#fx-scrim { position: fixed; inset: 0; z-index: 994; background: rgba(15, 30, 24, 0.32); animation: fx-fade 0.25s ease-out both; }
+
+/* ---------- 14. Ask Caravan: structured step cards, chips first, no chat bubbles ---------- */
+html[data-theme="forest"] .ask-grid { grid-template-columns: minmax(0, 1fr) !important; max-width: 920px; margin: 0 auto; }
+html[data-theme="forest"] .ask-side, html[data-theme="forest"] .cvc-tab { display: none !important; }
+html[data-theme="forest"] .ask-main { gap: 14px !important; }
+html[data-theme="forest"] .ask-head { order: 0; }
+html[data-theme="forest"] .ask-head .cv-avatar { display: none !important; }
+html[data-theme="forest"] .ask-head h1 { font-size: 30px !important; }
+html[data-theme="forest"] .ask-form { order: 1; padding: 10px; background: var(--fx-card); border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: var(--fx-s2); align-items: center !important; }
+html[data-theme="forest"] .ask-form textarea { border: 0 !important; box-shadow: none !important; background: transparent !important; min-height: 48px; }
+html[data-theme="forest"] .ask-starters { order: 2; }
+html[data-theme="forest"] .ask-starters button { border-color: var(--fx-line) !important; background: var(--fx-card) !important; box-shadow: var(--fx-s1) !important; font-size: 13.5px !important; min-height: 36px !important; }
+html[data-theme="forest"] .ask-starters button:hover { transform: translateY(-1px); border-color: var(--fx-line-2) !important; }
+html[data-theme="forest"] .ask-ctx { order: 3; padding: 12px 14px !important; box-shadow: none !important; background: var(--fx-sand) !important; }
+html[data-theme="forest"] .ask-convo { order: 4; background: transparent !important; border: 0 !important; padding: 0 !important; min-height: 0 !important; box-shadow: none !important; }
+html[data-theme="forest"] .ask-note { order: 5; font-size: 12px !important; }
+html[data-theme="forest"] .ask-av { display: none !important; }
+html[data-theme="forest"] .ask-answer { max-width: 100% !important; width: 100%; }
+html[data-theme="forest"] .ask-card {
+  border-radius: 16px !important; background: var(--fx-card) !important; border: 1px solid var(--fx-line) !important;
+  box-shadow: var(--fx-s1) !important; position: relative; animation: fx-rise 0.3s ease-out both;
+}
+/* latest answer (the list is oldest-first, so: the last turn holding an answer card): soft amber hairline + a 6px amber dot top-right (replaces the old 3px left rail) */
+html[data-theme="forest"] .ask-turn:has(.ask-card):not(:has(~ .ask-turn .ask-card)) .ask-card { border-color: var(--fx-amber-line) !important; }
+html[data-theme="forest"] .ask-turn:has(.ask-card):not(:has(~ .ask-turn .ask-card)) .ask-card::after { content: ""; position: absolute; top: 14px; right: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--fx-amber); }
+html[data-theme="forest"] .ask-q {
+  max-width: 100% !important; background: transparent !important; color: var(--fx-forest) !important; padding: 6px 2px 0 !important; border-radius: 0 !important;
+  font-family: var(--fx-display) !important; font-size: 18px !important; font-weight: 600 !important;
+}
+html[data-theme="forest"] .ask-q::before { content: "Q"; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 10px; border-radius: 7px; background: var(--fx-amber-bg); color: var(--fx-amber); font-size: 13px; font-weight: 700; vertical-align: 2px; }
+html[data-theme="forest"] .ask-turn { justify-content: flex-start !important; }
+html[data-theme="forest"] ul.ask-steps { list-style: none !important; padding: 0 !important; counter-reset: fx-step; gap: 8px !important; }
+html[data-theme="forest"] ul.ask-steps > li {
+  counter-increment: fx-step; position: relative; padding: 10px 12px 10px 46px; border: 1px solid var(--fx-line); border-radius: 12px; background: var(--fx-canvas); font-size: 14.5px; line-height: 1.5;
+}
+html[data-theme="forest"] ul.ask-steps > li::before {
+  content: counter(fx-step); position: absolute; left: 12px; top: 9px; width: 24px; height: 24px; border-radius: 8px;
+  background: var(--fx-forest); color: var(--fx-cream); font-size: 12.5px; font-weight: 700; display: grid; place-items: center;
+}
+@keyframes fx-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 15. Readiness (Academics) ring + checklist micro-interactions ---------- */
+html[data-theme="forest"] .cvc input[type="checkbox"] { width: 18px; height: 18px; }
+/* checkbox pop now lives in caravan-checklist.js (.cvc-pop, 1 -> 1.28 -> 1) */
+
+/* ---------- 16. Look switch at the page foot ---------- */
+#fx-switch { margin: 28px auto 22px; text-align: center; font: 12.5px var(--fx-body); color: var(--fx-faint); }
+#fx-switch b { color: var(--fx-forest); }
+#fx-switch button { border: 0; background: none; padding: 2px 4px; color: var(--fx-forest-3); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: inherit; }
+
+/* ---------- 17. Fixes: drawer children keep their height; brand-orange icons follow the palette ---------- */
+html[data-theme="forest"] .cv-view > * { flex-shrink: 0; }
+html[data-theme="forest"] svg[stroke="#C2410C"], html[data-theme="forest"] svg [stroke="#C2410C"],
+html[data-theme="forest"] svg[stroke="#B45309"], html[data-theme="forest"] svg [stroke="#B45309"],
+html[data-theme="forest"] svg[stroke="#9A3412"], html[data-theme="forest"] svg [stroke="#9A3412"] { stroke: var(--fx-forest-3) !important; }
+html[data-theme="forest"] header.cv-top > div:first-child svg :is(circle, path) { stroke: var(--fx-amber-2) !important; }
+html[data-theme="forest"] .cvc input[type="checkbox"] { accent-color: var(--fx-forest) !important; }
+html[data-theme="forest"] .cv-view { align-items: stretch !important; overflow-x: hidden; }
+html[data-theme="forest"] .cv-view > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+html[data-theme="forest"] .cv-view [style*="grid-template-columns"] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)) !important; }
+
+/* =====================================================================================================
+   18. Reference pass (Nov 7): typography, radius and elevation rules taken from Greptile, Brex, Ramp, Rho
+   - Type: huge, heavy, tightly tracked display vs. small text; monospace UPPERCASE micro-labels with wide
+     tracking (nav, eyebrows, counts); numbers in mono.
+   - Radius: big soft containers (20px), crisp controls (8px buttons, 10px inputs), nested radius = outer − gap,
+     tags as small rectangles (6px); only filter toggles stay pill-shaped.
+   - Elevation: mostly flat. Hairline borders do the work; shadows are wide, faint and low-alpha;
+     depth comes from white surfaces sitting on a tinted panel. Overlays alone get a real shadow.
+   ===================================================================================================== */
+html[data-theme="forest"] {
+  --fx-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --fx-s1: 0 1px 2px rgba(15, 46, 35, 0.04), 0 2px 8px rgba(15, 46, 35, 0.035);
+  --fx-s2: 0 1px 2px rgba(15, 46, 35, 0.05), 0 14px 32px -14px rgba(15, 46, 35, 0.16);
+  --fx-s3: 0 1px 3px rgba(15, 46, 35, 0.06), 0 28px 64px -18px rgba(15, 46, 35, 0.3);
+  --fx-r-panel: 20px; --fx-r-card: 16px; --fx-r-input: 10px; --fx-r-btn: 8px; --fx-r-tag: 6px;
+}
+
+/* --- Typography --- */
+html[data-theme="forest"] h1 { font-weight: 700 !important; letter-spacing: -0.035em !important; line-height: 1.04 !important; font-size: clamp(30px, 3.4vw, 42px) !important; }
+html[data-theme="forest"] h2 { font-weight: 600 !important; letter-spacing: -0.022em !important; }
+html[data-theme="forest"] h3 { letter-spacing: -0.012em !important; }
+html[data-theme="forest"] .ask-head h1 { font-size: clamp(30px, 3.4vw, 42px) !important; }
+html[data-theme="forest"] .cv-view h1 { font-size: 26px !important; letter-spacing: -0.03em !important; }
+/* mono micro-labels: nav, eyebrows, section labels, counts */
+html[data-theme="forest"] header.cv-top nav button {
+  font-family: var(--fx-mono) !important; font-size: 12.5px !important; font-weight: 500 !important; letter-spacing: 0.08em !important; text-transform: uppercase !important;
+}
+html[data-theme="forest"] [style*="text-transform: uppercase"],
+html[data-theme="forest"] [style*="text-transform:uppercase"],
+html[data-theme="forest"] .rdy .lbl, html[data-theme="forest"] .cv-eyebrow {
+  font-family: var(--fx-mono) !important; font-weight: 500 !important; letter-spacing: 0.1em !important; font-size: 11px !important;
+}
+html[data-theme="forest"] main p[role="status"], html[data-theme="forest"] .cv-shell p[role="status"] {
+  font-family: var(--fx-mono) !important; font-size: 11.5px !important; font-weight: 500 !important; letter-spacing: 0.1em !important; text-transform: uppercase; color: var(--fx-faint) !important;
+}
+html[data-theme="forest"] :is(.rdy-pct, .rdy-count, #fx-msg .n, .count, time) { font-family: var(--fx-mono) !important; font-variant-numeric: tabular-nums; }
+html[data-theme="forest"] .rdy-pct { font-weight: 600 !important; letter-spacing: -0.02em; }
+html[data-theme="forest"] .ask-q::before { font-family: var(--fx-mono) !important; }
+
+/* --- Radius --- */
+html[data-theme="forest"] :is(section, aside)[data-nx-bd],
+html[data-theme="forest"] :is(.ask-card, .ask-form, .rdy, .cv-view > section) { border-radius: var(--fx-r-panel) !important; }
+html[data-theme="forest"] :is(article, [data-cv-card], .card)[data-nx-bd] { border-radius: var(--fx-r-card) !important; }
+html[data-theme="forest"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { border-radius: var(--fx-r-input) !important; }
+html[data-theme="forest"] button[style*="border-radius: 10px"], html[data-theme="forest"] a[style*="border-radius: 10px"],
+html[data-theme="forest"] button[style*="border-radius:10px"], html[data-theme="forest"] a[style*="border-radius:10px"],
+html[data-theme="forest"] .rdy button, html[data-theme="forest"] #fx-msg, html[data-theme="forest"] .cv-view-close { border-radius: var(--fx-r-btn) !important; }
+/* nested radius: a control inside a padded group = group radius − padding */
+html[data-theme="forest"] .ask-form { border-radius: 14px !important; }
+html[data-theme="forest"] .ask-form button { border-radius: 8px !important; }
+/* tags = crisp small rectangles (Ramp); filter toggles stay pills (Rho) */
+html[data-theme="forest"] ul[aria-label="Why you match"] > li,
+html[data-theme="forest"] [data-cv-card] span[style*="border-radius: 999px"],
+html[data-theme="forest"] .tag { border-radius: var(--fx-r-tag) !important; }
+html[data-theme="forest"] ul.ask-steps > li { border-radius: 12px !important; }
+html[data-theme="forest"] ul.ask-steps > li::before { border-radius: 6px !important; font-family: var(--fx-mono) !important; }
+
+/* --- Elevation: flat by default, hairlines first --- */
+html[data-theme="forest"] :is(section, article, aside)[data-nx-bg="glass"][data-nx-bd],
+html[data-theme="forest"] .ask-card { box-shadow: var(--fx-s1) !important; }
+html[data-theme="forest"] :is(article, [data-cv-card])[data-nx-bd]:hover,
+html[data-theme="forest"] :is(.cve-card, .cvj-card, .cvd-card, .cvf-card, .cvm-card, .card)[data-nx-bd]:hover { box-shadow: var(--fx-s2) !important; transform: translateY(-2px); }
+html[data-theme="forest"] [data-nx-bg="accent"] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(15, 46, 35, 0.22) !important; }
+html[data-theme="forest"] :is(button, a)[data-nx-bg="accent"]:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 16px -6px rgba(15, 46, 35, 0.45) !important; }
+/* white controls on a tinted panel = the only "lift" inside panels */
+html[data-theme="forest"] [data-nx-bg="glass2"] :is(button, input, select)[data-nx-bg="glass"] { box-shadow: var(--fx-s1) !important; }
+/* Greptile-style dashed hairline under the header */
+html[data-theme="forest"] header.cv-top { border-bottom: 1px dashed rgba(255, 255, 255, 0.16) !important; box-shadow: none !important; }
+
+/* =====================================================================================================
+   19. Distill pass (Nov 7): one level of containment. Remove boxes that only wrap other boxes,
+   borders sitting on borders, oversized page heroes, and card-wrapping of things that are just rows.
+   Rule of thumb: a page section is plain (heading + content on the canvas); only the repeated item
+   (student, event, book, job) is a card; inside a card, separate with spacing and hairline dividers.
+   ===================================================================================================== */
+/* --- compact page titles: no hero --- */
+html[data-theme="forest"] h1, html[data-theme="forest"] .ask-head h1 { font-size: clamp(26px, 2.4vw, 32px) !important; line-height: 1.1 !important; }
+html[data-theme="forest"] .cv-shell [style*="gap: 22px"] { gap: 14px !important; }
+html[data-theme="forest"] .ask-head p, html[data-theme="forest"] h1 + p { margin-top: 0 !important; font-size: 14.5px !important; }
+
+/* --- the flatten helper: these wrappers lose their box entirely --- */
+html[data-theme="forest"] :is(
+  aside[aria-label="Filters"] > section,        /* Community filter rail: selects already have borders */
+  .ask-ctx,                                      /* Ask: "Asking about" panel around a select + chips */
+  #caravan-events-root section.loc,              /* Events: location picker around college boxes */
+  #caravan-events-root section.forme,            /* Events: "Picked for you" panel around event cards */
+  #caravan-events-root section.home,             /* Events: "From your community" panel around event cards */
+  .cva .sec,                                     /* Academics: sections around book cards */
+  .cvc,                                          /* Readiness: checklist card around stage boxes */
+  .jb .hero,                                     /* Jobs: search panel around bordered inputs */
+  .jb .prof, .jb .agent                          /* Jobs: resume / agent panels */
+) {
+  border: 0 !important; background: transparent !important; box-shadow: none !important; padding-left: 0 !important; padding-right: 0 !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html[data-theme="forest"] :is(aside[aria-label="Filters"] > section, .ask-ctx, .cvc, #caravan-events-root section.loc) { padding-top: 0 !important; padding-bottom: 0 !important; }
+/* a flattened section is introduced by a hairline instead of a box */
+html[data-theme="forest"] :is(.cva .sec, .jb .prof, .jb .agent, #caravan-events-root section.home) { border-top: 1px solid var(--fx-line) !important; border-radius: 0 !important; padding-top: 18px !important; }
+html[data-theme="forest"] .ask-ctx { gap: 8px !important; }
+html[data-theme="forest"] .ask-ctx > div { border-top: 0 !important; padding-top: 0 !important; }
+
+/* --- banners become slim strips, not boxes --- */
+html[data-theme="forest"] #caravan-verify-banner > * {
+  border: 0 !important; box-shadow: none !important; background: var(--fx-sand) !important; border-radius: 10px !important;
+  padding: 8px 8px 8px 14px !important; min-height: 0 !important; font-size: 13.5px !important;
+}
+html[data-theme="forest"] #caravan-verify-banner > * :is(button, a) { min-height: 32px !important; padding: 0 12px !important; font-size: 13px !important; }
+html[data-theme="forest"] [style*="background: #FDF1E7; color: #9A3412"] {   /* "Add your interests…" nudge */
+  background: transparent !important; padding: 0 !important; border-radius: 0 !important; color: var(--fx-muted) !important;
+}
+html[data-theme="forest"] [style*="background: #FDF1E7; color: #9A3412"] button {
+  min-height: 32px !important; padding: 0 12px !important; font-size: 13px !important; background: var(--fx-card) !important; color: var(--fx-forest) !important;
+  border: 1px solid var(--fx-line-2) !important; box-shadow: none !important;
+}
+html[data-theme="forest"] .jb .promise { padding: 10px 14px !important; border-radius: 12px !important; box-shadow: none !important; }
+html[data-theme="forest"] :is(.cvc .note, .cva .note) { background: transparent !important; border: 0 !important; padding: 0 !important; font-size: 12.5px !important; color: var(--fx-faint) !important; }
+
+/* --- inside cards: dividers, not nested boxes --- */
+html[data-theme="forest"] .ask-card div[style*="border: 1px solid #EAE6DF"] {
+  border: 0 !important; border-top: 1px solid var(--fx-line) !important; border-radius: 0 !important; background: transparent !important; margin: 0 !important;
+}
+html[data-theme="forest"] .ask-card div[style*="background: #F4EFE6"] { padding-left: 0 !important; padding-right: 0 !important; border-top: 0 !important; margin-top: 12px !important; }
+html[data-theme="forest"] .ask-card div[style*="padding: 8px 12px 8px 30px"] { padding-left: 18px !important; }
+html[data-theme="forest"] .ask-card div[style*="padding: 8px 12px 8px 34px"] { padding-left: 22px !important; }
+html[data-theme="forest"] ul.ask-steps > li { border: 0 !important; border-top: 1px solid var(--fx-line) !important; border-radius: 0 !important; background: transparent !important; padding-left: 36px !important; }
+html[data-theme="forest"] ul.ask-steps > li::before { left: 0 !important; }
+html[data-theme="forest"] .ask-card > div[style*="border-radius: 12px"] { border: 0 !important; border-top: 1px solid var(--fx-line) !important; border-radius: 0 !important; background: transparent !important; padding-left: 0 !important; padding-right: 0 !important; }
+/* profile drawer: facts as a plain definition grid */
+html[data-theme="forest"] .cv-view [style*="grid-template-columns"] { gap: 0 16px !important; }
+html[data-theme="forest"] .cv-view [style*="grid-template-columns"] > * {
+  border: 0 !important; border-top: 1px solid var(--fx-line) !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; padding: 10px 0 !important;
+}
+html[data-theme="forest"] .cv-view > section + section, html[data-theme="forest"] .cv-view > div + section { box-shadow: none !important; }
+/* student cards: reason chips read as quiet tags, not a stack of boxes */
+html[data-theme="forest"] ul[aria-label="Why you match"] > li { background: var(--fx-sand) !important; color: var(--fx-ink) !important; font-weight: 500 !important; }
+html[data-theme="forest"] .cv-nudge { background: transparent !important; padding: 0 !important; border-radius: 0 !important; color: var(--fx-muted) !important; }
+html[data-theme="forest"] .cv-nudge span { color: var(--fx-muted) !important; font-size: 13.5px !important; }
+html[data-theme="forest"] .cv-nudge button { min-height: 32px !important; padding: 0 12px !important; font-size: 13px !important; background: var(--fx-card) !important; color: var(--fx-forest) !important; border: 1px solid var(--fx-line-2) !important; box-shadow: none !important; }
+/* profile drawer: drop the decorative banner; avatar + name sit on the card */
+html[data-theme="forest"] .cv-view > section > div:first-child { display: none !important; }
+html[data-theme="forest"] .cv-view > section > div:nth-child(2) { margin-top: 0 !important; padding-top: 20px !important; align-items: center !important; }
+html[data-theme="forest"] .cv-view > section > div:nth-child(2) > div:first-child { width: 64px !important; height: 64px !important; font-size: 22px !important; border-width: 0 !important; box-shadow: none !important; }
+html[data-theme="forest"] .cv-view > section > div:nth-child(2) > div:first-child { flex: 0 0 64px !important; min-height: 64px !important; max-height: 64px !important; border-radius: 50% !important; }
+html[data-theme="forest"] .cv-view > section { border: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
+html[data-theme="forest"] .cv-view > section > div { padding-left: 0 !important; padding-right: 0 !important; }
+html[data-theme="forest"] .cv-view > section + * , html[data-theme="forest"] .cv-view > * + section { border-top: 1px solid var(--fx-line) !important; padding-top: 16px !important; }
+
+/* =====================================================================================================
+   20. Colorize pass (Nov 7): one neutral ramp + one sharp accent.
+   - Neutral ramp "sage-stone" 50→950: warm stone at the light end, deepening into the forest green at the
+     dark end, so the brand colour IS the neutral's darkest step (structure, text, primary buttons).
+   - Accent: amber #D97706, used only for "look here" moments: active tab, progress, saved, counts,
+     focus, the one highlighted pick. Never as a fill for whole surfaces or as decoration.
+   - Semantic: red only for errors. No blues, purples, pinks, teals or slate greys anywhere.
+   ===================================================================================================== */
+html[data-theme="forest"] {
+  --n-50: #FAF8F5;  --n-100: #F4EFE6; --n-150: #EFE8DB; --n-200: #EAE6DF; --n-300: #DDD6CA;
+  --n-400: #B7B0A4; --n-500: #8E897F; --n-600: #5F5C55; --n-700: #3F443E; --n-800: #1E2A24;
+  --n-900: #0F2E23; --n-950: #0A1F18;
+  --accent: #D97706; --accent-strong: #B45309; --accent-soft: #FDF3E1; --accent-line: #F2D9AA;
+  --danger: #B42318; --danger-soft: #FBEAE6;
+  /* re-point the older tokens onto the system */
+  --fx-canvas: var(--n-50); --fx-sand: var(--n-100); --fx-sand-2: var(--n-150); --fx-line: var(--n-200); --fx-line-2: var(--n-300);
+  --fx-faint: var(--n-500); --fx-muted: var(--n-600); --fx-ink: var(--n-800); --fx-forest: var(--n-900); --fx-forest-2: var(--n-950); --fx-forest-3: var(--n-900);
+  --fx-amber: var(--accent); --fx-amber-2: #F59E0B; --fx-amber-bg: var(--accent-soft); --fx-amber-line: var(--accent-line);
+}
+/* headings and links: darkest neutral, not a second green */
+html[data-theme="forest"] :is(h1, h2, h3, h4) { color: var(--n-900) !important; }
+html[data-theme="forest"] a, html[data-theme="forest"] [data-nx-fg="link"] { color: var(--n-900) !important; }
+html[data-theme="forest"] [data-nx-fg^="c-"] { color: var(--n-700) !important; }
+html[data-theme="forest"] [data-nx-fg="c-blue"] { color: var(--n-800) !important; }   /* slate text was the old "ink" */
+html[data-theme="forest"] :is(h1, h2, h3, h4)[data-nx-fg] { color: var(--n-900) !important; }
+/* every coloured tint (chips, avatars, notices, badges) -> neutral steps */
+html[data-theme="forest"] [data-nx-bg^="tint-"],
+html[data-theme="forest"] [data-nx-bg="tint-orange"], html[data-theme="forest"] [data-nx-bg="tint-amber"], html[data-theme="forest"] [data-nx-bg="tint-green"] {
+  background: var(--n-100) !important; border-color: var(--n-200) !important; color: var(--n-700) !important;
+}
+html[data-theme="forest"] [data-nx-bg^="tint-"] * { color: inherit !important; }
+html[data-theme="forest"] [data-nx-bg="tint-red"] { background: var(--danger-soft) !important; border-color: #F1CFC6 !important; color: var(--danger) !important; }
+html[data-theme="forest"] [data-nx-bg^="pop-"] { background: var(--n-900) !important; color: var(--n-50) !important; }
+/* inline slate fills the classifier can miss: small things -> neutral chip, blocks -> canvas */
+html[data-theme="forest"] :is(span, li, small, b)[style*="background"]:is([style*="#F1F5F9"], [style*="241, 245, 249"], [style*="#E2E8F0"], [style*="226, 232, 240"]) {
+  background-color: var(--n-100) !important; border-color: var(--n-200) !important; color: var(--n-700) !important;
+}
+html[data-theme="forest"] :is(div, section)[style*="background"]:is([style*="#F8FAFC"], [style*="248, 250, 252"], [style*="#F1F5F9"], [style*="241, 245, 249"]) {
+  background-color: var(--n-50) !important; border-color: var(--n-200) !important;
+}
+html[data-theme="forest"] .hav { background: var(--n-150) !important; color: var(--n-700) !important; }
+/* avatars: one quiet neutral, initials in the dark step */
+html[data-theme="forest"] [data-cv-card] > div > div[aria-hidden="true"], html[data-theme="forest"] .cv-view > section > div:nth-child(2) > div:first-child { background: var(--n-150) !important; color: var(--n-800) !important; }
+/* selection = dark neutral; accent only marks the active edge */
+html[data-theme="forest"] :is(label, div)[data-nx-bd="brand"][data-nx-bg^="tint-"] { background: var(--n-50) !important; border-color: var(--accent) !important; color: var(--n-800) !important; }
+html[data-theme="forest"] input[type="checkbox"], html[data-theme="forest"] input[type="radio"], html[data-theme="forest"] .cvc input[type="checkbox"] { accent-color: var(--n-900) !important; }
+/* accent moments */
+html[data-theme="forest"] .cv-save[aria-pressed="true"] { color: var(--accent) !important; }
+html[data-theme="forest"] :focus-visible { outline-color: var(--accent) !important; }
+html[data-theme="forest"] [role="progressbar"] > i,
+html[data-theme="forest"] div[style*="height: 6px"] > div, html[data-theme="forest"] div[style*="height: 8px"] > div,
+html[data-theme="forest"] .bar > i { background: var(--accent) !important; background-image: none !important; }
+html[data-theme="forest"] div[style*="height: 6px"], html[data-theme="forest"] div[style*="height: 8px"], html[data-theme="forest"] .bar:not(.cv-ev .bar) { background-color: var(--n-150) !important; }   /* progress tracks only; .cv-ev .bar is a layout row */
+html[data-theme="forest"] .ask-turn:has(.ask-card):not(:has(~ .ask-turn .ask-card)) .ask-card { border-color: var(--accent-line) !important; }
+html[data-theme="forest"] .ask-turn:has(.ask-card):not(:has(~ .ask-turn .ask-card)) .ask-card::after { background: var(--accent); }
+html[data-theme="forest"] .ask-q::before { background: var(--accent-soft) !important; color: var(--accent-strong) !important; }
+html[data-theme="forest"] #caravan-verify-banner > * { color: var(--n-700) !important; }
+html[data-theme="forest"] #caravan-verify-banner > * * { color: inherit; }
+html[data-theme="forest"] #caravan-verify-banner > * :is(button, a) { color: var(--n-50) !important; }
+html[data-theme="forest"] :is(.tag, .chip-tag, .badge-tag):not([aria-pressed="true"]) { background: var(--n-100) !important; border-color: var(--n-200) !important; color: var(--n-700) !important; }
+html[data-theme="forest"] .jb .promise summary { color: var(--accent-line) !important; }
+html[data-theme="forest"] :is(h1, h2, h3, h4) :is([data-nx-fg], span) { color: inherit !important; }
+html[data-theme="forest"] :is([data-nx-bg="accent"], [data-nx-bg="deep"], [data-nx-bg^="pop-"]),
+html[data-theme="forest"] :is([data-nx-bg="accent"], [data-nx-bg="deep"], [data-nx-bg^="pop-"]) :not(svg):not(svg *) { color: var(--n-50) !important; }
+
+/* =====================================================================================================
+   21. Typeset + spacing pass (Nov 7)
+   Type scale (strict, 5 sizes + mono label):
+     page title 28/1.1 700 n-900 · section 18/1.3 600 n-900 · card title 15.5/1.3 600 n-900
+     body 14/1.5 400 n-800 · secondary 13/1.45 400 n-600 · meta & tags 12/1.4 500 · mono label 11 500 n-500
+   Weight rule: only titles, buttons and key values are bold (600-700); everything secondary is 400 and lighter.
+   Spacing: 4px grid; page 20px top / 48px bottom; stacks 16px; cards 16px padding / 10px gap; buttons 36px
+   (44px on touch). Motion: one timing everywhere (160ms ease-out); cards lift, buttons only change fill.
+   ===================================================================================================== */
+/* --- hierarchy --- */
+html[data-theme="forest"] h1, html[data-theme="forest"] .ask-head h1 { font-size: 28px !important; line-height: 1.1 !important; font-weight: 700 !important; }
+html[data-theme="forest"] h2 { font-size: 18px !important; line-height: 1.3 !important; font-weight: 600 !important; }
+html[data-theme="forest"] h3 { font-size: 15.5px !important; line-height: 1.3 !important; font-weight: 600 !important; letter-spacing: -0.01em !important; }
+html[data-theme="forest"] h4 { font-size: 14px !important; font-weight: 600 !important; }
+html[data-theme="forest"] .rdy h2 { font-size: 18px !important; }
+html[data-theme="forest"] .cv-view h1 { font-size: 22px !important; }
+html[data-theme="forest"] h1 + p, html[data-theme="forest"] .ask-head p, html[data-theme="forest"] .lead, html[data-theme="forest"] .lede { font-size: 14px !important; font-weight: 400 !important; color: var(--n-600) !important; line-height: 1.5 !important; }
+/* secondary text: lighter weight + lighter color, never bold */
+html[data-theme="forest"] [data-nx-fg="muted"], html[data-theme="forest"] :is(.muted, .meta, .sub, .note) {
+  font-weight: 400 !important; color: var(--n-600) !important;
+}
+html[data-theme="forest"] [data-cv-card] span[style*="font-size: 13px"], html[data-theme="forest"] [data-cv-card] p { font-size: 13px !important; line-height: 1.45 !important; }
+html[data-theme="forest"] [data-cv-card] p span[style*="font-weight: 600"] { font-weight: 500 !important; color: var(--n-800) !important; }
+/* tags and chips: 12px medium, not bold */
+html[data-theme="forest"] :is([data-nx-bg^="tint-"], .tag, ul[aria-label="Why you match"] > li) { font-size: 12px !important; font-weight: 500 !important; line-height: 1.4 !important; }
+/* body defaults */
+html[data-theme="forest"] .cv-shell :is(p, li) { line-height: 1.5; }
+
+/* --- spacing --- */
+html[data-theme="forest"] .cv-shell > main, html[data-theme="forest"] .cv-shell main { padding-top: 20px !important; padding-bottom: 48px !important; gap: 16px !important; }
+html[data-theme="forest"] [data-cv-card] { padding: 16px !important; gap: 10px !important; }
+html[data-theme="forest"] [data-cv-card] > div[style*="gap: 14px"] { gap: 12px !important; }
+html[data-theme="forest"] :is(section, aside)[data-nx-bd][style*="padding: 2"],
+html[data-theme="forest"] :is(div, section)[data-nx-bd][style*="padding: 28px"] { padding: 16px !important; }
+html[data-theme="forest"] .empty { padding: 20px !important; }
+html[data-theme="forest"] .cva { padding-bottom: 24px !important; gap: 14px !important; }
+html[data-theme="forest"] .rdy { padding: 16px 18px !important; gap: 16px !important; }
+html[data-theme="forest"] .ask-card { padding: 16px !important; gap: 10px !important; }
+/* buttons: 36px on pointer devices, 44px stays on touch */
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="forest"] .cv-shell :is(button, a)[style*="min-height: 44px"] { min-height: 36px !important; }
+  html[data-theme="forest"] .cv-shell :is(button, a)[style*="min-height: 40px"] { min-height: 36px !important; }
+  html[data-theme="forest"] [data-cv-card] button { min-height: 36px !important; font-size: 13.5px !important; }
+}
+html[data-theme="forest"] .cv-shell button { line-height: 1.2; }
+
+/* --- micro-interactions: one timing, one vocabulary --- */
+html[data-theme="forest"] :is(button, a, [role="button"], [role="tab"], [role="option"], [role="menuitem"], [role="switch"], input, select, textarea, summary, label, article, [data-cv-card], [data-nx-bd], .card, .tag, .chip) {
+  transition-property: background-color, border-color, color, box-shadow, transform, opacity, outline-color, outline-offset !important;
+  transition-duration: var(--fx-dur) !important; transition-timing-function: ease-out !important;
+}
+/* buttons change fill only (no jumping); press = 1px down */
+html[data-theme="forest"] :is(button, a)[data-nx-bg="accent"]:hover { transform: none !important; background: var(--n-950) !important; }
+html[data-theme="forest"] :is(button, a)[data-nx-bg="glass"][data-nx-bd]:hover,
+html[data-theme="forest"] :is(button, a)[data-nx-bd="brand"]:hover { background: var(--n-100) !important; border-color: var(--n-300) !important; transform: none !important; }
+html[data-theme="forest"] :is(nav.cv-subnav button, [role="group"][aria-label="Show"] button, .ask-starters button, .chip):hover { transform: none !important; border-color: var(--n-300) !important; background: var(--n-100) !important; }
+html[data-theme="forest"] :is(nav.cv-subnav button[aria-current="page"], [role="group"][aria-label="Show"] button[aria-pressed="true"], .chip[aria-pressed="true"]):hover { background: var(--n-950) !important; }
+html[data-theme="forest"] :is(button, [role="button"], [role="tab"], a[data-nx-bg="accent"], a[data-nx-bd="brand"], a[data-nx-bg="glass"][data-nx-bd], .chip):not(:disabled):not([aria-disabled="true"]):active { transform: var(--fx-press) !important; }
+/* cards are the only things that lift: hover or keyboard focus inside -> 2px up + s2 shadow; press settles 1px */
+html[data-theme="forest"] :is(article, [data-cv-card], .card, .cva a.res)[data-nx-bd]:not(#cvm .card):not(.scard):is(:hover, :focus-visible, :has(:focus-visible)) {   /* sublease cards: hover-only highlight in caravan-market.js */
+  transform: var(--fx-lift) !important; box-shadow: var(--fx-s2) !important; border-color: var(--n-300) !important;
+}
+html[data-theme="forest"] :is(article, [data-cv-card], .card, .cva a.res)[data-nx-bd]:not(#cvm .card):active { transform: translateY(-1px) !important; }
+/* the messages drawer panel reuses .card but is a container, not a card: never lifts */
+html[data-theme="forest"] #cvm .card:hover { transform: none !important; }
+/* links: underline on hover only */
+html[data-theme="forest"] .cv-shell a:not([data-nx-bg]):not([role]) { text-decoration-color: var(--n-300); text-underline-offset: 3px; }
+html[data-theme="forest"] .cv-shell a:not([data-nx-bg]):not([role]):hover { text-decoration-color: currentColor; }
+/* inputs: quiet hover, clear focus */
+html[data-theme="forest"] :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):hover { border-color: var(--n-400) !important; }
+html[data-theme="forest"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):focus { border-color: var(--n-900) !important; box-shadow: var(--fx-focus-ring) !important; outline: none !important; }
+/* composite search fields that drew their own orange rings -> the input focus treatment */
+html[data-theme="forest"] :is(.cvf .fsearch, .jb .sbar label):focus-within { border-color: var(--n-900) !important; box-shadow: var(--fx-focus-ring) !important; }
+/* job cards drew an orange 2px ring on any focus inside (even mouse clicks); keyboard focus now lifts the card instead */
+html[data-theme="forest"] .jb .card:focus-within { border-color: var(--n-200) !important; box-shadow: var(--fx-s1) !important; }
+/* on forest surfaces the outline uses accent-on-dark (#F59E0B), per design.md */
+html[data-theme="forest"] :is(header.cv-top, [data-nx-bg="deep"]) :focus-visible:not([role="menu"] *) { outline-color: var(--fx-amber-2) !important; }
+/* disabled */
+html[data-theme="forest"] :is(button, input, select):disabled { opacity: 0.5 !important; cursor: not-allowed !important; }
+/* avatars and control labels keep their own size (they are tinted, so the tag rule would shrink them) */
+html[data-theme="forest"] [data-cv-card] > div > div[aria-hidden="true"] { font-size: 16px !important; font-weight: 600 !important; }
+html[data-theme="forest"] .cv-view > section > div:nth-child(2) > div:first-child { font-size: 20px !important; font-weight: 600 !important; }
+html[data-theme="forest"] header.cv-top button[aria-haspopup="menu"] { font-size: 13px !important; font-weight: 700 !important; }
+html[data-theme="forest"] .ask-form button, html[data-theme="forest"] .ask-form button * { font-size: 14px !important; font-weight: 600 !important; }
+html[data-theme="forest"] .hav { font-size: 11px !important; font-weight: 600 !important; }
+
+/* =====================================================================================================
+   22. Roadmap pass (Nov 7): student card facts, profile drawer footer + scroll lock, name-as-link
+   ===================================================================================================== */
+html.fx-drawer-open body { overflow: hidden; }
+html[data-theme="forest"] .cv-name { border-radius: 4px; }
+html[data-theme="forest"] .cv-name:hover { text-decoration: underline; text-decoration-color: var(--n-300); text-underline-offset: 3px; }
+html[data-theme="forest"] .cv-facts > div { background: var(--n-100) !important; }
+html[data-theme="forest"] .cv-facts dt { font-family: var(--fx-mono) !important; font-size: 11px !important; font-weight: 500 !important; color: var(--n-500) !important; }
+html[data-theme="forest"] .cv-facts dd { color: var(--n-800) !important; }
+html[data-theme="forest"] [data-cv-card] .tag { background: var(--n-100) !important; color: var(--n-700) !important; border: 0 !important; }
+html[data-theme="forest"] .cv-online { background: var(--n-900) !important; border-color: var(--fx-card) !important; }
+html[data-theme="forest"] .cv-view-foot { bottom: -28px !important; margin: 4px -18px -28px !important; padding: 12px 18px calc(16px + env(safe-area-inset-bottom, 0px)) !important; background: var(--fx-canvas) !important; border-top: 1px solid var(--n-200) !important; z-index: 2; }
+html[data-theme="forest"] .cv-view-foot button { border-radius: var(--fx-r-btn) !important; min-height: 40px !important; }
+/* Ask: no avatars or bubble shapes anywhere in the answer list (fallback "hand you to a person" cards + loading row) */
+html[data-theme="forest"] .ask-convo .cv-avatar { display: none !important; }
+html[data-theme="forest"] .ask-miss { max-width: 100% !important; width: 100%; border-radius: var(--fx-r-card) !important; background: var(--fx-card) !important; border: 1px solid var(--n-200) !important; }
+html[data-theme="forest"] .ask-load { border-radius: var(--fx-r-row, 12px) !important; background: var(--n-100) !important; border: 1px dashed var(--n-300) !important; }
+html[data-theme="forest"] nav.cv-subnav button > span[aria-hidden="true"] { display: none !important; }   /* no emoji as decoration (design.md) */
+
+/* Ask: the "copied, paste it into the Zapier chat" note reads as a sentence, not an eyebrow label */
+html[data-theme="forest"] .ask-copied { text-transform: none !important; letter-spacing: normal !important; font-size: 14px !important; font-weight: 500 !important; background: var(--accent-soft) !important; color: var(--n-800) !important; border: 1px solid var(--accent-line) !important; }
+html[data-theme="forest"] section[aria-label="Ask Caravan chat"] { border-color: var(--n-200) !important; background: var(--fx-card) !important; border-radius: 16px !important; }
+html[data-theme="forest"]:not([data-tone="dusk"]) .cvf [role="tablist"] [role="tab"][aria-selected="true"] { background: var(--n-900) !important; border-color: var(--n-900) !important; color: var(--n-50) !important; }
+/* Header tools stay on one row with the 7 main tabs: Messages and Feedback go icon-only below 1500px (labels stay as tooltips / aria-labels) */
+@media (max-width: 1499px) { html[data-theme="forest"] #fx-msg { width: 40px; padding: 0; justify-content: center; } html[data-theme="forest"] #fx-msg .lbl { display: none; } }
+@media (max-width: 1365px) and (min-width: 901px) { html[data-theme="forest"] header.cv-top nav button { padding-left: 10px !important; padding-right: 10px !important; letter-spacing: 0.06em !important; } html[data-theme="forest"] header.cv-top { column-gap: 8px !important; } }

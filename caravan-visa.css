@@ -1,0 +1,76 @@
+/* Caravan visa filters and job modal (Nov 11, 2026; monochrome Nov 11).
+   Visa chips share ONE neutral style (no per-visa colours): unselected = neutral fill, 1px grey border, slate text,
+   secondary-tone count; selected = one inverted fill (off-white on dark, charcoal on light) with a check.
+   caravan-jobs.js measures the surface each block sits on and sets data-vt="dark" or "light"; the block then paints its
+   own solid surface, so every colour here meets one of two known surfaces (#111827 / #FFFFFF).
+   Selectors start with "html body .jb" plus a repeated [data-vt] and use !important: the forest themes force text
+   colours with !important at up to (0,4,2) specificity, and these must win. */
+html .jb [data-vt="dark"] {
+  --surface-chip: #111827; --surface-card: #111827; --surface-line: #374151; --surface-raise: #1F2937;
+  --text-primary: #F3F4F6; --text-secondary: #D1D5DB; --text-tertiary: #9CA3AF; --on-visa: #07090E;
+  --bar-track: #6B7280; --bar-fill-neutral: #F3F4F6;
+  --chip-bg: rgba(30, 41, 59, 0.6); --chip-border: #334155; --chip-text: #CBD5E1; --chip-count: #94A3B8;
+  --chip-hover-bg: rgba(51, 65, 85, 0.7); --chip-hover-border: #475569;
+  --chip-on-bg: #F1F5F9; --chip-on-border: #F1F5F9; --chip-on-text: #0F172A; --chip-on-count: #334155; --legend: #94A3B8;
+}
+html .jb [data-vt="light"] {
+  --surface-chip: #FFFFFF; --surface-card: #FFFFFF; --surface-line: #E5E7EB; --surface-raise: #F3F4F6;
+  --text-primary: #1F2937; --text-secondary: #374151; --text-tertiary: #4B5563; --on-visa: #FFFFFF;
+  --bar-track: #8B929C; --bar-fill-neutral: #1F2937;
+  --chip-bg: #FFFFFF; --chip-border: #D1D5DB; --chip-text: #374151; --chip-count: #6B7280;
+  --chip-hover-bg: #F3F4F6; --chip-hover-border: #9CA3AF;
+  --chip-on-bg: #1F2937; --chip-on-border: #1F2937; --chip-on-text: #FFFFFF; --chip-on-count: #D1D5DB; --legend: #6B7280;
+}
+
+/* ---------- Job board > Find jobs: the visa row on its own solid surface ---------- */
+html body .jb .jx-vrow[data-vt][data-vt][data-vt] { background: var(--surface-chip) !important; border: 1px solid var(--surface-line) !important; border-radius: 14px; padding: 12px 14px; gap: 8px 10px; }
+html body .jb .jx-vrow[data-vt][data-vt][data-vt] .jx-vlab, html body .jb .jx-vrow[data-vt][data-vt][data-vt] .jx-count { color: var(--text-secondary) !important; -webkit-text-fill-color: var(--text-secondary) !important; font-weight: 600; opacity: 1 !important; }
+html body .jb [data-vt][data-vt][data-vt] .jx-chip {
+  background: var(--chip-bg) !important; border: 1px solid var(--chip-border) !important; color: var(--chip-text) !important; -webkit-text-fill-color: var(--chip-text) !important;
+  opacity: 1 !important; gap: 6px; padding: 6px 13px; font-weight: 500;
+}
+html body .jb [data-vt][data-vt][data-vt] .jx-chip * { color: inherit !important; -webkit-text-fill-color: inherit !important; }
+html body .jb [data-vt][data-vt][data-vt] .jx-chip .jx-cn { color: var(--chip-count) !important; -webkit-text-fill-color: var(--chip-count) !important; font-weight: 500; }
+html body .jb [data-vt][data-vt][data-vt] .jx-dot { display: none !important; }
+html body .jb [data-vt][data-vt][data-vt] button.jx-chip:hover { background: var(--chip-hover-bg) !important; border-color: var(--chip-hover-border) !important; }
+html body .jb [data-vt][data-vt][data-vt] .jx-chip[aria-pressed="true"] { background: var(--chip-on-bg) !important; border-color: var(--chip-on-border) !important; color: var(--chip-on-text) !important; -webkit-text-fill-color: var(--chip-on-text) !important; font-weight: 600; }
+html body .jb [data-vt][data-vt][data-vt] .jx-chip[aria-pressed="true"] .jx-cn { color: var(--chip-on-count) !important; -webkit-text-fill-color: var(--chip-on-count) !important; }
+html body .jb [data-vt][data-vt][data-vt] .jx-chip[aria-pressed="true"] svg { stroke: currentColor !important; }
+html body .jb [data-vt][data-vt][data-vt] .jx-chip:focus-visible { outline: 2px solid var(--text-primary) !important; outline-offset: 2px !important; }
+/* certainty legend: neutral, icons drawn in the primary text colour */
+html body .jb [data-vt][data-vt][data-vt] .jx-legend, html body .jb [data-vt][data-vt][data-vt] .jx-legend span { color: var(--legend) !important; -webkit-text-fill-color: var(--legend) !important; font-size: 12.5px; opacity: 1 !important; }
+html body .jb [data-vt][data-vt][data-vt] .jx-legend svg { width: 14px; height: 14px; color: var(--legend) !important; stroke: var(--legend) !important; }
+
+/* ---------- Job detail modal: its own solid surface, so its text never depends on what is underneath ---------- */
+html body .jb .ov .modal[data-vt][data-vt] { background: var(--surface-card) !important; color: var(--text-primary); }
+html body .jb .ov .modal[data-vt][data-vt] :is(.detail, .sec, .jx-mbd, .jx-fl) { background: transparent !important; }
+html body .jb .jx-vrow[data-vt][data-vt] { background: var(--surface-chip) !important; }
+html body .jb .jx-vchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+html body .jb [data-vt][data-vt][data-vt] .jx-vchips .jx-chip { cursor: default; min-height: 30px; font-size: 12.5px; padding: 4px 11px 4px 9px; }
+html body .jb [data-vt][data-vt][data-vt] .jx-fn { color: var(--text-primary) !important; -webkit-text-fill-color: var(--text-primary) !important; font-weight: 500; }
+html body .jb [data-vt][data-vt][data-vt] .jx-fs { color: var(--text-primary) !important; -webkit-text-fill-color: var(--text-primary) !important; font-weight: 600; }
+html body .jb [data-vt][data-vt][data-vt] .jx-fw, html body .jb [data-vt][data-vt][data-vt] .jx-ft { color: var(--text-secondary) !important; -webkit-text-fill-color: var(--text-secondary) !important; opacity: 1 !important; }
+html body .jb [data-vt][data-vt][data-vt] .jx-bar { background: var(--bar-track) !important; height: 7px; }
+html body .jb [data-vt][data-vt][data-vt] .jx-bar > span { background: var(--bar-fill, var(--bar-fill-neutral)) !important; }
+/* modal text hierarchy (title, company, meta, section headings, notes): fixed tokens instead of the theme's forced colour */
+html body .jb .ov .modal[data-vt][data-vt][data-vt] .dhead h3, html body .jb .ov .modal[data-vt][data-vt][data-vt] .sec > h4 { color: var(--text-primary) !important; -webkit-text-fill-color: var(--text-primary) !important; opacity: 1 !important; }
+html body .jb .ov .modal[data-vt][data-vt][data-vt] .dhead > div > span:first-child { color: var(--text-secondary) !important; -webkit-text-fill-color: var(--text-secondary) !important; }
+html body .jb .ov .modal[data-vt][data-vt][data-vt] :is(.dhead, .sec, .mbar) .muted, html body .jb .ov .modal[data-vt][data-vt][data-vt] .sec > p { color: var(--text-secondary) !important; -webkit-text-fill-color: var(--text-secondary) !important; opacity: 1 !important; }
+html body .jb .ov .modal[data-vt][data-vt][data-vt] .sec ul.why li { color: var(--text-primary) !important; -webkit-text-fill-color: var(--text-primary) !important; }
+/* sponsorship likelihood badge: neutral, the word + an icon whose shape changes with the band */
+html body .jb [data-vt][data-vt][data-vt] .jx-like { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; color: var(--text-secondary) !important; -webkit-text-fill-color: var(--text-secondary) !important; font-size: 13.5px; }
+html body .jb [data-vt][data-vt][data-vt] .jx-like > span:first-child { color: inherit !important; }
+html body .jb [data-vt][data-vt][data-vt] .jx-lk { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 9px; border-radius: 999px; background: var(--surface-raise) !important; border: 1.5px solid var(--text-tertiary) !important; color: var(--text-primary) !important; -webkit-text-fill-color: var(--text-primary) !important; font-weight: 600; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+html body .jb [data-vt][data-vt][data-vt] .jx-lk * { color: inherit !important; -webkit-text-fill-color: inherit !important; }
+html body .jb [data-vt][data-vt][data-vt] .jx-lk svg { flex: 0 0 auto; fill: currentColor; stroke: currentColor; }
+html body .jb [data-vt][data-vt][data-vt] .jx-lk.is-likely { border-color: var(--text-primary) !important; }
+html body .jb [data-vt][data-vt][data-vt] .jx-lkd { color: var(--text-secondary) !important; -webkit-text-fill-color: var(--text-secondary) !important; }
+
+/* stronger variant when the OS asks for more contrast */
+@media (prefers-contrast: more) {
+  html body .jb [data-vt][data-vt][data-vt] { --text-secondary: var(--text-primary); --text-tertiary: var(--text-primary); --surface-line: var(--text-primary); }
+  html body .jb [data-vt][data-vt][data-vt] .jx-chip { border-color: var(--text-primary) !important; border-width: 2px !important; }
+}
+@media (forced-colors: active) {
+  html body .jb [data-vt][data-vt][data-vt] .jx-chip { forced-color-adjust: auto; border: 1px solid ButtonText !important; }
+}
