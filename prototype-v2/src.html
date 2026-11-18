@@ -1376,7 +1376,8 @@ button,a,input,select,textarea,label{touch-action:manipulation}
 }
 
 /* ===== Phones: simple, Instagram / TikTok / BeReal-style (Nov 18, 2026). Computers are unchanged. ===== */
-.mback,.mquick,.medit,.msearch-b,.mtiles,.mplans,.mstories{display:none}
+.obkick{margin:0 0 -6px;font:800 12.5px/1.2 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}.oblogin{margin:0;font-size:15px}.oblogin a{font-weight:700}
+.mback,.mquick,.medit,.msearch-b,.mtiles,.mplans,.mstories,.mlogout{display:none}
 .msheet-bg{position:fixed;inset:0;z-index:80;background:rgba(14,31,77,.45);display:flex;align-items:flex-end;justify-content:center;animation:mfade .18s ease-out}
 .msheet{width:100%;max-width:520px;background:var(--paper);border-radius:22px 22px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;animation:mup .24s var(--ease)}
 .msh-grab{align-self:center;width:44px;height:5px;border-radius:3px;background:var(--rule);margin-bottom:4px}
@@ -1450,6 +1451,8 @@ button,a,input,select,textarea,label{touch-action:manipulation}
   .mquick b{font-family:var(--display);font-size:24px;line-height:1}.mquick span{font-size:12.5px;font-weight:700;color:var(--mute)}
   .medit{display:inline-flex;justify-content:center;width:100%}
   .prof:not(.editing) #prof-form{display:none}
+  .mlogout{display:inline-flex;justify-content:center;width:100%;min-height:52px;border:2px solid var(--red)!important;box-shadow:none!important;color:var(--red)!important;background:#fff!important}
+  main.app.pg-profile>.mlogout{order:9;margin-top:4px}
   .prof .card .stats{display:grid;grid-template-columns:repeat(4,1fr)}
   /* Inbox is a tab: the tab bar stays under the messages screen */
   .mdock.open{bottom:calc(61px + env(safe-area-inset-bottom,0px));z-index:39;padding-bottom:0}
@@ -1465,7 +1468,14 @@ button,a,input,select,textarea,label{touch-action:manipulation}
   .jobfilters .seg{display:flex!important;overflow-x:auto;scrollbar-width:none;border-radius:999px!important}
   .jobfilters .seg button{flex:none!important;white-space:nowrap;padding:0 14px!important;border-radius:999px!important}
   /* phrase of the day on Explore: compact */
-  .mphrase .phrase{grid-template-columns:1fr!important}.mphrase .postcard{max-width:110px}
+  .mphrase .postcard{max-width:none;transform:none;border:0;border-radius:18px;background:#fff;box-shadow:0 0 0 1px var(--rule);padding:16px 16px 12px;overflow:hidden}
+  .mphrase .postcard::before,.mphrase .postcard::after{display:none}
+  .mphrase .phrase{grid-template-columns:60px minmax(0,1fr)!important;gap:14px;align-items:start}
+  .mphrase .phrase>div:first-child{width:60px!important}
+  .mphrase h2{font:800 12.5px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:2px 0 0}
+  .mphrase .say{font-size:30px;line-height:1.25;margin:6px 0 4px}
+  .mphrase .tr{font-size:14.5px}.mphrase .mean{font-size:14.5px;margin:2px 0 6px}
+  .mphrase .ph-acts{display:flex;gap:6px;margin-left:-8px}
 }
 </style>
 </head>
@@ -1685,8 +1695,27 @@ async function acDoc() {
 }
 function acPush() { clearTimeout(AC_T); AC_T = setTimeout(async () => { if (!S.account || !S.account.hash) return; const v = JSON.stringify(S.account); if (v === AC_LAST) return; const d = await acDoc(); if (!d) return; try { await d.set({ account: v, updated: Date.now() }); AC_LAST = v; } catch (x) {} }, 1500); }
 async function acPull() { const d = await acDoc(); if (!d) return null; try { const sn = await d.get(); if (!sn.exists) return null; const a = JSON.parse(String((sn.data() || {}).account || 'null')); AC_LAST = JSON.stringify(a); return a && a.email && a.hash && a.salt ? a : null; } catch (x) { return null; } }
+// ===== Real accounts on the Caravan website (Nov 18, 2026) =====
+// On the standalone site (caravan.rajsureka03.workers.dev) sign-up and log-in use Supabase Auth, so a member can log in
+// from any phone or computer. Their Caravan details (name, languages, where they're from and live, school) are kept in
+// public.v2_members (one row per member; only they can read or change it). Passwords never touch this page's storage.
+// window.CARAVAN_SITE = { sb: <supabase client> } is set by caravan-site/build.sh; without it (claude.ai) accounts work as before.
+const SITE = () => (window.CARAVAN_SITE && window.CARAVAN_SITE.sb) || null;
+const siteAcct = a => { const x = Object.assign({}, a); delete x.hash; delete x.salt; return x; };
+let SB_T = 0, SB_LAST = '';
+function sbPush() { const sb = SITE(); if (!sb || !S.account || !S.account.uid || !S.loggedIn) return; clearTimeout(SB_T);
+  SB_T = setTimeout(async () => { const data = { account: siteAcct(S.account), profile: S.origin ? acProfile() : (S.account.profile || null) }, v = JSON.stringify(data); if (v === SB_LAST) return;
+    try { const { error } = await sb.from('v2_members').upsert({ user_id: S.account.uid, data, updated_at: new Date().toISOString() }); if (!error) SB_LAST = v; } catch (x) {} }, 1200); }
+async function sbPull(uid) { const sb = SITE(); if (!sb) return null; try { const { data, error } = await sb.from('v2_members').select('data').eq('user_id', uid).maybeSingle(); if (error || !data) return null; SB_LAST = JSON.stringify(data.data); return data.data; } catch (x) { return null; } }
+async function sbSignedIn(user) {   // after log-in (or a saved session): this member's account + details on this device
+  const row = await sbPull(user.id), local = S.account && S.account.email === user.email ? S.account : null;
+  S.account = Object.assign({ email: user.email, name: nameFrom(user.email), created: user.created_at || new Date().toISOString(), langs: [], about: '', looking: [] }, local ? siteAcct(local) : {}, row && row.account ? row.account : {}, { uid: user.id, email: user.email });
+  if (row && row.profile) S.account.profile = row.profile;
+  if (!S.origin || (local === null)) { const pr = S.account.profile; if (pr) ['origin', 'home', 'city', 'here', 'uni', 'moving'].forEach(k => { if (pr[k] != null) S[k] = pr[k]; }); }
+  S.loggedIn = true; save(); sbPush();
+}
 function acRestoreProfile() { const pr = S.account && S.account.profile; if (!pr || S.origin) return; ['origin', 'home', 'city', 'here', 'uni', 'moving'].forEach(k => { if (pr[k] != null) S[k] = pr[k]; }); }
-const save = () => { if (S.account && S.loggedIn && S.origin) S.account.profile = acProfile(); if (S.account) acPush(); store.set('account', S.account); store.set('loggedIn', S.loggedIn); store.set('photo', S.photo); store.set('stamps', S.stamps); store.set('threads', S.threads); store.set('seen', S.seen); store.set('origin', S.origin); store.set('home', S.home); store.set('moving', S.moving); store.set('uni', S.uni); store.set('city', S.city); store.set('here', S.here); store.set('going', S.going); store.set('sent', S.sent); };
+const save = () => { if (S.account && S.loggedIn && S.origin) S.account.profile = acProfile(); if (S.account) { if (SITE()) sbPush(); else acPush(); } store.set('account', S.account); store.set('loggedIn', S.loggedIn); store.set('photo', S.photo); store.set('stamps', S.stamps); store.set('threads', S.threads); store.set('seen', S.seen); store.set('origin', S.origin); store.set('home', S.home); store.set('moving', S.moving); store.set('uni', S.uni); store.set('city', S.city); store.set('here', S.here); store.set('going', S.going); store.set('sent', S.sent); };
 const origin = () => S.origin && ORIGINS[S.origin] ? Object.assign({ id: S.origin }, ORIGINS[S.origin]) : null;
 const city = () => CITIES.find(c => c.id === S.city) || null;
 const fromLabel = () => { const o = origin(); return o ? (S.home ? S.home.n + ', ' : '') + o.n : ''; };
@@ -1830,8 +1859,10 @@ function route() {
   if (S.account && S.loggedIn && !S.origin) acRestoreProfile();
   const member = !!S.account, inApp = member && S.loggedIn && S.origin && area();
   if (!page && inApp) { location.hash = '#home'; return; }
-  if (!page || page === 'welcome') { if (inApp && !prev) { location.hash = '#home'; return; } return landing(); }
-  if ((page === 'start' || page === 'join' || page === 'school') && member && !S.loggedIn) { location.hash = '#login'; return; }
+  if (!page || page === 'welcome') { if (inApp && !prev) { location.hash = '#home'; return; }
+    if (!member && !prev && !page) { location.hash = '#start'; return; }   // Nov 18, 2026: a first-time visitor starts at sign-up
+    return landing(); }
+  if ((page === 'start' || page === 'join' || page === 'school') && member && !S.loggedIn && !SITE()) { location.hash = '#login'; return; }   // the site: anyone logged out may sign up (accounts live on the server)
   if (page === 'join' && member && S.loggedIn) { location.hash = '#home'; return; }
   // Sign-up location never comes pre-filled: every fresh visit to #start opens the bare globe (country, then city,
   // then where you live in the US). Only "Back" from the second step keeps what was just picked.
@@ -2023,8 +2054,10 @@ function onboarding(step) {
     <aside class="ob-side">
       <a class="word" href="#welcome">Caravan<span>.</span></a>
       <div class="steps" aria-hidden="true"><i class="on"></i><i class="${step === 2 ? 'on' : ''}"></i><i></i><i></i></div>
+      ${!(S.account && S.loggedIn) ? `<p class="obkick">Sign up · step ${step} of 4</p>` : ''}
       <h2 id="obh"></h2>
       <p id="obp"></p>
+      ${step === 1 && !(S.account && S.loggedIn) ? '<p class="oblogin">Already have an account? <a href="#login">Log in</a></p>' : ''}
       ${step === 2 ? `<div class="seg obmove" role="radiogroup" aria-label="Are you there yet?">${[[false, 'I live here now'], [true, 'I’m moving here']].map(o => `<button type="button" role="radio" data-obmove="${o[0] ? 1 : 0}" aria-checked="${S.moving === o[0]}">${o[1]}</button>`).join('')}</div>
       ${S.moving ? '' : `<button type="button" class="locbtn" id="obloc"${S.here && S.city ? ' aria-pressed="true"' : ''}>${IC.pin}<span>${S.here && S.city ? 'Using your current location' : 'Use my current location'}</span></button><p class="obloc-msg" id="oblocmsg" aria-live="polite"></p>`}` : ''}
       <label class="sr" for="obq" id="obql"></label>
@@ -2312,6 +2345,30 @@ async function hashPw(pw, salt) {
 const nameFrom = e => { const w = String(e).split('@')[0].split(/[._-]+/)[0] || 'Friend'; return w.charAt(0).toUpperCase() + w.slice(1); };
 const initials = n => String(n || '?').trim().split(/\s+/).map(w => w.charAt(0)).slice(0, 2).join('').toUpperCase();
 const avatar = () => `<span class="avatar" aria-hidden="true">${S.photo ? `<img src="${esc(S.photo)}" alt="">` : esc(initials(S.account ? S.account.name : '?'))}</span>`;
+async function siteJoin(email, p, err) {
+  const sb = SITE(), go = $('#ac-go'); go.disabled = true; go.textContent = 'Creating your account…';
+  try {
+    const o = origin(), { data, error } = await sb.auth.signUp({ email, password: p, options: { emailRedirectTo: location.origin + location.pathname + '#login', data: { first_name: nameFrom(email), country: o ? o.n : '' } } });
+    if (error) { err.innerHTML = /already|registered|exists/i.test(error.message) ? 'You already have a Caravan account with this email. <a href="#login">Log in instead</a>.' : /password/i.test(error.message) ? esc(error.message) : 'Couldn’t create your account: ' + esc(error.message); return; }
+    if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { err.innerHTML = 'You already have a Caravan account with this email. <a href="#login">Log in instead</a>.'; return; }
+    const prof = S.origin ? acProfile() : null;
+    S.account = { email, name: nameFrom(email), created: new Date().toISOString(), langs: [], about: '', looking: [], profile: prof, uid: data.user ? data.user.id : null };
+    if (data.session) { await sbSignedIn(data.user); toast('Welcome to Caravan, ' + S.account.name + '. Your passport is ready.'); location.hash = '#home'; return; }
+    S.loggedIn = false; save();   // email confirmation is on: they confirm, then log in on any device
+    const box = $('#acct'); box.innerHTML = `<div class="sheet" role="status" style="display:flex;flex-direction:column;gap:10px"><b style="font-size:20px">Check your email</b><p style="margin:0">We sent a link to <b>${esc(email)}</b>. Open it to confirm your account, then log in.</p><a class="btn" href="#login">Go to log in</a></div>`;
+  } catch (x) { err.textContent = 'Couldn’t reach Caravan. Check your internet connection and try again.'; }
+  finally { if (document.body.contains(go)) { go.disabled = false; go.textContent = 'Create account'; } }
+}
+async function siteLogin(email, p, err) {
+  const sb = SITE(), go = $('#ac-go'); go.disabled = true; go.textContent = 'Logging in…';
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: p });
+    if (error) { err.innerHTML = /confirm/i.test(error.message) ? 'Confirm your email first: open the link we sent to ' + esc(email) + ', then log in.' : 'That email and password don’t match a Caravan account. New here? <a href="#start">Create an account</a>.'; $('#ac-pw').select(); return; }
+    await sbSignedIn(data.user); toast('Welcome back, ' + S.account.name + '.');
+    location.hash = !S.origin ? '#start' : !area() ? '#city' : (S.after || '#home'); S.after = null;
+  } catch (x) { err.textContent = 'Couldn’t reach Caravan. Check your internet connection and try again.'; }
+  finally { if (document.body.contains(go)) { go.disabled = false; go.textContent = 'Log in'; } }
+}
 function account(mode) {
   const o = origin(), c = city(), a = o && (c || S.here) ? area() : null, join = mode === 'join';
   root.innerHTML = `
@@ -2328,8 +2385,8 @@ function account(mode) {
         <p class="field"><span class="err" id="ac-err" role="alert"></span></p>
         <button class="btn" type="submit" id="ac-go">${join ? 'Create account' : 'Log in'}</button>
       </form>
-      <p style="font-size:14px">${join ? 'Already have an account? <a href="#login">Log in</a>' : S.account ? 'You stay logged in on this device until you log out.' : 'New to Caravan? <a href="#start">Create an account</a>'}</p>
-      <p style="margin-top:auto;font-size:12.5px;color:var(--mute)">Prototype: your account is kept in this browser only, and your password is stored as a one-way hash, never as text.</p>
+      <p style="font-size:14px">${join ? 'Already have an account? <a href="#login">Log in</a>' : S.account ? 'You stay logged in on this device until you log out. Not you? <a href="#start">Create an account</a>' : 'New to Caravan? <a href="#start">Create an account</a>'}</p>
+      <p style="margin-top:auto;font-size:12.5px;color:var(--mute)">${SITE() ? 'Log in from any phone or computer with this email and password.' : 'Prototype: your account is kept in this browser only, and your password is stored as a one-way hash, never as text.'}</p>
     </aside>
     <div class="acct-art" aria-hidden="true">
       <div class="env2">
@@ -2347,12 +2404,14 @@ function account(mode) {
     if (!emailOk(email)) { err.textContent = 'Enter a valid email address, like name@example.com.'; $('#ac-email').focus(); return; }
     if (join) {
       if (p.length < 8 || !/[a-z]/i.test(p) || !/\d/.test(p)) { err.textContent = 'Use 8 or more characters with at least one letter and one number.'; pw.focus(); return; }
+      if (SITE()) { await siteJoin(email, p, err); return; }
       if (!S.account) { const c = await acPull(); if (c) { S.account = c; save(); } }
       if (S.account && S.account.email === email) { err.innerHTML = 'You already have a Caravan account with this email, so there’s no need to sign up again. <a href="#login">Log in instead</a>.'; return; }
       const salt = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join('');
       S.account = { email, name: nameFrom(email), salt, hash: await hashPw(p, salt), created: new Date().toISOString(), langs: [], about: '', looking: [] };
       S.loggedIn = true; save(); toast('Welcome to Caravan, ' + S.account.name + '. Your passport is ready.'); location.hash = '#home';
     } else {
+      if (SITE()) { await siteLogin(email, p, err); return; }
       if (!S.account) { const c = await acPull(); if (c) S.account = c; }
       if (!S.account) { err.innerHTML = 'There’s no Caravan account for that email here yet. <a href="#start">Create an account</a>.'; return; }
       if (S.account.email !== email || (await hashPw(p, S.account.salt)) !== S.account.hash) { err.textContent = 'That email and password don’t match your Caravan account.'; pw.select(); return; }
@@ -2398,7 +2457,8 @@ function profile() {
     <div class="mini-h"><h2 id="ps-h">Stamps</h2><span>${S.stamps.length} ${S.stamps.length === 1 ? 'stamp' : 'stamps'} · ${new Set(S.stamps.map(x => x.r)).size} of 9 cultures</span></div>
     ${S.stamps.length ? `<div class="pst-grid">${S.stamps.slice().reverse().map((x, i) => `<figure>${inkStamp(x, i)}<figcaption><b>${esc(x.title)}</b><span>${esc(new Date(x.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))}${isReg(x.id) ? ' · registered' : ''}</span></figcaption></figure>`).join('')}</div>`
       : `<p class="pst-none">No stamps yet. Register for an event on its host’s page and its stamp lands here. <a href="#events">Find an event</a></p>`}
-  </section>`;
+  </section>
+  <button type="button" class="btn ghost mlogout" data-logout>Log out</button>`;
 }
 // ---------- Photo ID (private; for verification) ----------
 // Current students upload their university student ID; everyone else a government photo ID. The images never appear on
@@ -5952,7 +6012,7 @@ function cbMic(btn) {   // claude.ai dictation first (must start synchronously f
   if (d === null && window.claude && window.claude.use) { toast('Getting the microphone ready… tap Talk again in a second.'); cbDictInit(); return; }
   if (d) {
     if (CB.listening) { d.stop().catch(() => {}); return; }
-    if (CB.dPerm === 'denied') { cbMicModal('caravan'); return; }   // switched off for Caravan: pop-up with a Turn on button
+    if (CB.dPerm === 'denied') { micOpenPerms(); return; }   // switched off for Caravan: Claude's own permission pop-up
     if (CB.micBlocked) { CB.micBlocked = false; }   // try again each tap; if still blocked the pop-up comes back
     cbStopSpeaking(); CB.heard = ''; CB.dictTarget = 'cb';
     CB.noLang = CB.noLang || {};
@@ -5963,7 +6023,7 @@ function cbMic(btn) {   // claude.ai dictation first (must start synchronously f
       else if (e && e.code === 'unavailable') { if (!cbWebSpeech()) cbMicModal('none'); }
       else if (e && e.code === 'no_gesture') toast('Tap Talk to start speaking.');
       else if (e && e.code === 'not_granted') cbMicDenied();
-      else if (e && e.code === 'dismissed') cbMicModal('caravan');
+      else if (e && e.code === 'dismissed') toast('Tap the microphone again and choose Allow.');
       else if (e && e.code !== 'stopped') toast('Couldn’t start listening. Try again.');
     });
     return;
@@ -6014,7 +6074,7 @@ function cbSrvVoice() {   // Ask Caravan, by server
   CB.vrec = recVoice({ lang: cbLang(), stopOnSilence: true,
     onState: st => { CB.listening = st === 'listening'; if (st === 'working') cbHeard('…'); if (st === 'idle') CB.vrec = null; if (st !== 'working') cbRender(S.cb.mode === 'talk' ? '[data-cbmic]' : '#cb-in'); },
     onText: t => { CB.heard = ''; cbHeard(''); cbAsk(t); },
-    onError: k => { cbHeard(''); if (k === 'blocked') { CB.micBlocked = true; cbMicModal('browser'); cbMicSync(); } else if (k === 'nomic') toast('No microphone found. Type your question instead.'); else if (k === 'nospeech') toast('Didn’t catch that. Tap and try again.'); else if (k === 'limit') toast('That’s a lot of talking today. Type for now and try voice tomorrow.'); else toast('Couldn’t turn that into text. Try again, or type.'); } });
+    onError: k => { cbHeard(''); if (k === 'blocked') { micNative(() => cbMic()); } else if (k === 'nomic') toast('No microphone found. Type your question instead.'); else if (k === 'nospeech') toast('Didn’t catch that. Tap and try again.'); else if (k === 'limit') toast('That’s a lot of talking today. Type for now and try voice tomorrow.'); else toast('Couldn’t turn that into text. Try again, or type.'); } });
   return true;
 }
 function cbWebSpeech() {   // the browser's speech recognition (Chrome, Edge, Safari)
@@ -6025,7 +6085,7 @@ function cbWebSpeech() {   // the browser's speech recognition (Chrome, Edge, Sa
   let fin = '';
   r.onresult = e => { let part = ''; fin = ''; for (const res of e.results) { if (res.isFinal) fin += res[0].transcript; else part += res[0].transcript; } cbHeard(fin + part); };
   r.onerror = e => { if (e.error === 'service-not-allowed' && srvVoiceOK()) { CB.rec = null; CB.listening = false; cbSrvVoice(); return; }
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') { CB.micBlocked = true; cbMicModal('browser'); cbMicSync(); } else if (e.error === 'no-speech') toast('Didn’t catch that. Tap and try again.'); else if (e.error !== 'aborted') toast('Couldn’t hear that. Try again.'); };
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') { CB.rec = null; CB.listening = false; micNative(() => cbMic()); } else if (e.error === 'no-speech') toast('Didn’t catch that. Tap and try again.'); else if (e.error !== 'aborted') toast('Couldn’t hear that. Try again.'); };
   r.onend = () => { CB.rec = null; CB.listening = false; const said = (fin || CB.heard || '').trim(); CB.heard = ''; cbRender(S.cb.mode === 'talk' ? '[data-cbmic]' : '#cb-in'); if (said) cbAsk(said); };
   try { cbStopSpeaking(); CB.heard = ''; CB.rec = r; r.start(); CB.listening = true; cbRender(S.cb.mode === 'talk' ? '[data-cbmic]' : null); } catch (e) { CB.rec = null; return false; }
   return true;
@@ -6039,9 +6099,28 @@ function cbDictInit() {   // ask for the dictation namespace once, at load, so t
   CB.dictP = window.claude.use('dictation').then(d => { CB.dict = d || false; if (d) cbWireDictation(); }).catch(() => { CB.dict = false; });
   window.claude.use('permissions').then(pm => { CB.perm = pm || null; if (pm) pm.state('dictation').then(st => { CB.dPerm = st; }).catch(() => {}); }).catch(() => {});
 }
+// Nov 18, 2026: tapping the mic while it's off brings up the REAL "allow microphone" pop-up, not Caravan's own
+// instructions: inside claude.ai, Claude's Permissions pop-up (with the Dictation switch); on the website, the browser's
+// own Allow prompt. Caravan's how-to only appears when the browser has blocked the mic for good (no page can re-ask then).
+function micOpenPerms() {   // claude.ai: open Claude's microphone permission pop-up straight from the tap
+  if (!CB.perm) { cbMicModal('caravan'); return; }
+  CB.perm.manage().then(() => CB.perm.state('dictation')).then(x => { CB.dPerm = x; cbMicSync();
+    if (x !== 'denied') { CB.micBlocked = false; toast('Microphone is on. Tap the microphone and start speaking.'); } })
+    .catch(() => cbMicModal('caravan'));   // only if the pop-up couldn't open
+}
+async function micNative(retry) {   // website: the browser's own "Allow microphone" pop-up, then carry on listening
+  let st = null; try { st = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (x) {}
+  if (st === 'denied' || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { CB.micBlocked = true; cbMicModal('browser'); cbMicSync(); return; }
+  try {
+    const sm = await navigator.mediaDevices.getUserMedia({ audio: true }); sm.getTracks().forEach(t => t.stop());
+    CB.micBlocked = false; cbMicSync();
+    if (retry && Date.now() - (CB.micRetryAt || 0) > 10000) { CB.micRetryAt = Date.now(); try { retry(); } catch (x) {} }   // start listening now (once)
+    else toast('Microphone is on. Tap the microphone and start speaking.');
+  } catch (e) { CB.micBlocked = true; cbMicModal('browser'); cbMicSync(); }
+}
 async function cbMicDenied() {   // start() said not_granted: Caravan's own switch is off, or the browser blocks the mic
   const st = CB.perm ? await CB.perm.state('dictation').catch(() => null) : null; CB.dPerm = st || CB.dPerm;
-  if (st === 'denied') cbMicModal('caravan'); else { CB.micBlocked = true; cbMicModal('browser'); }
+  if (st === 'denied') micOpenPerms(); else { CB.micBlocked = true; cbMicModal('browser'); }
   cbMicSync();
 }
 function cbMicStatus() {   // what the Microphone switch shows
@@ -6060,14 +6139,14 @@ function cbMicSync() {   // refresh the switch without redrawing the chat
 function cbMicToggle() {   // the in-page Microphone switch
   const st = cbMicStatus(), d = CB.dict;
   if (st === 'none') { cbMicModal('none'); return; }
-  if (st === 'blocked') { cbMicModal('browser'); return; }
-  if (st === 'off') { cbMicModal('caravan'); return; }
+  if (st === 'blocked') { if (CB.dict) cbMicModal('browser'); else micNative(); return; }
+  if (st === 'off') { micOpenPerms(); return; }
   if (st === 'on' && !CB.listening) { if (CB.perm) CB.perm.manage().then(() => CB.perm.state('dictation')).then(x => { CB.dPerm = x; cbMicSync(); }).catch(() => toast('To switch the microphone off, use this page’s Permissions menu.')); else toast('The microphone is on. Tap Talk to speak.'); return; }
   if (CB.listening) return;
   if (d) {   // ask now: opens Claude's "allow microphone" popup (and the browser's), then stops straight away
     CB.micProbe = true;
     d.start().then(() => { CB.dPerm = 'granted'; CB.micBlocked = false; d.stop().catch(() => {}); cbMicSync(); toast('Microphone is on. Tap Talk and start speaking.'); })
-      .catch(e => { CB.micProbe = false; if (e && e.code === 'not_granted') cbMicDenied(); else if (e && e.code === 'unavailable') cbMicModal('none'); else if (e && e.code === 'dismissed') cbMicModal('caravan'); });
+      .catch(e => { CB.micProbe = false; if (e && e.code === 'not_granted') cbMicDenied(); else if (e && e.code === 'unavailable') cbMicModal('none'); else if (e && e.code === 'dismissed') toast('Tap Microphone again and choose Allow.'); });
     return;
   }
   cbMic();
@@ -6091,14 +6170,14 @@ function msgMic() {
   if (d === null && window.claude && window.claude.use) { toast('Getting the microphone ready… tap it again in a second.'); cbDictInit(); return; }
   MV.base = i.value.trim(); MV.done = false;
   if (d) {
-    if (CB.dPerm === 'denied') { cbMicModal('caravan'); return; }
+    if (CB.dPerm === 'denied') { micOpenPerms(); return; }
     cbStopSpeaking(); CB.dictTarget = 'msg'; CB.noLang = CB.noLang || {};
     const opt = lc === 'en' || CB.noLang[lc] ? undefined : { language: cbCode(lc) };
     d.start(opt).catch(e => { CB.dictTarget = 'cb';
       if (e && e.code === 'unavailable' && opt) { CB.noLang[lc] = true; toast('Voice in ' + wlName(lc) + ' isn’t offered here yet. Tap the microphone again to speak in your default language.'); }
       else if (e && e.code === 'unavailable') { if (!msgWebSpeech(lc)) cbMicModal('none'); }
       else if (e && e.code === 'not_granted') cbMicDenied();
-      else if (e && e.code === 'dismissed') cbMicModal('caravan');
+      else if (e && e.code === 'dismissed') toast('Tap the microphone again and choose Allow.');
       else if (e && e.code !== 'stopped') toast('Couldn’t start listening. Try again.');
       msgMicSync(); });
     return;
@@ -6109,7 +6188,7 @@ function msgSrvVoice(lc) {   // speak a message, by server (Safari etc.)
   MV.rec = recVoice({ lang: lc, stopOnSilence: false,
     onState: st => { if (st === 'idle') MV.rec = null; msgMicSync(); if (st === 'working') { const l = document.getElementById('cmp-live'); if (l) { l.hidden = false; l.textContent = 'Turning your words into text…'; } } },
     onText: t => { msgHeard(t); MV.done = true; msgMicSync(); },
-    onError: k => { if (k === 'blocked') { CB.micBlocked = true; cbMicModal('browser'); } else if (k === 'nomic') toast('No microphone found. Type your message instead.'); else if (k === 'nospeech') toast('Didn’t catch that. Tap the microphone and try again.'); else if (k === 'limit') toast('That’s a lot of talking today. Type for now.'); else toast('Couldn’t turn that into text. Try again, or type.'); msgMicSync(); } });
+    onError: k => { if (k === 'blocked') { micNative(() => msgMic()); } else if (k === 'nomic') toast('No microphone found. Type your message instead.'); else if (k === 'nospeech') toast('Didn’t catch that. Tap the microphone and try again.'); else if (k === 'limit') toast('That’s a lot of talking today. Type for now.'); else toast('Couldn’t turn that into text. Try again, or type.'); msgMicSync(); } });
   msgMicSync(); return true;
 }
 function msgWebSpeech(lc) {
@@ -6118,7 +6197,7 @@ function msgWebSpeech(lc) {
   const r = new R(); r.lang = cbCode(lc); r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
   r.onresult = e => { let t = ''; for (const res of e.results) t += res[0].transcript; msgHeard(t.trim()); };
   r.onerror = e => { if (e.error === 'service-not-allowed' && srvVoiceOK()) { r.onend = null; MV.rec = null; msgSrvVoice(lc); return; }
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') { CB.micBlocked = true; cbMicModal('browser'); } else if (e.error === 'no-speech') toast('Didn’t catch that. Tap the microphone and try again.'); };
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') { r.onend = null; MV.rec = null; msgMicSync(); micNative(() => msgMic()); } else if (e.error === 'no-speech') toast('Didn’t catch that. Tap the microphone and try again.'); };
   r.onend = () => { MV.rec = null; msgMicSync(); };
   try { r.start(); MV.rec = r; msgMicSync(); } catch (x) { MV.rec = null; return false; }
   return true;
@@ -6143,7 +6222,7 @@ function cbMicModal(kind) {   // pop-up shown each time the mic is tapped while 
   el.innerHTML = `<div class="micblk-box" role="alertdialog" aria-modal="true" aria-labelledby="micblk-h" aria-describedby="micblk-d"><div class="micblk-ic" aria-hidden="true">${MIC}</div><h2 id="micblk-h">${kind === 'none' ? 'Voice isn’t available here' : 'Turn on your microphone'}</h2>${body}</div>`;
   document.body.appendChild(el);
   el.addEventListener('click', e => {
-    if (e.target.closest('[data-micretry]')) { CB.micBlocked = false; cbMicModalClose(); cbMic(); return; }   // a real click, so the mic can start straight away
+    if (e.target.closest('[data-micretry]')) { CB.micBlocked = false; cbMicModalClose(); if (CB.dict) cbMic(); else micNative(() => cbMic()); return; }   // a real click, so the mic can start straight away
     if (e.target.closest('[data-micallow]')) {
       const msg = document.getElementById('micblk-msg');
       if (!CB.perm) { if (msg) msg.innerHTML = 'Open this page’s <b>Permissions</b> menu and switch on <b>Dictation</b>, then tap Talk.'; return; }
@@ -6512,7 +6591,7 @@ function bindApp() {
     if (t.dataset.reg) { regOpen(t.dataset.reg, t); return; }
     if (t.dataset.checkin) { checkIn(t.dataset.checkin); const y = scrollY; appPage(location.hash.replace('#', '') || 'events'); scrollTo(0, y); }
     if (t.dataset.look) { const L = S.account.looking = S.account.looking || [], k = L.indexOf(t.dataset.look); if (k >= 0) L.splice(k, 1); else L.push(t.dataset.look); save(); t.setAttribute('aria-pressed', String(k < 0)); }
-    if (t.hasAttribute('data-logout')) { S.loggedIn = false; save(); toast('Logged out.'); location.hash = '#login'; }
+    if (t.hasAttribute('data-logout')) { S.loggedIn = false; save(); if (SITE()) SITE().auth.signOut().catch(() => {}); toast('Logged out.'); location.hash = '#login'; }
     if (t.hasAttribute('data-rmphoto')) { S.photo = null; save(); appPage('profile'); }
     if (t.hasAttribute('data-verify')) vfyOpen(t);
     if (t.hasAttribute('data-resetpp')) { S.stamps = []; save(); appPage('events'); }
@@ -6559,7 +6638,11 @@ function bindApp() {
   document.querySelectorAll('[data-jf]').forEach(sel => sel.onchange = () => { S.jf[sel.dataset.jf] = sel.value; S.jobsN = 40; appPage('jobs'); const n = document.getElementById(sel.id); if (n) n.focus(); });
 }
 
-route();
+if (SITE()) {   // the site: a saved session signs the member in on this device; no session means logged out here
+  SITE().auth.getSession().then(async r => { const ses = r && r.data && r.data.session;
+    if (ses && ses.user) await sbSignedIn(ses.user); else if (S.loggedIn) { S.loggedIn = false; store.set('loggedIn', false); }
+  }).catch(() => {}).then(route);
+} else route();
 })();
 </script>
 </body>
