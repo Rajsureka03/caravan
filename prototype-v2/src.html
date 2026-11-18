@@ -1376,6 +1376,38 @@ button,a,input,select,textarea,label{touch-action:manipulation}
 }
 
 /* ===== Phones: simple, Instagram / TikTok / BeReal-style (Nov 18, 2026). Computers are unchanged. ===== */
+.hbell{position:relative;display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:8px;background:transparent;color:#fff;cursor:pointer;flex:none}
+.hbell:hover,.hbell[aria-expanded=true]{background:rgba(255,255,255,.14)}.hbell:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.hbell svg{width:24px;height:24px}
+.hbell .badge{position:absolute;top:-2px;right:-4px;min-width:18px;height:18px;font-size:11px}
+.bellp{position:fixed;top:76px;right:16px;z-index:65;width:min(420px,calc(100vw - 32px));max-height:min(620px,calc(100dvh - 100px));overflow:auto;border-radius:16px;background:rgba(255,255,255,.97);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 24px 50px -16px rgba(14,31,77,.45);animation:evmIn .16s ease-out;transform-origin:top right}
+.bellp-h{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:12px 10px 8px 18px;background:inherit}.bellp-h b{font-size:18px}
+.bellp-x{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer}.bellp-x:hover{background:var(--sheet)}
+.bellp .netp{border:0!important;box-shadow:none!important;background:transparent!important;padding:0 14px 14px!important;margin:0}
+.bellp .netp-h h2{display:none}.bellp .netp-h p{display:block!important;font-size:13px;margin:0 0 6px;color:var(--mute)}
+.bellp .netp-l{display:flex!important;flex-direction:column!important;overflow:visible!important;gap:0!important}
+.bellp .netp-l li{flex:auto!important;border:0!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important;background:transparent!important;padding:10px 0!important}
+@media (max-width:760px){.bellp{top:calc(62px + env(safe-area-inset-top,0px));left:8px;right:8px;width:auto;max-height:calc(100dvh - 150px)}}
+@media (prefers-reduced-motion:reduce){.bellp{animation:none}}
+.evfilters{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:15}
+.evf{position:relative}
+.evf-b{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 14px 0 12px;border:0;border-radius:999px;background:#fff;color:var(--ink);font:600 15px/1 inherit;cursor:pointer;box-shadow:0 0 0 1px var(--rule),0 2px 6px -4px rgba(14,31,77,.25);transition:background .15s,box-shadow .15s}
+.evf-b:hover{background:var(--sheet)}.evf-b:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.evf-b.on,.evf-b[aria-expanded=true]{box-shadow:0 0 0 2px var(--blue)}
+.evf-ic{width:18px;height:18px;color:var(--blue);flex:none}.evf-l{color:var(--mute);font-weight:600}.evf-v{font-weight:800;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evf-chev{width:16px;height:16px;color:var(--mute);transition:transform .2s}.evf-b[aria-expanded=true] .evf-chev{transform:rotate(180deg)}
+.evm{position:absolute;top:calc(100% + 8px);left:0;min-width:270px;max-width:calc(100vw - 32px);padding:6px;border-radius:14px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 18px 40px -12px rgba(14,31,77,.35);animation:evmIn .16s ease-out;transform-origin:top left}
+@keyframes evmIn{from{opacity:0;transform:scale(.96) translateY(-4px)}to{opacity:1;transform:none}}
+.evm button,.evm a{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px 8px 8px;border:0;border-radius:9px;background:transparent;color:var(--ink);text-align:left;text-decoration:none;font:inherit;cursor:pointer}
+.evm button:hover,.evm a:hover,.evm button:focus-visible,.evm a:focus-visible{background:rgba(31,61,140,.09);outline:none}
+.evm b{display:block;font-size:15.5px;font-weight:600}.evm small{display:block;font-size:12.5px;color:var(--mute);margin-top:1px}
+.evm-chk{width:18px;height:18px;flex:none;color:var(--blue)}
+.evm hr{border:0;border-top:1px solid rgba(0,0,0,.08);margin:5px 8px}
+.evm-h{margin:6px 12px 2px 36px;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.02em}
+.evnone{padding:28px 20px;text-align:center;background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--rule);display:flex;flex-direction:column;align-items:center;gap:6px}.evnone b{font-size:18px}.evnone p{margin:0;color:var(--mute)}
+.evback{align-self:flex-start;border:0;background:none;color:var(--blue);font-weight:800;font-size:16px;min-height:44px;padding:0;cursor:pointer}
+@media (max-width:760px){.evfilters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.evf-b{width:100%;flex-direction:row;padding:0 12px}.evf-l{display:none}.evf-v{flex:1;max-width:none;text-align:left}
+  .evf:nth-child(2) .evm{left:auto;right:0;transform-origin:top right}.evm{min-width:min(300px,calc(100vw - 32px))}}
+@media (prefers-reduced-motion:reduce){.evm{animation:none}.evf-chev{transition:none}}
 .obkick{margin:0 0 -6px;font:800 12.5px/1.2 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}.oblogin{margin:0;font-size:15px}.oblogin a{font-weight:700}
 .mback,.mquick,.medit,.msearch-b,.mtiles,.mplans,.mstories,.mlogout{display:none}
 .msheet-bg{position:fixed;inset:0;z-index:80;background:rgba(14,31,77,.45);display:flex;align-items:flex-end;justify-content:center;animation:mfade .18s ease-out}
@@ -2680,10 +2712,62 @@ function bindProfile() {
 
 // ---------- combined pages ----------
 const seg = (key, opts, cur) => `<div class="seg" role="group" aria-label="View">${opts.map(o => `<button type="button" data-seg="${key}:${o[0]}" aria-pressed="${cur === o[0]}">${o[1]}</button>`).join('')}</div>`;
-function eventsPage() {
-  const v = S.evView || 'upcoming', n = S.stamps.length;
-  return seg('ev', [['upcoming', 'Upcoming events'], ['passport', 'My passport' + (n ? `<span class="badge">${n}</span>` : '')]], v) + (v === 'passport' ? passport() : events());
+function eventsPage() {   // Nov 18, 2026: Events opens on the list; Location and Time menus sit under its heading (passport: from You / Home)
+  if ((S.evView || 'upcoming') === 'passport') return `<button type="button" class="evback" data-evview="upcoming">‹ All events</button>` + passport();
+  return events();
 }
+// Apple-style pull-down menus: a pill with a chevron opens a rounded menu of choices with a checkmark on the current one.
+const EV_TIMES = [['any', 'Any time'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['weekend', 'This weekend'], ['week', 'Next 7 days'], ['month', 'Next 30 days']];
+function evTimeOk(e) {
+  const k = (S.evTime = S.evTime || store.get('evTime', 'any')); if (k === 'any') return true;
+  const t = new Date(e.start), now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), day = 864e5;
+  const from = k === 'tomorrow' ? +d0 + day : k === 'weekend' ? (now.getDay() === 0 ? +d0 - day : now.getDay() === 6 ? +d0 : +d0 + (6 - now.getDay()) * day) : +d0;
+  const to = k === 'today' ? +d0 + day : k === 'tomorrow' ? +d0 + 2 * day : k === 'weekend' ? from + 2 * day : k === 'week' ? +d0 + 7 * day : +d0 + 30 * day;
+  return +t >= from && +t < to;
+}
+const EV_CHK = '<svg class="evm-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const EV_CHEV = '<svg class="evf-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>';
+function evFilters(a) {
+  const tm = S.evTime || 'any', sort = S.evSort || 'soon', here = a.byLoc ? 'Near you' : a.n;
+  const item = (attrs, on, label, sub) => `<button type="button" role="menuitemradio" aria-checked="${on}" ${attrs}>${on ? EV_CHK : '<span class="evm-chk"></span>'}<span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+  return `<nav class="evfilters" aria-label="Filter events">
+    <div class="evf"><button type="button" class="evf-b${a.byLoc || S.evSort === 'near' ? ' on' : ''}" data-evmenu="loc" aria-haspopup="menu" aria-expanded="false" aria-controls="evm-loc">${IC.pin.replace('<svg', '<svg class="evf-ic"')}<span class="evf-l">Location</span><span class="evf-v">${esc(here)}</span>${EV_CHEV}</button>
+      <div class="evm" id="evm-loc" role="menu" aria-label="Location" hidden>
+        <p class="evm-h">Showing events around</p>
+        ${item('data-evloc="city"', !a.byLoc, esc(a.n + ', ' + a.s), a.mi > 15 && !a.byLoc ? a.mi + ' mi from ' + esc(city().n) : '')}
+        ${item('data-loc', !!a.byLoc, 'My current location', 'Uses your phone’s or computer’s location')}
+        <a role="menuitem" href="#city" class="evm-link"><span class="evm-chk"></span><span><b>Change city…</b></span></a>
+        <hr><p class="evm-h">Order</p>
+        ${item('data-evsort="soon"', sort === 'soon', 'Soonest first')}
+        ${item('data-evsort="near"', sort === 'near', 'Nearest first', 'From your campus or location')}
+      </div></div>
+    <div class="evf"><button type="button" class="evf-b${tm !== 'any' ? ' on' : ''}" data-evmenu="time" aria-haspopup="menu" aria-expanded="false" aria-controls="evm-time"><svg class="evf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="evf-l">Time</span><span class="evf-v">${esc(EV_TIMES.find(x => x[0] === tm)[1])}</span>${EV_CHEV}</button>
+      <div class="evm" id="evm-time" role="menu" aria-label="Time" hidden>
+        ${EV_TIMES.map((x, i) => (i === 1 ? '<hr>' : '') + item('data-evtime="' + x[0] + '"', tm === x[0], x[1])).join('')}
+      </div></div>
+  </nav>`;
+}
+function evMenu(btn) {   // open/close a menu; Esc, a tap outside, or a choice closes it
+  const id = btn.getAttribute('aria-controls'), m = document.getElementById(id), open = btn.getAttribute('aria-expanded') === 'true';
+  document.querySelectorAll('.evf-b[aria-expanded="true"]').forEach(b => { b.setAttribute('aria-expanded', 'false'); const x = document.getElementById(b.getAttribute('aria-controls')); if (x) x.hidden = true; });
+  if (open || !m) return;
+  btn.setAttribute('aria-expanded', 'true'); m.hidden = false;
+  const first = m.querySelector('[aria-checked="true"]') || m.querySelector('button, a'); if (first) first.focus();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-evmenu]'); if (b) { e.preventDefault(); evMenu(b); return; }
+  if (!(e.target.closest && e.target.closest('.evm'))) document.querySelectorAll('.evf-b[aria-expanded="true"]').forEach(x => evMenu(x));
+  const t = e.target.closest && e.target.closest('[data-evtime], [data-evloc], [data-evview]'); if (!t) return;
+  if (t.dataset.evview) { S.evView = t.dataset.evview; appPage('events'); return; }
+  if (t.dataset.evtime) { S.evTime = t.dataset.evtime; store.set('evTime', S.evTime); }
+  if (t.dataset.evloc === 'city') { S.here = null; save(); }
+  const y = scrollY; appPage('events'); scrollTo(0, y); const f = document.querySelector('[data-evmenu="' + (t.dataset.evtime ? 'time' : 'loc') + '"]'); if (f) f.focus({ preventScroll: true });
+});
+document.addEventListener('keydown', e => {
+  const m = e.target.closest && e.target.closest('.evm'); if (!m) return;
+  if (e.key === 'Escape') { e.preventDefault(); const b = document.querySelector('[aria-controls="' + m.id + '"]'); evMenu(b); b.focus(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const L = [...m.querySelectorAll('button, a')], i = L.indexOf(document.activeElement); L[(i + (e.key === 'ArrowDown' ? 1 : L.length - 1)) % L.length].focus(); }
+});
 // ================= NEAR YOU: real places (OpenStreetMap) =================
 // Accurate restaurants, cafes, bars, clubs and music venues around the member, nearest first, from OpenStreetMap
 // (make_places.py -> places.json). Listed in two columns: your culture (your country's food first) and every other
@@ -4033,6 +4117,7 @@ function shell(page, body) {
     <a class="word" href="#welcome">Caravan<span>.</span></a>
     <nav class="tabs" aria-label="Sections">${TABS.map(t => `<a href="#${t[0]}" ${t[0] === page ? 'aria-current="page"' : ''}>${t[1]}</a>`).join('')}</nav>
     <button type="button" class="cbpill" data-cbpill aria-haspopup="dialog" aria-label="Talk with your Caravan companion in ${esc(cbName(cbLang()))}">${MIC}<span class="cbpill-t" lang="${esc(cbLang())}">${esc(origin().hi)}</span></button>
+    ${bellBtn()}
     <a class="hmsg" href="#messages" data-hmsg aria-label="Messages${unread() ? ', ' + unread() + ' unread' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="M3 6l9 7 9-7"/></svg>${unread() ? `<span class="badge">${unread()}</span>` : ''}</a>
     <a class="who" href="#profile" ${page === 'profile' ? 'aria-current="page"' : ''} aria-label="Your profile" style="color:#fff;text-decoration:none;margin-left:0"><span style="display:inline-flex;align-items:center;gap:6px">${esc(o.n)} ${IC.arrow} ${esc(S.here ? 'Near you' : c.n)}</span>${avatar()}</a>
   </div><div class="chevrons" aria-hidden="true"></div></header>
@@ -4220,7 +4305,31 @@ function netItems() {
   });
   return { items, share };
 }
-function netPanel(only) {   // only: 'job' to show just jobs
+// Nov 18, 2026: network activity lives only under the bell in the top bar (not as a section on People or Jobs).
+// The red count is activity from connections you haven't seen yet; opening the bell marks it seen.
+const netKey = x => (x.who || 'me') + '|' + x.t;
+function bellNew() { try { const seen = new Set(store.get('netSeen', [])); return netItems().items.filter(x => !x.me && !seen.has(netKey(x))).length; } catch (x) { return 0; } }
+function bellBtn() { const n = bellNew(); return `<button type="button" class="hbell" data-bell aria-haspopup="dialog" aria-expanded="false" aria-label="Network activity${n ? ', ' + n + ' new' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>${n ? `<span class="badge">${n > 9 ? '9+' : n}</span>` : ''}</button>`; }
+function bellClose() { const el = document.getElementById('bellp'); if (!el) return; el.remove(); const b = document.querySelector('[data-bell]'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); } }
+function bellOpen(btn) {
+  if (document.getElementById('bellp')) { bellClose(); return; }
+  const el = document.createElement('div'); el.id = 'bellp'; el.className = 'bellp'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Network activity');
+  const draw = () => { el.innerHTML = `<div class="bellp-h"><b>Network activity</b><button type="button" class="bellp-x" data-bellx aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>${netPanel(null, 60)}`; };
+  draw(); document.body.appendChild(el); btn.setAttribute('aria-expanded', 'true');
+  store.set('netSeen', netItems().items.filter(x => !x.me).map(netKey));   // everything shown is now seen
+  const bd = btn.querySelector('.badge'); if (bd) bd.remove(); btn.setAttribute('aria-label', 'Network activity');
+  el.addEventListener('change', e => { const sh = e.target.closest('[data-jshare]'); if (!sh) return; S.jshare = sh.checked; store.set('jshare', S.jshare); draw(); const n = el.querySelector('[data-jshare]'); if (n) n.focus(); toast(S.jshare ? 'Your connections can see your job and event activity.' : 'Your activity is now only visible to you.'); });
+  el.addEventListener('click', e => { const t = e.target.closest('button, a'); if (!t) return;
+    if (t.hasAttribute('data-bellx')) { bellClose(); return; }
+    if (t.dataset.evopen) { e.preventDefault(); const v = t.dataset.evopen; el.remove(); btn.setAttribute('aria-expanded', 'false'); evdOpen(v, btn); } });
+  el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); bellClose(); } });
+  (el.querySelector('[data-jshare]') || el.querySelector('button')).focus();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-bell]'); if (b) { e.preventDefault(); bellOpen(b); return; }
+  const p = document.getElementById('bellp'); if (p && !p.contains(e.target)) bellClose();
+});
+function netPanel(only, max) {   // only: 'job' to show just jobs; max: how many rows (the bell shows them all)
   const { items, share } = netItems(), L = items.filter(x => !only || x.kind === only), mine = L.filter(x => x.me), theirs = L.filter(x => !x.me).sort((a, b) => parseInt(a.ago) - parseInt(b.ago));
   const row = x => `<li class="${x.me ? 'me' : ''}">${x.me ? `<span class="pav t-${(CULTURES[(origin() || {}).r] || CULTURES.all).tone}" aria-hidden="true">${esc(pInit(S.account ? S.account.name : 'You'))}</span>` : pav(x.who)}
       <div><p>${x.me ? esc(x.t) : `<b>${esc(x.who)}</b>${esc(x.t)}`}</p><small>${x.me ? (share ? 'Your connections can see this' : 'Only you (sharing is off)') : esc(x.ago) + ' · Sample'}</small></div>
@@ -4228,7 +4337,7 @@ function netPanel(only) {   // only: 'job' to show just jobs
   return `<section class="netp" aria-labelledby="net-h${only || ''}">
     <div class="netp-h"><div><h2 id="net-h${only || ''}">${only === 'job' ? 'Jobs in your network' : 'Your network’s activity'}</h2><p>${only === 'job' ? 'Jobs your connections applied to or are considering. Only connections see this, never the public or employers.' : 'Events your connections registered for and jobs they’re going for. Only connections see this.'}</p></div>
       <label class="netp-sw"><input type="checkbox" data-jshare ${share ? 'checked' : ''}> <span>Share my ${only === 'job' ? 'job' : 'job and event'} activity with my connections</span></label></div>
-    <ul class="netp-l">${mine.concat(theirs).slice(0, 8).map(row).join('') || '<li class="mnone">Nothing yet. Connect with people and their activity shows up here.</li>'}</ul>
+    <ul class="netp-l">${mine.concat(theirs).slice(0, max || 8).map(row).join('') || '<li class="mnone">Nothing yet. Connect with people and their activity shows up here.</li>'}</ul>
   </section>`;
 }
 
@@ -4243,7 +4352,6 @@ function people() {
     : '<div class="pp-empty"><p><b>No one here yet.</b></p><button type="button" class="btn small ghost" data-pm="all">See everyone</button></div>';
   return `<div class="pagehead"><div><h1>People</h1><p>Verified members in ${esc(city().n)}. Meet your own, and cross over: language swaps, kitchens, cricket, dabke.</p></div>
     <div class="chips" role="group" aria-label="Show">${[['all','Everyone'],['mine',mineLabel],['other','Other cultures']].map(m => `<button type="button" class="chip" data-pm="${m[0]}" aria-pressed="${mode === m[0]}">${esc(m[1])} <span class="pp-n">${n(m[0])}</span></button>`).join('')}</div></div>
-    ${netPanel()}
     <div class="people">${list.map(personCard).join('') || empty}</div>
     <p style="color:var(--mute);font-size:14px">These members are samples for the prototype. On Caravan, everyone verifies before they can connect or message.</p>`;
 }
@@ -4269,14 +4377,16 @@ const evOnCampus = e => { const at = npAnchor().pick, sc = e.school && evSchool(
 const evMi = e => { const ll = evLL(e), at = npAnchor().pick; return ll && at && at.ll && !e.online ? miles(at.ll, ll) : null; };
 const evSorted = L => (S.evSort || 'soon') === 'near' ? L.slice().sort((a, b) => { const x = evMi(a), y = evMi(b); return (x == null) - (y == null) || (x || 0) - (y || 0) || (a.start < b.start ? -1 : 1); }) : L;
 function events() {
-  const o = origin(), mine = o.r, a = area(), EV = evGroups(), regionOrder = evOrder();
-  if (S.culture !== 'all' && !EV[S.culture]) S.culture = 'all';
+  const o = origin(), mine = o.r, a = area(), EV0 = evGroups(), regionOrder = evOrder();
+  const EV = {}; Object.keys(EV0).forEach(r => { EV[r] = (EV0[r] || []).filter(evTimeOk); });
+  const tm = S.evTime || 'any', cnt = r => tm === 'any' ? evN(r) : EV[r].length, when = (EV_TIMES.find(x => x[0] === tm) || [0, ''])[1].toLowerCase();
+  if (S.culture !== 'all' && !EV0[S.culture]) S.culture = 'all';
   const regs = (S.culture === 'all' ? [mine].concat(regionOrder.filter(r => r !== mine)) : [S.culture]).filter(r => EV[r] && EV[r].length);
-  return `<div class="pagehead"><div><h1>Events by culture</h1><p>Upcoming around ${esc(a.n)}, ${esc(a.s)}${a.mi > 15 ? ' (' + a.mi + ' mi from ' + (a.byLoc ? 'you' : esc(city().n)) + ')' : ''}, gathered from campus groups, university calendars, Luma and public calendar feeds. Yours first, then everyone else’s.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn small ghost" data-loc>${IC.pin.replace('<svg', '<svg class="i"')}Use my location</button><a class="btn small ghost" href="#city">Change city</a></div></div>
-    <div class="ev-sort"><span>Sort</span><div class="seg" role="group" aria-label="Sort events">${[['soon', 'Soonest'], ['near', 'Nearest to ' + esc((npAnchor().pick || {}).n || 'you')]].map(x => `<button type="button" data-evsort="${x[0]}" aria-pressed="${(S.evSort || 'soon') === x[0]}">${x[1]}</button>`).join('')}</div><span class="ev-sort-n">Distances use the event’s campus or venue when we know it.</span></div>
+  return `<div class="pagehead"><div><h1>Events</h1><p>Upcoming around ${esc(a.n)}, ${esc(a.s)}${a.mi > 15 ? ' (' + a.mi + ' mi from ' + (a.byLoc ? 'you' : esc(city().n)) + ')' : ''}, gathered from campus groups, university calendars, Luma and public calendar feeds. Yours first, then everyone else’s.</p></div></div>
+    ${evFilters(a)}
     <div class="chips" role="group" aria-label="Culture"><button type="button" class="chip" data-cul="all" aria-pressed="${S.culture === 'all'}">All cultures</button>${regionOrder.map(r => `<button type="button" class="chip" data-cul="${r}" aria-pressed="${S.culture === r}"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${LM[r === mine && o.lm ? o.lm : CULTURES[r].lm].d}"/></svg>${esc(CULTURES[r].label)}</button>`).join('')}</div>
-    <div>${regs.map(r => `<section class="culture" aria-labelledby="c-${r}"><div class="lab">${stamp(r === mine && o.lm ? o.lm : CULTURES[r].lm, r === mine ? o.hi : CULTURES[r].hello, CULTURES[r].label, CULTURES[r].tone)}<div><h2 id="c-${r}">${esc(CULTURES[r].label)}</h2><span class="num">${evN(r)} upcoming${r === mine ? ' · your community' : ''}</span></div></div>
+    ${regs.length ? '' : `<div class="evnone"><b>No events ${esc(when)}</b><p>Try another time or culture.</p><button type="button" class="btn small ghost" data-evtime="any">Show any time</button></div>`}
+    <div>${regs.map(r => `<section class="culture" aria-labelledby="c-${r}"><div class="lab">${stamp(r === mine && o.lm ? o.lm : CULTURES[r].lm, r === mine ? o.hi : CULTURES[r].hello, CULTURES[r].label, CULTURES[r].tone)}<div><h2 id="c-${r}">${esc(CULTURES[r].label)}</h2><span class="num">${cnt(r)} ${tm === 'any' ? 'upcoming' : esc(when)}${r === mine ? ' · your community' : ''}</span></div></div>
       <div>${evSorted(EV[r]).map(e => { const d = fmtDay(e.start), u = safeUrl(e.url), g = !!S.going[e.id], dm = evMi(e); return `<div class="ev"><div class="date" aria-hidden="true"><div><small>${esc(d.m)}</small><b>${esc(d.d)}</b></div></div>
         <div><h3>${esc(e.title)}</h3><div class="meta">${dm != null ? `<b class="evmi">${evOnCampus(e) ? 'On your campus' : (dm < 0.1 ? '<0.1' : dm.toFixed(1)) + ' mi'}</b> · ` : ''}${esc(d.w)} ${esc(d.t)} · ${esc([e.venue, e.host].filter(Boolean).join(' · ') || e.school)}${e.source ? ' · via ' + esc(({ 'Campus Engage': 'campus groups', Localist: 'university calendar', iCal: 'calendar feed', Luma: 'Luma', Eventbrite: 'Eventbrite', Meetup: 'Meetup' })[e.source] || e.source) : ''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${e.free === true ? '<span class="tag gold">Free</span>' : ''}${(e.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t.replace('-', ' '))}</span>`).join('')}</div></div>
         <div class="acts"><button type="button" class="btn small punch ${g ? '' : 'blue'}" data-go="${esc(e.id)}" aria-pressed="${g}">${g ? 'Going' : 'I’m going'}</button>${isReg(e.id) ? `<button type="button" class="btn small ghost regd" data-reg="${esc(e.id)}">Registered ✓ · Stamped</button>` : `<button type="button" class="btn small" data-reg="${esc(e.id)}">Register</button>`}${u ? `<a class="btn small ghost" href="${esc(u)}" target="_blank" rel="noopener">Details ${IC.out}</a>` : ''}</div>${netLine(e)}</div>`; }).join('')}</div></section>`).join('')}</div>`;
@@ -4320,7 +4430,6 @@ function jobs() {
       <span class="num" style="color:var(--mute);font-size:14px;padding-bottom:12px" aria-live="polite">${list.length.toLocaleString('en-US')} ${list.length === 1 ? 'job' : 'jobs'}</span>
     </div>
     ${F.ty === 'oncampus' ? onCampusPanel() + `<h2 class="oc-h2">Sponsored roles at universities${list.length ? '' : ': none right now'}</h2><p class="oc-fine" style="margin-top:-8px">Staff and research jobs that universities posted with sponsorship. These are separate from student jobs.</p>` : ''}
-    ${F.ty === 'mine' || F.ty === 'oncampus' ? '' : netPanel('job')}
     <ul class="jobs">${shown.map((j, i) => { const u = safeUrl(j.apply_url), pid = 'hp' + i; return `<li class="job">${j.ev === 'says'
         ? `<svg class="h1b" viewBox="-50 -50 100 100" role="img" aria-label="The posting says it sponsors visas"><circle r="46" fill="#D7262E"/><circle r="33" fill="none" stroke="#fff" stroke-width="1.5"/><defs><path id="${pid}" d="M-39.5 0a39.5 39.5 0 1 1 79 0a39.5 39.5 0 1 1-79 0"/></defs><text fill="#fff" style="font:800 9.5px 'Big Shoulders Display',sans-serif;letter-spacing:.14em"><textPath href="#${pid}" startOffset="3%">IN THE POSTING · SPONSORS ·</textPath></text><text y="8" text-anchor="middle" fill="#fff" style="font:900 22px 'Big Shoulders Display',sans-serif">VISA</text></svg>`
         : `<svg class="h1b" viewBox="-50 -50 100 100" role="img" aria-label="${esc(j.ef)} entry-level H-1B filings in two years"><circle r="46" fill="#fff" stroke="#D7262E" stroke-width="3"/><circle r="33" fill="none" stroke="#D7262E" stroke-width="1.5"/><defs><path id="${pid}" d="M-39.5 0a39.5 39.5 0 1 1 79 0a39.5 39.5 0 1 1-79 0"/></defs><text fill="#A8161D" style="font:800 9.5px 'Big Shoulders Display',sans-serif;letter-spacing:.14em"><textPath href="#${pid}" startOffset="3%">ENTRY-LEVEL H-1Bs · 2 YRS ·</textPath></text><text y="9" text-anchor="middle" fill="#16181D" style="font:900 ${String(j.ef).length > 3 ? 20 : 26}px 'Big Shoulders Display',sans-serif">${esc(j.ef)}</text></svg>`}
@@ -6076,7 +6185,7 @@ function cbSrvVoice() {   // Ask Caravan, by server
   CB.vrec = recVoice({ lang: cbLang(), stopOnSilence: true,
     onState: st => { CB.listening = st === 'listening'; if (st === 'working') cbHeard('…'); if (st === 'idle') CB.vrec = null; if (st !== 'working') cbRender(S.cb.mode === 'talk' ? '[data-cbmic]' : '#cb-in'); },
     onText: t => { CB.heard = ''; cbHeard(''); cbAsk(t); },
-    onError: k => { cbHeard(''); if (k === 'blocked') { micNative(() => cbMic()); } else if (k === 'nomic') toast('No microphone found. Type your question instead.'); else if (k === 'nospeech') toast('Didn’t catch that. Tap and try again.'); else if (k === 'limit') toast('That’s a lot of talking today. Type for now and try voice tomorrow.'); else toast('Couldn’t turn that into text. Try again, or type.'); } });
+    onError: k => { cbHeard(''); if (k === 'blocked') { micNative(() => cbMic()); } else if (k === 'nospeech') toast('Didn’t catch that. Tap and try again.'); else if (k === 'limit') toast('That’s a lot of talking today. Type for now and try voice tomorrow.'); else toast('Couldn’t turn that into text. Try again, or type.'); } });
   return true;
 }
 function cbWebSpeech() {   // the browser's speech recognition (Chrome, Edge, Safari)
@@ -6190,7 +6299,7 @@ function msgSrvVoice(lc) {   // speak a message, by server (Safari etc.)
   MV.rec = recVoice({ lang: lc, stopOnSilence: false,
     onState: st => { if (st === 'idle') MV.rec = null; msgMicSync(); if (st === 'working') { const l = document.getElementById('cmp-live'); if (l) { l.hidden = false; l.textContent = 'Turning your words into text…'; } } },
     onText: t => { msgHeard(t); MV.done = true; msgMicSync(); },
-    onError: k => { if (k === 'blocked') { micNative(() => msgMic()); } else if (k === 'nomic') toast('No microphone found. Type your message instead.'); else if (k === 'nospeech') toast('Didn’t catch that. Tap the microphone and try again.'); else if (k === 'limit') toast('That’s a lot of talking today. Type for now.'); else toast('Couldn’t turn that into text. Try again, or type.'); msgMicSync(); } });
+    onError: k => { if (k === 'blocked') { micNative(() => msgMic()); } else if (k === 'nospeech') toast('Didn’t catch that. Tap the microphone and try again.'); else if (k === 'limit') toast('That’s a lot of talking today. Type for now.'); else toast('Couldn’t turn that into text. Try again, or type.'); msgMicSync(); } });
   msgMicSync(); return true;
 }
 function msgWebSpeech(lc) {
@@ -6206,8 +6315,9 @@ function msgWebSpeech(lc) {
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cmpmic]'); if (b) { e.preventDefault(); msgMic(); } });
 function cbMicModalClose() { const m = document.getElementById('micblk'); if (!m) return; m.remove(); const b = document.querySelector('[data-cbmic]'); if (b) b.focus({ preventScroll: true }); }
-function cbMicModal(kind) {   // pop-up shown each time the mic is tapped while it can't be used: kind = browser | caravan | none
-  cbMicModalClose(); kind = kind || 'browser';
+function cbMicModal(kind) {   // Nov 18, 2026: no more "microphone not found / not enabled" pop-up (it showed in Chrome even when voice works).
+  cbMicModalClose(); CB.listening = false; try { cbMicSync(); msgMicSync(); } catch (x) {} return;   // the mic button just goes back to idle; typing always works
+  kind = kind || 'browser';
   const ua = navigator.userAgent, mac = /Mac/.test(navigator.platform || ua), br = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'your browser';
   const body = kind === 'caravan'
     ? `<p id="micblk-d">The microphone is switched off for Caravan. Turn it on here and Caravan can hear you.</p>
