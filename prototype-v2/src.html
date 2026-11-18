@@ -2377,22 +2377,22 @@ function account(mode) {
       <a class="word" href="#welcome">Caravan<span>.</span></a>
       ${join ? '<div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>' : ''}
       <h2>${join ? 'Make your Caravan account' : 'Welcome back'}</h2>
-      <p>${join ? 'Caravan is for members only, so everyone you meet here has an account. It takes a minute.' : S.account ? 'You’ve already signed up, so there’s no need to do it again. Log in with your email and password.' : 'Log in to your Caravan account.'}</p>
-      <form id="acct" novalidate style="display:flex;flex-direction:column;gap:16px">
-        <label class="field" for="ac-email">Email<input id="ac-email" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com" value="${esc(!join && S.account ? S.account.email : '')}"></label>
-        <div class="field"><label for="ac-pw">Password</label><div class="pw"><input id="ac-pw" type="password" autocomplete="${join ? 'new-password' : 'current-password'}" required minlength="8" placeholder="${join ? 'At least 8 characters' : 'Your password'}"><button type="button" id="ac-show" aria-controls="ac-pw" aria-pressed="false">Show</button></div>
+      <p>${join ? 'Caravan is for members only, so everyone you meet here has an account. It takes a minute.' : 'Log in with your email and password.'}</p>
+      <form id="acct" novalidate autocomplete="off" style="display:flex;flex-direction:column;gap:16px">
+        <label class="field" for="ac-email">Email<input id="ac-email" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="email" required placeholder="you@example.com" value=""></label>
+        <div class="field"><label for="ac-pw">Password</label><div class="pw"><input id="ac-pw" type="password" autocomplete="${join ? 'new-password' : 'off'}" required minlength="8" placeholder="${join ? 'At least 8 characters' : 'Your password'}"><button type="button" id="ac-show" aria-controls="ac-pw" aria-pressed="false">Show</button></div>
           ${join ? '<span class="hint">8 or more characters, with at least one letter and one number.</span>' : ''}</div>
         <p class="field"><span class="err" id="ac-err" role="alert"></span></p>
         <button class="btn" type="submit" id="ac-go">${join ? 'Create account' : 'Log in'}</button>
       </form>
-      <p style="font-size:14px">${join ? 'Already have an account? <a href="#login">Log in</a>' : S.account ? 'You stay logged in on this device until you log out. Not you? <a href="#start">Create an account</a>' : 'New to Caravan? <a href="#start">Create an account</a>'}</p>
+      <p style="font-size:14px">${join ? 'Already have an account? <a href="#login">Log in</a>' : 'New to Caravan? <a href="#start">Create an account</a>'}</p>
       <p style="margin-top:auto;font-size:12.5px;color:var(--mute)">${SITE() ? 'Log in from any phone or computer with this email and password.' : 'Prototype: your account is kept in this browser only, and your password is stored as a one-way hash, never as text.'}</p>
     </aside>
     <div class="acct-art" aria-hidden="true">
       <div class="env2">
-        ${o ? `<div class="st1">${stamp(o.lm || CULTURES[o.r].lm, o.hi, o.n, CULTURES[o.r].tone)}</div>` : ''}
-        ${a ? `<svg class="pm1" viewBox="-160 -160 320 320">${postmarkSVG(a.n, today(), 300)}</svg>` : ''}
-        <div class="to"><span>PAR AVION · TO</span><b>${esc(S.account && !join ? S.account.name : 'A new member')}</b><b style="color:var(--blue)">${a ? esc(S.here ? a.n : c.n) + ', ' + esc(S.here ? a.s : c.s) : 'United States'}</b></div>
+        ${join && o ? `<div class="st1">${stamp(o.lm || CULTURES[o.r].lm, o.hi, o.n, CULTURES[o.r].tone)}</div>` : ''}
+        ${join && a ? `<svg class="pm1" viewBox="-160 -160 320 320">${postmarkSVG(a.n, today(), 300)}</svg>` : ''}
+        <div class="to"><span>PAR AVION · TO</span><b>${join ? 'A new member' : 'A Caravan member'}</b><b style="color:var(--blue)">${join && a ? esc(S.here ? a.n : c.n) + ', ' + esc(S.here ? a.s : c.s) : 'United States'}</b></div>
       </div>
     </div>
   </div>`;
@@ -2419,6 +2419,8 @@ function account(mode) {
       location.hash = !S.origin ? '#start' : !area() ? '#city' : (S.after || '#home'); S.after = null;
     }
   };
+  const typed = new Set(); ['#ac-email', '#ac-pw'].forEach(q => { const i = $(q); i.value = ''; i.addEventListener('keydown', () => typed.add(q)); i.addEventListener('paste', () => typed.add(q)); });
+  [120, 600].forEach(ms => setTimeout(() => ['#ac-email', '#ac-pw'].forEach(q => { const i = document.querySelector(q); if (i && !typed.has(q)) i.value = ''; }), ms));   // clear anything a password manager drops in
   $('#ac-email').focus();
 }
 const LOOKING = ['Language exchange', 'New friends', 'Job advice', 'Cooking together', 'Sports', 'Mentoring', 'Faith community', 'Nightlife'];
