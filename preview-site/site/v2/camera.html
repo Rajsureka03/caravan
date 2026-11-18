@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1F3D8C">
+<title>Caravan camera</title>
+<!-- Nov 18, 2026: the journal camera window. Inside claude.ai the Caravan app may not use the camera, so on a computer
+     "Open camera" opens this small window (a top-level page, which may). Photos or a clip taken here go straight back
+     into the journal entry with postMessage, then the window closes. Nothing is uploaded or saved here. -->
+<style>
+  :root{--blue:#1F3D8C;--red:#D7262E;--ink:#16181D;--mute:#4B5568;--rule:#C9D3E3;--sheet:#E9EEF5;--paper:#F7F9FC}
+  *{box-sizing:border-box}
+  body{margin:0;font:17px/1.5 system-ui,-apple-system,sans-serif;background:var(--paper);color:var(--ink);
+    border:10px solid transparent;border-image:repeating-linear-gradient(-45deg,var(--red) 0 14px,#fff 14px 20px,var(--blue) 20px 34px,#fff 34px 40px) 10;min-height:100dvh}
+  main{max-width:560px;margin:0 auto;padding:16px 14px 24px;display:flex;flex-direction:column;gap:12px}
+  .k{font:700 12px system-ui;letter-spacing:.14em;color:var(--red)}
+  h1{margin:0;color:var(--blue);font-size:24px;line-height:1.15}
+  p{margin:0}.m{color:var(--mute);font-size:14px}
+  .cam{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3}
+  .cam video{width:100%;height:100%;object-fit:cover;display:block}
+  .cam .rec{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;font:700 14px system-ui;padding:4px 10px;border-radius:999px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  button{min-height:52px;padding:0 20px;border-radius:999px;border:2px solid var(--blue);background:var(--blue);color:#fff;font:700 17px system-ui;cursor:pointer;flex:1}
+  button.ghost{background:#fff;color:var(--blue)}
+  button.red{background:var(--red);border-color:var(--red)}
+  button:disabled{opacity:.55;cursor:default}
+  button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .shots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.shots img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+  .clip{width:100%;border-radius:12px;background:#000}
+  .msg{padding:10px 12px;border-radius:10px;background:var(--sheet);font-size:15px}.msg:empty{display:none}.bad{background:#FDECEC}.ok{background:#E6F4EA}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="k">PAR AVION · CARAVAN</div>
+  <h1 id="h">Opening your camera…</h1>
+  <p class="m" id="sub">Your browser may ask to use the camera. Choose Allow.</p>
+  <div class="cam" id="cam" hidden><video id="v" playsinline muted autoplay></video><span class="rec" id="rec" hidden>● 0:00</span></div>
+  <video class="clip" id="clip" controls playsinline hidden></video>
+  <div class="shots" id="shots"></div>
+  <div class="row" id="ctl" hidden>
+    <button type="button" id="snap">Take photo</button>
+    <button type="button" class="ghost" id="flip" hidden>Switch camera</button>
+  </div>
+  <div class="row"><button type="button" class="red" id="use" hidden>Add to my journal</button></div>
+  <p id="msg" class="msg" aria-live="polite"></p>
+  <button type="button" class="ghost" id="close">Cancel</button>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search), VIDEO = q.get('kind') === 'video', MAX = Math.max(1, Math.min(6, +q.get('max') || 6));
+  var host = window.opener, hostOrigin = null, stream = null, facing = 'environment', shots = [], clip = null, mr = null, chunks = [], t0 = 0, tick = 0;
+  var say = function (t, cls) { var m = $('msg'); m.className = 'msg' + (cls ? ' ' + cls : ''); m.textContent = t; };
+  $('close').onclick = function () { stop(); window.close(); };
+  if (!host) { $('h').textContent = 'Open this from Caravan'; $('sub').textContent = 'Go back to your journal and tap Open camera.'; return; }
+  // the Caravan app answers with its origin, so the photos only ever go back to it
+  window.addEventListener('message', function (e) { if (e.source === host && e.data && e.data.caravanCamHello) hostOrigin = e.origin; });
+  try { host.postMessage({ caravanCam: 'ready' }, '*'); } catch (e) {}
+  $('h').textContent = VIDEO ? 'Record a clip' : 'Take a photo';
+  $('snap').textContent = VIDEO ? 'Start recording' : 'Take photo';
+
+  function stop() { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+  async function start() {
+    stop();
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: VIDEO }); }
+    catch (e) {
+      if (VIDEO && e && e.name === 'NotAllowedError') { try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false }); } catch (e2) {} }
+      if (!stream) {
+        $('h').textContent = 'The camera didn’t open';
+        $('sub').textContent = e && e.name === 'NotAllowedError' ? 'Camera access is blocked. Click the camera icon at the right of the address bar, choose Allow, then tap Try again.'
+          : e && e.name === 'NotFoundError' ? 'This computer doesn’t seem to have a camera. Close this window and choose a photo instead.'
+          : 'Another app may be using the camera. Close it, then tap Try again.';
+        $('snap').textContent = 'Try again'; $('ctl').hidden = false; $('snap').onclick = function () { $('snap').onclick = shoot; $('snap').textContent = VIDEO ? 'Start recording' : 'Take photo'; start(); };
+        return;
+      }
+    }
+    $('v').srcObject = stream; $('cam').hidden = false; $('ctl').hidden = false; $('sub').textContent = VIDEO ? 'Up to 90 seconds.' : 'Take up to ' + MAX + ' photos, then add them to your journal.';
+    navigator.mediaDevices.enumerateDevices().then(function (d) { $('flip').hidden = d.filter(function (x) { return x.kind === 'videoinput'; }).length < 2; }).catch(function () {});
+  }
+  function shoot() {
+    var v = $('v'); if (!stream || !v.videoWidth) return;
+    if (VIDEO) { rec(); return; }
+    var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+    c.toBlob(function (b) {
+      if (!b) return; shots.push(b); var im = document.createElement('img'); im.alt = 'Photo ' + shots.length; im.src = URL.createObjectURL(b); $('shots').appendChild(im);
+      $('use').hidden = false; $('use').textContent = 'Add ' + (shots.length === 1 ? 'this photo' : shots.length + ' photos') + ' to my journal';
+      if (shots.length >= MAX) { $('snap').disabled = true; say('That’s the most photos for one entry.'); }
+    }, 'image/jpeg', .9);
+  }
+  function rec() {
+    if (mr && mr.state === 'recording') { mr.stop(); return; }
+    if (!window.MediaRecorder) { say('Recording isn’t supported in this browser.', 'bad'); return; }
+    chunks = []; mr = new MediaRecorder(stream);
+    mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = function () { clearInterval(tick); $('rec').hidden = true; clip = new Blob(chunks, { type: mr.mimeType || 'video/webm' }); $('clip').src = URL.createObjectURL(clip); $('clip').hidden = false; $('cam').hidden = true; stop();
+      $('snap').textContent = 'Record again'; $('snap').onclick = function () { clip = null; $('clip').hidden = true; $('use').hidden = true; $('snap').onclick = shoot; $('snap').textContent = 'Start recording'; start(); };
+      $('use').hidden = false; $('use').textContent = 'Add this clip to my journal'; };
+    mr.start(); t0 = Date.now(); $('rec').hidden = false; $('snap').textContent = 'Stop';
+    tick = setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); $('rec').textContent = '● ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if (s >= 90) mr.stop(); }, 250);
+  }
+  $('snap').onclick = shoot;
+  $('flip').onclick = function () { facing = facing === 'environment' ? 'user' : 'environment'; start(); };
+  $('use').onclick = function () {
+    if (!hostOrigin) { say('Couldn’t reach your journal. Go back to Caravan and tap Open camera again.', 'bad'); return; }
+    var stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    var files = VIDEO ? [new File([clip], 'caravan-' + stamp + (/mp4/.test(clip.type) ? '.mp4' : '.webm'), { type: clip.type })]
+      : shots.map(function (b, i) { return new File([b], 'caravan-' + stamp + '-' + (i + 1) + '.jpg', { type: 'image/jpeg' }); });
+    try { host.postMessage({ caravanCam: { files: files } }, hostOrigin); } catch (e) { say('Couldn’t reach your journal. Try again.', 'bad'); return; }
+    stop(); say('✓ Added to your journal. You can close this window.', 'ok'); setTimeout(function () { window.close(); }, 600);
+  };
+  window.addEventListener('pagehide', stop);
+  start();
+})();
+</script>
+</body>
+</html>
