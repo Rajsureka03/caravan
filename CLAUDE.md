@@ -188,8 +188,8 @@ Share panel (`jShareOpen`) now has "Post to your accounts": Instagram, YouTube, 
 - First-time visitors (no account) go straight to `#start` ("Sign up · step 1 of 4", with Log in link), on the site and in claude.ai.
 - To do in dashboards: Supabase Auth URL config (add the site URL for confirmation emails); optional Worker secrets ANTHROPIC_API_KEY, INSTAGRAM_APP_ID/SECRET; Meta callback `https://caravan.rajsureka03.workers.dev/api/social/instagram/callback`.
 
-## Nov 18, 2026 (later): events menus, bell, Instagram-style computers
+## Nov 18, 2026 (later): events menus, bell, no mic pop-up
 - Events: "Upcoming events / My passport" replaced by Apple-style pull-down menus `evFilters()`: Location (area, current location, change city, order soonest/nearest) and Time (`EV_TIMES`, `evTimeOk`, remembered in store `evTime`). Passport opens from You / Home with "‹ All events" (`data-evview`).
 - Network activity only under the bell (`bellBtn`, `bellOpen`, store `netSeen`); removed from People and Jobs pages.
 - No microphone warning pop-up: `cbMicModal()` returns immediately (the mic just goes idle); "No microphone found" toasts removed.
-- Computers (min-width 761px): Instagram-style `sideNav()` replaces the top bar (labels at 1280px+, icons below); Home = feed for everyone (stories + `feedRail()` with you, People you may know, Happening soon); Explore page on computers too (with the culture calendar). Backup: `backups/src-pre-instadesk.html`.
+- Computers: an Instagram-style layout (left sidebar, feed home, suggestions column) was tried and then removed at the user's request (Nov 18, 2026); computers keep the top bar. Removed version saved as `backups/src-instadesk-removed.html`.
