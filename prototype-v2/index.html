@@ -1375,6 +1375,97 @@ button,a,input,select,textarea,label{touch-action:manipulation}
   .jobfilters>.num{grid-column:1/-1;padding-bottom:0!important}
 }
 
+/* ===== Computers: Instagram-style (Nov 18, 2026) ===== */
+.sidenav,.feedrail{display:none}
+@media (min-width:761px){
+  :root{--sbw:244px}
+  body{padding-left:var(--sbw)}
+  .app-head{display:none}
+  .sidenav{display:flex;flex-direction:column;gap:2px;position:fixed;left:0;top:0;bottom:0;width:var(--sbw);z-index:50;padding:22px 12px 18px;background:#fff;border-right:1px solid var(--rule);overflow-y:auto}
+  .sidenav::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:repeating-linear-gradient(-45deg,var(--red) 0 10px,#fff 10px 14px,var(--blue) 14px 24px,#fff 24px 28px)}
+  .sn-logo{display:flex;align-items:center;min-height:56px;padding:0 12px;margin-bottom:14px;text-decoration:none;color:var(--blue);font-family:var(--display);font-weight:900;font-size:30px}
+  .sn-logo span span,.sn-mark span{color:var(--red)}.sn-mark{display:none}
+  .sn-i{display:flex;align-items:center;gap:16px;width:100%;min-height:50px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:500 16px/1 inherit;text-decoration:none;text-align:left;cursor:pointer;transition:background .15s}
+  .sn-i:hover{background:var(--sheet)}.sn-i:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+  .sn-i[aria-current=page]{font-weight:800}.sn-i[aria-current=page] svg{stroke-width:2.7}
+  .sn-i:active .sn-ic{transform:scale(.92)}
+  .sn-ic{position:relative;display:grid;place-items:center;width:26px;height:26px;flex:none;transition:transform .12s}.sn-ic svg{width:26px;height:26px}
+  .sn-ic .badge{position:absolute;top:-6px;right:-10px;min-width:18px;height:18px;font-size:11px}
+  .sn-me .avatar{width:28px!important;height:28px!important;font-size:11px!important;margin:0}
+  .sn-me[aria-current=page] .avatar{box-shadow:0 0 0 2px var(--ink)}
+  .sn-gap{flex:1}
+  main.app,main.app.has-dock{max-width:1080px;padding:28px 32px 72px}
+  .mdock.closed{display:none}
+  .mdock{top:16px}
+  .bellp{left:calc(var(--sbw) + 12px);right:auto;top:16px;transform-origin:top left}
+  #toast{left:calc(50% + var(--sbw) / 2)}
+  /* Home: feed in the middle, suggestions on the right */
+  main.app.pg-feed{max-width:none}
+  .feedwrap{grid-template-columns:minmax(0,560px) 300px!important;justify-content:center;gap:56px!important}
+  .feedmain{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .feedside{position:static!important;gap:12px!important}
+  .feedside .pagehead,.feedfine,.feedside .feedcats,.feedside .curbtn,.feedside>.stampbtn{display:none!important}
+  .reels{height:calc(100dvh - 200px)!important;min-height:520px}
+  .reel{width:100%;aspect-ratio:auto}
+  body .mstories{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 6px;scroll-snap-type:x proximity}
+  .mstories::-webkit-scrollbar{display:none}
+  .mst{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;padding:0;cursor:pointer;width:70px;scroll-snap-align:start}
+  .mst b{font-size:12px;font-weight:600;color:var(--ink);max-width:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mst-ring{position:relative;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;padding:3px;background:var(--rule)}
+  .mst.new .mst-ring{background:conic-gradient(var(--red),var(--gold),var(--blue),var(--red))}
+  .mst.me .mst-ring{background:conic-gradient(var(--gold),var(--red),var(--gold))}.mst.me.done .mst-ring{background:var(--rule)}
+  .mst-ring>.pav,.mst-ring>.avatar{width:60px!important;height:60px!important;font-size:20px!important;border:3px solid var(--paper);box-sizing:border-box;margin:0}
+  .mst-ring>i{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-style:normal;font-weight:900;font-size:14px;display:grid;place-items:center;border:2px solid var(--paper)}
+  .mst.me.done .mst-ring>i{background:var(--blue)}
+  .seg.feedtabs{display:flex;justify-content:flex-start;gap:28px;background:transparent;border:0;box-shadow:none;padding:0;border-bottom:1px solid var(--rule);border-radius:0;width:100%}
+  .seg.feedtabs button{flex:none;background:transparent!important;color:var(--mute)!important;font-size:15px!important;font-weight:700;padding:10px 0!important;border-radius:0;box-shadow:none!important;min-height:0}
+  .seg.feedtabs button[aria-selected=true]{color:var(--ink)!important;box-shadow:inset 0 -2px 0 var(--ink)!important}
+  .seg.feedtabs [data-ftab=saved]:not([aria-selected=true]),.seg.feedtabs [data-ftab=tagged]:not([aria-selected=true]),.seg.feedtabs [data-ftab=mine]:not([aria-selected=true]){display:none}
+  .feedrail{display:flex;flex-direction:column;gap:22px;position:sticky;top:28px;font-size:14px}
+  .fr-me{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}.fr-me .avatar{width:48px!important;height:48px!important;font-size:17px!important;margin:0}
+  .fr-me>span:nth-child(2){flex:1;min-width:0}.feedrail b{display:block;font-weight:700}.feedrail small{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fr-link,.fr-h a{color:var(--blue);font-weight:700;font-size:13px;text-decoration:none}.fr-h a:hover,.fr-link:hover{text-decoration:underline}
+  .fr-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.fr-h b{color:var(--mute);font-size:14px}
+  .feedrail ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .feedrail li{display:flex;align-items:center;gap:12px}.feedrail li>span:nth-child(2){flex:1;min-width:0}
+  .feedrail .pav{width:40px;height:40px;font-size:14px}
+  .fr-btn{border:0;background:none;color:var(--blue);font-weight:800;font-size:13px;cursor:pointer;padding:6px 0}.fr-btn:hover{color:var(--ink)}
+  .fr-ev{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer;color:var(--ink)}
+  .fr-ev:hover b{text-decoration:underline}
+  .fr-date{flex:none;width:42px;height:42px;border-radius:10px;background:#fff;box-shadow:0 0 0 1px var(--rule);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+  .fr-date small{font-size:10px!important;font-weight:800;color:var(--red)!important;text-transform:uppercase}.fr-date b{font-size:17px}
+  .fr-fine{margin:0;color:var(--mute);font-size:12px}
+  /* Explore on computers */
+  body .msearch-b{display:flex;align-items:center;gap:10px;width:100%;max-width:640px;min-height:50px;padding:0 16px;border:0;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--rule);color:var(--mute);font-size:16px;text-align:left;cursor:pointer}
+  .msearch-b svg{width:20px;height:20px;color:var(--blue)}
+  body .mtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .mtile{display:flex;flex-direction:column;gap:4px;min-height:150px;padding:20px;border-radius:18px;text-decoration:none;color:#fff;transition:transform .15s,box-shadow .15s}
+  .mtile:hover{transform:translateY(-2px);box-shadow:0 18px 30px -18px rgba(14,31,77,.6)}
+  .mtile svg{width:34px;height:34px;margin-bottom:auto}.mtile b{font-family:var(--display);font-size:30px;line-height:1;font-weight:900}.mtile span{font-size:14px;opacity:.9}
+  .mtile.t-red{background:var(--red)}.mtile.t-blue{background:var(--blue)}.mtile.t-ink{background:var(--ink)}.mtile.t-gold{background:var(--gold);color:var(--ink)}
+  body .mplans{display:block}.mplans h2{font-family:var(--display);font-size:28px;color:var(--ink);margin:0 0 8px}
+  .mplans ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+  .mplans button{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;width:100%;padding:10px;border:0;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--rule);text-align:left}
+  .mplans .date{width:52px;height:52px}.mplans .date b{font-size:20px}.mplans .date:after{display:none}
+  body .mphrase .postcard{max-width:none;transform:none;border:0;border-radius:18px;background:#fff;box-shadow:0 0 0 1px var(--rule);padding:20px}
+  body .mphrase .postcard::before,body .mphrase .postcard::after{display:none}
+  body .mphrase .phrase{grid-template-columns:84px minmax(0,1fr);gap:20px}body .mphrase .phrase>div:first-child{width:84px!important}
+  body .mphrase .say{font-size:40px}
+  /* You: shortcuts row */
+  body .mquick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:640px}
+  .mquick a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:72px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--rule);text-decoration:none;color:var(--ink)}
+  .mquick b{font-family:var(--display);font-size:26px;line-height:1}.mquick span{font-size:13px;font-weight:700;color:var(--mute)}
+}
+@media (min-width:761px) and (max-width:1279px){
+  :root{--sbw:76px}
+  .sidenav{padding:22px 10px 18px;align-items:center}
+  .sn-word{display:none}.sn-mark{display:block}
+  .sn-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .sn-logo{justify-content:center;padding:0;font-size:32px}
+  .sn-i{justify-content:center;padding:0;width:52px}
+}
+@media (min-width:761px) and (max-width:1100px){ .feedwrap{grid-template-columns:minmax(0,560px)!important}.feedrail{display:none} }
+
 /* ===== Phones: simple, Instagram / TikTok / BeReal-style (Nov 18, 2026). Computers are unchanged. ===== */
 .hbell{position:relative;display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:8px;background:transparent;color:#fff;cursor:pointer;flex:none}
 .hbell:hover,.hbell[aria-expanded=true]{background:rgba(255,255,255,.14)}.hbell:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.hbell svg{width:24px;height:24px}
@@ -3333,9 +3424,9 @@ function feedMix() {   // curated posts with a Caravan event after every two
 }
 function feedPage() {
   const tab = S.feedTab || 'all', cat = S.feedCat || '', mine = tab === 'mine', tg = tab === 'tagged', L = mine ? myJournal().map(e => Object.assign({ mine: true, by: S.account ? S.account.name : 'You' }, e)) : tg ? jTagged() : feedMix(), a = area();
-  return `<div class="feedwrap">
+  return `<div class="feedwrap"><div class="feedmain">
     <div class="feedside">
-      ${isMob() ? mStories() : ''}
+      ${mStories()}
       <div class="pagehead" style="margin:0"><div><h1>Feed</h1><p>The best of ${esc(a ? a.n : 'your city')} for newcomers: hand-picked Instagram and YouTube posts about restaurants, bars, festivals and meetups, plus events happening in the Caravan community.</p></div></div>
       <div class="seg feedtabs" role="tablist" aria-label="Which posts">${[['all', 'For you'], ['home', 'From home'], ['saved', 'Saved'], ['tagged', '🏷 Tagged' + (jTagged().length ? ' ' + jTagged().length : '')], ['mine', '🔒 My journal']].map(t => `<button type="button" role="tab" data-ftab="${t[0]}" aria-selected="${tab === t[0]}">${esc(t[1])}</button>`).join('')}</div>
       ${mine ? `<button type="button" class="btn jcapbtn" data-jnew>📷 Capture a moment</button>${myJournal().length ? `<button type="button" class="btn ghost jcapbtn" data-jexport>${JSHARE_IC} Share or export my journal</button>` : ''}<p class="feedfine jpriv-n">🔒 Your journal is private: photos, reviews and notes from the events you go to are only for you, never posted to the feed. Tap Share on an entry to send it to friends and family by WhatsApp, text, email or a Caravan message.</p>` : ''}
@@ -3344,7 +3435,8 @@ function feedPage() {
       ${mine || tg ? '' : '<button type="button" class="btn small ghost curbtn" data-curadd>+ Add a post (curators)</button>'}
       <p class="feedfine">Swipe or use ↑ ↓. Tap ▶ to play a post in YouTube’s or Instagram’s own player; every post links to the original creator.</p>
     </div>
-    <div class="reels" id="reels" tabindex="0" aria-label="${mine ? 'My private journal' : 'Curated posts and Caravan events'}">${L.length ? L.map(c => mine || c.tagged ? reelCard(c) : c.ev ? evFeedCard(c) : curCard(c)).join('') : mine ? `<div class="reel-empty"><b>Your journal is empty</b><p>Capture your first week, a dish from home, a festival night. Only you will see it.</p><button type="button" class="btn" data-jnew>Capture a moment</button></div>` : `<div class="reel-empty"><b>${tab === 'saved' ? 'Nothing saved yet' : 'Nothing here yet'}</b><p>${tab === 'saved' ? 'Tap Save on a post to keep it here.' : 'Try another kind of post, or “For you”.'}</p></div>`}</div>
+    <div class="reels" id="reels" tabindex="0" aria-label="${mine ? 'My private journal' : 'Curated posts and Caravan events'}">${L.length ? L.map(c => mine || c.tagged ? reelCard(c) : c.ev ? evFeedCard(c) : curCard(c)).join('') : mine ? `<div class="reel-empty"><b>Your journal is empty</b><p>Capture your first week, a dish from home, a festival night. Only you will see it.</p><button type="button" class="btn" data-jnew>Capture a moment</button></div>` : `<div class="reel-empty"><b>${tab === 'saved' ? 'Nothing saved yet' : 'Nothing here yet'}</b><p>${tab === 'saved' ? 'Tap Save on a post to keep it here.' : 'Try another kind of post, or “For you”.'}</p></div>`}</div></div>
+    ${feedRail()}
   </div>`;
 }
 // Nov 18, 2026: curated YouTube videos play by themselves (muted, looping) while they fill the screen, like Reels.
@@ -4042,6 +4134,37 @@ const MNAV_IC = {
   explore: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   inbox: 'M3 6h18v12H3zM3 6l9 7 9-7',
   you: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c.8-4 4-6.5 8-6.5s7.2 2.5 8 6.5' };
+// Computers (Nov 18, 2026): Instagram-style. A sidebar on the left replaces the top bar (icons with labels on wide
+// screens, icons only on narrower ones); Home is the feed with stories, and a right column suggests people and events.
+const SN_IC = { bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0', plus: 'M12 5v14M5 12h14', mic: 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21' };
+function sideNav(page) {
+  const cur = S.msgOpen ? 'inbox' : page === 'feed' || page === 'home' ? 'home' : page, n = bellNew(), u = unread();
+  const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const a = (k, href, lab, d, extra, badge) => `<a class="sn-i" title="${lab}" href="${href}" ${cur === k ? 'aria-current="page"' : ''} ${extra || ''}><span class="sn-ic">${ic(d)}${badge ? `<span class="badge">${badge}</span>` : ''}</span><span class="sn-t">${lab}</span></a>`;
+  const b = (attr, lab, d, badge) => `<button type="button" class="sn-i" title="${lab}" ${attr}><span class="sn-ic">${ic(d)}${badge ? `<span class="badge">${badge}</span>` : ''}</span><span class="sn-t">${lab}</span></button>`;
+  return `<nav class="sidenav" aria-label="Caravan">
+    <a class="sn-logo" href="#feed" aria-label="Caravan home"><span class="sn-word">Caravan<span>.</span></span><span class="sn-mark" aria-hidden="true">C<span>.</span></span></a>
+    ${a('home', '#feed', 'Home', MNAV_IC.home)}${a('explore', '#explore', 'Explore', MNAV_IC.explore)}
+    ${a('events', '#events', 'Events', BNAV_IC.events)}${a('people', '#people', 'People', BNAV_IC.people)}${a('jobs', '#jobs', 'Jobs', BNAV_IC.jobs)}${a('market', '#market', 'Market', BNAV_IC.market)}
+    ${a('inbox', '#messages', 'Messages', MNAV_IC.inbox, 'data-minbox', u)}
+    ${b('data-bell aria-haspopup="dialog" aria-expanded="false" aria-label="Notifications' + (n ? ', ' + n + ' new' : '') + '"', 'Notifications', SN_IC.bell, n ? (n > 9 ? '9+' : n) : '')}
+    ${b('data-mcreate aria-haspopup="dialog"', 'Create', SN_IC.plus)}
+    <a class="sn-i sn-me" title="Profile" href="#profile" ${cur === 'profile' ? 'aria-current="page"' : ''}><span class="sn-ic">${avatar()}</span><span class="sn-t">Profile</span></a>
+    <span class="sn-gap"></span>
+    ${b('data-cbside aria-haspopup="dialog"', 'Ask Caravan', SN_IC.mic)}
+  </nav>`;
+}
+function feedRail() {   // computers: you, people you may know, happening soon
+  const A = S.account || {}, o = origin(), c = city(), mineConn = new Set(conns());
+  const sugg = PEOPLE.filter(p => !mineConn.has(p.n) && !S.sent[p.n]).slice(0, 5), soon = allAreaEvents().filter(e => +new Date(e.start) >= Date.now() - 36e5).slice(0, 3);
+  return `<aside class="feedrail" aria-label="Suggestions">
+    <a class="fr-me" href="#profile">${avatar()}<span><b>${esc(A.name || 'You')}</b><small>${esc(o ? o.n : '')}${c ? ' · ' + esc(S.here ? 'Near you' : c.n) : ''}</small></span><span class="fr-link">Profile</span></a>
+    ${sugg.length ? `<section><div class="fr-h"><b>People you may know</b><a href="#people">See all</a></div><ul>${sugg.map(p => { const og = ORIGINS[p.o] || {}; return `<li>${pav(p.n, presence(p).st === 'on' ? 'on' : '')}<span><b>${esc(p.n)}</b><small>From ${esc(og.n || '')}</small></span><button type="button" class="fr-btn" data-connect="${esc(p.n)}">Connect</button></li>`; }).join('')}</ul></section>` : ''}
+    ${soon.length ? `<section><div class="fr-h"><b>Happening soon</b><a href="#events">See all</a></div><ul>${soon.map(e => { const d = fmtDay(e.start); return `<li><button type="button" class="fr-ev" data-evopen="event|${esc(e.id)}"><span class="fr-date"><small>${esc(d.m)}</small><b>${esc(d.d)}</b></span><span><b>${esc(e.title)}</b><small>${esc(d.w)} ${esc(d.t)}</small></span></button></li>`; }).join('')}</ul></section>` : ''}
+    <p class="fr-fine">Caravan · every culture, one address</p>
+  </aside>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cbside]'); if (b) { e.preventDefault(); cbOpen(b, 'open'); } });
 function mnavHTML(page) {
   const cur = S.msgOpen ? 'inbox' : page === 'feed' || page === 'home' ? 'home' : page === 'profile' ? 'you' : 'explore', u = unread();
   const a = (k, href, lab) => `<a href="${href}" ${cur === k ? 'aria-current="page"' : ''} ${k === 'inbox' ? 'data-minbox' : ''} aria-label="${lab}${k === 'inbox' && u ? ', ' + u + ' unread' : ''}"><span class="mn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${MNAV_IC[k]}"/></svg>${k === 'inbox' && u ? `<span class="badge">${u}</span>` : ''}</span><span>${lab}</span></a>`;
@@ -4074,7 +4197,8 @@ function explorePage() {
   <button type="button" class="msearch-b" data-cbstart="open" aria-label="Ask Caravan or search">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>'}<span>Ask Caravan anything…</span></button>
   <div class="mtiles">${MTILES.map(t => `<a class="mtile t-${t[4]}" href="${t[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${t[3]}"/></svg><b>${esc(t[1])}</b><span>${esc(t[2])}</span></a>`).join('')}</div>
   ${plans.length ? `<section class="mplans" aria-labelledby="mpl-h"><h2 id="mpl-h">Your plans</h2><ul>${plans.map(e => { const d = fmtDay(e.start); return `<li><button type="button" class="evopen" data-evopen="${e.cal ? 'cal' : 'event'}|${esc(e.id)}"><span class="date" aria-hidden="true"><span><small>${esc(d.m)}</small><b>${esc(d.d)}</b></span></span><span class="t"><b>${esc(e.title)}</b><span>${esc(d.w)} ${e.cal ? 'all day' : esc(d.t)}</span></span>${CHEV}</button></li>`; }).join('')}</ul></section>` : ''}
-  <div class="phrase-slot mphrase">${phraseCard()}</div>`;
+  <div class="phrase-slot mphrase">${phraseCard()}</div>
+  ${isMob() ? '' : calWidget()}`;
 }
 // "+": one small sheet with three big choices.
 function mCreate(opener) {
@@ -4122,6 +4246,7 @@ function shell(page, body) {
     <a class="hmsg" href="#messages" data-hmsg aria-label="Messages${unread() ? ', ' + unread() + ' unread' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="M3 6l9 7 9-7"/></svg>${unread() ? `<span class="badge">${unread()}</span>` : ''}</a>
     <a class="who" href="#profile" ${page === 'profile' ? 'aria-current="page"' : ''} aria-label="Your profile" style="color:#fff;text-decoration:none;margin-left:0"><span style="display:inline-flex;align-items:center;gap:6px">${esc(o.n)} ${IC.arrow} ${esc(S.here ? 'Near you' : c.n)}</span>${avatar()}</a>
   </div><div class="chevrons" aria-hidden="true"></div></header>
+  ${sideNav(page)}
   ${MBACK[page] ? `<a class="mback" href="#explore">‹ Explore</a>` : ''}
   <main class="app has-dock${S.msgOpen ? ' dock-open' : ''} pg-${esc(page)}" id="main">${body}${msgDock()}</main>
   <nav class="bnav" aria-label="Sections">${mnavHTML(page)}</nav>`;
@@ -4129,9 +4254,8 @@ function shell(page, body) {
 function appPage(page) {
   S.page = ALIAS[page] ? ALIAS[page][0] : page;
   if (ALIAS[page]) { ALIAS[page][1](); page = ALIAS[page][0]; }
-  if (isMob() && page === 'home') { page = 'feed'; S.page = 'feed'; }   // phones: Home is the feed, like Instagram / TikTok
+  if (page === 'home') { page = 'feed'; S.page = 'feed'; }   // Home is the feed, like Instagram (phones and computers)
   const PAGES = { home, feed: feedPage, people: peoplePage, events: eventsPage, jobs, market: marketPage, profile, explore: explorePage };
-  if (page === 'explore' && !isMob()) page = 'home';
   const P = PAGES[page] || home;
   shell(PAGES[page] ? page : 'home', P());
   bindApp();
@@ -4311,9 +4435,11 @@ function netItems() {
 const netKey = x => (x.who || 'me') + '|' + x.t;
 function bellNew() { try { const seen = new Set(store.get('netSeen', [])); return netItems().items.filter(x => !x.me && !seen.has(netKey(x))).length; } catch (x) { return 0; } }
 function bellBtn() { const n = bellNew(); return `<button type="button" class="hbell" data-bell aria-haspopup="dialog" aria-expanded="false" aria-label="Network activity${n ? ', ' + n + ' new' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>${n ? `<span class="badge">${n > 9 ? '9+' : n}</span>` : ''}</button>`; }
-function bellClose() { const el = document.getElementById('bellp'); if (!el) return; el.remove(); const b = document.querySelector('[data-bell]'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); } }
+let BELL_BTN = null;
+function bellClose() { const el = document.getElementById('bellp'); if (!el) return; el.remove(); const b = BELL_BTN && document.body.contains(BELL_BTN) ? BELL_BTN : document.querySelector('[data-bell]'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); } }
 function bellOpen(btn) {
   if (document.getElementById('bellp')) { bellClose(); return; }
+  BELL_BTN = btn;
   const el = document.createElement('div'); el.id = 'bellp'; el.className = 'bellp'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Network activity');
   const draw = () => { el.innerHTML = `<div class="bellp-h"><b>Network activity</b><button type="button" class="bellp-x" data-bellx aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>${netPanel(null, 60)}`; };
   draw(); document.body.appendChild(el); btn.setAttribute('aria-expanded', 'true');
@@ -6669,8 +6795,8 @@ function bindApp() {
     const t = e.target.closest('button, a'); if (!t) return;
     if (t.dataset.evopen) { e.preventDefault(); evdOpen(t.dataset.evopen, t); return; }
     if (t.dataset.cbstart) { cbOpen(t, t.dataset.cbstart); return; }
-    if (t.dataset.calday) { const [k, d] = t.dataset.calday.split('|'); S.calv[k].d = d; S.calv[k].m = d.slice(0, 7); const y = scrollY; appPage('home'); scrollTo(0, y); const b = document.querySelector('[data-calday="' + k + '|' + d + '"].cl-d'); if (b) b.focus({ preventScroll: true }); return; }
-    if (t.dataset.calnav) { const [k, dir] = t.dataset.calnav.split('|'), st = S.calv[k], dt = new Date(st.m + '-01T12:00:00'); dt.setMonth(dt.getMonth() + Number(dir)); st.m = iso(dt).slice(0, 7); st.d = st.m + '-01'; const y = scrollY; appPage('home'); scrollTo(0, y); const b = document.querySelector('[data-calnav="' + k + '|' + dir + '"]'); if (b) b.focus({ preventScroll: true }); return; }
+    if (t.dataset.calday) { const [k, d] = t.dataset.calday.split('|'); S.calv[k].d = d; S.calv[k].m = d.slice(0, 7); const y = scrollY; appPage(S.page || 'explore'); scrollTo(0, y); const b = document.querySelector('[data-calday="' + k + '|' + d + '"].cl-d'); if (b) b.focus({ preventScroll: true }); return; }
+    if (t.dataset.calnav) { const [k, dir] = t.dataset.calnav.split('|'), st = S.calv[k], dt = new Date(st.m + '-01T12:00:00'); dt.setMonth(dt.getMonth() + Number(dir)); st.m = iso(dt).slice(0, 7); st.d = st.m + '-01'; const y = scrollY; appPage(S.page || 'explore'); scrollTo(0, y); const b = document.querySelector('[data-calnav="' + k + '|' + dir + '"]'); if (b) b.focus({ preventScroll: true }); return; }
     if (t.dataset.culture) S.culture = t.dataset.culture; else if (t.getAttribute('href') === '#events') S.culture = 'all';
     if (t.dataset.cul) { S.culture = t.dataset.cul; S.evView = 'upcoming'; appPage('events'); }
     if (t.dataset.pm) { S.peopleMode = t.dataset.pm; appPage('people'); }

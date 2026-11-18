@@ -187,3 +187,9 @@ Share panel (`jShareOpen`) now has "Post to your accounts": Instagram, YouTube, 
 - Real accounts: Supabase Auth + `public.v2_members` (migration `supabase/migrations/20261118_v2_members.sql`, own-row RLS, no passwords). In `src.html`: `SITE()`, `siteJoin`, `siteLogin`, `sbSignedIn`, `sbPush`/`sbPull`; startup checks the saved session before the first route. Without `window.CARAVAN_SITE` (claude.ai) accounts work as before.
 - First-time visitors (no account) go straight to `#start` ("Sign up · step 1 of 4", with Log in link), on the site and in claude.ai.
 - To do in dashboards: Supabase Auth URL config (add the site URL for confirmation emails); optional Worker secrets ANTHROPIC_API_KEY, INSTAGRAM_APP_ID/SECRET; Meta callback `https://caravan.rajsureka03.workers.dev/api/social/instagram/callback`.
+
+## Nov 18, 2026 (later): events menus, bell, Instagram-style computers
+- Events: "Upcoming events / My passport" replaced by Apple-style pull-down menus `evFilters()`: Location (area, current location, change city, order soonest/nearest) and Time (`EV_TIMES`, `evTimeOk`, remembered in store `evTime`). Passport opens from You / Home with "‹ All events" (`data-evview`).
+- Network activity only under the bell (`bellBtn`, `bellOpen`, store `netSeen`); removed from People and Jobs pages.
+- No microphone warning pop-up: `cbMicModal()` returns immediately (the mic just goes idle); "No microphone found" toasts removed.
+- Computers (min-width 761px): Instagram-style `sideNav()` replaces the top bar (labels at 1280px+, icons below); Home = feed for everyone (stories + `feedRail()` with you, People you may know, Happening soon); Explore page on computers too (with the culture calendar). Backup: `backups/src-pre-instadesk.html`.
