@@ -1025,6 +1025,7 @@ html.evd-open{overflow:hidden}
 .cb-mictg-s{font-weight:500;color:var(--mute);min-width:3.2em}
 .cb-mictg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 /* Microphone blocked pop-up (Ask Caravan) */
+.mica-box ol{margin:4px 0 0;padding-left:22px;font-size:15px;line-height:1.6}.mica-box .micblk-acts .btn{min-height:48px}
 .micblk{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:16px;background:rgba(14,31,77,.55)}
 .micblk-x{position:absolute;top:10px;right:10px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer}
 .micblk-x:hover{background:var(--sheet)}.micblk-x:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -1388,6 +1389,24 @@ button,a,input,select,textarea,label{touch-action:manipulation}
 .bellp .netp-l li{flex:auto!important;border:0!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important;background:transparent!important;padding:10px 0!important}
 @media (max-width:760px){.bellp{top:calc(62px + env(safe-area-inset-top,0px));left:8px;right:8px;width:auto;max-height:calc(100dvh - 150px)}}
 @media (prefers-reduced-motion:reduce){.bellp{animation:none}}
+.tm-entry{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--rule);text-decoration:none;color:var(--ink);max-width:640px}
+.tm-entry:hover{background:var(--sheet)}.tm-entry b{display:block;font-size:16px}.tm-entry small{display:block;color:var(--mute);font-size:13px}.tm-entry>span{flex:1}
+.tm-ic{width:22px;height:22px;flex:none;color:var(--blue)}.btn .tm-ic{color:currentColor;width:18px;height:18px}
+.tm-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.tm-bar .btn{display:inline-flex;align-items:center;gap:8px}
+.tm-note{margin:0;font-size:13px;color:var(--mute)}
+.tm-warn{margin:0;padding:12px 14px;border-radius:12px;background:#FFF4D6;color:#5C4300;font-weight:600}
+.tm-snap{display:flex;flex-direction:column;gap:16px}
+.tm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tm-stats div{display:flex;flex-direction:column;padding:14px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--rule)}.tm-stats b{font-family:var(--display);font-size:30px;line-height:1}.tm-stats span{font-size:13px;color:var(--mute)}
+.tm-cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}.tm-cols h2{font-family:var(--display);font-size:26px;margin:0 0 8px;color:var(--ink)}
+.tm-agents,.tm-tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tm-agents li{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--rule)}.tm-agents li>span:nth-child(2){flex:1;min-width:0}
+.tm-agents b{display:block}.tm-agents small{display:block;font-size:13px;color:var(--mute)}.tm-agents .tm-cap{margin-top:4px;color:var(--ink)}
+.tm-st{flex:none;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--sheet);color:var(--mute)}.tm-st.st-running,.tm-st.st-idle{background:#E6F4EA;color:#16794A}.tm-st.st-paused{background:#FFF4D6;color:#7A5600}.tm-st.st-error{background:#FDECEC;color:var(--red-deep)}
+.tm-tasks li{padding:10px 12px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--rule)}.tm-tasks small{display:block;color:var(--mute);font-size:13px}
+.tm-goal{margin:0;padding:12px 14px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--rule);font-weight:600}
+.tm-frame{border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--rule);background:#1a1a1a}.tm-frame iframe{display:block;width:100%;height:min(760px,75vh);border:0}
+@media (max-width:760px){.tm-stats{grid-template-columns:1fr 1fr}.tm-cols{grid-template-columns:1fr}main.app.pg-team>.tm-entry{display:none}}
 .evfilters{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:15}
 .evf{position:relative}
 .evf-b{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 14px 0 12px;border:0;border-radius:999px;background:#fff;color:var(--ink);font:600 15px/1 inherit;cursor:pointer;box-shadow:0 0 0 1px var(--rule),0 2px 6px -4px rgba(14,31,77,.25);transition:background .15s,box-shadow .15s}
@@ -2464,6 +2483,7 @@ function profile() {
   <nav class="mquick" aria-label="Your things">
     <a href="#journal"><b class="num">${jn}</b><span>🔒 Journal</span></a><a href="#saved"><b class="num">${sv}</b><span>Saved</span></a>
     <a href="#tagged"><b class="num">${tg}</b><span>Tagged</span></a><a href="#passport"><b class="num">${S.stamps.length}</b><span>Passport</span></a></nav>
+  <a class="tm-entry" href="#team" hidden>${TM_IC}<span><b>Team</b><small>Caravan's AI back office · Paperclip</small></span>${CHEV}</a>
   <button type="button" class="btn ghost medit" data-medit aria-expanded="false" aria-controls="prof-form">Edit profile</button>
   <div class="prof">
     <section class="card" aria-label="Profile summary">
@@ -4067,6 +4087,48 @@ const MTILES = [['#events', 'Events', 'Festivals, meetups, nights out', 'M4 6h16
   ['#market', 'Market', 'Buy and sell nearby', 'M5 8h14l-1.2 12H6.2zM9 8a3 3 0 0 1 6 0', 'ink'],
   ['#people', 'People', 'Find your people', 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.4 3.3-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.8c2 .7 3.3 2.5 3.6 5.2', 'blue'],
   ['#services', 'Services', 'Help with moving, papers, more', 'M14 7l3-3 3 3-3 3zM4 20l9-9M12 6l6 6', 'red']];
+// ===== Team: Caravan's AI back office, run by Paperclip (Nov 19, 2026) =====
+// Paperclip (github.com/paperclipai/paperclip) runs on the founder's Mac at http://127.0.0.1:3100 (see ops/paperclip/README.md).
+// Only the owner sees this page. Inside claude.ai the page can't reach the Mac, so it shows a snapshot Claude copies from
+// Paperclip into this artifact's database plus a button to open the live dashboard; on the website
+// (on the founder's Mac) the live dashboard is shown in the page itself. The snapshot is kept in the owner's private db area
+// (data/users/<owner id>/paperclip), and the page shows nothing to anyone but the owner.
+const PC_URL = 'http://127.0.0.1:3100', PC_DASH = PC_URL + '/CAR/dashboard';
+const TM_IC = '<svg class="tm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c.5-3 3-5 6-5s5.5 2 6 5M17 8l1.5 1.5L21 7M16 14h5M16 17.5h5"/></svg>';
+async function tmOwner() {   // claude.ai: the artifact's owner; website: the founder turned Team on by opening #team on this device
+  if (S.tmOwner != null) return S.tmOwner;
+  if (SITE()) return (S.tmOwner = !!store.get('teamTools', false));
+  try { const u = window.claude && window.claude.use ? await window.claude.use('user') : null; S.tmOwner = !!(u && u.isOwner && u.isOwner()); } catch (x) { S.tmOwner = false; }
+  return S.tmOwner;
+}
+function tmEntrySync() { tmOwner().then(ok => { const a = document.querySelector('.tm-entry'); if (a) a.hidden = !ok; }); }
+function teamPage() {
+  if (SITE()) store.set('teamTools', true), S.tmOwner = true;
+  const site = !!SITE();
+  return `<div class="pagehead"><div><h1>Team</h1><p>Caravan's AI back office, run by Paperclip on your Mac. Agents work on tasks you give them; you review their work before anything ships. Only you can see this page.</p></div></div>
+  <div class="tm-bar"><a class="btn" href="${PC_DASH}" target="_blank" rel="noopener">${TM_IC}Open Paperclip</a><span class="tm-note">Opens the live dashboard (works on the Mac running Paperclip).</span></div>
+  <section class="tm-snap" id="tm-snap" aria-live="polite">${site ? '' : '<p class="mnone">Loading the latest from Paperclip…</p>'}</section>
+  ${site ? `<section class="tm-live" aria-labelledby="tm-lh"><div class="mini-h"><h2 id="tm-lh">Live dashboard</h2><a href="${PC_DASH}" target="_blank" rel="noopener">New tab ${IC.out}</a></div>
+    <div class="tm-frame"><iframe src="${PC_DASH}" title="Paperclip dashboard" allow="clipboard-write"></iframe></div>
+    <p class="tm-note">Shown from Paperclip on this computer. If it's blank, start Paperclip (<code>npx paperclipai run</code>) or allow this page to reach devices on your network when your browser asks.</p></section>` : ''}`;
+}
+const TM_ST = { idle: 'Ready', running: 'Working', paused: 'Paused', error: 'Needs attention', terminated: 'Removed' };
+async function tmLoad() {
+  const box = document.getElementById('tm-snap'); if (!box || SITE()) return;
+  if (!(await tmOwner())) { const m = document.getElementById('main'); if (m) m.innerHTML = '<div class="pagehead"><div><h1>Team</h1></div></div><p class="mnone">This page is only for Caravan’s team.</p>'; return; }
+  // the snapshot lives in the owner's private area (data/users/<id>/paperclip): other viewers can't read it
+  let d = null; try { const [db, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); const id = u && await u.id(); if (db && id) { const sn = await db.doc('data/users/' + id + '/paperclip').get(); if (sn && sn.exists) d = sn.data(); } } catch (x) {}
+  if (!document.body.contains(box)) return;
+  if (!d) { box.innerHTML = '<p class="mnone">No snapshot yet. Ask Claude to “sync Paperclip to the Team page”, or open Paperclip.</p>'; return; }
+  const ag = d.agents || [], tk = d.tasks || [], money = c => '$' + ((c || 0) / 100).toFixed(2);
+  const paused = ag.filter(a => a.status === 'paused').length;
+  box.innerHTML = `${paused === ag.length && ag.length ? `<p class="tm-warn">All agents are paused, so nothing runs. Resume one in Paperclip to start work.</p>` : ''}
+    <div class="tm-stats"><div><b class="num">${ag.length}</b><span>agents</span></div><div><b class="num">${tk.filter(t => !/done|cancel/.test(t.status || '')).length}</b><span>open tasks</span></div><div><b class="num">${money(d.spentCents)}</b><span>of ${money(d.budgetCents)} this month</span></div><div><b class="num">${d.approvals || 0}</b><span>waiting for you</span></div></div>
+    <div class="tm-cols"><section aria-labelledby="tm-ah"><h2 id="tm-ah">Agents</h2><ul class="tm-agents">${ag.map(a => `<li><span class="pav t-${a.role === 'ceo' ? 'blue' : a.role === 'engineer' ? 'red' : 'gold'}" aria-hidden="true">${esc(pInit(a.name))}</span><span><b>${esc(a.name)}</b><small>${esc(a.title || a.role)}${a.reportsTo ? ' · reports to ' + esc(a.reportsTo) : ''}</small><small class="tm-cap">${esc(a.does || '')}</small></span><span class="tm-st st-${esc(a.status)}">${esc(TM_ST[a.status] || a.status)}</span></li>`).join('')}</ul></section>
+      <section aria-labelledby="tm-th"><h2 id="tm-th">Tasks</h2>${tk.length ? `<ul class="tm-tasks">${tk.map(t => `<li><b>${esc(t.key ? t.key + ' · ' : '')}${esc(t.title)}</b><small>${esc(t.status)}${t.assignee ? ' · ' + esc(t.assignee) : ''}</small></li>`).join('')}</ul>` : '<p class="mnone">No tasks yet. Create one in Paperclip and assign it to an agent.</p>'}
+        <h2 style="margin-top:18px">Goal</h2><p class="tm-goal">${esc(d.goal || '')}</p></section></div>
+    <p class="tm-note">Snapshot from Paperclip · ${esc(new Date(d.updated || Date.now()).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}. Agents never deploy or push; you review their work first.</p>`;
+}
 function explorePage() {
   const plans = goingEvents().slice(0, 3);
   return `<h1 class="sr">Explore</h1>
@@ -4129,11 +4191,12 @@ function appPage(page) {
   S.page = ALIAS[page] ? ALIAS[page][0] : page;
   if (ALIAS[page]) { ALIAS[page][1](); page = ALIAS[page][0]; }
   if (isMob() && page === 'home') { page = 'feed'; S.page = 'feed'; }   // phones: Home is the feed, like Instagram / TikTok
-  const PAGES = { home, feed: feedPage, people: peoplePage, events: eventsPage, jobs, market: marketPage, profile, explore: explorePage };
+  const PAGES = { home, feed: feedPage, people: peoplePage, events: eventsPage, jobs, market: marketPage, profile, explore: explorePage, team: teamPage };
   if (page === 'explore' && !isMob()) page = 'home';
   const P = PAGES[page] || home;
   shell(PAGES[page] ? page : 'home', P());
   bindApp();
+  if (page === 'team') tmLoad(); if (page === 'profile') tmEntrySync();
 }
 function home() {
   const o = origin(), c = city(), mine = o.r, a = area(), EV = evGroups(), regionOrder = evOrder();
@@ -5891,6 +5954,32 @@ function cbSend(name, text, label) {
   CB.acts.push({ k: 'a', t: label + ' ' + name, sub: String(text).slice(0, 140), dm: name, tag: 'Sent' });
 }
 const cbKeep = (ref, card) => { CB.refs[ref] = card; return ref; };
+// ===== "Ask the Caravan team" (Nov 19, 2026) =====
+// On the website, a question Ask Caravan can't settle goes to POST /api/team/ask (caravan-site/src/team.ts). The Paperclip
+// "Member Help" agent on the founder's Mac (ops/paperclip/member-help/agent.mjs) collects it, researches it with Claude
+// (web search only) and posts the answer back; it arrives here as a message from "Caravan team".
+const TEAM_NAME = 'Caravan team';
+const TEAM = () => SRV() && S.teamOn === true;
+async function teamCheck() { if (!SRV() || S.teamOn != null) return; try { const r = await fetch('/api/team/status'); S.teamOn = r.ok && !!(await r.json()).enabled; } catch (x) { S.teamOn = false; } }
+async function teamAsk(q) {
+  if (!SRV()) throw new Error('Questions for the Caravan team can be sent from the Caravan website (caravan.rajsureka03.workers.dev). Answer what you can yourself.');
+  await teamCheck(); if (!TEAM()) throw new Error('The Caravan team inbox is not switched on yet. Answer what you can yourself.');
+  const r = await fetch('/api/team/ask', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, await jAuthH()), body: JSON.stringify({ question: q }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error === 'daily_limit' ? 'That is the most team questions for today; try again tomorrow.' : 'The question could not be sent (' + (j.error || r.status) + ').');
+  S.threads[TEAM_NAME] = S.threads[TEAM_NAME] || []; S.threads[TEAM_NAME].push({ f: 'me', t: q, at: 'Just now' }); save();
+  return { sent: true, id: j.id, note: 'The team will reply in Messages from "Caravan team", usually within an hour while they are online.' };
+}
+async function teamPoll() {
+  if (!SRV()) return; await teamCheck(); if (!TEAM()) return;
+  try {
+    const r = await fetch('/api/team/mine', { headers: await jAuthH() }); if (!r.ok) return; const L = (await r.json()).questions || [];
+    const got = store.get('teamGot', {}); let n = 0;
+    L.filter(x => x.status === 'answered' && x.answer && !got[x.id]).forEach(x => { S.threads[TEAM_NAME] = S.threads[TEAM_NAME] || []; S.threads[TEAM_NAME].push({ f: 'them', t: x.answer, at: new Date(x.answeredAt || Date.now()).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) }); got[x.id] = 1; n++; });
+    if (n) { store.set('teamGot', got); save(); toast('The Caravan team answered your question. It’s in Messages.'); const h = document.querySelector('[data-hmsg] .badge, [data-minbox] .badge'); const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName); if (!typing && document.getElementById('main') && S.page) { const y = scrollY; appPage(location.hash.replace(/^#\/?/, '').split('/')[0] || S.page); scrollTo(0, y); } }
+  } catch (x) {}
+}
+setTimeout(() => { if (SRV()) { teamPoll(); setInterval(teamPoll, 60000); } }, 4000);   // after startup (SRV is defined further down)
 function cbActionTools() {
   return [
     { name: 'send_message', description: 'Send a chat message from the member to a person on Caravan. Use when the member asks to message, text, tell, ask or reply to someone. Returns who it went to.',
@@ -5944,6 +6033,9 @@ function cbActionTools() {
     { name: 'share_post', description: 'Open the Share panel for one of the member\'s journal entries, to send it outside Caravan (WhatsApp, Messages, Instagram, Snapchat, Email). The member picks the app and taps send. Needs a journal ref (jr:...) from find_posts.',
       inputSchema: { type: 'object', properties: { ref: { type: 'string' } }, required: ['ref'] },
       execute(i) { const ref = String(i.ref || ''); if (!/^jr:/.test(ref) || !jFind(ref.slice(3))) throw new Error('Only journal entries can be shared outside Caravan; use find_posts with where "journal".'); CB.after = () => jShareOpen([ref.slice(3)]); CB.acts.push({ k: 'a', t: 'Share panel opened', sub: (CB.refs[ref] || {}).t || '', href: '#feed', tag: 'Share' }); return { share_panel_opened: true }; } },
+    { name: 'ask_team', description: 'Send the member\'s question to the Caravan team (a research agent that can look things up online). Use only when the member agrees or asks for a person, for questions that need current facts, local research or a personal follow-up. The answer arrives later in Messages from "Caravan team".',
+      inputSchema: { type: 'object', properties: { question: { type: 'string', description: 'The question in the member\'s own words, with any details they gave' } }, required: ['question'] },
+      async execute(i) { const q = String(i.question || '').trim().slice(0, 1000); if (!q) throw new Error('Say what to ask the team.'); const r = await teamAsk(q); CB.acts.push({ k: 'a', t: 'Sent to the Caravan team', sub: q.slice(0, 80), href: '#messages', tag: 'Team' }); return r; } },
     { name: 'open_page', description: 'Open a page of Caravan for the member. Use when they ask to go to, show or open a section.',
       inputSchema: { type: 'object', properties: { page: { type: 'string', enum: ['home', 'feed', 'events', 'people', 'jobs', 'market', 'food', 'services', 'profile', 'messages'] } }, required: ['page'] },
       execute(i) { const pg = String(i.page || 'home'); if (pg === 'messages') { S.msgOpen = true; S.panelThread = false; } else CB.nav = '#' + pg; CB.acts.push({ k: 'a', t: 'Opened ' + pg[0].toUpperCase() + pg.slice(1), sub: '', href: '#' + pg, tag: 'Opened' }); return { opened: pg }; } }];
@@ -5991,7 +6083,7 @@ function cbRender(focusSel) {
 }
 function cbIntro() {
   const o = origin(), c = city(), a = area(), today = iso(new Date());
-  return `You are Caravan's guide, inside Caravan, an app that connects immigrants and international students across the US. You are NOT a general chatbot: you answer questions about what is listed on Caravan, using ONLY the results of the find_* tools, and you are also the member's agent: you DO things for them with the action tools (send_message, request_meetup, connect_with, rsvp_event, register_event, invite_to_event, apply_job, mark_job_applied, find_posts, save_post, send_photo, share_post, request_service, open_page).
+  return `You are Caravan's guide, inside Caravan, an app that connects immigrants and international students across the US. You answer ANY question the member asks, about Caravan or anything else (life in the US, school, work, money, travel, language, culture, how-tos, general knowledge). For what is listed on Caravan you use the find_* tools, and you are also the member's agent: you DO things for them with the action tools (send_message, request_meetup, connect_with, rsvp_event, register_event, invite_to_event, apply_job, mark_job_applied, find_posts, save_post, send_photo, share_post, request_service, open_page, ask_team).
 The member is from ${fromLabel() || 'abroad'} (culture group: ${o ? o.r : 'unknown'}) and ${S.moving ? 'is moving to' : 'lives in'} ${S.here ? a.n : c ? c.n + ', ' + c.s : 'the US'}; their Caravan events area is ${a ? a.n + ', ' + a.s : 'unknown'}. Today is ${today} (${new Date().toLocaleDateString('en-US', { weekday: 'long' })}).
 Rules:
 - When the member asks you to do something ("message Rana", "I want to meet up with this friend", "connect me with Bilal", "register me for the Diwali night", "invite Mateo to the carnival", "apply to the Google internship", "save that carnival reel", "send my latest journal photo to Ananya", "share my Diwali photo on WhatsApp", "take me to jobs"), DO it with the action tools right away, chaining searches first when you need a ref (find_events, find_jobs, find_posts); don't just describe how.
@@ -6000,9 +6092,10 @@ Rules:
 - For any question about events, jobs, things for sale, food, nightlife or people, call the matching tool first (more than one if needed), then answer from its results. "Near me" means their area. "This weekend" means the coming Saturday and Sunday.
 - Never invent events, jobs, places, prices, dates or people. If a search finds nothing, say so plainly and suggest one broader search (another culture, nearby city, wider dates).
 - The marketplace, food & nightlife and people results are sample data in this prototype: say so in a few words when you use them.
-- Off-topic requests (general chat, homework, essays): say briefly that you only help with what's on Caravan.
-- Don't give legal or immigration advice; for visa questions point them to their school's international student office (DSO). Job proof comes from the listing.
-- Keep "reply" short: 1-3 sentences. Name the best one or two picks with their day; the cards show the rest, so no URLs or long lists.
+- Any other question (general knowledge, practical how-tos, life in the US, studies, writing, translation): answer it yourself, helpfully and accurately; say when something may be out of date or you're not sure. Refuse only what's harmful or illegal.
+- When a question needs current facts you can't know, local research, or a person (a specific office's rules, the member's own situation), offer to send it to the Caravan team; call ask_team only when the member says yes or asks for a person. Their answer arrives later in Messages from "Caravan team".
+- General information about visas and US systems is fine; for decisions about the member's own status, tell them to confirm with their school's international student office (DSO) or an immigration attorney. Job proof comes from the listing.
+- Keep "reply" short: 1-3 sentences for Caravan searches (name the best one or two picks with their day; the cards show the rest, so no URLs or long lists). For other questions answer fully but briefly: a few sentences or up to 6 short steps.
 - Write "reply" in the language of the member's latest message.
 Right now: they are on the ${esc(S.page || 'home')} page${S.msgOpen && S.panelThread && S.openThread ? '; the open conversation is with ' + S.openThread + ' (that is who "this friend" means)' : ''}. Their connections: ${conns().join(', ') || 'none yet'}. People on Caravan (sample profiles): ${PEOPLE.map(p => p.n + ' from ' + ((ORIGINS[p.o] || {}).n || '?')).join('; ')}.
 Your final answer must be ONLY this JSON: {"reply": "<short answer>", "show": ["<ref>", ...]} where "show" lists up to 6 refs from the tool results, best first (empty if none).`;
@@ -6018,7 +6111,7 @@ async function cbAsk(userText) {
   const msgs = [{ role: 'user', content: cbIntro() }].concat(hist.length && hist[0].role === 'assistant' ? hist.slice(1) : hist);
   const label = { find_events: 'Looking through events…', find_jobs: 'Checking sponsored jobs…', find_listings: 'Searching the marketplace…', find_places: 'Finding places to eat…', find_people: 'Looking for people…',
     find_services: 'Looking for help nearby…', request_service: 'Sending your request…', send_message: 'Sending your message…', request_meetup: 'Sending the meetup request…', connect_with: 'Sending a connection request…', rsvp_event: 'Adding it to your plans…', open_page: 'Opening it…',
-    register_event: 'Opening the sign-up form…', invite_to_event: 'Sending the invite…', apply_job: 'Starting your application…', mark_job_applied: 'Updating My jobs…', find_posts: 'Looking through your feed…', save_post: 'Saving it…', send_photo: 'Sending the photo…', share_post: 'Opening Share…' };
+    register_event: 'Opening the sign-up form…', ask_team: 'Sending it to the Caravan team…', invite_to_event: 'Sending the invite…', apply_job: 'Starting your application…', mark_job_applied: 'Updating My jobs…', find_posts: 'Looking through your feed…', save_post: 'Saving it…', send_photo: 'Sending the photo…', share_post: 'Opening Share…' };
   const tools = cbTools().concat(cbActionTools()).map(t => Object.assign({}, t, { execute(i) { CB.status = label[t.name]; cbRender(); return t.execute(i || {}); } }));
   CB.ctl = new AbortController();
   try { if (sample) await cbRun(sample, msgs, tools, userText); else await cbRunServer(hist, tools); }
@@ -6069,6 +6162,13 @@ function cbFinish(r) {
 function cbFail(e) {
   CB.busy = false; cbSave(); cbRender();
   if (e && e.code === 'cancelled') return;
+  // Website without the AI key yet: hand the question to the Caravan team (Paperclip's Member Help answers in Messages)
+  if (e && e.code === 'not_configured' && SRV() && !CB.acts.length) {
+    const last = [...CB.turns].reverse().find(t => t.role === 'user');
+    if (last && last.content) { teamAsk(String(last.content).slice(0, 1000)).then(() => {
+        CB.turns.push({ role: 'assistant', reply: 'I sent your question to the Caravan team. Their answer will arrive in Messages from “Caravan team”, usually within an hour.', cards: [{ k: 'a', t: 'Sent to the Caravan team', sub: String(last.content).slice(0, 80), href: '#messages', tag: 'Team' }] }); cbSave(); cbRender(); })
+      .catch(() => toast('Ask Caravan switches on here as soon as the Caravan server’s AI key is added.')); return; }
+  }
   if (CB.acts.length) { CB.turns.push({ role: 'assistant', reply: 'Done.', cards: CB.acts.slice() }); cbSave(); cbRender(); }
   toast(e && e.code === 'not_configured' ? 'Ask Caravan switches on here as soon as the Caravan server’s AI key is added.' : e && (e.code === 'not_granted' || e.code === 'sampling_disabled') ? 'Ask Caravan needs permission to use Claude on this page.' : e && e.code === 'rate_limited' ? 'Lots of questions! Give it a minute, then try again.' : 'Caravan couldn’t answer just now. Try again in a moment.');
 }
@@ -6213,25 +6313,67 @@ function cbDictInit() {   // ask for the dictation namespace once, at load, so t
 // Nov 18, 2026: tapping the mic while it's off brings up the REAL "allow microphone" pop-up, not Caravan's own
 // instructions: inside claude.ai, Claude's Permissions pop-up (with the Dictation switch); on the website, the browser's
 // own Allow prompt. Caravan's how-to only appears when the browser has blocked the mic for good (no page can re-ask then).
-function micOpenPerms() {   // claude.ai: open Claude's microphone permission pop-up straight from the tap
-  if (!CB.perm) { cbMicModal('caravan'); return; }
-  CB.perm.manage().then(() => CB.perm.state('dictation')).then(x => { CB.dPerm = x; cbMicSync();
-    if (x !== 'denied') { CB.micBlocked = false; toast('Microphone is on. Tap the microphone and start speaking.'); } })
-    .catch(() => cbMicModal('caravan'));   // only if the pop-up couldn't open
+// Nov 19, 2026: "Turn on your microphone?" pop-up. Shown only when the microphone is really off (the permission says so),
+// never because of a passing speech-recognition hiccup. Its button turns the microphone on: Claude's permission prompt in
+// claude.ai, the browser's own Allow prompt on the website. Only when the browser has blocked the page for good (no page
+// can ask again) does it show the two-tap fix instead.
+function micAskClose() { const m = document.getElementById('micask'); if (m) { m.remove(); const b = document.querySelector('[data-cbmic], [data-cmpmic], [data-cbpill]'); if (b) b.focus({ preventScroll: true }); } }
+function micBrowser() { const ua = navigator.userAgent; return /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'your browser'; }
+function micFixSteps(where) {   // the browser blocked the microphone for this page: it can't be asked again from the page
+  const br = micBrowser(), ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  return ios ? `<ol><li>Open the <b>Settings</b> app, then <b>Safari</b> (or the app you use), then <b>Microphone</b>.</li><li>Choose <b>Allow</b> (or <b>Ask</b>), come back and tap <b>Try again</b>.</li></ol>`
+    : br === 'Safari' ? `<ol><li>In the menu bar choose <b>Safari › Settings for ${esc(where)}</b>.</li><li>Set <b>Microphone</b> to <b>Allow</b>, then tap <b>Try again</b>.</li></ol>`
+    : `<ol><li>Click the icon at the left of the address bar (a lock or sliders).</li><li>Set <b>Microphone</b> to <b>Allow</b>, then tap <b>Try again</b>.</li></ol>`;
 }
-async function micNative(retry) {   // website: the browser's own "Allow microphone" pop-up, then carry on listening
+function micAsk(kind, retry) {   // kind: 'claude' (Caravan's mic switched off in claude.ai) | 'browser' (website) | 'blocked' | 'claude-blocked'
+  micAskClose(); cbMicModalClose();
+  const el = document.createElement('div'); el.id = 'micask'; el.className = 'micblk';
+  const blocked = kind === 'blocked' || kind === 'claude-blocked';
+  el.innerHTML = `<div class="micblk-box mica-box" role="dialog" aria-modal="true" aria-labelledby="mica-h" aria-describedby="mica-d">
+    <div class="micblk-ic" aria-hidden="true">${MIC}</div>
+    <h2 id="mica-h">${blocked ? 'Your microphone is blocked' : 'Turn on your microphone?'}</h2>
+    <div id="mica-d">${blocked ? `<p>${esc(micBrowser())} is blocking the microphone for ${kind === 'claude-blocked' ? 'claude.ai' : 'this site'}. Turn it back on in two taps:</p>${micFixSteps(kind === 'claude-blocked' ? 'claude.ai' : location.hostname)}`
+      : '<p>Talk to Ask Caravan and speak your messages instead of typing. Caravan only listens while the microphone button is on.</p>'}</div>
+    <div class="micblk-acts"><button type="button" class="btn" data-micaskgo>${MIC} ${blocked ? 'Try again' : 'Turn on microphone'}</button><button type="button" class="btn ghost" data-micaskno>Not now</button></div>
+    <p class="micblk-fine" id="mica-msg" aria-live="polite">${blocked ? '' : kind === 'claude' ? 'Claude asks you to confirm. Choose Allow.' : 'Your browser asks you to confirm. Choose Allow.'}</p></div>`;
+  document.body.appendChild(el);
+  const say = h => { const m = el.querySelector('#mica-msg'); if (m) m.innerHTML = h; };
+  const on = () => { micAskClose(); CB.micBlocked = false; cbMicSync(); try { msgMicSync(); } catch (x) {} if (retry && Date.now() - (CB.micRetryAt || 0) > 4000) { CB.micRetryAt = Date.now(); try { retry(); } catch (x) {} } else toast('Microphone is on. Tap the microphone and start speaking.'); };
+  el.addEventListener('click', async e => {
+    if (e.target === el || e.target.closest('[data-micaskno]')) { micAskClose(); return; }
+    if (!e.target.closest('[data-micaskgo]')) return;
+    if (kind === 'claude' || kind === 'claude-blocked') {   // claude.ai: Claude's own prompt (request), or its Permissions panel once switched off
+      if (!CB.perm) { say('Open this page’s <b>Permissions</b> menu and switch on <b>Dictation</b>.'); return; }
+      let st = await CB.perm.state('dictation').catch(() => null);
+      if (st === 'prompt') st = ((await CB.perm.request(['dictation']).catch(() => ({}))) || {}).dictation || st;
+      if (st !== 'granted') { try { await CB.perm.manage(); } catch (x) { say('Open this page’s <b>Permissions</b> menu (top of the window) and switch on <b>Dictation</b>.'); return; } st = await CB.perm.state('dictation').catch(() => st); }
+      CB.dPerm = st; if (st === 'granted') { micAskClose(); CB.micBlocked = false; cbMicSync(); toast('Microphone is on. Tap the microphone and start speaking.'); }
+      else say('Still off. Tap <b>Turn on microphone</b> and switch on <b>Dictation</b>.');
+      return;
+    }
+    // website: the browser's own Allow prompt (straight from this tap)
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { say('This browser can’t use a microphone here. You can type instead.'); return; }
+    try { const sm = await navigator.mediaDevices.getUserMedia({ audio: true }); sm.getTracks().forEach(t => t.stop()); on(); }
+    catch (x) {
+      let st = null; try { st = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (y) {}
+      if (x && x.name === 'NotFoundError') { say('No microphone found on this device. Plug one in or type instead.'); return; }
+      if (st === 'denied' || (x && x.name === 'NotAllowedError')) { micAsk('blocked', retry); return; }
+      say('The microphone didn’t start. Close other apps using it, then try again.');
+    }
+  });
+  el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); micAskClose(); } if (e.key === 'Tab') { const f = [...el.querySelectorAll('button')]; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } } });
+  el.querySelector('[data-micaskgo]').focus();
+}
+function micOpenPerms() { micAsk('claude'); }   // claude.ai: Caravan's microphone is switched off
+async function micNative(retry) {   // website: speech stopped with a permission-type error; only ask if the microphone is really off
   let st = null; try { st = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (x) {}
-  if (st === 'denied' || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { CB.micBlocked = true; cbMicModal('browser'); cbMicSync(); return; }
-  try {
-    const sm = await navigator.mediaDevices.getUserMedia({ audio: true }); sm.getTracks().forEach(t => t.stop());
-    CB.micBlocked = false; cbMicSync();
-    if (retry && Date.now() - (CB.micRetryAt || 0) > 10000) { CB.micRetryAt = Date.now(); try { retry(); } catch (x) {} }   // start listening now (once)
-    else toast('Microphone is on. Tap the microphone and start speaking.');
-  } catch (e) { CB.micBlocked = true; cbMicModal('browser'); cbMicSync(); }
+  if (st === 'granted') { if (retry && Date.now() - (CB.micRetryAt || 0) > 10000) { CB.micRetryAt = Date.now(); try { retry(); } catch (x) {} } return; }   // a passing hiccup, not a blocked mic
+  CB.micBlocked = st === 'denied'; cbMicSync();
+  micAsk(st === 'denied' ? 'blocked' : 'browser', retry);
 }
 async function cbMicDenied() {   // start() said not_granted: Caravan's own switch is off, or the browser blocks the mic
   const st = CB.perm ? await CB.perm.state('dictation').catch(() => null) : null; CB.dPerm = st || CB.dPerm;
-  if (st === 'denied') micOpenPerms(); else { CB.micBlocked = true; cbMicModal('browser'); }
+  if (st === 'denied') micAsk('claude'); else { CB.micBlocked = true; micAsk('claude-blocked'); }
   cbMicSync();
 }
 function cbMicStatus() {   // what the Microphone switch shows
@@ -6250,7 +6392,7 @@ function cbMicSync() {   // refresh the switch without redrawing the chat
 function cbMicToggle() {   // the in-page Microphone switch
   const st = cbMicStatus(), d = CB.dict;
   if (st === 'none') { cbMicModal('none'); return; }
-  if (st === 'blocked') { if (CB.dict) cbMicModal('browser'); else micNative(); return; }
+  if (st === 'blocked') { if (CB.dict) micAsk('claude-blocked'); else micNative(); return; }
   if (st === 'off') { micOpenPerms(); return; }
   if (st === 'on' && !CB.listening) { if (CB.perm) CB.perm.manage().then(() => CB.perm.state('dictation')).then(x => { CB.dPerm = x; cbMicSync(); }).catch(() => toast('To switch the microphone off, use this page’s Permissions menu.')); else toast('The microphone is on. Tap Talk to speak.'); return; }
   if (CB.listening) return;

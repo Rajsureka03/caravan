@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Caravan "Ask the Caravan team" collector: every 2 minutes, files new member questions as Paperclip tasks for Member Help.
+     Install (founder's choice):  cp this file ~/Library/LaunchAgents/ && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.caravan.member-help.plist
+     Remove:                      launchctl bootout gui/$(id -u)/com.caravan.member-help && rm ~/Library/LaunchAgents/com.caravan.member-help.plist -->
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.caravan.member-help</string>
+  <key>ProgramArguments</key><array><string>/usr/local/bin/node</string><string>/Users/ashomefolder/Downloads/Caravan Prototype/ops/paperclip/member-help/agent.mjs</string><string>--collect</string></array>
+  <key>WorkingDirectory</key><string>/Users/ashomefolder/caravan-member-help</string>
+  <key>StartInterval</key><integer>120</integer>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>/Users/ashomefolder/caravan-member-help/collector.log</string>
+  <key>StandardErrorPath</key><string>/Users/ashomefolder/caravan-member-help/collector.log</string>
+</dict></plist>
