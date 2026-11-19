@@ -65,3 +65,15 @@ Config: `~/caravan-member-help/.env` (600; TEAM_BRIDGE_KEY matches the `caravan`
 Known blocker: Paperclip won't start new work while the company has a dollar budget and a run it can't price
 (Member Help runs on the Claude subscription). Either remove the company budget in Company settings, or give Member Help
 an AI connection with an API key so its runs are priced.
+
+## Features switched on (Nov 19, 2026)
+
+At the founder's request, every experimental feature that stays on this Mac and needs no outside account is on (26 of 51
+switches): notebook, cases, combined inbox, conference-room chat, plan decompositions, file viewer, beta skills, summaries,
+status cards, decisions, fast responses, goals sidebar link, simplified-English interactions, first-task plan proposals,
+isolated agent workspaces (by default), plus the ones Paperclip ships on. Left off on purpose: public MCP, chat / Google /
+AWS / GitHub-bot / memory / external-object connectors, Grok and OpenAI integrations, managed-sandbox-only, environments,
+AI connection routers, built-in agents, worktree run execution, and legacy, debug and developer modes.
+Settings before the change: `backups/paperclip-instance-settings-20261119-1716.json`
+(restore with `PATCH /api/instance/settings/experimental` and the old `experimental` values).
+CEO, Product Engineer and Community & Growth stay paused (they run with every permission approved).

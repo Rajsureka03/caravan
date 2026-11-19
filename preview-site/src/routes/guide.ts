@@ -16,7 +16,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 
 type R2 = { get(k: string): Promise<{ text(): Promise<string> } | null>; put(k: string, v: string): Promise<unknown> };
-export type GuideEnv = { ANTHROPIC_API_KEY?: string; GUIDE_MODEL?: string; SHARE_BUCKET?: R2 };
+type AIRun = { run(model: string, input: Record<string, unknown>): Promise<unknown> };
+export type GuideEnv = { ANTHROPIC_API_KEY?: string; GUIDE_MODEL?: string; GUIDE_WAI_MODEL?: string; SHARE_BUCKET?: R2; AI?: unknown };
 
 class HttpError extends Error { constructor(public status: number, public code: string) { super(code); } }
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -36,6 +37,50 @@ The app's own instructions and the member's details are in <app_context>; follow
 const FORMAT: Anthropic.Beta.BetaJSONOutputFormat = { type: 'json_schema', schema: {
   type: 'object', additionalProperties: false, required: ['reply', 'show'],
   properties: { reply: { type: 'string' }, show: { type: 'array', items: { type: 'string' } } } } };
+
+// Nov 19, 2026: without ANTHROPIC_API_KEY the same agent runs on Cloudflare Workers AI (the AI binding the site already
+// has for voice), so members' requests are carried out in the app right away. Same system prompt, tool allow-list, caps
+// and limits; the page sees the same { content, stop_reason } shape (Anthropic-style text / tool_use blocks).
+const WAI_MODELS = ['@cf/zai-org/glm-5.3-flash', '@cf/qwen/qwen3.8-27b'];
+type Blk = { type: string; text?: string; id?: string; name?: string; input?: unknown; tool_use_id?: string; content?: unknown };
+function toOpenAI(system: string, messages: Anthropic.Beta.BetaMessageParam[]) {
+  const out: Record<string, unknown>[] = [{ role: 'system', content: system }];
+  for (const m of messages) {
+    if (typeof m.content === 'string') { out.push({ role: m.role, content: m.content }); continue; }
+    const blocks = m.content as unknown as Blk[];
+    if (m.role === 'assistant') {
+      const text = blocks.filter(b => b.type === 'text').map(b => b.text || '').join('');
+      const calls = blocks.filter(b => b.type === 'tool_use').map(b => ({ id: b.id, type: 'function', function: { name: b.name, arguments: JSON.stringify(b.input ?? {}) } }));
+      out.push(calls.length ? { role: 'assistant', content: text || null, tool_calls: calls } : { role: 'assistant', content: text });
+    } else {
+      for (const b of blocks) if (b.type === 'tool_result') out.push({ role: 'tool', tool_call_id: b.tool_use_id, content: typeof b.content === 'string' ? b.content : JSON.stringify(b.content ?? '') });
+      const text = blocks.filter(b => b.type === 'text').map(b => b.text || '').join('');
+      if (text) out.push({ role: 'user', content: text });
+    }
+  }
+  return out;
+}
+async function workersAiStep(env: GuideEnv, system: string, messages: Anthropic.Beta.BetaMessageParam[], tools: Anthropic.Beta.BetaTool[]) {
+  const ai = env.AI as AIRun;
+  const input = { messages: toOpenAI(system + '\nWhen you no longer need a tool, answer with ONLY this JSON: {"reply": "<answer for the member>", "show": ["<ref>", ...]} ("show": up to 6 refs from tool results, or []).', messages),
+    tools: tools.map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.input_schema } })), max_completion_tokens: 1500, temperature: 0.3 };
+  let raw: Record<string, any> | null = null, last: unknown = null;
+  for (const model of env.GUIDE_WAI_MODEL ? [env.GUIDE_WAI_MODEL] : WAI_MODELS) {
+    try { raw = await ai.run(model, input) as Record<string, any>; break; } catch (e) { last = e; console.error('guide: workers ai', model, String((e as Error)?.message || e).slice(0, 200)); }
+  }
+  if (!raw) throw last || new Error('workers ai failed');
+  const msg = raw.choices?.[0]?.message || { content: raw.response, tool_calls: raw.tool_calls };
+  const calls: any[] = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
+  const content: Blk[] = [];
+  const text = String(msg.content ?? '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+  if (text) content.push({ type: 'text', text });
+  calls.forEach((c, i) => {
+    const fn = c.function || c, name = String(fn.name || ''); if (!TOOL_NAMES.has(name)) return;
+    let args: unknown = fn.arguments ?? {}; if (typeof args === 'string') { try { args = JSON.parse(args || '{}'); } catch { args = {}; } }
+    content.push({ type: 'tool_use', id: String(c.id || `call_${Date.now().toString(36)}_${i}`), name, input: args });
+  });
+  return { content, stop_reason: content.some(b => b.type === 'tool_use') ? 'tool_use' : 'end_turn' };
+}
 
 async function limits(req: Request, env: GuideEnv) {
   const ip = req.headers.get('cf-connecting-ip') || 'x', now = Date.now();
@@ -71,9 +116,9 @@ function cleanMessages(raw: unknown): Anthropic.Beta.BetaMessageParam[] {
 
 export async function handleGuide(req: Request, env: GuideEnv, url: URL): Promise<Response> {
   try {
-    if (req.method === 'GET') return json({ enabled: !!env.ANTHROPIC_API_KEY });
+    if (req.method === 'GET') return json({ enabled: !!(env.ANTHROPIC_API_KEY || env.AI), engine: env.ANTHROPIC_API_KEY ? 'claude' : env.AI ? 'workers-ai' : null });
     if (req.method !== 'POST') throw new HttpError(405, 'method_not_allowed');
-    if (!env.ANTHROPIC_API_KEY) throw new HttpError(503, 'not_configured');
+    if (!env.ANTHROPIC_API_KEY && !env.AI) throw new HttpError(503, 'not_configured');
     const from = req.headers.get('origin'); if (from) { let ok = false; try { ok = new URL(from).host === url.host; } catch { ok = false; } if (!ok) throw new HttpError(403, 'forbidden'); }
     const text = await req.text(); if (text.length > MAX_BODY) throw new HttpError(413, 'too_large');
     let body: { context?: unknown; messages?: unknown; tools?: unknown };
@@ -82,6 +127,10 @@ export async function handleGuide(req: Request, env: GuideEnv, url: URL): Promis
     await limits(req, env);
     const context = String(body.context || '').slice(0, MAX_CONTEXT);
 
+    if (!env.ANTHROPIC_API_KEY) {   // no Claude key yet: Cloudflare Workers AI runs the same agent
+      const sys = SYSTEM + '\n<app_context>\n' + context + '\n</app_context>';
+      return json(await workersAiStep(env, sys, messages, tools));
+    }
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     const r = await client.beta.messages.create({
       model: env.GUIDE_MODEL || 'claude-opus-5-5',
