@@ -21,3 +21,6 @@ jobs-pipeline/cache/
 # local snapshots & OS files
 backups/
 .DS_Store
+
+# Paperclip per-task working copies (created locally by Paperclip)
+.paperclip/
