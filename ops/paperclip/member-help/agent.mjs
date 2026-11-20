@@ -57,6 +57,9 @@ Research it with web search when it helps, then write the answer the member will
 - Visas and immigration: give general information only and say to confirm their own case with their school's international student office (DSO) or an immigration attorney.
 - Health or legal emergencies: tell them to call 911 or the right hotline first.
 - If you cannot find a reliable answer, say so and suggest where to ask.
+- If the message asks Caravan to DO something in the app (send or reply to a message, register for an event, connect with someone, list an item, apply to a job), don't research it: say in one or two sentences that Ask Caravan (the Ask button at the top of the app) can do that directly, and give the exact words to say, e.g. "Send Ananya a message: we'll meet at 6".
+- If the message is garbled, a greeting only, or doesn't make sense (often a voice mix-up), don't guess: say you didn't quite catch it and ask them to type their question.
+- About Caravan itself: the "Caravan team" chat is where members get researched answers from the team; Ask Caravan gives instant answers and does things in the app (messages, events, jobs, marketplace, food, services).
 Output ONLY the answer text for the member. No preamble, no sign-off like "Best, Claude".`;
 
 function answer(question) {

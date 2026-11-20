@@ -6036,9 +6036,27 @@ const cbKeep = (ref, card) => { CB.refs[ref] = card; return ref; };
 const TEAM_NAME = 'Caravan team';
 const TEAM = () => SRV() && S.teamOn === true;
 async function teamCheck() { if (!SRV() || S.teamOn != null) return; try { const r = await fetch('/api/team/status'); S.teamOn = r.ok && !!(await r.json()).enabled; } catch (x) { S.teamOn = false; } }
+// Team inbox guards (Nov 20, 2026): never forward garbled voice text or "do this for me" requests to the team.
+function looksGarbled(t) {   // speech-to-text noise: one word repeated, or almost no distinct words
+  const w = String(t || '').toLowerCase().match(/[\p{L}\p{N}']+/gu) || [];
+  if (!w.length) return true;
+  if (w.length >= 4 && new Set(w).size / w.length < 0.45) return true;
+  for (let i = 0, run = 1; i < w.length - 1; i++) { run = w[i] === w[i + 1] ? run + 1 : 1; if (run >= 3) return true; }
+  return false;
+}
+const ACTION_RE = /^(?:hey |hi |ok |please |pls |can you |could you |would you |i want you to |go ahead and )*(?:send|message|msg|text|dm|tell|invite|register|rsvp|sign me up|connect|follow|apply|list|sell|post|share|save|book|open|create|add|mark|request|call)\b/i;
+const looksLikeAction = t => ACTION_RE.test(String(t || '').trim()) && !/\b(what|how|where|which|when|why|who|options|should i|is it|is there|are there|cheapest|best way)\b/i.test(String(t || ''));
+function teamWorthy(q) {   // what may go to the team inbox
+  const t = String(q || '').trim(), words = (t.match(/[\p{L}\p{N}']+/gu) || []).length;
+  if (looksGarbled(t)) return 'garbled'; if (looksLikeAction(t)) return 'action'; if (words < 3) return 'short'; return '';
+}
 async function teamAsk(q) {
   if (!SRV()) throw new Error('Questions for the Caravan team can be sent from the Caravan website (caravan.rajsureka03.workers.dev). Answer what you can yourself.');
   await teamCheck(); if (!TEAM()) throw new Error('The Caravan team inbox is not switched on yet. Answer what you can yourself.');
+  const why = teamWorthy(q);
+  if (why === 'garbled') throw new Error('That message looks like a voice mix-up, so it was not sent. Ask the member to say it again or type it.');
+  if (why === 'action') throw new Error('The Caravan team only answers questions. Do this yourself with your action tools (for example send_message), or tell the member how.');
+  if (why === 'short') throw new Error('Ask the member for the full question before sending it to the team.');
   const r = await fetch('/api/team/ask', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, await jAuthH()), body: JSON.stringify({ question: q }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error === 'daily_limit' ? 'That is the most team questions for today; try again tomorrow.' : 'The question could not be sent (' + (j.error || r.status) + ').');
@@ -6273,7 +6291,7 @@ function cbActionTools() {
         CB.acts.push({ k: 'a', t: 'Listed: ' + t, sub: (free ? 'Free' : '$' + price) + ' · ' + rec.cond + ' · checked by the Caravan team before it goes live', href: '#market', tag: 'Listed' });
         return { listed: true, title: t, price: free ? 'free' : price, status: 'Sent for a quick check by the Caravan team; usually live within a day', next: 'Remind the member to meet in a public place and take payment in person, and that they can add photos from Your listings.' };
       } },
-    { name: 'ask_team', description: 'Send the member\'s question to the Caravan team (a research agent that can look things up online). Use only when the member agrees or asks for a person, for questions that need current facts, local research or a personal follow-up. The answer arrives later in Messages from "Caravan team".',
+    { name: 'ask_team', description: 'Send the member\'s question to the Caravan team (a research agent that can look things up online). Only for QUESTIONS, never for actions (sending messages, registering, listing, applying: do those with the action tools) and never for unclear or garbled text (ask the member to repeat). Use only when the member agrees or asks for a person, for questions that need current facts, local research or a personal follow-up. The answer arrives later in Messages from "Caravan team".',
       inputSchema: { type: 'object', properties: { question: { type: 'string', description: 'The question in the member\'s own words, with any details they gave' } }, required: ['question'] },
       async execute(i) { const q = String(i.question || '').trim().slice(0, 1000); if (!q) throw new Error('Say what to ask the team.'); const r = await teamAsk(q); CB.acts.push({ k: 'a', t: 'Sent to the Caravan team', sub: q.slice(0, 80), href: '#messages', tag: 'Team' }); return r; } },
     { name: 'open_page', description: 'Open a page of Caravan for the member. Use when they ask to go to, show or open a section.',
@@ -6333,7 +6351,7 @@ Rules:
 - Never invent events, jobs, places, prices, dates or people. If a search finds nothing, say so plainly and suggest one broader search (another culture, nearby city, wider dates).
 - The marketplace, food & nightlife and people results are sample data in this prototype: say so in a few words when you use them.
 - Any other question (general knowledge, practical how-tos, life in the US, studies, writing, translation): answer it yourself, helpfully and accurately; say when something may be out of date or you're not sure. Refuse only what's harmful or illegal.
-- When a question needs current facts you can't know, local research, or a person (a specific office's rules, the member's own situation), offer to send it to the Caravan team; call ask_team only when the member says yes or asks for a person. Their answer arrives later in Messages from "Caravan team".
+- When a question needs current facts you can't know, local research, or a person (a specific office's rules, the member's own situation), offer to send it to the Caravan team; call ask_team only when the member says yes or asks for a person. Their answer arrives later in Messages from "Caravan team". The team only answers questions: never send it requests to do something (do those yourself with the action tools) or text that doesn't make sense (ask the member to say it again).
 - General information about visas and US systems is fine; for decisions about the member's own status, tell them to confirm with their school's international student office (DSO) or an immigration attorney. Job proof comes from the listing.
 - Keep "reply" short: 1-3 sentences for Caravan searches (name the best one or two picks with their day; the cards show the rest, so no URLs or long lists). For other questions answer fully but briefly: a few sentences or up to 6 short steps.
 - Write "reply" in the language of the member's latest message.
@@ -6405,7 +6423,7 @@ function cbFail(e) {
   // Website without the AI key yet: hand the question to the Caravan team (Paperclip's Member Help answers in Messages)
   if (e && e.code === 'not_configured' && SRV() && !CB.acts.length) {
     const last = [...CB.turns].reverse().find(t => t.role === 'user');
-    if (last && last.content) { teamAsk(String(last.content).slice(0, 1000)).then(() => {
+    if (last && last.content && !teamWorthy(last.content)) { teamAsk(String(last.content).slice(0, 1000)).then(() => {
         CB.turns.push({ role: 'assistant', reply: 'I sent your question to the Caravan team. Their answer will arrive in Messages from “Caravan team”, usually within an hour.', cards: [{ k: 'a', t: 'Sent to the Caravan team', sub: String(last.content).slice(0, 80), href: '#messages', tag: 'Team' }] }); cbSave(); cbRender(); })
       .catch(() => toast('Ask Caravan switches on here as soon as the Caravan server’s AI key is added.')); return; }
   }
@@ -6523,7 +6541,7 @@ function cbSrvVoice() {   // Ask Caravan, by server
   cbStopSpeaking(); CB.heard = '';
   CB.vrec = recVoice({ lang: cbLang(), stopOnSilence: true,
     onState: st => { CB.listening = st === 'listening'; if (st === 'working') cbHeard('…'); if (st === 'idle') CB.vrec = null; if (st !== 'working') cbRender(S.cb.mode === 'talk' ? '[data-cbmic]' : '#cb-in'); },
-    onText: t => { CB.heard = ''; cbHeard(''); cbAsk(t); },
+    onText: t => { CB.heard = ''; cbHeard(''); if (looksGarbled(t)) { toast('Didn’t catch that clearly. Tap and try again.'); return; } cbAsk(t); },
     onError: k => { cbHeard(''); if (k === 'blocked') { micNative(() => cbMic()); } else if (k === 'nospeech') toast('Didn’t catch that. Tap and try again.'); else if (k === 'limit') toast('That’s a lot of talking today. Type for now and try voice tomorrow.'); else toast('Couldn’t turn that into text. Try again, or type.'); } });
   return true;
 }
@@ -6536,7 +6554,7 @@ function cbWebSpeech() {   // the browser's speech recognition (Chrome, Edge, Sa
   r.onresult = e => { let part = ''; fin = ''; for (const res of e.results) { if (res.isFinal) fin += res[0].transcript; else part += res[0].transcript; } cbHeard(fin + part); };
   r.onerror = e => { if (e.error === 'service-not-allowed' && srvVoiceOK()) { CB.rec = null; CB.listening = false; cbSrvVoice(); return; }
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') { CB.rec = null; CB.listening = false; micNative(() => cbMic()); } else if (e.error === 'no-speech') toast('Didn’t catch that. Tap and try again.'); else if (e.error !== 'aborted') toast('Couldn’t hear that. Try again.'); };
-  r.onend = () => { CB.rec = null; CB.listening = false; const said = (fin || CB.heard || '').trim(); CB.heard = ''; cbRender(S.cb.mode === 'talk' ? '[data-cbmic]' : '#cb-in'); if (said) cbAsk(said); };
+  r.onend = () => { CB.rec = null; CB.listening = false; const said = (fin || CB.heard || '').trim(); CB.heard = ''; cbRender(S.cb.mode === 'talk' ? '[data-cbmic]' : '#cb-in'); if (said && looksGarbled(said)) toast('Didn’t catch that clearly. Tap and try again.'); else if (said) cbAsk(said); };
   try { cbStopSpeaking(); CB.heard = ''; CB.rec = r; r.start(); CB.listening = true; cbRender(S.cb.mode === 'talk' ? '[data-cbmic]' : null); } catch (e) { CB.rec = null; return false; }
   return true;
 }

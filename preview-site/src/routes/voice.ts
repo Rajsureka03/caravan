@@ -43,7 +43,14 @@ export async function handleVoice(req: Request, env: VoiceEnv, url: URL): Promis
   const lang = (url.searchParams.get('lang') || '').toLowerCase().slice(0, 2);
   try {
     const r = await env.AI.run('@cf/openai/whisper-large-v3-turbo', Object.assign({ audio: btoa(bin), task: 'transcribe', vad_filter: true }, /^[a-z]{2}$/.test(lang) ? { language: lang } : {}));
-    return json({ text: String(r && r.text || '').trim() });
+    // Whisper invents repeated words (often in a random language) from silence or noise: keep only confident speech.
+    type Seg = { text?: string; no_speech_prob?: number; avg_logprob?: number; compression_ratio?: number };
+    const segs: Seg[] = Array.isArray((r as { segments?: Seg[] })?.segments) ? (r as { segments: Seg[] }).segments : [];
+    let text = segs.length ? segs.filter(s => !((s.no_speech_prob ?? 0) > 0.6 || (s.avg_logprob ?? 0) < -1.2 || (s.compression_ratio ?? 0) > 2.4)).map(s => s.text || '').join(' ') : String(r && r.text || '');
+    text = text.replace(/\s+/g, ' ').trim();
+    const w = text.toLowerCase().match(/[\p{L}\p{N}']+/gu) || [];
+    if (w.length >= 4 && new Set(w).size / w.length < 0.45) text = '';
+    return json({ text });
   } catch (e) {
     return json({ error: 'transcribe_failed', detail: String((e as Error)?.message || e).slice(0, 200) }, 502);
   }

@@ -43,6 +43,7 @@ export async function handleTeam(req: Request, env: TeamEnv, url: URL): Promise<
     const who = await whoIs(req, env); if (!who) return json({ error: 'sign_in' }, 401);
     let body: { question?: unknown }; try { body = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }
     const question = String(body.question || '').trim().slice(0, 1000); if (question.length < 3) return json({ error: 'empty' }, 400);
+    { const w = question.toLowerCase().match(/[\p{L}\p{N}']+/gu) || []; if (!w.length || (w.length >= 4 && new Set(w).size / w.length < 0.45)) return json({ error: 'unclear' }, 400); }   // garbled voice text
     if (!(await bump(env, 'who:' + who.id, 5)) || !(await bump(env, 'ip:' + (req.headers.get('cf-connecting-ip') || 'x'), 30))) return json({ error: 'daily_limit' }, 429);
     const owner = (await sha('team-owner:' + who.id)).slice(0, 32), q: Q = { id: newId(), owner, question, status: 'open', created: new Date().toISOString() };
     await writeQ(env, q); await env.SHARE_BUCKET.put(`team/o/${owner}/${q.id}`, '');
