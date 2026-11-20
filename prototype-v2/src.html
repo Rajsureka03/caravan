@@ -6279,7 +6279,6 @@ function cbMic(btn) {   // claude.ai dictation first (must start synchronously f
   if (d === null && window.claude && window.claude.use) { toast('Getting the microphone ready… tap Talk again in a second.'); cbDictInit(); return; }
   if (d) {
     if (CB.listening) { d.stop().catch(() => {}); return; }
-    if (CB.dPerm === 'denied') { micOpenPerms(); return; }   // switched off for Caravan: Claude's own permission pop-up
     if (CB.micBlocked) { CB.micBlocked = false; }   // try again each tap; if still blocked the pop-up comes back
     cbStopSpeaking(); CB.heard = ''; CB.dictTarget = 'cb';
     CB.noLang = CB.noLang || {};
@@ -6381,7 +6380,8 @@ function micFixSteps(where) {   // the browser blocked the microphone for this p
     : br === 'Safari' ? `<ol><li>In the menu bar choose <b>Safari › Settings for ${esc(where)}</b>.</li><li>Set <b>Microphone</b> to <b>Allow</b>, then tap <b>Try again</b>.</li></ol>`
     : `<ol><li>Click the icon at the left of the address bar (a lock or sliders).</li><li>Set <b>Microphone</b> to <b>Allow</b>, then tap <b>Try again</b>.</li></ol>`;
 }
-function micAsk(kind, retry) {   // kind: 'claude' (Caravan's mic switched off in claude.ai) | 'browser' (website) | 'blocked' | 'claude-blocked'
+function micAsk(kind, retry, force) {   // kind: 'claude' (Caravan's mic switched off in claude.ai) | 'browser' (website) | 'blocked' | 'claude-blocked'
+  if (CB.micAsked && !force) return; CB.micAsked = true;   // Nov 20, 2026: one pop-up per visit at most; "Not now" means not again until reload
   micAskClose(); cbMicModalClose();
   const el = document.createElement('div'); el.id = 'micask'; el.className = 'micblk';
   const blocked = kind === 'blocked' || kind === 'claude-blocked';
@@ -6413,7 +6413,7 @@ function micAsk(kind, retry) {   // kind: 'claude' (Caravan's mic switched off i
     catch (x) {
       let st = null; try { st = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (y) {}
       if (x && x.name === 'NotFoundError') { say('No microphone found on this device. Plug one in or type instead.'); return; }
-      if (st === 'denied' || (x && x.name === 'NotAllowedError')) { micAsk('blocked', retry); return; }
+      if (st === 'denied' || (x && x.name === 'NotAllowedError')) { micAsk('blocked', retry, true); return; }
       say('The microphone didn’t start. Close other apps using it, then try again.');
     }
   });
@@ -6429,8 +6429,8 @@ async function micNative(retry) {   // website: speech stopped with a permission
 }
 async function cbMicDenied() {   // start() said not_granted: Caravan's own switch is off, or the browser blocks the mic
   const st = CB.perm ? await CB.perm.state('dictation').catch(() => null) : null; CB.dPerm = st || CB.dPerm;
-  if (st === 'denied') micAsk('claude'); else { CB.micBlocked = true; micAsk('claude-blocked'); }
-  cbMicSync();
+  if (st === 'denied') micAsk('claude');   // really switched off for Caravan: one pop-up with a Turn on button
+  cbMicSync();   // anything else (a passing hiccup, a closed prompt): no pop-up; the next tap just tries again
 }
 function cbMicStatus() {   // what the Microphone switch shows
   if (CB.listening) return 'on';
@@ -6448,8 +6448,8 @@ function cbMicSync() {   // refresh the switch without redrawing the chat
 function cbMicToggle() {   // the in-page Microphone switch
   const st = cbMicStatus(), d = CB.dict;
   if (st === 'none') { cbMicModal('none'); return; }
-  if (st === 'blocked') { if (CB.dict) micAsk('claude-blocked'); else micNative(); return; }
-  if (st === 'off') { micOpenPerms(); return; }
+  if (st === 'blocked') { if (CB.dict) micAsk('claude', null, true); else micNative(); return; }
+  if (st === 'off') { micAsk('claude', null, true); return; }   // the member tapped the switch: always show it
   if (st === 'on' && !CB.listening) { if (CB.perm) CB.perm.manage().then(() => CB.perm.state('dictation')).then(x => { CB.dPerm = x; cbMicSync(); }).catch(() => toast('To switch the microphone off, use this page’s Permissions menu.')); else toast('The microphone is on. Tap Talk to speak.'); return; }
   if (CB.listening) return;
   if (d) {   // ask now: opens Claude's "allow microphone" popup (and the browser's), then stops straight away
@@ -6479,7 +6479,6 @@ function msgMic() {
   if (d === null && window.claude && window.claude.use) { toast('Getting the microphone ready… tap it again in a second.'); cbDictInit(); return; }
   MV.base = i.value.trim(); MV.done = false;
   if (d) {
-    if (CB.dPerm === 'denied') { micOpenPerms(); return; }
     cbStopSpeaking(); CB.dictTarget = 'msg'; CB.noLang = CB.noLang || {};
     const opt = lc === 'en' || CB.noLang[lc] ? undefined : { language: cbCode(lc) };
     d.start(opt).catch(e => { CB.dictTarget = 'cb';
