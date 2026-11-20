@@ -15,7 +15,7 @@ if ! curl -s -m 5 $API/health | grep -q '"status":"ok"'; then
 fi
 ISSUES=$(curl -s -m 20 "$API/companies/$CO/issues")
 for A in $AGENTS; do
-  n=$(print -r -- "$ISSUES" | /usr/bin/python3 -c "import sys,json;d=json.load(sys.stdin);d=d.get('items',d) if isinstance(d,dict) else d;print(sum(1 for i in d if i.get('assigneeAgentId')=='$A' and i.get('status') in ('todo','in_progress')))" 2>/dev/null)
+  n=$(print -r -- "$ISSUES" | /usr/bin/python3 -c "import sys,json;d=json.load(sys.stdin);d=d.get('items',d) if isinstance(d,dict) else d;print(sum(1 for i in d if i.get('assigneeAgentId')=='$A' and i.get('status') in ('todo','in_progress') and 'Caravan question id' not in (i.get('description') or '')))" 2>/dev/null)
   if [[ "${n:-0}" -gt 0 ]]; then
     r=$(curl -s -m 20 -X POST $API/agents/$A/heartbeat/invoke -H 'content-type: application/json' -d '{}')
     log "${A:0:8}: $n open task(s), wake -> $(print -r -- $r | /usr/bin/python3 -c 'import sys,json;print(json.load(sys.stdin).get("status","?"))' 2>/dev/null)"

@@ -89,3 +89,10 @@ Assigning a task doesn't wake an agent by itself, so new tasks are picked up at 
 - Their blocklist (`~/caravan-agents/.claude/settings.local.json`) still denies push, merge, deploy, `gh`, `npx`,
   Supabase, Gmail and Drive; `curl` is allowed so they can reach Paperclip.
 - Stop the schedule: `launchctl bootout gui/$(id -u)/com.caravan.agent-hours`
+
+## Only Member Help answers members (Nov 20, 2026)
+- `member-help/agent.mjs` hands any unanswered "Member question" task that was reassigned or closed back to Member Help
+  (every 2 minutes, in the collector). Only Member Help's script holds `TEAM_BRIDGE_KEY`, which the website requires
+  before it accepts an answer.
+- The other agents' rules (`~/caravan-agents/.claude/CLAUDE.md`) forbid touching member questions, their blocklist
+  denies reading `~/caravan-member-help`, and `agent-hours/wake.sh` never wakes them for member questions.
