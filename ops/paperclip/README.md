@@ -77,3 +77,15 @@ AI connection routers, built-in agents, worktree run execution, and legacy, debu
 Settings before the change: `backups/paperclip-instance-settings-20261119-1716.json`
 (restore with `PATCH /api/instance/settings/experimental` and the old `experimental` values).
 CEO, Product Engineer and Community & Growth stay paused (they run with every permission approved).
+
+## Agent hours (Nov 20, 2026)
+The CEO, Community & Growth and Product Engineer agents work **8 AM–12 PM every day** on the founder's Mac:
+launchd job `com.caravan.agent-hours` runs `agent-hours/wake.sh` at 8, 9, 10 and 11 AM. It starts Paperclip if it
+isn't running and wakes only agents that have open (todo / in progress) tasks; log in `~/caravan-agent-hours/wake.log`.
+Assigning a task doesn't wake an agent by itself, so new tasks are picked up at the next hour in the window.
+
+- They run on Paperclip's older `claude_local` runner with Sonnet 5.5 (Paperclip's bundled Claude Code can't run Opus 5.5),
+  because the sandboxed runner in paperclipai@2026.1117.0 doesn't start runs. Switch back when Paperclip fixes it.
+- Their blocklist (`~/caravan-agents/.claude/settings.local.json`) still denies push, merge, deploy, `gh`, `npx`,
+  Supabase, Gmail and Drive; `curl` is allowed so they can reach Paperclip.
+- Stop the schedule: `launchctl bootout gui/$(id -u)/com.caravan.agent-hours`
