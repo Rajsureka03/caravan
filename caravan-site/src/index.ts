@@ -5,8 +5,9 @@ import { handleSocial, type SocialEnv } from '../../preview-site/src/routes/soci
 import { handleVoice, type VoiceEnv } from '../../preview-site/src/routes/voice';
 import { handleGuide, type GuideEnv } from '../../preview-site/src/routes/guide';
 import { handleTeam, type TeamEnv } from './team';
+import { handleResume, type ResumeEnv } from '../../preview-site/src/routes/resume';
 
-type Env = ShareEnv & SocialEnv & VoiceEnv & GuideEnv & TeamEnv & { ASSETS: { fetch(req: Request): Promise<Response> } };
+type Env = ShareEnv & SocialEnv & VoiceEnv & GuideEnv & TeamEnv & ResumeEnv & { ASSETS: { fetch(req: Request): Promise<Response> } };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 export default {
@@ -17,6 +18,7 @@ export default {
     if (p.startsWith('/api/social/')) return handleSocial(req, env, url);                           // Instagram posting (needs its secrets); Twilio stays off
     if (p === '/api/guide') return handleGuide(req, env, url);                                     // Ask Caravan agent (needs ANTHROPIC_API_KEY)
     if (p === '/api/voice' || p === '/api/where') return handleVoice(req, env, url);               // speech to text; approximate city
+    if (p === '/api/resume') return handleResume(req, env, url);                                   // Apply Kit: read a resume, tailor answers to a job
     if (p.startsWith('/api/team/')) return handleTeam(req, env, url);                               // "Ask the Caravan team" (answered by Paperclip's Member Help agent)
     if (p.startsWith('/api/')) return json({ error: 'not_found' }, 404);
     if (p === '/v2' || p === '/v2/') return Response.redirect(new URL('/', url).toString(), 301);   // old links to the side page
