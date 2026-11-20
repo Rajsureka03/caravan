@@ -96,3 +96,9 @@ Assigning a task doesn't wake an agent by itself, so new tasks are picked up at 
   before it accepts an answer.
 - The other agents' rules (`~/caravan-agents/.claude/CLAUDE.md`) forbid touching member questions, their blocklist
   denies reading `~/caravan-member-help`, and `agent-hours/wake.sh` never wakes them for member questions.
+
+## Job descriptions (Nov 20, 2026)
+Each coding agent's instructions (Paperclip's `AGENTS.md` for that agent) are kept here: `agents/ceo.md`,
+`agents/community-growth.md`, `agents/product-engineer.md`. To change one, edit the file here, then paste it into
+Paperclip (agent › Instructions) or PUT `/api/agents/<id>/instructions-bundle/file` with `{path:"AGENTS.md", content,
+baseRevisionId}`. Member Help's instructions live in `member-help/agent.mjs` (SYSTEM).
