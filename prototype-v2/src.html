@@ -6089,6 +6089,31 @@ function cbActionTools() {
     { name: 'share_post', description: 'Open the Share panel for one of the member\'s journal entries, to send it outside Caravan (WhatsApp, Messages, Instagram, Snapchat, Email). The member picks the app and taps send. Needs a journal ref (jr:...) from find_posts.',
       inputSchema: { type: 'object', properties: { ref: { type: 'string' } }, required: ['ref'] },
       execute(i) { const ref = String(i.ref || ''); if (!/^jr:/.test(ref) || !jFind(ref.slice(3))) throw new Error('Only journal entries can be shared outside Caravan; use find_posts with where "journal".'); CB.after = () => jShareOpen([ref.slice(3)]); CB.acts.push({ k: 'a', t: 'Share panel opened', sub: (CB.refs[ref] || {}).t || '', href: '#feed', tag: 'Share' }); return { share_panel_opened: true }; } },
+    { name: 'create_listing', description: 'Create a marketplace listing for the member from their own words (spoken or typed), e.g. "list my IKEA desk for 40 dollars, good condition". Use only what the member said; if the item or the price (or that it is free) is missing, ask instead of guessing. It goes to the Caravan team for a quick check before it is live, like any listing; photos can be added afterwards from Your listings.',
+      inputSchema: { type: 'object', properties: {
+        title: { type: 'string', description: 'Short item name, e.g. "IKEA desk, white"' },
+        price: { type: 'number', description: 'Price in US dollars (omit when free)' },
+        free: { type: 'boolean', description: 'true when the member is giving it away' },
+        category: { type: 'string', enum: LCATS.map(c => c[0]) },
+        condition: { type: 'string', enum: LCOND },
+        description: { type: 'string', description: 'Details the member gave (size, age, pickup notes)' },
+        area: { type: 'string', description: 'Neighborhood or campus for pickup, if the member said one' },
+        kind: { type: 'string', enum: LKIND.map(k => k[0]) } }, required: ['title'] },
+      execute(i) {
+        const t = String(i.title || '').trim().slice(0, 80), free = i.free === true, price = free ? 0 : Math.round(Number(i.price));
+        if (t.length < 3) throw new Error('Ask the member what they are selling.');
+        if (!free && !(isFinite(price) && price > 0)) throw new Error('Ask the member for a price in dollars, or whether it is free.');
+        if (price > 5000) throw new Error('Prices above $5,000 are not allowed on Caravan; tell the member.');
+        const desc = String(i.description || '').trim().slice(0, 600), kind = LKIND.some(k => k[0] === i.kind) ? i.kind : 'single';
+        if (/(venmo|zelle|cash ?app|paypal|wire|western union|gift ?card|deposit)/i.test(t + ' ' + desc)) throw new Error('Payment apps and deposits are not allowed in listings (payment happens in person). Leave them out.');
+        if (kind !== 'single' && desc.length < 10) throw new Error('Ask the member what is in the bundle.');
+        const rec = { id: 'my' + Date.now().toString(36), t, cat: LCATS.some(c => c[0] === i.category) ? i.category : 'other', cond: LCOND.indexOf(i.condition) >= 0 ? i.condition : 'Good',
+          p: price, free, desc, area: String(i.area || '').trim().slice(0, 80), kind, photos: [], status: 'review', created: new Date().toISOString(), updated: new Date().toISOString(), via: 'ask' };
+        S.mine.unshift(rec); if (!saveMine()) { S.mine.shift(); throw new Error('This device is out of storage; ask the member to remove an old listing.'); }
+        S.mkView = 'buy'; CB.nav = '#market';
+        CB.acts.push({ k: 'a', t: 'Listed: ' + t, sub: (free ? 'Free' : '$' + price) + ' · ' + rec.cond + ' · checked by the Caravan team before it goes live', href: '#market', tag: 'Listed' });
+        return { listed: true, title: t, price: free ? 'free' : price, status: 'Sent for a quick check by the Caravan team; usually live within a day', next: 'Remind the member to meet in a public place and take payment in person, and that they can add photos from Your listings.' };
+      } },
     { name: 'ask_team', description: 'Send the member\'s question to the Caravan team (a research agent that can look things up online). Use only when the member agrees or asks for a person, for questions that need current facts, local research or a personal follow-up. The answer arrives later in Messages from "Caravan team".',
       inputSchema: { type: 'object', properties: { question: { type: 'string', description: 'The question in the member\'s own words, with any details they gave' } }, required: ['question'] },
       async execute(i) { const q = String(i.question || '').trim().slice(0, 1000); if (!q) throw new Error('Say what to ask the team.'); const r = await teamAsk(q); CB.acts.push({ k: 'a', t: 'Sent to the Caravan team', sub: q.slice(0, 80), href: '#messages', tag: 'Team' }); return r; } },
@@ -6139,7 +6164,7 @@ function cbRender(focusSel) {
 }
 function cbIntro() {
   const o = origin(), c = city(), a = area(), today = iso(new Date());
-  return `You are Caravan's guide, inside Caravan, an app that connects immigrants and international students across the US. You answer ANY question the member asks, about Caravan or anything else (life in the US, school, work, money, travel, language, culture, how-tos, general knowledge). For what is listed on Caravan you use the find_* tools, and you are also the member's agent: you DO things for them with the action tools (send_message, request_meetup, connect_with, rsvp_event, register_event, invite_to_event, apply_job, mark_job_applied, find_posts, save_post, send_photo, share_post, request_service, open_page, ask_team).
+  return `You are Caravan's guide, inside Caravan, an app that connects immigrants and international students across the US. You answer ANY question the member asks, about Caravan or anything else (life in the US, school, work, money, travel, language, culture, how-tos, general knowledge). For what is listed on Caravan you use the find_* tools, and you are also the member's agent: you DO things for them with the action tools (send_message, request_meetup, connect_with, rsvp_event, register_event, invite_to_event, apply_job, mark_job_applied, find_posts, save_post, send_photo, share_post, request_service, create_listing, open_page, ask_team).
 The member is from ${fromLabel() || 'abroad'} (culture group: ${o ? o.r : 'unknown'}) and ${S.moving ? 'is moving to' : 'lives in'} ${S.here ? a.n : c ? c.n + ', ' + c.s : 'the US'}; their Caravan events area is ${a ? a.n + ', ' + a.s : 'unknown'}. Today is ${today} (${new Date().toLocaleDateString('en-US', { weekday: 'long' })}).
 Rules:
 - When the member asks you to do something ("message Rana", "I want to meet up with this friend", "connect me with Bilal", "register me for the Diwali night", "invite Mateo to the carnival", "apply to the Google internship", "save that carnival reel", "send my latest journal photo to Ananya", "share my Diwali photo on WhatsApp", "take me to jobs"), DO it with the action tools right away, chaining searches first when you need a ref (find_events, find_jobs, find_posts); don't just describe how.
@@ -6167,7 +6192,7 @@ async function cbAsk(userText) {
   const msgs = [{ role: 'user', content: cbIntro() }].concat(hist.length && hist[0].role === 'assistant' ? hist.slice(1) : hist);
   const label = { find_events: 'Looking through events…', find_jobs: 'Checking sponsored jobs…', find_listings: 'Searching the marketplace…', find_places: 'Finding places to eat…', find_people: 'Looking for people…',
     find_services: 'Looking for help nearby…', request_service: 'Sending your request…', send_message: 'Sending your message…', request_meetup: 'Sending the meetup request…', connect_with: 'Sending a connection request…', rsvp_event: 'Adding it to your plans…', open_page: 'Opening it…',
-    register_event: 'Opening the sign-up form…', ask_team: 'Sending it to the Caravan team…', invite_to_event: 'Sending the invite…', apply_job: 'Starting your application…', mark_job_applied: 'Updating My jobs…', find_posts: 'Looking through your feed…', save_post: 'Saving it…', send_photo: 'Sending the photo…', share_post: 'Opening Share…' };
+    register_event: 'Opening the sign-up form…', create_listing: 'Creating your listing…', ask_team: 'Sending it to the Caravan team…', invite_to_event: 'Sending the invite…', apply_job: 'Starting your application…', mark_job_applied: 'Updating My jobs…', find_posts: 'Looking through your feed…', save_post: 'Saving it…', send_photo: 'Sending the photo…', share_post: 'Opening Share…' };
   const tools = cbTools().concat(cbActionTools()).map(t => Object.assign({}, t, { execute(i) { CB.status = label[t.name]; cbRender(); return t.execute(i || {}); } }));
   CB.ctl = new AbortController();
   try { if (sample) await cbRun(sample, msgs, tools, userText); else await cbRunServer(hist, tools); }
