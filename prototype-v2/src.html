@@ -1427,6 +1427,7 @@ button,a,input,select,textarea,label{touch-action:manipulation}
 @media (max-width:760px){.evfilters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.evf-b{width:100%;flex-direction:row;padding:0 12px}.evf-l{display:none}.evf-v{flex:1;max-width:none;text-align:left}
   .evf:nth-child(2) .evm{left:auto;right:0;transform-origin:top right}.evm{min-width:min(300px,calc(100vw - 32px))}}
 @media (prefers-reduced-motion:reduce){.evm{animation:none}.evf-chev{transition:none}}
+.ac-forgot{align-self:flex-end;margin-top:6px;font-size:14px;font-weight:700}
 .obkick{margin:0 0 -6px;font:800 12.5px/1.2 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}.oblogin{margin:0;font-size:15px}.oblogin a{font-weight:700}
 .mback,.mquick,.medit,.msearch-b,.mtiles,.mplans,.mstories,.mlogout{display:none}
 .msheet-bg{position:fixed;inset:0;z-index:80;background:rgba(14,31,77,.45);display:flex;align-items:flex-end;justify-content:center;animation:mfade .18s ease-out}
@@ -1920,6 +1921,7 @@ function route() {
   if (page === 'start') { if (prev !== 'city') { S.origin = null; S.home = null; S.city = null; S.here = null; if (!(S.account && S.loggedIn)) { S.uni = []; S.moving = null; } save(); } return onboarding(1); }
   if (page === 'city') { if (prev === 'start') { S.city = null; S.here = null; save(); } return onboarding(2); }
   if (page === 'login') return account('login');
+  if (page === 'reset') return resetPage();
   if (page === 'school') { if (!S.origin || !area()) { location.hash = S.origin ? '#city' : '#start'; return; } return university(); }
   if (page === 'join') { if (!S.origin || !area()) { location.hash = S.origin ? '#city' : '#start'; return; } return account('join'); }
   if (!S.account || !S.loggedIn) { if (S.account) S.after = '#' + page; location.hash = S.account ? '#login' : (!S.origin ? '#start' : !area() ? '#city' : '#join'); return; }
@@ -2108,7 +2110,7 @@ function onboarding(step) {
       ${!(S.account && S.loggedIn) ? `<p class="obkick">Sign up · step ${step} of 4</p>` : ''}
       <h2 id="obh"></h2>
       <p id="obp"></p>
-      ${step === 1 && !(S.account && S.loggedIn) ? '<p class="oblogin">Already have an account? <a href="#login">Log in</a></p>' : ''}
+      ${step === 1 && !(S.account && S.loggedIn) ? '<p class="oblogin">Already have an account? <a href="#login">Log in</a> · <a href="#reset">Forgot password?</a></p>' : ''}
       ${step === 2 ? `<div class="seg obmove" role="radiogroup" aria-label="Are you there yet?">${[[false, 'I live here now'], [true, 'I’m moving here']].map(o => `<button type="button" role="radio" data-obmove="${o[0] ? 1 : 0}" aria-checked="${S.moving === o[0]}">${o[1]}</button>`).join('')}</div>
       ${S.moving ? '' : `<button type="button" class="locbtn" id="obloc"${S.here && S.city ? ' aria-pressed="true"' : ''}>${IC.pin}<span>${S.here && S.city ? 'Using your current location' : 'Use my current location'}</span></button><p class="obloc-msg" id="oblocmsg" aria-live="polite"></p>`}` : ''}
       <label class="sr" for="obq" id="obql"></label>
@@ -2388,6 +2390,60 @@ const uniProfile = () => { const L = S.uni || []; return `<div class="uniprof"><
 
 // ================= ACCOUNT =================
 const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+// Nov 20, 2026: "Forgot password?". Website: Supabase emails a reset link that returns to Caravan with a recovery session
+// (window.CARAVAN_RECOVERY, set by caravan-site/build.sh before supabase-js reads the link), then the member picks a new
+// password here. claude.ai: the account lives with the viewer's own claude.ai identity, so they set a new password directly.
+const pwOk = p => p.length >= 8 && /[a-z]/i.test(p) && /\d/.test(p);
+function resetPage() {
+  const site = !!SITE(), setNew = site ? !!S.recovery : !!S.resetOk;
+  root.innerHTML = `
+  <div class="ob"><aside class="ob-side">
+    <a class="word" href="#welcome">Caravan<span>.</span></a>
+    <h2>${setNew ? 'Choose a new password' : 'Reset your password'}</h2>
+    <p>${setNew ? 'Pick a new password for your Caravan account. You’ll be logged in right after.' : site ? 'Enter the email you signed up with. We’ll email you a link to choose a new password.' : 'Enter the email you signed up with, then choose a new password.'}</p>
+    <form id="rs" novalidate autocomplete="off" style="display:flex;flex-direction:column;gap:16px">
+      ${setNew ? '' : '<label class="field" for="rs-email">Email<input id="rs-email" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="email" required placeholder="you@example.com"></label>'}
+      ${setNew || !site ? `<div class="field"><label for="rs-pw">New password</label><div class="pw"><input id="rs-pw" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"><button type="button" id="rs-show" aria-controls="rs-pw" aria-pressed="false">Show</button></div><span class="hint">8 or more characters, with at least one letter and one number.</span></div>
+        <label class="field" for="rs-pw2">Type it again<input id="rs-pw2" type="password" autocomplete="new-password" required minlength="8"></label>` : ''}
+      <p class="field"><span class="err" id="rs-err" role="alert"></span></p>
+      <button class="btn" type="submit" id="rs-go">${setNew ? 'Save new password' : site ? 'Email me a reset link' : 'Reset password'}</button>
+    </form>
+    <p style="font-size:14px">Remembered it? <a href="#login">Log in</a> · New to Caravan? <a href="#start">Create an account</a></p>
+  </aside><div class="acct-art" aria-hidden="true"><div class="env2"><div class="to"><span>PAR AVION · TO</span><b>A Caravan member</b><b style="color:var(--blue)">United States</b></div></div></div></div>`;
+  const err = $('#rs-err'), go = $('#rs-go'), sh = document.getElementById('rs-show');
+  if (sh) sh.onclick = () => { const i = $('#rs-pw'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; $('#rs-pw2').type = i.type; sh.textContent = on ? 'Hide' : 'Show'; sh.setAttribute('aria-pressed', String(on)); };
+  $('#rs').onsubmit = async ev => {
+    ev.preventDefault(); err.textContent = '';
+    const em = document.getElementById('rs-email'), email = em ? em.value.trim().toLowerCase() : '';
+    if (em && !emailOk(email)) { err.textContent = 'Enter a valid email address, like name@example.com.'; em.focus(); return; }
+    const pi = document.getElementById('rs-pw'), p = pi ? pi.value : '';
+    if (pi) { if (!pwOk(p)) { err.textContent = 'Use 8 or more characters with at least one letter and one number.'; pi.focus(); return; }
+      if (p !== $('#rs-pw2').value) { err.textContent = 'The two passwords don’t match.'; $('#rs-pw2').focus(); return; } }
+    go.disabled = true; const label = go.textContent; go.textContent = 'One moment…';
+    try {
+      if (site && !setNew) {   // 1. the reset email (same message whether or not the address has an account)
+        const { error } = await SITE().auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+        if (error && /rate|seconds|too many/i.test(error.message)) { err.textContent = 'Too many reset emails for now. Wait a few minutes, then try again.'; return; }
+        $('#rs').outerHTML = `<div class="sheet" role="status" style="display:flex;flex-direction:column;gap:10px"><b style="font-size:20px">Check your email</b><p style="margin:0">If there’s a Caravan account for <b>${esc(email)}</b>, we’ve sent it a link to choose a new password. It can take a minute; check spam too.</p><a class="btn ghost" href="#login">Back to log in</a></div>`;
+        return;
+      }
+      if (site) {   // 2. back from the email link: save the new password, then sign in
+        const { data, error } = await SITE().auth.updateUser({ password: p });
+        if (error) { err.textContent = /same|different/i.test(error.message) ? 'Choose a password you haven’t used before.' : /session|expired|invalid|jwt/i.test(error.message) ? 'This reset link has expired. Ask for a new one below.' : 'Couldn’t save it: ' + error.message; if (/expired|invalid|session|jwt/i.test(error.message)) S.recovery = false; return; }
+        S.recovery = false; await sbSignedIn(data.user); toast('Password updated. Welcome back, ' + S.account.name + '.');
+        location.hash = !S.origin ? '#start' : !area() ? '#city' : '#home'; return;
+      }
+      // claude.ai: the account belongs to this viewer's claude.ai identity, so set the new password directly
+      if (!S.account) { const c = await acPull(); if (c) S.account = c; }
+      if (!S.account || S.account.email !== email) { err.innerHTML = 'There’s no Caravan account for that email here. <a href="#start">Create an account</a>.'; return; }
+      const salt = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join('');
+      S.account.salt = salt; S.account.hash = await hashPw(p, salt); acRestoreProfile(); S.loggedIn = true; save();
+      toast('Password updated. Welcome back, ' + S.account.name + '.'); location.hash = !S.origin ? '#start' : !area() ? '#city' : '#home';
+    } catch (x) { err.textContent = 'Couldn’t reach Caravan. Check your internet connection and try again.'; }
+    finally { if (document.body.contains(go)) { go.disabled = false; go.textContent = label; } }
+  };
+  (document.getElementById('rs-email') || document.getElementById('rs-pw')).focus();
+}
 async function hashPw(pw, salt) {
   if (!(window.crypto && crypto.subtle)) return 'nocrypto:' + pw.length;   // never stores the password itself
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pw));
@@ -2432,11 +2488,11 @@ function account(mode) {
       <form id="acct" novalidate autocomplete="off" style="display:flex;flex-direction:column;gap:16px">
         <label class="field" for="ac-email">Email<input id="ac-email" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="email" required placeholder="you@example.com" value=""></label>
         <div class="field"><label for="ac-pw">Password</label><div class="pw"><input id="ac-pw" type="password" autocomplete="${join ? 'new-password' : 'off'}" required minlength="8" placeholder="${join ? 'At least 8 characters' : 'Your password'}"><button type="button" id="ac-show" aria-controls="ac-pw" aria-pressed="false">Show</button></div>
-          ${join ? '<span class="hint">8 or more characters, with at least one letter and one number.</span>' : ''}</div>
+          ${join ? '<span class="hint">8 or more characters, with at least one letter and one number.</span>' : '<a class="ac-forgot" href="#reset">Forgot password?</a>'}</div>
         <p class="field"><span class="err" id="ac-err" role="alert"></span></p>
         <button class="btn" type="submit" id="ac-go">${join ? 'Create account' : 'Log in'}</button>
       </form>
-      <p style="font-size:14px">${join ? 'Already have an account? <a href="#login">Log in</a>' : 'New to Caravan? <a href="#start">Create an account</a>'}</p>
+      <p style="font-size:14px">${join ? 'Already have an account? <a href="#login">Log in</a> · <a href="#reset">Forgot password?</a>' : 'New to Caravan? <a href="#start">Create an account</a>'}</p>
       <p style="margin-top:auto;font-size:12.5px;color:var(--mute)">${SITE() ? 'Log in from any phone or computer with this email and password.' : 'Prototype: your account is kept in this browser only, and your password is stored as a one-way hash, never as text.'}</p>
     </aside>
     <div class="acct-art" aria-hidden="true">
@@ -6894,6 +6950,8 @@ function bindApp() {
 
 if (SITE()) {   // the site: a saved session signs the member in on this device; no session means logged out here
   SITE().auth.getSession().then(async r => { const ses = r && r.data && r.data.session;
+    if (window.CARAVAN_RECOVERY && ses && ses.user) { S.recovery = true; history.replaceState(null, '', location.pathname + '#reset'); return; }   // back from a reset email
+    if (window.CARAVAN_RECOVERY && !ses) { history.replaceState(null, '', location.pathname + '#reset'); toast('That reset link has expired or was already used. Ask for a new one.'); return; }
     if (ses && ses.user) await sbSignedIn(ses.user); else if (S.loggedIn) { S.loggedIn = false; store.set('loggedIn', false); }
   }).catch(() => {}).then(route);
 } else route();

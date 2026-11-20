@@ -14,8 +14,10 @@ inject = tag + '''
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 <script>
 (function () {
+  window.CARAVAN_RECOVERY = /type=recovery/.test(location.hash + location.search);   // back from a reset-password email (read before supabase-js clears the link)
   var sb = null;
   try { sb = window.supabase.createClient('https://javznbuiujiywzavssiw.supabase.co', 'sb_publishable_DSOfwJHKa3wuzWqID9OA8g_7U5fsH1l'); } catch (e) {}
+  if (sb) sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') window.CARAVAN_RECOVERY = true; });   // either link format
   window.CARAVAN_SITE = { sb: sb };
   window.CARAVAN_CAMERA = location.origin + '/camera.html';
   window.CARAVAN_RELAY = location.origin + '/share.html';
