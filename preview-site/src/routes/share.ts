@@ -44,7 +44,7 @@ const newId = () => { const b = crypto.getRandomValues(new Uint8Array(16)); retu
 
 export type Meta = { owner: string; title: string; text: string; by: string; files: { n: number; type: string; size: number }[]; created: string; expires: string };
 
-export async function signedIn(req: Request, env: ShareEnv): Promise<{ id: string; name: string } | null> {
+export async function signedIn(req: Request, env: Pick<ShareEnv, 'SUPABASE_URL' | 'SUPABASE_ANON_KEY'>): Promise<{ id: string; name: string } | null> {
   const m = /^Bearer\s+([A-Za-z0-9._-]{20,4096})$/.exec(req.headers.get('authorization') || '');
   if (!m) return null;
   const r = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { apikey: env.SUPABASE_ANON_KEY, authorization: `Bearer ${m[1]}` } });
