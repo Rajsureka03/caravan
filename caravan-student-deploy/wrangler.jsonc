@@ -7,9 +7,15 @@
   // Secret (not in this file): npx wrangler secret put DAILY_API_KEY
   "name": "caravan-student",
   "main": "src/index.ts",
+  // Nov 21, 2026: "/" is now the redesigned app (Prototype v2), rebuilt by build.sh before every deploy; the old app is /classic.html.
+  "build": { "command": "sh build.sh" },
 
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": ["/api/*", "/map", "/map/", "/deals", "/caravan", "/sublease", "/subleases", "/market", "/marketplace", "/academics", "/textbooks", "/tutoring", "/class-help", "/academic-support", "/deals/", "/caravan/", "/sublease/", "/subleases/", "/market/", "/marketplace/", "/academics/", "/textbooks/", "/tutoring/", "/class-help/", "/academic-support/", "/people", "/people/", "/threads", "/threads/", "/colleges", "/colleges/", "/community", "/community/", "/feed", "/feed/", "/explore", "/explore/", "/events", "/events/", "/internships", "/internships/", "/full-time", "/full-time/", "/on-campus", "/on-campus/", "/my-jobs", "/my-jobs/", "/jobs", "/jobs/", "/ask", "/ask/"] },
+  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": ["/api/*", "/s/*", "/map", "/map/", "/deals", "/caravan", "/sublease", "/subleases", "/market", "/marketplace", "/academics", "/textbooks", "/tutoring", "/class-help", "/academic-support", "/deals/", "/caravan/", "/sublease/", "/subleases/", "/market/", "/marketplace/", "/academics/", "/textbooks/", "/tutoring/", "/class-help/", "/academic-support/", "/people", "/people/", "/threads", "/threads/", "/colleges", "/colleges/", "/community", "/community/", "/feed", "/feed/", "/explore", "/explore/", "/events", "/events/", "/internships", "/internships/", "/full-time", "/full-time/", "/on-campus", "/on-campus/", "/my-jobs", "/my-jobs/", "/jobs", "/jobs/", "/ask", "/ask/"] },
+  // Prototype v2 server features (same as the standalone "caravan" Worker): share links + team questions in R2, speech to text.
+  // Optional secrets: ANTHROPIC_API_KEY (Ask Caravan, Apply Kit), INSTAGRAM_APP_ID + INSTAGRAM_APP_SECRET, TEAM_BRIDGE_KEY.
+  "r2_buckets": [{ "binding": "SHARE_BUCKET", "bucket_name": "caravan-shares" }],
+  "ai": { "binding": "AI" },
   "vars": {
     // Public values (the same ones the page already uses); the publishable key is safe to expose.
     "SUPABASE_URL": "https://javznbuiujiywzavssiw.supabase.co",
