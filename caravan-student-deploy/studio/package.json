@@ -1,0 +1,21 @@
+{
+  "name": "caravan-studio",
+  "private": true,
+  "description": "Caravan Studio: make posts and stories with a CopilotKit assistant. Built into ../site/studio/ by build.mjs (run by ../build.sh).",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@copilotkit/react-core": "1.90.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.27.0",
+    "typescript": "^5.9.3"
+  }
+}

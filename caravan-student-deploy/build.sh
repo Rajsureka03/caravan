@@ -25,7 +25,15 @@ inject = tag + '''
     token: function () { return sb ? sb.auth.getSession().then(function (r) { return r.data && r.data.session ? r.data.session.access_token : null; }) : Promise.resolve(null); } };
 })();
 </script>'''
-open(sys.argv[2], 'w', encoding='utf-8').write(src.replace(tag, inject, 1))
+out = src.replace(tag, inject, 1)
+# Nov 21, 2026: Caravan Studio entry points ("Create" in the top bar, "Create a post or story" in the phone + sheet)
+studio = '<script src="/studio-launcher.js" defer></script>'
+i = out.rfind('</body>')   # the page's own closing tag (earlier ones sit inside JS templates)
+out = out[:i] + studio + '\n' + out[i:] if i >= 0 else out + '\n' + studio + '\n'
+open(sys.argv[2], 'w', encoding='utf-8').write(out)
 PY
 cp ../preview-site/site/v2/camera.html ../preview-site/site/v2/share.html site/
-echo "build: site/index.html is Prototype v2 (old app at /classic.html)"
+# Nov 21, 2026: Caravan Studio (React + CopilotKit) -> site/studio/ and site/studio-launcher.js
+[ -d studio/node_modules ] || (cd studio && npm ci --no-audit --no-fund)
+(cd studio && npm run build)
+echo "build: site/index.html is Prototype v2 (old app at /classic.html); Studio at /studio/"

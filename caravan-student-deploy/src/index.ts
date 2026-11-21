@@ -10,8 +10,10 @@ import { handleVoice, type VoiceEnv } from '../../preview-site/src/routes/voice'
 import { handleGuide, type GuideEnv } from '../../preview-site/src/routes/guide';
 import { handleResume, type ResumeEnv } from '../../preview-site/src/routes/resume';
 import { handleTeam, type TeamEnv } from '../../caravan-site/src/team';
+// Nov 21, 2026: Caravan Studio (CopilotKit runtime for the post & story creator at /studio/)
+import { handleCopilot, type CopilotEnv } from './routes/copilot';
 
-type Env = CallsEnv & MarketEnv & RtcEnv & AgentEnv & ShareEnv & SocialEnv & VoiceEnv & GuideEnv & ResumeEnv & TeamEnv
+type Env = CallsEnv & MarketEnv & RtcEnv & AgentEnv & ShareEnv & SocialEnv & VoiceEnv & GuideEnv & ResumeEnv & TeamEnv & CopilotEnv
   & { GOOGLE_MAPS_KEY?: string; GOOGLE_MAPS_MAP_ID?: string };
 
 // app tabs with their own address (index.html: CaravanRoute PATH / tabOf)
@@ -36,6 +38,7 @@ export default {
     if (p === '/api/voice' || p === '/api/where') return handleVoice(req, env, url);               // speech to text; approximate city
     if (p === '/api/resume') return handleResume(req, env, url);                                   // Apply Kit
     if (p.startsWith('/api/team/')) return handleTeam(req, env, url);                               // "Ask the Caravan team"
+    if (p === '/api/copilotkit' || p.startsWith('/api/copilotkit/')) return handleCopilot(req, env);   // Caravan Studio (CopilotKit; 503 until ANTHROPIC_API_KEY)
     if (url.pathname.startsWith('/api/dm/calls/')) return handleDmCalls(req, env, url);
     if (url.pathname === '/api/market/checkout') return handleMarketCheckout(req, env, url);
     if (url.pathname === '/api/agent/threads') return handleAgentThreads(req, env);   // Threads: AI ranking and thread summaries (caravan-threads.js)

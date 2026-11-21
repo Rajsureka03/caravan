@@ -11,6 +11,8 @@
   "build": { "command": "sh build.sh" },
 
   "compatibility_date": "2026-11-01",
+  // Nov 21, 2026: the CopilotKit runtime (Caravan Studio, /api/copilotkit) imports node:crypto.
+  "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": ["/api/*", "/s/*", "/map", "/map/", "/deals", "/caravan", "/sublease", "/subleases", "/market", "/marketplace", "/academics", "/textbooks", "/tutoring", "/class-help", "/academic-support", "/deals/", "/caravan/", "/sublease/", "/subleases/", "/market/", "/marketplace/", "/academics/", "/textbooks/", "/tutoring/", "/class-help/", "/academic-support/", "/people", "/people/", "/threads", "/threads/", "/colleges", "/colleges/", "/community", "/community/", "/feed", "/feed/", "/explore", "/explore/", "/events", "/events/", "/internships", "/internships/", "/full-time", "/full-time/", "/on-campus", "/on-campus/", "/my-jobs", "/my-jobs/", "/jobs", "/jobs/", "/ask", "/ask/"] },
   // Prototype v2 server features (same as the standalone "caravan" Worker): share links + team questions in R2, speech to text.
   // Optional secrets: ANTHROPIC_API_KEY (Ask Caravan, Apply Kit), INSTAGRAM_APP_ID + INSTAGRAM_APP_SECRET, TEAM_BRIDGE_KEY.

@@ -3,6 +3,8 @@
   "private": true,
   "description": "Caravan preview Worker (static site + /api routes). Dependencies are bundled by wrangler at deploy.",
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.8.0"
+    "@ai-sdk/anthropic": "3.0.143",
+    "@anthropic-ai/sdk": "^1.8.0",
+    "@copilotkit/runtime": "1.90.0"
   }
 }
