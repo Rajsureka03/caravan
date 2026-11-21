@@ -32,3 +32,29 @@ for f in ['site/caravan-static-db.js', 'site/data/settings/jobs_meta.json', 'sit
     if not os.path.exists(f): sys.exit('build-site: FAIL missing ' + f)
 print('build-site: OK (caravan-static-db.js loads first; event and job data present)')
 EOF
+
+# Nov 18, 2026: the redesigned prototype (prototype-v2) at /v2, wired to the share server: journal photos/videos go to
+# Messages, WhatsApp and Snapchat as Caravan links (routes/share.ts) and straight to a connected Instagram
+# (routes/social.ts), using the member's Caravan (Supabase) sign-in on this site. Nothing else on the site changes.
+V2=../prototype-v2/index.html
+if [ -f "$V2" ]; then
+  mkdir -p site/v2
+  python3 - "$V2" site/v2/index.html <<'PY'
+import sys
+src = open(sys.argv[1], encoding='utf-8').read()
+tag = '<meta charset="utf-8">'
+if tag not in src: sys.exit('build-site: v2 index.html has no ' + tag)
+inject = tag + '''
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var sb = null;
+  try { sb = window.supabase.createClient('https://javznbuiujiywzavssiw.supabase.co', 'sb_publishable_DSOfwJHKa3wuzWqID9OA8g_7U5fsH1l'); } catch (e) {}
+  window.CARAVAN_SHARE = { api: '/api/share', instagram: '/api/social/instagram', whatsapp: '/api/social/whatsapp',
+    token: function () { return sb ? sb.auth.getSession().then(function (r) { return r.data && r.data.session ? r.data.session.access_token : null; }) : Promise.resolve(null); } };
+})();
+</script>'''
+open(sys.argv[2], 'w', encoding='utf-8').write(src.replace(tag, inject, 1))
+PY
+  echo "build-site: site/v2/index.html rebuilt from $V2 (share server on)"
+fi

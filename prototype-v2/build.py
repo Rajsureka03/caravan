@@ -22,8 +22,9 @@ topo=open(sys.argv[1],encoding='utf-8').read()
 geo=open(os.path.join(d,'geo.json'),encoding='utf-8').read()   # make_geo.py output
 schools=open(os.path.join(d,'schools.json'),encoding='utf-8').read()   # make_schools.py output
 flags=open(os.path.join(d,'flags.json'),encoding='utf-8').read()   # make_flags.cjs output
+places=open(os.path.join(d,'places.json'),encoding='utf-8').read() if os.path.exists(os.path.join(d,'places.json')) else 'null'   # make_places.py output (OpenStreetMap)
 safe=lambda x: x.replace('</','<\\/')
-s=s.replace('/*__DATA__*/null',safe(data)).replace('/*__TOPO__*/null',safe(topo)).replace('/*__GEO__*/null',safe(geo)).replace('/*__SCHOOLS__*/null',safe(schools)).replace('/*__FLAGS__*/null',safe(flags))
+s=s.replace('/*__DATA__*/null',safe(data)).replace('/*__TOPO__*/null',safe(topo)).replace('/*__GEO__*/null',safe(geo)).replace('/*__SCHOOLS__*/null',safe(schools)).replace('/*__FLAGS__*/null',safe(flags)).replace('/*__PLACES__*/null',safe(places))
 open(os.path.join(d,'index.html'),'w',encoding='utf-8').write(s)
 print('built', len(s))
 # claude.ai artifact variant: the publish step adds the document skeleton itself

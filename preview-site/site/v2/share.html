@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1F3D8C">
+<title>Share from Caravan</title>
+<!-- Nov 18, 2026: the share window. The Caravan app inside claude.ai is sealed off from the internet, so when a member
+     taps WhatsApp / Messages / Instagram / Snapchat there, it opens this window and hands it the photos or video with
+     postMessage (no saving, no download). From here: the phone's share menu with the real files, or a Caravan link whose
+     preview is the photo (routes/share.ts), or a direct Instagram post (routes/social.ts). -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
+<style>
+  :root{--blue:#1F3D8C;--red:#D7262E;--ink:#16181D;--mute:#4B5568;--rule:#C9D3E3;--sheet:#E9EEF5;--paper:#F7F9FC}
+  *{box-sizing:border-box}
+  body{margin:0;font:17px/1.5 system-ui,-apple-system,sans-serif;background:var(--paper);color:var(--ink);
+    border:10px solid transparent;border-image:repeating-linear-gradient(-45deg,var(--red) 0 14px,#fff 14px 20px,var(--blue) 20px 34px,#fff 34px 40px) 10;min-height:100dvh}
+  main{max-width:520px;margin:0 auto;padding:20px 16px 32px;display:flex;flex-direction:column;gap:14px}
+  .k{font:700 12px system-ui;letter-spacing:.14em;color:var(--red)}
+  h1{margin:0;color:var(--blue);font-size:26px;line-height:1.15}
+  p{margin:0}.m{color:var(--mute);font-size:14px}
+  .media{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+  .media img,.media video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--sheet)}
+  .media video{aspect-ratio:auto;max-height:320px;grid-column:1/-1}
+  pre{margin:0;white-space:pre-wrap;font:14px/1.45 system-ui;background:#fff;border:1px solid var(--rule);border-radius:10px;padding:10px;max-height:140px;overflow:auto}
+  button{min-height:52px;padding:0 20px;border-radius:999px;border:2px solid var(--blue);background:var(--blue);color:#fff;font:700 17px system-ui;cursor:pointer;width:100%}
+  button.ghost{background:#fff;color:var(--blue);min-height:44px;font-size:15px}
+  button:disabled{opacity:.55;cursor:default}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  form{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--rule);border-radius:12px;padding:14px}
+  label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:15px}
+  input{font:16px system-ui;padding:10px;border:1px solid var(--rule);border-radius:10px}
+  .msg{padding:10px 12px;border-radius:10px;background:var(--sheet);font-size:15px}.msg:empty{display:none}
+  .ok{background:#E6F4EA}.bad{background:#FDECEC}
+  [hidden]{display:none!important}
+  /* embedded inside the Caravan app's Share panel: no frame, no Close (the panel has its own) */
+  body.emb{border:0;min-height:0;background:transparent}body.emb main{padding:4px 2px 8px;gap:12px}body.emb .k,body.emb #done{display:none}body.emb h1{font-size:21px}
+  .sms{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--rule);border-radius:12px;padding:12px}
+  .sms .row{display:flex;gap:8px}.sms input{flex:1;min-width:0}.sms button{width:auto;min-height:44px;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <div class="k">PAR AVION · CARAVAN</div>
+  <h1 id="h">Getting your photos…</h1>
+  <p id="sub" class="m">Keep this window open. Caravan is handing over your photos.</p>
+  <div class="media" id="media"></div>
+  <pre id="text" hidden></pre>
+  <form id="signin" hidden>
+    <p><b>Sign in to Caravan to send</b></p>
+    <p class="m">Only needed once on this device. Your photos go only where you send them.</p>
+    <label>Email<input type="email" id="em" autocomplete="email" required></label>
+    <label>Password<input type="password" id="pw" autocomplete="current-password" required></label>
+    <button type="submit" id="sibtn">Sign in</button>
+  </form>
+  <button type="button" id="go" disabled hidden>Send</button>
+  <!-- Nov 18, 2026: texting from Caravan's own number (Twilio, routes/social.ts). Built but switched off until the
+       TWILIO_* secrets are set; until then the form shows as not switched on. -->
+  <form class="sms" id="smsf" hidden>
+    <p><b>Or text it from Caravan</b></p>
+    <p class="m" id="smsnote">Caravan texts the photo to a phone number, without opening Messages.</p>
+    <div class="row"><input type="tel" id="smsto" autocomplete="tel" inputmode="tel" placeholder="+1 404 555 1234" aria-label="Their phone number, with country code"><button type="submit" id="smsgo">Text it</button></div>
+  </form>
+  <p id="msg" class="msg" aria-live="polite"></p>
+  <button type="button" class="ghost" id="done">Close</button>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var EMB = !window.opener && window.parent !== window, HOST = window.opener || (EMB ? window.parent : null);
+  if (EMB) document.body.classList.add('emb');
+  // links out: inside the app's panel they open in a new tab/app, never inside the panel (WhatsApp etc. refuse to be framed)
+  var out = function (u) { if (!EMB) { location.href = u; return; } var a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); };
+  // tell the panel how tall the content is (the content itself, not the frame, so it can shrink as well as grow)
+  var lastH = 0, postH = function () { var m = document.querySelector('main'); if (!m) return; var h = Math.ceil(m.getBoundingClientRect().height) + 6; if (h === lastH) return; lastH = h; try { HOST.postMessage({ caravanRelayH: h }, '*'); } catch (e) {} };
+  if (EMB) { if (window.ResizeObserver) new ResizeObserver(postH).observe(document.querySelector('main')); setInterval(postH, 500); }
+  var NAMES = { wa: 'WhatsApp', sms: 'Messages', ig: 'Instagram', sc: 'Snapchat', yt: 'YouTube', tt: 'TikTok', fb: 'Facebook', x: 'X', th: 'Threads', pin: 'Pinterest', li: 'LinkedIn' };
+  // Nov 18, 2026: posting to the member's own social accounts. Photos/video only (no text) go to these apps' share menus.
+  var POST = { ig: 1, sc: 1, yt: 1, tt: 1, fb: 1, x: 1, th: 1, pin: 1, li: 1 };
+  var UPLOAD = { yt: 'https://www.youtube.com/upload', tt: 'https://www.tiktok.com/upload' };
+  var INTENT = { fb: function (u, t) { return 'https://www.facebook.com/sharer/sharer.php?u=' + u; }, x: function (u, t) { return 'https://x.com/intent/post?text=' + t + '&url=' + u; },
+    th: function (u, t) { return 'https://www.threads.net/intent/post?text=' + t + '%20' + u; }, pin: function (u, t) { return 'https://www.pinterest.com/pin/create/button/?url=' + u + '&description=' + t; },
+    li: function (u) { return 'https://www.linkedin.com/sharing/share-offsite/?url=' + u; } };
+  var sb = null; try { sb = window.supabase.createClient('https://javznbuiujiywzavssiw.supabase.co', 'sb_publishable_DSOfwJHKa3wuzWqID9OA8g_7U5fsH1l'); } catch (e) {}
+  var noMenu = false, P = null, files = [], link = null, shareId = null, ig = null, phone = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  var say = function (t, cls) { var m = $('msg'); m.className = 'msg' + (cls ? ' ' + cls : ''); m.textContent = t; };
+  var token = function () { return sb ? sb.auth.getSession().then(function (r) { return r.data && r.data.session ? r.data.session.access_token : null; }) : Promise.resolve(null); };
+  // no account needed: a private random key for this device (kept in this window's storage), sent instead of a sign-in
+  var DEV = (function () { var k = null; try { k = localStorage.getItem('caravan-device'); } catch (e) {} if (!k || !/^[A-Za-z0-9_-]{22,64}$/.test(k)) { var b = crypto.getRandomValues(new Uint8Array(24)); k = btoa(String.fromCharCode.apply(null, b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); try { localStorage.setItem('caravan-device', k); } catch (e) {} } return k; })();
+  var auth = function () { return token().then(function (t) { var h = { 'x-caravan-device': DEV }; if (t) h.authorization = 'Bearer ' + t; return h; }); };
+  $('done').onclick = function () { window.close(); };
+
+  // ask the Caravan app (the window that opened this one) for the photos
+  if (HOST) { try { HOST.postMessage({ caravanRelay: 'ready' }, '*'); } catch (e) {} }
+  else { $('h').textContent = 'Nothing to share'; $('sub').textContent = 'Open Share on a journal entry in Caravan, then pick an app.'; }
+  setTimeout(function () { if (!P) { $('h').textContent = 'Nothing arrived'; $('sub').textContent = 'Go back to Caravan and tap the app again.'; } }, 20000);
+
+  window.addEventListener('message', function (e) {
+    var d = e.data && e.data.caravanShare; if (!d || P || e.source !== HOST) return;
+    if (typeof d.device === 'string' && /^[A-Za-z0-9_-]{22,64}$/.test(d.device)) DEV = d.device;   // the app keeps this device's key (storage here can be partitioned)
+    P = d; files = (d.files || []).filter(function (f) { return f instanceof Blob; }).slice(0, 10);
+    var name = NAMES[d.app] || 'the app';
+    $('h').textContent = (POST[d.app] ? 'Post to ' : 'Send to ') + name;
+    $('sub').textContent = d.title || 'From my Caravan journal';
+    files.forEach(function (f) { var u = URL.createObjectURL(f), el = document.createElement(/^video\//.test(f.type) ? 'video' : 'img'); el.src = u; if (el.tagName === 'VIDEO') { el.controls = true; el.playsInline = true; } else el.alt = ''; $('media').appendChild(el); });
+    if (d.text && !POST[d.app]) { $('text').hidden = false; $('text').textContent = d.text; }
+    setup();
+  });
+
+  function ready(label) { var g = $('go'); g.hidden = false; g.disabled = false; g.textContent = label; g.focus(); }
+  function canMenu() { try { return files.length && navigator.share && navigator.canShare && navigator.canShare({ files: files.map(function (f, i) { return f instanceof File ? f : new File([f], 'caravan-' + (i + 1) + (/video/.test(f.type) ? '.mp4' : '.jpg'), { type: f.type }); }) }); } catch (e) { return false; } }
+
+  async function setup() {
+    var name = NAMES[P.app];
+    // Nov 18, 2026: the share menu only on phones (Chrome on a Mac often refuses it); computers always get the direct link route
+    if (!noMenu && phone && canMenu()) { ready('Open ' + name); return; }
+    var H = await auth();
+    if (P.app === 'ig') {
+      var r = await fetch('/api/social/instagram/status', { headers: H }); ig = r.ok ? await r.json() : null;
+      if (!ig) { say('Instagram isn’t switched on yet.', 'bad'); return; }
+      ready(ig.connected ? 'Post to @' + ig.username : 'Connect Instagram'); return;
+    }
+    if (UPLOAD[P.app]) { ready('Save it and open ' + name); return; }   // YouTube / TikTok take an uploaded file, not a link
+    say('Preparing your link…');
+    var fd = new FormData(); files.forEach(function (f, i) { fd.append('file', f instanceof File ? f : new File([f], 'caravan-' + (i + 1), { type: f.type })); });
+    fd.append('title', P.title || 'From my Caravan journal'); fd.append('text', P.text || '');
+    var r2 = await fetch('/api/share', { method: 'POST', body: fd, headers: H }); var j = await r2.json().catch(function () { return {}; });
+    if (!j.url) { say(j.error === 'daily_limit' ? 'That’s the most shares for today from this connection. Try again tomorrow.' : 'Couldn’t prepare your photos (' + (j.error || r2.status) + '). Try again.', 'bad'); return; }
+    link = j.url; shareId = j.id; say(''); ready('Send to ' + name);
+    if (P.app === 'sms') smsSetup(H);
+  }
+  async function smsSetup(H) {
+    var s = await fetch('/api/social/sms/status', { headers: H }).then(function (r) { return r.json(); }).catch(function () { return {}; });
+    $('smsf').hidden = false;
+    if (!s.enabled) { $('smsnote').textContent = 'Texting straight from Caravan isn’t switched on yet. Use Send to Messages above.'; $('smsto').disabled = true; $('smsgo').disabled = true; }
+  }
+  $('smsf').onsubmit = async function (e) {
+    e.preventDefault(); var to = $('smsto').value.replace(/[\s().-]/g, '');
+    if (!/^\+[1-9]\d{7,14}$/.test(to)) { say('Type the full number with its country code, like +1 404 555 1234.', 'bad'); $('smsto').focus(); return; }
+    $('smsgo').disabled = true; say('Texting…');
+    var r = await fetch('/api/social/sms', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, await auth()), body: JSON.stringify({ share: shareId, to: to, text: (P.short || P.text || '').slice(0, 300) }) });
+    var j = await r.json().catch(function () { return {}; }); $('smsgo').disabled = false;
+    if (j.ok) say('✓ Texted to ' + to + '.', 'ok'); else say(j.error === 'not_configured' ? 'Texting from Caravan isn’t switched on yet.' : j.error === 'daily_limit' ? 'That’s the most texts for today. Try again tomorrow.' : 'The text didn’t send: ' + (j.hint || j.detail || j.error || r.status), 'bad');
+  };
+
+  $('signin').onsubmit = async function (e) {
+    e.preventDefault(); $('sibtn').disabled = true; say('Signing in…');
+    var r = await sb.auth.signInWithPassword({ email: $('em').value.trim(), password: $('pw').value });
+    $('sibtn').disabled = false;
+    if (r.error) { say('That email and password don’t match a Caravan account.', 'bad'); return; }
+    say(''); setup();
+  };
+
+  $('go').onclick = async function () {
+    var name = NAMES[P.app], short = (P.short || P.text || '').slice(0, 1500), what = files.some(function (f) { return /video/.test(f.type); }) ? 'video' : 'photos';
+    if (!noMenu && phone && canMenu()) {
+      var fs = files.map(function (f, i) { return f instanceof File ? f : new File([f], 'caravan-' + (i + 1) + (/video/.test(f.type) ? '.mp4' : '.jpg'), { type: f.type }); });
+      navigator.share(POST[P.app] ? { files: fs } : { files: fs, text: short }).then(function () { say('Sent. You can close this window.', 'ok'); }, function (x) {
+        if (x && x.name === 'AbortError') return;
+        noMenu = true; $('go').hidden = true; say('Your phone’s share menu didn’t open, so Caravan is sending it another way…'); setup();   // fall back to the direct route
+      });
+      return;
+    }
+    if (P.app === 'ig') {
+      var H = await auth();
+      if (!ig.connected) {
+        var w = window.open('', 'caravan-ig', 'width=520,height=720');
+        var r = await fetch('/api/social/instagram/connect', { method: 'POST', headers: H }); var j = await r.json().catch(function () { return {}; });
+        if (!j.url) { if (w) w.close(); say('Couldn’t start Instagram.', 'bad'); return; }
+        if (w) w.location = j.url; else location.href = j.url;
+        say('Connect in the Instagram window. Your post goes up as soon as you’re connected.');
+        var polls = 0, poll = setInterval(async function () { if (++polls > 60 || ig.connected) { clearInterval(poll); return; } var s = await fetch('/api/social/instagram/status', { headers: await auth() }).then(function (r) { return r.json(); }).catch(function () { return {}; }); if (s.connected && !ig.connected) { clearInterval(poll); ig.connected = true; ig.username = s.username; $('go').textContent = 'Post to @' + s.username; $('go').click(); } }, 3000);
+        window.addEventListener('message', function onM(ev) { if (ev.origin !== location.origin || !ev.data || !('caravanInstagram' in ev.data)) return; window.removeEventListener('message', onM); if (ev.data.caravanInstagram) { clearInterval(poll); if (!ig.connected) { ig.connected = true; $('go').click(); } } else say('Instagram wasn’t connected.', 'bad'); });
+        return;
+      }
+      $('go').disabled = true; say('Posting to Instagram… (up to 30 seconds)');
+      if (!shareId) { var fd = new FormData(); files.forEach(function (f, i) { fd.append('file', f instanceof File ? f : new File([f], 'caravan-' + (i + 1), { type: f.type })); }); fd.append('title', P.title || 'From my Caravan journal'); fd.append('text', P.text || ''); var r1 = await fetch('/api/share', { method: 'POST', body: fd, headers: H }); var s1 = await r1.json().catch(function () { return {}; }); shareId = s1.id; }
+      if (!shareId) { $('go').disabled = false; say('Couldn’t prepare your photos. Try again.', 'bad'); return; }
+      var r3 = await fetch('/api/social/instagram/publish', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, H), body: JSON.stringify({ share: shareId, caption: P.caption || '', as: what === 'video' ? 'reel' : 'post' }) });
+      var p = await r3.json().catch(function () { return {}; });
+      if (p.ok) say('✓ Posted to your Instagram' + (what === 'video' ? ' as a Reel' : '') + '. You can close this window.', 'ok');
+      else { $('go').disabled = false; say('Instagram didn’t post it: ' + (p.detail || p.hint || p.error || r3.status), 'bad'); }
+      return;
+    }
+    if (UPLOAD[P.app]) {
+      var f0 = files[0], a = document.createElement('a'), u = URL.createObjectURL(f0); a.href = u; a.download = f0.name || ('caravan' + (/video/.test(f0.type) ? '.mp4' : '.jpg')); document.body.appendChild(a); a.click(); a.remove();
+      out(UPLOAD[P.app]); say('Saved. In ' + name + ', choose Select files, pick it from your downloads, and post.', 'ok'); return;
+    }
+    if (INTENT[P.app]) { out(INTENT[P.app](encodeURIComponent(link), encodeURIComponent((P.caption || short).slice(0, 240)))); say(name + ' is opening with your post ready. Check it and press Post.', 'ok'); return; }
+    var t2 = short + '\n\n' + link;
+    if (P.app === 'wa') out('https://wa.me/?text=' + encodeURIComponent(t2));
+    else if (P.app === 'sms') out('sms:?&body=' + encodeURIComponent(t2));
+    else if (P.app === 'sc') out('https://www.snapchat.com/scan?attachmentUrl=' + encodeURIComponent(link));
+    say(name + ' is opening. Your ' + what + ' show in the message.', 'ok');
+  };
+})();
+</script>
+</body>
+</html>

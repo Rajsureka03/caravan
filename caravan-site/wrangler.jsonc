@@ -1,0 +1,22 @@
+{
+  // Caravan: the standalone website for the redesigned app (Nov 18, 2026). https://caravan.rajsureka03.workers.dev
+  // The app is prototype-v2/index.html, served at "/" with real accounts (Supabase Auth + public.v2_members).
+  // The old site (preview-site, worker "caravan-preview") is separate and unchanged.
+  // Deploy from this folder: npx wrangler deploy   (build.sh runs first and rebuilds site/ from prototype-v2)
+  // Secrets (Cloudflare dashboard > Workers & Pages > caravan > Settings > Variables and Secrets), all optional:
+  //   ANTHROPIC_API_KEY (Ask Caravan agent), INSTAGRAM_APP_ID + INSTAGRAM_APP_SECRET (post to Instagram).
+  "name": "caravan",
+  "main": "src/index.ts",
+  "build": { "command": "sh build.sh" },
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": ["/api/*", "/s/*"] },
+  // the same share-link bucket as the old site (journal photos shared by link; 30-day lifecycle on "s/")
+  "r2_buckets": [{ "binding": "SHARE_BUCKET", "bucket_name": "caravan-shares" }],
+  // Workers AI: speech to text for voice (/api/voice)
+  "ai": { "binding": "AI" },
+  "vars": {
+    // public values; the publishable key is safe in the page
+    "SUPABASE_URL": "https://javznbuiujiywzavssiw.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_DSOfwJHKa3wuzWqID9OA8g_7U5fsH1l"
+  }
+}
