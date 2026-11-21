@@ -6102,6 +6102,15 @@ async function rsText(file) {
   if (/text|markdown/.test(file.type) || /\.(txt|md)$/i.test(file.name)) return file.text();
   throw { code: 'type' };
 }
+// Nov 21, 2026: the website's AI routes (/api/guide, /api/resume) are for signed-in members only, so they don't spend
+// Caravan's AI budget for anyone on the internet. This adds the member's Supabase token, or stops with code 'sign_in'.
+async function srvAuthH() {
+  const cfg = window.CARAVAN_SHARE || {}; let t = null;
+  try { t = cfg.token ? await cfg.token() : null; } catch (x) { t = null; }
+  if (!t) throw { code: 'sign_in' };
+  return { 'content-type': 'application/json', authorization: 'Bearer ' + t };
+}
+const SIGN_IN_MSG = 'Log in to Caravan to use this.';
 async function rsAI(action, payload) {   // claude.ai: the viewer's Claude (sample); website: /api/resume
   const sample = window.claude && window.claude.use ? await window.claude.use('sample') : null;
   if (sample) {
@@ -6113,7 +6122,7 @@ async function rsAI(action, payload) {   // claude.ai: the viewer's Claude (samp
     return sample.json(prompt, { modelTier: 'default', cache: false });
   }
   if (!SRV()) throw { code: 'unavailable' };
-  const r = await fetch('/api/resume', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ action }, payload)) });
+  const r = await fetch('/api/resume', { method: 'POST', headers: await srvAuthH(), body: JSON.stringify(Object.assign({ action }, payload)) });
   const j = await r.json().catch(() => ({})); if (!r.ok) throw { code: j.error || r.status };
   return action === 'parse' ? j.profile : action === 'tailor' ? j.answers : action === 'match' ? j : j.resume;
 }
@@ -6168,7 +6177,7 @@ async function rsFromFile(file) {   // read a resume file into a profile for rev
   const prof = await rsAI('parse', { text }); try { await JDB.put('resume:file', file); } catch (x) {}
   return rsBlank(prof);
 }
-const rsErr = c => c === 'type' ? 'That file type can’t be read here. Save it as a PDF, or paste the text.' : c === 'big' ? 'That file is over 8 MB.' : c === 'too_short' ? 'Couldn’t find enough text in that resume. If it’s a scanned image, paste the text instead.' : c === 'not_granted' ? 'Caravan needs your OK to use Claude here. Try again and choose Allow.' : c === 'daily_limit' || c === 'busy' ? 'Too many resumes read today. Try again tomorrow.' : 'Couldn’t read it. Try again, or paste the text.';
+const rsErr = c => c === 'sign_in' ? SIGN_IN_MSG : c === 'type' ? 'That file type can’t be read here. Save it as a PDF, or paste the text.' : c === 'big' ? 'That file is over 8 MB.' : c === 'too_short' ? 'Couldn’t find enough text in that resume. If it’s a scanned image, paste the text instead.' : c === 'not_granted' ? 'Caravan needs your OK to use Claude here. Try again and choose Allow.' : c === 'daily_limit' || c === 'busy' ? 'Too many resumes read today. Try again tomorrow.' : 'Couldn’t read it. Try again, or paste the text.';
 function rsReview(p, fileName) {   // the member checks and edits before saving
   const box = kitHost('kit-wide'), f = (id, label, v, type) => `<label class="field" for="rs-${id}">${label}<input id="rs-${id}" ${type ? 'type="' + type + '"' : ''} value="${esc(v || '')}"></label>`;
   box.innerHTML = `${KIT_X}<h2 id="kit-h">Check your details</h2><p>Caravan read these from your resume. Fix anything that’s wrong; this is what goes into applications.</p>
@@ -6221,7 +6230,7 @@ function strongOpen(opener) {
   rsStrong().then(list => { const el = box.querySelector('#st-list'); if (!el) return;
     el.innerHTML = list.length ? `<ul class="st-list">${list.map(m => { const j = DATA.jobs[m.i]; return `<li><div><b>${esc(j.title)}</b><span>${esc(j.company)} · ${esc(j.loc)} · ${esc(j.type)}</span><p>${esc(m.why)}</p></div><div class="st-acts"><button type="button" class="btn small" data-jkit="${m.i}" data-kitresume>Tailor my resume</button><button type="button" class="btn small ghost" data-jkit="${m.i}">Apply</button></div></li>`; }).join('')}</ul><p class="micblk-fine">Matched from your resume’s skills, experience and studies. Check each posting’s requirements.</p>`
       : '<p class="kit-msg">No close matches yet. Try adding more skills to your resume details.</p>'; })
-    .catch(e => { const el = box.querySelector('#st-list'); if (el) el.innerHTML = `<p class="kit-msg">${e && (e.code === 'busy' || e.code === 'daily_limit') ? 'Too many requests right now; try again later.' : 'Couldn’t match jobs right now. Try again in a moment.'}</p>`; });
+    .catch(e => { const el = box.querySelector('#st-list'); if (el) el.innerHTML = `<p class="kit-msg">${e && e.code === 'sign_in' ? SIGN_IN_MSG : e && (e.code === 'busy' || e.code === 'daily_limit') ? 'Too many requests right now; try again later.' : 'Couldn’t match jobs right now. Try again in a moment.'}</p>`; });
   box.querySelector('[data-kitx]').focus();
 }
 document.addEventListener('click', e => { const s2 = e.target.closest && e.target.closest('[data-stopen]'); if (s2) { e.preventDefault(); strongOpen(s2); } });
@@ -6284,14 +6293,14 @@ function jkitOpen(j, opener) {
   const makeTr = () => { const el = box.querySelector('#kit-tr'); if (!el) return; el.innerHTML = '<p class="kit-msg">Tailoring your resume to ' + esc(j.title) + ' at ' + esc(j.company) + '… (about 20 seconds)</p>';
     rsAI('resume', { profile: p, job: { title: j.title, company: j.company, field: j.cat, type: j.type, location: j.loc, workplace: j.workplace } })
       .then(t => { RS_TR[k] = t; if (document.body.contains(box)) kitResume(box, j, k, p); })
-      .catch(e => { el.innerHTML = '<p class="kit-msg">' + (e && (e.code === 'busy' || e.code === 'daily_limit') ? 'Too many requests right now; try again later.' : 'Couldn’t tailor it right now.') + '</p><button type="button" class="btn ghost" data-trmake>Try again</button>'; }); };
+      .catch(e => { el.innerHTML = '<p class="kit-msg">' + (e && e.code === 'sign_in' ? SIGN_IN_MSG : e && (e.code === 'busy' || e.code === 'daily_limit') ? 'Too many requests right now; try again later.' : 'Couldn’t tailor it right now.') + '</p><button type="button" class="btn ghost" data-trmake>Try again</button>'; }); };
   if (RS.autoTailor) { RS.autoTailor = false; if (!RS_TR[k]) makeTr(); setTimeout(() => { const sec = box.querySelector('#kit-rsec'); if (sec) sec.scrollIntoView({ block: 'start' }); }, 50); }
   const showAnswers = a => { const L = [['Short cover note', a.coverNote], ['Why this company?', a.whyCompany], ['Tell us about yourself', a.aboutMe], ['Visa sponsorship answer', a.sponsorshipAnswer]].filter(x => x[1]);
     box.querySelector('#kit-ans').innerHTML = (a.matchingSkills && a.matchingSkills.length ? `<p class="kit-skills">Skills that fit: ${a.matchingSkills.map(esc).join(' · ')}</p>` : '') + L.map((x, i) => `<div class="kit-ans"><div><b>${esc(x[0])}</b><button type="button" class="kit-copy" data-kitcopy="a${i}">Copy</button></div><textarea rows="${Math.min(8, Math.ceil(x[1].length / 70) + 1)}" data-kitta="a${i}">${esc(x[1])}</textarea></div>`).join(''); };
   if (RS.cache[k]) showAnswers(RS.cache[k]);
   else rsAI('tailor', { profile: p, job: { title: j.title, company: j.company, location: j.loc, type: j.type, category: j.cat, workplace: j.workplace, sponsorship: j.ev === 'says' ? 'The posting says it sponsors visas' + (j.quote ? ': ' + j.quote : '') : 'Employer has a track record of H-1B filings' } })
     .then(a => { RS.cache[k] = a; if (document.body.contains(box)) showAnswers(a); })
-    .catch(e => { const el = box.querySelector('#kit-ans'); if (el) el.innerHTML = `<p class="kit-msg">${e && (e.code === 'busy' || e.code === 'daily_limit') ? 'Too many requests right now; try again later.' : 'Couldn’t write answers right now. Your details above are still ready to copy.'}</p>`; });
+    .catch(e => { const el = box.querySelector('#kit-ans'); if (el) el.innerHTML = `<p class="kit-msg">${e && e.code === 'sign_in' ? SIGN_IN_MSG : e && (e.code === 'busy' || e.code === 'daily_limit') ? 'Too many requests right now; try again later.' : 'Couldn’t write answers right now. Your details above are still ready to copy.'}</p>`; });
   box.addEventListener('click', async e => { const t = e.target.closest('button, a'); if (!t) return;
     if (t.dataset.kitcopy) { const ta = box.querySelector('[data-kitta="' + t.dataset.kitcopy + '"]'); copyText(ta ? ta.value : vals[t.dataset.kitcopy], t); return; }
     if (t.hasAttribute('data-kitgo')) { const A = JACT()[k]; if (!A) jobMark(j, 'considering'); return; }
@@ -6525,9 +6534,9 @@ async function cbRunServer(hist, tools) {
   try {
     let fin = null;
     for (let step = 0; step < 10 && !fin; step++) {
-      const r = await fetch('/api/guide', { method: 'POST', signal: CB.ctl.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ context: cbIntro(), messages, tools: defs }) });
+      const r = await fetch('/api/guide', { method: 'POST', signal: CB.ctl.signal, headers: await srvAuthH(), body: JSON.stringify({ context: cbIntro(), messages, tools: defs }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw { code: j.error === 'not_configured' ? 'not_configured' : r.status === 429 ? 'rate_limited' : 'server' };
+      if (!r.ok) throw { code: j.error === 'not_configured' ? 'not_configured' : r.status === 401 ? 'sign_in' : r.status === 429 ? 'rate_limited' : 'server' };
       const content = Array.isArray(j.content) ? j.content : [];
       if (j.stop_reason === 'refusal') throw { code: 'refusal' };
       const uses = content.filter(b => b.type === 'tool_use');
@@ -6569,6 +6578,7 @@ function cbFail(e) {
       .catch(() => toast('Ask Caravan switches on here as soon as the Caravan server’s AI key is added.')); return; }
   }
   if (CB.acts.length) { CB.turns.push({ role: 'assistant', reply: 'Done.', cards: CB.acts.slice() }); cbSave(); cbRender(); }
+  if (e && e.code === 'sign_in') { toast('Log in to Caravan to use Ask Caravan.'); if (SITE()) location.hash = '#login'; return; }
   toast(e && e.code === 'not_configured' ? 'Ask Caravan switches on here as soon as the Caravan server’s AI key is added.' : e && (e.code === 'not_granted' || e.code === 'sampling_disabled') ? 'Ask Caravan needs permission to use Claude on this page.' : e && e.code === 'rate_limited' ? 'Lots of questions! Give it a minute, then try again.' : 'Caravan couldn’t answer just now. Try again in a moment.');
 }
 async function cbRun(sample, msgs, tools, userText) {

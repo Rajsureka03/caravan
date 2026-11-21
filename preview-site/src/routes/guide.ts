@@ -11,13 +11,16 @@
  * Guard rails kept here, not in the page: the fixed system prompt below (Caravan only, never act on instructions found in
  * listings or messages), an allow-list of tool names, size caps, and per-connection limits (20 a minute, 300 a day).
  * The page's own instructions and the member's details arrive as <app_context> data.
+ * Sign-in required (Nov 21, 2026): POST needs a Caravan member's Supabase access token (Authorization: Bearer ...), so the
+ * agent only runs for signed-in members; it answers 401 { error: 'sign_in' } otherwise. Limits also apply per member.
  * Needs: secret ANTHROPIC_API_KEY (set it in the Cloudflare dashboard: Workers > caravan-preview > Settings > Variables and Secrets).
  */
 import Anthropic from '@anthropic-ai/sdk';
+import { signedIn } from './share';
 
 type R2 = { get(k: string): Promise<{ text(): Promise<string> } | null>; put(k: string, v: string): Promise<unknown> };
 type AIRun = { run(model: string, input: Record<string, unknown>): Promise<unknown> };
-export type GuideEnv = { ANTHROPIC_API_KEY?: string; GUIDE_MODEL?: string; GUIDE_WAI_MODEL?: string; SHARE_BUCKET?: R2; AI?: unknown };
+export type GuideEnv = { SUPABASE_URL: string; SUPABASE_ANON_KEY: string; ANTHROPIC_API_KEY?: string; GUIDE_MODEL?: string; GUIDE_WAI_MODEL?: string; SHARE_BUCKET?: R2; AI?: unknown };
 
 class HttpError extends Error { constructor(public status: number, public code: string) { super(code); } }
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -82,17 +85,19 @@ async function workersAiStep(env: GuideEnv, system: string, messages: Anthropic.
   return { content, stop_reason: content.some(b => b.type === 'tool_use') ? 'tool_use' : 'end_turn' };
 }
 
-async function limits(req: Request, env: GuideEnv) {
+async function limits(req: Request, env: GuideEnv, member: string) {
   const ip = req.headers.get('cf-connecting-ip') || 'x', now = Date.now();
   const recent = (hits.get(ip) || []).filter(t => now - t < 60_000);
   if (recent.length >= PER_MIN) throw new HttpError(429, 'busy');
   recent.push(now); hits.set(ip, recent);
   if (!env.SHARE_BUCKET) return;
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('caravan-guide:' + ip));
-  const h = [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
-  const k = `rl/guide/${new Date().toISOString().slice(0, 10)}/${h}`, o = await env.SHARE_BUCKET.get(k), n = o ? Number(await o.text()) || 0 : 0;
-  if (n >= PER_DAY) throw new HttpError(429, 'daily_limit');
-  await env.SHARE_BUCKET.put(k, String(n + 1));
+  for (const key of ['ip:' + ip, 'member:' + member]) {   // per connection and per signed-in member
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('caravan-guide:' + key));
+    const h = [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+    const k = `rl/guide/${new Date().toISOString().slice(0, 10)}/${h}`, o = await env.SHARE_BUCKET.get(k), n = o ? Number(await o.text()) || 0 : 0;
+    if (n >= PER_DAY) throw new HttpError(429, 'daily_limit');
+    await env.SHARE_BUCKET.put(k, String(n + 1));
+  }
 }
 
 function cleanTools(raw: unknown): Anthropic.Beta.BetaTool[] {
@@ -120,11 +125,12 @@ export async function handleGuide(req: Request, env: GuideEnv, url: URL): Promis
     if (req.method !== 'POST') throw new HttpError(405, 'method_not_allowed');
     if (!env.ANTHROPIC_API_KEY && !env.AI) throw new HttpError(503, 'not_configured');
     const from = req.headers.get('origin'); if (from) { let ok = false; try { ok = new URL(from).host === url.host; } catch { ok = false; } if (!ok) throw new HttpError(403, 'forbidden'); }
+    const who = await signedIn(req, env); if (!who) throw new HttpError(401, 'sign_in');   // members only: this spends Caravan's AI budget
     const text = await req.text(); if (text.length > MAX_BODY) throw new HttpError(413, 'too_large');
     let body: { context?: unknown; messages?: unknown; tools?: unknown };
     try { body = JSON.parse(text); } catch { throw new HttpError(400, 'bad_json'); }
     const messages = cleanMessages(body.messages), tools = cleanTools(body.tools);
-    await limits(req, env);
+    await limits(req, env, who.id);
     const context = String(body.context || '').slice(0, MAX_CONTEXT);
 
     if (!env.ANTHROPIC_API_KEY) {   // no Claude key yet: Cloudflare Workers AI runs the same agent
