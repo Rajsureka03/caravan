@@ -2611,22 +2611,23 @@ function profile() {
       <span class="avatar" style="width:150px;height:150px;font-size:64px">${S.photo ? `<img src="${esc(S.photo)}" alt="Your profile photo">` : esc(initials(A.name))}</span>
       <label class="btn small ghost" for="ph-in" style="cursor:pointer">${S.photo ? 'Change photo' : 'Add a photo'}</label><input id="ph-in" type="file" accept="image/*" class="sr">
       ${S.photo ? '<button type="button" class="btn small ghost" data-rmphoto style="margin-top:-6px">Remove photo</button>' : ''}
-      <div><b style="font-family:var(--display);font-size:34px;line-height:1">${esc(A.name)}</b><div style="color:var(--mute);font-size:14px">${esc(A.email)} · member since ${esc(since)}</div><div style="font-size:14px;margin-top:4px">From ${esc(fromLabel())} · ${S.moving ? 'moving to' : 'now in'} ${esc(S.here ? a.n : c.n)}</div></div>
-      <div style="display:flex;align-items:center;gap:10px;justify-content:center"><div style="width:70px">${stamp(o.lm || CULTURES[o.r].lm, o.hi, o.n, CULTURES[o.r].tone)}</div>${IC.arrow}<svg viewBox="-160 -160 320 320" style="width:86px" aria-label="${esc(S.here ? a.n : c.n)} postmark"><circle r="150" fill="#F7F9FC"/>${postmarkSVG(S.here ? a.n : c.n, '', 300)}</svg></div>
-      <a href="#start" style="font-size:14px">Change where you’re from or live</a>
+      <div class="prof-who"><b>${esc(A.name)}</b><span>${esc(A.email)} · member since ${esc(since)}</span><span class="prof-route">From ${esc(fromLabel())} · ${S.moving ? 'moving to' : 'now in'} ${esc(S.here ? a.n : c.n)}</span></div>
+      <div class="prof-trip"><div style="width:70px">${stamp(o.lm || CULTURES[o.r].lm, o.hi, o.n, CULTURES[o.r].tone)}</div>${IC.arrow}<svg viewBox="-160 -160 320 320" style="width:86px" aria-label="${esc(S.here ? a.n : c.n)} postmark"><circle r="150" fill="#F7F9FC"/>${postmarkSVG(S.here ? a.n : c.n, '', 300)}</svg></div>
+      <a href="#start" class="rd-link">Change where you’re from or live</a>
       ${uniProfile()}
       <div class="stats"><div><b class="num">${S.stamps.length}</b><span>stamps</span></div><div><b class="num">${cults.size}</b><span>cultures</span></div><div><b class="num">${Object.keys(S.sent).length}</b><span>requests</span></div><div><b class="num">${Object.keys(S.threads).length}</b><span>chats</span></div></div>
       ${vfyNote()}
     </section>
-    <form id="prof-form" aria-label="Edit profile">
+    <div class="prof-main">
+    <form id="prof-form" class="sheet" aria-label="Edit profile">
+      <div class="mini-h"><h2>Your details</h2></div>
       <label class="field" for="pf-name">Name<input id="pf-name" autocomplete="name" maxlength="60" value="${esc(A.name)}"><span class="hint">Shown to other members.</span></label>
       <label class="field" for="pf-langs">Languages you speak<input id="pf-langs" maxlength="120" placeholder="e.g. Hindi, Tamil, English" value="${esc((A.langs || []).join(', '))}"><span class="hint">Separate with commas. People who share one get matched first.</span></label>
       <label class="field" for="pf-about">About you<textarea id="pf-about" maxlength="240" placeholder="What you do, what you miss from home, what you want to try here.">${esc(A.about || '')}</textarea></label>
-      <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:14px;margin-bottom:8px">Looking for</legend>
+      <fieldset class="prof-look"><legend>Looking for</legend>
         <div class="chips">${LOOKING.map(l => `<button type="button" class="chip" data-look="${esc(l)}" aria-pressed="${(A.looking || []).indexOf(l) >= 0}">${esc(l)}</button>`).join('')}</div></fieldset>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="submit">Save profile</button><button type="button" class="btn ghost" data-logout>Log out</button></div>
+      <div class="prof-acts"><button class="btn" type="submit">Save profile</button><button type="button" class="rd-link" data-logout>Log out</button></div>
     </form>
-  </div>
   ${pidSection()}
   ${rsCard()}
   <section class="sheet pstamps" id="stamps" aria-labelledby="ps-h" tabindex="-1">
@@ -2634,6 +2635,8 @@ function profile() {
     ${S.stamps.length ? `<div class="pst-grid">${S.stamps.slice().reverse().map((x, i) => `<figure>${inkStamp(x, i)}<figcaption><b>${esc(x.title)}</b><span>${esc(new Date(x.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))}${isReg(x.id) ? ' · registered' : ''}</span></figcaption></figure>`).join('')}</div>`
       : `<p class="pst-none">No stamps yet. Register for an event on its host’s page and its stamp lands here. <a href="#events">Find an event</a></p>`}
   </section>
+    </div>
+  </div>
   <button type="button" class="btn ghost mlogout" data-logout>Log out</button>`;
 }
 // ---------- Photo ID (private; for verification) ----------
@@ -3233,11 +3236,11 @@ function msgHome(names) {   // the open sidebar: Online now / All messages
       <div class="mcalls"><b>Calls</b><label class="mav"><i class="pres ${av}" aria-hidden="true"></i><span class="sr">Your call availability</span><select data-callav>${CALL_AV.map(o => `<option value="${o[0]}" ${o[0] === av ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label></div>
     </div>
     ${tab === 'online' ? `<div class="mscroll">
-      <p class="mkick">Active now · ${on.length} online</p>
+      <h3 class="mkick">Active now <span>${on.length} online</span></h3>
       <ul class="mstrip" aria-label="Active now">${on.map(p => `<li data-q="${esc((p.n + ' ' + (ORIGINS[p.o] || {}).n).toLowerCase())}"><button type="button" data-dm="${esc(p.n)}" aria-label="Message ${esc(p.n)}, online">${pav(p.n, 'on', true)}<span>${esc(p.n.split(' ')[0])}</span></button></li>`).join('')}</ul>
       <ul class="mppl" aria-label="People">${list.map(row).join('')}</ul></div>`
       : `<div class="mscroll"><ul class="mppl" aria-label="Conversations">${threads || '<li class="mnone">No conversations yet. Say hi to someone who’s online.</li>'}</ul></div>`}
-    <p class="mfine">Who’s online and conversations are samples in this prototype. Translate any message with one tap.</p></aside>`;
+    <p class="mfine rd-note">Who’s online and conversations are samples in this prototype. Translate any message with one tap.</p></aside>`;
 }
 function messagesRail() {
   const u = unread(), names = Object.keys(S.threads).slice(0, 4);
@@ -4187,7 +4190,7 @@ function mnavHTML(page) {
   const cur = S.msgOpen ? 'inbox' : page === 'feed' || page === 'home' ? 'home' : page === 'profile' ? 'you' : 'explore', u = unread();
   const a = (k, href, lab) => `<a href="${href}" ${cur === k ? 'aria-current="page"' : ''} ${k === 'inbox' ? 'data-minbox' : ''} aria-label="${lab}${k === 'inbox' && u ? ', ' + u + ' unread' : ''}"><span class="mn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${MNAV_IC[k]}"/></svg>${k === 'inbox' && u ? `<span class="badge">${u}</span>` : ''}</span><span>${lab}</span></a>`;
   return a('home', '#feed', 'Home') + a('explore', '#explore', 'Explore')
-    + `<button type="button" class="mn-make" data-mcreate aria-haspopup="dialog" aria-label="Make something: a photo moment, a listing, or ask Caravan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`
+    + `<button type="button" class="mn-make" data-mcreate aria-haspopup="dialog" aria-label="Make something: a photo moment, a listing, or ask Caravan"><span class="mn-plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span aria-hidden="true">New</span></button>`
     + a('inbox', '#messages', 'Inbox') + a('you', '#profile', 'You');
 }
 // Stories row on the phone feed: your moment for today (BeReal-style, once a day), then your chats and who's online.
@@ -4454,13 +4457,14 @@ function openThread(n, first) {
   if (!S.threads[n]) S.threads[n] = first ? [first] : [];
   S.openThread = n; S.panelThread = true; S.msgOpen = true; save(); if (document.getElementById('main')) msgRerender('#cmp'); else location.hash = '#people';
 }
-function personCard(p) {
-  const o = ORIGINS[p.o], sent = S.sent[p.n];
-  return `<article class="pc"><div><h3>${esc(p.n)}</h3><div class="from">From ${esc(o.n)} · in ${esc(p.city)} since ${esc(p.since)}</div></div>
-    <div class="st">${countryStamp(o)}</div>
-    <p>${esc(p.about)}</p>
-    <div class="tags">${p.langs.map(l => `<span class="tag">${esc(l)}</span>`).join('')}${p.wants.map(w => `<span class="tag gold">${esc(w)}</span>`).join('')}</div>
-    <div class="acts">${conns().indexOf(p.n) >= 0 ? '<span class="tag conn">✓ Connected</span>' : sent ? '<span class="sent">Request sent</span>' : `<button type="button" class="btn small" data-connect="${esc(p.n)}">Connect</button>`}<button type="button" class="btn small ghost" data-msg="${esc(p.n)}">Say ${esc(o.hi)}</button><span class="sample" style="margin-left:auto">Sample</span></div></article>`;
+function personCard(p) {   // Par Avion redesign (Nov 22, 2026): name + origin, stamp, bio, "Speaks" / "Looking for" rows, one red action
+  const o = ORIGINS[p.o], sent = S.sent[p.n], conn = conns().indexOf(p.n) >= 0;
+  const row = (k, lab, L, cls) => L.length ? `<div class="pc-row ${k}"><dt>${lab}</dt><dd><ul>${L.map(x => `<li class="tag${cls}">${esc(x)}</li>`).join('')}</ul></dd></div>` : '';
+  return `<article class="pc"><header class="pc-h"><h3>${esc(p.n)}</h3><div class="from">From ${esc(o.n)} · in ${esc(p.city)} since ${esc(p.since)}</div></header>
+    <div class="st">${countryStamp(o)}<span class="sample">Sample</span></div>
+    <p class="pc-bio">${esc(p.about)}</p>
+    <dl class="pc-tags">${row('pc-langs', 'Speaks', p.langs, '')}${row('pc-wants', 'Looking for', p.wants, ' gold')}</dl>
+    <div class="acts">${conn ? `<span class="pc-state conn" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Connected</span>` : sent ? '<span class="sent">Request sent</span>' : `<button type="button" class="btn small" data-connect="${esc(p.n)}">Connect</button>`}<button type="button" class="btn small${conn ? '' : ' ghost'}" data-msg="${esc(p.n)}">Say <bdi>${esc(o.hi)}</bdi></button></div></article>`;
 }
 // ================= YOUR NETWORK: jobs and events your connections are going for =================
 // Community-only: you mark jobs you're "considering" or "applied" to; your connections (only them) see that, and the
@@ -4538,7 +4542,7 @@ function people() {
   return `<div class="pagehead"><div><h1>People</h1><p>Verified members in ${esc(city().n)}. Meet your own, and cross over: language swaps, kitchens, cricket, dabke.</p></div>
     <div class="chips" role="group" aria-label="Show">${[['all','Everyone'],['mine',mineLabel],['other','Other cultures']].map(m => `<button type="button" class="chip" data-pm="${m[0]}" aria-pressed="${mode === m[0]}">${esc(m[1])} <span class="pp-n">${n(m[0])}</span></button>`).join('')}</div></div>
     <div class="people">${list.map(personCard).join('') || empty}</div>
-    <p style="color:var(--mute);font-size:14px">These members are samples for the prototype. On Caravan, everyone verifies before they can connect or message.</p>`;
+    <p class="rd-note">These members are samples for the prototype. On Caravan, everyone verifies before they can connect or message.</p>`;
 }
 // Where an event is: its university campus (IPEDS coordinates) or, failing that, a venue that's on the map (places.json).
 const EVLL = {}, EVSC = {};
@@ -6499,12 +6503,12 @@ function cbRender(focusSel) {
   if (!host) { host = document.createElement('div'); host.id = 'evd'; document.body.appendChild(host); cbBind(host); }
   const lc = cbLang(), langs = CB_LANGS(), home = cbHome(), prevList = host.querySelector('.cb-list'), atBottom = !prevList || prevList.scrollHeight - prevList.scrollTop - prevList.clientHeight < 40;
   host.innerHTML = `<div class="evd-bg cb-bg" data-evdclose></div><aside class="evd cbd${fresh ? '' : ' still'}" role="dialog" aria-modal="true" aria-labelledby="evd-h">
-    <div class="evd-bar"><span class="evd-kick">PAR AVION · CARAVAN GUIDE</span><button type="button" class="ib" data-evdclose aria-label="Close the guide"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <header class="cb-head"><h2 id="evd-h" tabindex="-1">Ask Caravan</h2>
-      <div class="cb-opts"><label for="cb-lang">Language<select id="cb-lang">${wlOptions(lc, [home, 'en'])}</select></label>
+    <div class="evd-bar cb-bar"><h2 id="evd-h" tabindex="-1">Ask Caravan</h2>${CB.turns.length ? '<button type="button" class="rd-link" data-cbnew>Clear</button>' : ''}<button type="button" class="ib" data-evdclose aria-label="Close the guide"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <!-- Par Avion redesign (Nov 22, 2026; was the "PAR AVION · CARAVAN GUIDE" kicker + a settings block): language and voice settings sit in one disclosure so the conversation leads -->
+    <details class="cb-set"${CB.setOpen ? ' open' : ''}><summary><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Language and voice</span><span class="cb-set-v">${esc(cbName(lc))}</span></summary>
+      <div class="cb-opts"><label class="cb-lang" for="cb-lang"><span>Language</span><select id="cb-lang">${wlOptions(lc, [home, 'en'])}</select></label>
         <label class="cb-tg"><input type="checkbox" id="cb-speak" ${S.cb.read ? 'checked' : ''}> Read answers aloud</label>
-        ${(() => { const st = cbMicStatus(); return `<button type="button" class="cb-mictg" role="switch" data-cbmictg data-st="${st}" aria-checked="${st === 'on'}">${MIC}<span>Microphone</span><span class="cb-mictg-k" aria-hidden="true"></span><span class="cb-mictg-s">${{ on: 'On', off: 'Off', blocked: 'Blocked', ask: 'Off', none: 'Not here' }[st]}</span></button>`; })()}
-        ${CB.turns.length ? '<button type="button" class="linkbtn" data-cbnew>Clear</button>' : ''}</div></header>
+        ${(() => { const st = cbMicStatus(); return `<button type="button" class="cb-mictg" role="switch" data-cbmictg data-st="${st}" aria-checked="${st === 'on'}">${MIC}<span>Microphone</span><span class="cb-mictg-k" aria-hidden="true"></span><span class="cb-mictg-s">${{ on: 'On', off: 'Off', blocked: 'Blocked', ask: 'Off', none: 'Not here' }[st]}</span></button>`; })()}</div></details>
     <ol class="cb-list" aria-live="polite" aria-label="Answers">${cbBubbles() || `<li class="cb-empty"><p>Ask or tell Caravan anything, by voice or typing: find events, jobs, deals and people, or have it message someone, set up a meetup, connect, or RSVP for you.</p><div class="chips">${CB_EXAMPLES().map(q => `<button type="button" class="chip" data-cbq="${esc(q)}">${esc(q)}</button>`).join('')}</div></li>`}</ol>
     <div class="cb-foot">
       ${CB.speaking ? '<button type="button" class="btn small ghost cb-stop" data-cbstop>■ Stop reading</button>' : ''}
@@ -6515,7 +6519,7 @@ function cbRender(focusSel) {
       ${wlLatin(lc) ? '' : `<div class="cb-wl"><button type="button" class="linkbtn" data-wlconv="cb">Convert to ${esc(wlNative(lc))}</button><span>${wlTip(lc)}</span></div>`}
       <p class="cb-fine">AI answers from Caravan’s listings and can make mistakes. Check details on the event or job page before you go or apply.</p>
     </div></aside>`;
-  const list = host.querySelector('.cb-list'); if (atBottom) list.scrollTop = list.scrollHeight;
+  const list = host.querySelector('.cb-list'); if (atBottom && CB.turns.length) list.scrollTop = list.scrollHeight;
   const f = focusSel && host.querySelector(focusSel); if (f) f.focus();
   return host;
 }
@@ -7033,6 +7037,7 @@ function cbBind(host) {
     if (t.dataset.cbsay) { const m = CB.turns[+t.dataset.cbsay]; if (m) cbSpeak(m.reply); return; }
     if (t.hasAttribute('data-cbnew')) { if (CB.ctl) CB.ctl.abort(); cbStopSpeaking(); CB.busy = false; CB.turns = []; cbSave(); cbRender('#cb-in'); }
   });
+  host.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('cb-set')) CB.setOpen = e.target.open; }, true);   // keep the settings disclosure open across redraws
   host.addEventListener('change', e => {
     if (e.target.id === 'cb-lang') { const v = (document.getElementById('cb-in') || {}).value || ''; S.cb.lang = e.target.value; store.set('cb', S.cb); cbRender('#cb-lang'); const i = document.getElementById('cb-in'); if (i) i.value = v; }
     if (e.target.id === 'cb-speak') { S.cb.read = S.cb.speak = e.target.checked; CB.mute = false; store.set('cb', S.cb); if (!S.cb.speak) cbStopSpeaking(); }
