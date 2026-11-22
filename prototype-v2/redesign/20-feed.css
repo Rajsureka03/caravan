@@ -13,7 +13,7 @@
 .rd-ftabs{display:flex;flex-direction:column;gap:2px;padding:6px;border:1px solid var(--rule);border-radius:var(--r-panel);background:var(--paper)}
 .rd-ftabs button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:0;border-radius:var(--r-btn-sm);background:none;color:var(--blue);font:700 15px/1.2 var(--body);text-align:left;cursor:pointer;transition:background-color 150ms var(--ease)}
 .rd-ftabs button:hover{background:var(--tint-blue)}
-.rd-ftabs button[aria-selected=true]{background:var(--blue);color:#fff}
+.rd-ftabs button[aria-selected=true]{background:var(--blue-fill);color:#fff}
 .rd-ftabs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .rd-ftabs svg{flex:none}
 .rd-ft-n{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--gold);color:var(--ink);font-size:12px;font-weight:800;display:grid;place-items:center}
@@ -62,12 +62,12 @@
 @media (min-width:761px){
   .rd-feed .reels{align-items:center}
   .rd-feed .reel{overflow:visible;background:transparent;margin-right:72px}
-  .rd-feed .rl-media{border-radius:var(--r-panel);overflow:hidden;background:var(--ink)}
+  .rd-feed .rl-media{border-radius:var(--r-panel);overflow:hidden;background:var(--ink-fill)}
   .rd-feed .rl-shade{border-radius:var(--r-panel)}
   .rd-feed .rl-sheet{border-radius:var(--r-panel)}
   .rd-feed .rl-acts,.rd-feed .rl-acts.playing{top:auto;bottom:0;right:-72px;width:60px;gap:12px}
   .rd-feed .rl-acts .rl-a{min-width:60px;color:var(--mute);text-shadow:none;font-size:12px;font-weight:700;gap:4px;text-decoration:none}
-  .rd-feed .rl-acts .rl-a svg{width:48px;height:48px;padding:12px;box-sizing:border-box;border-radius:50%;background:#fff;border:1.5px solid var(--rule);color:var(--blue);filter:none;transition:background-color 150ms var(--ease),border-color 150ms var(--ease),transform 150ms var(--ease)}
+  .rd-feed .rl-acts .rl-a svg{width:48px;height:48px;padding:12px;box-sizing:border-box;border-radius:50%;background:var(--card);border:1.5px solid var(--rule);color:var(--blue);filter:none;transition:background-color 150ms var(--ease),border-color 150ms var(--ease),transform 150ms var(--ease)}
   .rd-feed .rl-acts .rl-a:hover svg{border-color:var(--blue)}
   .rd-feed .rl-acts .rl-a.love svg{stroke:var(--blue)}
   .rd-feed .rl-acts .rl-a.love[aria-pressed=true] svg{background:var(--tint-red);border-color:var(--tint-red-line);fill:var(--red);stroke:var(--red)}
@@ -117,8 +117,8 @@
   .rd-feed .mst.me .mst-ring,.rd-feed .mst.new .mst-ring{animation:none;background:conic-gradient(from 200deg,var(--gold),var(--red),var(--blue),var(--gold))}
   .rd-feed .mst.me.done .mst-ring{background:var(--rule)}
   .rd-feed .mst.new b{font-weight:800}
-  .rd-feed .mst-ring>i{width:22px;height:22px;font-size:12px;background:var(--blue)}
-  .rd-feed .mst.me:not(.done) .mst-ring>i{background:var(--red)}
+  .rd-feed .mst-ring>i{width:22px;height:22px;font-size:12px;background:var(--blue-fill)}
+  .rd-feed .mst.me:not(.done) .mst-ring>i{background:var(--red-fill)}
   .rd-feed .mst:focus-visible{outline:none}
   .rd-feed .mst:focus-visible .mst-ring{outline:3px solid var(--gold);outline-offset:2px}
   /* tabs: two underline tabs (Saved, Tagged and My journal open from You) */

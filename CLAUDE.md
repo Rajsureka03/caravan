@@ -214,3 +214,4 @@ skill `.agents/skills/apple-hig/` (linked as `.claude/skills/apple-hig`). Liquid
 body text uses the system font stack. Audit tooling: scratchpad `hig/audit.mjs` (tap sizes,
 names, contrast, tiny text, text zoom). Fixes applied in `prototype-v2/redesign/70-hig.css`. Open: convert the 661 px font
 sizes to rem (text doesn't follow the browser text-size setting yet); dark mode (needs a dark Par Avion palette).
+- **Dark mode (Nov 22, 2026, branch `design/liquid-glass-hybrid`, `prototype-v2/redesign/90-dark.css`):** System/Light/Dark in Profile › Appearance (`caravanTheme.get/set`, store `caravan2.theme`, boot script before the first <style>). New CSS must use `--blue-fill`/`--red-fill`/`--ink-fill`/`--card` for backgrounds and `--blue`/`--red-text`/`--ink` for text; never `background:#fff` or `background:var(--blue)`. Dark scan: scratchpad `hig/dark-scan.mjs` (light surfaces + contrast on every screen). Backup: `backups/src-pre-dark.html`.

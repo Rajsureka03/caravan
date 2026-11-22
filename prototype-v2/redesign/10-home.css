@@ -88,7 +88,7 @@
 .pg-home .cl-dots{height:6px}
 .pg-home .cl-dots i.me:not(:empty),.pg-home .cl-dots i.ot:not(:empty){height:10px;line-height:10px;min-width:11px;font-size:8.5px}
 .pg-home .calw.one .cl-agenda h3{font-size:20px}
-.pg-home .cl-list{border-radius:10px;border-top-width:3px;background:#fff}
+.pg-home .cl-list{border-radius:10px;border-top-width:3px;background:var(--card)}
 .pg-home .cl-list h4{font-size:12px}
 
 /* ---------- culture stamps row ---------- */
@@ -130,10 +130,10 @@
   /* tiles: one paper card each; the section colour lives in the icon stamp, not the whole fill */
   .pg-explore .mtiles{gap:10px}
   .pg-explore .mtile{min-height:0;padding:14px;gap:4px;border-radius:var(--r-card);background:var(--paper)!important;border:1px solid var(--rule);color:var(--ink)!important}
-  .pg-explore .mtile .mt-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;margin-bottom:8px;color:#fff;background:var(--blue);opacity:1}
-  .pg-explore .mtile.t-red .mt-ic{background:var(--red)}
+  .pg-explore .mtile .mt-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;margin-bottom:8px;color:#fff;background:var(--blue-fill);opacity:1}
+  .pg-explore .mtile.t-red .mt-ic{background:var(--red-fill)}
   .pg-explore .mtile.t-gold .mt-ic{background:var(--gold);color:var(--ink)}
-  .pg-explore .mtile.t-ink .mt-ic{background:var(--ink)}
+  .pg-explore .mtile.t-ink .mt-ic{background:var(--ink-fill)}
   .pg-explore .mtile svg{width:22px;height:22px;margin:0}
   .pg-explore .mtile b{font-size:22px;color:var(--blue);line-height:1.05}
   .pg-explore .mtile>span:last-child{font-size:14px;line-height:1.35;color:var(--mute);opacity:1}

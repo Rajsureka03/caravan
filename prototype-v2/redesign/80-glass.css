@@ -76,9 +76,9 @@ svg[viewBox="0 0 24 24"][stroke]:not([stroke="none"]),svg[viewBox="0 0 24 24"] [
 }
 /* People who ask for less transparency or more contrast get solid surfaces with a clear border (the Par Avion look) */
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
-  .app-head{background:var(--blue)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .app-head{background:var(--blue-fill)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .bnav,.evm,.bellp,.fx-pop,.evd.cbd{background:var(--paper)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--rule)!important}
-  .toast,.fx-pbtn{background:var(--ink)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .toast,.fx-pbtn{background:var(--ink-fill)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .rl-prompt,.rl-src,.rl-acts button,.rl-acts a{background:rgba(0,0,0,.75)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
 @media (max-width:600px){ .evd.cbd{border-radius:var(--r-sheet) var(--r-sheet) 0 0} }

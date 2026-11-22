@@ -79,7 +79,7 @@
 .oc-for{margin:2px 0 14px;color:#C7D4F2;font-size:14px;font-weight:600}
 .oc-schools{background:var(--paper);border-radius:var(--r-panel);padding:22px 24px}
 .oc-schools h3{font-size:24px}
-.oc-schools li{border:1px solid var(--rule);border-radius:var(--r-card);background:#fff;padding:14px 16px;gap:10px}
+.oc-schools li{border:1px solid var(--rule);border-radius:var(--r-card);background:var(--card);padding:14px 16px;gap:10px}
 .oc-sch b{display:block}
 .oc-acts .btn{display:inline-flex;align-items:center;gap:6px}
 .oc-h2{font-size:28px;color:var(--blue-ink);margin:10px 0 0}

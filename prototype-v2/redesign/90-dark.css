@@ -1,0 +1,100 @@
+/* Dark mode, foundation (Nov 22, 2026): "night airmail". html[data-theme=dark] is set by the boot script at the top of
+   src.html (System by default, following the device; Light or Dark from Profile › Appearance).
+   Light-mode values of the split fill/text tokens are defined here too, so these names exist in both themes.
+   Per-screen dark fixes live in redesign/9N-dark-<area>.css. */
+:root{
+  --blue-fill:#1F3D8C; --red-fill:#D7262E; --ink-fill:#16181D; --card:#fff;
+  --red-text:var(--red); --on-gold:#16181D; --stripe-blue:#1F3D8C; --stripe-red:#D7262E; --stripe-paper:#F7F9FC;
+}
+html[data-theme=dark]{
+  color-scheme:dark;
+  /* surfaces */
+  --sheet:#0B1220; --paper:#141D30; --card:#1A2440; --rule:#2E3E63;
+  /* text */
+  --ink:#E8EDF6; --mute:#A9B5CB;
+  /* Caravan blue: light for text, links, outlines and headings; deep for fills behind white (and gold) text */
+  --blue:#9DB8FF; --blue-deep:#C3D3FF; --blue-ink:#DCE5FF; --blue-fill:#27449E;
+  /* airmail red: the fill stays; text uses a lighter red that reads on navy */
+  --red:#FF7A80; --red-text:#FF8A90; --red-fill:#D7262E; --red-deep:#FFA3A8;
+  --gold:#F6C342; --gold-deep:#F6C342; --on-gold:#16181D;
+  --ink-fill:#26324F;
+  /* tints */
+  --tint-blue:#1E2C52; --tint-red:#3A1820; --tint-red-line:#6B2A33; --tint-gold:#3A3014; --tint-gold-line:#6B5520;
+  /* glass */
+  --glass-bg:rgba(20,29,48,.72); --glass-menu-bg:rgba(20,29,48,.9); --glass-thick-bg:rgba(20,29,48,.9);
+  --glass-tint-bg:rgba(20,42,102,.88); --glass-ink-bg:rgba(38,50,79,.86);
+  --glass-edge:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08);
+  --glass-shadow:0 12px 32px -14px rgba(0,0,0,.6),0 2px 6px -2px rgba(0,0,0,.4);
+}
+html[data-theme=dark] body{background:var(--sheet);color:var(--ink)}
+html[data-theme=dark] ::selection{background:var(--gold);color:#16181D}
+html[data-theme=dark]{scrollbar-color:#3A4C78 var(--sheet)}
+html[data-theme=dark] ::-webkit-scrollbar-track{background:var(--sheet)}
+html[data-theme=dark] ::-webkit-scrollbar-thumb{background:#3A4C78;border-color:var(--sheet)}
+
+/* The airmail stripe keeps its real colours */
+html[data-theme=dark] .chevrons{background:repeating-linear-gradient(-45deg,var(--stripe-red) 0 14px,var(--stripe-paper) 14px 21px,var(--stripe-blue) 21px 35px,var(--stripe-paper) 35px 42px)}
+
+/* Top bar: deep blue; the current tab is a light pill with deep-blue text */
+html[data-theme=dark] .app-head{background:#142A66}
+html[data-theme=dark] .tabs a{color:#C9D6F5}
+html[data-theme=dark] .tabs a[aria-current=page],html[data-theme=dark] .fx-tabind{background:#E8EDF6;color:#142A66}
+html[data-theme=dark] .app-head .word{color:#fff}
+
+/* Buttons: red keeps a dark pressed edge; blue fills stay deep; ghosts outline in light blue */
+html[data-theme=dark] .btn{box-shadow:0 2px 0 #8E1219,0 10px 22px -12px rgba(0,0,0,.7)}
+html[data-theme=dark] .btn:hover{box-shadow:0 3px 0 #8E1219,0 14px 26px -12px rgba(0,0,0,.75)}
+html[data-theme=dark] .btn.blue{box-shadow:0 2px 0 #142A66,0 10px 22px -12px rgba(0,0,0,.7)}
+html[data-theme=dark] .btn.ghost{background:transparent;color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+html[data-theme=dark] .btn.ghost:hover{background:rgba(157,184,255,.1)}
+html[data-theme=dark] .btn.regd{color:#7FD99A;box-shadow:inset 0 0 0 2px #7FD99A}
+
+/* Chips, segmented controls, toggles */
+html[data-theme=dark] .chip{border-color:var(--blue);color:var(--blue)}
+html[data-theme=dark] .chip[aria-pressed=true],html[data-theme=dark] .seg button[aria-pressed=true],html[data-theme=dark] .seg button[aria-selected=true]{background:var(--blue-fill);border-color:var(--blue-fill);color:#fff}
+html[data-theme=dark] .seg{background:var(--paper);border-color:var(--rule)}
+html[data-theme=dark] .rd-toggle{background:var(--card);border-color:var(--rule);color:var(--blue)}
+html[data-theme=dark] .rd-toggle[aria-pressed=true]{background:var(--tint-blue);border-color:var(--blue)}
+
+/* Tags and badges */
+html[data-theme=dark] .tag{background:var(--card);border-color:var(--rule);color:var(--ink)}
+html[data-theme=dark] .tag.red{background:var(--tint-red);border-color:var(--tint-red-line);color:#FFB3B7}
+html[data-theme=dark] .tag.gold{background:var(--tint-gold);border-color:var(--tint-gold-line);color:#F8D978}
+html[data-theme=dark] .tag.conn{background:#173326;border-color:#2C5B43;color:#8FE0AE}
+html[data-theme=dark] .badge,html[data-theme=dark] .tier-chip{color:var(--on-gold)}
+
+/* Form fields */
+html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea{background-color:var(--card);color:var(--ink);border-color:var(--blue)}
+html[data-theme=dark] input::placeholder,html[data-theme=dark] textarea::placeholder{color:#8B98B2}
+html[data-theme=dark] .field input,html[data-theme=dark] .field textarea{background:var(--card)}
+
+/* Toasts, drawers, overlays */
+html[data-theme=dark] .toast{color:#fff}
+html[data-theme=dark] .evd{background:var(--paper);color:var(--ink)}
+html[data-theme=dark] .evd-bg{background:rgba(2,6,16,.6)}
+
+/* Phone tab bar and back link */
+html[data-theme=dark] .bnav{background:var(--paper);border-color:var(--rule)}
+html[data-theme=dark] .bnav a,html[data-theme=dark] .bnav button{color:#C9D6F5}
+html[data-theme=dark] .mback{background:rgba(11,18,32,.9);color:var(--blue)}
+
+/* The New look switch and its panel */
+html[data-theme=dark] .fx-pop{color:var(--ink)}
+
+/* Profile › Appearance */
+.prof-theme .hint{margin:0 0 12px;color:var(--mute);font-size:14px}
+
+/* Things that are physical objects in the Par Avion world stay light, like real paper, in dark mode:
+   the passport book, deal coupons, gold avatars and labels. Inside them the light-mode colours come back. */
+html[data-theme=dark] :is(.book,.dc-c,.cl-hol,.npc-home,.tier-chip,.mt-ic,.pav.t-gold,.avatar,.mk-rib.bundle,.rl-src.cv){
+  --ink:#16181D;--mute:#4B5568;--blue:#1F3D8C;--blue-deep:#142A66;--blue-ink:#0E1F4D;--red:#D7262E;--red-text:#A8161D;--red-deep:#A8161D;
+  --rule:#C9D3E3;--paper:#F7F9FC;--card:#fff;--sheet:#E9EEF5;color:var(--ink)}
+html[data-theme=dark] .dc-c .dc-k{color:#8E1219}
+
+/* Blue panels (neighbourhood market, food passport): deep fill so white and gold text read */
+html[data-theme=dark] .fpass{background:repeating-linear-gradient(-45deg,var(--stripe-red) 0 14px,var(--stripe-paper) 14px 21px,var(--stripe-blue) 21px 35px,var(--stripe-paper) 35px 42px) left bottom/100% 8px no-repeat,var(--blue-fill)}
+html[data-theme=dark] .mkpass .fst,html[data-theme=dark] .fst{color:#DCE4F5}
+
+/* Green "open now" and "verified" labels, lightened for navy */
+html[data-theme=dark] .sv-ver{color:#6FD69A}
+html[data-theme=dark] .vopen.on{color:#7BDB98}

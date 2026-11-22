@@ -15,7 +15,7 @@
 .btn[disabled],.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed;transform:none}
 .btn.ghost:active{transform:translateY(1px)}
 /* Status toggle (I'm going, Considering, Saved...): a pill that shows its state in form, not a second filled button */
-.rd-toggle{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1.5px solid var(--rule);border-radius:999px;background:#fff;color:var(--blue);font-weight:700;font-size:14px;white-space:nowrap;transition:background-color 150ms var(--ease),border-color 150ms var(--ease)}
+.rd-toggle{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1.5px solid var(--rule);border-radius:999px;background:var(--card);color:var(--blue);font-weight:700;font-size:14px;white-space:nowrap;transition:background-color 150ms var(--ease),border-color 150ms var(--ease)}
 .rd-toggle:hover{border-color:var(--blue)}
 .rd-toggle[aria-pressed=true]{background:var(--tint-blue);border-color:var(--blue)}
 .rd-toggle svg{width:16px;height:16px;flex:none}

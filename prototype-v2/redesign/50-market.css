@@ -62,7 +62,7 @@
 .item.mk .bd{padding:14px 20px 20px;gap:8px}
 .item.mk .mk-cat{align-items:center}
 .item.mk .mk-cat .sample{margin-left:auto;font-size:11px;padding:1px 6px}
-.item.mk .mk-seller{border-radius:var(--r-btn-sm);background:#fff}
+.item.mk .mk-seller{border-radius:var(--r-btn-sm);background:var(--card)}
 .item.mk .acts{padding-top:10px;gap:8px}
 .item.mk .mk-msg{margin-left:auto}
 .mk-rib{top:14px}

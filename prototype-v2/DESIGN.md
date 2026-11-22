@@ -86,4 +86,11 @@ universal (the installed `apple-hig` skill in `.agents/skills/apple-hig/`, web g
   changes only. Body text and controls use the system font (`system-ui, -apple-system, …`: San Francisco on Apple
   devices); SF Pro/Compact/Mono and SF Symbols are never bundled (licence). One icon weight: 24-unit icons at stroke 2,
   round caps. Even-width numerals for counts, badges, dates and prices.
-- **Dark mode:** not designed yet (Par Avion defines a light palette only). Open founder decision.
+- **Dark mode, "night airmail" (Nov 22, 2026, `redesign/90-dark.css`):** follows the device by default; Profile ›
+  Appearance offers System / Light / Dark (saved per device as `caravan2.theme`; a boot script at the top of src.html sets
+  `html[data-theme]` before styles load, so there's no flash). Palette: sheet #0B1220, paper #141D30, card #1A2440,
+  rule #2E3E63, ink #E8EDF6, mute #A9B5CB, blue text #9DB8FF / blue fill #27449E, red fill #D7262E / red text #FF8A90,
+  gold #F6C342 (dark text on gold). Fills and text use separate tokens (`--blue-fill`, `--red-fill`, `--ink-fill`,
+  `--card`) so a colour never has to be both. Physical objects (passport book, coupons, gold avatars and labels) stay
+  light paper with their light-mode colours inside. The airmail stripe keeps its real colours. Checked: no text below
+  4.5:1 (3:1 large) on any screen, computer and phone.
