@@ -2326,6 +2326,9 @@ p.jb-ocfine{margin:-4px 0 0}
 @media (max-width:420px){
   .mkhead h1{font-size:34px}
 }
+/* Services: community requests sit before the providers in the page, so phones and screen readers reach them first;
+   on wide screens they stay in the right-hand column (founders' call, Nov 22, 2026) */
+@media (min-width:1001px){ .sv-grid>.sv-list{grid-column:1;grid-row:1} .sv-grid>.sv-reqs{grid-column:2;grid-row:1} }
 
 /* 60-people.css */
 /* Par Avion redesign, area 60 (Nov 22, 2026): People, Messages (rail + panel), Profile, Ask Caravan, app shell.
@@ -2542,6 +2545,10 @@ p.jb-ocfine{margin:-4px 0 0}
   .mback{min-height:44px;font-size:15px;font-weight:700}
   .mback:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 }
+/* Ask Caravan title block: the PAR AVION · CARAVAN GUIDE label stays above the title (founders' call, Nov 22, 2026) */
+.cbd .cb-bar .cb-titles{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding:4px 0}
+.cbd .cb-bar .cb-titles h2{flex:none}
+.cbd .cb-bar .evd-kick{font-size:12px;line-height:1}
 
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
@@ -2833,7 +2840,7 @@ function area() {
 }
 const evGroups = () => { const a = area(); return a ? a.data.ev : {}; };
 const evOrder = () => { const g = evGroups(); return Object.keys(CULTURES).filter(k => (g[k] || []).length); };
-const evN = (r) => { const a = area(); return a ? (a.data.n[r] || 0) : 0; };
+const evN = (r) => { const a = area(); return a ? ((evGroups()[r] || []).length) : 0; };   // Nov 22, 2026: the events actually listed (a.data.n counted ones that had already started or were merged)
 function useMyLocation(done) {
   if (!navigator.geolocation) { toast('Location isn’t available here. Pick your city instead.'); return; }
   navigator.geolocation.getCurrentPosition(p => { S.here = { lat: p.coords.latitude, lon: p.coords.longitude }; const nl = nearestLive([S.here.lon, S.here.lat]); if (!S.city) S.city = nl.c.id; save(); toast('Showing events near you: ' + nl.c.n + (nl.mi > 15 ? ' (' + Math.round(nl.mi) + ' mi away)' : '') + '.'); done && done(); },
@@ -4112,9 +4119,9 @@ function services() {
       <label class="msearch sv-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">Search services</span><input type="search" data-svq value="${esc(S.svQ || '')}" placeholder="Search: biryani chef, Mandarin, movers…" autocomplete="off"></label></div>
     <div class="sv-cats" role="group" aria-label="Kind of service"><button type="button" class="sv-cat" data-svcat="" aria-pressed="${!cat}"><span class="sv-ci">${svIcon('events').replace(/<path d="[^"]*"/, '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"')}</span><b>All</b><small>${inAud.length}</small></button>${cats.map(c => { const n = all.filter(x => x.cat === c.k).length; return `<button type="button" class="sv-cat" data-svcat="${c.k}" aria-pressed="${cat === c.k}"><span class="sv-ci">${svIcon(c.k)}</span><b>${esc(c.n)}</b><small>${n}</small></button>`; }).join('')}</div>
     ${cat && svCat(cat).lic ? `<p class="np-21">${esc(svCat(cat).n)} need a licence. In the real app, Caravan checks each provider’s licence before they’re listed; for visa questions, your school’s international student office (DSO) is the first stop.</p>` : ''}
-    <div class="sv-grid"><ul class="sv-list" aria-label="Providers">${L.map(card).join('') || '<li class="mnone">No one offers this yet. Post what you need and people who can help will see it.</li>'}</ul>
-      <aside class="sv-reqs" aria-labelledby="svr-h"><h2 id="svr-h">Community requests</h2><p>What people near you are looking for. Can you help? Message them.</p>
-        <ul>${reqs.slice(0, 8).map(r => `<li class="${r.mine ? 'me' : ''}">${svIcon(r.cat, 'sv-i')}<div><b>${esc(r.t)}</b><small>${esc(r.mine ? 'You' : r.by)} · ${esc(r.when || 'Flexible')}${r.budget ? ' · ' + esc(r.budget) : ''}${r.sample ? ' · Sample' : ''}</small></div>${r.mine ? '' : `<button type="button" class="btn small ghost" data-dm="${esc(r.by)}">I can help</button>`}</li>`).join('') || '<li class="mnone">No requests in this category yet.</li>'}</ul></aside></div>
+    <div class="sv-grid"><aside class="sv-reqs" aria-labelledby="svr-h"><h2 id="svr-h">Community requests</h2><p>What people near you are looking for. Can you help? Message them.</p>
+        <ul>${reqs.slice(0, 8).map(r => `<li class="${r.mine ? 'me' : ''}">${svIcon(r.cat, 'sv-i')}<div><b>${esc(r.t)}</b><small>${esc(r.mine ? 'You' : r.by)} · ${esc(r.when || 'Flexible')}${r.budget ? ' · ' + esc(r.budget) : ''}${r.sample ? ' · Sample' : ''}</small></div>${r.mine ? '' : `<button type="button" class="btn small ghost" data-dm="${esc(r.by)}">I can help</button>`}</li>`).join('') || '<li class="mnone">No requests in this category yet.</li>'}</ul></aside>
+      <ul class="sv-list" aria-label="Providers">${L.map(card).join('') || '<li class="mnone">No one offers this yet. Post what you need and people who can help will see it.</li>'}</ul></div>
     <p class="rd-note sv-note">Providers and requests are samples in this prototype. Payment is between you and the provider; meet in public the first time, and never pay before a licensed professional confirms they can take your case.</p></section>`;
 }
 // request / post / offer drawers (share the #evd host)
@@ -5588,7 +5595,8 @@ const evSorted = L => (S.evSort || 'soon') === 'near' ? L.slice().sort((a, b) =>
 function events() {
   const o = origin(), mine = o.r, a = area(), EV0 = evGroups(), regionOrder = evOrder();
   const EV = {}; Object.keys(EV0).forEach(r => { EV[r] = (EV0[r] || []).filter(evTimeOk); });
-  const tm = S.evTime || 'any', cnt = r => tm === 'any' ? evN(r) : EV[r].length, when = (EV_TIMES.find(x => x[0] === tm) || [0, ''])[1].toLowerCase();
+  const tm = S.evTime || 'any', cnt = r => EV[r].length,   // Nov 22, 2026: count what's listed (evN counted the whole area and could say 6 while showing 1)
+    when = (EV_TIMES.find(x => x[0] === tm) || [0, ''])[1].toLowerCase();
   if (S.culture !== 'all' && !EV0[S.culture]) S.culture = 'all';
   const regs = (S.culture === 'all' ? [mine].concat(regionOrder.filter(r => r !== mine)) : [S.culture]).filter(r => EV[r] && EV[r].length);
   const src = s => s ? ({ 'Campus Engage': 'campus groups', Localist: 'university calendar', iCal: 'calendar feed', Luma: 'Luma', Eventbrite: 'Eventbrite', Meetup: 'Meetup' })[s] || s : '';
@@ -7561,8 +7569,8 @@ function cbRender(focusSel) {
   if (!host) { host = document.createElement('div'); host.id = 'evd'; document.body.appendChild(host); cbBind(host); }
   const lc = cbLang(), langs = CB_LANGS(), home = cbHome(), prevList = host.querySelector('.cb-list'), atBottom = !prevList || prevList.scrollHeight - prevList.scrollTop - prevList.clientHeight < 40;
   host.innerHTML = `<div class="evd-bg cb-bg" data-evdclose></div><aside class="evd cbd${fresh ? '' : ' still'}" role="dialog" aria-modal="true" aria-labelledby="evd-h">
-    <div class="evd-bar cb-bar"><h2 id="evd-h" tabindex="-1">Ask Caravan</h2>${CB.turns.length ? '<button type="button" class="rd-link" data-cbnew>Clear</button>' : ''}<button type="button" class="ib" data-evdclose aria-label="Close the guide"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <!-- Par Avion redesign (Nov 22, 2026; was the "PAR AVION · CARAVAN GUIDE" kicker + a settings block): language and voice settings sit in one disclosure so the conversation leads -->
+    <div class="evd-bar cb-bar"><div class="cb-titles"><span class="evd-kick">PAR AVION · CARAVAN GUIDE</span><h2 id="evd-h" tabindex="-1">Ask Caravan</h2></div>${CB.turns.length ? '<button type="button" class="rd-link" data-cbnew>Clear</button>' : ''}<button type="button" class="ib" data-evdclose aria-label="Close the guide"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <!-- Par Avion redesign (Nov 22, 2026): language and voice settings sit in one disclosure so the conversation leads; the PAR AVION label stays (founders' call) -->
     <details class="cb-set"${CB.setOpen ? ' open' : ''}><summary><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Language and voice</span><span class="cb-set-v">${esc(cbName(lc))}</span></summary>
       <div class="cb-opts"><label class="cb-lang" for="cb-lang"><span>Language</span><select id="cb-lang">${wlOptions(lc, [home, 'en'])}</select></label>
         <label class="cb-tg"><input type="checkbox" id="cb-speak" ${S.cb.read ? 'checked' : ''}> Read answers aloud</label>

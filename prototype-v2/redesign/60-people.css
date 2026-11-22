@@ -212,3 +212,7 @@
   .mback{min-height:44px;font-size:15px;font-weight:700}
   .mback:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 }
+/* Ask Caravan title block: the PAR AVION · CARAVAN GUIDE label stays above the title (founders' call, Nov 22, 2026) */
+.cbd .cb-bar .cb-titles{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding:4px 0}
+.cbd .cb-bar .cb-titles h2{flex:none}
+.cbd .cb-bar .evd-kick{font-size:12px;line-height:1}

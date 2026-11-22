@@ -172,3 +172,6 @@
 @media (max-width:420px){
   .mkhead h1{font-size:34px}
 }
+/* Services: community requests sit before the providers in the page, so phones and screen readers reach them first;
+   on wide screens they stay in the right-hand column (founders' call, Nov 22, 2026) */
+@media (min-width:1001px){ .sv-grid>.sv-list{grid-column:1;grid-row:1} .sv-grid>.sv-reqs{grid-column:2;grid-row:1} }
