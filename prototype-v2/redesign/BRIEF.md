@@ -62,3 +62,6 @@ stamped card, and each card asks for one thing in red.
 `--r-btn 6px`, `--r-btn-sm 8px`, `--r-input 10px`, `--r-card 12px`, `--r-panel 14px`, `--pad-card`, `--gap-card`;
 classes `.rd-toggle` (pill toggle with aria-pressed), `.rd-link` (tertiary text action), `.rd-note` (fine print),
 `details.rd-how` (disclosure for method notes). `.btn`, `.btn.small`, `.btn.ghost`, `.chip`, `.tag`, `.seg` exist in src.html.
+
+## Apple HIG rules
+Every change also follows DESIGN.md §10 (Apple HIG inside Par Avion): 44px phone tap targets, 24px minimum everywhere, no real text under 11px, rem for new font sizes, names on all controls, no Liquid Glass or SF fonts.

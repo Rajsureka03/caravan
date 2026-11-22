@@ -66,3 +66,18 @@ Keyboard reaches everything; Escape closes drawers. State shown in form, not col
 
 ## 9. Voice
 Short, warm, practical. Airmail words where they fit (passport, stamps, postmarks, Postcard / Airmail / Express / First Class). Honest; samples labelled.
+
+## 10. Apple HIG rules (added Nov 22, 2026, founders' decision)
+Par Avion stays the look. On top of it, every UI change follows Apple's Human Interface Guidelines where they are
+universal (the installed `apple-hig` skill in `.agents/skills/apple-hig/`, web guidance in its `references/beyond-apple/web.md`):
+- **Tap targets:** at least 44 × 44px on phones (≤760px); at least 24 × 24px everywhere (WCAG 2.5.8). Small text links get an
+  invisible 44px hit area (see `redesign/70-hig.css`) instead of looking bigger.
+- **Text size:** nothing below 11px for real text (decorative captions inside stamp art are exempt). Text should grow with the
+  reader's text-size setting: new CSS uses rem for font sizes (the existing px sizes are being converted separately).
+- **Hierarchy and labels:** one clear purpose per screen; every control has a name screen readers announce; meaning never
+  depends on colour alone; specific button labels, plain language, no blame in errors.
+- **Motion:** respect prefers-reduced-motion. **Feedback:** every action shows its result.
+- **Not adopted, on purpose:** Liquid Glass and other translucent materials (Par Avion is flat paper; §4), and SF Pro,
+  SF Compact, SF Mono and SF Symbols (Apple's licence doesn't allow them on the web). The web's own conventions win for
+  back navigation, dialogs and the system font.
+- **Dark mode:** not designed yet (Par Avion defines a light palette only). Open founder decision.

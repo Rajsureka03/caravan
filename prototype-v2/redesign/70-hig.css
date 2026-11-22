@@ -1,0 +1,30 @@
+/* Apple HIG fixes (Nov 22, 2026, from the HIG audit): tap targets, minimum text size, flat panels.
+   Loads last. Apple's universal rules applied inside Par Avion: no Liquid Glass, no SF fonts (see DESIGN.md §10). */
+
+/* Small text controls get a 44px-tall tap area without changing how they look (WCAG 24px minimum everywhere,
+   Apple's 44pt on phones). The pseudo-element is invisible and only widens what a finger or pointer can hit. */
+.ev-t,.vfy-go,.tier-chip,.linkbtn,.uniprof a,.mk-safe .rd-link,.mk-safe button,
+#main p .rd-link,#main p button.rd-link{position:relative}
+.ev-t::after,.vfy-go::after,.tier-chip::after,.linkbtn::after,.uniprof a::after,.mk-safe .rd-link::after,.mk-safe button::after,
+#main p .rd-link::after,#main p button.rd-link::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
+
+/* Phones: every control at least 44 × 44 (Apple's default; these were 40) */
+@media (max-width:760px){
+  .app-head .cbpill,.app-head .hbell,.app-head .hmsg{height:44px;min-height:44px}
+  .app-head .hbell,.app-head .hmsg{width:44px}
+  .app-head .cbpill{min-width:44px;justify-content:center}
+  .seg button,.dc-menu,.dcard.mkd .dc-menu,.rv-ic{min-height:44px}
+  .rv-ic{min-width:44px}
+}
+
+/* Text never below 11px (Apple's minimum); decorative captions inside stamp art are exempt */
+.date small,.ev-list .ev .date small,.rd-fn .date small,.hm-disc small{font-size:11px}
+.cl-hol{font-size:11px}
+.mkpass .fst small{font-size:11px}
+@media (max-width:760px){
+  .ev-list .ev .date small{font-size:11px}
+  .mkpass .fst small{font-size:11px}
+}
+
+/* The bell's activity panel: flat paper like every other Par Avion panel (no translucent blur) */
+.bellp{background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--rule);box-shadow:0 24px 50px -24px rgba(14,31,77,.45)}
