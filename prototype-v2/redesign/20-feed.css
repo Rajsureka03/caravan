@@ -38,8 +38,9 @@
 .rd-feed .reels{height:calc(100dvh - 196px);min-height:520px;border-radius:var(--r-panel)}
 .rd-nocats .reels{height:calc(100dvh - 144px)}
 .rd-feed .reel{box-shadow:none}
-/* YouTube's own title and "More videos" bar sat under our chips: push them outside the frame */
-.rd-feed .rl-auto{top:-64px!important;bottom:auto!important;height:calc(100% + 128px)!important}
+/* YouTube's player must stay whole (its title and branding can't be hidden or cropped), so while the muted preview
+   plays, Caravan's own labels move down below YouTube's title bar instead of sitting on top of it. */
+.rd-feed .reel:has(.rl-auto) .rl-top{top:64px}
 .rd-feed .rl-shade{background:linear-gradient(to bottom,rgba(0,0,0,.45),transparent 20%,transparent 50%,rgba(0,0,0,.75))}
 .rd-feed .rl-top{z-index:1}
 .rd-feed .rl-prompt{font-size:12.5px;font-weight:700}
