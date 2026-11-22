@@ -1550,6 +1550,44 @@ button,a,input,select,textarea,label{touch-action:manipulation}
   .mphrase .ph-acts{display:flex;gap:6px;margin-left:-8px}
 }
 </style>
+<!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
+     (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
+     before </body>. Nothing else in the app depends on them. Only transform, opacity and clip-path are animated. -->
+<style id="fx-css">
+/* sliding tab marker (Magic UI "Dock"/tab-indicator idea) */
+html.fx-tabs .tabs.fx-has{position:relative}
+html.fx-tabs .tabs.fx-has a{position:relative;z-index:1}
+html.fx-tabs .tabs.fx-has a[aria-current=page]{background:transparent}
+.fx-tabind{position:absolute;left:0;top:50%;height:40px;margin-top:-20px;border-radius:6px;background:var(--paper);transform-origin:0 50%;pointer-events:none;z-index:0}
+/* hover highlight on job and event rows: a red edge grows in (mouse only) */
+@media (hover:hover) and (pointer:fine){
+  html.fx-hover .job,html.fx-hover .ev{position:relative}
+  html.fx-hover .job::before,html.fx-hover .ev::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--red);transform:scaleY(0);transition:transform 180ms var(--ease);pointer-events:none}
+  html.fx-hover .ev::before{left:-14px}
+  html.fx-hover .job:hover::before,html.fx-hover .ev:hover::before{transform:scaleY(1)}
+}
+html.fx-hover .job:focus-within::before,html.fx-hover .ev:focus-within::before{transform:scaleY(1)}
+/* 3D tilt and glare on Today's phrase card (Magic UI "GlareHover"); mouse only */
+html.fx-tilt .phrase-slot{transform:perspective(1000px) rotateX(var(--fx-rx,0deg)) rotateY(var(--fx-ry,0deg));transition:transform 420ms var(--ease)}
+html.fx-tilt .phrase-slot.fx-tilting{transition:transform 90ms linear}
+.fx-glare{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.fx-glare span{position:absolute;left:-50%;top:-50%;width:200%;height:200%;background:radial-gradient(circle at center,rgba(255,255,255,.32),rgba(255,255,255,0) 30%);opacity:0;transform:translate(var(--fx-gx,0%),var(--fx-gy,0%));transition:opacity 220ms}
+html.fx-tilt .phrase-slot.fx-tilting .fx-glare span{opacity:1}
+html:not(.fx-tilt) .fx-glare{display:none}
+/* the "New look" switch panel (preview only) */
+.fx-panel{position:fixed;left:16px;bottom:16px;z-index:60;font-family:var(--body)}
+.fx-pbtn{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-size:14px;font-weight:600;box-shadow:0 10px 24px -12px rgba(14,31,77,.7)}
+.fx-pbtn b{color:var(--gold)}
+.fx-pop{position:absolute;left:0;bottom:48px;width:272px;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;box-shadow:0 24px 50px -24px rgba(14,31,77,.55)}
+.fx-pop[hidden]{display:none}
+.fx-pop h2{font:800 12px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.fx-pop label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
+.fx-pop label.fx-master{font-weight:700;border-bottom:1px solid var(--rule);margin-bottom:4px}
+.fx-pop input{width:18px;height:18px;accent-color:var(--blue)}
+.fx-pop p{margin:6px 0 0;font-size:13px;color:var(--mute)}
+@media (max-width:760px){.fx-panel{bottom:calc(84px + env(safe-area-inset-bottom))}.fx-pop{width:min(272px,calc(100vw - 32px))}}
+</style>
+<!-- FX:END (style) -->
 <div id="root"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -7348,3 +7386,102 @@ if (SITE()) {   // the site: a saved session signs the member in on this device;
 } else route();
 })();
 </script>
+<!-- FX:START (script) "New look" preview, Nov 21, 2026. Works by watching for each page render; it never changes the
+     app's own functions, data or markup. Delete this block and <style id="fx-css"> to remove it completely. -->
+<script id="fx-js">
+(() => {
+  const SHOW_PANEL = true;   // set to false to hide the "New look" button (effects keep their saved setting)
+  const KEY = 'caravan2.fx';
+  const PARTS = { enter: 'Pages fade in', head: 'Headline reveal', list: 'Lists slide in', ticker: 'Numbers count up', tabs: 'Sliding tab marker', hover: 'Row highlight on hover', tilt: 'Tilt and glare on phrase card' };
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  const cfg = Object.assign({ on: true }, Object.fromEntries(Object.keys(PARTS).map(k => [k, true])), saved || {});
+  const qp = new URLSearchParams(location.search).get('fx'); if (qp === '0') cfg.on = false; if (qp === '1') cfg.on = true;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
+  const RMQ = matchMedia('(prefers-reduced-motion: reduce)'), FINE = matchMedia('(hover: hover) and (pointer: fine)');
+  const STILL = { hover: 1, tabs: 1 };   // with reduced motion these still help, they just change instantly
+  const on = k => cfg.on && cfg[k] && (!RMQ.matches || STILL[k]);
+  const apply = () => { const h = document.documentElement; h.classList.toggle('fx', !!cfg.on); Object.keys(PARTS).forEach(k => h.classList.toggle('fx-' + k, !!on(k))); };
+  const EASE = 'cubic-bezier(.16,1,.3,1)';
+  const anim = (el, kf, o) => el && el.animate ? el.animate(kf, Object.assign({ easing: EASE, fill: 'backwards' }, o)) : null;
+  let lastPage = null, lastTab = null, firstRail = true;
+
+  function tabs(changed) {
+    const nav = document.querySelector('.app-head .tabs'); if (!nav) return;
+    nav.querySelectorAll('.fx-tabind').forEach(x => x.remove()); nav.classList.remove('fx-has');
+    const cur = nav.querySelector('a[aria-current=page]');
+    if (!on('tabs') || !cur || !nav.offsetWidth) { lastTab = null; return; }
+    nav.classList.add('fx-has');
+    const ind = document.createElement('span'); ind.className = 'fx-tabind'; ind.setAttribute('aria-hidden', 'true'); nav.prepend(ind);
+    const x = cur.offsetLeft, w = cur.offsetWidth;
+    ind.style.width = w + 'px'; ind.style.transform = `translateX(${x}px)`;
+    if (changed && lastTab && !RMQ.matches && (lastTab.x !== x || lastTab.w !== w))
+      anim(ind, [{ transform: `translateX(${lastTab.x}px) scaleX(${lastTab.w / w})` }, { transform: `translateX(${x}px)` }], { duration: 260 });
+    lastTab = { x, w };
+  }
+  function ticker(main) {
+    main.querySelectorAll('.num').forEach(el => {
+      if (el.children.length) return;
+      const m = el.textContent.match(/^(\s*)(\d{1,3}(?:,\d{3})*|\d+)(\s.*)?$/); if (!m) return;
+      const n = +m[2].replace(/,/g, ''); if (!(n >= 10) || n > 1e7) return;
+      const fin = el.textContent, live = el.getAttribute('aria-live'), t0 = performance.now(), D = 700;
+      if (live) el.removeAttribute('aria-live');   // screen readers hear the final number once, not every step
+      el.style.display = 'inline-block'; el.style.minWidth = el.offsetWidth + 'px';
+      const step = t => { if (!el.isConnected) return; const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3);
+        if (p < 1) { el.textContent = m[1] + Math.round(n * e).toLocaleString('en-US') + (m[3] || ''); requestAnimationFrame(step); }
+        else { el.textContent = fin; el.style.minWidth = ''; el.style.display = ''; if (live) el.setAttribute('aria-live', live); } };
+      requestAnimationFrame(step);
+    });
+  }
+  function tilt(main) {
+    const slot = main.querySelector('.phrase-slot'); if (!slot || slot.dataset.fx) return; slot.dataset.fx = '1';
+    const set = (k, v) => slot.style.setProperty(k, v);
+    slot.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || !on('tilt') || !FINE.matches) return;
+      const card = slot.querySelector('.postcard'); if (!card) return;
+      if (!card.querySelector('.fx-glare')) { const g = document.createElement('span'); g.className = 'fx-glare'; g.setAttribute('aria-hidden', 'true'); g.innerHTML = '<span></span>'; card.appendChild(g); }
+      const r = slot.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+      set('--fx-rx', (-py * 5).toFixed(2) + 'deg'); set('--fx-ry', (px * 6).toFixed(2) + 'deg');
+      set('--fx-gx', (px * 50).toFixed(1) + '%'); set('--fx-gy', (py * 50).toFixed(1) + '%'); slot.classList.add('fx-tilting');
+    });
+    slot.addEventListener('pointerleave', () => { slot.classList.remove('fx-tilting'); ['--fx-rx', '--fx-ry'].forEach(k => slot.style.removeProperty(k)); });
+  }
+  function onRender(main, force) {
+    const page = (main.className.match(/\bpg-([\w-]+)/) || [])[1] || '', changed = force || page !== lastPage; lastPage = page;
+    tabs(changed); tilt(main);
+    if (!changed) return;   // filters and small updates re-draw the page too: only animate when the page itself changes
+    if (on('enter')) [...main.children].filter(c => c.id !== 'mdock').slice(0, 8).forEach((c, i) =>
+      anim(c, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 60 }));
+    if (on('head')) { const h = main.querySelector('h1'); anim(h, [{ clipPath: 'inset(-30% 100% -30% 0)', transform: 'translateY(6px)' }, { clipPath: 'inset(-30% 0 -30% 0)', transform: 'none' }], { duration: 560, delay: 60 }); }
+    if (on('list')) {
+      [...main.querySelectorAll('.jobs > .job, .ev')].filter(x => !x.closest('#mdock')).slice(0, 8).forEach((r, i) =>
+        anim(r, [{ opacity: 0, transform: 'translateX(-12px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 140 + i * 45 }));
+      if (firstRail) { firstRail = false; main.querySelectorAll('.mr-faces li').forEach((f, i) => anim(f, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 200 + i * 50 })); }
+    }
+    if (on('ticker')) ticker(main);
+  }
+  apply();
+  let seen = null;
+  const check = force => { const m = document.getElementById('main'); if (m && (m !== seen || force)) { seen = m; onRender(m, force); } else if (!m) seen = null; };
+  const start = () => { const root = document.getElementById('root'); if (!root) return; new MutationObserver(() => check()).observe(root, { childList: true }); check(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  addEventListener('resize', () => tabs(false));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => tabs(false));
+
+  if (!SHOW_PANEL) return;
+  const wrap = document.createElement('div'); wrap.className = 'fx-panel';
+  wrap.innerHTML = `<button type="button" class="fx-pbtn" aria-expanded="false" aria-controls="fx-pop">New look: <b></b></button>
+    <div class="fx-pop" id="fx-pop" role="group" aria-labelledby="fx-pop-h" hidden><h2 id="fx-pop-h">New look (preview)</h2>
+    <label class="fx-master"><input type="checkbox" data-fx="on"> Use the new look</label>
+    ${Object.entries(PARTS).map(([k, l]) => `<label><input type="checkbox" data-fx="${k}"> ${l}</label>`).join('')}
+    <p>Saved on this device only. If your device asks for reduced motion, the moving parts stay off.</p></div>`;
+  const btn = wrap.querySelector('.fx-pbtn'), pop = wrap.querySelector('.fx-pop');
+  const sync = () => { btn.querySelector('b').textContent = cfg.on ? 'On' : 'Off'; wrap.querySelectorAll('[data-fx]').forEach(i => { const k = i.dataset.fx; i.checked = !!cfg[k]; if (k !== 'on') i.disabled = !cfg.on; }); };
+  const close = back => { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (back) btn.focus(); };
+  btn.onclick = () => { const open = pop.hidden; pop.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) pop.querySelector('input').focus(); };
+  wrap.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.fx; if (!k) return; cfg[k] = e.target.checked; save(); apply(); sync(); check(true); });
+  wrap.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { e.stopPropagation(); close(true); } });
+  document.addEventListener('pointerdown', e => { if (!pop.hidden && !wrap.contains(e.target)) close(false); });
+  sync(); document.body.appendChild(wrap);
+})();
+</script>
+<!-- FX:END (script) -->
