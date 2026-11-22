@@ -1,0 +1,174 @@
+/* Par Avion redesign: Market (Buy & sell, Food & nightlife, Services). Nov 22, 2026.
+   Loads after the app CSS and 00-system.css. One card vocabulary: paper card, 1px rule, 12px radius, one red action. */
+
+/* ---------- shared: sub-tabs, flat cards ---------- */
+.mk-tabs{flex-wrap:nowrap;max-width:100%}
+.mk-tabs button{white-space:nowrap}
+
+/* Filters (Browse everything + Explore every restaurant): a tidy grid on computers, one scrolling row on phones */
+.ffbar{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-card)}
+.ff-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 12px}
+.ff-row .ff{flex:1 1 140px;max-width:260px}
+.ff{font-size:12.5px;font-weight:700;color:var(--mute)}
+.ff select{width:100%;max-width:none;min-height:42px;border-radius:var(--r-input);border:1.5px solid var(--blue);background-color:#fff;font-size:14px}
+.ff select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.ff-end{margin-left:0;justify-content:flex-end;gap:12px;padding-top:10px;border-top:1px solid var(--rule)}
+.ff-end .ff-n{margin-right:auto}
+
+/* ---------- Buy & sell: page head ---------- */
+.rd-mkhead{display:flex;flex-direction:column;gap:12px}
+.mkhead{align-items:flex-end}
+.mk-cta{gap:0}
+.mk-cta .btn{gap:8px}
+.mk-safe{display:flex;align-items:flex-start;gap:10px;max-width:none;margin:0;padding:10px 14px;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-card);font-size:13.5px;line-height:1.45;color:var(--ink)}
+.mk-safe svg{width:20px;height:20px;flex:none;margin-top:1px;color:var(--red)}
+.mk-safe p{margin:0}
+.mk-safe b{color:var(--red-deep)}
+.mk-safe-x{color:var(--mute)}
+.mk-safe .rd-link{min-height:0;padding:0;font-size:13.5px;vertical-align:baseline}
+.mk-sample{display:flex;align-items:center;gap:8px;margin:0}
+.mk-sample .sample{flex:none}
+
+/* Neighbourhood market: the page's one striped panel (canonical chevron, bottom edge) */
+.fpass{border-radius:var(--r-panel);background:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--paper) 14px 21px,var(--blue-ink) 21px 35px,var(--paper) 35px 42px) left bottom/100% 8px no-repeat,var(--blue)}
+.mkpass h2,.fpass h2{font-family:var(--display);font-size:30px;line-height:1}
+.mkpass .fstamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;overflow:visible}
+.mkpass .fstamps .fst{flex:none;min-height:44px;padding:6px 2px;border-radius:var(--r-btn-sm);color:#DCE4F5}
+.mkpass .fst svg{width:52px;height:52px}
+.mkpass .fst small{color:#C7D4F2}
+.mkpass .fst[aria-pressed=true]{background:rgba(255,255,255,.1);color:#fff}
+.mkpass .fst[aria-pressed=true] svg{border:2.5px solid var(--gold);color:var(--gold)}
+
+/* Today's deals: a sideways row of flat coupon cards that never stretch */
+.dcard{border-radius:var(--r-card);box-shadow:none;overflow:hidden;background:var(--paper)}
+.dcard.home{border:2px solid var(--red)}
+.dc-l{padding:18px 20px;gap:8px}
+.dc-c{padding:16px 18px}
+.dc-tags .sample{font-size:11px;padding:1px 6px}
+.dgrid.mkdgrid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(400px,440px);align-items:stretch;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:10px;scrollbar-width:thin}
+.dcard.mkd{grid-template-columns:minmax(0,1fr) 150px}
+.dcard.mkd h3{font-size:22px;line-height:1.05}
+.dcard.mkd .dc-h{font-size:22px}
+.dcard.mkd .dc-menu{min-height:40px}
+
+/* Browse everything */
+.mk-browse{display:flex;flex-direction:column;gap:14px}
+.mk-browse .items{margin-top:4px}
+
+/* Listing cards: paper, 12px, flat; Message is the one red action */
+.item.mk{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-card);box-shadow:none;transition:border-color 150ms var(--ease)}
+.item.mk:hover{transform:none;box-shadow:none;border-color:var(--blue)}
+.item.mk .ph{border-radius:var(--r-card) var(--r-card) 0 0;padding:20px 18px 4px}
+.item.mk .bd{padding:14px 20px 20px;gap:8px}
+.item.mk .mk-cat{align-items:center}
+.item.mk .mk-cat .sample{margin-left:auto;font-size:11px;padding:1px 6px}
+.item.mk .mk-seller{border-radius:var(--r-btn-sm);background:#fff}
+.item.mk .acts{padding-top:10px;gap:8px}
+.item.mk .mk-msg{margin-left:auto}
+.mk-rib{top:14px}
+
+/* Your listings */
+.mine-l li{border-radius:var(--r-card)}
+
+/* ---------- Food & nightlife ---------- */
+.fdhead{margin-bottom:-6px}
+.np-head h2{font-family:var(--display);font-size:clamp(32px,3.4vw,44px)}
+.np-col{background:var(--paper);border-radius:var(--r-card);border-top-width:3px;padding:16px 16px 10px}
+.np-sample{display:flex;align-items:flex-start;gap:10px;margin:0;padding:12px 16px;border:1px solid var(--rule);border-radius:var(--r-card);background:var(--paper);font-size:14px;line-height:1.5}
+.np-sample p{margin:0}
+.np-sample .sample{flex:none;margin-top:1px}
+.np-21{border-radius:var(--r-input)}
+.tiers{border-radius:var(--r-panel)}
+.tr-steps li{border-radius:var(--r-btn-sm)}
+.dl-head h2{font-size:clamp(32px,3.4vw,44px)}
+.dl-tier{font-size:24px}
+.dl-tier span{width:30px;height:30px;font-size:18px}
+.vcard{border-radius:var(--r-card);box-shadow:none;padding:20px;gap:14px}
+.vcard:before{display:none}
+.vhead{padding-top:0}
+.vhead h3{font-size:30px}
+.ditem{border:1.5px solid var(--rule);box-shadow:none;border-radius:var(--r-btn-sm)}
+.ditem:hover{border-color:var(--blue)}
+.ditem[aria-pressed=true]{border:2px solid var(--blue);background:var(--tint-blue)}
+.fprev{border-radius:var(--r-panel);box-shadow:none;overflow:hidden}
+.pv-acts{align-items:center}
+.pq{font-style:normal}
+
+/* ---------- Services ---------- */
+.svpage{gap:18px}
+.svhead .sv-top{gap:10px}
+.sv-cats{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+.sv-cat{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border-radius:var(--r-input);background:var(--paper)}
+.sv-cat .sv-ci{display:grid}
+.sv-ci svg{width:22px;height:22px;color:var(--blue)}
+.sv-cat[aria-pressed=true] .sv-ci svg{color:#fff}
+.sv-cat b{font-size:13.5px;line-height:1.2}
+.sv-cat small{font-size:12px;font-weight:700;opacity:.8}
+.sv-cat:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.sv-grid{gap:22px}
+.sv-list{gap:14px}
+.svc{background:var(--paper);border-radius:var(--r-card);padding:18px 20px;gap:10px}
+.svc h3{font-size:16px}
+.svc-f{margin-top:auto}
+.svc-a{gap:8px}
+.svc-a .btn{flex:1;justify-content:center}
+.sv-reqs{background:var(--paper);border:1px solid var(--rule);border-top:1px solid var(--rule);border-radius:var(--r-panel);padding:18px 20px}
+.sv-reqs h2{font-family:var(--display);font-size:26px;line-height:1.05}
+.sv-reqs li{padding:12px 0;gap:6px 10px}
+.sv-reqs li .btn{min-width:120px}
+.sv-note{margin:0}
+
+/* ---------- phones ---------- */
+@media (max-width:760px){
+  .mk-tabs{display:flex;width:100%;align-self:stretch}
+  .mk-tabs button{flex:1 1 auto;padding:0 10px;font-size:14px;min-height:44px}
+  /* honesty notices stay visible on phones, compact */
+  main.app .mk-safe{display:flex!important;font-size:13px;padding:10px 12px}
+  main.app .np-sample{display:flex!important;font-size:13px}
+  .mkhead{flex-direction:row;align-items:center;flex-wrap:nowrap}
+  .mkhead h1{font-size:38px}
+  .mk-cta .btn{min-height:44px;padding:0 16px;font-size:15px}
+  /* category stamps fit in one row */
+  .mkpass{padding:16px 14px 24px}
+  .mkpass .fstamps{gap:4px}
+  .mkpass .fst{font-size:11.5px}
+  .mkpass .fst svg{width:44px;height:44px;padding:6px}
+  .mkpass .fst small{font-size:10.5px}
+  /* deals: fixed-width cards, deal stub on top, no stretching */
+  .dgrid.mkdgrid{grid-template-columns:none;grid-auto-columns:82%;scroll-snap-type:x mandatory}
+  .dcard.mkd{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  .dcard.mkd .dc-c{order:-1;border-left:0;border-top:0;border-bottom:2px dashed var(--ink);padding:12px 16px;gap:2px}
+  .dcard.mkd .dc-l{padding:14px 16px 10px}
+  .dcard.mkd h3{font-size:20px}
+  /* filters: one row that scrolls sideways; count and clear underneath */
+  .ffbar{display:flex;padding:10px 0 10px 12px;gap:6px;min-width:0;max-width:100%}
+  .ff-row{display:flex;flex-wrap:nowrap;min-width:0;max-width:100%;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 12px 2px 0;scroll-snap-type:x proximity}
+  .ff-row::-webkit-scrollbar{display:none}
+  .ff-row .ff{flex:none;gap:2px;font-size:11.5px;scroll-snap-align:start}
+  .ff select{width:auto;min-width:132px;min-height:44px;padding:0 30px 0 12px;border-radius:999px}
+  .ff-end{grid-column:auto;padding:8px 12px 0 0;margin:0;gap:8px}
+  .item.mk .bd{padding:14px 16px 16px}
+  /* food: partner deals become sideways rows too, so the page isn't 15 coupons tall */
+  .deals .dgrid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:none}
+  .deals .dgrid::-webkit-scrollbar{display:none}
+  .deals .dgrid .dcard{scroll-snap-align:start}
+  .dc-l{padding:14px 16px}
+  .dc-c{padding:12px 16px}
+  /* food */
+  .vcard{padding:16px}
+  .vhead h3{font-size:26px}
+  .pv-acts .rd-toggle,.pv-acts .btn{flex:1 1 auto;justify-content:center}
+  /* services */
+  .sv-cats{display:flex;overflow-x:auto;scrollbar-width:none;gap:8px;padding-bottom:2px}
+  .sv-cats::-webkit-scrollbar{display:none}
+  .sv-cat{flex:0 0 auto;grid-template-columns:20px auto auto;min-height:44px;padding:6px 12px;border-radius:999px}
+  .sv-cat b{white-space:nowrap}
+  .sv-ci svg{width:18px;height:18px}
+  .svc{padding:16px}
+  .sv-reqs{padding:16px}
+  .sv-reqs li{grid-template-columns:20px minmax(0,1fr)}
+  .sv-reqs li .btn{min-height:44px}
+}
+@media (max-width:420px){
+  .mkhead h1{font-size:34px}
+}
