@@ -3118,7 +3118,7 @@ function services() {
       <div class="svc-f"><span class="svc-p"><b>${esc(x.price)}</b>${x.rating ? ` · ★ ${x.rating.toFixed(1)}${x.jobs ? ' (' + x.jobs + ')' : ''}` : ''}</span>${x.sample ? '<span class="sample">Sample</span>' : ''}</div>
       ${x.mine ? '' : `<div class="svc-a"><button type="button" class="btn small" data-svreq="${esc(x.id)}">${asked ? 'Requested ✓' : 'Request'}</button><button type="button" class="btn small ghost" data-dm="${esc(x.n)}">Message</button></div>`}</li>`; };
   return `<section class="svpage" aria-labelledby="sv-h">
-    <div class="pagehead"><div><h1 id="sv-h">Services</h1><p>People who help newcomers feel at home: movers and tutors for students, chefs who cook your food, teachers for the language your kids are losing, tailors for festival wear. Those who speak your language come first.</p></div>
+    <div class="pagehead svhead"><div><h1 id="sv-h">Services</h1><p>People who help newcomers feel at home, from movers and tutors to chefs who cook your food. Those who speak your language come first.</p></div>
       <div class="sv-top"><button type="button" class="btn" data-svpost>Post what you need</button><button type="button" class="btn ghost" data-svoffer>Offer a service</button></div></div>
     <div class="sv-bar"><div class="seg" role="group" aria-label="Who it’s for">${[['student', 'For students'], ['all', 'For everyone']].map(a => `<button type="button" data-svaud="${a[0]}" aria-pressed="${aud === a[0]}">${a[1]}</button>`).join('')}</div>
       <label class="msearch sv-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">Search services</span><input type="search" data-svq value="${esc(S.svQ || '')}" placeholder="Search: biryani chef, Mandarin, movers…" autocomplete="off"></label></div>
@@ -3127,7 +3127,7 @@ function services() {
     <div class="sv-grid"><ul class="sv-list" aria-label="Providers">${L.map(card).join('') || '<li class="mnone">No one offers this yet. Post what you need and people who can help will see it.</li>'}</ul>
       <aside class="sv-reqs" aria-labelledby="svr-h"><h2 id="svr-h">Community requests</h2><p>What people near you are looking for. Can you help? Message them.</p>
         <ul>${reqs.slice(0, 8).map(r => `<li class="${r.mine ? 'me' : ''}">${svIcon(r.cat, 'sv-i')}<div><b>${esc(r.t)}</b><small>${esc(r.mine ? 'You' : r.by)} · ${esc(r.when || 'Flexible')}${r.budget ? ' · ' + esc(r.budget) : ''}${r.sample ? ' · Sample' : ''}</small></div>${r.mine ? '' : `<button type="button" class="btn small ghost" data-dm="${esc(r.by)}">I can help</button>`}</li>`).join('') || '<li class="mnone">No requests in this category yet.</li>'}</ul></aside></div>
-    <p class="np-src">Providers and requests are samples in this prototype. Payment is between you and the provider; meet in public the first time, and never pay before a licensed professional confirms they can take your case.</p></section>`;
+    <p class="rd-note sv-note">Providers and requests are samples in this prototype. Payment is between you and the provider; meet in public the first time, and never pay before a licensed professional confirms they can take your case.</p></section>`;
 }
 // request / post / offer drawers (share the #evd host)
 const SVD = { mode: null, id: null, opener: null };
@@ -3188,7 +3188,7 @@ function svClick(t) {
 
 function marketPage() {
   const v = S.mkView || 'buy';
-  return seg('mk', [['buy', 'Buy &amp; sell'], ['food', 'Food &amp; nightlife'], ['svc', 'Services']], v) + (v === 'food' ? food() : v === 'svc' ? services() : market());
+  return seg('mk', [['buy', 'Buy &amp; sell'], ['food', 'Food &amp; nightlife'], ['svc', 'Services']], v).replace('class="seg" role="group" aria-label="View"', 'class="seg mk-tabs" role="group" aria-label="Market sections"') + (v === 'food' ? food() : v === 'svc' ? services() : market());
 }
 const faceOf = nm => { const p = PEOPLE.find(x => x.n === nm.replace(/^Seller: /, '')); const o = p ? ORIGINS[p.o] : null; return o ? countryStamp(o) : stamp('globe', '', '', 'blue'); };
 function peoplePage() {
@@ -4709,23 +4709,24 @@ function mfList() {
 }
 function mfBar(n) {
   const f = MF(), sel = (k, label) => `<label class="ff" for="mf-${k}"><span>${label}</span><select id="mf-${k}" data-mf="${k}">${MF_OPTS[k].map(o => `<option value="${o[0]}" ${String(f[k]) === o[0] ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label>`, a = mfActive();
-  return `<div class="ffbar" role="group" aria-label="Filter listings">${sel('cat', 'Category')}${sel('price', 'Price')}${sel('dist', 'Distance from campus')}${sel('cond', 'Condition')}${sel('kind', 'Show')}${sel('sort', 'Sort by')}
+  return `<div class="ffbar" role="group" aria-label="Filter listings"><div class="ff-row">${sel('cat', 'Category')}${sel('price', 'Price')}${sel('dist', 'Distance from campus')}${sel('cond', 'Condition')}${sel('kind', 'Show')}${sel('sort', 'Sort by')}</div>
     <div class="ff-end"><span class="ff-n" aria-live="polite">${n} of ${MARKET.length} listings</span>${a ? `<button type="button" class="linkbtn" data-mfclear>Clear ${a} filter${a > 1 ? 's' : ''}</button>` : ''}</div></div>`;
 }
 function market() {
   const mlist = mfList(), quiet = !!S.mkQuiet; S.mkQuiet = false;
   const deals = MARKET.filter(m => mkDeal(m)).sort((a, b) => (b.p === 0) - (a.p === 0) || mkSave(b) - mkSave(a) || a.mi - b.mi);
-  const out = `<p style="color:var(--mute);font-size:14px;margin:0">Listings, sellers and reviews here are fictional samples for the prototype.</p>
+  const out = `<div class="rd-mkhead">
     <div class="pagehead mkhead"><div><h1>Marketplace</h1><p>Furniture, kitchens and winter coats from neighbours. New arrivals get move-in bundles; leavers clear out in one go.</p></div>
-      <div class="mk-cta"><p class="mk-safe" id="mk-safe"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 12l34 14v22c0 20-14 34-34 40-20-6-34-20-34-40V26z M38 50l9 9 17-19"/></svg><span><b>Meet in public, pay in person.</b> Caravan never takes payments or asks for card details. View counts are public, and Caravan Market may send you one follow-up on a listing you viewed. <button type="button" class="linkbtn" data-fuoff>${MKX().fuOff ? 'Turn follow-ups on' : 'Turn off'}</button></span></p>
-        <button type="button" class="btn" data-list aria-describedby="mk-safe">+ List something</button></div></div>
+      <div class="mk-cta"><button type="button" class="btn" data-list aria-describedby="mk-safe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>List something</button></div></div>
+    <div class="mk-safe" id="mk-safe"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 12l34 14v22c0 20-14 34-34 40-20-6-34-20-34-40V26z M38 50l9 9 17-19"/></svg><p><b>Meet in public, pay in person.</b> Caravan never takes payments or asks for card details. <span class="mk-safe-x">View counts are public, and Caravan Market may send you one follow-up on a listing you viewed.</span> <button type="button" class="rd-link" data-fuoff>${MKX().fuOff ? 'Turn follow-ups on' : 'Turn off follow-ups'}</button></p></div>
+    <p class="rd-note mk-sample"><span class="sample">Sample</span> Listings, sellers and reviews here are fictional samples for the prototype.</p></div>
     ${mkPassport()}
     <section class="deals" aria-labelledby="mkdl-h"><div class="dl-head"><div><h2 id="mkdl-h">Today’s deals near ${esc(campus().n)}</h2><p>Free stuff first, then the biggest savings: price drops, bundles and sellers’ extras.</p></div></div>
       <div class="dgrid mkdgrid">${deals.map(mkDealCard).join('')}</div></section>
     ${myListings()}
-    <div class="dl-head" id="mkbrowse"><div><h2>Browse everything</h2><p>Tap a seller to see their reviews as a buyer and a seller.</p></div></div>
+    <section class="mk-browse" aria-labelledby="mkbr-h"><div class="dl-head" id="mkbrowse"><div><h2 id="mkbr-h">Browse everything</h2><p>Tap a seller to see their reviews as a buyer and a seller.</p></div></div>
     ${mfBar(mlist.length)}
-    <div class="items">${mlist.map((m, k) => mkCard(m, k, quiet)).join('') || `<div class="note" style="grid-column:1/-1"><div><b>Nothing matches these filters.</b> Try a wider distance or price. <button type="button" class="linkbtn" data-mfclear>Clear filters</button></div></div>`}</div>`;
+    <div class="items">${mlist.map((m, k) => mkCard(m, k, quiet)).join('') || `<div class="note" style="grid-column:1/-1"><div><b>Nothing matches these filters.</b> Try a wider distance or price. <button type="button" class="linkbtn" data-mfclear>Clear filters</button></div></div>`}</div></section>`;
   S.mkPop = null;
   return out;
 }
@@ -5021,7 +5022,7 @@ function ffBar(shown, total) {
   const n = ffActive();
   FF_OPTS.cuisine = [['', 'All cuisines']].concat(Object.keys(CULTURES).filter(k => VENUES.some(v => v.r === k)).map(k => [k, CULTURES[k].label + ' (' + VENUES.filter(v => v.r === k).length + ')']));
   return `<div class="ffbar" role="group" aria-label="Filter restaurants">
-      ${sel('cuisine', 'Cuisine')}${sel('price', 'Price')}${sel('dist', 'Distance from campus')}${sel('open', 'Hours')}${sel('deal', 'Discounts')}${sel('rating', 'Reviews')}${sel('quality', 'Quality')}${sel('good', 'Good for')}${sel('sort', 'Sort by')}
+      <div class="ff-row">${sel('cuisine', 'Cuisine')}${sel('price', 'Price')}${sel('dist', 'Distance from campus')}${sel('open', 'Hours')}${sel('deal', 'Discounts')}${sel('rating', 'Reviews')}${sel('quality', 'Quality')}${sel('good', 'Good for')}${sel('sort', 'Sort by')}</div>
       <div class="ff-end"><button type="button" class="chip" data-ffsaved aria-pressed="${f.saved}">${HEART} Saved only</button>
         <span class="ff-n" aria-live="polite">${shown} of ${total} restaurants</span>${n ? `<button type="button" class="linkbtn" data-ffclear>Clear ${n} filter${n > 1 ? 's' : ''}</button>` : ''}</div>
     </div>`;
@@ -5033,8 +5034,9 @@ function food() {
   if (!S.fsel || allItems.indexOf(S.fsel) < 0) S.fsel = allItems[0] || null;
   const sel = S.fsel ? findItem(S.fsel) : null;
   const pct = rk.next ? Math.round((n - rk.r[0]) / (rk.next[0] - rk.r[0]) * 100) : 100;
-  return `${nearYou()}
-  <div class="np-sample"><b>Sample: how Caravan deals will work.</b> The restaurants, menus, deals, quotes and counts below are fictional, to show the deals experience. Real deals will come only from restaurants that partner with Caravan.</div>
+  return `<div class="pagehead fdhead"><div><h1>Food &amp; nightlife</h1><p>Real places near you first, then sample partner deals and menus, dish by dish.</p></div></div>
+  ${nearYou()}
+  <div class="np-sample" role="note"><span class="sample">Sample</span><p><b>How Caravan deals will work.</b> The restaurants, menus, deals, quotes and counts below are fictional, to show the deals experience. Real deals will come only from restaurants that partner with Caravan.</p></div>
   ${dealsSection()}
   <section class="fpass" aria-labelledby="fp-h">
     <div class="fpass-l"><h2 id="fp-h">Food &amp; nightlife passport</h2>
@@ -5047,7 +5049,7 @@ function food() {
     </div>
   </section>
 
-  <div class="dl-head" id="browse"><div><h2 id="br-h"><span class="dl-num">3</span>Explore every restaurant</h2><p>Browse menus dish by dish. Each restaurant’s deal is on its card.</p></div></div>
+  <div class="dl-head" id="browse"><div><h2 id="br-h">Explore every restaurant</h2><p>Browse menus dish by dish. Each restaurant’s deal is on its card.</p></div></div>
   <div class="ftop">
     <div class="seg" role="group" aria-label="Show">${[['all', 'Everything'], ['food', 'Food'], ['night', 'Nightlife &amp; late-night']].map(m => `<button type="button" data-fmode="${m[0]}" aria-pressed="${mode === m[0]}">${m[1]}</button>`).join('')}</div>
     <div class="chips" role="group" aria-label="Dietary and budget filters">${DIET.map(([k, l]) => `<button type="button" class="chip" data-fdiet="${k}" aria-pressed="${!!(S.fdiet || {})[k]}">${esc(l)}</button>`).join('')}</div>
@@ -5093,8 +5095,8 @@ function previewer(v, it) {
       <div class="hotinfo" aria-live="polite"><b>${hotInfo.t}</b>${hotInfo.body}</div>
       <blockquote class="pq">“${esc(it.q[0])}”<cite>${esc(it.q[1])} · <span class="sample">Sample</span></cite></blockquote>
       <div class="pv-acts">
-        <button type="button" class="btn small ${must ? '' : 'blue'}" data-fmust="${it.id}" aria-pressed="${must}">${must ? 'On your must-try list' : 'Want to try'}</button>
-        ${deal ? '' : `<button type="button" class="btn small ghost" data-fdealbtn="${v.id}">Get ${esc(v.n.split(' ')[0])}’s deal</button>`}
+        <button type="button" class="rd-toggle" data-fmust="${it.id}" aria-pressed="${must}">${must ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>On your must-try list' : 'Want to try'}</button>
+        ${deal ? '' : `<button type="button" class="btn small" data-fdealbtn="${v.id}">Get ${esc(v.n.split(' ')[0])}’s deal</button>`}
       </div>
       ${deal ? `<div class="coupon" style="min-height:0"><div class="stub">Restaurant deal</div><div class="bd"><h3 style="font-size:22px">${esc(v.deal.h)}</h3><div class="vmeta">${esc(v.deal.t)} Code <b class="num" style="font-size:18px;color:var(--ink)">CRV-${hashN(v.id) % 9000 + 1000}</b>, shown with your Caravan passport.</div></div></div>` : ''}
     </div>`;
@@ -5642,7 +5644,7 @@ function mkCard(m, k, quiet) {
       <svg class="ly" style="--z:26px" viewBox="0 0 240 130" role="img" aria-label="Price tag: ${m.p ? '$' + m.p : 'free'}${m.was ? ', was $' + m.was : ''}"><g transform="translate(14,26) scale(.78)" fill="none" stroke="#1F3D8C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[m.ic]}"/></g><text x="104" y="76" fill="${m.p === 0 ? '#1E7A3C' : '#D7262E'}" style="font:900 46px 'Big Shoulders Display',sans-serif">${m.p ? '$' + m.p : 'FREE'}</text>${m.was ? `<text x="106" y="100" fill="#4B5568" style="font:800 18px 'Big Shoulders Display',sans-serif;text-decoration:line-through">WAS $${m.was}</text>` : ''}${m.bundle ? '<text x="104" y="38" fill="#16181D" style="font:800 14px \'Big Shoulders Display\',sans-serif;letter-spacing:.14em">BUNDLE</text>' : ''}</svg>
     </div></div></div>
     <div class="bd">
-      <div class="mk-cat"><span class="tag">${esc(cat[1])}</span><span class="tag">${esc(m.cond)}</span>${m.ago <= 1 ? '<span class="tag red">Just listed</span>' : ''}</div>
+      <div class="mk-cat"><span class="tag">${esc(cat[1])}</span><span class="tag">${esc(m.cond)}</span>${m.ago <= 1 ? '<span class="tag red">Just listed</span>' : ''}<span class="sample">Sample</span></div>
       <h3 id="mkh-${i}">${esc(m.t)}</h3>
       <div class="meta">${IC.pin}${esc(m.mi.toFixed(1))} mi from ${esc(campus().n)} · ${m.ago === 0 ? 'listed today' : m.ago === 1 ? 'yesterday' : m.ago + ' days ago'}</div>
       ${mkViewLine(i)}
@@ -5652,15 +5654,14 @@ function mkCard(m, k, quiet) {
       <div class="acts">
         <button type="button" class="rv-ic heart${S.mkPop === 'h' + i ? ' pop' : ''}" data-mkheart="${i}" aria-pressed="${hearted}" aria-label="${hearted ? 'Saved' : 'Save'} ${esc(m.t)}">${HEART}</button>
         <button type="button" class="rv-ic like${S.mkPop === 'l' + i ? ' pop' : ''}" data-mklike="${i}" aria-pressed="${liked}" aria-label="Like ${esc(m.t)}, ${likes} likes">${THUMB}<span class="num">${likes}</span></button>
-        <button type="button" class="btn small blue" data-msgseller="${i}" style="margin-left:auto">Message</button>
+        <button type="button" class="btn small mk-msg" data-msgseller="${i}">Message</button>
       </div>
-      <span class="sample" style="align-self:flex-start">Sample</span>
     </div></article>`;
 }
 function mkDealCard(m) {
   const i = MARKET.indexOf(m), d = mkDeal(m), st = sellerStats(m.by);
   return `<article class="dcard mkd ${d.k}" aria-labelledby="mkd-${i}">
-    <div class="dc-l"><div class="dc-tags"><span class="tag ${d.k === 'free' ? '' : 'red'}">${esc({ free: 'Free', drop: 'Price drop', bundle: 'Bundle deal', offer: 'Seller deal' }[d.k])}</span></div>
+    <div class="dc-l"><div class="dc-tags"><span class="tag ${d.k === 'free' ? '' : 'red'}">${esc({ free: 'Free', drop: 'Price drop', bundle: 'Bundle deal', offer: 'Seller deal' }[d.k])}</span><span class="sample">Sample</span></div>
       <h3 id="mkd-${i}">${esc(m.t)}</h3>
       <div class="dc-where">${IC.pin}<span><b>${esc(m.mi.toFixed(1))} mi</b> from ${esc(campus().n)}</span></div>
       <div class="vmeta">${esc(m.by)} · ${starRow(st.avg, 12)} ${st.avg.toFixed(1)}</div>
