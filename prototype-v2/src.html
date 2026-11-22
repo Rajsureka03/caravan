@@ -3455,7 +3455,7 @@ function evFeedCard(it) {
     <div class="rl-top"><span class="rl-prompt">${it.cat === 'meetup' ? 'Community meetup' : 'Cultural event'}</span><span class="rl-src cv">Caravan event</span></div>
     <div class="rl-info"><div class="rl-who"><span class="pav t-${tone}" aria-hidden="true">✉</span><div><b>${esc(CULTURES[it.r] ? (CULTURES[it.r].label === 'Open to all' ? 'Everyone' : CULTURES[it.r].label) : 'Everyone')}</b><small>${esc(d.t)} · ${esc(e.venue || e.school || e.host || '')}</small></div></div>
       <p class="rl-cap" dir="auto"><b>${esc(e.title)}</b>${e.host ? ' · ' + esc(e.host) : ''}</p>
-      <div class="evc-a"><button type="button" class="btn small ${g ? '' : 'blue'}" data-go="${esc(e.id)}" aria-pressed="${g}">${g ? 'Going ✓' : 'I’m going'}</button><button type="button" class="btn small ghost evc-d" data-evopen="event|${esc(e.id)}">Details</button></div></div>
+      <div class="evc-a"><button type="button" class="rd-toggle evc-go" data-go="${esc(e.id)}" aria-pressed="${g}">${g ? FT_IC.check + 'Going' : 'I’m going'}</button><button type="button" class="rd-link evc-d" data-evopen="event|${esc(e.id)}">Details</button></div></div>
     <div class="rl-acts">
       <button type="button" class="rl-a love" data-rllike="${esc(it.key)}" aria-pressed="${liked}" aria-label="${liked ? 'Liked' : 'Like'}">${HEART}<span>${liked ? 1 : 0}</span></button>
       <button type="button" class="rl-a" data-rlcmt="${esc(it.key)}" aria-label="Comments, ${nc}">${RX_IC.cmt}<span>${nc}</span></button>
@@ -3472,20 +3472,36 @@ function feedMix() {   // curated posts with a Caravan event after every two
   let i = 0, j = 0; while (i < cu.length || j < ev.length) { if (i < cu.length) out.push(cu[i++]); if (i < cu.length) out.push(cu[i++]); if (j < ev.length) out.push(ev[j++]); }
   return out;
 }
+// Par Avion redesign (Nov 22, 2026): computers get three columns (tabs + notes | category row over the reel | upcoming
+// Caravan events); phones keep stories, two tabs and a full-height reel. Styles: redesign/20-feed.css.
+const FT_IC = { lock: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' };
+function feedNext() {   // computers: the next Caravan community events (real listings), beside the reel
+  const L = evFeedItems().sort((p, q) => p.e.start < q.e.start ? -1 : 1).slice(0, 4);
+  if (!L.length) return '';
+  return `<aside class="rd-fnext" aria-labelledby="fnext-h"><h2 id="fnext-h">Coming up</h2><p class="rd-note">Caravan community events near you in the next three weeks.</p>
+    <ul>${L.map(it => { const e = it.e, d = fmtDay(e.start), g = !!S.going[e.id]; return `<li class="rd-fn">
+      <span class="date" aria-hidden="true"><span><small>${esc(d.m)}</small><b>${esc(d.d)}</b></span></span>
+      <div class="rd-fn-b"><button type="button" class="rd-fn-t" data-evopen="event|${esc(e.id)}">${esc(e.title)}</button><small>${esc(d.w)} ${esc(d.t)}${e.venue || e.school || e.host ? ' · ' + esc(e.venue || e.school || e.host) : ''}</small>
+      <button type="button" class="rd-toggle" data-go="${esc(e.id)}" aria-pressed="${g}">${g ? FT_IC.check + 'Going' : 'I’m going'}</button></div></li>`; }).join('')}</ul>
+    <a class="rd-link" href="#events">All events</a></aside>`;
+}
 function feedPage() {
-  const tab = S.feedTab || 'all', cat = S.feedCat || '', mine = tab === 'mine', tg = tab === 'tagged', L = mine ? myJournal().map(e => Object.assign({ mine: true, by: S.account ? S.account.name : 'You' }, e)) : tg ? jTagged() : feedMix(), a = area();
-  return `<div class="feedwrap">
+  const tab = S.feedTab || 'all', cat = S.feedCat || '', mine = tab === 'mine', tg = tab === 'tagged', L = mine ? myJournal().map(e => Object.assign({ mine: true, by: S.account ? S.account.name : 'You' }, e)) : tg ? jTagged() : feedMix(), a = area(), nT = jTagged().length, mob = isMob();
+  return `<div class="feedwrap rd-feed${mine || tg ? ' rd-nocats' : ''}">
     <div class="feedside">
-      ${isMob() ? mStories() : ''}
-      <div class="pagehead" style="margin:0"><div><h1>Feed</h1><p>The best of ${esc(a ? a.n : 'your city')} for newcomers: hand-picked Instagram and YouTube posts about restaurants, bars, festivals and meetups, plus events happening in the Caravan community.</p></div></div>
-      <div class="seg feedtabs" role="tablist" aria-label="Which posts">${[['all', 'For you'], ['home', 'From home'], ['saved', 'Saved'], ['tagged', '🏷 Tagged' + (jTagged().length ? ' ' + jTagged().length : '')], ['mine', '🔒 My journal']].map(t => `<button type="button" role="tab" data-ftab="${t[0]}" aria-selected="${tab === t[0]}">${esc(t[1])}</button>`).join('')}</div>
-      ${mine ? `<button type="button" class="btn jcapbtn" data-jnew>📷 Capture a moment</button>${myJournal().length ? `<button type="button" class="btn ghost jcapbtn" data-jexport>${JSHARE_IC} Share or export my journal</button>` : ''}<p class="feedfine jpriv-n">🔒 Your journal is private: photos, reviews and notes from the events you go to are only for you, never posted to the feed. Tap Share on an entry to send it to friends and family by WhatsApp, text, email or a Caravan message.</p>` : ''}
-      ${tg ? '<p class="feedfine">🏷 Photos and videos friends tagged you in. Like them, share them, or remove your tag.</p>' : ''}
-      <div class="chips feedcats" role="group" aria-label="Kind of post"${mine || tg ? ' hidden' : ''}>${[['', 'All']].concat(FEED_CATS).map(k => `<button type="button" class="chip" data-fcat="${k[0]}" aria-pressed="${cat === k[0]}">${esc(k[1])}</button>`).join('')}</div>
-      ${mine || tg ? '' : '<button type="button" class="btn small ghost curbtn" data-curadd>+ Add a post (curators)</button>'}
-      <p class="feedfine">Swipe or use ↑ ↓. Tap ▶ to play a post in YouTube’s or Instagram’s own player; every post links to the original creator.</p>
+      ${mob ? mStories() : ''}
+      <div class="pagehead" style="margin:0"><div><h1>Feed</h1><p>Hand-picked posts about food, nights out, festivals and meetups in ${esc(a ? a.n : 'your city')}, plus Caravan community events.</p></div></div>
+      <div class="rd-ftabs" role="tablist" aria-label="Which posts"${mob ? '' : ' aria-orientation="vertical"'}>${[['all', 'For you'], ['home', 'From home'], ['saved', 'Saved'], ['tagged', 'Tagged'], ['mine', 'My journal']].map(t => `<button type="button" role="tab" data-ftab="${t[0]}" aria-selected="${tab === t[0]}">${t[0] === 'mine' ? FT_IC.lock : ''}<span>${esc(t[1])}</span>${t[0] === 'tagged' && nT ? `<span class="rd-ft-n" aria-label="${nT} posts">${nT}</span>` : ''}</button>`).join('')}</div>
+      ${mine ? `<button type="button" class="btn jcapbtn" data-jnew>📷 Capture a moment</button>${myJournal().length ? `<button type="button" class="rd-link rd-fexp" data-jexport>${JSHARE_IC} Share or export my journal</button>` : ''}<p class="rd-note feedfine jpriv-n">🔒 Your journal is private: photos, reviews and notes from the events you go to are only for you, never posted to the feed. Tap Share on an entry to send it to friends and family by WhatsApp, text, email or a Caravan message.</p>` : ''}
+      ${tg ? '<p class="rd-note feedfine">Photos and videos friends tagged you in. Like them, share them, or remove your tag.</p>' : ''}
+      ${mine || tg ? '' : `<div class="rd-fnotes"><p class="rd-note feedfine">Posts are public Instagram and YouTube posts. Tap ▶ to play one in YouTube’s or Instagram’s own player; every post links to the original creator. Swipe or use ↑ ↓ to move between posts.</p><p class="rd-note rd-fcur">Curators: <button type="button" class="rd-link curbtn" data-curadd>add a post by link</button></p></div>`}
     </div>
-    <div class="reels" id="reels" tabindex="0" aria-label="${mine ? 'My private journal' : 'Curated posts and Caravan events'}">${L.length ? L.map(c => mine || c.tagged ? reelCard(c) : c.ev ? evFeedCard(c) : curCard(c)).join('') : mine ? `<div class="reel-empty"><b>Your journal is empty</b><p>Capture your first week, a dish from home, a festival night. Only you will see it.</p><button type="button" class="btn" data-jnew>Capture a moment</button></div>` : `<div class="reel-empty"><b>${tab === 'saved' ? 'Nothing saved yet' : 'Nothing here yet'}</b><p>${tab === 'saved' ? 'Tap Save on a post to keep it here.' : 'Try another kind of post, or “For you”.'}</p></div>`}</div>
+    <div class="rd-fstage">
+      <div class="chips feedcats" role="group" aria-label="Kind of post"${mine || tg ? ' hidden' : ''}>${[['', 'All']].concat(FEED_CATS).map(k => `<button type="button" class="chip" data-fcat="${k[0]}" aria-pressed="${cat === k[0]}">${esc({ night: 'Nightlife', event: 'Culture', meetup: 'Meetups' }[k[0]] || k[1])}</button>`).join('')}</div>
+      <div class="reels" id="reels" tabindex="0" aria-label="${mine ? 'My private journal' : 'Curated posts and Caravan events'}">${L.length ? L.map(c => mine || c.tagged ? reelCard(c) : c.ev ? evFeedCard(c) : curCard(c)).join('') : mine ? `<div class="reel-empty"><b>Your journal is empty</b><p>Capture your first week, a dish from home, a festival night. Only you will see it.</p><button type="button" class="btn" data-jnew>Capture a moment</button></div>` : `<div class="reel-empty"><b>${tab === 'saved' ? 'Nothing saved yet' : 'Nothing here yet'}</b><p>${tab === 'saved' ? 'Tap Save on a post to keep it here.' : 'Try another kind of post, or “For you”.'}</p></div>`}</div>
+    </div>
+    ${mob ? '' : feedNext()}
   </div>`;
 }
 // Nov 18, 2026: curated YouTube videos play by themselves (muted, looping) while they fill the screen, like Reels.
