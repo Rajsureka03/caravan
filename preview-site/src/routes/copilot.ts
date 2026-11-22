@@ -52,8 +52,8 @@ async function limits(req: Request, env: CopilotEnv) {
 // context capped, and nothing forwarded that could change the model, prompt or settings.
 function cleanRun(raw: Record<string, unknown>) {
   const str = (v: unknown, n: number) => String(v ?? '').slice(0, n);
-  if (!Array.isArray(raw.messages) || !raw.messages.length || raw.messages.length > MAX_MESSAGES) throw new HttpError(400, 'bad_messages');
-  const messages = raw.messages.map(m => {
+  if (!Array.isArray(raw.messages) || !raw.messages.length || raw.messages.length > MAX_MESSAGES * 2) throw new HttpError(400, 'bad_messages');
+  const messages = raw.messages.filter(m => !['reasoning', 'activity'].includes(String((m as Record<string, unknown>).role))).map(m => {   // the model's own reasoning/activity notes are not re-sent
     const x = m as Record<string, unknown>;
     if (!['user', 'assistant', 'tool'].includes(String(x.role))) throw new HttpError(400, 'bad_role');   // no system or developer messages from the page
     const out: Record<string, unknown> = { id: str(x.id, 100), role: x.role };
