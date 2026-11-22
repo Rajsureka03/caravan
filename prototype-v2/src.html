@@ -4387,26 +4387,27 @@ const MILESTONES = [
 function passport() {
   const o = origin(), c = city(), a = area(), st = S.stamps, cults = new Set(st.map(x => x.r));
   const keys = Object.keys(CULTURES);
-  return `<div class="pagehead"><div><h1>Your passport</h1><p>Check in at an event and its culture stamps a page. Collect cultures, not countries.</p></div><button type="button" class="btn" data-ev="upcoming">Find an event ${IC.arrow}</button></div>
-  <div class="book" role="group" aria-label="Caravan passport">
+  return `<div class="pagehead"><div><h1>Your passport</h1><p>Register for an event and its culture stamps a page. Collect cultures, not countries.</p></div>${st.length ? `<button type="button" class="btn ghost" data-ev="upcoming">Find an event ${IC.arrow}</button>` : ''}</div>
+  <div class="book${st.length ? '' : ' empty'}" role="group" aria-label="Caravan passport">
     <section class="leaf l" aria-label="Holder page">
-      <div style="display:flex;justify-content:space-between;align-items:center"><span class="word" style="font-size:28px">Caravan<span>.</span></span><span style="font-family:var(--display);font-weight:800;letter-spacing:.16em;color:var(--red)">PASSPORT</span></div>
+      <div class="pp-top"><span class="word">Caravan<span>.</span></span><span class="pp-kind">PASSPORT</span></div>
       <div class="ident"><div>${stamp(o.lm || CULTURES[o.r].lm, o.hi, o.n, CULTURES[o.r].tone)}</div>
         <dl><dt>From</dt><dd>${esc(fromLabel())}</dd><dt>${S.moving ? 'Moving to' : 'Now in'}</dt><dd>${esc(S.here ? a.n : c.n)}, ${esc(S.here ? a.s : c.s)}</dd><dt>Stamps</dt><dd class="num">${st.length}</dd><dt>Cultures</dt><dd class="num">${cults.size} of 9</dd></dl></div>
-      <div><h2 style="font-size:26px;color:var(--ink);margin-bottom:10px">Cultures visited</h2>
+      <div><h2 class="pp-h">Cultures visited <span class="num">${cults.size} of 9</span></h2>
         <div class="seals">${keys.map(k => `<div class="seal ${cults.has(k) ? 'on' : ''}" style="color:${INK[({ gold: 'gold', red: 'red', blue: 'blue' })[CULTURES[k].tone]]}" title="${esc(CULTURES[k].label)}${cults.has(k) ? ' · visited' : ''}"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${LM[CULTURES[k].lm].d}"/></svg><span class="sr">${esc(CULTURES[k].label)}${cults.has(k) ? ', visited' : ''}</span></div>`).join('')}</div></div>
-      <div><h2 style="font-size:26px;color:var(--ink);margin-bottom:10px">Milestones</h2>
+      <div><h2 class="pp-h">Milestones</h2>
         <ul class="miles">${MILESTONES.map(m => { const on = m[1](st); return `<li class="${on ? 'on' : ''}"><span class="ck">${on ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : ''}</span>${esc(m[0])}</li>`; }).join('')}</ul></div>
       <span class="pno">PAGE 1</span>
     </section>
     <section class="leaf r" aria-label="Stamps page">
       <h2>Stamps</h2>
-      <div class="stamps">${st.slice().reverse().map((x, i) => inkStamp(x, i)).join('')}${Array.from({ length: Math.max(1, 6 - st.length) }, (_, i) => `<div class="slot">${i === 0 ? 'Your next stamp. Check in at an event you’re going to.' : ''}</div>`).join('')}</div>
-      ${st.length ? `<button type="button" class="btn small ghost" data-resetpp style="align-self:flex-start">Clear demo stamps</button>` : ''}
+      ${st.length ? `<div class="stamps">${st.slice().reverse().map((x, i) => inkStamp(x, i)).join('')}${Array.from({ length: Math.max(1, 6 - st.length) }, (_, i) => `<div class="slot">${i === 0 ? 'Your next stamp. Register for an event you’re going to.' : ''}</div>`).join('')}</div>
+      <button type="button" class="rd-link" data-resetpp>Clear demo stamps</button>`
+      : `<div class="pp-empty"><div class="pp-ghost" aria-hidden="true"></div><p class="pp-none">No stamps yet</p><p>Register for an event on its host’s page and the event’s culture stamps this page.</p><button type="button" class="btn" data-ev="upcoming">Find an event ${IC.arrow}</button></div>`}
       <span class="pno">PAGE 2</span>
     </section>
   </div>
-  <p style="color:var(--mute);font-size:14px">Stamps land here once you register for an event on its host’s page (your school’s CampusLabs Engage, Luma and so on).</p>`;
+  <p class="rd-note">Stamps land here once you register for an event on its host’s page (your school’s CampusLabs Engage, Luma and so on).</p>`;
 }
 function goingEvents() {
   const EV = evGroups(), out = [];
@@ -4567,14 +4568,23 @@ function events() {
   const tm = S.evTime || 'any', cnt = r => tm === 'any' ? evN(r) : EV[r].length, when = (EV_TIMES.find(x => x[0] === tm) || [0, ''])[1].toLowerCase();
   if (S.culture !== 'all' && !EV0[S.culture]) S.culture = 'all';
   const regs = (S.culture === 'all' ? [mine].concat(regionOrder.filter(r => r !== mine)) : [S.culture]).filter(r => EV[r] && EV[r].length);
-  return `<div class="pagehead"><div><h1>Events</h1><p>Upcoming around ${esc(a.n)}, ${esc(a.s)}${a.mi > 15 ? ' (' + a.mi + ' mi from ' + (a.byLoc ? 'you' : esc(city().n)) + ')' : ''}, gathered from campus groups, university calendars, Luma and public calendar feeds. Yours first, then everyone else’s.</p></div></div>
-    ${evFilters(a)}
-    <div class="chips" role="group" aria-label="Culture"><button type="button" class="chip" data-cul="all" aria-pressed="${S.culture === 'all'}">All cultures</button>${regionOrder.map(r => `<button type="button" class="chip" data-cul="${r}" aria-pressed="${S.culture === r}"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${LM[r === mine && o.lm ? o.lm : CULTURES[r].lm].d}"/></svg>${esc(CULTURES[r].label)}</button>`).join('')}</div>
+  const src = s => s ? ({ 'Campus Engage': 'campus groups', Localist: 'university calendar', iCal: 'calendar feed', Luma: 'Luma', Eventbrite: 'Eventbrite', Meetup: 'Meetup' })[s] || s : '';
+  const CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  const card = e => { const d = fmtDay(e.start), u = safeUrl(e.url), g = !!S.going[e.id], dm = evMi(e), where = [e.venue, e.host].filter(Boolean).join(' · ') || e.school || '';
+    return `<li class="ev"><div class="date" aria-hidden="true"><div><small>${esc(d.m)}</small><b>${esc(d.d)}</b></div></div>
+      <div class="ev-b"><h3><button type="button" class="ev-t" data-evopen="event|${esc(e.id)}">${esc(e.title)}</button></h3>
+        <p class="ev-when"><span class="sr">${esc(d.m)} ${esc(d.d)}, </span>${esc(d.w)} ${esc(d.t)}${dm != null ? `<b class="evmi">${evOnCampus(e) ? 'On your campus' : (dm < 0.1 ? '<0.1' : dm.toFixed(1)) + ' mi'}</b>` : ''}</p>
+        <p class="meta">${esc(where)}${e.source ? `<span class="ev-src">via ${esc(src(e.source))}</span>` : ''}</p>
+        ${e.free === true || (e.tags || []).length ? `<div class="ev-tags">${e.free === true ? '<span class="tag gold">Free</span>' : ''}${(e.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t.replace('-', ' '))}</span>`).join('')}</div>` : ''}</div>
+      <div class="acts">${isReg(e.id) ? `<button type="button" class="btn small ghost regd" data-reg="${esc(e.id)}">${CK}Registered · Stamped</button>` : `<button type="button" class="btn small" data-reg="${esc(e.id)}">Register</button>`}<button type="button" class="rd-toggle" data-go="${esc(e.id)}" aria-pressed="${g}">${g ? CK + 'Going' : PLUS + 'I’m going'}</button>${u ? `<a class="rd-link ev-out" href="${esc(u)}" target="_blank" rel="noopener">Details ${IC.out}<span class="sr"> on the host’s page (opens in a new tab)</span></a>` : ''}</div>${netLine(e)}</li>`; };
+  return `<div class="pagehead"><div><h1>Events</h1><p>Upcoming around ${esc(a.n)}, ${esc(a.s)}${a.mi > 15 ? ' (' + a.mi + ' mi from ' + (a.byLoc ? 'you' : esc(city().n)) + ')' : ''}. Yours first, then everyone else’s.</p></div></div>
+    <div class="ev-bar">${evFilters(a)}
+    <div class="chips ev-cul" role="group" aria-label="Culture"><button type="button" class="chip" data-cul="all" aria-pressed="${S.culture === 'all'}">All cultures</button>${regionOrder.map(r => `<button type="button" class="chip" data-cul="${r}" aria-pressed="${S.culture === r}"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${LM[r === mine && o.lm ? o.lm : CULTURES[r].lm].d}"/></svg>${esc(CULTURES[r].label)}</button>`).join('')}</div></div>
     ${regs.length ? '' : `<div class="evnone"><b>No events ${esc(when)}</b><p>Try another time or culture.</p><button type="button" class="btn small ghost" data-evtime="any">Show any time</button></div>`}
-    <div>${regs.map(r => `<section class="culture" aria-labelledby="c-${r}"><div class="lab">${stamp(r === mine && o.lm ? o.lm : CULTURES[r].lm, r === mine ? o.hi : CULTURES[r].hello, CULTURES[r].label, CULTURES[r].tone)}<div><h2 id="c-${r}">${esc(CULTURES[r].label)}</h2><span class="num">${cnt(r)} ${tm === 'any' ? 'upcoming' : esc(when)}${r === mine ? ' · your community' : ''}</span></div></div>
-      <div>${evSorted(EV[r]).map(e => { const d = fmtDay(e.start), u = safeUrl(e.url), g = !!S.going[e.id], dm = evMi(e); return `<div class="ev"><div class="date" aria-hidden="true"><div><small>${esc(d.m)}</small><b>${esc(d.d)}</b></div></div>
-        <div><h3>${esc(e.title)}</h3><div class="meta">${dm != null ? `<b class="evmi">${evOnCampus(e) ? 'On your campus' : (dm < 0.1 ? '<0.1' : dm.toFixed(1)) + ' mi'}</b> · ` : ''}${esc(d.w)} ${esc(d.t)} · ${esc([e.venue, e.host].filter(Boolean).join(' · ') || e.school)}${e.source ? ' · via ' + esc(({ 'Campus Engage': 'campus groups', Localist: 'university calendar', iCal: 'calendar feed', Luma: 'Luma', Eventbrite: 'Eventbrite', Meetup: 'Meetup' })[e.source] || e.source) : ''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${e.free === true ? '<span class="tag gold">Free</span>' : ''}${(e.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t.replace('-', ' '))}</span>`).join('')}</div></div>
-        <div class="acts"><button type="button" class="btn small punch ${g ? '' : 'blue'}" data-go="${esc(e.id)}" aria-pressed="${g}">${g ? 'Going' : 'I’m going'}</button>${isReg(e.id) ? `<button type="button" class="btn small ghost regd" data-reg="${esc(e.id)}">Registered ✓ · Stamped</button>` : `<button type="button" class="btn small" data-reg="${esc(e.id)}">Register</button>`}${u ? `<a class="btn small ghost" href="${esc(u)}" target="_blank" rel="noopener">Details ${IC.out}</a>` : ''}</div>${netLine(e)}</div>`; }).join('')}</div></section>`).join('')}</div>`;
+    <div class="ev-groups">${regs.map(r => `<section class="culture" aria-labelledby="c-${r}"><header class="lab">${stamp(r === mine && o.lm ? o.lm : CULTURES[r].lm, r === mine ? o.hi : CULTURES[r].hello, CULTURES[r].label, CULTURES[r].tone)}<div><h2 id="c-${r}">${esc(CULTURES[r].label)}</h2><span class="num">${cnt(r)} ${tm === 'any' ? 'upcoming' : esc(when)}${r === mine ? ' · your community' : ''}</span></div></header>
+      <ul class="ev-list">${evSorted(EV[r]).map(card).join('')}</ul></section>`).join('')}</div>
+    <details class="rd-how"><summary>How this list works</summary><p>Gathered from campus groups, university calendars, Luma and public calendar feeds around ${esc(a.n)}. Your culture’s events come first. Register on the host’s page to earn that culture’s stamp in your passport.</p></details>`;
 }
 // ---- on-campus jobs: F-1 rules + each of the student's schools ----
 const isUniJob = j => /universit|college\b|institute of technology|school of /i.test(j.company);
@@ -5136,9 +5146,9 @@ function evdHead(e, tags, where) {
 function evdGoing(e) {
   const g = !!S.going[e.id], done = S.stamps.some(x => x.id === e.id);
   return `<div class="evd-acts">
-      <button type="button" class="btn ${g ? 'blue' : ''}" data-evgo="${esc(e.id)}" aria-pressed="${g}">${g ? (done ? 'Going ✓ (Stamped)' : 'Going ✓') : 'I’m going'}</button>
-      ${g ? `<button type="button" class="btn ghost" data-jnewev="${esc(e.id)}">📓 Add to my journal</button>` : ''}
-      ${!done ? (e.cal ? (g ? `<button type="button" class="btn ghost" data-evdcheck="${esc(e.id)}">Mark celebrated &amp; stamp</button>` : '') : `<button type="button" class="btn ghost" data-evdreg="${esc(e.id)}">Register on the host’s page</button>`) : ''}
+      ${!done ? (e.cal ? (g ? `<button type="button" class="btn" data-evdcheck="${esc(e.id)}">Mark celebrated &amp; stamp</button>` : '') : `<button type="button" class="btn" data-evdreg="${esc(e.id)}">Register on the host’s page</button>`) : ''}
+      <button type="button" class="rd-toggle evd-go" data-evgo="${esc(e.id)}" aria-pressed="${g}">${g ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' + (done ? 'Going · Stamped' : 'Going') : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>I’m going'}</button>
+      ${g ? `<button type="button" class="rd-link" data-jnewev="${esc(e.id)}">📓 Add to my journal</button>` : ''}
     </div>
     <p class="evd-note">${g ? (done ? 'It’s in your plans and stamped in your passport. Tap again to take it off your plans.' : (e.cal ? 'It’s in Your plans on Home. Tap again to take it off.' : 'It’s in Your plans on Home. Register on the host’s page to earn the stamp. Tap again to un-RSVP.')) : 'Tap “I’m going” and it shows up in Your plans on Home, ready to stamp.'}</p>`;
 }
