@@ -4582,7 +4582,7 @@ function onCampusPanel() {
   const L = (S.uni || []).slice().sort((a, b) => (UNI_RANK[a.status] ?? 9) - (UNI_RANK[b.status] ?? 9)).map(u => ({ u, s: SCHOOLS.find(x => x.id === u.id) })).filter(x => x.s);
   const link = (dom, q) => 'https://www.google.com/search?q=' + encodeURIComponent('site:' + dom.replace(/^www\./, '') + ' ' + q);
   return `<section class="oc" aria-labelledby="oc-h">
-    <div class="oc-rules"><span class="dc-k">F-1 STUDENTS</span><h2 id="oc-h">Working on campus</h2>
+    <div class="oc-rules"><h2 id="oc-h">Working on campus</h2><p class="oc-for">For F-1 students</p>
       <ul>
         <li><b>No extra work permit.</b> With valid F-1 status you can work for your school without CPT, OPT or an EAD card, and no visa sponsorship is involved.</li>
         <li><b>Up to 20 hours a week</b> while classes are in session, and full-time during official breaks if you’re enrolled for the next term.</li>
@@ -4592,13 +4592,46 @@ function onCampusPanel() {
       </ul>
       <p class="oc-fine">From the F-1 rules in 8 CFR 214.2(f)(9). Your school’s international student office (your DSO) has the final word, so check with them before you accept.</p></div>
     <div class="oc-schools"><h3>Student jobs at your schools</h3>
-      ${L.length ? `<ul>${L.map(({ u, s: x }) => `<li><div><b>${esc(x.n)}</b><span>${esc(x.city)}, ${esc(x.st)} · ${esc(uniLabel(u.status))}</span></div>
+      ${L.length ? `<ul>${L.map(({ u, s: x }) => `<li><div class="oc-sch"><b>${esc(x.n)}</b><span>${esc(x.city)}, ${esc(x.st)} · ${esc(uniLabel(u.status))}</span></div>
         <div class="oc-acts">${x.web ? `<a class="btn small" href="${esc(link(x.web, 'student employment jobs'))}" target="_blank" rel="noopener">Find student jobs ${IC.out}</a><a class="btn small ghost" href="https://${esc(x.web)}" target="_blank" rel="noopener">School website ${IC.out}</a>` : ''}</div></li>`).join('')}</ul>`
         : `<p>Add the universities you’re attending or applying to, and we’ll link you straight to their student-job pages.</p><a class="btn small" href="#school">Add your university</a>`}
       <p class="oc-fine">Most universities post student jobs inside their own login (often Workday Student or Handshake), so Caravan can’t list them yet. These links take you to your school’s student-employment pages.</p></div>
   </section>`;
 }
 const fmtDate = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+// Par Avion redesign (Nov 22, 2026): drawn status icons for job rows (no unicode glyphs)
+const JB_IC = {
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>',
+  starOn: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>',
+  ring: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/></svg>',
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+// the evidence postmark: dashed, tilted, small. Red ink when the posting itself says it sponsors; the H-1B count in blue otherwise
+function jbMark(j, pid) {
+  return j.ev === 'says'
+    ? `<svg class="h1b" viewBox="-50 -50 100 100" role="img" aria-label="The posting says it sponsors visas"><circle r="46" fill="#fff" stroke="#D7262E" stroke-width="3" stroke-dasharray="7 4"/><circle r="33" fill="none" stroke="#D7262E" stroke-width="1.5"/><defs><path id="${pid}" d="M-39.5 0a39.5 39.5 0 1 1 79 0a39.5 39.5 0 1 1-79 0"/></defs><text fill="#A8161D" style="font:800 9.5px 'Big Shoulders Display',sans-serif;letter-spacing:.14em"><textPath href="#${pid}" startOffset="3%">IN THE POSTING · SPONSORS ·</textPath></text><text y="8" text-anchor="middle" fill="#A8161D" style="font:900 22px 'Big Shoulders Display',sans-serif">VISA</text></svg>`
+    : `<svg class="h1b" viewBox="-50 -50 100 100" role="img" aria-label="${esc(j.ef)} entry-level H-1B filings in two years"><circle r="46" fill="#fff" stroke="#1F3D8C" stroke-width="3" stroke-dasharray="7 4"/><circle r="33" fill="none" stroke="#1F3D8C" stroke-width="1.5"/><defs><path id="${pid}" d="M-39.5 0a39.5 39.5 0 1 1 79 0a39.5 39.5 0 1 1-79 0"/></defs><text fill="#1F3D8C" style="font:800 9.5px 'Big Shoulders Display',sans-serif;letter-spacing:.14em"><textPath href="#${pid}" startOffset="3%">ENTRY-LEVEL H-1Bs · 2 YRS ·</textPath></text><text y="9" text-anchor="middle" fill="#16181D" style="font:900 ${String(j.ef).length > 3 ? 20 : 26}px 'Big Shoulders Display',sans-serif">${esc(j.ef)}</text></svg>`;
+}
+// one-line, labelled proof; the full wording opens on demand
+function jbProof(j) {
+  const says = j.ev === 'says';
+  const tags = says ? `<span class="tag red">Says it sponsors</span>${j.f1 ? '<span class="tag">Names OPT / CPT</span>' : ''}` : '<span class="tag">H-1B track record</span>';
+  const txt = says ? `<span class="jb-lab">In the posting:</span> <q>${esc(j.quote)}</q>` : `${esc(j.ef.toLocaleString('en-US'))} entry-level of ${esc(j.filings.toLocaleString('en-US'))} H-1B filings certified by the U.S. Labor Dept. in 2 years. A track record, not a promise for this role.`;
+  const long = !says || String(j.quote || '').length > 48;
+  return long
+    ? `<details class="why jb-proof"><summary>${tags}<span class="jb-txt">${txt}</span><span class="jb-more"><span class="jb-sh">Full text</span><span class="jb-hd">Less</span></span></summary></details>`
+    : `<div class="why jb-proof">${tags}<span class="jb-txt">${txt}</span></div>`;
+}
+function jbRow(j, i, all, A) {
+  const u = safeUrl(j.apply_url), pid = 'hp' + i, m = A[jobKey(j)], con = !!m && m.st === 'considering', app = !!m && m.st === 'applied';
+  const cj = connJobs(j);
+  return `<li class="job">${jbMark(j, pid)}
+      <div class="jb-main"><h3><b>${esc(j.company)}</b> · ${esc(j.title)}</h3><div class="meta">${esc([j.loc, j.type, j.cat, j.workplace].filter(Boolean).join(' · '))}</div>
+        ${jbProof(j)}
+        ${cj.length ? `<div class="jnet">${cj.map(c => pav(c.n)).join('')}<span>${cj.map(c => '<b>' + esc(c.n.split(' ')[0]) + '</b> ' + (c.st === 'applied' ? 'applied' : 'is considering it')).join(' · ')} <small>Sample</small></span></div>` : ''}</div>
+      <div class="acts"><button type="button" class="btn small" data-jkit="${all.indexOf(j)}">Apply with my resume</button>${u ? `<a class="rd-link jb-site" href="${esc(u)}" target="_blank" rel="noopener"><span class="jb-lt">Apply on their site</span>${IC.out}</a>` : ''}</div>
+      <div class="jb-status" role="group" aria-label="My status for this job"><button type="button" class="rd-toggle jmk" data-jmark="${jobKey(j)}|considering" aria-pressed="${con}">${con ? JB_IC.starOn : JB_IC.star}Considering</button><button type="button" class="rd-toggle jmk" data-jmark="${jobKey(j)}|applied" aria-pressed="${app}">${app ? JB_IC.check : JB_IC.ring}${app ? 'Applied' : 'I applied'}</button></div></li>`;
+}
 function jobs() {
   const all = DATA.jobs || [], F = S.jf || (S.jf = { cat: '', st: '', ty: '' });
   const cats = {}, sts = {}; all.forEach(j => { cats[j.cat] = (cats[j.cat] || 0) + 1; (j.states || []).forEach(k => { sts[k] = (sts[k] || 0) + 1; }); });
@@ -4606,23 +4639,17 @@ function jobs() {
   const list = all.filter(j => (!F.cat || j.cat === F.cat) && (!F.ty || (F.ty === 'mine' ? !!A[jobKey(j)] : F.ty === 'oncampus' ? isUniJob(j) : j.type === F.ty)) && (!F.st || (F.st === 'Remote' ? ((j.states || []).indexOf('Remote') >= 0 || j.workplace === 'Remote') : (j.states || []).indexOf(F.st) >= 0)));
   const shown = list.slice(0, S.jobsN || 40);
   const opt = (v, l, cur) => `<option value="${esc(v)}" ${cur === v ? 'selected' : ''}>${esc(l)}</option>`;
-  return `<div class="pagehead"><div><h1>Sponsored jobs</h1><p>Only roles that F-1 (OPT/CPT) and H-1B candidates can apply to. Either the posting says it sponsors visas, or the employer filed 10+ entry-level H-1Bs in the last two years and the posting doesn’t rule sponsorship out.</p></div></div>
-    <p class="jsrc">${DATA.jobsUpdated ? 'Checked ' + esc(fmtDate(DATA.jobsUpdated)) + ' · ' : ''}From employers’ own job boards (Greenhouse, Lever, Ashby, Workday, Oracle) and Y Combinator’s visa field. Postings that say “no sponsorship”, citizens only, or security clearance are never listed.</p>
+  return `<div class="pagehead jb-head"><div><h1>Sponsored jobs</h1><p class="jb-lede">Only roles that F-1 (OPT/CPT) and H-1B candidates can apply to, with the proof on every listing.</p></div></div>
     ${rsBanner()}
     <div class="jobfilters" role="group" aria-label="Filter jobs">
       <label for="jf-cat">Role<select id="jf-cat" data-jf="cat">${opt('', 'All roles', F.cat)}${Object.keys(cats).sort((a, b) => cats[b] - cats[a]).map(c => opt(c, c + ' (' + cats[c] + ')', F.cat)).join('')}</select></label>
       <label for="jf-st">Location<select id="jf-st" data-jf="st">${opt('', 'Anywhere in the US', F.st)}${Object.keys(sts).sort((a, b) => sts[b] - sts[a]).map(c => opt(c, (c === 'Remote' ? 'Remote' : c) + ' (' + sts[c] + ')', F.st)).join('')}</select></label>
       <div class="seg" role="group" aria-label="Job type">${[['', 'All'], ['oncampus', 'On-campus'], ['Internship', 'Internships'], ['Full-time', 'Full-time'], ['mine', 'My jobs' + (Object.keys(A).length ? ' (' + Object.keys(A).length + ')' : '')]].map(t => `<button type="button" data-jt="${t[0]}" aria-pressed="${F.ty === t[0]}">${t[1]}</button>`).join('')}</div>
-      <span class="num" style="color:var(--mute);font-size:14px;padding-bottom:12px" aria-live="polite">${list.length.toLocaleString('en-US')} ${list.length === 1 ? 'job' : 'jobs'}</span>
     </div>
-    ${F.ty === 'oncampus' ? onCampusPanel() + `<h2 class="oc-h2">Sponsored roles at universities${list.length ? '' : ': none right now'}</h2><p class="oc-fine" style="margin-top:-8px">Staff and research jobs that universities posted with sponsorship. These are separate from student jobs.</p>` : ''}
-    <ul class="jobs">${shown.map((j, i) => { const u = safeUrl(j.apply_url), pid = 'hp' + i; return `<li class="job">${j.ev === 'says'
-        ? `<svg class="h1b" viewBox="-50 -50 100 100" role="img" aria-label="The posting says it sponsors visas"><circle r="46" fill="#D7262E"/><circle r="33" fill="none" stroke="#fff" stroke-width="1.5"/><defs><path id="${pid}" d="M-39.5 0a39.5 39.5 0 1 1 79 0a39.5 39.5 0 1 1-79 0"/></defs><text fill="#fff" style="font:800 9.5px 'Big Shoulders Display',sans-serif;letter-spacing:.14em"><textPath href="#${pid}" startOffset="3%">IN THE POSTING · SPONSORS ·</textPath></text><text y="8" text-anchor="middle" fill="#fff" style="font:900 22px 'Big Shoulders Display',sans-serif">VISA</text></svg>`
-        : `<svg class="h1b" viewBox="-50 -50 100 100" role="img" aria-label="${esc(j.ef)} entry-level H-1B filings in two years"><circle r="46" fill="#fff" stroke="#D7262E" stroke-width="3"/><circle r="33" fill="none" stroke="#D7262E" stroke-width="1.5"/><defs><path id="${pid}" d="M-39.5 0a39.5 39.5 0 1 1 79 0a39.5 39.5 0 1 1-79 0"/></defs><text fill="#A8161D" style="font:800 9.5px 'Big Shoulders Display',sans-serif;letter-spacing:.14em"><textPath href="#${pid}" startOffset="3%">ENTRY-LEVEL H-1Bs · 2 YRS ·</textPath></text><text y="9" text-anchor="middle" fill="#16181D" style="font:900 ${String(j.ef).length > 3 ? 20 : 26}px 'Big Shoulders Display',sans-serif">${esc(j.ef)}</text></svg>`}
-      <div><h3><b>${esc(j.company)}</b> · ${esc(j.title)}</h3><div class="meta">${esc([j.loc, j.type, j.cat, j.workplace].filter(Boolean).join(' · '))}</div>
-        <div class="why">${j.ev === 'says' ? `<span class="tag red">Says it sponsors</span>${j.f1 ? '<span class="tag">Names OPT / CPT</span>' : ''}<q>${esc(j.quote)}</q>` : `<span class="tag">H-1B track record</span><span>${esc(j.ef.toLocaleString('en-US'))} entry-level of ${esc(j.filings.toLocaleString('en-US'))} H-1B filings certified by the U.S. Labor Dept. in 2 years. A track record, not a promise for this role.</span>`}</div>
-      ${(() => { const cj = connJobs(j); return cj.length ? `<div class="jnet">${cj.map(c => pav(c.n)).join('')}<span>${cj.map(c => '<b>' + esc(c.n.split(' ')[0]) + '</b> ' + (c.st === 'applied' ? 'applied' : 'is considering it')).join(' · ')} <small>Sample</small></span></div>` : ''; })()}</div>
-      <div class="acts"><button type="button" class="btn small" data-jkit="${all.indexOf(j)}">Apply with my resume</button>${u ? `<a class="btn small ghost" href="${esc(u)}" target="_blank" rel="noopener">Apply ${IC.out}</a>` : ''}${(() => { const m = A[jobKey(j)]; return `<button type="button" class="btn small ghost jmk" data-jmark="${jobKey(j)}|considering" aria-pressed="${!!m && m.st === 'considering'}">${m && m.st === 'considering' ? '★ Considering' : '☆ Considering'}</button><button type="button" class="btn small ghost jmk" data-jmark="${jobKey(j)}|applied" aria-pressed="${!!m && m.st === 'applied'}">${m && m.st === 'applied' ? '✓ Applied' : 'I applied'}</button>`; })()}</div></li>`; }).join('') || '<li class="job" style="grid-template-columns:1fr"><div>No jobs match these filters. Try “Anywhere in the US” or another role.</div></li>'}</ul>
+    <div class="jb-bar"><span class="jb-n" aria-live="polite"><b>${list.length.toLocaleString('en-US')}</b> ${list.length === 1 ? 'job' : 'jobs'}</span>
+      <details class="rd-how"><summary>How this list works</summary><p>Either the posting says it sponsors visas, or the employer filed 10+ entry-level H-1Bs in the last two years and the posting doesn’t rule sponsorship out.</p><p>${DATA.jobsUpdated ? 'Checked ' + esc(fmtDate(DATA.jobsUpdated)) + ' · ' : ''}From employers’ own job boards (Greenhouse, Lever, Ashby, Workday, Oracle) and Y Combinator’s visa field. Postings that say “no sponsorship”, citizens only, or security clearance are never listed.</p></details></div>
+    ${F.ty === 'oncampus' ? onCampusPanel() + `<h2 class="oc-h2">Sponsored roles at universities${list.length ? '' : ': none right now'}</h2><p class="oc-fine jb-ocfine">Staff and research jobs that universities posted with sponsorship. These are separate from student jobs.</p>` : ''}
+    <ul class="jobs">${shown.map((j, i) => jbRow(j, i, all, A)).join('') || '<li class="job jb-empty"><div>No jobs match these filters. Try “Anywhere in the US” or another role.</div></li>'}</ul>
     ${list.length > shown.length ? `<button type="button" class="btn ghost" data-jmore style="align-self:center">Show ${Math.min(40, list.length - shown.length)} more</button>` : ''}`;
 }
 const ICONS = { box:'M20 38l30-14 30 14v32L50 84 20 70zM20 38l30 14 30-14M50 52v32', pot:'M20 44h60v26a14 14 0 0 1-14 14H34a14 14 0 0 1-14-14zM14 44h72M40 44V34h20v10M50 34v-8', bed:'M12 74V38M12 58h76v16M88 74V54a8 8 0 0 0-8-8H40v12M18 52a6 6 0 1 0 12 0a6 6 0 1 0-12 0', coat:'M36 18l14 10 14-10 16 12-6 18-8-4v40H34V44l-8 4-6-18zM50 28v56', bike:'M14 66a14 14 0 1 0 28 0a14 14 0 1 0-28 0M58 66a14 14 0 1 0 28 0a14 14 0 1 0-28 0M28 66l12-26h22l10 26M40 40l10 26h22M58 30h10' };
@@ -6231,7 +6258,7 @@ function rsReview(p, fileName) {   // the member checks and edits before saving
   box.querySelector('#rs-name').focus();
 }
 function rsRefresh() { if (document.getElementById('main') && /jobs|profile/.test(S.page || '')) { const y = scrollY; appPage(S.page); scrollTo(0, y); } }
-function rsBanner() { const r = resumeOf(); return `<div class="rs-banner${r ? ' on' : ''}"><span>${r ? '✓ Your resume is ready. Tap <b>Apply with my resume</b> on any job.' : '<b>Apply faster:</b> add your resume once and Caravan fills in applications for you.'}</span><span class="rs-bacts">${r ? '<button type="button" class="btn small" data-stopen>Jobs I’d be strong for</button>' : ''}<button type="button" class="btn small ${r ? 'ghost' : ''}" data-rsopen>${r ? 'My resume' : 'Add my resume'}</button></span></div>`; }
+function rsBanner() { const r = resumeOf(); return `<div class="rs-banner${r ? ' on' : ''}"><span class="rs-btxt">${r ? JB_IC.check + '<span>Your resume is ready. Tap <b>Apply with my resume</b> on any job.</span>' : '<svg class="rs-bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg><span><b>Apply faster:</b> add your resume once and Caravan fills in applications for you.</span>'}</span><span class="rs-bacts">${r ? '<button type="button" class="btn small" data-stopen>Jobs I’d be strong for</button>' : ''}<button type="button" class="btn small ${r ? 'ghost' : ''}" data-rsopen>${r ? 'My resume' : 'Add my resume'}</button></span></div>`; }
 function rsCard() { const r = resumeOf(); return `<section class="sheet rs-card" aria-labelledby="rs-ch"><div class="mini-h"><h2 id="rs-ch">My resume</h2></div><p style="margin:0 0 10px;color:var(--mute)">${r ? 'Used to fill in job applications. Only you can see it.' : 'Add it once to apply to jobs faster.'}</p><div class="kit-acts"><button type="button" class="btn small" data-rsopen>${r ? 'View or edit' : 'Add my resume'}</button>${r ? '<button type="button" class="btn small ghost" data-stopen>Jobs I’d be strong for</button>' : ''}</div></section>`; }
 // --- jobs you'd be strong for (Nov 20, 2026) ---
 const RS_STOP = new Set('and or the of a an in at for with to on intern internship engineer engineering senior junior lead staff ii iii i full time part remote new grad 2026 2027'.split(' '));
@@ -6257,7 +6284,7 @@ function strongOpen(opener) {
   RS.opener = opener || RS.opener;
   if (!resumeOf()) { rsOpen(opener, () => strongOpen(opener)); return; }
   const box = kitHost('kit-wide');
-  box.innerHTML = `${KIT_X}<p class="kit-k">FROM YOUR RESUME</p><h2 id="kit-h">Jobs you’d be strong for</h2><div id="st-list"><p class="kit-msg">Matching your resume to ${(DATA.jobs || []).length.toLocaleString()} sponsored jobs…</p></div>`;
+  box.innerHTML = `${KIT_X}<h2 id="kit-h">Jobs you’d be strong for</h2><p class="kit-co">From your resume</p><div id="st-list"><p class="kit-msg">Matching your resume to ${(DATA.jobs || []).length.toLocaleString()} sponsored jobs…</p></div>`;
   rsStrong().then(list => { const el = box.querySelector('#st-list'); if (!el) return;
     el.innerHTML = list.length ? `<ul class="st-list">${list.map(m => { const j = DATA.jobs[m.i]; return `<li><div><b>${esc(j.title)}</b><span>${esc(j.company)} · ${esc(j.loc)} · ${esc(j.type)}</span><p>${esc(m.why)}</p></div><div class="st-acts"><button type="button" class="btn small" data-jkit="${m.i}" data-kitresume>Tailor my resume</button><button type="button" class="btn small ghost" data-jkit="${m.i}">Apply</button></div></li>`; }).join('')}</ul><p class="micblk-fine">Matched from your resume’s skills, experience and studies. Check each posting’s requirements.</p>`
       : '<p class="kit-msg">No close matches yet. Try adding more skills to your resume details.</p>'; })
@@ -6312,8 +6339,8 @@ function jkitOpen(j, opener) {
   const fields = [['Full name', p.name], ['Email', p.email], ['Phone', p.phone], ['Location', loc], ['LinkedIn', p.linkedin], ['GitHub', p.github], ['Website', p.website], ['Work authorization', p.workStatus],
     ['Needs sponsorship', { yes: 'Yes', no: 'No', unknown: '' }[p.needsSponsorship] || ''], ['School', edu && edu.school], ['Degree', edu && [edu.degree, edu.field].filter(Boolean).join(', ')], ['Graduation', edu && edu.end], ['GPA', edu && edu.gpa],
     ['Current or last role', exp && [exp.title, exp.company].filter(Boolean).join(', ')], ['Skills', (p.skills || []).join(', ')]].filter(x => x[1]);
-  box.innerHTML = `${KIT_X}<p class="kit-k">APPLY WITH YOUR RESUME</p><h2 id="kit-h">${esc(j.title)}</h2><p class="kit-co">${esc(j.company)} · ${esc(j.loc || '')}</p>
-    <div class="kit-acts">${u ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener" data-kitgo>Open the application ${IC.out}</a>` : ''}<button type="button" class="btn ghost" data-kitfile>Download my resume</button><button type="button" class="btn ghost" data-kitdone aria-pressed="${!!m && m.st === 'applied'}">${m && m.st === 'applied' ? '✓ Applied' : 'I applied'}</button></div>
+  box.innerHTML = `${KIT_X}<h2 id="kit-h">${esc(j.title)}</h2><p class="kit-co">${esc(j.company)} · ${esc(j.loc || '')} · applying with your resume</p>
+    <div class="kit-acts">${u ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener" data-kitgo>Open the application ${IC.out}</a>` : ''}<button type="button" class="btn ghost" data-kitfile>Download my resume</button><button type="button" class="rd-toggle" data-kitdone aria-pressed="${!!m && m.st === 'applied'}">${m && m.st === 'applied' ? JB_IC.check + 'Applied' : JB_IC.ring + 'I applied'}</button></div>
     <section class="kit-sec" aria-labelledby="kit-f"><h3 id="kit-f">Copy into the form</h3><ul class="kit-rows">${fields.map((x, i) => `<li><span>${esc(x[0])}</span><b>${esc(x[1])}</b><button type="button" class="kit-copy" data-kitcopy="f${i}">Copy</button></li>`).join('')}</ul></section>
     <section class="kit-sec" aria-labelledby="kit-r" id="kit-rsec"><h3 id="kit-r">Your resume, tailored to this job</h3><div id="kit-tr"></div></section>
     <section class="kit-sec" aria-labelledby="kit-a"><h3 id="kit-a">Answers for this job</h3><div id="kit-ans"><p class="kit-msg">Writing answers for ${esc(j.company)} from your resume…</p></div></section>
@@ -6338,7 +6365,8 @@ function jkitOpen(j, opener) {
     if (t.hasAttribute('data-trmake')) { makeTr(); return; }
     if (t.hasAttribute('data-trcopy')) { copyText(rsTailoredText(RS_TR[k], p), t); return; }
     if (t.hasAttribute('data-trpdf')) { t.disabled = true; const o = t.textContent; t.textContent = 'Making the PDF…'; try { const f = await rsPdf(RS_TR[k], p, j); if (typeof jSaveFile === 'function') await jSaveFile(f); } catch (x) { toast('Couldn’t make the PDF. Use “Copy as text” instead.'); } t.disabled = false; t.textContent = o; return; }
-    if (t.hasAttribute('data-kitdone')) { jobMark(j, 'applied'); t.setAttribute('aria-pressed', 'true'); t.textContent = '✓ Applied'; toast('Marked as applied in My jobs.'); return; }
+    if (t.hasAttribute('data-kitdone')) { const mm = jobMark(j, 'applied'), on = !!mm && mm.st === 'applied'; t.setAttribute('aria-pressed', String(on)); t.innerHTML = on ? JB_IC.check + 'Applied' : JB_IC.ring + 'I applied'; toast(on ? 'Marked as applied in My jobs.' : 'Removed from My jobs.');
+      if (location.hash === '#jobs') { const y = scrollY; appPage('jobs'); scrollTo(0, y); RS.opener = document.querySelector('[data-jkit="' + (DATA.jobs || []).indexOf(j) + '"]') || RS.opener; t.focus({ preventScroll: true }); } return; }
     if (t.hasAttribute('data-kitfile')) { let f = null; try { f = await JDB.get('resume:file'); } catch (x) {}
       if (!f) { toast('Your resume file isn’t on this device. Add it again from My resume.'); return; }
       const file = f instanceof File ? f : new File([f], resumeOf().fileName || 'resume.pdf', { type: f.type || 'application/pdf' });
