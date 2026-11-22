@@ -1555,6 +1555,57 @@ button,a,input,select,textarea,label{touch-action:manipulation}
   .mphrase .ph-acts{display:flex;gap:6px;margin-left:-8px}
 }
 </style>
+<!-- Par Avion redesign (Nov 22, 2026): build.py inlines prototype-v2/redesign/*.css here. -->
+<style id="rd-css">/* 00-system.css */
+/* Par Avion redesign, shared system (Nov 22, 2026). Follows prototype-v2/DESIGN.md.
+   Loads after the app's own CSS, so these rules set the common vocabulary every screen file builds on. */
+:root{
+  --tint-blue:#EEF2FB; --tint-red:#FBE3E4; --tint-red-line:#F3B9BC; --tint-gold:#FCEFC7; --tint-gold-line:#F1D98A;
+  --r-tag:6px; --r-btn:6px; --r-btn-sm:8px; --r-input:10px; --r-card:12px; --r-panel:14px;
+  --pad-card:20px; --gap-card:14px;
+}
+
+/* Panels and repeated-item cards: paper, 1px rule, 12–14px radius (DESIGN.md §3–4) */
+.sheet{border-radius:var(--r-panel)}
+
+/* Buttons: one red primary per card; ghost for secondary; text links for tertiary */
+.btn{transition:transform 150ms var(--ease),box-shadow 150ms var(--ease),background-color 150ms var(--ease)}
+.btn.small{min-height:40px;border-radius:var(--r-btn-sm)}
+.btn[disabled],.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed;transform:none}
+.btn.ghost:active{transform:translateY(1px)}
+/* Status toggle (I'm going, Considering, Saved...): a pill that shows its state in form, not a second filled button */
+.rd-toggle{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1.5px solid var(--rule);border-radius:999px;background:#fff;color:var(--blue);font-weight:700;font-size:14px;white-space:nowrap;transition:background-color 150ms var(--ease),border-color 150ms var(--ease)}
+.rd-toggle:hover{border-color:var(--blue)}
+.rd-toggle[aria-pressed=true]{background:var(--tint-blue);border-color:var(--blue)}
+.rd-toggle svg{width:16px;height:16px;flex:none}
+/* Tertiary action: text link with an arrow */
+.rd-link{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 4px;border:0;background:none;color:var(--blue);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;white-space:nowrap}
+.rd-link:hover{color:var(--blue-deep)}
+
+/* Tags: 6px radius per DESIGN.md */
+.tag{border-radius:var(--r-tag)}
+
+/* Form controls: 10px radius; phones keep 16px text so iOS doesn't zoom */
+.field input,.field textarea,.field select{border-radius:var(--r-input)}
+select{border-radius:var(--r-input)}
+
+/* Page heads: display title + one short lede; method notes live in .rd-note under the list or in <details> */
+.pagehead p{max-width:62ch;text-wrap:pretty}
+.rd-note{color:var(--mute);font-size:12.5px;line-height:1.5;max-width:75ch}
+details.rd-how{color:var(--mute);font-size:13.5px}
+details.rd-how>summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;cursor:pointer;color:var(--blue);font-weight:700;list-style:none}
+details.rd-how>summary::-webkit-details-marker{display:none}
+details.rd-how>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform 150ms var(--ease)}
+details.rd-how[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+details.rd-how>p{margin:4px 0 0;max-width:75ch;line-height:1.55}
+
+/* Toasts sit above the phone tab bar */
+@media (max-width:760px){
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .rd-toggle,.rd-link,.btn.small{min-height:44px}
+}
+
+</style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
      before </body>. Nothing else in the app depends on them. Only transform, opacity and clip-path are animated. -->

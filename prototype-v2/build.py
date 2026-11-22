@@ -24,6 +24,10 @@ schools=open(os.path.join(d,'schools.json'),encoding='utf-8').read()   # make_sc
 flags=open(os.path.join(d,'flags.json'),encoding='utf-8').read()   # make_flags.cjs output
 places=open(os.path.join(d,'places.json'),encoding='utf-8').read() if os.path.exists(os.path.join(d,'places.json')) else 'null'   # make_places.py output (OpenStreetMap)
 safe=lambda x: x.replace('</','<\\/')
+# Par Avion redesign (Nov 22, 2026): every redesign/*.css file is inlined, in name order, at /*__REDESIGN__*/ in src.html
+rd_dir=os.path.join(d,'redesign')
+rd_css=''.join('/* '+f+' */\n'+open(os.path.join(rd_dir,f),encoding='utf-8').read()+'\n' for f in sorted(os.listdir(rd_dir)) if f.endswith('.css')) if os.path.isdir(rd_dir) else ''
+s=s.replace('/*__REDESIGN__*/',rd_css.replace('</','<\\/'))
 s=s.replace('/*__DATA__*/null',safe(data)).replace('/*__TOPO__*/null',safe(topo)).replace('/*__GEO__*/null',safe(geo)).replace('/*__SCHOOLS__*/null',safe(schools)).replace('/*__FLAGS__*/null',safe(flags)).replace('/*__PLACES__*/null',safe(places))
 open(os.path.join(d,'index.html'),'w',encoding='utf-8').write(s)
 print('built', len(s))

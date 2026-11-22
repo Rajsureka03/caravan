@@ -1,0 +1,68 @@
+# Caravan "Par Avion" design system (Prototype v2)
+
+Provided by the founders on Nov 22, 2026 as the design brief for the Prototype v2 redesign. This is the design reference
+for everything in `prototype-v2/` (the root `DESIGN.md` describes the older Forest theme of the old live site).
+
+The look of Caravan Prototype v2 and the Caravan Studio: an airmail envelope. Royal blue and red, a gold highlight, a pale-blue "sheet" background, airmail chevron stripes, postage stamps and postmarks.
+
+## 1. Color
+| Token | Hex | Use |
+|---|---|---|
+| `--blue` | `#1F3D8C` | Top bar, headlines, links, outlined buttons and chips, selected states |
+| `--blue-deep` | `#142A66` | Darker blue surfaces, hover on blue |
+| `--blue-ink` | `#0E1F4D` | Deepest blue: strong text on light, toasts in the Studio |
+| `--red` | `#D7262E` | Primary action buttons, airmail stripes, hearts / likes |
+| `--red-deep` | `#A8161D` | The pressed "bottom edge" under red buttons, red hover |
+| `--gold` | `#F6C342` | Focus outline, text selection, badges and counts |
+| `--gold-deep` | `#8A6200` | Gold text on light surfaces |
+| `--sheet` | `#E9EEF5` | Page background (pale blue-grey) |
+| `--paper` | `#F7F9FC` | Cards, panels, drawers, inputs |
+| `--rule` | `#C9D3E3` | 1px borders and dividers |
+| `--ink` | `#16181D` | Body text, toasts |
+| `--mute` | `#4B5568` | Secondary text, meta, placeholders |
+
+Tints: liked `#FBE3E4` bg / `#F3B9BC` border; saved or selected (blue) `#EEF2FB`.
+Rules: red is for the main action and for "love" (hearts). Blue does structure, links and secondary actions. Gold is only for focus, selection and small highlights. Text selection is gold on ink. Sample data is always labelled "Sample".
+
+## 2. Typography
+Display: Big Shoulders Display 600/800/900 (headlines, page titles, big numbers, wordmark; often uppercase; line height 0.86–1.08).
+Body / UI: Schibsted Grotesk 400/500/600/700. Studio posts only: Fraunces, Caveat.
+Sizes: landing headline clamp(64px, 8.6vw, 132px) lh .86 tracking -0.015em; page headline clamp(44px, 5.4vw, 80px) lh 1.08;
+section titles 20–30px display; big numbers ~52px display 900; body 14–16px (16 base, 14 most common UI); meta 12–13.5px; fine print 11–12px. Phones: inputs 16px.
+
+## 3. Layout and spacing
+Content max 1240px, 24px side padding. Sticky blue top bar 66px with the airmail stripe underneath. Gaps 8/10/12/14/18/22px.
+Cards: paper, 1px rule border, ~22px padding, 14px inner gap. Breakpoints 1000 / 760 / 640 / 600px. Safe-area insets; viewport-fit=cover.
+
+## 4. Shape and depth
+Radius: chips/pills/toggles/small icon buttons 999px; avatars 50%; primary buttons, tags, toasts 6px; smaller buttons 8px; inputs 10px; panels/sheets 12–14px; tiny marks 2–4px.
+Depth: mostly flat; borders separate things. The one real shadow is the red button's pressed edge.
+
+## 5. Signature airmail elements
+Chevron stripe: `repeating-linear-gradient(-45deg, var(--red) 0 14px, var(--paper) 14px 21px, var(--blue) 21px 35px, var(--paper) 35px 42px)`; background layers, never side borders.
+Postage stamps (`countryStamp()`: monument over flag); Passport stamps only after confirmed registration.
+Postmark: round, dashed, tilted about -12°, "PAR AVION" with a route. Connect animation: globe, flight arc, flag postmark. Wordmark "Caravan." with a red full stop.
+
+## 6. Components
+Primary `.btn`: red, white bold 16px, 48px tall, 22px padding, 6px radius, `box-shadow: 0 2px 0 var(--red-deep), 0 10px 22px -12px rgba(168,22,29,.7)`; hover lifts 1px (edge 3px), press sinks 1px (edge 1px), 150ms.
+Ghost: transparent, 2px blue inset outline, blue text. Disabled: reduced opacity, not-allowed.
+Chip: 38px, 14px padding, 2px blue border, pill, blue 13–14px semibold; selected = blue fill, white text.
+Reactions `.rv-ic`: 36px pill, 1.5px rule border, white; heart pressed red tint; like/save blue tint; icon 1.25x on press.
+Top bar (computers): blue 66px, wordmark, tabs, red Ask pill, bell with gold count, envelope, initials avatar; current tab = paper pill with blue text.
+Phones (≤760px): one-row top bar + bottom tab bar (Home, Explore, +, Inbox, You).
+Cards and panels: paper, rule border, generous padding; repeated items are cards, page sections are plain.
+Drawers: one host `#evd`, focus trap, Escape closes; phones: bottom sheets with a grab handle.
+Messages rail: blue rail on the right with online avatars; opens into a panel.
+Toasts: ink, white semibold, 6px radius, 12×18 padding, bottom center, slide up 350ms.
+Stories row: circular avatars with a gold → red → blue ring; "Today" first.
+
+## 7. Motion
+One easing `--ease: cubic-bezier(.16,1,.3,1)`. 150ms buttons/hovers, 350ms toasts, 500ms progress. Scale pops on likes (1.25x), button lift/press.
+Never pulsing, looping or attention-seeking animation; entrances play once. prefers-reduced-motion turns movement off.
+
+## 8. Accessibility
+Focus: outlines, never glows (3px solid gold, 3px offset; 3px blue on light-gold areas). Tap targets 36px computers, 40–44px phones.
+Keyboard reaches everything; Escape closes drawers. State shown in form, not colour alone. ~100 languages for writing.
+
+## 9. Voice
+Short, warm, practical. Airmail words where they fit (passport, stamps, postmarks, Postcard / Airmail / Express / First Class). Honest; samples labelled.
