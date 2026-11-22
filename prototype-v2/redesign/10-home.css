@@ -1,0 +1,152 @@
+/* Par Avion redesign: Home (computers) and Explore (phones). Nov 22, 2026.
+   Home reads as "your week": plans and what's for you this week first, the phrase postcard as the one signature
+   moment beside it, then a compact culture calendar, culture stamps, the three quick panels and people. */
+
+/* ---------- shared pieces ---------- */
+.pg-home .hm-card{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-card);padding:var(--pad-card)}
+.pg-home .hm-sec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.pg-home .hm-sec-h h2{font-size:30px;line-height:1.05;color:var(--ink);margin:0}
+.pg-home .hm-sec-h h3{font-family:var(--display);font-size:22px;font-weight:800;line-height:1.1;color:var(--ink);margin:0}
+.pg-home .rd-link svg{width:16px;height:16px}
+.pg-home .hm-disc{width:52px;height:52px;border-width:2px;flex:none}
+.pg-home .hm-disc b{font-size:21px}
+.pg-home .hm-disc small{font-size:10px}
+.pg-home .hm-disc:after{display:none}
+
+/* ---------- page head ---------- */
+.pg-home .hm-head h1{font-size:clamp(44px,5vw,72px)}
+
+/* ---------- top band: your week + phrase/passport ---------- */
+.hm-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;align-items:start}
+.hm-week{display:flex;flex-direction:column;min-width:0}
+.hm-side{display:flex;flex-direction:column;gap:22px;min-width:0}
+
+/* plans: one card per plan, one red primary per card */
+.pg-home .hm-plans{display:flex;flex-direction:column;gap:10px}
+.pg-home .hm-plans li.hm-card{display:flex;align-items:center;gap:14px;padding:14px 16px 14px 18px;border-bottom:1px solid var(--rule)}
+.pg-home .hm-plans li.hm-card:last-child{border-bottom:1px solid var(--rule)}
+.pg-home .hm-plans .evopen{gap:14px}
+.pg-home .hm-plans .t b{font-size:16px}
+.pg-home .hm-stamped{font-size:15px}
+
+/* empty state: teach, then one action */
+.hm-empty{display:flex;align-items:center;justify-content:space-between;gap:18px 24px;flex-wrap:wrap}
+.hm-empty>div{flex:1 1 280px;min-width:0}
+.hm-empty b{display:block;font-size:17px;color:var(--ink)}
+.hm-empty p{margin:4px 0 0;color:var(--mute);font-size:15px;line-height:1.5;max-width:52ch}
+.hm-empty .btn{flex:none}
+
+/* for you this week: one list card, rows divided */
+.pg-home .hm-sub{margin:26px 0 10px}
+.pg-home .hm-list{list-style:none;margin:0;padding:4px 16px}
+.hm-list li+li{border-top:1px solid var(--rule)}
+.hm-list .evopen.hm-row{display:grid;grid-template-columns:52px minmax(0,1fr) 18px;gap:14px;align-items:center;padding:12px 6px;margin:0 -6px;width:calc(100% + 12px)}
+.hm-list .t b{display:block;font-size:15.5px;line-height:1.3;color:var(--ink)}
+.hm-list .t span{display:block;font-size:13px;color:var(--mute);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-list .chev{color:var(--blue)}
+.hm-none{margin:0;color:var(--mute);font-size:15px}
+.hm-none .rd-link{min-height:0;padding:0;font-size:15px}
+
+/* the phrase postcard stays the one tilted, shadowed moment */
+.pg-home .hm-side .phrase-slot{padding:6px 6px 0}
+.pg-home .hm-side .postcard{padding:22px 22px 16px}
+.pg-home .hm-side .phrase{grid-template-columns:84px minmax(0,1fr);gap:18px}
+.pg-home .hm-side .phrase>div:first-child{width:84px!important}
+.pg-home .hm-side .phrase h2{font-size:24px}
+.pg-home .hm-side .phrase .say{font-size:clamp(32px,3.2vw,46px);line-height:1.25;margin:8px 0 4px}
+.pg-home .hm-side .phrase .tr{font-size:15.5px}
+.pg-home .hm-side .phrase .mean{font-size:15px;margin:2px 0 8px}
+
+/* passport: compact, no empty space */
+.hm-pass{display:flex;flex-direction:column;gap:10px}
+.hm-pass-top{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center}
+.hm-pass-st svg{width:56px;height:auto;display:block}
+.hm-pass h2{font-size:24px;color:var(--blue);margin:0;line-height:1.05}
+.hm-count{margin:2px 0 0;font-size:15px;color:var(--ink)}
+.hm-count b{font-family:var(--display);font-size:22px;font-weight:900;color:var(--ink)}
+.hm-pass .rd-link{align-self:start}
+.hm-pass .ppmini{display:block}
+.hm-pass-p,.hm-loc{margin:0;font-size:14px;line-height:1.5;color:var(--mute)}
+.hm-loc{padding-top:10px;border-top:1px solid var(--rule)}
+.hm-loc .rd-link{min-height:0;padding:0;font-size:14px}
+
+/* ---------- culture calendar: compact ---------- */
+.pg-home .calw.one{border-radius:var(--r-panel);padding:20px 22px;gap:14px;scroll-margin-top:90px}
+.pg-home .calw.one .cl-head h2{font-size:26px}
+.pg-home .calw.one .cl-head>div{grid-template-columns:40px 1fr}
+.pg-home .cl-st svg{width:40px}
+.pg-home .cl-body{grid-template-columns:300px minmax(0,1fr);gap:28px}
+.pg-home .cl-nav{border-top:0;padding-top:0}
+.pg-home .cl-nav b{font-size:20px}
+.pg-home .cl-nav .ib{width:36px;height:36px;font-size:20px}
+.pg-home .cl-grid{gap:3px}
+.pg-home .cl-d{aspect-ratio:auto;height:38px;gap:1px;border-radius:6px}
+.pg-home .cl-d b{font-size:13px}
+.pg-home .cl-d.today b{width:22px;height:22px}
+.pg-home .cl-d.hol{background:var(--tint-gold);border-color:var(--tint-gold-line)}
+.pg-home .cl-d:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pg-home .cl-dots{height:6px}
+.pg-home .cl-dots i.me:not(:empty),.pg-home .cl-dots i.ot:not(:empty){height:10px;line-height:10px;min-width:11px;font-size:8.5px}
+.pg-home .calw.one .cl-agenda h3{font-size:20px}
+.pg-home .cl-list{border-radius:10px;border-top-width:3px;background:#fff}
+.pg-home .cl-list h4{font-size:12px}
+
+/* ---------- culture stamps row ---------- */
+.pg-home .hm-cw .culturerow{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:16px}
+.pg-home .hm-cw .cstamp svg{filter:none}
+.pg-home .hm-cw .cstamp b{font-size:20px}
+
+/* ---------- messages / just listed / jobs ---------- */
+.pg-home .hm-grid3{gap:20px}
+.pg-home .hm-grid3 .mini-h{align-items:center;margin-bottom:4px}
+.pg-home .hm-grid3 .mini-h h2{font-size:24px}
+.pg-home .hm-grid3 .plans .t span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pg-home .hm-grid3 .price{font-size:22px;color:var(--ink)}
+
+/* ---------- people ---------- */
+.pg-home .hm-pp .hm-sec-h h2,.pg-home .hm-cw .hm-sec-h h2{font-size:clamp(30px,3vw,40px)}
+
+@media (max-width:1100px){
+  .pg-home .cl-body{grid-template-columns:minmax(0,1fr)}
+  .pg-home .cl-month{max-width:420px}
+}
+@media (max-width:1000px){
+  .hm-top{grid-template-columns:minmax(0,1fr)}
+  .hm-side{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:start}
+  .pg-home .hm-grid3{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .hm-side{grid-template-columns:minmax(0,1fr)}
+  .pg-home .hm-plans li.hm-card{flex-wrap:wrap}
+  .pg-home .hm-plans li.hm-card>.btn{width:100%}
+  .hm-empty .btn{width:100%;justify-content:center}
+}
+
+/* ---------- Explore (phones) ---------- */
+@media (max-width:760px){
+  main.app.pg-explore{gap:18px}
+  .pg-explore .msearch-b{border-radius:var(--r-input);box-shadow:none;border:1px solid var(--rule);background:var(--paper)}
+  .pg-explore .msearch-b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  /* tiles: one paper card each; the section colour lives in the icon stamp, not the whole fill */
+  .pg-explore .mtiles{gap:10px}
+  .pg-explore .mtile{min-height:0;padding:14px;gap:4px;border-radius:var(--r-card);background:var(--paper)!important;border:1px solid var(--rule);color:var(--ink)!important}
+  .pg-explore .mtile .mt-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;margin-bottom:8px;color:#fff;background:var(--blue);opacity:1}
+  .pg-explore .mtile.t-red .mt-ic{background:var(--red)}
+  .pg-explore .mtile.t-gold .mt-ic{background:var(--gold);color:var(--ink)}
+  .pg-explore .mtile.t-ink .mt-ic{background:var(--ink)}
+  .pg-explore .mtile svg{width:22px;height:22px;margin:0}
+  .pg-explore .mtile b{font-size:22px;color:var(--blue);line-height:1.05}
+  .pg-explore .mtile>span:last-child{font-size:14px;line-height:1.35;color:var(--mute);opacity:1}
+  .pg-explore .mtile:active{transform:translateY(1px)}
+  .pg-explore .mtile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  /* plans: what's for you first */
+  .pg-explore .mplans{order:-1}
+  .pg-explore .msearch-b{order:-2}
+  .pg-explore .mplans h2{font-size:24px}
+  .pg-explore .mplans button{margin:0;width:100%;border-radius:var(--r-card);box-shadow:none;border:1px solid var(--rule);background:var(--paper);min-height:72px}
+  /* phrase card: flat on phones, same paper card, real heading (no eyebrow) */
+  .pg-explore .mphrase .postcard{border-radius:var(--r-card);box-shadow:none;border:1px solid var(--rule);background:var(--paper)}
+  .pg-explore .mphrase h2{font:800 20px/1.1 var(--display);letter-spacing:0;text-transform:none;color:var(--ink)}
+  .pg-explore .mphrase .say{font-size:28px}
+  .pg-explore .mphrase .ph-acts .icob{width:44px;height:44px}
+}

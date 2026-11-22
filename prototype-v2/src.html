@@ -4271,10 +4271,12 @@ function explorePage() {
   const plans = goingEvents().slice(0, 3);
   return `<h1 class="sr">Explore</h1>
   <button type="button" class="msearch-b" data-cbstart="open" aria-label="Ask Caravan or search">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>'}<span>Ask Caravan anything…</span></button>
-  <div class="mtiles">${MTILES.map(t => `<a class="mtile t-${t[4]}" href="${t[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${t[3]}"/></svg><b>${esc(t[1])}</b><span>${esc(t[2])}</span></a>`).join('')}</div>
+  <div class="mtiles">${MTILES.map(t => `<a class="mtile t-${t[4]}" href="${t[0]}"><span class="mt-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${t[3]}"/></svg></span><b>${esc(t[1])}</b><span>${esc(t[2])}</span></a>`).join('')}</div>
   ${plans.length ? `<section class="mplans" aria-labelledby="mpl-h"><h2 id="mpl-h">Your plans</h2><ul>${plans.map(e => { const d = fmtDay(e.start); return `<li><button type="button" class="evopen" data-evopen="${e.cal ? 'cal' : 'event'}|${esc(e.id)}"><span class="date" aria-hidden="true"><span><small>${esc(d.m)}</small><b>${esc(d.d)}</b></span></span><span class="t"><b>${esc(e.title)}</b><span>${esc(d.w)} ${e.cal ? 'all day' : esc(d.t)}</span></span>${CHEV}</button></li>`; }).join('')}</ul></section>` : ''}
   <div class="phrase-slot mphrase">${phraseCard()}</div>`;
 }
+// Home: "N more from other cultures" jumps to the culture calendar below
+document.addEventListener('click', e => { const b = e.target.closest('[data-hmcal]'); if (!b) return; const c = document.getElementById('hm-cal'); if (c) { c.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); const f = c.querySelector('.cl-d.sel') || c.querySelector('h2'); if (f) f.focus({ preventScroll: true }); } });
 // "+": one small sheet with three big choices.
 function mCreate(opener) {
   const old = document.getElementById('msheet'); if (old) { old.remove(); return; }
@@ -4341,41 +4343,54 @@ function home() {
   const plans = goingEvents().slice(0, 4), now = new Date(new Date().toDateString());
   const cults = new Set(S.stamps.map(x => x.r));
   const th = Object.keys(S.threads).slice(0, 2);
+  // "Your week": what's for you in the next 7 days (your plans first, then your culture's events and holidays)
+  const cd = calData(), today = iso(now), wkEnd = iso(new Date(now.getTime() + 6 * 864e5)), planned = new Set(plans.map(e => (e.cal ? 'cal|' : 'event|') + e.id));
+  const wkDays = Object.keys(cd).filter(k => k >= today && k <= wkEnd).sort();
+  const wk = [].concat(...wkDays.map(k => cd[k].mine.filter(x => !planned.has(x.k)).map(x => Object.assign({ day: k }, x)))).slice(0, 4);
+  const nextMine = wk.length ? null : Object.keys(cd).filter(k => k > wkEnd && cd[k].mine.length).sort()[0];
+  const otherN = wkDays.reduce((n, k) => n + cd[k].other.length, 0);
+  const disc = k => { const d = new Date(k + 'T12:00:00'); return `<span class="date hm-disc" aria-hidden="true"><span><small>${esc(d.toLocaleDateString('en-US', { month: 'short' }))}</small><b>${d.getDate()}</b></span></span>`; };
+  const wkRow = x => `<li><button type="button" class="evopen hm-row" data-evopen="${esc(x.k)}">${disc(x.day)}<span class="t"><b>${esc(x.t)}${x.hol ? ' <small class="cl-hol">Holiday</small>' : ''}</b><span>${esc(new Date(x.day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' }))}${x.sub ? ' · ' + esc(x.sub) : ''}</span></span>${CHEV}</button></li>`;
   return `
-  <div class="pagehead"><div><h1>${esc(o.hi)}, ${esc(S.here ? a.n : c.n)}.</h1><p>Your people are here, and so is everyone else’s. Here’s your week.</p></div></div>
-  <div class="grid2">
-    <div class="phrase-slot">${phraseCard()}</div>
-    <section class="sheet" aria-labelledby="pm-h">
-      <div class="mini-h"><h2 id="pm-h" style="color:var(--blue)">Your passport</h2><a href="#passport" style="display:inline-flex;align-items:center;gap:6px">Open ${IC.arrow}</a></div>
-      <div class="ppmini">
-        <div style="width:96px">${stamp(o.lm || CULTURES[o.r].lm, o.hi, o.n, CULTURES[o.r].tone)}</div>
-        <div><b style="font-family:var(--display);font-size:30px;font-weight:900" class="num">${S.stamps.length} ${S.stamps.length === 1 ? 'stamp' : 'stamps'} · ${cults.size} of 9 cultures</b>
-          <p style="margin:4px 0 8px;color:var(--mute);font-size:14px">${S.stamps.length ? 'Next: an event from a culture you haven’t visited yet.' : 'Check in at an event you’re going to and your first stamp lands here.'} <a href="#food" class="tier-chip">Deal tier: ${esc(dealTier().t.n)}</a></p>
-          <div class="mini">${S.stamps.slice(-4).reverse().map((x, i) => inkStamp(x, i)).join('')}</div></div>
-      </div>
-      <p style="margin:14px 0 0;font-size:14px;color:var(--mute)">${a.byLoc ? 'Events near your location: ' + esc(a.n) + ', ' + esc(a.s) + (a.mi > 15 ? ' (' + a.mi + ' mi away)' : '') + '.' : !c.live ? esc(c.n) + ' is coming soon; showing events from ' + esc(a.n) + ', ' + a.mi + ' mi away.' : 'Events around ' + esc(a.n) + ', ' + esc(a.s) + '.'} <button type="button" data-loc style="border:0;background:none;padding:0;color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:3px">Use my location</button></p>
+  <div class="pagehead hm-head"><div><h1>${esc(o.hi)}, ${esc(S.here ? a.n : c.n)}.</h1><p>Your people are here, and so is everyone else’s. Here’s your week.</p></div></div>
+  <div class="hm-top">
+    <section class="hm-week" aria-labelledby="pl-h">
+      <div class="hm-sec-h"><h2 id="pl-h">Your plans</h2><a class="rd-link" href="#events">Find events ${IC.arrow}</a></div>
+      ${plans.length ? `<ul class="plans hm-plans">${plans.map(e => { const d = fmtDay(e.start), done = S.stamps.some(x => x.id === e.id); return `<li class="hm-card"><button type="button" class="evopen" data-evopen="${e.cal ? 'cal' : 'event'}|${esc(e.id)}" aria-label="${esc(e.title)}: details"><div class="date hm-disc" aria-hidden="true"><div><small>${esc(d.m)}</small><b>${esc(d.d)}</b></div></div><div class="t"><b>${esc(e.title)}</b><span>${esc(CULTURES[e._r].label)} · ${esc(d.w)} ${e.cal ? 'all day' : esc(d.t)}</span></div>${CHEV}</button>${done ? '<span class="sent hm-stamped">Stamped</span>' : (e.cal ? `<button type="button" class="btn small" data-checkin="${esc(e.id)}">Mark celebrated</button>` : `<button type="button" class="btn small" data-reg="${esc(e.id)}">Register</button>`)}</li>`; }).join('')}</ul>`
+        : `<div class="hm-card hm-empty"><div><b>Nothing planned yet.</b><p>Tap “I’m going” on any event and it lands here, ready to register and stamp in your passport.</p></div><a class="btn" href="#events">Find an event</a></div>`}
+      <div class="hm-sec-h hm-sub"><h3>For you this week</h3>${otherN ? `<button type="button" class="rd-link" data-hmcal>${otherN} more from other cultures ${IC.arrow}</button>` : ''}</div>
+      ${wk.length ? `<ul class="hm-list hm-card">${wk.map(wkRow).join('')}</ul>`
+        : `<p class="hm-none">Nothing from ${esc(regionLabel(o))} in the next 7 days.${nextMine ? ` <button type="button" class="rd-link" data-calday="one|${nextMine}">Next: ${esc(new Date(nextMine + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</button>` : ''}</p>`}
     </section>
-  </div>
-  <div>
-    <section class="sheet" aria-labelledby="pl-h"><div class="mini-h"><h2 id="pl-h">Your plans</h2><a href="#events" style="display:inline-flex;align-items:center;gap:6px">Find events ${IC.arrow}</a></div>
-      ${plans.length ? `<ul class="plans">${plans.map(e => { const d = fmtDay(e.start), done = S.stamps.some(x => x.id === e.id); return `<li><button type="button" class="evopen" data-evopen="${e.cal ? 'cal' : 'event'}|${esc(e.id)}" aria-label="${esc(e.title)}: details"><div class="date" style="width:54px;height:54px" aria-hidden="true"><div><small>${esc(d.m)}</small><b style="font-size:22px">${esc(d.d)}</b></div></div><div class="t"><b>${esc(e.title)}</b><span>${esc(CULTURES[e._r].label)} · ${esc(d.w)} ${e.cal ? 'all day' : esc(d.t)}</span></div>${CHEV}</button>${done ? '<span class="sent" style="font-size:15px">Stamped</span>' : (e.cal ? `<button type="button" class="btn small" data-checkin="${esc(e.id)}">Mark celebrated</button>` : `<button type="button" class="btn small" data-reg="${esc(e.id)}">Register</button>`)}</li>`; }).join('')}</ul>`
-        : `<p style="color:var(--mute);margin:6px 0 0">Nothing planned yet. Tap “I’m going” on an event and it shows up here, ready to stamp.</p>`}
-    </section>
+    <div class="hm-side">
+      <div class="phrase-slot">${phraseCard()}</div>
+      <section class="hm-card hm-pass" aria-labelledby="pm-h">
+        <div class="hm-pass-top">
+          <div class="hm-pass-st">${stamp(o.lm || CULTURES[o.r].lm, o.hi, o.n, CULTURES[o.r].tone)}</div>
+          <div><h2 id="pm-h">Your passport</h2>
+            <p class="hm-count num"><b>${S.stamps.length}</b> ${S.stamps.length === 1 ? 'stamp' : 'stamps'} · <b>${cults.size}</b> of 9 cultures</p></div>
+          <a class="rd-link" href="#passport">Open ${IC.arrow}</a>
+        </div>
+        ${S.stamps.length ? `<div class="ppmini"><div class="mini">${S.stamps.slice(-4).reverse().map((x, i) => inkStamp(x, i)).join('')}</div></div>` : ''}
+        <p class="hm-pass-p">${S.stamps.length ? 'Next: an event from a culture you haven’t visited yet.' : 'Check in at an event you’re going to and your first stamp lands here.'} <a href="#food" class="tier-chip">Deal tier: ${esc(dealTier().t.n)}</a></p>
+        <p class="hm-loc">${a.byLoc ? 'Events near your location: ' + esc(a.n) + ', ' + esc(a.s) + (a.mi > 15 ? ' (' + a.mi + ' mi away)' : '') + '.' : !c.live ? esc(c.n) + ' is coming soon; showing events from ' + esc(a.n) + ', ' + a.mi + ' mi away.' : 'Events around ' + esc(a.n) + ', ' + esc(a.s) + '.'} <button type="button" class="rd-link" data-loc>Use my location</button></p>
+      </section>
+    </div>
   </div>
   ${calWidget()}
-  <section aria-labelledby="cw-h"><div class="pagehead"><h2 id="cw-h" style="font-size:44px;color:var(--ink)">Coming up near ${esc(a.n)}</h2><a href="#events" style="display:inline-flex;align-items:center;gap:6px">All events ${IC.arrow}</a></div>
-    <div class="culturerow" style="margin-top:16px">${regionOrder.map(r => `<button type="button" class="cstamp evopen-c" data-evopen="culture|${r}" aria-label="${esc(CULTURES[r].label)} events near ${esc(a.n)}: ${evN(r)} upcoming">${stamp(r === mine && o.lm ? o.lm : CULTURES[r].lm, r === mine ? o.hi : CULTURES[r].hello, CULTURES[r].label, CULTURES[r].tone)}<b>${esc(CULTURES[r].label)}</b><span class="num">${evN(r)} upcoming${r === mine ? ' · yours' : cults.has(r) ? ' · visited' : ''}</span></button>`).join('')}</div>
+  <section class="hm-cw" aria-labelledby="cw-h"><div class="hm-sec-h"><h2 id="cw-h">Coming up near ${esc(a.n)}</h2><a class="rd-link" href="#events">All events ${IC.arrow}</a></div>
+    <div class="culturerow">${regionOrder.map(r => `<button type="button" class="cstamp evopen-c" data-evopen="culture|${r}" aria-label="${esc(CULTURES[r].label)} events near ${esc(a.n)}: ${evN(r)} upcoming">${stamp(r === mine && o.lm ? o.lm : CULTURES[r].lm, r === mine ? o.hi : CULTURES[r].hello, CULTURES[r].label, CULTURES[r].tone)}<b>${esc(CULTURES[r].label)}</b><span class="num">${evN(r)} upcoming${r === mine ? ' · yours' : cults.has(r) ? ' · visited' : ''}</span></button>`).join('')}</div>
   </section>
-  <div class="grid3">
-    <section class="sheet" aria-labelledby="ms-h"><div class="mini-h"><h2 id="ms-h">Messages</h2><a href="#messages" style="display:inline-flex;align-items:center;gap:6px">Inbox ${IC.arrow}</a></div>
+  <div class="grid3 hm-grid3">
+    <section class="hm-card" aria-labelledby="ms-h"><div class="mini-h"><h2 id="ms-h">Messages</h2><a class="rd-link" href="#messages">Inbox ${IC.arrow}</a></div>
       <ul class="plans">${th.map(n => { const L = S.threads[n], last = L[L.length - 1], p = PEOPLE.find(x => x.n === n); return `<li><div class="t"><b>${esc(n)}${p ? ' · ' + esc(ORIGINS[p.o].n) : ''}</b><span>${esc(last.f === 'me' ? 'You: ' + last.t : last.t)}</span></div><button type="button" class="btn small ghost" data-open="${esc(n)}">Reply</button></li>`; }).join('')}</ul></section>
-    <section class="sheet" aria-labelledby="jl-h"><div class="mini-h"><h2 id="jl-h">Just listed</h2><a href="#market" style="display:inline-flex;align-items:center;gap:6px">Market ${IC.arrow}</a></div>
-      <ul class="plans">${MARKET.slice(0, 3).map((m, i) => `<li><div class="t"><b>${esc(m.t)}</b><span>${esc(m.by)} · from ${esc(ORIGINS[m.o].n)}</span></div><span class="price num" style="font-size:24px">$${m.p}</span></li>`).join('')}</ul></section>
-    <section class="sheet" aria-labelledby="jb-h"><div class="mini-h"><h2 id="jb-h">Sponsored jobs</h2><a href="#jobs" style="display:inline-flex;align-items:center;gap:6px">All ${IC.arrow}</a></div>
+    <section class="hm-card" aria-labelledby="jl-h"><div class="mini-h"><h2 id="jl-h">Just listed</h2><a class="rd-link" href="#market">Market ${IC.arrow}</a></div>
+      <ul class="plans">${MARKET.slice(0, 3).map((m, i) => `<li><div class="t"><b>${esc(m.t)}</b><span>${esc(m.by)} · from ${esc(ORIGINS[m.o].n)}</span></div><span class="price num">$${m.p}</span></li>`).join('')}</ul></section>
+    <section class="hm-card" aria-labelledby="jb-h"><div class="mini-h"><h2 id="jb-h">Sponsored jobs</h2><a class="rd-link" href="#jobs">All ${IC.arrow}</a></div>
       <ul class="plans">${(DATA.jobs || []).slice(0, 3).map(j => `<li><div class="t"><b>${esc(j.company)} · ${esc(j.title)}</b><span>${esc(j.loc)} · ${j.ev === 'says' ? 'Says it sponsors visas' : esc(j.ef) + ' entry-level H-1Bs on record'}</span></div></li>`).join('')}</ul></section>
   </div>
-  <section aria-labelledby="pp-h"><div class="pagehead"><h2 id="pp-h" style="font-size:44px;color:var(--ink)">People crossing over</h2><a href="#people" style="display:inline-flex;align-items:center;gap:6px">Everyone ${IC.arrow}</a></div>
-    <div class="people" style="margin-top:16px">${PEOPLE.filter(p => ORIGINS[p.o].r !== mine).slice(0, 3).map(personCard).join('')}</div>
+  <section class="hm-pp" aria-labelledby="pp-h"><div class="hm-sec-h"><h2 id="pp-h">People crossing over</h2><a class="rd-link" href="#people">Everyone ${IC.arrow}</a></div>
+    <div class="people">${PEOPLE.filter(p => ORIGINS[p.o].r !== mine).slice(0, 3).map(personCard).join('')}</div>
   </section>`;
 }
 // ---------- passport ----------
@@ -7147,7 +7162,7 @@ function calWidget() {
   const list = (L, side, h, cls) => { const nx = nextOf(side); return `<div class="cl-list ${cls}"><h4><span class="cl-key ${cls}" aria-hidden="true"></span>${esc(h)}</h4>
       ${L.length ? `<ul>${L.slice(0, 4).map(x => `<li><button type="button" class="evopen" data-evopen="${esc(x.k)}"><span class="cl-tag ${cls}${x.hol ? ' h' : ''}" aria-hidden="true"></span><span class="t"><b>${esc(x.t)}${x.hol ? ' <small class="cl-hol">Holiday</small>' : ''}</b><span>${esc(x.sub || '')}</span></span>${CHEV}</button></li>`).join('')}</ul>${L.length > 4 ? `<a class="cl-more" href="#events">+${L.length - 4} more</a>` : ''}`
         : `<p class="cl-none">Nothing this day.${nx ? ` <button type="button" class="linkbtn" data-calday="${kind}|${nx}">Next: ${esc(new Date(nx + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</button>` : ''}</p>`}</div>`; };
-  return `<section class="sheet calw one" aria-labelledby="cl-one-h">
+  return `<section class="sheet calw one" id="hm-cal" aria-labelledby="cl-one-h">
     <div class="cl-head"><div><span class="cl-st" aria-hidden="true">${countryStamp(o)}</span><h2 id="cl-one-h">Your culture calendar</h2><p>${esc(S.here ? 'Near ' + a.n : 'Around ' + city().n)}. Each day shows what’s for you, and everything else going on.</p></div>
       <p class="cl-legend"><span><span class="cl-key cl-me" aria-hidden="true"></span>For you</span><span><span class="cl-key cl-ot" aria-hidden="true"></span>Every other culture</span></p></div>
     <div class="cl-body">
