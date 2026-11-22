@@ -6513,7 +6513,7 @@ async function cbAsk(userText) {
     register_event: 'Opening the sign-up form…', create_listing: 'Creating your listing…', ask_team: 'Sending it to the Caravan team…', invite_to_event: 'Sending the invite…', apply_job: 'Starting your application…', add_resume: 'Getting the upload ready…', find_strong_jobs: 'Matching your resume to jobs…', tailor_resume: 'Tailoring your resume…', mark_job_applied: 'Updating My jobs…', find_posts: 'Looking through your feed…', save_post: 'Saving it…', send_photo: 'Sending the photo…', share_post: 'Opening Share…' };
   const tools = cbTools().concat(cbActionTools()).map(t => Object.assign({}, t, { execute(i) { CB.status = label[t.name]; cbRender(); return t.execute(i || {}); } }));
   CB.ctl = new AbortController();
-  try { if (sample) await cbRun(sample, msgs, tools, userText); else await cbRunServer(hist, tools); }
+  try { if (sample) await cbRun(sample, msgs, tools, userText); else if (ckCfg() && !CK.off) await cbRunCopilotOrServer(hist, tools); else await cbRunServer(hist, tools); }
   finally { if (CB.queue && !CB.busy) { const q = CB.queue; CB.queue = null; cbAsk(q); } }
 }
 // Nov 18, 2026: on the Caravan website there is no claude.ai, so the same agent runs through the Caravan server
@@ -6547,6 +6547,61 @@ async function cbRunServer(hist, tools) {
     if (!fin) fin = { reply: CB.acts.length ? 'Done.' : 'That took too many steps. Try asking in a simpler way.', show: [] };
     return cbFinish(fin);
   } catch (e) { return cbFail(e && e.name === 'AbortError' ? { code: 'cancelled' } : e); }
+}
+// Nov 22, 2026: on the website Ask Caravan runs on CopilotKit: @copilotkit/core 1.84.1 (pinned, served from the site's
+// /vendor/), runtime at /api/copilotkit (preview-site/src/routes/copilot.ts), agent "caravan". Same tools (they still run
+// here, in the member's browser), same cards and replies. If CopilotKit can't start or fails before anything was done,
+// the old /api/guide loop (cbRunServer) answers instead. claude.ai keeps using cbRun (sample capability).
+const CK = { core: null, loading: null, tools: [], ctx: null, off: false };
+const ckCfg = () => window.CARAVAN_COPILOT || null;
+function ckLoad() {
+  if (CK.core) return Promise.resolve(CK.core);
+  if (CK.loading) return CK.loading;
+  const cfg = ckCfg();
+  CK.loading = new Promise((ok, no) => {
+    const go = () => { try { CK.core = new window.CaravanCopilotKit.CopilotKitCore({ runtimeUrl: cfg.runtime }); ok(CK.core); } catch (e) { no(e); } };
+    if (window.CaravanCopilotKit) return go();
+    const s = document.createElement('script'); s.src = cfg.script; s.async = true; s.onload = go; s.onerror = () => no(new Error('copilotkit_load'));
+    document.head.appendChild(s);
+  }).catch(e => { CK.loading = null; throw e; });
+  return CK.loading;
+}
+async function ckAgent(core) {
+  for (let i = 0; i < 60; i++) { const a = core.getAgent('caravan'); if (a) return a; await new Promise(r => setTimeout(r, 100)); }
+  throw new Error('copilotkit_no_agent');
+}
+// Ask Caravan's tools describe their inputs as JSON Schema; CopilotKit takes a Standard Schema, so wrap it as one.
+const ckSchema = js => ({ '~standard': { version: 1, vendor: 'caravan', validate: v => ({ value: v }), jsonSchema: { input: () => js, output: () => js } } });
+async function cbRunCopilot(hist, tools) {
+  const core = await ckLoad(), agent = await ckAgent(core);
+  CK.tools.forEach(n => { try { core.removeTool(n); } catch (x) {} });
+  let calls = 0;
+  tools.forEach(t => core.addTool({ name: t.name, description: t.description, parameters: ckSchema(t.inputSchema || { type: 'object', properties: {} }),
+    handler: async args => { if (++calls > 10) { agent.abortRun && agent.abortRun(); throw new Error('too_many_steps'); }
+      const out = await t.execute(args || {}); return JSON.stringify(out === undefined ? { ok: true } : out).slice(0, 12000); } }));
+  CK.tools = tools.map(t => t.name);
+  if (CK.ctx) { try { core.removeContext(CK.ctx); } catch (x) {} }
+  CK.ctx = core.addContext({ description: 'Caravan app instructions and the member’s details', value: cbIntro() });
+  const msgs = (hist.length && hist[0].role === 'assistant' ? hist.slice(1) : hist).map((m, i) => ({ id: 'cb' + Date.now().toString(36) + i, role: m.role, content: m.content }));
+  agent.setMessages(msgs);
+  const stop = () => { try { core.stopAgent({ agent }); } catch (x) { try { agent.abortRun(); } catch (y) {} } };
+  CB.ctl.signal.addEventListener('abort', stop, { once: true });
+  await core.runAgent({ agent });
+  if (CB.ctl.signal.aborted) throw { name: 'AbortError' };
+  const last = agent.messages.slice(msgs.length).filter(m => m.role === 'assistant' && typeof m.content === 'string' && m.content.trim()).pop();
+  if (!last) { if (CB.acts.length) return cbFinish({ reply: 'Done.', show: [] }); throw new Error('copilotkit_empty'); }
+  const txt = last.content.trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
+  let fin; try { fin = JSON.parse(txt); } catch (x) { fin = { reply: txt, show: [] }; }
+  return cbFinish(fin);
+}
+async function cbRunCopilotOrServer(hist, tools) {
+  try { return await cbRunCopilot(hist, tools); }
+  catch (e) {
+    if (e && e.name === 'AbortError') return cbFail({ code: 'cancelled' });
+    console.warn('Ask Caravan: CopilotKit failed, using /api/guide', e);
+    if (CB.acts.length) return cbFail({ code: 'server' });   // something already happened: don't run it twice
+    CK.off = true; return cbRunServer(hist, tools);
+  }
 }
 function cbFinish(r) {
   const reply = String((r && r.reply) || '').trim() || (CB.acts.length ? 'Done.' : '');

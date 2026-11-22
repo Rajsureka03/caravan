@@ -21,6 +21,7 @@ inject = tag + '''
   window.CARAVAN_SITE = { sb: sb };
   window.CARAVAN_CAMERA = location.origin + '/camera.html';
   window.CARAVAN_RELAY = location.origin + '/share.html';
+  window.CARAVAN_COPILOT = { runtime: '/api/copilotkit', script: '/vendor/copilotkit-core-1.84.1.js' };   // Ask Caravan on CopilotKit (Nov 22, 2026)
   window.CARAVAN_SHARE = { api: '/api/share', instagram: '/api/social/instagram', whatsapp: '/api/social/whatsapp',
     token: function () { return sb ? sb.auth.getSession().then(function (r) { return r.data && r.data.session ? r.data.session.access_token : null; }) : Promise.resolve(null); } };
 })();
@@ -28,5 +29,6 @@ inject = tag + '''
 open(sys.argv[2], 'w', encoding='utf-8').write(src.replace(tag, inject, 1))
 PY
 cp ../preview-site/site/v2/camera.html ../preview-site/site/v2/share.html site/
+mkdir -p site/vendor && cp ../prototype-v2/vendor/copilotkit-core-1.84.1.js site/vendor/   # CopilotKit client (MIT), loaded by Ask Caravan
 [ -f ../preview-site/site/apple-touch-icon.png ] && cp ../preview-site/site/apple-touch-icon.png site/ || true
 echo "build: site/ ready (index.html, camera.html, share.html)"
