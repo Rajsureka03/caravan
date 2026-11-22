@@ -1605,6 +1605,944 @@ details.rd-how>p{margin:4px 0 0;max-width:75ch;line-height:1.55}
   .rd-toggle,.rd-link,.btn.small{min-height:44px}
 }
 
+/* 10-home.css */
+/* Par Avion redesign: Home (computers) and Explore (phones). Nov 22, 2026.
+   Home reads as "your week": plans and what's for you this week first, the phrase postcard as the one signature
+   moment beside it, then a compact culture calendar, culture stamps, the three quick panels and people. */
+
+/* ---------- shared pieces ---------- */
+.pg-home .hm-card{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-card);padding:var(--pad-card)}
+.pg-home .hm-sec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.pg-home .hm-sec-h h2{font-size:30px;line-height:1.05;color:var(--ink);margin:0}
+.pg-home .hm-sec-h h3{font-family:var(--display);font-size:22px;font-weight:800;line-height:1.1;color:var(--ink);margin:0}
+.pg-home .rd-link svg{width:16px;height:16px}
+.pg-home .hm-disc{width:52px;height:52px;border-width:2px;flex:none}
+.pg-home .hm-disc b{font-size:21px}
+.pg-home .hm-disc small{font-size:10px}
+.pg-home .hm-disc:after{display:none}
+
+/* ---------- page head ---------- */
+.pg-home .hm-head h1{font-size:clamp(44px,5vw,72px)}
+
+/* ---------- top band: your week + phrase/passport ---------- */
+.hm-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;align-items:start}
+.hm-week{display:flex;flex-direction:column;min-width:0}
+.hm-side{display:flex;flex-direction:column;gap:22px;min-width:0}
+
+/* plans: one card per plan, one red primary per card */
+.pg-home .hm-plans{display:flex;flex-direction:column;gap:10px}
+.pg-home .hm-plans li.hm-card{display:flex;align-items:center;gap:14px;padding:14px 16px 14px 18px;border-bottom:1px solid var(--rule)}
+.pg-home .hm-plans li.hm-card:last-child{border-bottom:1px solid var(--rule)}
+.pg-home .hm-plans .evopen{gap:14px}
+.pg-home .hm-plans .t b{font-size:16px}
+.pg-home .hm-stamped{font-size:15px}
+
+/* empty state: teach, then one action */
+.hm-empty{display:flex;align-items:center;justify-content:space-between;gap:18px 24px;flex-wrap:wrap}
+.hm-empty>div{flex:1 1 280px;min-width:0}
+.hm-empty b{display:block;font-size:17px;color:var(--ink)}
+.hm-empty p{margin:4px 0 0;color:var(--mute);font-size:15px;line-height:1.5;max-width:52ch}
+.hm-empty .btn{flex:none}
+
+/* for you this week: one list card, rows divided */
+.pg-home .hm-sub{margin:26px 0 10px}
+.pg-home .hm-list{list-style:none;margin:0;padding:4px 16px}
+.hm-list li+li{border-top:1px solid var(--rule)}
+.hm-list .evopen.hm-row{display:grid;grid-template-columns:52px minmax(0,1fr) 18px;gap:14px;align-items:center;padding:12px 6px;margin:0 -6px;width:calc(100% + 12px)}
+.hm-list .t b{display:block;font-size:15.5px;line-height:1.3;color:var(--ink)}
+.hm-list .t span{display:block;font-size:13px;color:var(--mute);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-list .chev{color:var(--blue)}
+.hm-none{margin:0;color:var(--mute);font-size:15px}
+.hm-none .rd-link{min-height:0;padding:0;font-size:15px}
+
+/* the phrase postcard stays the one tilted, shadowed moment */
+.pg-home .hm-side .phrase-slot{padding:6px 6px 0}
+.pg-home .hm-side .postcard{padding:22px 22px 16px}
+.pg-home .hm-side .phrase{grid-template-columns:84px minmax(0,1fr);gap:18px}
+.pg-home .hm-side .phrase>div:first-child{width:84px!important}
+.pg-home .hm-side .phrase h2{font-size:24px}
+.pg-home .hm-side .phrase .say{font-size:clamp(32px,3.2vw,46px);line-height:1.25;margin:8px 0 4px}
+.pg-home .hm-side .phrase .tr{font-size:15.5px}
+.pg-home .hm-side .phrase .mean{font-size:15px;margin:2px 0 8px}
+
+/* passport: compact, no empty space */
+.hm-pass{display:flex;flex-direction:column;gap:10px}
+.hm-pass-top{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center}
+.hm-pass-st svg{width:56px;height:auto;display:block}
+.hm-pass h2{font-size:24px;color:var(--blue);margin:0;line-height:1.05}
+.hm-count{margin:2px 0 0;font-size:15px;color:var(--ink)}
+.hm-count b{font-family:var(--display);font-size:22px;font-weight:900;color:var(--ink)}
+.hm-pass .rd-link{align-self:start}
+.hm-pass .ppmini{display:block}
+.hm-pass-p,.hm-loc{margin:0;font-size:14px;line-height:1.5;color:var(--mute)}
+.hm-loc{padding-top:10px;border-top:1px solid var(--rule)}
+.hm-loc .rd-link{min-height:0;padding:0;font-size:14px}
+
+/* ---------- culture calendar: compact ---------- */
+.pg-home .calw.one{border-radius:var(--r-panel);padding:20px 22px;gap:14px;scroll-margin-top:90px}
+.pg-home .calw.one .cl-head h2{font-size:26px}
+.pg-home .calw.one .cl-head>div{grid-template-columns:40px 1fr}
+.pg-home .cl-st svg{width:40px}
+.pg-home .cl-body{grid-template-columns:300px minmax(0,1fr);gap:28px}
+.pg-home .cl-nav{border-top:0;padding-top:0}
+.pg-home .cl-nav b{font-size:20px}
+.pg-home .cl-nav .ib{width:36px;height:36px;font-size:20px}
+.pg-home .cl-grid{gap:3px}
+.pg-home .cl-d{aspect-ratio:auto;height:38px;gap:1px;border-radius:6px}
+.pg-home .cl-d b{font-size:13px}
+.pg-home .cl-d.today b{width:22px;height:22px}
+.pg-home .cl-d.hol{background:var(--tint-gold);border-color:var(--tint-gold-line)}
+.pg-home .cl-d:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pg-home .cl-dots{height:6px}
+.pg-home .cl-dots i.me:not(:empty),.pg-home .cl-dots i.ot:not(:empty){height:10px;line-height:10px;min-width:11px;font-size:8.5px}
+.pg-home .calw.one .cl-agenda h3{font-size:20px}
+.pg-home .cl-list{border-radius:10px;border-top-width:3px;background:#fff}
+.pg-home .cl-list h4{font-size:12px}
+
+/* ---------- culture stamps row ---------- */
+.pg-home .hm-cw .culturerow{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:16px}
+.pg-home .hm-cw .cstamp svg{filter:none}
+.pg-home .hm-cw .cstamp b{font-size:20px}
+
+/* ---------- messages / just listed / jobs ---------- */
+.pg-home .hm-grid3{gap:20px}
+.pg-home .hm-grid3 .mini-h{align-items:center;margin-bottom:4px}
+.pg-home .hm-grid3 .mini-h h2{font-size:24px}
+.pg-home .hm-grid3 .plans .t span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pg-home .hm-grid3 .price{font-size:22px;color:var(--ink)}
+
+/* ---------- people ---------- */
+.pg-home .hm-pp .hm-sec-h h2,.pg-home .hm-cw .hm-sec-h h2{font-size:clamp(30px,3vw,40px)}
+
+@media (max-width:1100px){
+  .pg-home .cl-body{grid-template-columns:minmax(0,1fr)}
+  .pg-home .cl-month{max-width:420px}
+}
+@media (max-width:1000px){
+  .hm-top{grid-template-columns:minmax(0,1fr)}
+  .hm-side{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:start}
+  .pg-home .hm-grid3{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .hm-side{grid-template-columns:minmax(0,1fr)}
+  .pg-home .hm-plans li.hm-card{flex-wrap:wrap}
+  .pg-home .hm-plans li.hm-card>.btn{width:100%}
+  .hm-empty .btn{width:100%;justify-content:center}
+}
+
+/* ---------- Explore (phones) ---------- */
+@media (max-width:760px){
+  main.app.pg-explore{gap:18px}
+  .pg-explore .msearch-b{border-radius:var(--r-input);box-shadow:none;border:1px solid var(--rule);background:var(--paper)}
+  .pg-explore .msearch-b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  /* tiles: one paper card each; the section colour lives in the icon stamp, not the whole fill */
+  .pg-explore .mtiles{gap:10px}
+  .pg-explore .mtile{min-height:0;padding:14px;gap:4px;border-radius:var(--r-card);background:var(--paper)!important;border:1px solid var(--rule);color:var(--ink)!important}
+  .pg-explore .mtile .mt-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;margin-bottom:8px;color:#fff;background:var(--blue);opacity:1}
+  .pg-explore .mtile.t-red .mt-ic{background:var(--red)}
+  .pg-explore .mtile.t-gold .mt-ic{background:var(--gold);color:var(--ink)}
+  .pg-explore .mtile.t-ink .mt-ic{background:var(--ink)}
+  .pg-explore .mtile svg{width:22px;height:22px;margin:0}
+  .pg-explore .mtile b{font-size:22px;color:var(--blue);line-height:1.05}
+  .pg-explore .mtile>span:last-child{font-size:14px;line-height:1.35;color:var(--mute);opacity:1}
+  .pg-explore .mtile:active{transform:translateY(1px)}
+  .pg-explore .mtile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  /* plans: what's for you first */
+  .pg-explore .mplans{order:-1}
+  .pg-explore .msearch-b{order:-2}
+  .pg-explore .mplans h2{font-size:24px}
+  .pg-explore .mplans button{margin:0;width:100%;border-radius:var(--r-card);box-shadow:none;border:1px solid var(--rule);background:var(--paper);min-height:72px}
+  /* phrase card: flat on phones, same paper card, real heading (no eyebrow) */
+  .pg-explore .mphrase .postcard{border-radius:var(--r-card);box-shadow:none;border:1px solid var(--rule);background:var(--paper)}
+  .pg-explore .mphrase h2{font:800 20px/1.1 var(--display);letter-spacing:0;text-transform:none;color:var(--ink)}
+  .pg-explore .mphrase .say{font-size:28px}
+  .pg-explore .mphrase .ph-acts .icob{width:44px;height:44px}
+}
+
+/* 20-feed.css */
+/* Par Avion redesign: Feed (Nov 22, 2026). feedPage(), feedNext(), curCard(), evFeedCard(), mStories().
+   Computers: tabs + notes | category row over the reel (actions beside it) | "Coming up" Caravan events.
+   Phones: stories row, two underline tabs, full-height reel with overlay actions. */
+
+/* ---- Columns ---- */
+.rd-feed{display:grid;grid-template-columns:216px minmax(0,1fr) 256px;gap:28px;align-items:start}
+.rd-feed .feedside{position:sticky;top:96px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.rd-feed .feedside .pagehead h1{font-size:clamp(44px,5.4vw,72px);line-height:1}
+.rd-feed .feedside .pagehead p{margin-top:8px;font-size:15px;line-height:1.5;color:var(--mute)}
+.rd-fstage{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* ---- Tabs: one clear list on computers (no wrapping) ---- */
+.rd-ftabs{display:flex;flex-direction:column;gap:2px;padding:6px;border:1px solid var(--rule);border-radius:var(--r-panel);background:var(--paper)}
+.rd-ftabs button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:0;border-radius:var(--r-btn-sm);background:none;color:var(--blue);font:700 15px/1.2 var(--body);text-align:left;cursor:pointer;transition:background-color 150ms var(--ease)}
+.rd-ftabs button:hover{background:var(--tint-blue)}
+.rd-ftabs button[aria-selected=true]{background:var(--blue);color:#fff}
+.rd-ftabs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.rd-ftabs svg{flex:none}
+.rd-ft-n{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--gold);color:var(--ink);font-size:12px;font-weight:800;display:grid;place-items:center}
+
+/* journal / tagged extras in the side column */
+.rd-feed .jcapbtn{align-self:stretch;justify-content:center}
+.rd-fexp{align-self:flex-start;white-space:normal;text-align:left}
+.rd-fexp svg{width:18px;height:18px;flex:none}
+.rd-feed .feedfine{margin:0;font-size:12.5px}
+.rd-fnotes{display:flex;flex-direction:column;gap:6px;padding-top:14px;border-top:1px solid var(--rule)}
+.rd-fnotes p{margin:0}
+.rd-fcur{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.rd-fcur .rd-link{min-height:32px;font-size:12.5px;padding:0 2px}
+
+/* ---- Category row: one line of chips over the reel ---- */
+.rd-feed .feedcats{display:flex;flex-wrap:nowrap;gap:8px;justify-content:safe center;overflow-x:auto;scrollbar-width:none;padding:2px;margin:0}
+.rd-feed .feedcats::-webkit-scrollbar{display:none}
+.rd-feed .feedcats .chip{flex:none;min-height:38px;padding:0 13px;font-size:13.5px}
+.rd-feed .feedcats[hidden]{display:none}
+
+/* ---- The reel ---- */
+.rd-feed .reels{height:calc(100dvh - 196px);min-height:520px;border-radius:var(--r-panel)}
+.rd-nocats .reels{height:calc(100dvh - 144px)}
+.rd-feed .reel{box-shadow:none}
+/* YouTube's player must stay whole (its title and branding can't be hidden or cropped), so while the muted preview
+   plays, Caravan's own labels move down below YouTube's title bar instead of sitting on top of it. */
+.rd-feed .reel:has(.rl-auto) .rl-top{top:64px}
+.rd-feed .rl-shade{background:linear-gradient(to bottom,rgba(0,0,0,.45),transparent 20%,transparent 50%,rgba(0,0,0,.75))}
+.rd-feed .rl-top{z-index:1}
+.rd-feed .rl-prompt{font-size:12.5px;font-weight:700}
+.rd-feed .rl-src{border-radius:var(--r-tag)}
+/* while the full player runs, YouTube shows its own title: only our Stop button stays on top */
+.rd-feed .rl-top:has([data-curstop]) .rl-prompt,.rd-feed .rl-top:has([data-curstop]) .rl-src{display:none}
+.rd-feed .rl-play{box-shadow:none}
+.rd-feed .rl-cap{-webkit-line-clamp:3}
+
+/* event cards inside the reel: status toggle + text link, not two filled buttons */
+.evc-a{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:nowrap}
+.evc-a .rd-toggle{text-shadow:none;border-color:#fff}
+.evc-a .rd-toggle[aria-pressed=true]{background:var(--tint-blue);border-color:var(--tint-blue)}
+.evc-a .rd-link.evc-d{color:#fff;background:none!important;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.evc-a .rd-link.evc-d:focus-visible,.evc-a .rd-toggle:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.rd-feed .evc-date{box-shadow:none;border:1px solid var(--rule)}
+
+/* computers and tablets: actions sit beside the reel on the paper, as reaction buttons */
+@media (min-width:761px){
+  .rd-feed .reels{align-items:center}
+  .rd-feed .reel{overflow:visible;background:transparent;margin-right:72px}
+  .rd-feed .rl-media{border-radius:var(--r-panel);overflow:hidden;background:var(--ink)}
+  .rd-feed .rl-shade{border-radius:var(--r-panel)}
+  .rd-feed .rl-sheet{border-radius:var(--r-panel)}
+  .rd-feed .rl-acts,.rd-feed .rl-acts.playing{top:auto;bottom:0;right:-72px;width:60px;gap:12px}
+  .rd-feed .rl-acts .rl-a{min-width:60px;color:var(--mute);text-shadow:none;font-size:12px;font-weight:700;gap:4px;text-decoration:none}
+  .rd-feed .rl-acts .rl-a svg{width:48px;height:48px;padding:12px;box-sizing:border-box;border-radius:50%;background:#fff;border:1.5px solid var(--rule);color:var(--blue);filter:none;transition:background-color 150ms var(--ease),border-color 150ms var(--ease),transform 150ms var(--ease)}
+  .rd-feed .rl-acts .rl-a:hover svg{border-color:var(--blue)}
+  .rd-feed .rl-acts .rl-a.love svg{stroke:var(--blue)}
+  .rd-feed .rl-acts .rl-a.love[aria-pressed=true] svg{background:var(--tint-red);border-color:var(--tint-red-line);fill:var(--red);stroke:var(--red)}
+  .rd-feed .rl-acts .rl-a.sv[aria-pressed=true] svg{background:var(--tint-blue);border-color:var(--blue);fill:var(--blue);stroke:var(--blue)}
+  .rd-feed .rl-acts .rl-a:focus-visible{outline:none}
+  .rd-feed .rl-acts .rl-a:focus-visible svg{outline:3px solid var(--gold);outline-offset:3px}
+  .rd-feed .rl-info{right:16px}
+}
+
+/* ---- Coming up: real Caravan events beside the reel ---- */
+.rd-fnext{position:sticky;top:96px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.rd-fnext h2{margin:0;font-family:var(--display);font-weight:800;font-size:28px;line-height:1;color:var(--blue)}
+.rd-fnext>.rd-note{margin:0 0 4px}
+.rd-fnext ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.rd-fn{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start;padding:14px;border:1px solid var(--rule);border-radius:var(--r-card);background:var(--paper)}
+.rd-fn .date{width:52px;height:52px;border-width:2px}
+.rd-fn .date b{font-size:21px}.rd-fn .date small{font-size:10px}
+.rd-fn .date:after{display:none}
+.rd-fn-b{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.rd-fn-t{padding:0;border:0;background:none;color:var(--ink);font:700 15px/1.3 var(--body);text-align:left;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rd-fn-t:hover{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.rd-fn-t:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:2px}
+.rd-fn small{font-size:13px;color:var(--mute);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rd-fn .rd-toggle{margin-top:6px;min-height:36px;font-size:13.5px}
+.rd-fnext>.rd-link{align-self:flex-start}
+
+/* ---- Tablets: two columns, no events column ---- */
+@media (max-width:1000px){
+  .rd-feed{grid-template-columns:220px minmax(0,1fr);gap:22px}
+  .rd-fnext{display:none}
+  .rd-feed .feedside{position:sticky}
+  .rd-feed .reels{height:calc(100dvh - 190px)}
+}
+
+/* ---- Phones ---- */
+@media (max-width:760px){
+  .rd-feed{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  .rd-feed>*{min-width:0}
+  .rd-feed .feedside{position:static;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:6px}
+  .rd-feed .pagehead,.rd-fnotes,.rd-feed .feedcats{display:none!important}
+  .rd-feed .rd-fstage{gap:0}
+  /* stories: gold → red → blue ring for today and new messages; no pulsing */
+  .rd-feed .mstories{gap:12px;padding:2px 2px 6px}
+  .rd-feed .mst{width:64px;gap:5px;min-height:44px}
+  .rd-feed .mst b{font-size:12.5px;font-weight:600;color:var(--ink)}
+  .rd-feed .mst-ring{width:62px;height:62px;padding:2.5px}
+  .rd-feed .mst.me .mst-ring,.rd-feed .mst.new .mst-ring{animation:none;background:conic-gradient(from 200deg,var(--gold),var(--red),var(--blue),var(--gold))}
+  .rd-feed .mst.me.done .mst-ring{background:var(--rule)}
+  .rd-feed .mst.new b{font-weight:800}
+  .rd-feed .mst-ring>i{width:22px;height:22px;font-size:12px;background:var(--blue)}
+  .rd-feed .mst.me:not(.done) .mst-ring>i{background:var(--red)}
+  .rd-feed .mst:focus-visible{outline:none}
+  .rd-feed .mst:focus-visible .mst-ring{outline:3px solid var(--gold);outline-offset:2px}
+  /* tabs: two underline tabs (Saved, Tagged and My journal open from You) */
+  .rd-ftabs{flex-direction:row;justify-content:center;gap:28px;padding:0;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none}
+  .rd-ftabs button{flex:none;min-height:44px;padding:0 2px;border-radius:0;background:none!important;color:var(--mute);font-size:16px;font-weight:700}
+  .rd-ftabs button[aria-selected=true]{color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue)}
+  .rd-ftabs button:focus-visible{outline-offset:-3px}
+  .rd-ftabs [data-ftab=saved]:not([aria-selected=true]),.rd-ftabs [data-ftab=tagged]:not([aria-selected=true]),.rd-ftabs [data-ftab=mine]:not([aria-selected=true]){display:none}
+  .rd-feed .jcapbtn{margin:4px 0 0}
+  .rd-fexp{align-self:center}
+  .rd-feed .reels{margin-top:8px;height:calc(100dvh - 62px - 64px - 96px - 46px - 34px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:380px;border-radius:var(--r-card);gap:10px}
+  .rd-nocats .reels{height:auto;min-height:380px}
+  .rd-feed .reel{border-radius:var(--r-card)}
+  .rd-feed .rl-info{right:72px}
+}
+
+/* 30-events.css */
+/* Par Avion redesign: Events list, culture groups, event cards, Passport, event drawer actions (Nov 22, 2026).
+   Loads after the app CSS and 00-system.css. Scoped to the Events page (.ev-*, .culture, .book) and #evd actions. */
+
+/* ---------- Filter bar: Location / Time menus, culture chips ---------- */
+.ev-bar{display:flex;flex-direction:column;gap:12px;min-width:0}
+.evfilters{gap:8px}
+.evf-b{min-height:44px;box-shadow:none;border:1.5px solid var(--rule);background:var(--paper);font-size:15px}
+.evf-b:hover{background:#fff;border-color:var(--blue)}
+.evf-b.on,.evf-b[aria-expanded=true]{box-shadow:none;border-color:var(--blue);background:var(--tint-blue)}
+.evf-b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.evm{background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--rule);box-shadow:0 18px 40px -18px rgba(14,31,77,.35);border-radius:var(--r-panel)}
+.evm button:focus-visible,.evm a:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.ev-cul{gap:8px}
+.ev-cul .chip{min-height:40px}
+.ev-cul .chip svg{width:20px;height:20px;flex:none}
+
+/* ---------- Culture groups: compact stamp header, then a grid of event cards ---------- */
+.ev-groups{display:flex;flex-direction:column;gap:40px}
+.ev-groups .culture{display:block;padding:0;border-top:0}
+.culture .lab{position:static;display:flex;flex-direction:row;align-items:center;gap:16px;padding:0 0 14px;margin-bottom:16px;border-bottom:2px solid var(--blue)}
+.culture .lab svg{width:58px;height:auto;flex:none;filter:none;transform:rotate(-4deg)}
+.culture .lab h2{font-size:clamp(28px,3vw,36px);line-height:1;color:var(--ink);margin:0}
+.culture .lab span{display:block;margin-top:4px;color:var(--mute);font-size:13.5px}
+
+.ev-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap-card)}
+@media (max-width:1000px){.ev-list{grid-template-columns:minmax(0,1fr)}}
+
+/* One event = one paper card: postmark date | title, two meta lines, quiet tags | one red action */
+.ev-list .ev{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-rows:1fr auto;column-gap:16px;row-gap:16px;align-items:start;
+  padding:var(--pad-card);background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-card)}
+.ev-list .ev:last-child{border-bottom:1px solid var(--rule)}
+.ev-b{min-width:0;display:flex;flex-direction:column;gap:3px}
+.ev-list .ev h3{margin:0 0 3px;font-family:var(--body);font-size:16.5px;font-weight:700;line-height:1.3;letter-spacing:0}
+.ev-t{all:unset;cursor:pointer;color:var(--ink);overflow-wrap:anywhere}
+.ev-t:hover{color:var(--blue);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.ev-t:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:2px}
+.ev-when{margin:0;font-size:14px;font-weight:600;color:var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.ev-when .evmi{font-weight:700;color:var(--blue);font-size:13px;padding:1px 8px;border-radius:999px;background:var(--tint-blue)}
+.ev-list .ev .meta{margin:0;font-size:13px;line-height:1.45;color:var(--mute);overflow-wrap:anywhere}
+.ev-src{white-space:nowrap}
+.ev-src::before{content:"·";margin:0 6px}
+.ev-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ev-tags .tag{background:transparent;border-color:transparent;padding:0;color:var(--mute);font-weight:600;font-size:12.5px;text-transform:capitalize}
+.ev-tags .tag+.tag::before{content:"·";margin-right:6px;color:var(--rule)}
+.ev-tags .tag.gold{background:var(--tint-gold);border:1px solid var(--tint-gold-line);padding:1px 8px;color:#5C4100;text-transform:none}
+.ev-tags .tag.gold+.tag::before{content:none}
+
+/* Postmark date: round, inked blue, a dashed outer ring, tilted */
+.ev-list .ev .date{width:60px;height:60px;margin:2px 0 0 2px;border:2px solid var(--blue);border-radius:50%;transform:rotate(-10deg);display:grid;place-items:center;text-align:center;color:var(--blue);line-height:1;position:relative;background:transparent}
+.ev-list .ev .date::before{content:"";position:absolute;inset:-6px;border:1.5px dashed var(--blue);border-radius:50%;opacity:.45}
+.ev-list .ev .date::after{display:none}
+.ev-list .ev .date small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.ev-list .ev .date b{display:block;font-family:var(--display);font-size:27px;font-weight:900;margin-top:1px}
+
+/* Actions: Register (red) · I'm going (toggle) · Details (link) */
+.ev-list .ev .acts{grid-column:2;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;align-self:end}
+.ev-list .ev .acts .btn.small{padding:0 18px;font-size:15px}
+.ev-list .ev .acts .btn.regd{display:inline-flex;align-items:center;gap:6px;padding:0 14px}
+.ev-list .ev .acts .btn.regd svg{width:16px;height:16px}
+.ev-out{margin-left:auto}
+.ev-out .i{width:15px;height:15px}
+.ev-list .ev .ev-net{grid-column:1/-1;margin:0;font-size:13px}
+
+/* ---------- Empty filter result ---------- */
+.evnone{box-shadow:none;border:1px solid var(--rule);background:var(--paper);border-radius:var(--r-card)}
+
+/* ---------- Passport ---------- */
+.book{background:#DCE5F3;box-shadow:none;border:1px solid var(--rule);border-radius:var(--r-panel)}
+.leaf{min-height:480px}
+.leaf.l{box-shadow:inset -10px 0 14px -12px rgba(14,31,77,.3)}
+.leaf.r{box-shadow:inset 10px 0 14px -12px rgba(14,31,77,.3)}
+.pp-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.pp-top .word{font-size:28px}
+.pp-kind{font-family:var(--display);font-weight:800;letter-spacing:.2em;color:var(--red);font-size:15px}
+.leaf h2.pp-h{font-size:24px;color:var(--ink);margin:0 0 10px;display:flex;align-items:baseline;gap:10px}
+.pp-h .num{font-family:var(--body);font-size:13px;font-weight:700;color:var(--mute);letter-spacing:0}
+.seal{border-color:#AEBCD3}
+.miles{font-size:14.5px}
+.miles li:not(.on){color:var(--mute)}
+.leaf .rd-link{align-self:flex-start}
+/* Empty stamps page: an honest "no stamps yet" with one action */
+.pp-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:28px 12px 36px;border:2px dashed #B9C6DD;border-radius:var(--r-card)}
+.pp-ghost{width:104px;height:84px;border:2.5px dashed #AEBCD3;border-radius:50%;transform:rotate(-10deg);margin-bottom:10px}
+.pp-none{margin:0;font-family:var(--display);font-weight:900;font-size:30px;line-height:1.05;color:var(--blue)}
+.pp-empty p:not(.pp-none){margin:0 0 10px;max-width:34ch;color:var(--mute);font-size:14.5px;line-height:1.5}
+
+/* ---------- Event drawer actions (#evd): one red primary, I'm going as a toggle ---------- */
+.evd-acts{align-items:center;gap:10px}
+.evd-acts .rd-toggle{min-height:44px;font-size:15px}
+
+/* ---------- Phones ---------- */
+@media (max-width:760px){
+  .ev-bar{gap:10px}
+  .ev-cul{margin:0 -16px;padding:0 16px 2px;scroll-padding:0 16px}
+  .ev-groups{gap:32px}
+  .culture .lab{gap:12px;padding-bottom:12px;margin-bottom:12px}
+  .culture .lab svg{width:46px}
+  .culture .lab h2{font-size:28px}
+  .ev-list{gap:12px}
+  .ev-list .ev{grid-template-columns:52px minmax(0,1fr);column-gap:14px;row-gap:14px;padding:16px}
+  .ev-list .ev .date{width:50px;height:50px}
+  .ev-list .ev .date::before{inset:-5px}
+  .ev-list .ev .date b{font-size:22px}
+  .ev-list .ev .date small{font-size:9.5px}
+  .ev-list .ev .acts{grid-column:1/-1;gap:6px}
+  .ev-list .ev .acts .btn.small{padding:0 16px}
+  .ev-list .ev .acts .rd-toggle{padding:0 12px}
+  .ev-out{padding:0 2px}
+  .book{padding:6px}
+  .leaf{padding:20px 18px 36px}
+  .pp-empty{padding:24px 12px 28px}
+  .pp-ghost{width:84px;height:66px}
+  .book.empty .leaf.r{order:-1}   /* no stamps yet: the empty page and its one action come first on phones */
+  .evd-acts{display:flex}
+}
+@media (max-width:380px){
+  .ev-list .ev .acts .rd-toggle svg{display:none}
+}
+
+/* 40-jobs.css */
+/* Par Avion redesign: Sponsored jobs (#jobs), Nov 22, 2026.
+   Page head + one lede; resume banner as a slim panel; filters on one line; each job is a paper card with
+   one red action, the employer link as a text link, and Considering / I applied as status toggles. */
+
+/* ---- page head ---- */
+.jb-head p.jb-lede{margin:6px 0 0;font-size:16px;color:var(--mute);max-width:62ch}
+
+/* ---- resume banner ---- */
+.rs-banner{gap:16px;padding:14px 16px 14px 18px;border:1px solid var(--rule);border-radius:var(--r-panel);background:var(--paper)}
+.rs-banner.on{background:var(--paper)}
+.rs-btxt{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.4;min-width:0}
+.rs-btxt>svg{width:22px;height:22px;flex:none;color:var(--blue)}
+.rs-banner.on .rs-btxt>svg{color:var(--blue)}
+.rs-bacts{display:flex;gap:8px;flex-wrap:wrap;flex:none}
+
+/* ---- filters ---- */
+.jobfilters{gap:12px 14px}
+.jobfilters label{font-size:13.5px}
+.jobfilters select{border:1.5px solid var(--blue);border-radius:var(--r-input);min-width:200px}
+.jobfilters .seg{align-self:end}
+
+/* count + "How this list works" */
+.jb-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin:-4px 0 -6px}
+.jb-n{font-size:14px;color:var(--mute);font-variant-numeric:normal}  /* tabular figures gave "1 ,257" a gap before the comma */
+.jb-n b{color:var(--ink);font-weight:700}
+.jb-bar details.rd-how{flex:1 1 100%;order:2}
+.jb-bar details.rd-how:not([open]){flex:0 1 auto;order:0}
+.jb-bar details.rd-how>p{font-size:13.5px}
+.jb-bar details.rd-how>p+p{margin-top:8px}
+
+/* ---- job cards ---- */
+.jobs{display:flex;flex-direction:column;gap:12px;background:none;border:0}
+.job{grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"mk main acts" "mk st acts";gap:12px 18px;align-items:start;
+  padding:var(--pad-card);background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-card)}
+.job:last-child{border-bottom:1px solid var(--rule)}
+.job .h1b{grid-area:mk;width:56px;height:56px;margin-top:2px}
+.job:nth-child(odd) .h1b,.job:nth-child(even) .h1b{transform:rotate(-12deg)}
+.jb-main{grid-area:main;min-width:0}
+.job h3{font-size:17px;line-height:1.3}
+.job .meta{font-size:13.5px;margin-top:2px}
+
+/* proof: tags + one clamped line; tap to read the full wording */
+.job .jb-proof{display:block;margin-top:10px;font-size:13.5px;color:var(--mute)}
+.jb-proof>summary,div.jb-proof{display:flex;align-items:center;gap:8px;min-width:0;list-style:none}
+.jb-proof>summary{cursor:pointer;min-height:32px;border-radius:var(--r-tag)}
+.jb-proof>summary::-webkit-details-marker{display:none}
+.jb-proof .tag{flex:none;font-size:12.5px;font-weight:600}
+.jb-txt{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.job .jb-txt q{font-style:normal}
+.job div.jb-proof{display:flex}
+.jb-lab{color:var(--mute)}
+.jb-more{flex:none;color:var(--blue);font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.jb-proof .jb-hd,.jb-proof[open] .jb-sh{display:none}
+.jb-proof[open] .jb-hd{display:inline}
+.jb-proof[open]>summary{flex-wrap:wrap;align-items:baseline}
+.jb-proof[open] .jb-txt{white-space:normal;flex-basis:100%;order:3;line-height:1.5}
+.jb-proof[open] .jb-more{order:2;margin-left:auto}
+
+.job .jnet{margin-top:10px}
+
+/* actions: one red primary, the employer's page as a text link under it */
+.job .acts{grid-area:acts;display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:196px}
+.job .acts .btn{justify-content:center}
+.jb-site{justify-content:center;font-size:13.5px}
+.jb-site svg{width:14px;height:14px}
+
+/* status: Considering / I applied */
+.jb-status{grid-area:st;display:flex;gap:8px;flex-wrap:wrap}
+.jb-status .rd-toggle{min-height:36px;padding:0 12px;font-size:13.5px}
+.jmk[aria-pressed=true]{background:var(--tint-blue);color:var(--blue);border-color:var(--blue)}
+.jmk[aria-pressed=true] svg{color:var(--blue)}
+
+.job.jb-empty{display:block}
+
+/* ---- on-campus panel (the page's one chevron panel) ---- */
+.oc-rules{border-radius:var(--r-panel);padding:22px 24px 32px;
+  background:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--paper) 14px 21px,var(--blue-deep) 21px 35px,var(--paper) 35px 42px) left bottom/100% 8px no-repeat,var(--blue)}
+.oc-rules h2{margin:0}
+.oc-for{margin:2px 0 14px;color:#C7D4F2;font-size:14px;font-weight:600}
+.oc-schools{background:var(--paper);border-radius:var(--r-panel);padding:22px 24px}
+.oc-schools h3{font-size:24px}
+.oc-schools li{border:1px solid var(--rule);border-radius:var(--r-card);background:#fff;padding:14px 16px;gap:10px}
+.oc-sch b{display:block}
+.oc-acts .btn{display:inline-flex;align-items:center;gap:6px}
+.oc-h2{font-size:28px;color:var(--blue-ink);margin:10px 0 0}
+p.jb-ocfine{margin:-4px 0 0}
+
+/* ---- Apply Kit + "Jobs you'd be strong for" sheet ---- */
+.kit-box .kit-co{margin:-4px 0 0;font-size:14px}
+.kit-acts .rd-toggle{min-height:48px;padding:0 16px}
+.kit-acts .rd-toggle svg{width:18px;height:18px}
+.st-list li{background:var(--paper);border-radius:var(--r-card);padding:14px 16px}
+.kit-copy{border-width:1.5px}
+
+/* ---- phones ---- */
+@media (max-width:760px){
+  .jb-head p.jb-lede{display:block!important;font-size:15px}
+  .rs-banner{flex-direction:row;align-items:center;flex-wrap:wrap;padding:14px}
+  .rs-btxt{flex:1 1 220px;font-size:14.5px}
+  .rs-bacts{flex:1 1 100%}
+  .rs-bacts .btn{flex:1 1 0;justify-content:center}
+  .jobfilters select{min-width:0;width:100%}
+  .jobfilters label{min-width:0}
+  /* proof: tags and the Full text link on one line, the wording clamped on the next */
+  .jb-proof>summary,.job div.jb-proof{flex-wrap:wrap;row-gap:4px}
+  .jb-proof .jb-more{order:2;margin-left:auto}
+  .jb-proof .jb-txt{order:3;flex-basis:100%}
+
+  .jb-bar{margin:-2px 0 -4px}
+
+  .jobs{gap:10px}
+  .job{grid-template-columns:44px minmax(0,1fr);grid-template-areas:"mk main" "acts acts" "st st";gap:12px;padding:16px}
+  .job .h1b{width:44px;height:44px}
+  .job h3{font-size:16px}
+  .jb-proof>summary{min-height:44px}
+  /* primary fills the row; the employer link shrinks to a 44px icon button beside it */
+  .job .acts{flex-direction:row;align-items:center;gap:8px;min-width:0}
+  .job .acts .btn{flex:1 1 auto;min-height:44px}
+  .jb-site{flex:none;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:var(--r-btn-sm);box-shadow:inset 0 0 0 2px var(--blue);text-decoration:none}
+  .jb-site svg{width:18px;height:18px}
+  .jb-lt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .jb-status{flex-wrap:nowrap}
+  .jb-status .rd-toggle{flex:1 1 0;justify-content:center;min-height:44px}
+
+  .oc-rules{padding:18px 18px 28px}
+  .oc-rules h2{font-size:30px}
+  .oc-schools{padding:18px}
+  .oc .oc-fine,p.jb-ocfine{display:block!important}
+  /* Apply Kit: the red action fills the first row, the other two share the second */
+  .kit-box .kit-acts>:first-child{flex:1 1 100%;justify-content:center}
+  .kit-box .kit-acts>*{flex:1 1 auto;justify-content:center;font-size:15px;padding:0 12px}
+}
+
+/* 50-market.css */
+/* Par Avion redesign: Market (Buy & sell, Food & nightlife, Services). Nov 22, 2026.
+   Loads after the app CSS and 00-system.css. One card vocabulary: paper card, 1px rule, 12px radius, one red action. */
+
+/* ---------- shared: sub-tabs, flat cards ---------- */
+.mk-tabs{flex-wrap:nowrap;max-width:100%}
+.mk-tabs button{white-space:nowrap}
+
+/* Filters (Browse everything + Explore every restaurant): a tidy grid on computers, one scrolling row on phones */
+.ffbar{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-card)}
+.ff-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 12px}
+.ff-row .ff{flex:1 1 140px;max-width:260px}
+.ff{font-size:12.5px;font-weight:700;color:var(--mute)}
+.ff select{width:100%;max-width:none;min-height:42px;border-radius:var(--r-input);border:1.5px solid var(--blue);background-color:#fff;font-size:14px}
+.ff select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.ff-end{margin-left:0;justify-content:flex-end;gap:12px;padding-top:10px;border-top:1px solid var(--rule)}
+.ff-end .ff-n{margin-right:auto}
+
+/* ---------- Buy & sell: page head ---------- */
+.rd-mkhead{display:flex;flex-direction:column;gap:12px}
+.mkhead{align-items:flex-end}
+.mk-cta{gap:0}
+.mk-cta .btn{gap:8px}
+.mk-safe{display:flex;align-items:flex-start;gap:10px;max-width:none;margin:0;padding:10px 14px;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-card);font-size:13.5px;line-height:1.45;color:var(--ink)}
+.mk-safe svg{width:20px;height:20px;flex:none;margin-top:1px;color:var(--red)}
+.mk-safe p{margin:0}
+.mk-safe b{color:var(--red-deep)}
+.mk-safe-x{color:var(--mute)}
+.mk-safe .rd-link{min-height:0;padding:0;font-size:13.5px;vertical-align:baseline}
+.mk-sample{display:flex;align-items:center;gap:8px;margin:0}
+.mk-sample .sample{flex:none}
+
+/* Neighbourhood market: the page's one striped panel (canonical chevron, bottom edge) */
+.fpass{border-radius:var(--r-panel);background:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--paper) 14px 21px,var(--blue-ink) 21px 35px,var(--paper) 35px 42px) left bottom/100% 8px no-repeat,var(--blue)}
+.mkpass h2,.fpass h2{font-family:var(--display);font-size:30px;line-height:1}
+.mkpass .fstamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;overflow:visible}
+.mkpass .fstamps .fst{flex:none;min-height:44px;padding:6px 2px;border-radius:var(--r-btn-sm);color:#DCE4F5}
+.mkpass .fst svg{width:52px;height:52px}
+.mkpass .fst small{color:#C7D4F2}
+.mkpass .fst[aria-pressed=true]{background:rgba(255,255,255,.1);color:#fff}
+.mkpass .fst[aria-pressed=true] svg{border:2.5px solid var(--gold);color:var(--gold)}
+
+/* Today's deals: a sideways row of flat coupon cards that never stretch */
+.dcard{border-radius:var(--r-card);box-shadow:none;overflow:hidden;background:var(--paper)}
+.dcard.home{border:2px solid var(--red)}
+.dc-l{padding:18px 20px;gap:8px}
+.dc-c{padding:16px 18px}
+.dc-tags .sample{font-size:11px;padding:1px 6px}
+.dgrid.mkdgrid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(400px,440px);align-items:stretch;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:10px;scrollbar-width:thin}
+.dcard.mkd{grid-template-columns:minmax(0,1fr) 150px}
+.dcard.mkd h3{font-size:22px;line-height:1.05}
+.dcard.mkd .dc-h{font-size:22px}
+.dcard.mkd .dc-menu{min-height:40px}
+
+/* Browse everything */
+.mk-browse{display:flex;flex-direction:column;gap:14px}
+.mk-browse .items{margin-top:4px}
+
+/* Listing cards: paper, 12px, flat; Message is the one red action */
+.item.mk{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-card);box-shadow:none;transition:border-color 150ms var(--ease)}
+.item.mk:hover{transform:none;box-shadow:none;border-color:var(--blue)}
+.item.mk .ph{border-radius:var(--r-card) var(--r-card) 0 0;padding:20px 18px 4px}
+.item.mk .bd{padding:14px 20px 20px;gap:8px}
+.item.mk .mk-cat{align-items:center}
+.item.mk .mk-cat .sample{margin-left:auto;font-size:11px;padding:1px 6px}
+.item.mk .mk-seller{border-radius:var(--r-btn-sm);background:#fff}
+.item.mk .acts{padding-top:10px;gap:8px}
+.item.mk .mk-msg{margin-left:auto}
+.mk-rib{top:14px}
+
+/* Your listings */
+.mine-l li{border-radius:var(--r-card)}
+
+/* ---------- Food & nightlife ---------- */
+.fdhead{margin-bottom:-6px}
+.np-head h2{font-family:var(--display);font-size:clamp(32px,3.4vw,44px)}
+.np-col{background:var(--paper);border-radius:var(--r-card);border-top-width:3px;padding:16px 16px 10px}
+.np-sample{display:flex;align-items:flex-start;gap:10px;margin:0;padding:12px 16px;border:1px solid var(--rule);border-radius:var(--r-card);background:var(--paper);font-size:14px;line-height:1.5}
+.np-sample p{margin:0}
+.np-sample .sample{flex:none;margin-top:1px}
+.np-21{border-radius:var(--r-input)}
+.tiers{border-radius:var(--r-panel)}
+.tr-steps li{border-radius:var(--r-btn-sm)}
+.dl-head h2{font-size:clamp(32px,3.4vw,44px)}
+.dl-tier{font-size:24px}
+.dl-tier span{width:30px;height:30px;font-size:18px}
+.vcard{border-radius:var(--r-card);box-shadow:none;padding:20px;gap:14px}
+.vcard:before{display:none}
+.vhead{padding-top:0}
+.vhead h3{font-size:30px}
+.ditem{border:1.5px solid var(--rule);box-shadow:none;border-radius:var(--r-btn-sm)}
+.ditem:hover{border-color:var(--blue)}
+.ditem[aria-pressed=true]{border:2px solid var(--blue);background:var(--tint-blue)}
+.fprev{border-radius:var(--r-panel);box-shadow:none;overflow:hidden}
+.pv-acts{align-items:center}
+.pq{font-style:normal}
+
+/* ---------- Services ---------- */
+.svpage{gap:18px}
+.svhead .sv-top{gap:10px}
+.sv-cats{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+.sv-cat{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border-radius:var(--r-input);background:var(--paper)}
+.sv-cat .sv-ci{display:grid}
+.sv-ci svg{width:22px;height:22px;color:var(--blue)}
+.sv-cat[aria-pressed=true] .sv-ci svg{color:#fff}
+.sv-cat b{font-size:13.5px;line-height:1.2}
+.sv-cat small{font-size:12px;font-weight:700;opacity:.8}
+.sv-cat:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.sv-grid{gap:22px}
+.sv-list{gap:14px}
+.svc{background:var(--paper);border-radius:var(--r-card);padding:18px 20px;gap:10px}
+.svc h3{font-size:16px}
+.svc-f{margin-top:auto}
+.svc-a{gap:8px}
+.svc-a .btn{flex:1;justify-content:center}
+.sv-reqs{background:var(--paper);border:1px solid var(--rule);border-top:1px solid var(--rule);border-radius:var(--r-panel);padding:18px 20px}
+.sv-reqs h2{font-family:var(--display);font-size:26px;line-height:1.05}
+.sv-reqs li{padding:12px 0;gap:6px 10px}
+.sv-reqs li .btn{min-width:120px}
+.sv-note{margin:0}
+
+/* ---------- phones ---------- */
+@media (max-width:760px){
+  .mk-tabs{display:flex;width:100%;align-self:stretch}
+  .mk-tabs button{flex:1 1 auto;padding:0 10px;font-size:14px;min-height:44px}
+  /* honesty notices stay visible on phones, compact */
+  main.app .mk-safe{display:flex!important;font-size:13px;padding:10px 12px}
+  main.app .np-sample{display:flex!important;font-size:13px}
+  .mkhead{flex-direction:row;align-items:center;flex-wrap:nowrap}
+  .mkhead h1{font-size:38px}
+  .mk-cta .btn{min-height:44px;padding:0 16px;font-size:15px}
+  /* category stamps fit in one row */
+  .mkpass{padding:16px 14px 24px}
+  .mkpass .fstamps{gap:4px}
+  .mkpass .fst{font-size:11.5px}
+  .mkpass .fst svg{width:44px;height:44px;padding:6px}
+  .mkpass .fst small{font-size:10.5px}
+  /* deals: fixed-width cards, deal stub on top, no stretching */
+  .dgrid.mkdgrid{grid-template-columns:none;grid-auto-columns:82%;scroll-snap-type:x mandatory}
+  .dcard.mkd{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  .dcard.mkd .dc-c{order:-1;border-left:0;border-top:0;border-bottom:2px dashed var(--ink);padding:12px 16px;gap:2px}
+  .dcard.mkd .dc-l{padding:14px 16px 10px}
+  .dcard.mkd h3{font-size:20px}
+  /* filters: one row that scrolls sideways; count and clear underneath */
+  .ffbar{display:flex;padding:10px 0 10px 12px;gap:6px;min-width:0;max-width:100%}
+  .ff-row{display:flex;flex-wrap:nowrap;min-width:0;max-width:100%;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 12px 2px 0;scroll-snap-type:x proximity}
+  .ff-row::-webkit-scrollbar{display:none}
+  .ff-row .ff{flex:none;gap:2px;font-size:11.5px;scroll-snap-align:start}
+  .ff select{width:auto;min-width:132px;min-height:44px;padding:0 30px 0 12px;border-radius:999px}
+  .ff-end{grid-column:auto;padding:8px 12px 0 0;margin:0;gap:8px}
+  .item.mk .bd{padding:14px 16px 16px}
+  /* food: partner deals become sideways rows too, so the page isn't 15 coupons tall */
+  .deals .dgrid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:none}
+  .deals .dgrid::-webkit-scrollbar{display:none}
+  .deals .dgrid .dcard{scroll-snap-align:start}
+  .dc-l{padding:14px 16px}
+  .dc-c{padding:12px 16px}
+  /* food */
+  .vcard{padding:16px}
+  .vhead h3{font-size:26px}
+  .pv-acts .rd-toggle,.pv-acts .btn{flex:1 1 auto;justify-content:center}
+  /* services */
+  .sv-cats{display:flex;overflow-x:auto;scrollbar-width:none;gap:8px;padding-bottom:2px}
+  .sv-cats::-webkit-scrollbar{display:none}
+  .sv-cat{flex:0 0 auto;grid-template-columns:20px auto auto;min-height:44px;padding:6px 12px;border-radius:999px}
+  .sv-cat b{white-space:nowrap}
+  .sv-ci svg{width:18px;height:18px}
+  .svc{padding:16px}
+  .sv-reqs{padding:16px}
+  .sv-reqs li{grid-template-columns:20px minmax(0,1fr)}
+  .sv-reqs li .btn{min-height:44px}
+}
+@media (max-width:420px){
+  .mkhead h1{font-size:34px}
+}
+
+/* 60-people.css */
+/* Par Avion redesign, area 60 (Nov 22, 2026): People, Messages (rail + panel), Profile, Ask Caravan, app shell.
+   Loads after the app CSS and 00-system.css. Follows prototype-v2/DESIGN.md and redesign/BRIEF.md. */
+
+/* ============ App shell: consistency only (sizes, focus, spacing) ============ */
+.app-head .bar{gap:14px}
+@media (min-width:761px){.app-head .tabs{display:flex;gap:2px}}
+.app-head .tabs a{height:40px;border-radius:var(--r-btn-sm)}
+.app-head .cbpill,.app-head .hbell,.app-head .hmsg{height:40px}
+.app-head .hbell,.app-head .hmsg{width:40px;border-radius:var(--r-btn-sm)}
+.app-head .hbell .badge,.app-head .hmsg .badge{top:-3px;right:-5px;box-shadow:0 0 0 2px var(--blue)}
+.app-head .who{gap:10px;min-height:44px;border-radius:999px;padding-left:6px}
+.app-head .word:focus-visible,.app-head .tabs a:focus-visible,.app-head .hbell:focus-visible,.app-head .hmsg:focus-visible,.app-head .who:focus-visible,.app-head .cbpill:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app-head .tabs a[aria-current=page]:focus-visible{outline-offset:3px}
+
+/* ============ People ============ */
+.pg-people .pagehead{align-items:end}
+.pg-people .people{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.people .pc{display:grid;grid-template-columns:minmax(0,1fr) 76px;grid-template-rows:auto auto 1fr auto;column-gap:16px;row-gap:var(--gap-card);
+  padding:var(--pad-card);border-radius:var(--r-card);background:var(--paper);border:1px solid var(--rule);box-shadow:none;transform:none!important}
+.pc .pc-h{grid-column:1;grid-row:1;min-width:0}
+.pc h3{font-size:28px;line-height:1;margin:0;color:var(--ink)}
+.pc .from{margin-top:6px;font-size:13.5px;line-height:1.4;color:var(--mute)}
+.pc .st{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pc .st svg{width:76px;height:auto;filter:none}
+.pc .st .sample{font-size:11px;padding:1px 6px}
+.pc .pc-bio{grid-column:1/-1;grid-row:2;margin:0;font-size:15px;line-height:1.5;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pc .pc-tags{grid-column:1/-1;grid-row:3;margin:0;display:flex;flex-direction:column;gap:8px;align-self:start}
+.pc-row{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:baseline}
+.pc-row dt{font-size:12.5px;font-weight:700;color:var(--mute)}
+.pc-row dd{margin:0}
+.pc-row ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.pc-row .tag{min-height:26px;padding:2px 9px;font-size:12.5px;font-weight:600}
+/* languages: outlined paper tags; looking-for: gold tint with a small drawn dot, so the two read apart without colour */
+.pc-langs .tag{background:#fff;border:1px solid var(--rule);color:var(--blue-ink)}
+.pc-wants .tag{background:var(--tint-gold);border:1px solid var(--tint-gold-line);color:#5C4100}
+.pc-wants .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.pc .acts{grid-column:1/-1;grid-row:4;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:0;padding-top:14px;border-top:1px solid var(--rule)}
+.pc .acts .btn{white-space:nowrap;gap:.35em}
+.pc .acts .btn bdi{font-weight:700}
+/* status, not a button: Connected / Request sent */
+.pc .pc-state,.pc .sent{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 4px;border:0;transform:none;
+  font:700 14px/1 var(--body);letter-spacing:0;text-transform:none;color:var(--blue-ink);background:none}
+.pc .pc-state svg{width:18px;height:18px;padding:2px;border-radius:50%;background:var(--tint-blue);box-shadow:inset 0 0 0 1.5px var(--blue);color:var(--blue)}
+.pc .sent::before{content:"";width:18px;height:18px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--blue);
+  background:var(--tint-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F3D8C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center/14px no-repeat}
+.pc .sent:focus{outline:none}.pc .sent:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pg-people .pagehead+.people+.rd-note{margin-top:-6px}
+.pp-empty{grid-column:1/-1;padding:var(--pad-card);border:1px dashed var(--rule);border-radius:var(--r-card);background:var(--paper)}
+@media (max-width:760px){
+  .pg-people .people{grid-template-columns:1fr;gap:14px}
+  .people .pc{grid-template-columns:minmax(0,1fr) 64px;padding:18px}
+  .pc .st svg{width:64px}
+  .pc h3{font-size:26px}
+  .pc-row{grid-template-columns:1fr;gap:6px}
+  .pc .acts .btn{min-height:44px;flex:1 1 auto;justify-content:center}
+  .pc .acts .pc-state,.pc .acts .sent{flex:none;min-height:44px}
+  .pg-people .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;padding:2px}
+  .pg-people .pagehead>div{min-width:0;max-width:100%}
+  .pg-people .chips::-webkit-scrollbar{display:none}
+  .pg-people .chips .chip{flex:none;min-height:44px}
+}
+
+/* ============ Messages rail (closed dock) ============ */
+.mrail2{border-radius:var(--r-panel);box-shadow:none;border:1px solid var(--blue-deep)}
+.mr-top{gap:8px;padding:14px 0}
+.mr-l{font-size:12.5px;letter-spacing:.02em}
+.mr-on{margin:12px 0 6px;font-size:12.5px;font-weight:700;color:#BFF0D3}
+.mr-faces{gap:8px}
+.mr-faces button{width:48px;height:48px;display:grid;place-items:center}
+.mr-faces button:focus-visible,.mr-more:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mr-more{border-style:solid;border-width:1.5px;font-size:14px}
+
+/* ============ Messages panel ============ */
+.mdock .mpanel{border-radius:var(--r-panel);box-shadow:0 30px 60px -34px rgba(14,31,77,.5),0 0 0 1px rgba(14,31,77,.06)}
+.mhome .mh{padding:14px 16px 12px}
+.mhome .mh h2{font-size:30px;line-height:1;color:var(--blue-ink)}
+.mclose{min-height:40px}
+.mtop{gap:12px;padding:12px 16px 14px}
+.seg.mtabs{padding:3px;border-radius:999px;background:var(--sheet);border:0}
+.mtabs button{min-height:40px;font-size:14.5px;padding:0 12px}
+.mtabs button[aria-selected=true]{background:#fff;color:var(--blue);box-shadow:0 0 0 1.5px var(--blue)}
+.mtabs button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.msearch{min-height:44px;border:1.5px solid var(--rule);border-radius:var(--r-input)}
+.msearch:focus-within{border-color:var(--blue);outline:3px solid var(--gold);outline-offset:1px}
+.msearch input{font-size:15px}
+.mcalls b{font-size:14px;font-weight:700;color:var(--ink)}
+.mav select{min-height:40px;border:1.5px solid var(--rule);border-radius:var(--r-input);font-size:14px}
+.mav select:hover{border-color:var(--blue)}
+.mkick{display:flex;align-items:baseline;gap:8px;margin:14px 16px 6px;font:700 14px/1.2 var(--body);letter-spacing:0;text-transform:none;color:var(--ink)}
+.mkick span{font-size:13px;font-weight:600;color:var(--mute)}
+.mstrip{gap:4px;padding:4px 12px 14px}
+.mstrip button{width:70px;flex:none;padding:6px 2px;border:0;border-radius:var(--r-btn-sm);background:transparent;font-size:12.5px;font-weight:600}
+.mstrip button:hover{background:var(--tint-blue)}
+.mstrip button:focus-visible{outline:3px solid var(--gold);outline-offset:0}
+.mstrip .pav{box-shadow:0 0 0 2px #fff,0 0 0 4px #1E9E5A}
+.mppl{padding:6px 8px 10px}
+.mppl li+li{border-top:1px solid #E1E7F0}
+.mppl button{min-height:60px;padding:8px;border-radius:var(--r-btn-sm)}
+.mppl button:hover{background:var(--tint-blue)}
+.mppl button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.mppl b{font-size:15px}
+.mppl small,.mppl small.on,.mppl small.idle{color:var(--mute);font-size:13px}
+.mfine{padding:10px 16px 12px;font-size:12px}
+@media (max-width:760px){
+  .mhome .mh{padding:12px 16px}
+  .mtabs button,.mav select,.mclose{min-height:44px}
+  .msearch input{font-size:16px}
+}
+
+/* ============ Profile: one settings page ============ */
+.pg-profile .prof{grid-template-columns:300px minmax(0,1fr);gap:22px}
+.prof .card{border-radius:var(--r-panel);padding:22px;gap:14px}
+.prof .card>.avatar{margin-top:4px}
+.prof-who{display:flex;flex-direction:column;align-items:center;gap:4px}
+.prof-who b{font-family:var(--display);font-size:34px;line-height:1;font-weight:800;color:var(--ink)}
+.prof-who span{font-size:13.5px;color:var(--mute);line-height:1.4}
+.prof-who .prof-route{color:var(--ink);font-size:14px}
+.prof-trip{display:flex;align-items:center;gap:10px;justify-content:center}
+.prof-trip>div:first-child{width:64px}
+.prof-trip>svg:last-child{width:78px}
+.prof .card .rd-link{font-size:13.5px}
+.prof .card .stats{padding:14px 0 0;border-top:1px solid var(--rule)}
+.prof .card .note{border-radius:var(--r-card);padding:14px;font-size:14px}
+.prof .card .note svg{width:28px;height:28px}
+.prof-main{display:flex;flex-direction:column;gap:22px;min-width:0}
+.prof-main>.sheet{margin:0;padding:22px;border-radius:var(--r-panel)}
+.prof-main .mini-h{margin-bottom:4px;align-items:baseline}
+.prof-main .mini-h h2{font-size:28px;line-height:1.05;color:var(--ink)}
+.prof form#prof-form{border-radius:var(--r-panel);gap:18px}
+.prof .field input,.prof .field textarea,.prof .field select,.pid-type select{min-height:48px;border:1.5px solid var(--blue);border-radius:var(--r-input);background:#fff;font-size:16px}
+.pid-type select{padding:0 12px;font:inherit;font-size:16px;font-weight:400;color:var(--ink)}
+.prof .field textarea{min-height:110px}
+.prof-look{border:0;padding:0;margin:0;min-width:0}
+.prof-look legend{padding:0;margin-bottom:10px;font-weight:600;font-size:14px}
+.prof-look .chip{min-height:40px}
+.prof-acts{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid var(--rule)}
+.prof-acts .rd-link{color:var(--mute)}
+.prof-acts .rd-link:hover{color:var(--red-deep)}
+.pid{gap:14px}
+.pid-why{font-size:15px}
+.pid-drop{border-width:1.5px;border-radius:var(--r-card);background:#fff}
+.pid-fine{font-size:12.5px}
+/* one red on the page (Save profile): the resume action is a secondary here */
+.pg-profile .rs-card .btn:not(.ghost){background:transparent;color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.pg-profile .rs-card .btn:not(.ghost):hover{background:var(--tint-blue)}
+.pg-profile .rs-card>p{margin:0 0 12px!important}
+.pstamps .pst-none{margin:0;color:var(--mute)}
+@media (max-width:1000px){.pg-profile .prof{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .prof .card{padding:18px}
+  .prof-main{gap:14px}
+  .prof-main>.sheet{padding:18px}
+  .prof-main .mini-h h2{font-size:26px}
+  .prof-acts .btn{flex:1 1 auto;justify-content:center}
+  .prof-acts .rd-link{display:none}   /* phones have the full-width Log out at the bottom */
+}
+
+/* ============ Ask Caravan panel ============ */
+.cbd .cb-bar{gap:4px;padding:8px 8px 8px 16px}
+.cbd .cb-bar h2{flex:1;margin:0;font-family:var(--display);font-size:26px;line-height:1;font-weight:800;color:var(--blue-ink);outline:none}
+.cbd .cb-bar .rd-link{font-size:13.5px}
+.cbd .cb-bar .ib:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.cb-set{border-bottom:1px solid var(--rule);background:var(--paper)}
+.cb-set>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;cursor:pointer;list-style:none;font-size:13.5px;font-weight:700;color:var(--blue)}
+.cb-set>summary::-webkit-details-marker{display:none}
+.cb-set>summary svg{flex:none}
+.cb-set>summary::after{content:"";width:7px;height:7px;margin-left:2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);flex:none}
+.cb-set[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+.cb-set>summary:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.cb-set-v{margin-left:auto;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cbd .cb-opts{display:flex;flex-wrap:wrap;gap:8px;padding:2px 16px 14px;font-size:13.5px;color:var(--ink)}
+.cbd .cb-lang{flex:1 1 100%;display:flex;align-items:center;gap:10px;font-weight:600}
+.cbd .cb-lang select{flex:1;min-width:0;min-height:40px;border:1.5px solid var(--blue);border-radius:var(--r-input);font-size:14px}
+.cbd .cb-tg{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;border:1.5px solid var(--rule);border-radius:999px;background:#fff;font-weight:600;cursor:pointer}
+.cbd .cb-tg:has(input:checked){background:var(--tint-blue);border-color:var(--blue)}
+.cbd .cb-tg:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.cbd .cb-mictg{border-width:1.5px;font-size:13.5px}
+.cbd .cb-mictg:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cbd .cb-list{padding:14px 16px}
+.cb-empty p{font-size:15px;line-height:1.5;color:var(--ink);margin:0 0 12px}
+.cb-empty .chips{flex-direction:column;align-items:flex-start;gap:8px}
+.cb-empty .chip{min-height:40px;border-width:1.5px;border-color:var(--rule);background:#fff;font-size:13.5px;line-height:1.3;padding:8px 14px}
+.cb-empty .chip:hover{border-color:var(--blue);background:var(--tint-blue)}
+.cbd .cb-foot{gap:8px}
+.cbd .cb-form input{border-width:1.5px;border-radius:var(--r-input)}
+.cbd .cb-form input:focus{outline:3px solid var(--gold);outline-offset:1px}
+.cbd .cb-talkbtn{border-width:1.5px}
+.cbd .cb-talkbtn:focus-visible,.cbd .cb-send:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cbd .cb-send{border-radius:var(--r-btn)}
+.cbd .cb-wl{font-size:12px}
+.cbd .cb-fine{font-size:11.5px;line-height:1.45}
+@media (max-width:600px){
+  .cbd .cb-tg,.cbd .cb-mictg,.cbd .cb-lang select{min-height:44px}
+  .cbd .cb-lang select{font-size:16px}
+}
+
+/* ============ Phone bottom bar ============ */
+@media (max-width:760px){
+  .bnav{box-shadow:none;align-items:stretch}
+  .bnav a,.mn-make{min-height:56px}
+  .bnav a{gap:3px;font-size:11.5px;font-weight:600;color:var(--mute)}
+  .bnav a[aria-current=page]{color:var(--blue);font-weight:800}
+  .bnav a[aria-current=page] .mn-ic::after{content:"";position:absolute;left:50%;bottom:-5px;width:18px;height:3px;margin-left:-9px;border-radius:2px;background:var(--red)}
+  .bnav a[aria-current=page] .mn-ic{padding-bottom:2px}
+  .bnav a:focus-visible,.mn-make:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+  .mn-ic .badge{top:-6px;right:-12px;box-shadow:0 0 0 2px #fff}
+  .mn-make{justify-self:stretch;width:auto;height:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    padding:0;border-radius:10px;background:transparent;box-shadow:none;color:var(--mute);font:600 11.5px/1 var(--body)}
+  .mn-plus{display:grid;place-items:center;width:46px;height:30px;border-radius:var(--r-btn-sm);background:var(--red);color:#fff;box-shadow:0 2px 0 var(--red-deep)}
+  .mn-plus svg{width:22px;height:22px}
+  .mn-make:active{transform:none}.mn-make:active .mn-plus{transform:translateY(1px);box-shadow:0 1px 0 var(--red-deep)}
+  .mback{min-height:44px;font-size:15px;font-weight:700}
+  .mback:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+}
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -1631,17 +2569,17 @@ html.fx-tilt .phrase-slot.fx-tilting{transition:transform 90ms linear}
 html.fx-tilt .phrase-slot.fx-tilting .fx-glare span{opacity:1}
 html:not(.fx-tilt) .fx-glare{display:none}
 /* the "New look" switch panel (preview only) */
-.fx-panel{position:fixed;left:16px;bottom:16px;z-index:60;font-family:var(--body)}
+.fx-panel{position:fixed;right:16px;bottom:16px;z-index:60;font-family:var(--body)}
 .fx-pbtn{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-size:14px;font-weight:600;box-shadow:0 10px 24px -12px rgba(14,31,77,.7)}
 .fx-pbtn b{color:var(--gold)}
-.fx-pop{position:absolute;left:0;bottom:48px;width:272px;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;box-shadow:0 24px 50px -24px rgba(14,31,77,.55)}
+.fx-pop{position:absolute;right:0;bottom:48px;width:272px;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;box-shadow:0 24px 50px -24px rgba(14,31,77,.55)}
 .fx-pop[hidden]{display:none}
 .fx-pop h2{font:800 12px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
 .fx-pop label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
 .fx-pop label.fx-master{font-weight:700;border-bottom:1px solid var(--rule);margin-bottom:4px}
 .fx-pop input{width:18px;height:18px;accent-color:var(--blue)}
 .fx-pop p{margin:6px 0 0;font-size:13px;color:var(--mute)}
-@media (max-width:760px){.fx-panel{bottom:calc(84px + env(safe-area-inset-bottom))}.fx-pop{width:min(272px,calc(100vw - 32px))}}
+@media (max-width:760px){.fx-panel{right:12px;bottom:calc(84px + env(safe-area-inset-bottom))}.fx-pop{width:min(272px,calc(100vw - 24px))}.fx-pbtn{width:40px;height:40px;min-height:40px;padding:0;font-size:0}.fx-pbtn b{font-size:0}.fx-pbtn::before{content:"";display:block;width:18px;height:18px;margin:auto;background:var(--gold);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z'/%3E%3C/svg%3E") center/contain no-repeat}}
 </style>
 <!-- FX:END (style) -->
 </head>
@@ -2661,22 +3599,23 @@ function profile() {
       <span class="avatar" style="width:150px;height:150px;font-size:64px">${S.photo ? `<img src="${esc(S.photo)}" alt="Your profile photo">` : esc(initials(A.name))}</span>
       <label class="btn small ghost" for="ph-in" style="cursor:pointer">${S.photo ? 'Change photo' : 'Add a photo'}</label><input id="ph-in" type="file" accept="image/*" class="sr">
       ${S.photo ? '<button type="button" class="btn small ghost" data-rmphoto style="margin-top:-6px">Remove photo</button>' : ''}
-      <div><b style="font-family:var(--display);font-size:34px;line-height:1">${esc(A.name)}</b><div style="color:var(--mute);font-size:14px">${esc(A.email)} · member since ${esc(since)}</div><div style="font-size:14px;margin-top:4px">From ${esc(fromLabel())} · ${S.moving ? 'moving to' : 'now in'} ${esc(S.here ? a.n : c.n)}</div></div>
-      <div style="display:flex;align-items:center;gap:10px;justify-content:center"><div style="width:70px">${stamp(o.lm || CULTURES[o.r].lm, o.hi, o.n, CULTURES[o.r].tone)}</div>${IC.arrow}<svg viewBox="-160 -160 320 320" style="width:86px" aria-label="${esc(S.here ? a.n : c.n)} postmark"><circle r="150" fill="#F7F9FC"/>${postmarkSVG(S.here ? a.n : c.n, '', 300)}</svg></div>
-      <a href="#start" style="font-size:14px">Change where you’re from or live</a>
+      <div class="prof-who"><b>${esc(A.name)}</b><span>${esc(A.email)} · member since ${esc(since)}</span><span class="prof-route">From ${esc(fromLabel())} · ${S.moving ? 'moving to' : 'now in'} ${esc(S.here ? a.n : c.n)}</span></div>
+      <div class="prof-trip"><div style="width:70px">${stamp(o.lm || CULTURES[o.r].lm, o.hi, o.n, CULTURES[o.r].tone)}</div>${IC.arrow}<svg viewBox="-160 -160 320 320" style="width:86px" aria-label="${esc(S.here ? a.n : c.n)} postmark"><circle r="150" fill="#F7F9FC"/>${postmarkSVG(S.here ? a.n : c.n, '', 300)}</svg></div>
+      <a href="#start" class="rd-link">Change where you’re from or live</a>
       ${uniProfile()}
       <div class="stats"><div><b class="num">${S.stamps.length}</b><span>stamps</span></div><div><b class="num">${cults.size}</b><span>cultures</span></div><div><b class="num">${Object.keys(S.sent).length}</b><span>requests</span></div><div><b class="num">${Object.keys(S.threads).length}</b><span>chats</span></div></div>
       ${vfyNote()}
     </section>
-    <form id="prof-form" aria-label="Edit profile">
+    <div class="prof-main">
+    <form id="prof-form" class="sheet" aria-label="Edit profile">
+      <div class="mini-h"><h2>Your details</h2></div>
       <label class="field" for="pf-name">Name<input id="pf-name" autocomplete="name" maxlength="60" value="${esc(A.name)}"><span class="hint">Shown to other members.</span></label>
       <label class="field" for="pf-langs">Languages you speak<input id="pf-langs" maxlength="120" placeholder="e.g. Hindi, Tamil, English" value="${esc((A.langs || []).join(', '))}"><span class="hint">Separate with commas. People who share one get matched first.</span></label>
       <label class="field" for="pf-about">About you<textarea id="pf-about" maxlength="240" placeholder="What you do, what you miss from home, what you want to try here.">${esc(A.about || '')}</textarea></label>
-      <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:14px;margin-bottom:8px">Looking for</legend>
+      <fieldset class="prof-look"><legend>Looking for</legend>
         <div class="chips">${LOOKING.map(l => `<button type="button" class="chip" data-look="${esc(l)}" aria-pressed="${(A.looking || []).indexOf(l) >= 0}">${esc(l)}</button>`).join('')}</div></fieldset>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="submit">Save profile</button><button type="button" class="btn ghost" data-logout>Log out</button></div>
+      <div class="prof-acts"><button class="btn" type="submit">Save profile</button><button type="button" class="rd-link" data-logout>Log out</button></div>
     </form>
-  </div>
   ${pidSection()}
   ${rsCard()}
   <section class="sheet pstamps" id="stamps" aria-labelledby="ps-h" tabindex="-1">
@@ -2684,6 +3623,8 @@ function profile() {
     ${S.stamps.length ? `<div class="pst-grid">${S.stamps.slice().reverse().map((x, i) => `<figure>${inkStamp(x, i)}<figcaption><b>${esc(x.title)}</b><span>${esc(new Date(x.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))}${isReg(x.id) ? ' · registered' : ''}</span></figcaption></figure>`).join('')}</div>`
       : `<p class="pst-none">No stamps yet. Register for an event on its host’s page and its stamp lands here. <a href="#events">Find an event</a></p>`}
   </section>
+    </div>
+  </div>
   <button type="button" class="btn ghost mlogout" data-logout>Log out</button>`;
 }
 // ---------- Photo ID (private; for verification) ----------
@@ -3165,7 +4106,7 @@ function services() {
       <div class="svc-f"><span class="svc-p"><b>${esc(x.price)}</b>${x.rating ? ` · ★ ${x.rating.toFixed(1)}${x.jobs ? ' (' + x.jobs + ')' : ''}` : ''}</span>${x.sample ? '<span class="sample">Sample</span>' : ''}</div>
       ${x.mine ? '' : `<div class="svc-a"><button type="button" class="btn small" data-svreq="${esc(x.id)}">${asked ? 'Requested ✓' : 'Request'}</button><button type="button" class="btn small ghost" data-dm="${esc(x.n)}">Message</button></div>`}</li>`; };
   return `<section class="svpage" aria-labelledby="sv-h">
-    <div class="pagehead"><div><h1 id="sv-h">Services</h1><p>People who help newcomers feel at home: movers and tutors for students, chefs who cook your food, teachers for the language your kids are losing, tailors for festival wear. Those who speak your language come first.</p></div>
+    <div class="pagehead svhead"><div><h1 id="sv-h">Services</h1><p>People who help newcomers feel at home, from movers and tutors to chefs who cook your food. Those who speak your language come first.</p></div>
       <div class="sv-top"><button type="button" class="btn" data-svpost>Post what you need</button><button type="button" class="btn ghost" data-svoffer>Offer a service</button></div></div>
     <div class="sv-bar"><div class="seg" role="group" aria-label="Who it’s for">${[['student', 'For students'], ['all', 'For everyone']].map(a => `<button type="button" data-svaud="${a[0]}" aria-pressed="${aud === a[0]}">${a[1]}</button>`).join('')}</div>
       <label class="msearch sv-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">Search services</span><input type="search" data-svq value="${esc(S.svQ || '')}" placeholder="Search: biryani chef, Mandarin, movers…" autocomplete="off"></label></div>
@@ -3174,7 +4115,7 @@ function services() {
     <div class="sv-grid"><ul class="sv-list" aria-label="Providers">${L.map(card).join('') || '<li class="mnone">No one offers this yet. Post what you need and people who can help will see it.</li>'}</ul>
       <aside class="sv-reqs" aria-labelledby="svr-h"><h2 id="svr-h">Community requests</h2><p>What people near you are looking for. Can you help? Message them.</p>
         <ul>${reqs.slice(0, 8).map(r => `<li class="${r.mine ? 'me' : ''}">${svIcon(r.cat, 'sv-i')}<div><b>${esc(r.t)}</b><small>${esc(r.mine ? 'You' : r.by)} · ${esc(r.when || 'Flexible')}${r.budget ? ' · ' + esc(r.budget) : ''}${r.sample ? ' · Sample' : ''}</small></div>${r.mine ? '' : `<button type="button" class="btn small ghost" data-dm="${esc(r.by)}">I can help</button>`}</li>`).join('') || '<li class="mnone">No requests in this category yet.</li>'}</ul></aside></div>
-    <p class="np-src">Providers and requests are samples in this prototype. Payment is between you and the provider; meet in public the first time, and never pay before a licensed professional confirms they can take your case.</p></section>`;
+    <p class="rd-note sv-note">Providers and requests are samples in this prototype. Payment is between you and the provider; meet in public the first time, and never pay before a licensed professional confirms they can take your case.</p></section>`;
 }
 // request / post / offer drawers (share the #evd host)
 const SVD = { mode: null, id: null, opener: null };
@@ -3235,7 +4176,7 @@ function svClick(t) {
 
 function marketPage() {
   const v = S.mkView || 'buy';
-  return seg('mk', [['buy', 'Buy &amp; sell'], ['food', 'Food &amp; nightlife'], ['svc', 'Services']], v) + (v === 'food' ? food() : v === 'svc' ? services() : market());
+  return seg('mk', [['buy', 'Buy &amp; sell'], ['food', 'Food &amp; nightlife'], ['svc', 'Services']], v).replace('class="seg" role="group" aria-label="View"', 'class="seg mk-tabs" role="group" aria-label="Market sections"') + (v === 'food' ? food() : v === 'svc' ? services() : market());
 }
 const faceOf = nm => { const p = PEOPLE.find(x => x.n === nm.replace(/^Seller: /, '')); const o = p ? ORIGINS[p.o] : null; return o ? countryStamp(o) : stamp('globe', '', '', 'blue'); };
 function peoplePage() {
@@ -3283,11 +4224,11 @@ function msgHome(names) {   // the open sidebar: Online now / All messages
       <div class="mcalls"><b>Calls</b><label class="mav"><i class="pres ${av}" aria-hidden="true"></i><span class="sr">Your call availability</span><select data-callav>${CALL_AV.map(o => `<option value="${o[0]}" ${o[0] === av ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label></div>
     </div>
     ${tab === 'online' ? `<div class="mscroll">
-      <p class="mkick">Active now · ${on.length} online</p>
+      <h3 class="mkick">Active now <span>${on.length} online</span></h3>
       <ul class="mstrip" aria-label="Active now">${on.map(p => `<li data-q="${esc((p.n + ' ' + (ORIGINS[p.o] || {}).n).toLowerCase())}"><button type="button" data-dm="${esc(p.n)}" aria-label="Message ${esc(p.n)}, online">${pav(p.n, 'on', true)}<span>${esc(p.n.split(' ')[0])}</span></button></li>`).join('')}</ul>
       <ul class="mppl" aria-label="People">${list.map(row).join('')}</ul></div>`
       : `<div class="mscroll"><ul class="mppl" aria-label="Conversations">${threads || '<li class="mnone">No conversations yet. Say hi to someone who’s online.</li>'}</ul></div>`}
-    <p class="mfine">Who’s online and conversations are samples in this prototype. Translate any message with one tap.</p></aside>`;
+    <p class="mfine rd-note">Who’s online and conversations are samples in this prototype. Translate any message with one tap.</p></aside>`;
 }
 function messagesRail() {
   const u = unread(), names = Object.keys(S.threads).slice(0, 4);
@@ -3505,7 +4446,7 @@ function evFeedCard(it) {
     <div class="rl-top"><span class="rl-prompt">${it.cat === 'meetup' ? 'Community meetup' : 'Cultural event'}</span><span class="rl-src cv">Caravan event</span></div>
     <div class="rl-info"><div class="rl-who"><span class="pav t-${tone}" aria-hidden="true">✉</span><div><b>${esc(CULTURES[it.r] ? (CULTURES[it.r].label === 'Open to all' ? 'Everyone' : CULTURES[it.r].label) : 'Everyone')}</b><small>${esc(d.t)} · ${esc(e.venue || e.school || e.host || '')}</small></div></div>
       <p class="rl-cap" dir="auto"><b>${esc(e.title)}</b>${e.host ? ' · ' + esc(e.host) : ''}</p>
-      <div class="evc-a"><button type="button" class="btn small ${g ? '' : 'blue'}" data-go="${esc(e.id)}" aria-pressed="${g}">${g ? 'Going ✓' : 'I’m going'}</button><button type="button" class="btn small ghost evc-d" data-evopen="event|${esc(e.id)}">Details</button></div></div>
+      <div class="evc-a"><button type="button" class="rd-toggle evc-go" data-go="${esc(e.id)}" aria-pressed="${g}">${g ? FT_IC.check + 'Going' : 'I’m going'}</button><button type="button" class="rd-link evc-d" data-evopen="event|${esc(e.id)}">Details</button></div></div>
     <div class="rl-acts">
       <button type="button" class="rl-a love" data-rllike="${esc(it.key)}" aria-pressed="${liked}" aria-label="${liked ? 'Liked' : 'Like'}">${HEART}<span>${liked ? 1 : 0}</span></button>
       <button type="button" class="rl-a" data-rlcmt="${esc(it.key)}" aria-label="Comments, ${nc}">${RX_IC.cmt}<span>${nc}</span></button>
@@ -3522,20 +4463,36 @@ function feedMix() {   // curated posts with a Caravan event after every two
   let i = 0, j = 0; while (i < cu.length || j < ev.length) { if (i < cu.length) out.push(cu[i++]); if (i < cu.length) out.push(cu[i++]); if (j < ev.length) out.push(ev[j++]); }
   return out;
 }
+// Par Avion redesign (Nov 22, 2026): computers get three columns (tabs + notes | category row over the reel | upcoming
+// Caravan events); phones keep stories, two tabs and a full-height reel. Styles: redesign/20-feed.css.
+const FT_IC = { lock: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' };
+function feedNext() {   // computers: the next Caravan community events (real listings), beside the reel
+  const L = evFeedItems().sort((p, q) => p.e.start < q.e.start ? -1 : 1).slice(0, 4);
+  if (!L.length) return '';
+  return `<aside class="rd-fnext" aria-labelledby="fnext-h"><h2 id="fnext-h">Coming up</h2><p class="rd-note">Caravan community events near you in the next three weeks.</p>
+    <ul>${L.map(it => { const e = it.e, d = fmtDay(e.start), g = !!S.going[e.id]; return `<li class="rd-fn">
+      <span class="date" aria-hidden="true"><span><small>${esc(d.m)}</small><b>${esc(d.d)}</b></span></span>
+      <div class="rd-fn-b"><button type="button" class="rd-fn-t" data-evopen="event|${esc(e.id)}">${esc(e.title)}</button><small>${esc(d.w)} ${esc(d.t)}${e.venue || e.school || e.host ? ' · ' + esc(e.venue || e.school || e.host) : ''}</small>
+      <button type="button" class="rd-toggle" data-go="${esc(e.id)}" aria-pressed="${g}">${g ? FT_IC.check + 'Going' : 'I’m going'}</button></div></li>`; }).join('')}</ul>
+    <a class="rd-link" href="#events">All events</a></aside>`;
+}
 function feedPage() {
-  const tab = S.feedTab || 'all', cat = S.feedCat || '', mine = tab === 'mine', tg = tab === 'tagged', L = mine ? myJournal().map(e => Object.assign({ mine: true, by: S.account ? S.account.name : 'You' }, e)) : tg ? jTagged() : feedMix(), a = area();
-  return `<div class="feedwrap">
+  const tab = S.feedTab || 'all', cat = S.feedCat || '', mine = tab === 'mine', tg = tab === 'tagged', L = mine ? myJournal().map(e => Object.assign({ mine: true, by: S.account ? S.account.name : 'You' }, e)) : tg ? jTagged() : feedMix(), a = area(), nT = jTagged().length, mob = isMob();
+  return `<div class="feedwrap rd-feed${mine || tg ? ' rd-nocats' : ''}">
     <div class="feedside">
-      ${isMob() ? mStories() : ''}
-      <div class="pagehead" style="margin:0"><div><h1>Feed</h1><p>The best of ${esc(a ? a.n : 'your city')} for newcomers: hand-picked Instagram and YouTube posts about restaurants, bars, festivals and meetups, plus events happening in the Caravan community.</p></div></div>
-      <div class="seg feedtabs" role="tablist" aria-label="Which posts">${[['all', 'For you'], ['home', 'From home'], ['saved', 'Saved'], ['tagged', '🏷 Tagged' + (jTagged().length ? ' ' + jTagged().length : '')], ['mine', '🔒 My journal']].map(t => `<button type="button" role="tab" data-ftab="${t[0]}" aria-selected="${tab === t[0]}">${esc(t[1])}</button>`).join('')}</div>
-      ${mine ? `<button type="button" class="btn jcapbtn" data-jnew>📷 Capture a moment</button>${myJournal().length ? `<button type="button" class="btn ghost jcapbtn" data-jexport>${JSHARE_IC} Share or export my journal</button>` : ''}<p class="feedfine jpriv-n">🔒 Your journal is private: photos, reviews and notes from the events you go to are only for you, never posted to the feed. Tap Share on an entry to send it to friends and family by WhatsApp, text, email or a Caravan message.</p>` : ''}
-      ${tg ? '<p class="feedfine">🏷 Photos and videos friends tagged you in. Like them, share them, or remove your tag.</p>' : ''}
-      <div class="chips feedcats" role="group" aria-label="Kind of post"${mine || tg ? ' hidden' : ''}>${[['', 'All']].concat(FEED_CATS).map(k => `<button type="button" class="chip" data-fcat="${k[0]}" aria-pressed="${cat === k[0]}">${esc(k[1])}</button>`).join('')}</div>
-      ${mine || tg ? '' : '<button type="button" class="btn small ghost curbtn" data-curadd>+ Add a post (curators)</button>'}
-      <p class="feedfine">Swipe or use ↑ ↓. Tap ▶ to play a post in YouTube’s or Instagram’s own player; every post links to the original creator.</p>
+      ${mob ? mStories() : ''}
+      <div class="pagehead" style="margin:0"><div><h1>Feed</h1><p>Hand-picked posts about food, nights out, festivals and meetups in ${esc(a ? a.n : 'your city')}, plus Caravan community events.</p></div></div>
+      <div class="rd-ftabs" role="tablist" aria-label="Which posts"${mob ? '' : ' aria-orientation="vertical"'}>${[['all', 'For you'], ['home', 'From home'], ['saved', 'Saved'], ['tagged', 'Tagged'], ['mine', 'My journal']].map(t => `<button type="button" role="tab" data-ftab="${t[0]}" aria-selected="${tab === t[0]}">${t[0] === 'mine' ? FT_IC.lock : ''}<span>${esc(t[1])}</span>${t[0] === 'tagged' && nT ? `<span class="rd-ft-n" aria-label="${nT} posts">${nT}</span>` : ''}</button>`).join('')}</div>
+      ${mine ? `<button type="button" class="btn jcapbtn" data-jnew>📷 Capture a moment</button>${myJournal().length ? `<button type="button" class="rd-link rd-fexp" data-jexport>${JSHARE_IC} Share or export my journal</button>` : ''}<p class="rd-note feedfine jpriv-n">🔒 Your journal is private: photos, reviews and notes from the events you go to are only for you, never posted to the feed. Tap Share on an entry to send it to friends and family by WhatsApp, text, email or a Caravan message.</p>` : ''}
+      ${tg ? '<p class="rd-note feedfine">Photos and videos friends tagged you in. Like them, share them, or remove your tag.</p>' : ''}
+      ${mine || tg ? '' : `<div class="rd-fnotes"><p class="rd-note feedfine">Posts are public Instagram and YouTube posts. Tap ▶ to play one in YouTube’s or Instagram’s own player; every post links to the original creator. Swipe or use ↑ ↓ to move between posts.</p><p class="rd-note rd-fcur">Curators: <button type="button" class="rd-link curbtn" data-curadd>add a post by link</button></p></div>`}
     </div>
-    <div class="reels" id="reels" tabindex="0" aria-label="${mine ? 'My private journal' : 'Curated posts and Caravan events'}">${L.length ? L.map(c => mine || c.tagged ? reelCard(c) : c.ev ? evFeedCard(c) : curCard(c)).join('') : mine ? `<div class="reel-empty"><b>Your journal is empty</b><p>Capture your first week, a dish from home, a festival night. Only you will see it.</p><button type="button" class="btn" data-jnew>Capture a moment</button></div>` : `<div class="reel-empty"><b>${tab === 'saved' ? 'Nothing saved yet' : 'Nothing here yet'}</b><p>${tab === 'saved' ? 'Tap Save on a post to keep it here.' : 'Try another kind of post, or “For you”.'}</p></div>`}</div>
+    <div class="rd-fstage">
+      <div class="chips feedcats" role="group" aria-label="Kind of post"${mine || tg ? ' hidden' : ''}>${[['', 'All']].concat(FEED_CATS).map(k => `<button type="button" class="chip" data-fcat="${k[0]}" aria-pressed="${cat === k[0]}">${esc({ night: 'Nightlife', event: 'Culture', meetup: 'Meetups' }[k[0]] || k[1])}</button>`).join('')}</div>
+      <div class="reels" id="reels" tabindex="0" aria-label="${mine ? 'My private journal' : 'Curated posts and Caravan events'}">${L.length ? L.map(c => mine || c.tagged ? reelCard(c) : c.ev ? evFeedCard(c) : curCard(c)).join('') : mine ? `<div class="reel-empty"><b>Your journal is empty</b><p>Capture your first week, a dish from home, a festival night. Only you will see it.</p><button type="button" class="btn" data-jnew>Capture a moment</button></div>` : `<div class="reel-empty"><b>${tab === 'saved' ? 'Nothing saved yet' : 'Nothing here yet'}</b><p>${tab === 'saved' ? 'Tap Save on a post to keep it here.' : 'Try another kind of post, or “For you”.'}</p></div>`}</div>
+    </div>
+    ${mob ? '' : feedNext()}
   </div>`;
 }
 // Nov 18, 2026: curated YouTube videos play by themselves (muted, looping) while they fill the screen, like Reels.
@@ -4237,7 +5194,7 @@ function mnavHTML(page) {
   const cur = S.msgOpen ? 'inbox' : page === 'feed' || page === 'home' ? 'home' : page === 'profile' ? 'you' : 'explore', u = unread();
   const a = (k, href, lab) => `<a href="${href}" ${cur === k ? 'aria-current="page"' : ''} ${k === 'inbox' ? 'data-minbox' : ''} aria-label="${lab}${k === 'inbox' && u ? ', ' + u + ' unread' : ''}"><span class="mn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${MNAV_IC[k]}"/></svg>${k === 'inbox' && u ? `<span class="badge">${u}</span>` : ''}</span><span>${lab}</span></a>`;
   return a('home', '#feed', 'Home') + a('explore', '#explore', 'Explore')
-    + `<button type="button" class="mn-make" data-mcreate aria-haspopup="dialog" aria-label="Make something: a photo moment, a listing, or ask Caravan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`
+    + `<button type="button" class="mn-make" data-mcreate aria-haspopup="dialog" aria-label="Make something: a photo moment, a listing, or ask Caravan"><span class="mn-plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span aria-hidden="true">New</span></button>`
     + a('inbox', '#messages', 'Inbox') + a('you', '#profile', 'You');
 }
 // Stories row on the phone feed: your moment for today (BeReal-style, once a day), then your chats and who's online.
@@ -4305,10 +5262,12 @@ function explorePage() {
   const plans = goingEvents().slice(0, 3);
   return `<h1 class="sr">Explore</h1>
   <button type="button" class="msearch-b" data-cbstart="open" aria-label="Ask Caravan or search">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>'}<span>Ask Caravan anything…</span></button>
-  <div class="mtiles">${MTILES.map(t => `<a class="mtile t-${t[4]}" href="${t[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${t[3]}"/></svg><b>${esc(t[1])}</b><span>${esc(t[2])}</span></a>`).join('')}</div>
+  <div class="mtiles">${MTILES.map(t => `<a class="mtile t-${t[4]}" href="${t[0]}"><span class="mt-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${t[3]}"/></svg></span><b>${esc(t[1])}</b><span>${esc(t[2])}</span></a>`).join('')}</div>
   ${plans.length ? `<section class="mplans" aria-labelledby="mpl-h"><h2 id="mpl-h">Your plans</h2><ul>${plans.map(e => { const d = fmtDay(e.start); return `<li><button type="button" class="evopen" data-evopen="${e.cal ? 'cal' : 'event'}|${esc(e.id)}"><span class="date" aria-hidden="true"><span><small>${esc(d.m)}</small><b>${esc(d.d)}</b></span></span><span class="t"><b>${esc(e.title)}</b><span>${esc(d.w)} ${e.cal ? 'all day' : esc(d.t)}</span></span>${CHEV}</button></li>`; }).join('')}</ul></section>` : ''}
   <div class="phrase-slot mphrase">${phraseCard()}</div>`;
 }
+// Home: "N more from other cultures" jumps to the culture calendar below
+document.addEventListener('click', e => { const b = e.target.closest('[data-hmcal]'); if (!b) return; const c = document.getElementById('hm-cal'); if (c) { c.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); const f = c.querySelector('.cl-d.sel') || c.querySelector('h2'); if (f) f.focus({ preventScroll: true }); } });
 // "+": one small sheet with three big choices.
 function mCreate(opener) {
   const old = document.getElementById('msheet'); if (old) { old.remove(); return; }
@@ -4375,41 +5334,54 @@ function home() {
   const plans = goingEvents().slice(0, 4), now = new Date(new Date().toDateString());
   const cults = new Set(S.stamps.map(x => x.r));
   const th = Object.keys(S.threads).slice(0, 2);
+  // "Your week": what's for you in the next 7 days (your plans first, then your culture's events and holidays)
+  const cd = calData(), today = iso(now), wkEnd = iso(new Date(now.getTime() + 6 * 864e5)), planned = new Set(plans.map(e => (e.cal ? 'cal|' : 'event|') + e.id));
+  const wkDays = Object.keys(cd).filter(k => k >= today && k <= wkEnd).sort();
+  const wk = [].concat(...wkDays.map(k => cd[k].mine.filter(x => !planned.has(x.k)).map(x => Object.assign({ day: k }, x)))).slice(0, 4);
+  const nextMine = wk.length ? null : Object.keys(cd).filter(k => k > wkEnd && cd[k].mine.length).sort()[0];
+  const otherN = wkDays.reduce((n, k) => n + cd[k].other.length, 0);
+  const disc = k => { const d = new Date(k + 'T12:00:00'); return `<span class="date hm-disc" aria-hidden="true"><span><small>${esc(d.toLocaleDateString('en-US', { month: 'short' }))}</small><b>${d.getDate()}</b></span></span>`; };
+  const wkRow = x => `<li><button type="button" class="evopen hm-row" data-evopen="${esc(x.k)}">${disc(x.day)}<span class="t"><b>${esc(x.t)}${x.hol ? ' <small class="cl-hol">Holiday</small>' : ''}</b><span>${esc(new Date(x.day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' }))}${x.sub ? ' · ' + esc(x.sub) : ''}</span></span>${CHEV}</button></li>`;
   return `
-  <div class="pagehead"><div><h1>${esc(o.hi)}, ${esc(S.here ? a.n : c.n)}.</h1><p>Your people are here, and so is everyone else’s. Here’s your week.</p></div></div>
-  <div class="grid2">
-    <div class="phrase-slot">${phraseCard()}</div>
-    <section class="sheet" aria-labelledby="pm-h">
-      <div class="mini-h"><h2 id="pm-h" style="color:var(--blue)">Your passport</h2><a href="#passport" style="display:inline-flex;align-items:center;gap:6px">Open ${IC.arrow}</a></div>
-      <div class="ppmini">
-        <div style="width:96px">${stamp(o.lm || CULTURES[o.r].lm, o.hi, o.n, CULTURES[o.r].tone)}</div>
-        <div><b style="font-family:var(--display);font-size:30px;font-weight:900" class="num">${S.stamps.length} ${S.stamps.length === 1 ? 'stamp' : 'stamps'} · ${cults.size} of 9 cultures</b>
-          <p style="margin:4px 0 8px;color:var(--mute);font-size:14px">${S.stamps.length ? 'Next: an event from a culture you haven’t visited yet.' : 'Check in at an event you’re going to and your first stamp lands here.'} <a href="#food" class="tier-chip">Deal tier: ${esc(dealTier().t.n)}</a></p>
-          <div class="mini">${S.stamps.slice(-4).reverse().map((x, i) => inkStamp(x, i)).join('')}</div></div>
-      </div>
-      <p style="margin:14px 0 0;font-size:14px;color:var(--mute)">${a.byLoc ? 'Events near your location: ' + esc(a.n) + ', ' + esc(a.s) + (a.mi > 15 ? ' (' + a.mi + ' mi away)' : '') + '.' : !c.live ? esc(c.n) + ' is coming soon; showing events from ' + esc(a.n) + ', ' + a.mi + ' mi away.' : 'Events around ' + esc(a.n) + ', ' + esc(a.s) + '.'} <button type="button" data-loc style="border:0;background:none;padding:0;color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:3px">Use my location</button></p>
+  <div class="pagehead hm-head"><div><h1>${esc(o.hi)}, ${esc(S.here ? a.n : c.n)}.</h1><p>Your people are here, and so is everyone else’s. Here’s your week.</p></div></div>
+  <div class="hm-top">
+    <section class="hm-week" aria-labelledby="pl-h">
+      <div class="hm-sec-h"><h2 id="pl-h">Your plans</h2><a class="rd-link" href="#events">Find events ${IC.arrow}</a></div>
+      ${plans.length ? `<ul class="plans hm-plans">${plans.map(e => { const d = fmtDay(e.start), done = S.stamps.some(x => x.id === e.id); return `<li class="hm-card"><button type="button" class="evopen" data-evopen="${e.cal ? 'cal' : 'event'}|${esc(e.id)}" aria-label="${esc(e.title)}: details"><div class="date hm-disc" aria-hidden="true"><div><small>${esc(d.m)}</small><b>${esc(d.d)}</b></div></div><div class="t"><b>${esc(e.title)}</b><span>${esc(CULTURES[e._r].label)} · ${esc(d.w)} ${e.cal ? 'all day' : esc(d.t)}</span></div>${CHEV}</button>${done ? '<span class="sent hm-stamped">Stamped</span>' : (e.cal ? `<button type="button" class="btn small" data-checkin="${esc(e.id)}">Mark celebrated</button>` : `<button type="button" class="btn small" data-reg="${esc(e.id)}">Register</button>`)}</li>`; }).join('')}</ul>`
+        : `<div class="hm-card hm-empty"><div><b>Nothing planned yet.</b><p>Tap “I’m going” on any event and it lands here, ready to register and stamp in your passport.</p></div><a class="btn" href="#events">Find an event</a></div>`}
+      <div class="hm-sec-h hm-sub"><h3>For you this week</h3>${otherN ? `<button type="button" class="rd-link" data-hmcal>${otherN} more from other cultures ${IC.arrow}</button>` : ''}</div>
+      ${wk.length ? `<ul class="hm-list hm-card">${wk.map(wkRow).join('')}</ul>`
+        : `<p class="hm-none">Nothing from ${esc(regionLabel(o))} in the next 7 days.${nextMine ? ` <button type="button" class="rd-link" data-calday="one|${nextMine}">Next: ${esc(new Date(nextMine + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</button>` : ''}</p>`}
     </section>
-  </div>
-  <div>
-    <section class="sheet" aria-labelledby="pl-h"><div class="mini-h"><h2 id="pl-h">Your plans</h2><a href="#events" style="display:inline-flex;align-items:center;gap:6px">Find events ${IC.arrow}</a></div>
-      ${plans.length ? `<ul class="plans">${plans.map(e => { const d = fmtDay(e.start), done = S.stamps.some(x => x.id === e.id); return `<li><button type="button" class="evopen" data-evopen="${e.cal ? 'cal' : 'event'}|${esc(e.id)}" aria-label="${esc(e.title)}: details"><div class="date" style="width:54px;height:54px" aria-hidden="true"><div><small>${esc(d.m)}</small><b style="font-size:22px">${esc(d.d)}</b></div></div><div class="t"><b>${esc(e.title)}</b><span>${esc(CULTURES[e._r].label)} · ${esc(d.w)} ${e.cal ? 'all day' : esc(d.t)}</span></div>${CHEV}</button>${done ? '<span class="sent" style="font-size:15px">Stamped</span>' : (e.cal ? `<button type="button" class="btn small" data-checkin="${esc(e.id)}">Mark celebrated</button>` : `<button type="button" class="btn small" data-reg="${esc(e.id)}">Register</button>`)}</li>`; }).join('')}</ul>`
-        : `<p style="color:var(--mute);margin:6px 0 0">Nothing planned yet. Tap “I’m going” on an event and it shows up here, ready to stamp.</p>`}
-    </section>
+    <div class="hm-side">
+      <div class="phrase-slot">${phraseCard()}</div>
+      <section class="hm-card hm-pass" aria-labelledby="pm-h">
+        <div class="hm-pass-top">
+          <div class="hm-pass-st">${stamp(o.lm || CULTURES[o.r].lm, o.hi, o.n, CULTURES[o.r].tone)}</div>
+          <div><h2 id="pm-h">Your passport</h2>
+            <p class="hm-count num"><b>${S.stamps.length}</b> ${S.stamps.length === 1 ? 'stamp' : 'stamps'} · <b>${cults.size}</b> of 9 cultures</p></div>
+          <a class="rd-link" href="#passport">Open ${IC.arrow}</a>
+        </div>
+        ${S.stamps.length ? `<div class="ppmini"><div class="mini">${S.stamps.slice(-4).reverse().map((x, i) => inkStamp(x, i)).join('')}</div></div>` : ''}
+        <p class="hm-pass-p">${S.stamps.length ? 'Next: an event from a culture you haven’t visited yet.' : 'Check in at an event you’re going to and your first stamp lands here.'} <a href="#food" class="tier-chip">Deal tier: ${esc(dealTier().t.n)}</a></p>
+        <p class="hm-loc">${a.byLoc ? 'Events near your location: ' + esc(a.n) + ', ' + esc(a.s) + (a.mi > 15 ? ' (' + a.mi + ' mi away)' : '') + '.' : !c.live ? esc(c.n) + ' is coming soon; showing events from ' + esc(a.n) + ', ' + a.mi + ' mi away.' : 'Events around ' + esc(a.n) + ', ' + esc(a.s) + '.'} <button type="button" class="rd-link" data-loc>Use my location</button></p>
+      </section>
+    </div>
   </div>
   ${calWidget()}
-  <section aria-labelledby="cw-h"><div class="pagehead"><h2 id="cw-h" style="font-size:44px;color:var(--ink)">Coming up near ${esc(a.n)}</h2><a href="#events" style="display:inline-flex;align-items:center;gap:6px">All events ${IC.arrow}</a></div>
-    <div class="culturerow" style="margin-top:16px">${regionOrder.map(r => `<button type="button" class="cstamp evopen-c" data-evopen="culture|${r}" aria-label="${esc(CULTURES[r].label)} events near ${esc(a.n)}: ${evN(r)} upcoming">${stamp(r === mine && o.lm ? o.lm : CULTURES[r].lm, r === mine ? o.hi : CULTURES[r].hello, CULTURES[r].label, CULTURES[r].tone)}<b>${esc(CULTURES[r].label)}</b><span class="num">${evN(r)} upcoming${r === mine ? ' · yours' : cults.has(r) ? ' · visited' : ''}</span></button>`).join('')}</div>
+  <section class="hm-cw" aria-labelledby="cw-h"><div class="hm-sec-h"><h2 id="cw-h">Coming up near ${esc(a.n)}</h2><a class="rd-link" href="#events">All events ${IC.arrow}</a></div>
+    <div class="culturerow">${regionOrder.map(r => `<button type="button" class="cstamp evopen-c" data-evopen="culture|${r}" aria-label="${esc(CULTURES[r].label)} events near ${esc(a.n)}: ${evN(r)} upcoming">${stamp(r === mine && o.lm ? o.lm : CULTURES[r].lm, r === mine ? o.hi : CULTURES[r].hello, CULTURES[r].label, CULTURES[r].tone)}<b>${esc(CULTURES[r].label)}</b><span class="num">${evN(r)} upcoming${r === mine ? ' · yours' : cults.has(r) ? ' · visited' : ''}</span></button>`).join('')}</div>
   </section>
-  <div class="grid3">
-    <section class="sheet" aria-labelledby="ms-h"><div class="mini-h"><h2 id="ms-h">Messages</h2><a href="#messages" style="display:inline-flex;align-items:center;gap:6px">Inbox ${IC.arrow}</a></div>
+  <div class="grid3 hm-grid3">
+    <section class="hm-card" aria-labelledby="ms-h"><div class="mini-h"><h2 id="ms-h">Messages</h2><a class="rd-link" href="#messages">Inbox ${IC.arrow}</a></div>
       <ul class="plans">${th.map(n => { const L = S.threads[n], last = L[L.length - 1], p = PEOPLE.find(x => x.n === n); return `<li><div class="t"><b>${esc(n)}${p ? ' · ' + esc(ORIGINS[p.o].n) : ''}</b><span>${esc(last.f === 'me' ? 'You: ' + last.t : last.t)}</span></div><button type="button" class="btn small ghost" data-open="${esc(n)}">Reply</button></li>`; }).join('')}</ul></section>
-    <section class="sheet" aria-labelledby="jl-h"><div class="mini-h"><h2 id="jl-h">Just listed</h2><a href="#market" style="display:inline-flex;align-items:center;gap:6px">Market ${IC.arrow}</a></div>
-      <ul class="plans">${MARKET.slice(0, 3).map((m, i) => `<li><div class="t"><b>${esc(m.t)}</b><span>${esc(m.by)} · from ${esc(ORIGINS[m.o].n)}</span></div><span class="price num" style="font-size:24px">$${m.p}</span></li>`).join('')}</ul></section>
-    <section class="sheet" aria-labelledby="jb-h"><div class="mini-h"><h2 id="jb-h">Sponsored jobs</h2><a href="#jobs" style="display:inline-flex;align-items:center;gap:6px">All ${IC.arrow}</a></div>
+    <section class="hm-card" aria-labelledby="jl-h"><div class="mini-h"><h2 id="jl-h">Just listed</h2><a class="rd-link" href="#market">Market ${IC.arrow}</a></div>
+      <ul class="plans">${MARKET.slice(0, 3).map((m, i) => `<li><div class="t"><b>${esc(m.t)}</b><span>${esc(m.by)} · from ${esc(ORIGINS[m.o].n)}</span></div><span class="price num">$${m.p}</span></li>`).join('')}</ul></section>
+    <section class="hm-card" aria-labelledby="jb-h"><div class="mini-h"><h2 id="jb-h">Sponsored jobs</h2><a class="rd-link" href="#jobs">All ${IC.arrow}</a></div>
       <ul class="plans">${(DATA.jobs || []).slice(0, 3).map(j => `<li><div class="t"><b>${esc(j.company)} · ${esc(j.title)}</b><span>${esc(j.loc)} · ${j.ev === 'says' ? 'Says it sponsors visas' : esc(j.ef) + ' entry-level H-1Bs on record'}</span></div></li>`).join('')}</ul></section>
   </div>
-  <section aria-labelledby="pp-h"><div class="pagehead"><h2 id="pp-h" style="font-size:44px;color:var(--ink)">People crossing over</h2><a href="#people" style="display:inline-flex;align-items:center;gap:6px">Everyone ${IC.arrow}</a></div>
-    <div class="people" style="margin-top:16px">${PEOPLE.filter(p => ORIGINS[p.o].r !== mine).slice(0, 3).map(personCard).join('')}</div>
+  <section class="hm-pp" aria-labelledby="pp-h"><div class="hm-sec-h"><h2 id="pp-h">People crossing over</h2><a class="rd-link" href="#people">Everyone ${IC.arrow}</a></div>
+    <div class="people">${PEOPLE.filter(p => ORIGINS[p.o].r !== mine).slice(0, 3).map(personCard).join('')}</div>
   </section>`;
 }
 // ---------- passport ----------
@@ -4437,26 +5409,27 @@ const MILESTONES = [
 function passport() {
   const o = origin(), c = city(), a = area(), st = S.stamps, cults = new Set(st.map(x => x.r));
   const keys = Object.keys(CULTURES);
-  return `<div class="pagehead"><div><h1>Your passport</h1><p>Check in at an event and its culture stamps a page. Collect cultures, not countries.</p></div><button type="button" class="btn" data-ev="upcoming">Find an event ${IC.arrow}</button></div>
-  <div class="book" role="group" aria-label="Caravan passport">
+  return `<div class="pagehead"><div><h1>Your passport</h1><p>Register for an event and its culture stamps a page. Collect cultures, not countries.</p></div>${st.length ? `<button type="button" class="btn ghost" data-ev="upcoming">Find an event ${IC.arrow}</button>` : ''}</div>
+  <div class="book${st.length ? '' : ' empty'}" role="group" aria-label="Caravan passport">
     <section class="leaf l" aria-label="Holder page">
-      <div style="display:flex;justify-content:space-between;align-items:center"><span class="word" style="font-size:28px">Caravan<span>.</span></span><span style="font-family:var(--display);font-weight:800;letter-spacing:.16em;color:var(--red)">PASSPORT</span></div>
+      <div class="pp-top"><span class="word">Caravan<span>.</span></span><span class="pp-kind">PASSPORT</span></div>
       <div class="ident"><div>${stamp(o.lm || CULTURES[o.r].lm, o.hi, o.n, CULTURES[o.r].tone)}</div>
         <dl><dt>From</dt><dd>${esc(fromLabel())}</dd><dt>${S.moving ? 'Moving to' : 'Now in'}</dt><dd>${esc(S.here ? a.n : c.n)}, ${esc(S.here ? a.s : c.s)}</dd><dt>Stamps</dt><dd class="num">${st.length}</dd><dt>Cultures</dt><dd class="num">${cults.size} of 9</dd></dl></div>
-      <div><h2 style="font-size:26px;color:var(--ink);margin-bottom:10px">Cultures visited</h2>
+      <div><h2 class="pp-h">Cultures visited <span class="num">${cults.size} of 9</span></h2>
         <div class="seals">${keys.map(k => `<div class="seal ${cults.has(k) ? 'on' : ''}" style="color:${INK[({ gold: 'gold', red: 'red', blue: 'blue' })[CULTURES[k].tone]]}" title="${esc(CULTURES[k].label)}${cults.has(k) ? ' · visited' : ''}"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${LM[CULTURES[k].lm].d}"/></svg><span class="sr">${esc(CULTURES[k].label)}${cults.has(k) ? ', visited' : ''}</span></div>`).join('')}</div></div>
-      <div><h2 style="font-size:26px;color:var(--ink);margin-bottom:10px">Milestones</h2>
+      <div><h2 class="pp-h">Milestones</h2>
         <ul class="miles">${MILESTONES.map(m => { const on = m[1](st); return `<li class="${on ? 'on' : ''}"><span class="ck">${on ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : ''}</span>${esc(m[0])}</li>`; }).join('')}</ul></div>
       <span class="pno">PAGE 1</span>
     </section>
     <section class="leaf r" aria-label="Stamps page">
       <h2>Stamps</h2>
-      <div class="stamps">${st.slice().reverse().map((x, i) => inkStamp(x, i)).join('')}${Array.from({ length: Math.max(1, 6 - st.length) }, (_, i) => `<div class="slot">${i === 0 ? 'Your next stamp. Check in at an event you’re going to.' : ''}</div>`).join('')}</div>
-      ${st.length ? `<button type="button" class="btn small ghost" data-resetpp style="align-self:flex-start">Clear demo stamps</button>` : ''}
+      ${st.length ? `<div class="stamps">${st.slice().reverse().map((x, i) => inkStamp(x, i)).join('')}${Array.from({ length: Math.max(1, 6 - st.length) }, (_, i) => `<div class="slot">${i === 0 ? 'Your next stamp. Register for an event you’re going to.' : ''}</div>`).join('')}</div>
+      <button type="button" class="rd-link" data-resetpp>Clear demo stamps</button>`
+      : `<div class="pp-empty"><div class="pp-ghost" aria-hidden="true"></div><p class="pp-none">No stamps yet</p><p>Register for an event on its host’s page and the event’s culture stamps this page.</p><button type="button" class="btn" data-ev="upcoming">Find an event ${IC.arrow}</button></div>`}
       <span class="pno">PAGE 2</span>
     </section>
   </div>
-  <p style="color:var(--mute);font-size:14px">Stamps land here once you register for an event on its host’s page (your school’s CampusLabs Engage, Luma and so on).</p>`;
+  <p class="rd-note">Stamps land here once you register for an event on its host’s page (your school’s CampusLabs Engage, Luma and so on).</p>`;
 }
 function goingEvents() {
   const EV = evGroups(), out = [];
@@ -4504,13 +5477,14 @@ function openThread(n, first) {
   if (!S.threads[n]) S.threads[n] = first ? [first] : [];
   S.openThread = n; S.panelThread = true; S.msgOpen = true; save(); if (document.getElementById('main')) msgRerender('#cmp'); else location.hash = '#people';
 }
-function personCard(p) {
-  const o = ORIGINS[p.o], sent = S.sent[p.n];
-  return `<article class="pc"><div><h3>${esc(p.n)}</h3><div class="from">From ${esc(o.n)} · in ${esc(p.city)} since ${esc(p.since)}</div></div>
-    <div class="st">${countryStamp(o)}</div>
-    <p>${esc(p.about)}</p>
-    <div class="tags">${p.langs.map(l => `<span class="tag">${esc(l)}</span>`).join('')}${p.wants.map(w => `<span class="tag gold">${esc(w)}</span>`).join('')}</div>
-    <div class="acts">${conns().indexOf(p.n) >= 0 ? '<span class="tag conn">✓ Connected</span>' : sent ? '<span class="sent">Request sent</span>' : `<button type="button" class="btn small" data-connect="${esc(p.n)}">Connect</button>`}<button type="button" class="btn small ghost" data-msg="${esc(p.n)}">Say ${esc(o.hi)}</button><span class="sample" style="margin-left:auto">Sample</span></div></article>`;
+function personCard(p) {   // Par Avion redesign (Nov 22, 2026): name + origin, stamp, bio, "Speaks" / "Looking for" rows, one red action
+  const o = ORIGINS[p.o], sent = S.sent[p.n], conn = conns().indexOf(p.n) >= 0;
+  const row = (k, lab, L, cls) => L.length ? `<div class="pc-row ${k}"><dt>${lab}</dt><dd><ul>${L.map(x => `<li class="tag${cls}">${esc(x)}</li>`).join('')}</ul></dd></div>` : '';
+  return `<article class="pc"><header class="pc-h"><h3>${esc(p.n)}</h3><div class="from">From ${esc(o.n)} · in ${esc(p.city)} since ${esc(p.since)}</div></header>
+    <div class="st">${countryStamp(o)}<span class="sample">Sample</span></div>
+    <p class="pc-bio">${esc(p.about)}</p>
+    <dl class="pc-tags">${row('pc-langs', 'Speaks', p.langs, '')}${row('pc-wants', 'Looking for', p.wants, ' gold')}</dl>
+    <div class="acts">${conn ? `<span class="pc-state conn" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Connected</span>` : sent ? '<span class="sent">Request sent</span>' : `<button type="button" class="btn small" data-connect="${esc(p.n)}">Connect</button>`}<button type="button" class="btn small${conn ? '' : ' ghost'}" data-msg="${esc(p.n)}">Say <bdi>${esc(o.hi)}</bdi></button></div></article>`;
 }
 // ================= YOUR NETWORK: jobs and events your connections are going for =================
 // Community-only: you mark jobs you're "considering" or "applied" to; your connections (only them) see that, and the
@@ -4588,7 +5562,7 @@ function people() {
   return `<div class="pagehead"><div><h1>People</h1><p>Verified members in ${esc(city().n)}. Meet your own, and cross over: language swaps, kitchens, cricket, dabke.</p></div>
     <div class="chips" role="group" aria-label="Show">${[['all','Everyone'],['mine',mineLabel],['other','Other cultures']].map(m => `<button type="button" class="chip" data-pm="${m[0]}" aria-pressed="${mode === m[0]}">${esc(m[1])} <span class="pp-n">${n(m[0])}</span></button>`).join('')}</div></div>
     <div class="people">${list.map(personCard).join('') || empty}</div>
-    <p style="color:var(--mute);font-size:14px">These members are samples for the prototype. On Caravan, everyone verifies before they can connect or message.</p>`;
+    <p class="rd-note">These members are samples for the prototype. On Caravan, everyone verifies before they can connect or message.</p>`;
 }
 // Where an event is: its university campus (IPEDS coordinates) or, failing that, a venue that's on the map (places.json).
 const EVLL = {}, EVSC = {};
@@ -4617,14 +5591,23 @@ function events() {
   const tm = S.evTime || 'any', cnt = r => tm === 'any' ? evN(r) : EV[r].length, when = (EV_TIMES.find(x => x[0] === tm) || [0, ''])[1].toLowerCase();
   if (S.culture !== 'all' && !EV0[S.culture]) S.culture = 'all';
   const regs = (S.culture === 'all' ? [mine].concat(regionOrder.filter(r => r !== mine)) : [S.culture]).filter(r => EV[r] && EV[r].length);
-  return `<div class="pagehead"><div><h1>Events</h1><p>Upcoming around ${esc(a.n)}, ${esc(a.s)}${a.mi > 15 ? ' (' + a.mi + ' mi from ' + (a.byLoc ? 'you' : esc(city().n)) + ')' : ''}, gathered from campus groups, university calendars, Luma and public calendar feeds. Yours first, then everyone else’s.</p></div></div>
-    ${evFilters(a)}
-    <div class="chips" role="group" aria-label="Culture"><button type="button" class="chip" data-cul="all" aria-pressed="${S.culture === 'all'}">All cultures</button>${regionOrder.map(r => `<button type="button" class="chip" data-cul="${r}" aria-pressed="${S.culture === r}"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${LM[r === mine && o.lm ? o.lm : CULTURES[r].lm].d}"/></svg>${esc(CULTURES[r].label)}</button>`).join('')}</div>
+  const src = s => s ? ({ 'Campus Engage': 'campus groups', Localist: 'university calendar', iCal: 'calendar feed', Luma: 'Luma', Eventbrite: 'Eventbrite', Meetup: 'Meetup' })[s] || s : '';
+  const CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  const card = e => { const d = fmtDay(e.start), u = safeUrl(e.url), g = !!S.going[e.id], dm = evMi(e), where = [e.venue, e.host].filter(Boolean).join(' · ') || e.school || '';
+    return `<li class="ev"><div class="date" aria-hidden="true"><div><small>${esc(d.m)}</small><b>${esc(d.d)}</b></div></div>
+      <div class="ev-b"><h3><button type="button" class="ev-t" data-evopen="event|${esc(e.id)}">${esc(e.title)}</button></h3>
+        <p class="ev-when"><span class="sr">${esc(d.m)} ${esc(d.d)}, </span>${esc(d.w)} ${esc(d.t)}${dm != null ? `<b class="evmi">${evOnCampus(e) ? 'On your campus' : (dm < 0.1 ? '<0.1' : dm.toFixed(1)) + ' mi'}</b>` : ''}</p>
+        <p class="meta">${esc(where)}${e.source ? `<span class="ev-src">via ${esc(src(e.source))}</span>` : ''}</p>
+        ${e.free === true || (e.tags || []).length ? `<div class="ev-tags">${e.free === true ? '<span class="tag gold">Free</span>' : ''}${(e.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t.replace('-', ' '))}</span>`).join('')}</div>` : ''}</div>
+      <div class="acts">${isReg(e.id) ? `<button type="button" class="btn small ghost regd" data-reg="${esc(e.id)}">${CK}Registered · Stamped</button>` : `<button type="button" class="btn small" data-reg="${esc(e.id)}">Register</button>`}<button type="button" class="rd-toggle" data-go="${esc(e.id)}" aria-pressed="${g}">${g ? CK + 'Going' : PLUS + 'I’m going'}</button>${u ? `<a class="rd-link ev-out" href="${esc(u)}" target="_blank" rel="noopener">Details ${IC.out}<span class="sr"> on the host’s page (opens in a new tab)</span></a>` : ''}</div>${netLine(e)}</li>`; };
+  return `<div class="pagehead"><div><h1>Events</h1><p>Upcoming around ${esc(a.n)}, ${esc(a.s)}${a.mi > 15 ? ' (' + a.mi + ' mi from ' + (a.byLoc ? 'you' : esc(city().n)) + ')' : ''}. Yours first, then everyone else’s.</p></div></div>
+    <div class="ev-bar">${evFilters(a)}
+    <div class="chips ev-cul" role="group" aria-label="Culture"><button type="button" class="chip" data-cul="all" aria-pressed="${S.culture === 'all'}">All cultures</button>${regionOrder.map(r => `<button type="button" class="chip" data-cul="${r}" aria-pressed="${S.culture === r}"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${LM[r === mine && o.lm ? o.lm : CULTURES[r].lm].d}"/></svg>${esc(CULTURES[r].label)}</button>`).join('')}</div></div>
     ${regs.length ? '' : `<div class="evnone"><b>No events ${esc(when)}</b><p>Try another time or culture.</p><button type="button" class="btn small ghost" data-evtime="any">Show any time</button></div>`}
-    <div>${regs.map(r => `<section class="culture" aria-labelledby="c-${r}"><div class="lab">${stamp(r === mine && o.lm ? o.lm : CULTURES[r].lm, r === mine ? o.hi : CULTURES[r].hello, CULTURES[r].label, CULTURES[r].tone)}<div><h2 id="c-${r}">${esc(CULTURES[r].label)}</h2><span class="num">${cnt(r)} ${tm === 'any' ? 'upcoming' : esc(when)}${r === mine ? ' · your community' : ''}</span></div></div>
-      <div>${evSorted(EV[r]).map(e => { const d = fmtDay(e.start), u = safeUrl(e.url), g = !!S.going[e.id], dm = evMi(e); return `<div class="ev"><div class="date" aria-hidden="true"><div><small>${esc(d.m)}</small><b>${esc(d.d)}</b></div></div>
-        <div><h3>${esc(e.title)}</h3><div class="meta">${dm != null ? `<b class="evmi">${evOnCampus(e) ? 'On your campus' : (dm < 0.1 ? '<0.1' : dm.toFixed(1)) + ' mi'}</b> · ` : ''}${esc(d.w)} ${esc(d.t)} · ${esc([e.venue, e.host].filter(Boolean).join(' · ') || e.school)}${e.source ? ' · via ' + esc(({ 'Campus Engage': 'campus groups', Localist: 'university calendar', iCal: 'calendar feed', Luma: 'Luma', Eventbrite: 'Eventbrite', Meetup: 'Meetup' })[e.source] || e.source) : ''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${e.free === true ? '<span class="tag gold">Free</span>' : ''}${(e.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t.replace('-', ' '))}</span>`).join('')}</div></div>
-        <div class="acts"><button type="button" class="btn small punch ${g ? '' : 'blue'}" data-go="${esc(e.id)}" aria-pressed="${g}">${g ? 'Going' : 'I’m going'}</button>${isReg(e.id) ? `<button type="button" class="btn small ghost regd" data-reg="${esc(e.id)}">Registered ✓ · Stamped</button>` : `<button type="button" class="btn small" data-reg="${esc(e.id)}">Register</button>`}${u ? `<a class="btn small ghost" href="${esc(u)}" target="_blank" rel="noopener">Details ${IC.out}</a>` : ''}</div>${netLine(e)}</div>`; }).join('')}</div></section>`).join('')}</div>`;
+    <div class="ev-groups">${regs.map(r => `<section class="culture" aria-labelledby="c-${r}"><header class="lab">${stamp(r === mine && o.lm ? o.lm : CULTURES[r].lm, r === mine ? o.hi : CULTURES[r].hello, CULTURES[r].label, CULTURES[r].tone)}<div><h2 id="c-${r}">${esc(CULTURES[r].label)}</h2><span class="num">${cnt(r)} ${tm === 'any' ? 'upcoming' : esc(when)}${r === mine ? ' · your community' : ''}</span></div></header>
+      <ul class="ev-list">${evSorted(EV[r]).map(card).join('')}</ul></section>`).join('')}</div>
+    <details class="rd-how"><summary>How this list works</summary><p>Gathered from campus groups, university calendars, Luma and public calendar feeds around ${esc(a.n)}. Your culture’s events come first. Register on the host’s page to earn that culture’s stamp in your passport.</p></details>`;
 }
 // ---- on-campus jobs: F-1 rules + each of the student's schools ----
 const isUniJob = j => /universit|college\b|institute of technology|school of /i.test(j.company);
@@ -4632,7 +5615,7 @@ function onCampusPanel() {
   const L = (S.uni || []).slice().sort((a, b) => (UNI_RANK[a.status] ?? 9) - (UNI_RANK[b.status] ?? 9)).map(u => ({ u, s: SCHOOLS.find(x => x.id === u.id) })).filter(x => x.s);
   const link = (dom, q) => 'https://www.google.com/search?q=' + encodeURIComponent('site:' + dom.replace(/^www\./, '') + ' ' + q);
   return `<section class="oc" aria-labelledby="oc-h">
-    <div class="oc-rules"><span class="dc-k">F-1 STUDENTS</span><h2 id="oc-h">Working on campus</h2>
+    <div class="oc-rules"><h2 id="oc-h">Working on campus</h2><p class="oc-for">For F-1 students</p>
       <ul>
         <li><b>No extra work permit.</b> With valid F-1 status you can work for your school without CPT, OPT or an EAD card, and no visa sponsorship is involved.</li>
         <li><b>Up to 20 hours a week</b> while classes are in session, and full-time during official breaks if you’re enrolled for the next term.</li>
@@ -4642,13 +5625,46 @@ function onCampusPanel() {
       </ul>
       <p class="oc-fine">From the F-1 rules in 8 CFR 214.2(f)(9). Your school’s international student office (your DSO) has the final word, so check with them before you accept.</p></div>
     <div class="oc-schools"><h3>Student jobs at your schools</h3>
-      ${L.length ? `<ul>${L.map(({ u, s: x }) => `<li><div><b>${esc(x.n)}</b><span>${esc(x.city)}, ${esc(x.st)} · ${esc(uniLabel(u.status))}</span></div>
+      ${L.length ? `<ul>${L.map(({ u, s: x }) => `<li><div class="oc-sch"><b>${esc(x.n)}</b><span>${esc(x.city)}, ${esc(x.st)} · ${esc(uniLabel(u.status))}</span></div>
         <div class="oc-acts">${x.web ? `<a class="btn small" href="${esc(link(x.web, 'student employment jobs'))}" target="_blank" rel="noopener">Find student jobs ${IC.out}</a><a class="btn small ghost" href="https://${esc(x.web)}" target="_blank" rel="noopener">School website ${IC.out}</a>` : ''}</div></li>`).join('')}</ul>`
         : `<p>Add the universities you’re attending or applying to, and we’ll link you straight to their student-job pages.</p><a class="btn small" href="#school">Add your university</a>`}
       <p class="oc-fine">Most universities post student jobs inside their own login (often Workday Student or Handshake), so Caravan can’t list them yet. These links take you to your school’s student-employment pages.</p></div>
   </section>`;
 }
 const fmtDate = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+// Par Avion redesign (Nov 22, 2026): drawn status icons for job rows (no unicode glyphs)
+const JB_IC = {
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>',
+  starOn: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>',
+  ring: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/></svg>',
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+// the evidence postmark: dashed, tilted, small. Red ink when the posting itself says it sponsors; the H-1B count in blue otherwise
+function jbMark(j, pid) {
+  return j.ev === 'says'
+    ? `<svg class="h1b" viewBox="-50 -50 100 100" role="img" aria-label="The posting says it sponsors visas"><circle r="46" fill="#fff" stroke="#D7262E" stroke-width="3" stroke-dasharray="7 4"/><circle r="33" fill="none" stroke="#D7262E" stroke-width="1.5"/><defs><path id="${pid}" d="M-39.5 0a39.5 39.5 0 1 1 79 0a39.5 39.5 0 1 1-79 0"/></defs><text fill="#A8161D" style="font:800 9.5px 'Big Shoulders Display',sans-serif;letter-spacing:.14em"><textPath href="#${pid}" startOffset="3%">IN THE POSTING · SPONSORS ·</textPath></text><text y="8" text-anchor="middle" fill="#A8161D" style="font:900 22px 'Big Shoulders Display',sans-serif">VISA</text></svg>`
+    : `<svg class="h1b" viewBox="-50 -50 100 100" role="img" aria-label="${esc(j.ef)} entry-level H-1B filings in two years"><circle r="46" fill="#fff" stroke="#1F3D8C" stroke-width="3" stroke-dasharray="7 4"/><circle r="33" fill="none" stroke="#1F3D8C" stroke-width="1.5"/><defs><path id="${pid}" d="M-39.5 0a39.5 39.5 0 1 1 79 0a39.5 39.5 0 1 1-79 0"/></defs><text fill="#1F3D8C" style="font:800 9.5px 'Big Shoulders Display',sans-serif;letter-spacing:.14em"><textPath href="#${pid}" startOffset="3%">ENTRY-LEVEL H-1Bs · 2 YRS ·</textPath></text><text y="9" text-anchor="middle" fill="#16181D" style="font:900 ${String(j.ef).length > 3 ? 20 : 26}px 'Big Shoulders Display',sans-serif">${esc(j.ef)}</text></svg>`;
+}
+// one-line, labelled proof; the full wording opens on demand
+function jbProof(j) {
+  const says = j.ev === 'says';
+  const tags = says ? `<span class="tag red">Says it sponsors</span>${j.f1 ? '<span class="tag">Names OPT / CPT</span>' : ''}` : '<span class="tag">H-1B track record</span>';
+  const txt = says ? `<span class="jb-lab">In the posting:</span> <q>${esc(j.quote)}</q>` : `${esc(j.ef.toLocaleString('en-US'))} entry-level of ${esc(j.filings.toLocaleString('en-US'))} H-1B filings certified by the U.S. Labor Dept. in 2 years. A track record, not a promise for this role.`;
+  const long = !says || String(j.quote || '').length > 48;
+  return long
+    ? `<details class="why jb-proof"><summary>${tags}<span class="jb-txt">${txt}</span><span class="jb-more"><span class="jb-sh">Full text</span><span class="jb-hd">Less</span></span></summary></details>`
+    : `<div class="why jb-proof">${tags}<span class="jb-txt">${txt}</span></div>`;
+}
+function jbRow(j, i, all, A) {
+  const u = safeUrl(j.apply_url), pid = 'hp' + i, m = A[jobKey(j)], con = !!m && m.st === 'considering', app = !!m && m.st === 'applied';
+  const cj = connJobs(j);
+  return `<li class="job">${jbMark(j, pid)}
+      <div class="jb-main"><h3><b>${esc(j.company)}</b> · ${esc(j.title)}</h3><div class="meta">${esc([j.loc, j.type, j.cat, j.workplace].filter(Boolean).join(' · '))}</div>
+        ${jbProof(j)}
+        ${cj.length ? `<div class="jnet">${cj.map(c => pav(c.n)).join('')}<span>${cj.map(c => '<b>' + esc(c.n.split(' ')[0]) + '</b> ' + (c.st === 'applied' ? 'applied' : 'is considering it')).join(' · ')} <small>Sample</small></span></div>` : ''}</div>
+      <div class="acts"><button type="button" class="btn small" data-jkit="${all.indexOf(j)}">Apply with my resume</button>${u ? `<a class="rd-link jb-site" href="${esc(u)}" target="_blank" rel="noopener"><span class="jb-lt">Apply on their site</span>${IC.out}</a>` : ''}</div>
+      <div class="jb-status" role="group" aria-label="My status for this job"><button type="button" class="rd-toggle jmk" data-jmark="${jobKey(j)}|considering" aria-pressed="${con}">${con ? JB_IC.starOn : JB_IC.star}Considering</button><button type="button" class="rd-toggle jmk" data-jmark="${jobKey(j)}|applied" aria-pressed="${app}">${app ? JB_IC.check : JB_IC.ring}${app ? 'Applied' : 'I applied'}</button></div></li>`;
+}
 function jobs() {
   const all = DATA.jobs || [], F = S.jf || (S.jf = { cat: '', st: '', ty: '' });
   const cats = {}, sts = {}; all.forEach(j => { cats[j.cat] = (cats[j.cat] || 0) + 1; (j.states || []).forEach(k => { sts[k] = (sts[k] || 0) + 1; }); });
@@ -4656,23 +5672,17 @@ function jobs() {
   const list = all.filter(j => (!F.cat || j.cat === F.cat) && (!F.ty || (F.ty === 'mine' ? !!A[jobKey(j)] : F.ty === 'oncampus' ? isUniJob(j) : j.type === F.ty)) && (!F.st || (F.st === 'Remote' ? ((j.states || []).indexOf('Remote') >= 0 || j.workplace === 'Remote') : (j.states || []).indexOf(F.st) >= 0)));
   const shown = list.slice(0, S.jobsN || 40);
   const opt = (v, l, cur) => `<option value="${esc(v)}" ${cur === v ? 'selected' : ''}>${esc(l)}</option>`;
-  return `<div class="pagehead"><div><h1>Sponsored jobs</h1><p>Only roles that F-1 (OPT/CPT) and H-1B candidates can apply to. Either the posting says it sponsors visas, or the employer filed 10+ entry-level H-1Bs in the last two years and the posting doesn’t rule sponsorship out.</p></div></div>
-    <p class="jsrc">${DATA.jobsUpdated ? 'Checked ' + esc(fmtDate(DATA.jobsUpdated)) + ' · ' : ''}From employers’ own job boards (Greenhouse, Lever, Ashby, Workday, Oracle) and Y Combinator’s visa field. Postings that say “no sponsorship”, citizens only, or security clearance are never listed.</p>
+  return `<div class="pagehead jb-head"><div><h1>Sponsored jobs</h1><p class="jb-lede">Only roles that F-1 (OPT/CPT) and H-1B candidates can apply to, with the proof on every listing.</p></div></div>
     ${rsBanner()}
     <div class="jobfilters" role="group" aria-label="Filter jobs">
       <label for="jf-cat">Role<select id="jf-cat" data-jf="cat">${opt('', 'All roles', F.cat)}${Object.keys(cats).sort((a, b) => cats[b] - cats[a]).map(c => opt(c, c + ' (' + cats[c] + ')', F.cat)).join('')}</select></label>
       <label for="jf-st">Location<select id="jf-st" data-jf="st">${opt('', 'Anywhere in the US', F.st)}${Object.keys(sts).sort((a, b) => sts[b] - sts[a]).map(c => opt(c, (c === 'Remote' ? 'Remote' : c) + ' (' + sts[c] + ')', F.st)).join('')}</select></label>
       <div class="seg" role="group" aria-label="Job type">${[['', 'All'], ['oncampus', 'On-campus'], ['Internship', 'Internships'], ['Full-time', 'Full-time'], ['mine', 'My jobs' + (Object.keys(A).length ? ' (' + Object.keys(A).length + ')' : '')]].map(t => `<button type="button" data-jt="${t[0]}" aria-pressed="${F.ty === t[0]}">${t[1]}</button>`).join('')}</div>
-      <span class="num" style="color:var(--mute);font-size:14px;padding-bottom:12px" aria-live="polite">${list.length.toLocaleString('en-US')} ${list.length === 1 ? 'job' : 'jobs'}</span>
     </div>
-    ${F.ty === 'oncampus' ? onCampusPanel() + `<h2 class="oc-h2">Sponsored roles at universities${list.length ? '' : ': none right now'}</h2><p class="oc-fine" style="margin-top:-8px">Staff and research jobs that universities posted with sponsorship. These are separate from student jobs.</p>` : ''}
-    <ul class="jobs">${shown.map((j, i) => { const u = safeUrl(j.apply_url), pid = 'hp' + i; return `<li class="job">${j.ev === 'says'
-        ? `<svg class="h1b" viewBox="-50 -50 100 100" role="img" aria-label="The posting says it sponsors visas"><circle r="46" fill="#D7262E"/><circle r="33" fill="none" stroke="#fff" stroke-width="1.5"/><defs><path id="${pid}" d="M-39.5 0a39.5 39.5 0 1 1 79 0a39.5 39.5 0 1 1-79 0"/></defs><text fill="#fff" style="font:800 9.5px 'Big Shoulders Display',sans-serif;letter-spacing:.14em"><textPath href="#${pid}" startOffset="3%">IN THE POSTING · SPONSORS ·</textPath></text><text y="8" text-anchor="middle" fill="#fff" style="font:900 22px 'Big Shoulders Display',sans-serif">VISA</text></svg>`
-        : `<svg class="h1b" viewBox="-50 -50 100 100" role="img" aria-label="${esc(j.ef)} entry-level H-1B filings in two years"><circle r="46" fill="#fff" stroke="#D7262E" stroke-width="3"/><circle r="33" fill="none" stroke="#D7262E" stroke-width="1.5"/><defs><path id="${pid}" d="M-39.5 0a39.5 39.5 0 1 1 79 0a39.5 39.5 0 1 1-79 0"/></defs><text fill="#A8161D" style="font:800 9.5px 'Big Shoulders Display',sans-serif;letter-spacing:.14em"><textPath href="#${pid}" startOffset="3%">ENTRY-LEVEL H-1Bs · 2 YRS ·</textPath></text><text y="9" text-anchor="middle" fill="#16181D" style="font:900 ${String(j.ef).length > 3 ? 20 : 26}px 'Big Shoulders Display',sans-serif">${esc(j.ef)}</text></svg>`}
-      <div><h3><b>${esc(j.company)}</b> · ${esc(j.title)}</h3><div class="meta">${esc([j.loc, j.type, j.cat, j.workplace].filter(Boolean).join(' · '))}</div>
-        <div class="why">${j.ev === 'says' ? `<span class="tag red">Says it sponsors</span>${j.f1 ? '<span class="tag">Names OPT / CPT</span>' : ''}<q>${esc(j.quote)}</q>` : `<span class="tag">H-1B track record</span><span>${esc(j.ef.toLocaleString('en-US'))} entry-level of ${esc(j.filings.toLocaleString('en-US'))} H-1B filings certified by the U.S. Labor Dept. in 2 years. A track record, not a promise for this role.</span>`}</div>
-      ${(() => { const cj = connJobs(j); return cj.length ? `<div class="jnet">${cj.map(c => pav(c.n)).join('')}<span>${cj.map(c => '<b>' + esc(c.n.split(' ')[0]) + '</b> ' + (c.st === 'applied' ? 'applied' : 'is considering it')).join(' · ')} <small>Sample</small></span></div>` : ''; })()}</div>
-      <div class="acts"><button type="button" class="btn small" data-jkit="${all.indexOf(j)}">Apply with my resume</button>${u ? `<a class="btn small ghost" href="${esc(u)}" target="_blank" rel="noopener">Apply ${IC.out}</a>` : ''}${(() => { const m = A[jobKey(j)]; return `<button type="button" class="btn small ghost jmk" data-jmark="${jobKey(j)}|considering" aria-pressed="${!!m && m.st === 'considering'}">${m && m.st === 'considering' ? '★ Considering' : '☆ Considering'}</button><button type="button" class="btn small ghost jmk" data-jmark="${jobKey(j)}|applied" aria-pressed="${!!m && m.st === 'applied'}">${m && m.st === 'applied' ? '✓ Applied' : 'I applied'}</button>`; })()}</div></li>`; }).join('') || '<li class="job" style="grid-template-columns:1fr"><div>No jobs match these filters. Try “Anywhere in the US” or another role.</div></li>'}</ul>
+    <div class="jb-bar"><span class="jb-n" aria-live="polite"><b>${list.length.toLocaleString('en-US')}</b> ${list.length === 1 ? 'job' : 'jobs'}</span>
+      <details class="rd-how"><summary>How this list works</summary><p>Either the posting says it sponsors visas, or the employer filed 10+ entry-level H-1Bs in the last two years and the posting doesn’t rule sponsorship out.</p><p>${DATA.jobsUpdated ? 'Checked ' + esc(fmtDate(DATA.jobsUpdated)) + ' · ' : ''}From employers’ own job boards (Greenhouse, Lever, Ashby, Workday, Oracle) and Y Combinator’s visa field. Postings that say “no sponsorship”, citizens only, or security clearance are never listed.</p></details></div>
+    ${F.ty === 'oncampus' ? onCampusPanel() + `<h2 class="oc-h2">Sponsored roles at universities${list.length ? '' : ': none right now'}</h2><p class="oc-fine jb-ocfine">Staff and research jobs that universities posted with sponsorship. These are separate from student jobs.</p>` : ''}
+    <ul class="jobs">${shown.map((j, i) => jbRow(j, i, all, A)).join('') || '<li class="job jb-empty"><div>No jobs match these filters. Try “Anywhere in the US” or another role.</div></li>'}</ul>
     ${list.length > shown.length ? `<button type="button" class="btn ghost" data-jmore style="align-self:center">Show ${Math.min(40, list.length - shown.length)} more</button>` : ''}`;
 }
 const ICONS = { box:'M20 38l30-14 30 14v32L50 84 20 70zM20 38l30 14 30-14M50 52v32', pot:'M20 44h60v26a14 14 0 0 1-14 14H34a14 14 0 0 1-14-14zM14 44h72M40 44V34h20v10M50 34v-8', bed:'M12 74V38M12 58h76v16M88 74V54a8 8 0 0 0-8-8H40v12M18 52a6 6 0 1 0 12 0a6 6 0 1 0-12 0', coat:'M36 18l14 10 14-10 16 12-6 18-8-4v40H34V44l-8 4-6-18zM50 28v56', bike:'M14 66a14 14 0 1 0 28 0a14 14 0 1 0-28 0M58 66a14 14 0 1 0 28 0a14 14 0 1 0-28 0M28 66l12-26h22l10 26M40 40l10 26h22M58 30h10' };
@@ -4697,23 +5707,24 @@ function mfList() {
 }
 function mfBar(n) {
   const f = MF(), sel = (k, label) => `<label class="ff" for="mf-${k}"><span>${label}</span><select id="mf-${k}" data-mf="${k}">${MF_OPTS[k].map(o => `<option value="${o[0]}" ${String(f[k]) === o[0] ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label>`, a = mfActive();
-  return `<div class="ffbar" role="group" aria-label="Filter listings">${sel('cat', 'Category')}${sel('price', 'Price')}${sel('dist', 'Distance from campus')}${sel('cond', 'Condition')}${sel('kind', 'Show')}${sel('sort', 'Sort by')}
+  return `<div class="ffbar" role="group" aria-label="Filter listings"><div class="ff-row">${sel('cat', 'Category')}${sel('price', 'Price')}${sel('dist', 'Distance from campus')}${sel('cond', 'Condition')}${sel('kind', 'Show')}${sel('sort', 'Sort by')}</div>
     <div class="ff-end"><span class="ff-n" aria-live="polite">${n} of ${MARKET.length} listings</span>${a ? `<button type="button" class="linkbtn" data-mfclear>Clear ${a} filter${a > 1 ? 's' : ''}</button>` : ''}</div></div>`;
 }
 function market() {
   const mlist = mfList(), quiet = !!S.mkQuiet; S.mkQuiet = false;
   const deals = MARKET.filter(m => mkDeal(m)).sort((a, b) => (b.p === 0) - (a.p === 0) || mkSave(b) - mkSave(a) || a.mi - b.mi);
-  const out = `<p style="color:var(--mute);font-size:14px;margin:0">Listings, sellers and reviews here are fictional samples for the prototype.</p>
+  const out = `<div class="rd-mkhead">
     <div class="pagehead mkhead"><div><h1>Marketplace</h1><p>Furniture, kitchens and winter coats from neighbours. New arrivals get move-in bundles; leavers clear out in one go.</p></div>
-      <div class="mk-cta"><p class="mk-safe" id="mk-safe"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 12l34 14v22c0 20-14 34-34 40-20-6-34-20-34-40V26z M38 50l9 9 17-19"/></svg><span><b>Meet in public, pay in person.</b> Caravan never takes payments or asks for card details. View counts are public, and Caravan Market may send you one follow-up on a listing you viewed. <button type="button" class="linkbtn" data-fuoff>${MKX().fuOff ? 'Turn follow-ups on' : 'Turn off'}</button></span></p>
-        <button type="button" class="btn" data-list aria-describedby="mk-safe">+ List something</button></div></div>
+      <div class="mk-cta"><button type="button" class="btn" data-list aria-describedby="mk-safe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>List something</button></div></div>
+    <div class="mk-safe" id="mk-safe"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 12l34 14v22c0 20-14 34-34 40-20-6-34-20-34-40V26z M38 50l9 9 17-19"/></svg><p><b>Meet in public, pay in person.</b> Caravan never takes payments or asks for card details. <span class="mk-safe-x">View counts are public, and Caravan Market may send you one follow-up on a listing you viewed.</span> <button type="button" class="rd-link" data-fuoff>${MKX().fuOff ? 'Turn follow-ups on' : 'Turn off follow-ups'}</button></p></div>
+    <p class="rd-note mk-sample"><span class="sample">Sample</span> Listings, sellers and reviews here are fictional samples for the prototype.</p></div>
     ${mkPassport()}
     <section class="deals" aria-labelledby="mkdl-h"><div class="dl-head"><div><h2 id="mkdl-h">Today’s deals near ${esc(campus().n)}</h2><p>Free stuff first, then the biggest savings: price drops, bundles and sellers’ extras.</p></div></div>
       <div class="dgrid mkdgrid">${deals.map(mkDealCard).join('')}</div></section>
     ${myListings()}
-    <div class="dl-head" id="mkbrowse"><div><h2>Browse everything</h2><p>Tap a seller to see their reviews as a buyer and a seller.</p></div></div>
+    <section class="mk-browse" aria-labelledby="mkbr-h"><div class="dl-head" id="mkbrowse"><div><h2 id="mkbr-h">Browse everything</h2><p>Tap a seller to see their reviews as a buyer and a seller.</p></div></div>
     ${mfBar(mlist.length)}
-    <div class="items">${mlist.map((m, k) => mkCard(m, k, quiet)).join('') || `<div class="note" style="grid-column:1/-1"><div><b>Nothing matches these filters.</b> Try a wider distance or price. <button type="button" class="linkbtn" data-mfclear>Clear filters</button></div></div>`}</div>`;
+    <div class="items">${mlist.map((m, k) => mkCard(m, k, quiet)).join('') || `<div class="note" style="grid-column:1/-1"><div><b>Nothing matches these filters.</b> Try a wider distance or price. <button type="button" class="linkbtn" data-mfclear>Clear filters</button></div></div>`}</div></section>`;
   S.mkPop = null;
   return out;
 }
@@ -5009,7 +6020,7 @@ function ffBar(shown, total) {
   const n = ffActive();
   FF_OPTS.cuisine = [['', 'All cuisines']].concat(Object.keys(CULTURES).filter(k => VENUES.some(v => v.r === k)).map(k => [k, CULTURES[k].label + ' (' + VENUES.filter(v => v.r === k).length + ')']));
   return `<div class="ffbar" role="group" aria-label="Filter restaurants">
-      ${sel('cuisine', 'Cuisine')}${sel('price', 'Price')}${sel('dist', 'Distance from campus')}${sel('open', 'Hours')}${sel('deal', 'Discounts')}${sel('rating', 'Reviews')}${sel('quality', 'Quality')}${sel('good', 'Good for')}${sel('sort', 'Sort by')}
+      <div class="ff-row">${sel('cuisine', 'Cuisine')}${sel('price', 'Price')}${sel('dist', 'Distance from campus')}${sel('open', 'Hours')}${sel('deal', 'Discounts')}${sel('rating', 'Reviews')}${sel('quality', 'Quality')}${sel('good', 'Good for')}${sel('sort', 'Sort by')}</div>
       <div class="ff-end"><button type="button" class="chip" data-ffsaved aria-pressed="${f.saved}">${HEART} Saved only</button>
         <span class="ff-n" aria-live="polite">${shown} of ${total} restaurants</span>${n ? `<button type="button" class="linkbtn" data-ffclear>Clear ${n} filter${n > 1 ? 's' : ''}</button>` : ''}</div>
     </div>`;
@@ -5021,8 +6032,9 @@ function food() {
   if (!S.fsel || allItems.indexOf(S.fsel) < 0) S.fsel = allItems[0] || null;
   const sel = S.fsel ? findItem(S.fsel) : null;
   const pct = rk.next ? Math.round((n - rk.r[0]) / (rk.next[0] - rk.r[0]) * 100) : 100;
-  return `${nearYou()}
-  <div class="np-sample"><b>Sample: how Caravan deals will work.</b> The restaurants, menus, deals, quotes and counts below are fictional, to show the deals experience. Real deals will come only from restaurants that partner with Caravan.</div>
+  return `<div class="pagehead fdhead"><div><h1>Food &amp; nightlife</h1><p>Real places near you first, then sample partner deals and menus, dish by dish.</p></div></div>
+  ${nearYou()}
+  <div class="np-sample" role="note"><span class="sample">Sample</span><p><b>How Caravan deals will work.</b> The restaurants, menus, deals, quotes and counts below are fictional, to show the deals experience. Real deals will come only from restaurants that partner with Caravan.</p></div>
   ${dealsSection()}
   <section class="fpass" aria-labelledby="fp-h">
     <div class="fpass-l"><h2 id="fp-h">Food &amp; nightlife passport</h2>
@@ -5035,7 +6047,7 @@ function food() {
     </div>
   </section>
 
-  <div class="dl-head" id="browse"><div><h2 id="br-h"><span class="dl-num">3</span>Explore every restaurant</h2><p>Browse menus dish by dish. Each restaurant’s deal is on its card.</p></div></div>
+  <div class="dl-head" id="browse"><div><h2 id="br-h">Explore every restaurant</h2><p>Browse menus dish by dish. Each restaurant’s deal is on its card.</p></div></div>
   <div class="ftop">
     <div class="seg" role="group" aria-label="Show">${[['all', 'Everything'], ['food', 'Food'], ['night', 'Nightlife &amp; late-night']].map(m => `<button type="button" data-fmode="${m[0]}" aria-pressed="${mode === m[0]}">${m[1]}</button>`).join('')}</div>
     <div class="chips" role="group" aria-label="Dietary and budget filters">${DIET.map(([k, l]) => `<button type="button" class="chip" data-fdiet="${k}" aria-pressed="${!!(S.fdiet || {})[k]}">${esc(l)}</button>`).join('')}</div>
@@ -5081,8 +6093,8 @@ function previewer(v, it) {
       <div class="hotinfo" aria-live="polite"><b>${hotInfo.t}</b>${hotInfo.body}</div>
       <blockquote class="pq">“${esc(it.q[0])}”<cite>${esc(it.q[1])} · <span class="sample">Sample</span></cite></blockquote>
       <div class="pv-acts">
-        <button type="button" class="btn small ${must ? '' : 'blue'}" data-fmust="${it.id}" aria-pressed="${must}">${must ? 'On your must-try list' : 'Want to try'}</button>
-        ${deal ? '' : `<button type="button" class="btn small ghost" data-fdealbtn="${v.id}">Get ${esc(v.n.split(' ')[0])}’s deal</button>`}
+        <button type="button" class="rd-toggle" data-fmust="${it.id}" aria-pressed="${must}">${must ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>On your must-try list' : 'Want to try'}</button>
+        ${deal ? '' : `<button type="button" class="btn small" data-fdealbtn="${v.id}">Get ${esc(v.n.split(' ')[0])}’s deal</button>`}
       </div>
       ${deal ? `<div class="coupon" style="min-height:0"><div class="stub">Restaurant deal</div><div class="bd"><h3 style="font-size:22px">${esc(v.deal.h)}</h3><div class="vmeta">${esc(v.deal.t)} Code <b class="num" style="font-size:18px;color:var(--ink)">CRV-${hashN(v.id) % 9000 + 1000}</b>, shown with your Caravan passport.</div></div></div>` : ''}
     </div>`;
@@ -5186,9 +6198,9 @@ function evdHead(e, tags, where) {
 function evdGoing(e) {
   const g = !!S.going[e.id], done = S.stamps.some(x => x.id === e.id);
   return `<div class="evd-acts">
-      <button type="button" class="btn ${g ? 'blue' : ''}" data-evgo="${esc(e.id)}" aria-pressed="${g}">${g ? (done ? 'Going ✓ (Stamped)' : 'Going ✓') : 'I’m going'}</button>
-      ${g ? `<button type="button" class="btn ghost" data-jnewev="${esc(e.id)}">📓 Add to my journal</button>` : ''}
-      ${!done ? (e.cal ? (g ? `<button type="button" class="btn ghost" data-evdcheck="${esc(e.id)}">Mark celebrated &amp; stamp</button>` : '') : `<button type="button" class="btn ghost" data-evdreg="${esc(e.id)}">Register on the host’s page</button>`) : ''}
+      ${!done ? (e.cal ? (g ? `<button type="button" class="btn" data-evdcheck="${esc(e.id)}">Mark celebrated &amp; stamp</button>` : '') : `<button type="button" class="btn" data-evdreg="${esc(e.id)}">Register on the host’s page</button>`) : ''}
+      <button type="button" class="rd-toggle evd-go" data-evgo="${esc(e.id)}" aria-pressed="${g}">${g ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' + (done ? 'Going · Stamped' : 'Going') : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>I’m going'}</button>
+      ${g ? `<button type="button" class="rd-link" data-jnewev="${esc(e.id)}">📓 Add to my journal</button>` : ''}
     </div>
     <p class="evd-note">${g ? (done ? 'It’s in your plans and stamped in your passport. Tap again to take it off your plans.' : (e.cal ? 'It’s in Your plans on Home. Tap again to take it off.' : 'It’s in Your plans on Home. Register on the host’s page to earn the stamp. Tap again to un-RSVP.')) : 'Tap “I’m going” and it shows up in Your plans on Home, ready to stamp.'}</p>`;
 }
@@ -5630,7 +6642,7 @@ function mkCard(m, k, quiet) {
       <svg class="ly" style="--z:26px" viewBox="0 0 240 130" role="img" aria-label="Price tag: ${m.p ? '$' + m.p : 'free'}${m.was ? ', was $' + m.was : ''}"><g transform="translate(14,26) scale(.78)" fill="none" stroke="#1F3D8C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[m.ic]}"/></g><text x="104" y="76" fill="${m.p === 0 ? '#1E7A3C' : '#D7262E'}" style="font:900 46px 'Big Shoulders Display',sans-serif">${m.p ? '$' + m.p : 'FREE'}</text>${m.was ? `<text x="106" y="100" fill="#4B5568" style="font:800 18px 'Big Shoulders Display',sans-serif;text-decoration:line-through">WAS $${m.was}</text>` : ''}${m.bundle ? '<text x="104" y="38" fill="#16181D" style="font:800 14px \'Big Shoulders Display\',sans-serif;letter-spacing:.14em">BUNDLE</text>' : ''}</svg>
     </div></div></div>
     <div class="bd">
-      <div class="mk-cat"><span class="tag">${esc(cat[1])}</span><span class="tag">${esc(m.cond)}</span>${m.ago <= 1 ? '<span class="tag red">Just listed</span>' : ''}</div>
+      <div class="mk-cat"><span class="tag">${esc(cat[1])}</span><span class="tag">${esc(m.cond)}</span>${m.ago <= 1 ? '<span class="tag red">Just listed</span>' : ''}<span class="sample">Sample</span></div>
       <h3 id="mkh-${i}">${esc(m.t)}</h3>
       <div class="meta">${IC.pin}${esc(m.mi.toFixed(1))} mi from ${esc(campus().n)} · ${m.ago === 0 ? 'listed today' : m.ago === 1 ? 'yesterday' : m.ago + ' days ago'}</div>
       ${mkViewLine(i)}
@@ -5640,15 +6652,14 @@ function mkCard(m, k, quiet) {
       <div class="acts">
         <button type="button" class="rv-ic heart${S.mkPop === 'h' + i ? ' pop' : ''}" data-mkheart="${i}" aria-pressed="${hearted}" aria-label="${hearted ? 'Saved' : 'Save'} ${esc(m.t)}">${HEART}</button>
         <button type="button" class="rv-ic like${S.mkPop === 'l' + i ? ' pop' : ''}" data-mklike="${i}" aria-pressed="${liked}" aria-label="Like ${esc(m.t)}, ${likes} likes">${THUMB}<span class="num">${likes}</span></button>
-        <button type="button" class="btn small blue" data-msgseller="${i}" style="margin-left:auto">Message</button>
+        <button type="button" class="btn small mk-msg" data-msgseller="${i}">Message</button>
       </div>
-      <span class="sample" style="align-self:flex-start">Sample</span>
     </div></article>`;
 }
 function mkDealCard(m) {
   const i = MARKET.indexOf(m), d = mkDeal(m), st = sellerStats(m.by);
   return `<article class="dcard mkd ${d.k}" aria-labelledby="mkd-${i}">
-    <div class="dc-l"><div class="dc-tags"><span class="tag ${d.k === 'free' ? '' : 'red'}">${esc({ free: 'Free', drop: 'Price drop', bundle: 'Bundle deal', offer: 'Seller deal' }[d.k])}</span></div>
+    <div class="dc-l"><div class="dc-tags"><span class="tag ${d.k === 'free' ? '' : 'red'}">${esc({ free: 'Free', drop: 'Price drop', bundle: 'Bundle deal', offer: 'Seller deal' }[d.k])}</span><span class="sample">Sample</span></div>
       <h3 id="mkd-${i}">${esc(m.t)}</h3>
       <div class="dc-where">${IC.pin}<span><b>${esc(m.mi.toFixed(1))} mi</b> from ${esc(campus().n)}</span></div>
       <div class="vmeta">${esc(m.by)} · ${starRow(st.avg, 12)} ${st.avg.toFixed(1)}</div>
@@ -6281,7 +7292,7 @@ function rsReview(p, fileName) {   // the member checks and edits before saving
   box.querySelector('#rs-name').focus();
 }
 function rsRefresh() { if (document.getElementById('main') && /jobs|profile/.test(S.page || '')) { const y = scrollY; appPage(S.page); scrollTo(0, y); } }
-function rsBanner() { const r = resumeOf(); return `<div class="rs-banner${r ? ' on' : ''}"><span>${r ? '✓ Your resume is ready. Tap <b>Apply with my resume</b> on any job.' : '<b>Apply faster:</b> add your resume once and Caravan fills in applications for you.'}</span><span class="rs-bacts">${r ? '<button type="button" class="btn small" data-stopen>Jobs I’d be strong for</button>' : ''}<button type="button" class="btn small ${r ? 'ghost' : ''}" data-rsopen>${r ? 'My resume' : 'Add my resume'}</button></span></div>`; }
+function rsBanner() { const r = resumeOf(); return `<div class="rs-banner${r ? ' on' : ''}"><span class="rs-btxt">${r ? JB_IC.check + '<span>Your resume is ready. Tap <b>Apply with my resume</b> on any job.</span>' : '<svg class="rs-bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg><span><b>Apply faster:</b> add your resume once and Caravan fills in applications for you.</span>'}</span><span class="rs-bacts">${r ? '<button type="button" class="btn small" data-stopen>Jobs I’d be strong for</button>' : ''}<button type="button" class="btn small ${r ? 'ghost' : ''}" data-rsopen>${r ? 'My resume' : 'Add my resume'}</button></span></div>`; }
 function rsCard() { const r = resumeOf(); return `<section class="sheet rs-card" aria-labelledby="rs-ch"><div class="mini-h"><h2 id="rs-ch">My resume</h2></div><p style="margin:0 0 10px;color:var(--mute)">${r ? 'Used to fill in job applications. Only you can see it.' : 'Add it once to apply to jobs faster.'}</p><div class="kit-acts"><button type="button" class="btn small" data-rsopen>${r ? 'View or edit' : 'Add my resume'}</button>${r ? '<button type="button" class="btn small ghost" data-stopen>Jobs I’d be strong for</button>' : ''}</div></section>`; }
 // --- jobs you'd be strong for (Nov 20, 2026) ---
 const RS_STOP = new Set('and or the of a an in at for with to on intern internship engineer engineering senior junior lead staff ii iii i full time part remote new grad 2026 2027'.split(' '));
@@ -6307,7 +7318,7 @@ function strongOpen(opener) {
   RS.opener = opener || RS.opener;
   if (!resumeOf()) { rsOpen(opener, () => strongOpen(opener)); return; }
   const box = kitHost('kit-wide');
-  box.innerHTML = `${KIT_X}<p class="kit-k">FROM YOUR RESUME</p><h2 id="kit-h">Jobs you’d be strong for</h2><div id="st-list"><p class="kit-msg">Matching your resume to ${(DATA.jobs || []).length.toLocaleString()} sponsored jobs…</p></div>`;
+  box.innerHTML = `${KIT_X}<h2 id="kit-h">Jobs you’d be strong for</h2><p class="kit-co">From your resume</p><div id="st-list"><p class="kit-msg">Matching your resume to ${(DATA.jobs || []).length.toLocaleString()} sponsored jobs…</p></div>`;
   rsStrong().then(list => { const el = box.querySelector('#st-list'); if (!el) return;
     el.innerHTML = list.length ? `<ul class="st-list">${list.map(m => { const j = DATA.jobs[m.i]; return `<li><div><b>${esc(j.title)}</b><span>${esc(j.company)} · ${esc(j.loc)} · ${esc(j.type)}</span><p>${esc(m.why)}</p></div><div class="st-acts"><button type="button" class="btn small" data-jkit="${m.i}" data-kitresume>Tailor my resume</button><button type="button" class="btn small ghost" data-jkit="${m.i}">Apply</button></div></li>`; }).join('')}</ul><p class="micblk-fine">Matched from your resume’s skills, experience and studies. Check each posting’s requirements.</p>`
       : '<p class="kit-msg">No close matches yet. Try adding more skills to your resume details.</p>'; })
@@ -6362,8 +7373,8 @@ function jkitOpen(j, opener) {
   const fields = [['Full name', p.name], ['Email', p.email], ['Phone', p.phone], ['Location', loc], ['LinkedIn', p.linkedin], ['GitHub', p.github], ['Website', p.website], ['Work authorization', p.workStatus],
     ['Needs sponsorship', { yes: 'Yes', no: 'No', unknown: '' }[p.needsSponsorship] || ''], ['School', edu && edu.school], ['Degree', edu && [edu.degree, edu.field].filter(Boolean).join(', ')], ['Graduation', edu && edu.end], ['GPA', edu && edu.gpa],
     ['Current or last role', exp && [exp.title, exp.company].filter(Boolean).join(', ')], ['Skills', (p.skills || []).join(', ')]].filter(x => x[1]);
-  box.innerHTML = `${KIT_X}<p class="kit-k">APPLY WITH YOUR RESUME</p><h2 id="kit-h">${esc(j.title)}</h2><p class="kit-co">${esc(j.company)} · ${esc(j.loc || '')}</p>
-    <div class="kit-acts">${u ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener" data-kitgo>Open the application ${IC.out}</a>` : ''}<button type="button" class="btn ghost" data-kitfile>Download my resume</button><button type="button" class="btn ghost" data-kitdone aria-pressed="${!!m && m.st === 'applied'}">${m && m.st === 'applied' ? '✓ Applied' : 'I applied'}</button></div>
+  box.innerHTML = `${KIT_X}<h2 id="kit-h">${esc(j.title)}</h2><p class="kit-co">${esc(j.company)} · ${esc(j.loc || '')} · applying with your resume</p>
+    <div class="kit-acts">${u ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener" data-kitgo>Open the application ${IC.out}</a>` : ''}<button type="button" class="btn ghost" data-kitfile>Download my resume</button><button type="button" class="rd-toggle" data-kitdone aria-pressed="${!!m && m.st === 'applied'}">${m && m.st === 'applied' ? JB_IC.check + 'Applied' : JB_IC.ring + 'I applied'}</button></div>
     <section class="kit-sec" aria-labelledby="kit-f"><h3 id="kit-f">Copy into the form</h3><ul class="kit-rows">${fields.map((x, i) => `<li><span>${esc(x[0])}</span><b>${esc(x[1])}</b><button type="button" class="kit-copy" data-kitcopy="f${i}">Copy</button></li>`).join('')}</ul></section>
     <section class="kit-sec" aria-labelledby="kit-r" id="kit-rsec"><h3 id="kit-r">Your resume, tailored to this job</h3><div id="kit-tr"></div></section>
     <section class="kit-sec" aria-labelledby="kit-a"><h3 id="kit-a">Answers for this job</h3><div id="kit-ans"><p class="kit-msg">Writing answers for ${esc(j.company)} from your resume…</p></div></section>
@@ -6388,7 +7399,8 @@ function jkitOpen(j, opener) {
     if (t.hasAttribute('data-trmake')) { makeTr(); return; }
     if (t.hasAttribute('data-trcopy')) { copyText(rsTailoredText(RS_TR[k], p), t); return; }
     if (t.hasAttribute('data-trpdf')) { t.disabled = true; const o = t.textContent; t.textContent = 'Making the PDF…'; try { const f = await rsPdf(RS_TR[k], p, j); if (typeof jSaveFile === 'function') await jSaveFile(f); } catch (x) { toast('Couldn’t make the PDF. Use “Copy as text” instead.'); } t.disabled = false; t.textContent = o; return; }
-    if (t.hasAttribute('data-kitdone')) { jobMark(j, 'applied'); t.setAttribute('aria-pressed', 'true'); t.textContent = '✓ Applied'; toast('Marked as applied in My jobs.'); return; }
+    if (t.hasAttribute('data-kitdone')) { const mm = jobMark(j, 'applied'), on = !!mm && mm.st === 'applied'; t.setAttribute('aria-pressed', String(on)); t.innerHTML = on ? JB_IC.check + 'Applied' : JB_IC.ring + 'I applied'; toast(on ? 'Marked as applied in My jobs.' : 'Removed from My jobs.');
+      if (location.hash === '#jobs') { const y = scrollY; appPage('jobs'); scrollTo(0, y); RS.opener = document.querySelector('[data-jkit="' + (DATA.jobs || []).indexOf(j) + '"]') || RS.opener; t.focus({ preventScroll: true }); } return; }
     if (t.hasAttribute('data-kitfile')) { let f = null; try { f = await JDB.get('resume:file'); } catch (x) {}
       if (!f) { toast('Your resume file isn’t on this device. Add it again from My resume.'); return; }
       const file = f instanceof File ? f : new File([f], resumeOf().fileName || 'resume.pdf', { type: f.type || 'application/pdf' });
@@ -6549,12 +7561,12 @@ function cbRender(focusSel) {
   if (!host) { host = document.createElement('div'); host.id = 'evd'; document.body.appendChild(host); cbBind(host); }
   const lc = cbLang(), langs = CB_LANGS(), home = cbHome(), prevList = host.querySelector('.cb-list'), atBottom = !prevList || prevList.scrollHeight - prevList.scrollTop - prevList.clientHeight < 40;
   host.innerHTML = `<div class="evd-bg cb-bg" data-evdclose></div><aside class="evd cbd${fresh ? '' : ' still'}" role="dialog" aria-modal="true" aria-labelledby="evd-h">
-    <div class="evd-bar"><span class="evd-kick">PAR AVION · CARAVAN GUIDE</span><button type="button" class="ib" data-evdclose aria-label="Close the guide"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <header class="cb-head"><h2 id="evd-h" tabindex="-1">Ask Caravan</h2>
-      <div class="cb-opts"><label for="cb-lang">Language<select id="cb-lang">${wlOptions(lc, [home, 'en'])}</select></label>
+    <div class="evd-bar cb-bar"><h2 id="evd-h" tabindex="-1">Ask Caravan</h2>${CB.turns.length ? '<button type="button" class="rd-link" data-cbnew>Clear</button>' : ''}<button type="button" class="ib" data-evdclose aria-label="Close the guide"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <!-- Par Avion redesign (Nov 22, 2026; was the "PAR AVION · CARAVAN GUIDE" kicker + a settings block): language and voice settings sit in one disclosure so the conversation leads -->
+    <details class="cb-set"${CB.setOpen ? ' open' : ''}><summary><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Language and voice</span><span class="cb-set-v">${esc(cbName(lc))}</span></summary>
+      <div class="cb-opts"><label class="cb-lang" for="cb-lang"><span>Language</span><select id="cb-lang">${wlOptions(lc, [home, 'en'])}</select></label>
         <label class="cb-tg"><input type="checkbox" id="cb-speak" ${S.cb.read ? 'checked' : ''}> Read answers aloud</label>
-        ${(() => { const st = cbMicStatus(); return `<button type="button" class="cb-mictg" role="switch" data-cbmictg data-st="${st}" aria-checked="${st === 'on'}">${MIC}<span>Microphone</span><span class="cb-mictg-k" aria-hidden="true"></span><span class="cb-mictg-s">${{ on: 'On', off: 'Off', blocked: 'Blocked', ask: 'Off', none: 'Not here' }[st]}</span></button>`; })()}
-        ${CB.turns.length ? '<button type="button" class="linkbtn" data-cbnew>Clear</button>' : ''}</div></header>
+        ${(() => { const st = cbMicStatus(); return `<button type="button" class="cb-mictg" role="switch" data-cbmictg data-st="${st}" aria-checked="${st === 'on'}">${MIC}<span>Microphone</span><span class="cb-mictg-k" aria-hidden="true"></span><span class="cb-mictg-s">${{ on: 'On', off: 'Off', blocked: 'Blocked', ask: 'Off', none: 'Not here' }[st]}</span></button>`; })()}</div></details>
     <ol class="cb-list" aria-live="polite" aria-label="Answers">${cbBubbles() || `<li class="cb-empty"><p>Ask or tell Caravan anything, by voice or typing: find events, jobs, deals and people, or have it message someone, set up a meetup, connect, or RSVP for you.</p><div class="chips">${CB_EXAMPLES().map(q => `<button type="button" class="chip" data-cbq="${esc(q)}">${esc(q)}</button>`).join('')}</div></li>`}</ol>
     <div class="cb-foot">
       ${CB.speaking ? '<button type="button" class="btn small ghost cb-stop" data-cbstop>■ Stop reading</button>' : ''}
@@ -6565,7 +7577,7 @@ function cbRender(focusSel) {
       ${wlLatin(lc) ? '' : `<div class="cb-wl"><button type="button" class="linkbtn" data-wlconv="cb">Convert to ${esc(wlNative(lc))}</button><span>${wlTip(lc)}</span></div>`}
       <p class="cb-fine">AI answers from Caravan’s listings and can make mistakes. Check details on the event or job page before you go or apply.</p>
     </div></aside>`;
-  const list = host.querySelector('.cb-list'); if (atBottom) list.scrollTop = list.scrollHeight;
+  const list = host.querySelector('.cb-list'); if (atBottom && CB.turns.length) list.scrollTop = list.scrollHeight;
   const f = focusSel && host.querySelector(focusSel); if (f) f.focus();
   return host;
 }
@@ -7083,6 +8095,7 @@ function cbBind(host) {
     if (t.dataset.cbsay) { const m = CB.turns[+t.dataset.cbsay]; if (m) cbSpeak(m.reply); return; }
     if (t.hasAttribute('data-cbnew')) { if (CB.ctl) CB.ctl.abort(); cbStopSpeaking(); CB.busy = false; CB.turns = []; cbSave(); cbRender('#cb-in'); }
   });
+  host.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('cb-set')) CB.setOpen = e.target.open; }, true);   // keep the settings disclosure open across redraws
   host.addEventListener('change', e => {
     if (e.target.id === 'cb-lang') { const v = (document.getElementById('cb-in') || {}).value || ''; S.cb.lang = e.target.value; store.set('cb', S.cb); cbRender('#cb-lang'); const i = document.getElementById('cb-in'); if (i) i.value = v; }
     if (e.target.id === 'cb-speak') { S.cb.read = S.cb.speak = e.target.checked; CB.mute = false; store.set('cb', S.cb); if (!S.cb.speak) cbStopSpeaking(); }
@@ -7181,7 +8194,7 @@ function calWidget() {
   const list = (L, side, h, cls) => { const nx = nextOf(side); return `<div class="cl-list ${cls}"><h4><span class="cl-key ${cls}" aria-hidden="true"></span>${esc(h)}</h4>
       ${L.length ? `<ul>${L.slice(0, 4).map(x => `<li><button type="button" class="evopen" data-evopen="${esc(x.k)}"><span class="cl-tag ${cls}${x.hol ? ' h' : ''}" aria-hidden="true"></span><span class="t"><b>${esc(x.t)}${x.hol ? ' <small class="cl-hol">Holiday</small>' : ''}</b><span>${esc(x.sub || '')}</span></span>${CHEV}</button></li>`).join('')}</ul>${L.length > 4 ? `<a class="cl-more" href="#events">+${L.length - 4} more</a>` : ''}`
         : `<p class="cl-none">Nothing this day.${nx ? ` <button type="button" class="linkbtn" data-calday="${kind}|${nx}">Next: ${esc(new Date(nx + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</button>` : ''}</p>`}</div>`; };
-  return `<section class="sheet calw one" aria-labelledby="cl-one-h">
+  return `<section class="sheet calw one" id="hm-cal" aria-labelledby="cl-one-h">
     <div class="cl-head"><div><span class="cl-st" aria-hidden="true">${countryStamp(o)}</span><h2 id="cl-one-h">Your culture calendar</h2><p>${esc(S.here ? 'Near ' + a.n : 'Around ' + city().n)}. Each day shows what’s for you, and everything else going on.</p></div>
       <p class="cl-legend"><span><span class="cl-key cl-me" aria-hidden="true"></span>For you</span><span><span class="cl-key cl-ot" aria-hidden="true"></span>Every other culture</span></p></div>
     <div class="cl-body">
@@ -7527,7 +8540,7 @@ if (SITE()) {   // the site: a saved session signs the member in on this device;
 
   if (!SHOW_PANEL) return;
   const wrap = document.createElement('div'); wrap.className = 'fx-panel';
-  wrap.innerHTML = `<button type="button" class="fx-pbtn" aria-expanded="false" aria-controls="fx-pop">New look: <b></b></button>
+  wrap.innerHTML = `<button type="button" class="fx-pbtn" aria-expanded="false" aria-controls="fx-pop" aria-label="New look settings">New look: <b></b></button>
     <div class="fx-pop" id="fx-pop" role="group" aria-labelledby="fx-pop-h" hidden><h2 id="fx-pop-h">New look (preview)</h2>
     <label class="fx-master"><input type="checkbox" data-fx="on"> Use the new look</label>
     ${Object.entries(PARTS).map(([k, l]) => `<label><input type="checkbox" data-fx="${k}"> ${l}</label>`).join('')}
