@@ -209,7 +209,8 @@ Self-hosted Paperclip (paperclipai@2026.1117.0) on the founder's Mac: http://127
 **All UI work in this project follows Apple's universal Human Interface Guidelines inside the Par Avion look**, as written in
 `prototype-v2/DESIGN.md` §10: 44px phone tap targets (24px minimum everywhere), no real text under 11px, rem for new font
 sizes, a name on every control, meaning not by colour alone, reduced motion respected. Check UI changes against the installed
-skill `.agents/skills/apple-hig/` (linked as `.claude/skills/apple-hig`). Do NOT add Liquid Glass/translucent materials or SF
-fonts/SF Symbols (flat Par Avion; Apple's font licence forbids web use). Audit tooling: scratchpad `hig/audit.mjs` (tap sizes,
+skill `.agents/skills/apple-hig/` (linked as `.claude/skills/apple-hig`). Liquid Glass only on floating chrome (top bar, phone tab bar, menus, Ask sheet, toasts, video controls; see DESIGN.md §10 and
+`redesign/80-glass.css`, branch `design/liquid-glass-hybrid`), never on content cards; never bundle SF fonts/SF Symbols (licence) —
+body text uses the system font stack. Audit tooling: scratchpad `hig/audit.mjs` (tap sizes,
 names, contrast, tiny text, text zoom). Fixes applied in `prototype-v2/redesign/70-hig.css`. Open: convert the 661 px font
 sizes to rem (text doesn't follow the browser text-size setting yet); dark mode (needs a dark Par Avion palette).

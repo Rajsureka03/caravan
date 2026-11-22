@@ -1,0 +1,98 @@
+/* Liquid Glass hybrid (Nov 22, 2026, founders' decision). Par Avion stays in the content (stamps, postmarks, airmail red
+   and blue, Big Shoulders headings, flat paper cards). The floating chrome becomes Liquid Glass, as Apple's HIG asks:
+   glass for the navigation/control layer, opaque materials for content. Body text uses the system font (San Francisco on
+   Apple devices; SF itself is never bundled, its licence forbids web use). Delete this file to remove the whole layer. */
+:root{
+  /* System font for text and controls; Big Shoulders stays the display face */
+  --body:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+
+  /* Glass tiers */
+  --glass-ut-bg:rgba(18,20,26,.30);         --glass-ut-fx:blur(14px) saturate(160%);   /* ultra-thin, over video */
+  --glass-bg:rgba(247,249,252,.70);         --glass-fx:blur(24px) saturate(180%);      /* regular: tab bar */
+  --glass-menu-bg:rgba(247,249,252,.86);                                                /* regular, text-heavy: menus, popovers */
+  --glass-thick-bg:rgba(247,249,252,.88);   --glass-thick-fx:blur(32px) saturate(180%);/* thick: sheets with lots of text */
+  --glass-tint-bg:rgba(31,61,140,.86);      --glass-tint-fx:blur(22px) saturate(170%); /* tinted: Caravan-blue top bar */
+  --glass-ink-bg:rgba(22,24,29,.80);                                                    /* tinted dark: toasts */
+  --glass-edge:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.35);   /* specular top edge */
+  --glass-edge-dark:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.12);
+  --glass-shadow:0 12px 32px -14px rgba(14,31,77,.38),0 2px 6px -2px rgba(14,31,77,.12);
+
+  /* Concentric radii for the chrome: sheet > menu > control */
+  --r-sheet:22px; --r-menu:16px; --r-ctl:12px;
+
+  /* Spring curves (CSS linear() approximations of Apple's snappy and smooth springs) */
+  --spring-snappy:cubic-bezier(.2,.9,.25,1.15);
+  --spring-smooth:cubic-bezier(.16,1,.3,1);
+  --dur-snappy:320ms; --dur-smooth:480ms;
+}
+@supports (transition-timing-function:linear(0,1)){
+  :root{
+    --spring-snappy:linear(0,.21 4.5%,.62 11%,.9 18%,1.02 25%,1.05 31%,1.03 40%,1 52%,.995 65%,1);
+    --spring-smooth:linear(0,.15 5%,.48 12%,.75 20%,.9 29%,.97 40%,1 58%,1);
+  }
+}
+
+/* Even-width numerals for counts, badges, dates and prices */
+.num,.badge,.date b,.evmi,.mk-price,.price{font-variant-numeric:tabular-nums}
+
+/* One icon weight: every 24-unit interface icon draws at the same stroke, with round ends (stamp art is untouched) */
+svg[viewBox="0 0 24 24"]{stroke-linecap:round;stroke-linejoin:round}
+svg[viewBox="0 0 24 24"][stroke]:not([stroke="none"]),svg[viewBox="0 0 24 24"] [stroke]:not([stroke="none"]){stroke-width:2}
+
+/* ---------- Glass chrome (only where the browser can blur, and only when people haven't asked for less transparency) ---------- */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+
+  /* Top bar: tinted Caravan-blue glass; the airmail stripe stays underneath */
+  .app-head{background:var(--glass-tint-bg);-webkit-backdrop-filter:var(--glass-tint-fx);backdrop-filter:var(--glass-tint-fx)}
+  /* Selected tab: a bright glass pill */
+  .tabs a[aria-current=page],.fx-tabind{background:rgba(255,255,255,.94);box-shadow:var(--glass-edge),0 4px 12px -6px rgba(5,12,40,.5)}
+  .tabs a,.fx-tabind{border-radius:999px}
+
+  /* Phone tab bar: a floating glass capsule */
+  @media (max-width:760px){
+    .bnav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding-bottom:0;border:0;border-radius:28px;
+      background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-fx);backdrop-filter:var(--glass-fx);box-shadow:var(--glass-edge),var(--glass-shadow)}
+    .bnav a,.bnav button{border-radius:22px}
+  }
+
+  /* Menus, pop-overs and the bell panel: regular glass */
+  .evm,.bellp,.fx-pop{background:var(--glass-menu-bg);-webkit-backdrop-filter:var(--glass-fx);backdrop-filter:var(--glass-fx);
+    border:0;border-radius:var(--r-menu);box-shadow:var(--glass-edge),var(--glass-shadow)}
+
+  /* Ask Caravan sheet: thick glass (it carries a conversation) */
+  .evd.cbd{background:var(--glass-thick-bg);-webkit-backdrop-filter:var(--glass-thick-fx);backdrop-filter:var(--glass-thick-fx);
+    border-radius:var(--r-sheet);box-shadow:var(--glass-edge),0 30px 60px -24px rgba(14,31,77,.5)}
+  .evd.cbd .cb-bar,.evd.cbd .cb-set,.evd.cbd .cb-in-row,.evd.cbd form{background:transparent}
+
+  /* Toasts and the New look switch: dark tinted glass */
+  .toast,.fx-pbtn{background:var(--glass-ink-bg);-webkit-backdrop-filter:var(--glass-fx);backdrop-filter:var(--glass-fx);box-shadow:var(--glass-edge-dark),var(--glass-shadow)}
+  .toast{border-radius:var(--r-ctl)}
+
+  /* Controls over video (Feed reels): ultra-thin dark glass so white text stays readable on bright frames */
+  .rl-prompt,.rl-src{background:var(--glass-ut-bg);color:#fff;-webkit-backdrop-filter:var(--glass-ut-fx);backdrop-filter:var(--glass-ut-fx);box-shadow:var(--glass-edge-dark)}
+  @media (max-width:760px){
+    .rl-acts button,.rl-acts a{border-radius:999px;background:var(--glass-ut-bg);-webkit-backdrop-filter:var(--glass-ut-fx);backdrop-filter:var(--glass-ut-fx);box-shadow:var(--glass-edge-dark)}
+  }
+}
+/* People who ask for less transparency or more contrast get solid surfaces with a clear border (the Par Avion look) */
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .app-head{background:var(--blue)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .bnav,.evm,.bellp,.fx-pop,.evd.cbd{background:var(--paper)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--rule)!important}
+  .toast,.fx-pbtn{background:var(--ink)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .rl-prompt,.rl-src,.rl-acts button,.rl-acts a{background:rgba(0,0,0,.75)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+@media (max-width:600px){ .evd.cbd{border-radius:var(--r-sheet) var(--r-sheet) 0 0} }
+@media (min-width:601px){ .evd.cbd{border-radius:var(--r-sheet)} }
+
+/* ---------- Spring motion (state changes only; prefers-reduced-motion already turns transitions off app-wide) ---------- */
+.btn,.rd-toggle,.chip,.seg button,.tabs a,.bnav a,.bnav button,.rv-ic{transition-timing-function:var(--spring-snappy);transition-duration:var(--dur-snappy)}
+.rd-toggle:active,.chip:active,.seg button:active,.bnav a:active,.bnav button:active{transform:scale(.96)}
+.evd.cbd{animation-timing-function:var(--spring-smooth);animation-duration:var(--dur-smooth)}
+.toast{transition-timing-function:var(--spring-smooth);transition-duration:var(--dur-smooth)}
+.evm,.bellp,.fx-pop{animation-timing-function:var(--spring-snappy)}
+@media (prefers-reduced-motion:reduce){
+  .rd-toggle:active,.chip:active,.seg button:active,.bnav a:active,.bnav button:active{transform:none}
+}
+
+/* Phones: the sticky "‹ Explore" back link sits just under the top bar instead of covering it when you scroll */
+@media (max-width:760px){ .mback{top:calc(env(safe-area-inset-top,0px) + 62px);z-index:19;background:rgba(233,238,245,.9);-webkit-backdrop-filter:var(--glass-fx);backdrop-filter:var(--glass-fx)} }

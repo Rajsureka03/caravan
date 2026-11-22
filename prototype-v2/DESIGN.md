@@ -77,7 +77,13 @@ universal (the installed `apple-hig` skill in `.agents/skills/apple-hig/`, web g
 - **Hierarchy and labels:** one clear purpose per screen; every control has a name screen readers announce; meaning never
   depends on colour alone; specific button labels, plain language, no blame in errors.
 - **Motion:** respect prefers-reduced-motion. **Feedback:** every action shows its result.
-- **Not adopted, on purpose:** Liquid Glass and other translucent materials (Par Avion is flat paper; §4), and SF Pro,
-  SF Compact, SF Mono and SF Symbols (Apple's licence doesn't allow them on the web). The web's own conventions win for
-  back navigation, dialogs and the system font.
+- **Liquid Glass hybrid (Nov 22, 2026, founders' decision; branch `design/liquid-glass-hybrid`, `redesign/80-glass.css`):**
+  content stays Par Avion flat paper (cards, stamps, postmarks, Big Shoulders headings). The floating chrome is glass:
+  tinted-blue top bar, floating glass tab bar on phones, menus/pop-overs/bell panel (86% paper), Ask Caravan sheet (thick),
+  toasts and the New look switch (dark), controls over video (ultra-thin dark). Never glass on content cards or reading text.
+  Solid fallbacks for prefers-reduced-transparency, prefers-contrast: more, and browsers without backdrop-filter.
+  Concentric chrome radii: sheet 22, menu 16, control 12, pills fully round. Spring motion (CSS linear()) for state
+  changes only. Body text and controls use the system font (`system-ui, -apple-system, …`: San Francisco on Apple
+  devices); SF Pro/Compact/Mono and SF Symbols are never bundled (licence). One icon weight: 24-unit icons at stroke 2,
+  round caps. Even-width numerals for counts, badges, dates and prices.
 - **Dark mode:** not designed yet (Par Avion defines a light palette only). Open founder decision.
