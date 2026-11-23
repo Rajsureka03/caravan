@@ -95,3 +95,14 @@ universal (the installed `apple-hig` skill in `.agents/skills/apple-hig/`, web g
   `--card`) so a colour never has to be both. Physical objects (passport book, coupons, gold avatars and labels) stay
   light paper with their light-mode colours inside. The airmail stripe keeps its real colours. Checked: no text below
   4.5:1 (3:1 large) on any screen, computer and phone.
+
+## 11. Ambient glass (Nov 23, 2026, founders' decision, `redesign/97-ambient.css` + `<script id="amb-js">`)
+- **Glass cards everywhere:** content cards and panels on every page are frosted glass (light: white 62% + 18px blur;
+  dark: white 7.5%; 1px light hairline, top-edge highlight). Only the outermost container blurs; nested cards get a light
+  tint. **Paper objects stay paper:** passport book, coupons, the phrase postcard, stamps, postmarks, the food passport.
+  Text keeps ≥4.5:1 (checked in both themes); reduced transparency / more contrast / no blur support → solid paper.
+- **Ambient exception to "no looping motion":** the background only may move continuously: three very slow drifting
+  light orbs (70–96 s cycles, colours shift per page), which pause when the tab is hidden or after 60 s without input.
+  Plus scroll and cursor parallax of faint airmail dots, a cursor glow under glass cards, a one-time shimmer on hover and
+  a ripple from red buttons. UI elements themselves still never loop. All of it is off with reduced motion; switch:
+  New look › "Ambient background and glass cards".

@@ -2848,6 +2848,61 @@ html.fx-food .mo-nite{position:relative}
   html.fx-tilt .prof-trip{transform:none}
 }
 
+/* 97-ambient.css */
+/* Ambient glass (Nov 23, 2026, founders' decision: "ambient carve-out").
+   - Content cards and panels are frosted glass on every page (outermost container only; nested cards get a light tint
+     without a second blur). Paper objects stay paper: passport book, coupons, postcard, stamps, postmarks.
+   - The background is alive: slow drifting light orbs (the one place Caravan allows continuous motion; they pause when
+     the tab is hidden or after a minute without input), scroll and cursor parallax with faint airmail dots, a cursor
+     glow under cards and a one-time shimmer when you hover a card, and a ripple from red buttons.
+   - Everything is off with reduced motion; cards turn solid with reduced transparency or more contrast.
+   Remove this file and <script id="amb-js"> to take the layer out. Switch: New look › "Ambient background". */
+@property --amb-a{syntax:'<color>';inherits:true;initial-value:#4A6CF0}
+@property --amb-b{syntax:'<color>';inherits:true;initial-value:#D7262E}
+@property --amb-c{syntax:'<color>';inherits:true;initial-value:#F6C342}
+:root{--amb-op:.34;--glass-card:rgba(255,255,255,.62);--glass-card-in:rgba(255,255,255,.42);--glass-line:rgba(255,255,255,.7);--glass-hl:rgba(255,255,255,.9)}
+html[data-theme=dark]{--amb-op:.42;--glass-card:rgba(255,255,255,.075);--glass-card-in:rgba(255,255,255,.045);--glass-line:rgba(255,255,255,.16);--glass-hl:rgba(255,255,255,.22)}
+
+/* ---- Background layer (behind the app, persists across pages) ---- */
+#amb{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;transition:--amb-a 1.2s ease,--amb-b 1.2s ease,--amb-c 1.2s ease}
+#root{position:relative;z-index:1}
+#amb .o{position:absolute;border-radius:50%;opacity:var(--amb-op);will-change:transform}
+#amb .o1{width:62vmax;height:62vmax;left:-18vmax;top:-20vmax;background:radial-gradient(circle,var(--amb-a) 0,transparent 62%);animation:amb-d1 70s ease-in-out infinite alternate}
+#amb .o2{width:54vmax;height:54vmax;right:-16vmax;top:18vh;background:radial-gradient(circle,var(--amb-b) 0,transparent 60%);opacity:calc(var(--amb-op)*.7);animation:amb-d2 84s ease-in-out infinite alternate}
+#amb .o3{width:58vmax;height:58vmax;left:20vw;bottom:-30vmax;background:radial-gradient(circle,var(--amb-c) 0,transparent 60%);opacity:calc(var(--amb-op)*.75);animation:amb-d3 96s ease-in-out infinite alternate}
+#amb .px{position:absolute;inset:-10%;will-change:transform}
+#amb .px i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--blue);opacity:.16}
+#amb .px.near i{width:7px;height:7px;opacity:.12;background:var(--red)}
+@keyframes amb-d1{to{transform:translate(14vw,10vh) scale(1.12)}}
+@keyframes amb-d2{to{transform:translate(-12vw,16vh) scale(.92)}}
+@keyframes amb-d3{to{transform:translate(10vw,-14vh) scale(1.08)}}
+html.amb-idle #amb .o{animation-play-state:paused}
+html:not(.fx-ambient) #amb{display:none}
+
+/* ---- Glass cards ---- */
+html.fx-ambient .amb-glass{background:var(--glass-card)!important;-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  border-color:var(--glass-line)!important;box-shadow:inset 0 1px 0 var(--glass-hl),0 10px 30px -18px rgba(14,31,77,.35);position:relative;isolation:isolate}
+html.fx-ambient .amb-glass-in{background:var(--glass-card-in)!important;border-color:var(--glass-line)!important}
+@media (max-width:760px){ html.fx-ambient .amb-glass{-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%)} }
+/* cursor glow under the card and a one-time shimmer on hover (mouse only) */
+html.fx-ambient .amb-glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .25s;
+  background:radial-gradient(240px circle at var(--amb-mx,50%) var(--amb-my,50%),rgba(246,195,66,.22),transparent 70%)}
+html.fx-ambient .amb-glass.amb-hot::before{opacity:1}
+.amb-shim{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:2}
+.amb-shim::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:amb-shim .9s cubic-bezier(.16,1,.3,1) forwards}
+html[data-theme=dark] .amb-shim::after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.12),transparent)}
+@keyframes amb-shim{to{left:120%}}
+/* ripple from red buttons */
+.amb-rip{position:fixed;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid rgba(215,38,46,.55);pointer-events:none;z-index:69}
+
+/* ---- Fallbacks ---- */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ html.fx-ambient .amb-glass{background:var(--paper)!important} }
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  html.fx-ambient .amb-glass,html.fx-ambient .amb-glass-in{background:var(--paper)!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--rule)!important}
+  #amb{opacity:.4}
+}
+@media (prefers-reduced-motion:reduce){ #amb .o{animation:none} #amb .px{transform:none!important} .amb-shim{display:none} }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -8772,7 +8827,7 @@ if (SITE()) {   // the site: a saved session signs the member in on this device;
 (() => {
   const SHOW_PANEL = true;   // set to false to hide the "New look" button (effects keep their saved setting)
   const KEY = 'caravan2.fx';
-  const PARTS = { enter: 'Pages fade in', head: 'Headline reveal', list: 'Lists slide in', ticker: 'Numbers count up', tabs: 'Sliding tab marker', hover: 'Row highlight on hover', tilt: 'Tilt and glare (phrase card, passport)', takeoff: 'Takeoff after sign-up', stamp: 'Stamp slam', heart: 'Heart burst on likes', rsvp: 'Paper plane on I’m going', food: 'Food steam and After hours' };
+  const PARTS = { enter: 'Pages fade in', head: 'Headline reveal', list: 'Lists slide in', ticker: 'Numbers count up', tabs: 'Sliding tab marker', hover: 'Row highlight on hover', tilt: 'Tilt and glare (phrase card, passport)', takeoff: 'Takeoff after sign-up', stamp: 'Stamp slam', heart: 'Heart burst on likes', rsvp: 'Paper plane on I’m going', food: 'Food steam and After hours', ambient: 'Ambient background and glass cards' };
   let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
   const cfg = Object.assign({ on: true }, Object.fromEntries(Object.keys(PARTS).map(k => [k, true])), saved || {});
   const qp = new URLSearchParams(location.search).get('fx'); if (qp === '0') cfg.on = false; if (qp === '1') cfg.on = true;
@@ -8982,5 +9037,69 @@ if (SITE()) {   // the site: a saved session signs the member in on this device;
 })();
 </script>
 <!-- MO:END -->
+<!-- AMB:START Ambient glass (Nov 23, 2026). Remove this block and redesign/97-ambient.css to take the layer out. -->
+<script id="amb-js">
+(() => {
+  const H = document.documentElement, RMQ = matchMedia('(prefers-reduced-motion: reduce)'), FINE = matchMedia('(hover: hover) and (pointer: fine)');
+  const on = () => H.classList.contains('fx-ambient');
+  // background layer, created once so it carries across pages
+  const amb = document.createElement('div'); amb.id = 'amb'; amb.setAttribute('aria-hidden', 'true');
+  const dots = n => Array.from({ length: n }, (_, i) => `<i style="left:${(i * 37 + 11) % 100}%;top:${(i * 53 + 7) % 100}%"></i>`).join('');
+  amb.innerHTML = `<div class="o o1"></div><div class="o o2"></div><div class="o o3"></div><div class="px far">${dots(14)}</div><div class="px near">${dots(7)}</div>`;
+  const mount = () => { if (!amb.isConnected) document.body.insertBefore(amb, document.body.firstChild); };
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  // each page has its own light: the orbs shift colour as you move between pages
+  const TINT = { home: ['#4A6CF0', '#D7262E', '#F6C342'], feed: ['#D7262E', '#7C5CF0', '#F6C342'], events: ['#D7262E', '#F6C342', '#4A6CF0'], people: ['#4A6CF0', '#7C5CF0', '#F28C5B'],
+    jobs: ['#2F7DE1', '#4A6CF0', '#F6C342'], market: ['#F6C342', '#D7262E', '#4A6CF0'], profile: ['#4A6CF0', '#F6C342', '#D7262E'], explore: ['#4A6CF0', '#D7262E', '#F6C342'], team: ['#4A6CF0', '#D7262E', '#F6C342'] };
+  const tint = page => { const t = TINT[page] || TINT.home; amb.style.setProperty('--amb-a', t[0]); amb.style.setProperty('--amb-b', t[1]); amb.style.setProperty('--amb-c', t[2]); };
+  // parallax: dots and orbs move gently with scroll and (on computers) with the cursor
+  let sy = 0, mx = 0, my = 0, raf = 0;
+  const far = () => amb.querySelector('.far'), near = () => amb.querySelector('.near');
+  const paint = () => { raf = 0; if (RMQ.matches || !on()) return; const f = far(), n = near(); if (!f) return;
+    f.style.transform = `translate3d(${mx * -8}px,${-sy * .04 + my * -6}px,0)`; n.style.transform = `translate3d(${mx * -18}px,${-sy * .09 + my * -14}px,0)`; };
+  const req = () => { if (!raf) raf = requestAnimationFrame(paint); };
+  addEventListener('scroll', () => { sy = scrollY; req(); }, { passive: true });
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; req(); }, { passive: true });
+  // orbs pause when the tab is hidden or after a minute without input (saves battery)
+  let idle = 0; const wake = () => { H.classList.remove('amb-idle'); clearTimeout(idle); idle = setTimeout(() => H.classList.add('amb-idle'), 60000); };
+  ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart'].forEach(ev => addEventListener(ev, wake, { passive: true })); wake();
+  document.addEventListener('visibilitychange', () => { if (document.hidden) H.classList.add('amb-idle'); else wake(); });
+
+  // glass: the outermost paper-coloured container of each card becomes glass; nested ones get a light tint
+  const SKIP = '.book,.leaf,.dc-c,.dcard,.postcard,.stampfx,.pg,.stamp,.cstamp,.fpass,.mkpass,.tier-chip,.tag,.badge,.chip,.btn,.seg,.rd-toggle,.avatar,.pav,.mdock,.mrail2,.reel,.rl-media,.date,.app-head,.bnav,.toast,.evm,.bellp,.fx-panel,.fx-pop,.cbd,svg,input,select,textarea,button,a,img,video,iframe';
+  const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
+  const paperish = c => { const [r, g, b, a = 1] = rgb(c); if (a < .9) return false; const dark = H.dataset.theme === 'dark';
+    return dark ? (r >= 18 && r <= 34 && g >= 26 && g <= 42 && b >= 44 && b <= 70) : (r >= 236 && g >= 240 && b >= 244); };
+  const glassify = () => {
+    if (!on()) return; const roots = [document.getElementById('main'), document.querySelector('.evd:not(.cbd)')].filter(Boolean);
+    for (const root of roots) for (const el of root.querySelectorAll('section,article,li,div,aside,form,details')) {
+      if (el.dataset.amb) continue; el.dataset.amb = '1';
+      if (el.matches(SKIP) || el.closest('.book,.dcard,.postcard,.reel,.mdock,.fpass')) continue;
+      const r = el.getBoundingClientRect(); if (r.width < 150 || r.height < 56) continue;
+      const s = getComputedStyle(el); if (!paperish(s.backgroundColor)) continue;
+      el.classList.add(el.parentElement && el.parentElement.closest('.amb-glass') ? 'amb-glass-in' : 'amb-glass');
+    }
+  };
+  // cursor glow + one-time shimmer on hover
+  document.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || !on() || RMQ.matches) return; const c = e.target.closest && e.target.closest('.amb-glass'); document.querySelectorAll('.amb-hot').forEach(x => { if (x !== c) x.classList.remove('amb-hot'); });
+    if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--amb-mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--amb-my', (e.clientY - r.top) + 'px');
+    if (!c.classList.contains('amb-hot')) { c.classList.add('amb-hot'); if (!c.querySelector(':scope > .amb-shim')) { const sh = document.createElement('span'); sh.className = 'amb-shim'; sh.setAttribute('aria-hidden', 'true'); c.appendChild(sh); setTimeout(() => sh.remove(), 1000); } } }, { passive: true });
+  // a ripple from red buttons when pressed
+  document.addEventListener('pointerdown', e => { if (!on() || RMQ.matches) return; const b = e.target.closest && e.target.closest('.btn:not(.ghost)'); if (!b) return;
+    const d = document.createElement('span'); d.className = 'amb-rip'; d.style.left = e.clientX + 'px'; d.style.top = e.clientY + 'px'; document.body.appendChild(d);
+    d.animate([{ transform: 'scale(1)', opacity: .9 }, { transform: 'scale(9)', opacity: 0 }], { duration: 600, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = () => d.remove(); }, { passive: true });
+
+  let lastPage = null, q = false;
+  const check = () => { q = false; mount(); const m = document.getElementById('main'); const page = m ? ((m.className.match(/\bpg-([\w-]+)/) || [])[1] || 'home') : 'home';
+    if (page !== lastPage) { lastPage = page; tint(page); } glassify(); };
+  const kick = () => { if (!q) { q = true; requestAnimationFrame(check); } };
+  new MutationObserver(kick).observe(document.documentElement, { childList: true, subtree: true });
+  // theme or New look switch changed: re-decide which containers are glass
+  new MutationObserver(() => { document.querySelectorAll('[data-amb]').forEach(x => { delete x.dataset.amb; x.classList.remove('amb-glass', 'amb-glass-in'); }); kick(); })
+    .observe(H, { attributes: true, attributeFilter: ['data-theme'] });
+  let wasOn = on(); new MutationObserver(() => { const n = on(); if (n !== wasOn) { wasOn = n; document.querySelectorAll('[data-amb]').forEach(x => delete x.dataset.amb); kick(); } }).observe(H, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+<!-- AMB:END -->
 </body>
 </html>
