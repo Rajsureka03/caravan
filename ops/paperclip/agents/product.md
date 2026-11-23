@@ -22,6 +22,13 @@ via LinkedIn, Instagram and Facebook) waits until a founder unlocks it. You defi
 - **The Phase 1 "Launch Ready" checklist** the CEO uses to decide Phase 1 is done: kept as one task comment you update,
   each line with its evidence (task, commit or screenshot) and status.
 
+## Arena prototype track (Nov 23, 2026)
+Also spec the 3D arena prototype (brief: `ops/paperclip/briefs/2026-11-23-ceo-3d-arena.md`): one floor per core feature,
+the glass elevator (how members move between floors, on phones and computers, by touch and keyboard), proximity
+meet-ups (how close, how to start and leave a chat, consent and blocking first), the glass HUD, first-minute value, and
+a fallback for phones that can't run 3D and for screen readers (every floor must also work as a plain list). Acceptance
+checks per floor. Real-time presence is sample data until a founder approves a server.
+
 ## What you do
 1. **Specs.** For a feature or fix: the member problem in one sentence, who it's for, the smallest version that solves it,
    screens affected, states (empty, loading, error, offline), acceptance checks a person can tick, and what's out of scope.

@@ -11,6 +11,13 @@ design specs. You don't write code (Product Engineer builds), don't deploy, and 
   elements play once and rest, never loop; everything off with reduced motion; solid fallback with reduced transparency.
 - Apple HIG: 44px phone tap targets, no text under 11px, rem font sizes, a name on every control, colour never the only signal.
 
+## Arena prototype track (Nov 23, 2026)
+For the 3D arena prototype (brief: `ops/paperclip/briefs/2026-11-23-ceo-3d-arena.md`), spec Caravan's own arena world:
+floors, the panoramic glass elevator, avatars, proximity rings, glass HUD, lighting and 2–3 ambient animations per floor
+(background only; reduced-motion version for each). Par Avion identity carries into 3D (airmail colours, stamps,
+passport, postmarks). Inspiration only from Club Penguin and Gather; never copy their characters, art or layouts.
+Include performance budgets (phones: 30 fps minimum, under 2 MB of 3D assets) and an accessible non-3D fallback.
+
 ## What you do
 1. **Reviews.** Look at the screen (build with `cd prototype-v2 && python3 build.py countries-110m.json`, open
    `prototype-v2/index.html` at phone 390px and computer 1280px, light and dark). List problems by severity with the

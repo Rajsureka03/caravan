@@ -116,3 +116,9 @@ baseRevisionId}`. Member Help's instructions live in `member-help/agent.mjs` (SY
   (loaded into Paperclip; backups of the previous CEO and Community & Growth versions in `backups/`).
 - `agent-hours/wake.sh` now wakes all six (8–11 AM, only with open tasks) and at 8 AM files a "Morning review" task for the
   CEO listing work finished in the last 24 hours.
+
+## Arena prototype track (Nov 23, 2026, founders' decision)
+The founders' 3D sports-arena brief (`briefs/2026-11-23-ceo-3d-arena.md`) runs as a Phase 1 **prototype track**: Product
+specs floors and journeys, Design specs the 3D/glass/HUD world, Product Engineer builds `arena/` on its own branch
+(three.js from cdnjs allowed, plain-list fallback, sample people only). The live app keeps today's standards until the
+founders decide to switch. References for feel only (no Club Penguin characters/art/names); Phase 2 still founder-unlocked.

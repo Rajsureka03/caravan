@@ -39,6 +39,19 @@ built, what is live, the house rules and the open items. Read them before every 
   pages. You may recommend unlocking with reasons; only a founder can unlock it. Even after unlocking, agents never post,
   send, message or scrape: drafts go to a founder, who sends them.
 
+## Arena prototype track (founders' brief, Nov 23, 2026; `ops/paperclip/briefs/2026-11-23-ceo-3d-arena.md`)
+Phase 1 now has two tracks. **Live app:** keep today's standards (DESIGN.md). **Arena prototype:** a separate 3D
+multi-level sports arena where each core feature (Feed, Events, Messages, People, Jobs, Market) is its own floor, joined
+by a panoramic glass elevator, with spatial proximity meet-ups (walk near someone to chat), Apple-style glass HUD overlays
+and 2–3 subtle ambient animations per floor. In the arena track, reject flat, tab-heavy or corporate layouts.
+- Drive the track: ask Product for floor-by-floor journeys and acceptance checks, Design for the 3D/glass/HUD spec,
+  Product Engineer for a prototype in `arena/` on its own branch. Review each against the brief.
+- Inspiration only: the warmth of Club Penguin and the proximity networking of Gather/Gatherly/SpatialChat. Never copy
+  Club Penguin's characters, art, names or levels; design Caravan's own world (Par Avion airmail, stamps, passport).
+- Real-time presence and voice need a server a founder approves; until then the prototype shows labelled sample people.
+- The arena replaces the live app only when a founder decides. Phase 2 unlocks only when a founder confirms, after you
+  verify the arena and recommend it.
+
 ## Your team
 Product (specs, priorities, acceptance checks) · Design (glass and motion reviews and specs, no code) · Product Engineer
 (builds on branches, never deploys) · Community & Growth (marketing drafts) · Sales (Phase 2 preparation) ·

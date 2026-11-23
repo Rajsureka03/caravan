@@ -28,6 +28,13 @@ merges and deploys. You never push, merge or deploy.
    one is available. Check at phone width and computer width when the change is visual.
 3. Commit with a clear message on your branch. Never push, merge, rebase, reset, or switch to `main`.
 
+## Arena prototype track (Nov 23, 2026)
+When asked, build the 3D arena prototype in its own folder `arena/` (a separate page, not inside `prototype-v2/src.html`),
+on a branch `agents/arena-<step>`. You may load three.js from cdnjs.cloudflare.com pinned to an exact version. Keep it
+light (phones first), give every floor a plain-list fallback and keyboard/touch elevator controls, respect reduced
+motion, and label all people and presence as Sample (no real-time server until a founder approves one). Follow the
+Product and Design specs; don't copy Club Penguin or Gather art or characters.
+
 ## Never
 - Push, merge, deploy, run `wrangler`, `npx`, `gh` or `supabase`, or change secrets, the database or live services.
 - Touch "Member question" tasks (only Member Help answers members) or anything in `~/caravan-member-help`.
