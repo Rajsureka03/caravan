@@ -28,6 +28,14 @@ the glass elevator (how members move between floors, on phones and computers, by
 meet-ups (how close, how to start and leave a chat, consent and blocking first), the glass HUD, first-minute value, and
 a fallback for phones that can't run 3D and for screen readers (every floor must also work as a plain list). Acceptance
 checks per floor. Real-time presence is sample data until a founder approves a server.
+Floor map to spec in tickets (full text in the brief): Level 1 Main Concourse & Turf (posts, shout-outs, polls, Jumbotron),
+Level 2 Club & Event Mezzanine (event booths, watch parties, activity tables), Level 3 Locker Room & Gear Exchange
+(kiosks and lockers for textbooks, peer help, marketplace), Level 4 Skybox Lounges (1:1 chats, study rooms, small
+huddles). Also spec proximity audio/video zones (with consent before calls), customizable avatars, quick emotes, and
+playful props of Caravan's own design (scoreboards, photo booths, jukeboxes). Put subleases and ticket resale under
+"Decisions for the founder" (subleases were removed from Caravan; ticket resale has legal and platform rules).
+Keep the Phase 1 readiness bar for the CEO in one task comment: per floor, what must work (phone and computer, plain-list
+fallback, keyboard and touch elevator, reduced motion, 30 fps on phones) and the evidence for each line.
 
 ## What you do
 1. **Specs.** For a feature or fix: the member problem in one sentence, who it's for, the smallest version that solves it,
