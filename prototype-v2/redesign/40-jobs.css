@@ -3,29 +3,29 @@
    one red action, the employer link as a text link, and Considering / I applied as status toggles. */
 
 /* ---- page head ---- */
-.jb-head p.jb-lede{margin:6px 0 0;font-size:16px;color:var(--mute);max-width:62ch}
+.jb-head p.jb-lede{margin:6px 0 0;font-size:1rem;color:var(--mute);max-width:62ch}
 
 /* ---- resume banner ---- */
 .rs-banner{gap:16px;padding:14px 16px 14px 18px;border:1px solid var(--rule);border-radius:var(--r-panel);background:var(--paper)}
 .rs-banner.on{background:var(--paper)}
-.rs-btxt{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.4;min-width:0}
+.rs-btxt{display:flex;align-items:center;gap:12px;font-size:0.9375rem;line-height:1.4;min-width:0}
 .rs-btxt>svg{width:22px;height:22px;flex:none;color:var(--blue)}
 .rs-banner.on .rs-btxt>svg{color:var(--blue)}
 .rs-bacts{display:flex;gap:8px;flex-wrap:wrap;flex:none}
 
 /* ---- filters ---- */
 .jobfilters{gap:12px 14px}
-.jobfilters label{font-size:13.5px}
+.jobfilters label{font-size:0.8438rem}
 .jobfilters select{border:1.5px solid var(--blue);border-radius:var(--r-input);min-width:200px}
 .jobfilters .seg{align-self:end}
 
 /* count + "How this list works" */
 .jb-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin:-4px 0 -6px}
-.jb-n{font-size:14px;color:var(--mute);font-variant-numeric:normal}  /* tabular figures gave "1 ,257" a gap before the comma */
+.jb-n{font-size:0.875rem;color:var(--mute);font-variant-numeric:normal}  /* tabular figures gave "1 ,257" a gap before the comma */
 .jb-n b{color:var(--ink);font-weight:700}
 .jb-bar details.rd-how{flex:1 1 100%;order:2}
 .jb-bar details.rd-how:not([open]){flex:0 1 auto;order:0}
-.jb-bar details.rd-how>p{font-size:13.5px}
+.jb-bar details.rd-how>p{font-size:0.8438rem}
 .jb-bar details.rd-how>p+p{margin-top:8px}
 
 /* ---- job cards ---- */
@@ -36,20 +36,20 @@
 .job .h1b{grid-area:mk;width:56px;height:56px;margin-top:2px}
 .job:nth-child(odd) .h1b,.job:nth-child(even) .h1b{transform:rotate(-12deg)}
 .jb-main{grid-area:main;min-width:0}
-.job h3{font-size:17px;line-height:1.3}
-.job .meta{font-size:13.5px;margin-top:2px}
+.job h3{font-size:1.0625rem;line-height:1.3}
+.job .meta{font-size:0.8438rem;margin-top:2px}
 
 /* proof: tags + one clamped line; tap to read the full wording */
-.job .jb-proof{display:block;margin-top:10px;font-size:13.5px;color:var(--mute)}
+.job .jb-proof{display:block;margin-top:10px;font-size:0.8438rem;color:var(--mute)}
 .jb-proof>summary,div.jb-proof{display:flex;align-items:center;gap:8px;min-width:0;list-style:none}
 .jb-proof>summary{cursor:pointer;min-height:32px;border-radius:var(--r-tag)}
 .jb-proof>summary::-webkit-details-marker{display:none}
-.jb-proof .tag{flex:none;font-size:12.5px;font-weight:600}
+.jb-proof .tag{flex:none;font-size:0.7812rem;font-weight:600}
 .jb-txt{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 .job .jb-txt q{font-style:normal}
 .job div.jb-proof{display:flex}
 .jb-lab{color:var(--mute)}
-.jb-more{flex:none;color:var(--blue);font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.jb-more{flex:none;color:var(--blue);font-weight:700;font-size:0.8125rem;text-decoration:underline;text-underline-offset:3px}
 .jb-proof .jb-hd,.jb-proof[open] .jb-sh{display:none}
 .jb-proof[open] .jb-hd{display:inline}
 .jb-proof[open]>summary{flex-wrap:wrap;align-items:baseline}
@@ -61,12 +61,12 @@
 /* actions: one red primary, the employer's page as a text link under it */
 .job .acts{grid-area:acts;display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:196px}
 .job .acts .btn{justify-content:center}
-.jb-site{justify-content:center;font-size:13.5px}
+.jb-site{justify-content:center;font-size:0.8438rem}
 .jb-site svg{width:14px;height:14px}
 
 /* status: Considering / I applied */
 .jb-status{grid-area:st;display:flex;gap:8px;flex-wrap:wrap}
-.jb-status .rd-toggle{min-height:36px;padding:0 12px;font-size:13.5px}
+.jb-status .rd-toggle{min-height:36px;padding:0 12px;font-size:0.8438rem}
 .jmk[aria-pressed=true]{background:var(--tint-blue);color:var(--blue);border-color:var(--blue)}
 .jmk[aria-pressed=true] svg{color:var(--blue)}
 
@@ -76,17 +76,17 @@
 .oc-rules{border-radius:var(--r-panel);padding:22px 24px 32px;
   background:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--paper) 14px 21px,var(--blue-deep) 21px 35px,var(--paper) 35px 42px) left bottom/100% 8px no-repeat,var(--blue)}
 .oc-rules h2{margin:0}
-.oc-for{margin:2px 0 14px;color:#C7D4F2;font-size:14px;font-weight:600}
+.oc-for{margin:2px 0 14px;color:#C7D4F2;font-size:0.875rem;font-weight:600}
 .oc-schools{background:var(--paper);border-radius:var(--r-panel);padding:22px 24px}
-.oc-schools h3{font-size:24px}
+.oc-schools h3{font-size:1.5rem}
 .oc-schools li{border:1px solid var(--rule);border-radius:var(--r-card);background:var(--card);padding:14px 16px;gap:10px}
 .oc-sch b{display:block}
 .oc-acts .btn{display:inline-flex;align-items:center;gap:6px}
-.oc-h2{font-size:28px;color:var(--blue-ink);margin:10px 0 0}
+.oc-h2{font-size:1.75rem;color:var(--blue-ink);margin:10px 0 0}
 p.jb-ocfine{margin:-4px 0 0}
 
 /* ---- Apply Kit + "Jobs you'd be strong for" sheet ---- */
-.kit-box .kit-co{margin:-4px 0 0;font-size:14px}
+.kit-box .kit-co{margin:-4px 0 0;font-size:0.875rem}
 .kit-acts .rd-toggle{min-height:48px;padding:0 16px}
 .kit-acts .rd-toggle svg{width:18px;height:18px}
 .st-list li{background:var(--paper);border-radius:var(--r-card);padding:14px 16px}
@@ -94,9 +94,9 @@ p.jb-ocfine{margin:-4px 0 0}
 
 /* ---- phones ---- */
 @media (max-width:760px){
-  .jb-head p.jb-lede{display:block!important;font-size:15px}
+  .jb-head p.jb-lede{display:block!important;font-size:0.9375rem}
   .rs-banner{flex-direction:row;align-items:center;flex-wrap:wrap;padding:14px}
-  .rs-btxt{flex:1 1 220px;font-size:14.5px}
+  .rs-btxt{flex:1 1 220px;font-size:0.9062rem}
   .rs-bacts{flex:1 1 100%}
   .rs-bacts .btn{flex:1 1 0;justify-content:center}
   .jobfilters select{min-width:0;width:100%}
@@ -111,7 +111,7 @@ p.jb-ocfine{margin:-4px 0 0}
   .jobs{gap:10px}
   .job{grid-template-columns:44px minmax(0,1fr);grid-template-areas:"mk main" "acts acts" "st st";gap:12px;padding:16px}
   .job .h1b{width:44px;height:44px}
-  .job h3{font-size:16px}
+  .job h3{font-size:1rem}
   .jb-proof>summary{min-height:44px}
   /* primary fills the row; the employer link shrinks to a 44px icon button beside it */
   .job .acts{flex-direction:row;align-items:center;gap:8px;min-width:0}
@@ -123,10 +123,10 @@ p.jb-ocfine{margin:-4px 0 0}
   .jb-status .rd-toggle{flex:1 1 0;justify-content:center;min-height:44px}
 
   .oc-rules{padding:18px 18px 28px}
-  .oc-rules h2{font-size:30px}
+  .oc-rules h2{font-size:1.875rem}
   .oc-schools{padding:18px}
   .oc .oc-fine,p.jb-ocfine{display:block!important}
   /* Apply Kit: the red action fills the first row, the other two share the second */
   .kit-box .kit-acts>:first-child{flex:1 1 100%;justify-content:center}
-  .kit-box .kit-acts>*{flex:1 1 auto;justify-content:center;font-size:15px;padding:0 12px}
+  .kit-box .kit-acts>*{flex:1 1 auto;justify-content:center;font-size:0.9375rem;padding:0 12px}
 }

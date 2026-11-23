@@ -5,33 +5,33 @@
 /* ---- Columns ---- */
 .rd-feed{display:grid;grid-template-columns:216px minmax(0,1fr) 256px;gap:28px;align-items:start}
 .rd-feed .feedside{position:sticky;top:96px;display:flex;flex-direction:column;gap:18px;min-width:0}
-.rd-feed .feedside .pagehead h1{font-size:clamp(44px,5.4vw,72px);line-height:1}
-.rd-feed .feedside .pagehead p{margin-top:8px;font-size:15px;line-height:1.5;color:var(--mute)}
+.rd-feed .feedside .pagehead h1{font-size:clamp(2.75rem,5.4vw,4.5rem);line-height:1}
+.rd-feed .feedside .pagehead p{margin-top:8px;font-size:0.9375rem;line-height:1.5;color:var(--mute)}
 .rd-fstage{display:flex;flex-direction:column;gap:14px;min-width:0}
 
 /* ---- Tabs: one clear list on computers (no wrapping) ---- */
 .rd-ftabs{display:flex;flex-direction:column;gap:2px;padding:6px;border:1px solid var(--rule);border-radius:var(--r-panel);background:var(--paper)}
-.rd-ftabs button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:0;border-radius:var(--r-btn-sm);background:none;color:var(--blue);font:700 15px/1.2 var(--body);text-align:left;cursor:pointer;transition:background-color 150ms var(--ease)}
+.rd-ftabs button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:0;border-radius:var(--r-btn-sm);background:none;color:var(--blue);font:700 0.9375rem/1.2 var(--body);text-align:left;cursor:pointer;transition:background-color 150ms var(--ease)}
 .rd-ftabs button:hover{background:var(--tint-blue)}
 .rd-ftabs button[aria-selected=true]{background:var(--blue-fill);color:#fff}
 .rd-ftabs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .rd-ftabs svg{flex:none}
-.rd-ft-n{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--gold);color:var(--ink);font-size:12px;font-weight:800;display:grid;place-items:center}
+.rd-ft-n{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--gold);color:var(--ink);font-size:0.75rem;font-weight:800;display:grid;place-items:center}
 
 /* journal / tagged extras in the side column */
 .rd-feed .jcapbtn{align-self:stretch;justify-content:center}
 .rd-fexp{align-self:flex-start;white-space:normal;text-align:left}
 .rd-fexp svg{width:18px;height:18px;flex:none}
-.rd-feed .feedfine{margin:0;font-size:12.5px}
+.rd-feed .feedfine{margin:0;font-size:0.7812rem}
 .rd-fnotes{display:flex;flex-direction:column;gap:6px;padding-top:14px;border-top:1px solid var(--rule)}
 .rd-fnotes p{margin:0}
 .rd-fcur{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
-.rd-fcur .rd-link{min-height:32px;font-size:12.5px;padding:0 2px}
+.rd-fcur .rd-link{min-height:32px;font-size:0.7812rem;padding:0 2px}
 
 /* ---- Category row: one line of chips over the reel ---- */
 .rd-feed .feedcats{display:flex;flex-wrap:nowrap;gap:8px;justify-content:safe center;overflow-x:auto;scrollbar-width:none;padding:2px;margin:0}
 .rd-feed .feedcats::-webkit-scrollbar{display:none}
-.rd-feed .feedcats .chip{flex:none;min-height:38px;padding:0 13px;font-size:13.5px}
+.rd-feed .feedcats .chip{flex:none;min-height:38px;padding:0 13px;font-size:0.8438rem}
 .rd-feed .feedcats[hidden]{display:none}
 
 /* ---- The reel ---- */
@@ -43,7 +43,7 @@
 .rd-feed .reel:has(.rl-auto) .rl-top{top:64px}
 .rd-feed .rl-shade{background:linear-gradient(to bottom,rgba(0,0,0,.45),transparent 20%,transparent 50%,rgba(0,0,0,.75))}
 .rd-feed .rl-top{z-index:1}
-.rd-feed .rl-prompt{font-size:12.5px;font-weight:700}
+.rd-feed .rl-prompt{font-size:0.7812rem;font-weight:700}
 .rd-feed .rl-src{border-radius:var(--r-tag)}
 /* while the full player runs, YouTube shows its own title: only our Stop button stays on top */
 .rd-feed .rl-top:has([data-curstop]) .rl-prompt,.rd-feed .rl-top:has([data-curstop]) .rl-src{display:none}
@@ -66,7 +66,7 @@
   .rd-feed .rl-shade{border-radius:var(--r-panel)}
   .rd-feed .rl-sheet{border-radius:var(--r-panel)}
   .rd-feed .rl-acts,.rd-feed .rl-acts.playing{top:auto;bottom:0;right:-72px;width:60px;gap:12px}
-  .rd-feed .rl-acts .rl-a{min-width:60px;color:var(--mute);text-shadow:none;font-size:12px;font-weight:700;gap:4px;text-decoration:none}
+  .rd-feed .rl-acts .rl-a{min-width:60px;color:var(--mute);text-shadow:none;font-size:0.75rem;font-weight:700;gap:4px;text-decoration:none}
   .rd-feed .rl-acts .rl-a svg{width:48px;height:48px;padding:12px;box-sizing:border-box;border-radius:50%;background:var(--card);border:1.5px solid var(--rule);color:var(--blue);filter:none;transition:background-color 150ms var(--ease),border-color 150ms var(--ease),transform 150ms var(--ease)}
   .rd-feed .rl-acts .rl-a:hover svg{border-color:var(--blue)}
   .rd-feed .rl-acts .rl-a.love svg{stroke:var(--blue)}
@@ -79,7 +79,7 @@
 
 /* ---- Coming up: real Caravan events beside the reel ---- */
 .rd-fnext{position:sticky;top:96px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.rd-fnext h2{margin:0;font-family:var(--display);font-weight:800;font-size:28px;line-height:1;color:var(--blue)}
+.rd-fnext h2{margin:0;font-family:var(--display);font-weight:800;font-size:1.75rem;line-height:1;color:var(--blue)}
 .rd-fnext>.rd-note{margin:0 0 4px}
 .rd-fnext ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .rd-fn{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start;padding:14px;border:1px solid var(--rule);border-radius:var(--r-card);background:var(--paper)}
@@ -87,11 +87,11 @@
 .rd-fn .date b{font-size:21px}.rd-fn .date small{font-size:10px}
 .rd-fn .date:after{display:none}
 .rd-fn-b{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
-.rd-fn-t{padding:0;border:0;background:none;color:var(--ink);font:700 15px/1.3 var(--body);text-align:left;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rd-fn-t{padding:0;border:0;background:none;color:var(--ink);font:700 0.9375rem/1.3 var(--body);text-align:left;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rd-fn-t:hover{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .rd-fn-t:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:2px}
-.rd-fn small{font-size:13px;color:var(--mute);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.rd-fn .rd-toggle{margin-top:6px;min-height:36px;font-size:13.5px}
+.rd-fn small{font-size:0.8125rem;color:var(--mute);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rd-fn .rd-toggle{margin-top:6px;min-height:36px;font-size:0.8438rem}
 .rd-fnext>.rd-link{align-self:flex-start}
 
 /* ---- Tablets: two columns, no events column ---- */
@@ -112,18 +112,18 @@
   /* stories: gold → red → blue ring for today and new messages; no pulsing */
   .rd-feed .mstories{gap:12px;padding:2px 2px 6px}
   .rd-feed .mst{width:64px;gap:5px;min-height:44px}
-  .rd-feed .mst b{font-size:12.5px;font-weight:600;color:var(--ink)}
+  .rd-feed .mst b{font-size:0.7812rem;font-weight:600;color:var(--ink)}
   .rd-feed .mst-ring{width:62px;height:62px;padding:2.5px}
   .rd-feed .mst.me .mst-ring,.rd-feed .mst.new .mst-ring{animation:none;background:conic-gradient(from 200deg,var(--gold),var(--red),var(--blue),var(--gold))}
   .rd-feed .mst.me.done .mst-ring{background:var(--rule)}
   .rd-feed .mst.new b{font-weight:800}
-  .rd-feed .mst-ring>i{width:22px;height:22px;font-size:12px;background:var(--blue-fill)}
+  .rd-feed .mst-ring>i{width:22px;height:22px;font-size:0.75rem;background:var(--blue-fill)}
   .rd-feed .mst.me:not(.done) .mst-ring>i{background:var(--red-fill)}
   .rd-feed .mst:focus-visible{outline:none}
   .rd-feed .mst:focus-visible .mst-ring{outline:3px solid var(--gold);outline-offset:2px}
   /* tabs: two underline tabs (Saved, Tagged and My journal open from You) */
   .rd-ftabs{flex-direction:row;justify-content:center;gap:28px;padding:0;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none}
-  .rd-ftabs button{flex:none;min-height:44px;padding:0 2px;border-radius:0;background:none!important;color:var(--mute);font-size:16px;font-weight:700}
+  .rd-ftabs button{flex:none;min-height:44px;padding:0 2px;border-radius:0;background:none!important;color:var(--mute);font-size:1rem;font-weight:700}
   .rd-ftabs button[aria-selected=true]{color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue)}
   .rd-ftabs button:focus-visible{outline-offset:-3px}
   .rd-ftabs [data-ftab=saved]:not([aria-selected=true]),.rd-ftabs [data-ftab=tagged]:not([aria-selected=true]),.rd-ftabs [data-ftab=mine]:not([aria-selected=true]){display:none}

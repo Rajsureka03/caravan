@@ -72,8 +72,9 @@ Par Avion stays the look. On top of it, every UI change follows Apple's Human In
 universal (the installed `apple-hig` skill in `.agents/skills/apple-hig/`, web guidance in its `references/beyond-apple/web.md`):
 - **Tap targets:** at least 44 × 44px on phones (≤760px); at least 24 × 24px everywhere (WCAG 2.5.8). Small text links get an
   invisible 44px hit area (see `redesign/70-hig.css`) instead of looking bigger.
-- **Text size:** nothing below 11px for real text (decorative captions inside stamp art are exempt). Text should grow with the
-  reader's text-size setting: new CSS uses rem for font sizes (the existing px sizes are being converted separately).
+- **Text size:** nothing below 11px for real text (decorative captions inside stamp art are exempt). Text grows with the
+  reader's text-size setting: all font sizes are rem (checked at 200%); only fixed chrome and drawings (top bar, phone tab
+  bar, date postmarks, avatars, badges, stamp captions) keep px, as Apple's own bars cap Dynamic Type.
 - **Hierarchy and labels:** one clear purpose per screen; every control has a name screen readers announce; meaning never
   depends on colour alone; specific button labels, plain language, no blame in errors.
 - **Motion:** respect prefers-reduced-motion. **Feedback:** every action shows its result.
