@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Caravan agent hours: wakes the CEO, Community & Growth, Product Engineer, Product, Design and Sales agents in Paperclip
-# (run hourly 8-11 AM by launchd, com.caravan.agent-hours). Only wakes an agent that has open tasks.
+# (run every 30 minutes, around the clock, by launchd com.caravan.agent-hours; founder's request Nov 23, 2026).
+# Only wakes an agent that has open tasks and isn't already working.
 # At the 8 AM run it also files a "Morning review" task for the CEO listing work finished in the last 24 hours (Nov 23, 2026).
 API=http://127.0.0.1:3100/api
 CO=15bdcf4a-08f3-497f-8b1c-01059c7f6ad8
@@ -8,7 +9,7 @@ AGENTS=(8d8e4e7d-3daf-4bd8-8411-a21a2b2c812a 7655d800-0231-4496-be48-fd78ee691b3
 CEO=8d8e4e7d-3daf-4bd8-8411-a21a2b2c812a
 export PATH=$HOME/.local/nodejs/node-v26.13.0-darwin-arm64/bin:/usr/bin:/bin:/usr/sbin:/sbin:$HOME/.local/bin
 log() { print -r -- "$(date '+%Y-%m-%d %H:%M') $*" >> $HOME/caravan-agent-hours/wake.log; }
-H=$(date +%H); if (( 10#$H < 8 || 10#$H >= 12 )); then log "outside 8-12, skipped"; exit 0; fi
+H=$(date +%H); M=$(date +%M)   # 24/7 since Nov 23, 2026 (was 8-12 only)
 if ! curl -s -m 5 $API/health | grep -q '"status":"ok"'; then
   log "Paperclip not running; starting it"
   (cd $HOME && PAPERCLIP_NO_BROWSER=1 nohup npx --yes paperclipai@2026.1117.0 run >> $HOME/caravan-agent-hours/paperclip.log 2>&1 &)
@@ -16,7 +17,7 @@ if ! curl -s -m 5 $API/health | grep -q '"status":"ok"'; then
   curl -s -m 5 $API/health | grep -q '"status":"ok"' || { log "Paperclip did not start"; exit 1; }
 fi
 ISSUES=$(curl -s -m 20 "$API/companies/$CO/issues")
-if (( 10#$H == 8 )); then   # morning review for the CEO: finished team work from the last 24 hours (not member questions)
+if (( 10#$H == 8 && 10#$M < 30 )); then   # morning review for the CEO: finished team work from the last 24 hours (not member questions)
   BODY=$(print -r -- "$ISSUES" | /usr/bin/python3 -c "
 import sys,json,datetime
 d=json.load(sys.stdin); d=d.get('items',d) if isinstance(d,dict) else d

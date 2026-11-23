@@ -79,7 +79,7 @@ Settings before the change: `backups/paperclip-instance-settings-20261119-1716.j
 CEO, Product Engineer and Community & Growth stay paused (they run with every permission approved).
 
 ## Agent hours (Nov 20, 2026)
-The CEO, Community & Growth and Product Engineer agents work **8 AM–12 PM every day** on the founder's Mac:
+The CEO, Community & Growth and Product Engineer agents work **around the clock** on the founder's Mac (24/7 since Nov 23, 2026; was 8 AM–12 PM):
 launchd job `com.caravan.agent-hours` runs `agent-hours/wake.sh` at 8, 9, 10 and 11 AM. It starts Paperclip if it
 isn't running and wakes only agents that have open (todo / in progress) tasks; log in `~/caravan-agent-hours/wake.log`.
 Assigning a task doesn't wake an agent by itself, so new tasks are picked up at the next hour in the window.
@@ -114,7 +114,7 @@ baseRevisionId}`. Member Help's instructions live in `member-help/agent.mjs` (SY
   messaging or scraping.
 - Job descriptions: `agents/ceo.md`, `product.md`, `design.md`, `product-engineer.md`, `community-growth.md`, `sales.md`
   (loaded into Paperclip; backups of the previous CEO and Community & Growth versions in `backups/`).
-- `agent-hours/wake.sh` now wakes all six (8–11 AM, only with open tasks) and at 8 AM files a "Morning review" task for the
+- `agent-hours/wake.sh` now wakes all six (every 30 minutes, 24/7 since Nov 23, 2026; only agents with open tasks that are not already working) and at 8 AM files a "Morning review" task for the
   CEO listing work finished in the last 24 hours.
 
 ## Arena prototype track (Nov 23, 2026, founders' decision)
