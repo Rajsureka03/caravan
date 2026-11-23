@@ -24,7 +24,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 
 const TOOL_NAMES = new Set(['find_events', 'find_jobs', 'find_listings', 'find_places', 'find_services', 'find_people', 'find_posts',
   'send_message', 'request_meetup', 'connect_with', 'rsvp_event', 'register_event', 'invite_to_event', 'apply_job', 'mark_job_applied',
-  'save_post', 'send_photo', 'share_post', 'request_service', 'open_page', 'ask_team', 'create_listing', 'add_resume', 'find_strong_jobs', 'tailor_resume']);
+  'save_post', 'send_photo', 'share_post', 'request_service', 'open_page', 'ask_team', 'create_listing', 'add_resume', 'find_strong_jobs', 'tailor_resume', 'ask_school_advisor']);
 const MAX_BODY = 600 * 1024, MAX_MESSAGES = 60, MAX_CONTEXT = 24000, PER_MIN = 20, PER_DAY = 300;
 const hits = new Map<string, number[]>();
 

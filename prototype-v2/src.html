@@ -2461,7 +2461,7 @@ function university() {
   $('#uninext').onclick = go;
   if ($('#uniskip')) $('#uniskip').onclick = () => { S.uni = []; save(); location.hash = '#join'; };
 }
-const uniProfile = () => { const L = S.uni || []; return `<div class="uniprof"><b>Universities</b>${L.length ? `<ul>${L.map(u => `<li><span>${esc(u.n)}</span><span class="tag">${esc(uniLabel(u.status))}</span></li>`).join('')}</ul>` : '<p>None added yet.</p>'}<a href="#school">${L.length ? 'Edit your schools' : 'Add a school you’re interested in'}</a></div>`; };
+const uniProfile = () => { const L = S.uni || []; return `<div class="uniprof"><b>Universities</b>${L.length ? `<ul>${L.map(u => `<li><span>${esc(u.n)}</span><span class="tag">${esc(uniLabel(u.status))}</span></li>`).join('')}</ul>` : '<p>None added yet.</p>'}<a href="#school">${L.length ? 'Edit your schools' : 'Add a school you’re interested in'}</a>${L.length ? `<button type="button" class="rd-link" data-advopen="${esc(L[0].n)}">Ask ${esc(L[0].n)}’s advisor</button>` : ''}</div>`; };
 
 // ================= ACCOUNT =================
 const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
@@ -6352,6 +6352,85 @@ function strongOpen(opener) {
   box.querySelector('[data-kitx]').focus();
 }
 document.addEventListener('click', e => { const s2 = e.target.closest && e.target.closest('[data-stopen]'); if (s2) { e.preventDefault(); strongOpen(s2); } });
+// --- School advisor (Nov 23, 2026): answers from one school's own .edu website (POST /api/advisor, website only) ---
+// The card is Caravan's own drawing: a light school theme, a generic campus building and an advisor character. No
+// official mascots, logos or wordmarks, and nothing that suggests the school endorses Caravan.
+const ADV = { hist: {}, school: null };
+const advDomain = w => { const s = String(w || '').toLowerCase().replace(/^https?:\/\//, '').split(/[/?#:]/)[0].replace(/^www\./, ''); if (!s.endsWith('.edu')) return ''; const p = s.split('.'); return p.slice(-2).join('.'); };
+const advSchools = () => (S.uni || []).map(u => SCHOOLS.find(x => x.id === u.id)).filter(Boolean);
+function advFind(q) { q = String(q || '').trim().toLowerCase(); if (!q) return null;
+  return SCHOOLS.find(x => x.n.toLowerCase() === q) || SCHOOLS.find(x => (x.alias || '').toLowerCase().split(/[,;|]/).map(a => a.trim()).includes(q)) || SCHOOLS.find(x => x.n.toLowerCase().includes(q)) || null; }
+const ADV_THEMES = [['#1F3D8C', '#F6C342'], ['#7A1F2B', '#E8B23A'], ['#1E5B3A', '#F2C14E'], ['#B4471B', '#F7F9FC'], ['#A3162B', '#F3E6C8'], ['#4B2A86', '#F6C342'], ['#1F4FA8', '#F08A24'], ['#23262E', '#D4A62A']];
+function advCard(sc) {
+  const h = hashN(sc.n), [c1, c2] = ADV_THEMES[h % ADV_THEMES.length], kind = (h >> 3) % 4, dom = advDomain(sc.web) || 'no .edu site';
+  const bld = [
+    `<rect x="170" y="60" width="80" height="150" fill="${c1}" opacity=".18"/><rect x="186" y="40" width="48" height="30" fill="${c1}" opacity=".22"/><path d="M186 40l24-26 24 26z" fill="${c1}" opacity=".25"/><circle cx="210" cy="92" r="14" fill="none" stroke="${c1}" stroke-opacity=".35" stroke-width="4"/>`,
+    `<rect x="110" y="120" width="200" height="90" fill="${c1}" opacity=".16"/><path d="M130 120a80 60 0 0 1 160 0z" fill="${c1}" opacity=".22"/><rect x="205" y="40" width="10" height="24" fill="${c1}" opacity=".3"/>`,
+    `<rect x="95" y="110" width="230" height="100" fill="${c1}" opacity=".16"/>${[0, 1, 2, 3, 4].map(i => `<path d="M${112 + i * 42} 210v-50a17 17 0 0 1 34 0v50z" fill="#fff" opacity=".35"/>`).join('')}<path d="M85 110l125-46 125 46z" fill="${c1}" opacity=".22"/>`,
+    `<rect x="182" y="48" width="56" height="162" fill="${c1}" opacity=".18"/><path d="M182 48l28-38 28 38z" fill="${c1}" opacity=".26"/>${[0, 1, 2].map(i => `<rect x="196" y="${76 + i * 40}" width="28" height="22" rx="11" fill="#fff" opacity=".35"/>`).join('')}`
+  ][kind];
+  const title = esc(sc.n.length > 34 ? sc.n.slice(0, 33) + '…' : sc.n);
+  return `<svg class="adv-card" viewBox="0 0 420 500" role="img" aria-label="${esc(sc.n)} advisor card, Caravan illustration">
+    <defs><linearGradient id="advbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c2}" stop-opacity=".55"/><stop offset="1" stop-color="#F7F9FC"/></linearGradient></defs>
+    <rect x="6" y="6" width="408" height="488" rx="22" fill="url(#advbg)" stroke="${c1}" stroke-width="4"/>
+    <g>${bld}</g>
+    <g transform="translate(210 268)">
+      <path d="M-92 140c4-70 40-104 92-104s88 34 92 104z" fill="${c1}"/>
+      <path d="M-92 140c4-70 40-104 92-104s88 34 92 104z" fill="none" stroke="${c2}" stroke-width="5"/>
+      <path d="M-26 38l26 22 26-22" fill="none" stroke="${c2}" stroke-width="6" stroke-linejoin="round"/>
+      <text x="0" y="122" text-anchor="middle" font-family="Big Shoulders Display, system-ui, sans-serif" font-weight="900" font-size="58" fill="${c2}" stroke="#fff" stroke-width="2" paint-order="stroke">01</text>
+      <circle cx="0" cy="-16" r="46" fill="#C98F64"/><path d="M-46-22c4-36 88-36 92 0-14-14-30-18-46-18s-32 4-46 18z" fill="#2A1A12"/>
+      <circle cx="-16" cy="-14" r="5" fill="#16181D"/><circle cx="16" cy="-14" r="5" fill="#16181D"/><path d="M-14 10q14 12 28 0" fill="none" stroke="#16181D" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M-30 44l-22 58" stroke="#D7262E" stroke-width="5"/><rect x="-66" y="98" width="24" height="30" rx="4" fill="#F7F9FC" stroke="#1F3D8C" stroke-width="2.5"/>
+    </g>
+    <g transform="translate(300 300)"><path d="M0 0h86v34q0 24-43 40-43-16-43-40z" fill="#1E5B3A" stroke="#F7F9FC" stroke-width="3"/><text x="43" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="12" fill="#fff">ANSWERS</text><text x="43" y="38" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="12" fill="#fff">FROM .EDU</text></g>
+    <rect x="22" y="412" width="376" height="66" rx="12" fill="${c1}"/>
+    <text x="210" y="442" text-anchor="middle" font-family="Big Shoulders Display, system-ui, sans-serif" font-weight="900" font-size="24" fill="#fff">${title}</text>
+    <text x="210" y="466" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="14" fill="${c2}">International advisor · ${esc(dom)}</text>
+  </svg>`;
+}
+function advBody(text) {
+  const lines = String(text || '').split(/\n+/).map(l => l.trim()).filter(Boolean); let html = '', list = [];
+  const flush = () => { if (list.length) { html += `<ul>${list.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`; list = []; } };
+  for (const l of lines) { if (/^[-•*]\s+/.test(l)) list.push(l.replace(/^[-•*]\s+/, '')); else { flush(); html += `<p>${esc(l.replace(/\*\*/g, ''))}</p>`; } }
+  flush(); return html;
+}
+function advRender(box) {
+  const sc = ADV.school, dom = sc ? advDomain(sc.web) : '', mine = advSchools(), H = sc ? (ADV.hist[sc.id] || []) : [];
+  box.innerHTML = `${KIT_X}<h2 id="kit-h">School advisor</h2>
+    <p class="kit-co">Answers only from the school’s own .edu website, with the pages it used. Not an official school service; for your own visa case, confirm with your school’s international student office (DSO).</p>
+    <div class="adv-pick"><label for="adv-q-school">School</label><input id="adv-q-school" list="adv-list" autocomplete="off" placeholder="Type a school, e.g. Georgia Tech" value="${sc ? esc(sc.n) : ''}"><datalist id="adv-list">${(mine.length ? mine : []).map(x => `<option value="${esc(x.n)}">`).join('')}</datalist><button type="button" class="btn small ghost" data-advset>Use this school</button></div>
+    ${sc ? `<div class="adv-wrap">${advCard(sc)}<div class="adv-chat">
+      ${!dom ? `<p class="kit-msg">${esc(sc.n)} doesn’t list a .edu website in Caravan’s school data, so the advisor can’t answer for it.</p>` : `
+      <ol class="adv-log" aria-live="polite">${H.map(t => `<li class="adv-q">${esc(t.q)}</li><li class="adv-a">${t.err ? `<p class="kit-msg">${esc(t.err)}</p>` : t.a == null ? '<p class="kit-msg">Searching ' + esc(dom) + '…</p>' : advBody(t.a) + (t.cites && t.cites.length ? `<p class="adv-src">Sources on ${esc(dom)}:</p><ul class="adv-cites">${t.cites.map(c => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title)}</a></li>`).join('')}</ul>` : `<p class="adv-src">No ${esc(dom)} page was cited for this answer.</p>`) + (t.next && t.next.length ? `<div class="chips adv-next">${t.next.map(n => `<button type="button" class="chip" data-advq="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '')}</li>`).join('') || `<li class="adv-empty"><p>Ask about admissions, your I-20 and proof of funds, F-1 rules, CPT and OPT, English tests, tuition, housing or campus jobs at ${esc(sc.n)}.</p><div class="chips">${['What does the I-20 need for proof of funds?', 'Can I work on campus as an F-1 student?', 'How do I apply for OPT?'].map(n => `<button type="button" class="chip" data-advq="${esc(n)}">${esc(n)}</button>`).join('')}</div></li>`}</ol>
+      ${SRV() ? `<form class="adv-ask" data-advform><label class="sr" for="adv-in">Your question for ${esc(sc.n)}</label><input id="adv-in" maxlength="600" autocomplete="off" placeholder="Ask ${esc(sc.n)}…"><button class="btn small" type="submit">Ask</button></form>`
+        : `<p class="kit-msg">The school advisor searches the school’s website, so it runs on the Caravan website: <a href="https://caravan.rajsureka03.workers.dev" target="_blank" rel="noopener">caravan.rajsureka03.workers.dev</a></p>`}`}
+    </div></div>` : `<p class="kit-msg">${mine.length ? 'Pick one of your schools above, or type another.' : 'Type a school above. Add your schools in Profile to see them first.'}</p>`}`;
+}
+async function advAsk(box, q) {
+  const sc = ADV.school; if (!sc || !q) return; const dom = advDomain(sc.web); if (!dom || !SRV()) return;
+  const H = ADV.hist[sc.id] = ADV.hist[sc.id] || []; const t = { q: String(q).slice(0, 600), a: null }; H.push(t); advRender(box);
+  const keepFocus = () => { const i = box.querySelector('#adv-in') || box.querySelector('[data-kitx]'); if (i) i.focus({ preventScroll: true }); }; keepFocus();
+  try {
+    const r = await fetch('/api/advisor', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ school: { name: sc.n, domain: dom }, question: t.q, history: H.filter(x => x !== t && x.a).slice(-3).map(x => ({ q: x.q, a: x.a })) }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) t.err = j.error === 'busy' || j.error === 'daily_limit' ? 'Too many questions right now; try again later.' : j.error === 'not_configured' ? 'The school advisor isn’t switched on yet.' : j.error === 'refusal' ? 'The advisor can’t help with that question.' : 'Couldn’t reach the advisor. Try again in a moment.';
+    else { t.a = j.answer || ''; t.cites = j.citations || []; t.next = j.followups || []; }
+  } catch (e) { t.err = 'Couldn’t reach the advisor. Check your connection.'; }
+  if (document.body.contains(box)) { advRender(box); const log = box.querySelector('.adv-log'); if (log) log.lastElementChild && log.lastElementChild.scrollIntoView({ block: 'nearest' }); keepFocus(); }
+}
+function advOpen(opener, schoolName, question) {
+  RS.opener = opener || RS.opener;
+  const mine = advSchools(); ADV.school = (schoolName && advFind(schoolName)) || ADV.school || mine[0] || null;
+  const box = kitHost('kit-wide adv-box'); advRender(box);
+  box.addEventListener('click', e => { const q = e.target.closest('[data-advq]'); if (q) advAsk(box, q.dataset.advq);
+    if (e.target.closest('[data-advset]')) { const v = box.querySelector('#adv-q-school').value, f = advFind(v); if (f) { ADV.school = f; advRender(box); const i = box.querySelector('#adv-in'); if (i) i.focus(); } else toast('No school found by that name. Try its full name.'); } });
+  box.addEventListener('submit', e => { if (!e.target.closest('[data-advform]')) return; e.preventDefault(); const i = box.querySelector('#adv-in'); const v = i.value.trim(); if (v) { i.value = ''; advAsk(box, v); } });
+  box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'adv-q-school') { e.preventDefault(); box.querySelector('[data-advset]').click(); } });
+  if (question && ADV.school) advAsk(box, question);
+  (box.querySelector('#adv-in') || box.querySelector('#adv-q-school') || box.querySelector('[data-kitx]')).focus();
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-advopen]'); if (b) { e.preventDefault(); advOpen(b, b.dataset.advopen || ''); } });
 // --- a resume tailored to one job ---
 const RS_TR = {};
 function rsTailoredText(t, p) {
@@ -6478,6 +6557,12 @@ function cbActionTools() {
         if (!resumeOf()) { CB.acts.push({ k: 'rs', j: -1 }); return { needs_resume: true, note: 'Ask the member to upload their resume with the card shown in this chat.' }; }
         const list = await rsStrong();
         return { jobs: list.map(m => { const j = DATA.jobs[m.i]; return { ref: cbKeep('j:' + m.i, { k: 'j', t: j.title, sub: j.company + ' · ' + j.loc + ' · ' + j.type, tag: 'Strong fit', url: safeUrl(j.apply_url) }), title: j.title, company: j.company, location: j.loc, type: j.type, why: m.why }; }) }; } },
+    { name: 'ask_school_advisor', description: 'Open the school advisor, which answers international-student questions (admissions, I-20 and proof of funds, F-1/J-1, CPT/OPT, English tests, tuition, housing, campus jobs) using only that school\'s own .edu website, with sources. Use for school-specific policy questions instead of answering from memory. Omit school to use the member\'s own school.',
+      inputSchema: { type: 'object', properties: { school: { type: 'string', description: 'School name as the member said it, e.g. "Georgia Tech". Omit for the member\'s school.' }, question: { type: 'string', description: 'The member\'s question, in their words.' } }, required: ['question'] },
+      execute(i) { const sc = (i.school && advFind(i.school)) || advSchools()[0]; if (!sc) return { opened: false, note: 'No school found. Ask which school they mean, or open the advisor so they can pick one.' };
+        if (!advDomain(sc.web)) return { opened: false, school: sc.n, note: 'This school has no .edu website in Caravan\'s data, so the advisor cannot answer for it.' };
+        CB.after = () => advOpen(null, sc.n, String(i.question || '')); CB.acts.push({ k: 'a', t: sc.n + ' advisor', sub: 'Answers from ' + advDomain(sc.web) + ' · opening now', href: '#profile', tag: 'Advisor' });
+        return { opened: true, school: sc.n, domain: advDomain(sc.web), note: 'The advisor window answers with sources from the school site. Tell the member briefly; do not answer the policy question yourself.' }; } },
     { name: 'tailor_resume', description: 'Open a resume tailored to one job (the member\'s real experience reordered and reworded for it, downloadable as a PDF). Needs a ref from find_jobs or find_strong_jobs.',
       inputSchema: { type: 'object', properties: { ref: { type: 'string' } }, required: ['ref'] },
       execute(i) { const ref = String(i.ref || ''), n = +ref.replace(/^j:/, ''), j = (DATA.jobs || [])[n]; if (!j || !CB.refs[ref]) throw new Error('Unknown job ref; search with find_jobs or find_strong_jobs first.');

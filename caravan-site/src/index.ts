@@ -7,8 +7,9 @@ import { handleGuide, type GuideEnv } from '../../preview-site/src/routes/guide'
 import { handleTeam, type TeamEnv } from './team';
 import { handleResume, type ResumeEnv } from '../../preview-site/src/routes/resume';
 import { handleCopilot, type CopilotEnv } from '../../preview-site/src/routes/copilot';
+import { handleAdvisor, type AdvisorEnv } from '../../preview-site/src/routes/advisor';
 
-type Env = ShareEnv & SocialEnv & VoiceEnv & GuideEnv & TeamEnv & ResumeEnv & CopilotEnv & { ASSETS: { fetch(req: Request): Promise<Response> } };
+type Env = ShareEnv & SocialEnv & VoiceEnv & GuideEnv & TeamEnv & ResumeEnv & CopilotEnv & AdvisorEnv & { ASSETS: { fetch(req: Request): Promise<Response> } };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 export default {
@@ -18,6 +19,7 @@ export default {
     if (p.startsWith('/s/')) return handleSharePage(req, env, url);                                // a shared photo/video page
     if (p.startsWith('/api/social/')) return handleSocial(req, env, url);                           // Instagram posting (needs its secrets); Twilio stays off
     if (p === '/api/copilotkit' || p.startsWith('/api/copilotkit/')) return handleCopilot(req, env, url);   // Ask Caravan on CopilotKit (Nov 22, 2026)
+    if (p === '/api/advisor') return handleAdvisor(req, env, url);   // School advisor: answers from one school's .edu site (Nov 23, 2026)
     if (p === '/api/guide') return handleGuide(req, env, url);                                     // Ask Caravan agent (needs ANTHROPIC_API_KEY)
     if (p === '/api/voice' || p === '/api/where') return handleVoice(req, env, url);               // speech to text; approximate city
     if (p === '/api/resume') return handleResume(req, env, url);                                   // Apply Kit: read a resume, tailor answers to a job
