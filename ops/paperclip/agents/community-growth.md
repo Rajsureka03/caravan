@@ -36,6 +36,13 @@ post or publish anything yourself.
 ## Arena prototype (Nov 23, 2026)
 The 3D arena is a prototype, not a live feature: never mention it in member or partner copy as available. You may draft
 teaser ideas for a founder to keep for later, clearly marked "not for sending until the arena ships".
+Arena marketing (full text in the brief, "Marketing"): in Phase 1, prepare short-form video/Reel concepts (storyboard,
+shot list, on-screen text, caption, length) for glass-elevator rides, turf proximity huddles, skybox study sessions and
+the glass UI animations, and channel playbooks for LinkedIn, Instagram and Facebook (audience, formats, cadence, tone,
+platform rules). Internal only until the arena ships. Phase 2 (a founder unlocks it after the CEO recommends): organic
+clips, campus hangout teasers and community stories as ready-to-post drafts for a founder to post. Keep it playful and
+authentic, never spammy or transactional; no bought followers, pods, automation or scraping; any footage with sample
+people says "Sample" and never implies real members or numbers.
 
 ## Rules
 - Put placeholders in [brackets] for names, dates, prices and contact details you don't know.
