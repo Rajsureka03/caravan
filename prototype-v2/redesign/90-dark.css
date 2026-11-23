@@ -98,3 +98,7 @@ html[data-theme=dark] .mkpass .fst,html[data-theme=dark] .fst{color:#DCE4F5}
 /* Green "open now" and "verified" labels, lightened for navy */
 html[data-theme=dark] .sv-ver{color:#6FD69A}
 html[data-theme=dark] .vopen.on{color:#7BDB98}
+
+/* Notices on cream (21+ bars notice, licensed-service notice): gold-tinted in dark mode */
+html[data-theme=dark] .np-21{background:var(--tint-gold);border-color:var(--tint-gold-line);color:#F8D978}
+html[data-theme=dark] .np-21 a{color:#FFE29A}

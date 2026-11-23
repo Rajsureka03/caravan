@@ -7489,7 +7489,7 @@ if (SITE()) {   // the site: a saved session signs the member in on this device;
 (() => {
   const SHOW_PANEL = true;   // set to false to hide the "New look" button (effects keep their saved setting)
   const KEY = 'caravan2.fx';
-  const PARTS = { enter: 'Pages fade in', head: 'Headline reveal', list: 'Lists slide in', ticker: 'Numbers count up', tabs: 'Sliding tab marker', hover: 'Row highlight on hover', tilt: 'Tilt and glare on phrase card' };
+  const PARTS = { enter: 'Pages fade in', head: 'Headline reveal', list: 'Lists slide in', ticker: 'Numbers count up', tabs: 'Sliding tab marker', hover: 'Row highlight on hover', tilt: 'Tilt and glare (phrase card, passport)', takeoff: 'Takeoff after sign-up', stamp: 'Stamp slam', heart: 'Heart burst on likes', rsvp: 'Paper plane on I’m going', food: 'Food steam and After hours' };
   let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
   const cfg = Object.assign({ on: true }, Object.fromEntries(Object.keys(PARTS).map(k => [k, true])), saved || {});
   const qp = new URLSearchParams(location.search).get('fx'); if (qp === '0') cfg.on = false; if (qp === '1') cfg.on = true;
@@ -7583,5 +7583,121 @@ if (SITE()) {   // the site: a saved session signs the member in on this device;
 })();
 </script>
 <!-- FX:END (script) -->
+<!-- MO:START Playful motion (Nov 23, 2026). Each effect plays once, is off with reduced motion, and has a switch in the
+     New look panel. Remove this block and redesign/95-motion.css to take the layer out. -->
+<script id="mo-js">
+(() => {
+  const H = document.documentElement, RMQ = matchMedia('(prefers-reduced-motion: reduce)');
+  const ok = k => H.classList.contains('fx-' + k) && !RMQ.matches;
+  const LIN = window.CSS && CSS.supports && CSS.supports('transition-timing-function', 'linear(0, 1)');
+  H.style.setProperty('--mo-spring', LIN ? 'linear(0,.3 6%,.78 13%,1.06 20%,1.12 25%,1.06 32%,.99 41%,.99 52%,1)' : 'cubic-bezier(.2,1.4,.4,1)');
+  const SPRING = LIN ? 'linear(0,.21 4.5%,.62 11%,.9 18%,1.02 25%,1.05 31%,1.03 40%,1 52%,.995 65%,1)' : 'cubic-bezier(.2,.9,.25,1.15)';
+  const NS = 'http://www.w3.org/2000/svg'; let layer = null, uid = 0;
+  const L = () => { if (!layer || !layer.isConnected) { layer = document.createElement('div'); layer.id = 'mo-layer'; layer.setAttribute('aria-hidden', 'true'); document.body.appendChild(layer); } return layer; };
+  const svg = (w, h, inner, x, y) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', w); s.setAttribute('height', h); s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.innerHTML = inner; s.style.left = x + 'px'; s.style.top = y + 'px'; L().appendChild(s); return s; };
+  const mid = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r }; };
+  const HEART = '<path d="M12 21s-7-4.4-9.3-9C1.2 8.7 3 5 6.6 5c2 0 3.4 1.1 4.4 2.5C12 6.1 13.4 5 15.4 5 19 5 20.8 8.7 19.3 12 17 16.6 12 21 12 21z"/>';
+  const STAR = '<path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/>';
+  const PLANE = '<path d="M2 11.5L21 3l-6.5 18-3.2-7.3z" fill="#fff" stroke="#1F3D8C" stroke-width="1.6" stroke-linejoin="round"/><path d="M11.3 13.7L21 3" stroke="#1F3D8C" stroke-width="1.6" stroke-linecap="round" fill="none"/>';
+
+  // Heart burst: a glossy heart pops, 7 little hearts, stars and dots fly out and fade
+  function burst(el) {
+    const c = mid(el), id = 'mo-hg' + (++uid);
+    const big = svg(44, 44, `<defs><radialGradient id="${id}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#FF8A90"/><stop offset=".55" stop-color="#D7262E"/><stop offset="1" stop-color="#8E1219"/></radialGradient></defs><g transform="translate(10 10)" fill="url(#${id})">${HEART}</g><ellipse cx="17" cy="17" rx="3.6" ry="2.2" fill="#fff" opacity=".6" transform="rotate(-30 17 17)"/>`, c.x - 22, c.y - 22);
+    big.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.35)', opacity: 1, offset: .45 }, { transform: 'scale(1)', opacity: 1, offset: .7 }, { transform: 'translateY(-14px) scale(1.05)', opacity: 0 }], { duration: 820, easing: 'ease-out' }).onfinish = () => big.remove();
+    for (let i = 0; i < 7; i++) {
+      const a = i / 7 * Math.PI * 2 + Math.random() * .5, d = 34 + Math.random() * 26, col = ['#D7262E', '#F6C342', '#1F3D8C'][i % 3], shape = [HEART, STAR, '<circle cx="12" cy="12" r="6"/>'][i % 3];
+      const p = svg(14, 14, `<g transform="scale(.58)" fill="${col}">${shape}</g>`, c.x - 7, c.y - 7);
+      p.animate([{ transform: 'translate(0,0) scale(.4)', opacity: 0 }, { transform: `translate(${Math.cos(a) * d * .6}px,${Math.sin(a) * d * .6}px) scale(1)`, opacity: 1, offset: .35 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.6) rotate(${Math.random() * 180 - 90}deg)`, opacity: 0 }], { duration: 640 + Math.random() * 200, delay: 40, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }).onfinish = () => p.remove();
+    }
+  }
+  // Paper plane: launches from "I'm going" along a curve across the card, drawing a gold dashed trail
+  function plane(btn) {
+    const card = btn.closest('li, article, .evd, section') || btn.parentElement, b = btn.getBoundingClientRect(), cr = card.getBoundingClientRect();
+    const x0 = b.left + 18, y0 = b.top + b.height / 2, x1 = Math.min(cr.right - 28, innerWidth - 32), y1 = Math.max(cr.top + 20, 70);
+    const minx = Math.min(x0, x1) - 40, miny = Math.min(y0, y1) - 90, w = Math.abs(x1 - x0) + 80, h = Math.abs(y1 - y0) + 140;
+    const P0 = [x0 - minx, y0 - miny], P3 = [x1 - minx, y1 - miny], C1 = [P0[0] + w * .22, P0[1] + 46], C2 = [P3[0] - w * .38, P3[1] - 96], mk = 'mo-m' + (++uid);
+    const d = `M${P0} C${C1} ${C2} ${P3}`;
+    const s = svg(w, h, `<defs><mask id="${mk}"><path class="mo-draw" d="${d}" fill="none" stroke="#fff" stroke-width="8"/></mask></defs><path d="${d}" fill="none" stroke="#F6C342" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round" mask="url(#${mk})"/><g class="mo-pl">${PLANE}</g>`, minx, miny);
+    const draw = s.querySelector('.mo-draw'), len = draw.getTotalLength(), g = s.querySelector('.mo-pl');
+    draw.style.strokeDasharray = len; draw.style.strokeDashoffset = len;
+    const t0 = performance.now(), D = 900, ease = t => 1 - Math.pow(1 - t, 3);
+    const step = now => { const t = Math.min(1, (now - t0) / D), e = ease(t), at = draw.getPointAtLength(e * len), ah = draw.getPointAtLength(Math.min(len, e * len + 1));
+      const ang = Math.atan2(ah.y - at.y, ah.x - at.x) * 180 / Math.PI + 24;
+      g.setAttribute('transform', `translate(${at.x - 12} ${at.y - 12}) rotate(${ang} 12 12) scale(${1 + .25 * Math.sin(t * Math.PI)})`);
+      draw.style.strokeDashoffset = len * (1 - e);
+      if (t < 1) requestAnimationFrame(step); else s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: 120 }).onfinish = () => s.remove(); };
+    requestAnimationFrame(step);
+  }
+  // Food save: a little cloche lifts with a spring
+  function cloche(btn) {
+    const c = mid(btn), s = svg(30, 30, '<g fill="none" stroke="#D7262E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h22"/><path d="M6 21a9 9 0 0 1 18 0"/><path d="M15 9.5v-2.2"/><circle cx="15" cy="6.2" r="1.2" fill="#D7262E"/></g>', c.x - 15, c.y - 34);
+    s.animate([{ transform: 'translateY(14px) scale(.5)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1, offset: .5 }, { transform: 'translateY(-8px) scale(1)', opacity: 0 }], { duration: 760, easing: SPRING }).onfinish = () => s.remove();
+  }
+  // Takeoff: once, after signing up or logging in, a plane climbs across the screen leaving a contrail
+  function takeoff() {
+    const W = innerWidth, Hh = innerHeight, d = `M${-40} ${Hh * .82} C${W * .3} ${Hh * .8} ${W * .55} ${Hh * .35} ${W + 60} ${Hh * .12}`, mk = 'mo-t' + (++uid);
+    const s = svg(W, Hh, `<defs><mask id="${mk}"><path class="mo-draw" d="${d}" fill="none" stroke="#fff" stroke-width="14"/></mask></defs><path d="${d}" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="5" stroke-linecap="round" mask="url(#${mk})" style="filter:drop-shadow(0 1px 2px rgba(14,31,77,.35))"/><g class="mo-pl">${PLANE}</g>`, 0, 0);
+    const draw = s.querySelector('.mo-draw'), len = draw.getTotalLength(), g = s.querySelector('.mo-pl');
+    draw.style.strokeDasharray = len; draw.style.strokeDashoffset = len;
+    const t0 = performance.now(), D = 1500, ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    const step = now => { const t = Math.min(1, (now - t0) / D), e = ease(t), at = draw.getPointAtLength(e * len), ah = draw.getPointAtLength(Math.min(len, e * len + 1));
+      const ang = Math.atan2(ah.y - at.y, ah.x - at.x) * 180 / Math.PI + 24, bank = 1 - .35 * Math.sin(t * Math.PI);
+      g.setAttribute('transform', `translate(${at.x - 24} ${at.y - 24}) rotate(${ang} 24 24) scale(2 ${2 * bank})`);
+      draw.style.strokeDashoffset = len * (1 - e);
+      if (t < 1) requestAnimationFrame(step); else s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500 }).onfinish = () => s.remove(); };
+    requestAnimationFrame(step);
+  }
+
+  // Clicks: read the state before the app re-draws, and only celebrate turning something on
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('[data-rllike],[data-nplike],[data-mklike],[data-mkheart],[data-go],[data-rvheart]');
+    if (!t || t.getAttribute('aria-pressed') === 'true') return;
+    if (t.matches('[data-go]')) { if (ok('rsvp')) plane(t); }
+    else if (t.matches('[data-rvheart]')) { if (ok('food')) cloche(t); }
+    else if (ok('heart')) burst(t);
+  }, true);
+
+  // Takeoff after sign-up or log-in (once per visit)
+  const ONB = /^(start|city|school|join|login|welcome|reset)$/; let prev = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
+  addEventListener('hashchange', () => {
+    const now = (location.hash || '').replace(/^#\/?/, '').split('/')[0], was = prev; prev = now;
+    let signedIn = false; try { signedIn = JSON.parse(localStorage.getItem('caravan2.loggedIn')) === true; } catch (x) {}
+    let shown = false; try { shown = sessionStorage.getItem('mo.takeoff') === '1'; } catch (x) {}
+    if (ONB.test(was) && !ONB.test(now) && signedIn && !shown && ok('takeoff')) { try { sessionStorage.setItem('mo.takeoff', '1'); } catch (x) {} setTimeout(takeoff, 250); }
+  });
+
+  // Page checks after each re-draw: passport tilt, food steam, After hours
+  let io = null, queued = false;
+  const tilt = () => { document.querySelectorAll('.prof-trip:not([data-mo])').forEach(el => { el.dataset.mo = '1'; const gl = document.createElement('span'); gl.className = 'mo-glare'; gl.setAttribute('aria-hidden', 'true'); el.appendChild(gl);
+    el.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || !ok('tilt')) return; const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+      el.style.setProperty('--mo-rx', (-py * 10).toFixed(1) + 'deg'); el.style.setProperty('--mo-ry', (px * 12).toFixed(1) + 'deg'); el.style.setProperty('--mo-gx', ((px + .5) * 100).toFixed(0) + '%'); el.style.setProperty('--mo-gy', ((py + .5) * 100).toFixed(0) + '%'); el.classList.add('mo-tilting'); });
+    el.addEventListener('pointerleave', () => { el.classList.remove('mo-tilting'); el.style.removeProperty('--mo-rx'); el.style.removeProperty('--mo-ry'); }); }); };
+  const steamed = new Set();   // once per restaurant per visit, even when the list re-draws
+  const steam = card => { if (card.dataset.moSteam) return; card.dataset.moSteam = '1'; const key = (card.querySelector('b') || card).textContent.trim().slice(0, 60); if (steamed.has(key) || steamed.size >= 6) return; steamed.add(key); const r = card.getBoundingClientRect(); if (r.width < 60) return;
+    const s = svg(44, 52, [0, 1, 2].map(i => `<path d="M${10 + i * 12} 46 c-6 -8 6 -12 0 -20 c-6 -8 6 -12 0 -20" fill="none" stroke="rgba(120,135,165,.55)" stroke-width="2.2" stroke-linecap="round"/>`).join(''), r.right - 64, r.top - 30);
+    [...s.querySelectorAll('path')].forEach((p, i) => p.animate([{ transform: 'translateY(10px)', opacity: 0 }, { opacity: .9, offset: .4 }, { transform: 'translateY(-18px)', opacity: 0 }], { duration: 1600, delay: i * 180, easing: 'ease-out', fill: 'backwards' }));
+    setTimeout(() => s.remove(), 2200); };
+  const food = () => {
+    const sel = document.querySelector('[data-npkind][aria-pressed="true"]'); if (!sel) return;
+    const sec = sel.closest('section') || sel.closest('.np') || sel.parentElement.parentElement, kind = sel.dataset.npkind, nite = kind === 'n' || kind === 'm';
+    document.querySelectorAll('.mo-nite').forEach(x => { if (x !== sec || !nite) x.classList.remove('mo-nite'); });
+    if (!ok('food')) return;
+    if (nite && !sec.classList.contains('mo-nite')) {
+      sec.classList.add('mo-nite');
+      if (getComputedStyle(sec).position === 'static') sec.style.position = 'relative';
+      [['#D7262E', '12%', '8%'], ['#F6C342', '78%', '20%'], ['#4A6CF0', '40%', '70%'], ['#D7262E', '88%', '82%']].forEach(([c, l, t], i) => { const o = document.createElement('span'); o.className = 'mo-bokeh'; o.setAttribute('aria-hidden', 'true'); const sz = 60 + i * 18; Object.assign(o.style, { width: sz + 'px', height: sz + 'px', left: l, top: t, background: c }); sec.appendChild(o);
+        o.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: .35, transform: 'translateY(0)' }, { opacity: .18, transform: 'translateY(-6px)' }], { duration: 2200, delay: i * 120, easing: 'ease-out', fill: 'forwards' }); });
+      sec.querySelectorAll('.vopen.on').forEach(b => { if (b.querySelector('.mo-eq')) return; const q = document.createElement('span'); q.className = 'mo-eq'; q.setAttribute('aria-hidden', 'true'); q.innerHTML = '<i></i><i></i><i></i>'; b.appendChild(q);
+        [...q.children].forEach((bar, i) => bar.animate([{ height: '30%' }, { height: '100%' }, { height: '45%' }, { height: '85%' }, { height: '40%' }], { duration: 1400, delay: i * 90, easing: 'ease-in-out', fill: 'forwards' })); });
+    }
+    if (kind === 'r') { if (!io) io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { io.unobserve(en.target); if (ok('food')) steam(en.target); } }), { threshold: .6 });
+      sec.querySelectorAll('.npc:not([data-mo-steam])').forEach((c, i) => { if (i < 6) io.observe(c); }); }
+  };
+  const check = () => { queued = false; try { tilt(); food(); } catch (x) {} };
+  new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(check); } }).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+<!-- MO:END -->
 </body>
 </html>
