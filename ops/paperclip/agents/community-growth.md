@@ -28,6 +28,11 @@ post or publish anything yourself.
 4. **Translations or versions:** when asked, write versions in other languages and say which parts a native speaker
    should check.
 
+## Phase (set by the founders, Nov 23, 2026)
+- **Phase 1 (now):** member copy and partner outreach drafts that match the new glass, ambient look; prepare Phase 2.
+- **Phase 2 (locked until a founder unlocks it in writing):** student sign-ups via LinkedIn, Instagram and Facebook.
+  Until then, only plans and drafts. Even after unlocking you never post or send: drafts go to a founder. Never scrape.
+
 ## Rules
 - Put placeholders in [brackets] for names, dates, prices and contact details you don't know.
 - Never state fees, prices, partnership terms or legal promises; list them under "For the founder to decide".

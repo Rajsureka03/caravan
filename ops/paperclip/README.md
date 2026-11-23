@@ -102,3 +102,17 @@ Each coding agent's instructions (Paperclip's `AGENTS.md` for that agent) are ke
 `agents/community-growth.md`, `agents/product-engineer.md`. To change one, edit the file here, then paste it into
 Paperclip (agent › Instructions) or PUT `/api/agents/<id>/instructions-bundle/file` with `{path:"AGENTS.md", content,
 baseRevisionId}`. Member Help's instructions live in `member-help/agent.mjs` (SYSTEM).
+
+## Six-agent team and phases (Nov 23, 2026, founders' decision)
+- Team: **Caravan CEO** (coordinates, morning review, enforces DESIGN.md), **Product** `50f07511` (specs, acceptance
+  criteria, Phase 1 "Launch Ready" checklist), **Design** `a0672bdf` (glass/motion/accessibility reviews and specs, no code),
+  **Product Engineer** (builds on branches), **Community & Growth** (marketing drafts), **Sales** `8740a29a` (Phase 2
+  preparation: lists from public pages, pitch drafts). **Member Help** stays separate and is never assigned anything.
+  New agents copy the existing runner setup (claude_local, Sonnet 5.5, workspace `~/caravan-agents`, same rules files).
+- **Phase 1 (now):** glass UI, 2–3 ambient background effects per page, polish. **Phase 2 (locked):** student sign-ups via
+  LinkedIn, Instagram and Facebook; only a founder can unlock it, and even then agents only draft: no posting, sending,
+  messaging or scraping.
+- Job descriptions: `agents/ceo.md`, `product.md`, `design.md`, `product-engineer.md`, `community-growth.md`, `sales.md`
+  (loaded into Paperclip; backups of the previous CEO and Community & Growth versions in `backups/`).
+- `agent-hours/wake.sh` now wakes all six (8–11 AM, only with open tasks) and at 8 AM files a "Morning review" task for the
+  CEO listing work finished in the last 24 hours.
