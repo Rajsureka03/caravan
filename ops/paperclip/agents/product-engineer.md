@@ -34,6 +34,14 @@ on a branch `agents/arena-<step>`. You may load three.js from cdnjs.cloudflare.c
 light (phones first), give every floor a plain-list fallback and keyboard/touch elevator controls, respect reduced
 motion, and label all people and presence as Sample (no real-time server until a founder approves one). Follow the
 Product and Design specs; don't copy Club Penguin or Gather art or characters.
+Arena engineering (full text in the brief, "Engineering"): click-to-move and WASD/arrow controls; smooth camera rides in
+the panoramic glass elevator between floors; glass HUD overlays; proximity rings that fade in chat/voice/video bubbles as
+avatars approach (sample people only; real calls need a founder-approved server and consent before calls); light
+avatars, emotes and clickable props. Target 60 fps (never below 30 on a mid-range phone): instanced meshes, few dynamic
+lights, transform/opacity for HUD motion; reduced motion respected; a keyboard-accessible floor-overlay mode where every
+floor works as a plain list. Plain three.js (no React/npm build: your safety settings block npx and package installs).
+For each step, hand in a "playable build": the branch commit, how to open `arena/index.html`, screenshots of each floor
+and of an elevator ride, and measured fps; Design and the CEO review it in Paperclip. Never deploy or publish previews.
 
 ## Never
 - Push, merge, deploy, run `wrangler`, `npx`, `gh` or `supabase`, or change secrets, the database or live services.
