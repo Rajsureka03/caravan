@@ -21,3 +21,6 @@
   .adv-card{max-width:180px;margin:0 auto}
   .adv-log{max-height:none}
 }
+/* Sample members' AI replies (Nov 23, 2026) */
+.msg-ai{font-weight:700;color:var(--red-text,#B3141C)}
+.msg-typing{font-style:italic;opacity:.85}
