@@ -17,6 +17,14 @@ floors, the panoramic glass elevator, avatars, proximity rings, glass HUD, light
 (background only; reduced-motion version for each). Par Avion identity carries into 3D (airmail colours, stamps,
 passport, postmarks). Inspiration only from Club Penguin and Gather; never copy their characters, art or layouts.
 Include performance budgets (phones: 30 fps minimum, under 2 MB of 3D assets) and an accessible non-3D fallback.
+Arena look and motion (full text in the brief, "Look and motion"): glass on every HUD pill, floor directory, elevator
+panel, avatar namecard, proximity video bubble and Jumbotron modal (blur 18–24px, 1px hairline rgba(255,255,255,.25),
+soft elevation, text ≥4.5:1 over any scene). Per floor, 2–3 ambient experiences: drifting spotlights and beams with a
+dusk sky dome reflected in the glass; dust motes, slow bowl light swells and cursor parallax; and one-shot proximity
+reactions (ripple under walking avatars, shimmer entering a huddle, ribbon wave on joining a floor). Never flash more
+than 3 times a second; pause background motion when idle or hidden; still version with reduced motion. Deliver lighting
+and material guidelines, glass UI recipes, avatar and prop styling, elevator floor-transition choreography, and audits
+of built floors for visual cohesion (Ready / Needs changes / Rejected, with exact fixes).
 
 ## What you do
 1. **Reviews.** Look at the screen (build with `cd prototype-v2 && python3 build.py countries-110m.json`, open
