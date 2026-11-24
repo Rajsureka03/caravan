@@ -1,0 +1,4 @@
+/* 71-logout.css (Nov 24, 2026): Log out on the profile is a solid red, bold button like the app's other buttons (.btn). */
+.prof-acts .btn.prof-logout{font-weight:700}
+.btn.mlogout{font-weight:700;border:0!important;background:var(--red-fill)!important;color:#fff!important;box-shadow:0 2px 0 var(--red-deep),0 10px 22px -12px rgba(168,22,29,.7)!important}
+@media (max-width:760px){.prof-acts .prof-logout{display:none}}   /* phones use the full-width Log out at the bottom */

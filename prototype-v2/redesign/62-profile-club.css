@@ -1,0 +1,44 @@
+/* Members' club profile (Nov 23, 2026): a dark members-only card at the top of the profile, gold hairlines, and the
+   "Invite students" section. memberCard(), inviteSection(). */
+.mcard{position:relative;width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;padding:18px 18px 22px;border-radius:14px;overflow:hidden;color:#fff;text-align:left;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(246,195,66,.16),transparent 55%),repeating-radial-gradient(circle at 0 100%,rgba(255,255,255,.035) 0 2px,transparent 2px 9px),linear-gradient(150deg,#1F3D8C 0%,#142A66 45%,#0E1F4D 100%);
+  box-shadow:inset 0 0 0 1px rgba(246,195,66,.55),0 18px 36px -18px rgba(14,31,77,.75)}
+.mcard::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(-45deg,var(--red) 0 10px,#F7F9FC 10px 15px,#2B4FA8 15px 25px,#F7F9FC 25px 30px);opacity:.9}
+.mc-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mc-brand{font-family:var(--display);font-weight:900;font-size:1.5rem;line-height:1;letter-spacing:.01em}.mc-brand span{color:var(--gold)}
+.mc-kick{padding:4px 9px;border:1px solid rgba(246,195,66,.7);border-radius:999px;color:var(--gold);font-size:0.6875rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.mc-name{display:flex;flex-direction:column;gap:4px}
+.mc-name b{font-family:var(--display);font-weight:800;font-size:2rem;line-height:1;letter-spacing:.005em}
+.mc-name span{color:var(--gold);font-size:0.8125rem;font-weight:700;letter-spacing:.04em}
+.mc-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding-top:12px;border-top:1px solid rgba(246,195,66,.35)}
+.mc-row div{min-width:0}.mc-row dt{font-size:0.6875rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.mc-row dd{margin:2px 0 0;font-family:var(--display);font-weight:800;font-size:1.125rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-profile .prof .card{box-shadow:inset 0 3px 0 var(--gold)}
+/* Invite students */
+.pinv{display:flex;flex-direction:column;gap:14px;box-shadow:inset 0 3px 0 var(--gold)}
+.pinv .mini-h span{font-size:0.8125rem;font-weight:700;color:var(--gold-deep)}
+.inv-why{margin:0;font-size:0.9375rem;color:var(--mute)}
+.inv-link{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border:1.5px solid var(--blue);border-radius:10px;background:var(--card)}
+.inv-ic{display:grid;place-items:center;color:var(--blue);flex:none}
+.inv-link input{flex:1;min-width:0;border:0;background:transparent;font:600 0.875rem/1.2 var(--body);color:var(--ink);text-overflow:ellipsis}
+.inv-link input:focus-visible{outline:none}.inv-link:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.inv-link .btn{flex:none}
+.inv-share{display:flex;flex-wrap:wrap;gap:8px}
+.inv-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.inv-form .field{margin:0}.inv-form .err{grid-column:1/-1}.inv-form .err:empty{display:none}
+.inv-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.inv-list li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--card)}
+.inv-av{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--blue-fill);color:#fff;font-weight:800;font-size:0.875rem}
+.inv-e{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.mc-kick{white-space:nowrap;font-size:0.625rem;padding:4px 8px}
+.mc-row dd{font-size:1rem}
+.mc-row{grid-template-columns:auto auto minmax(0,1fr);column-gap:16px}
+.prof .card:has(.mcard) .prof-who b{display:none}
+.pinv .inv-form{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:10px;margin:0;background:none!important;padding:0!important;border:0!important;box-shadow:none!important}
+.pinv .inv-form .field{flex:1 1 260px;width:auto;max-width:none;margin:0}
+.pinv .inv-form .err{flex-basis:100%}
+@media (max-width:760px){.inv-form{grid-template-columns:1fr}.inv-form .btn{width:100%;justify-content:center}.mc-name b{font-size:1.75rem}.inv-share .chip{min-height:44px}}
+/* Share the members' card (Nov 23, 2026) */
+.mc-acts{display:flex;gap:8px;width:100%;margin-top:-2px}
+.mc-acts .btn{flex:1;justify-content:center;gap:6px;white-space:nowrap}
+.mc-acts .btn svg{flex:none}

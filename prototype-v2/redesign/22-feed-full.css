@@ -1,0 +1,52 @@
+/* For you, full screen (Nov 23, 2026). feedPage() adds .rd-ffull on the For you tab: the reel fills the whole window,
+   over the top bar, the phone tab bar and the messages dock, like Instagram Reels. ✕ (or Escape) goes back to the normal
+   Feed with the navigation; "Watch full screen" returns. Drawers (#evd) and toasts sit outside #root, so they still show on top. */
+html:has(.rd-ffull){overflow:hidden}
+html:has(.rd-ffull) .app-head,html:has(.rd-ffull) .bnav,html:has(.rd-ffull) .mback,html:has(.rd-ffull) .mdock,html:has(.rd-ffull) .mrail,html:has(.rd-ffull) .fx-panel,
+.rd-ffull .feedside,.rd-ffull .feedcats,.rd-ffull .rd-fnext{visibility:hidden}
+.rd-feed.rd-ffull .reels{position:fixed;inset:0;z-index:46;width:auto;height:100dvh;min-height:0;margin:0;padding:0;gap:0;border-radius:0;background:#000;align-items:center}
+.rd-feed.rd-ffull .reels:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.rd-feed.rd-ffull .reel,.rd-feed.rd-ffull .rl-media,.rd-feed.rd-ffull .rl-shade,.rd-feed.rd-ffull .rl-sheet{border-radius:0}
+.rd-feed.rd-ffull .reel{height:100%;margin-top:0;margin-bottom:0;box-shadow:none}
+.rd-feed.rd-ffull .rl-top{top:calc(68px + env(safe-area-inset-top,0px))}
+.rd-feed.rd-ffull .reel:has(.rl-auto) .rl-top{top:calc(116px + env(safe-area-inset-top,0px))}
+.rd-feed.rd-ffull .rl-info,.rd-feed.rd-ffull .rl-acts{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.rd-fbar{position:fixed;top:0;left:0;right:0;z-index:47;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));background:linear-gradient(rgba(0,0,0,.55),transparent);color:#fff;pointer-events:none}
+.rd-fbar>*{pointer-events:auto}
+.rd-fx{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;transition:background-color 150ms var(--ease)}
+.rd-fx:hover{background:rgba(255,255,255,.28)}
+.rd-fx:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.rd-fbt{font-family:var(--display);font-weight:800;font-size:1.5rem;letter-spacing:.01em;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.rd-fgo{display:inline-flex;align-items:center;gap:8px;align-self:flex-start}
+/* computers: the reaction buttons beside the reel sit on black instead of paper */
+@media (min-width:761px){.rd-feed.rd-ffull .rl-acts .rl-a{color:#fff}}
+/* phones: the reel is the whole screen */
+@media (max-width:760px){.rd-feed.rd-ffull .reels{margin:0;height:100dvh;min-height:0}.rd-feed.rd-ffull .reel{width:100%;aspect-ratio:auto}.rd-fgo{align-self:center}}
+/* Every Feed tab can be full screen (Nov 23, 2026): the tabs ride in the top bar so students switch without leaving */
+.rd-fbtabs{display:flex;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:none;margin-left:4px}
+.rd-fbtabs::-webkit-scrollbar{display:none}
+.rd-fbtabs button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:700 0.875rem/1 var(--body);cursor:pointer;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.rd-fbtabs button:hover{background:rgba(255,255,255,.26)}
+.rd-fbtabs button[aria-pressed=true]{background:#fff;color:var(--blue-ink);text-shadow:none}
+.rd-fbtabs button:focus-visible,.rd-fcap:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.rd-fcap{flex:none;margin-left:auto;width:44px;height:44px;border:0;border-radius:50%;background:var(--red-fill,#D7262E);color:#fff;font-size:1.25rem;cursor:pointer}
+.rd-feed.rd-ffull .reel-empty{color:#fff}.rd-feed.rd-ffull .reel-empty p{color:rgba(255,255,255,.85)}
+@media (max-width:760px){.rd-fbt{display:none}.rd-fbtabs button{min-height:44px;padding:0 12px}}
+/* Menus tuck away while watching (Nov 23, 2026): feedChrome() sets html.fc-hide when the student swipes up to the next
+   reel and removes it when they swipe down. Only on the Feed page; keyboard focus brings the bar back. */
+.rd-fbar,.rd-feed.rd-ffull .rl-top{transition:transform 250ms var(--ease),opacity 250ms var(--ease),top 250ms var(--ease)}
+html.fc-hide .rd-fbar:not(:focus-within){transform:translateY(-100%);opacity:0;pointer-events:none}
+html.fc-hide .rd-feed.rd-ffull .rl-top{top:calc(12px + env(safe-area-inset-top,0px))}
+html.fc-hide .rd-feed.rd-ffull .reel:has(.rl-auto) .rl-top{top:calc(64px + env(safe-area-inset-top,0px))}
+html:has(.rd-feed:not(.rd-ffull)) .app-head,html:has(.rd-feed:not(.rd-ffull)) .bnav{transition:transform 250ms var(--ease)}
+html.fc-hide:has(.rd-feed:not(.rd-ffull)) .app-head:not(:focus-within){transform:translateY(-110%)}
+html.fc-hide:has(.rd-feed:not(.rd-ffull)) .bnav:not(:focus-within){transform:translateY(120%)}
+@media (prefers-reduced-motion:reduce){.rd-fbar,.rd-feed.rd-ffull .rl-top,html .app-head,html .bnav{transition:none}}
+/* Expand arrows on each reel (Nov 23, 2026): replace the "Watch full screen" link; tap to open the Feed full screen */
+.rl-full{order:3;margin-left:auto;width:40px;height:40px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;cursor:pointer;transition:background-color 150ms var(--ease)}
+.rl-full svg{width:20px;height:20px}
+.rl-full:hover{background:rgba(0,0,0,.7)}
+.rl-full:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.rl-top:has(.rl-full) .rl-snd{order:2;margin-left:auto}
+.rl-top:has(.rl-snd) .rl-full{margin-left:0}
+@media (max-width:760px){.rl-full{width:44px;height:44px}}

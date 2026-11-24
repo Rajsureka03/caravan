@@ -1,0 +1,9 @@
+/* 68-presence-subtle.css */
+/* Messages (Nov 23, 2026): "online now" kept, but quieter: a small soft-green dot, no green ring around faces, lighter counts. */
+.pres{width:9px;height:9px;right:0;bottom:0;border-width:1.5px}
+.pav.big .pres{width:11px;height:11px;right:2px;bottom:2px}
+.pres.on,.pres.avail{background:#6CC495}
+.mstrip .pav{box-shadow:none}
+.mr-on{font-weight:600;opacity:.75}
+.mkick span{font-weight:500;opacity:.85}
+.mppl small.on{color:var(--mute)}

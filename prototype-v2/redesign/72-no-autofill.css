@@ -1,0 +1,6 @@
+/* 72-no-autofill.css (Nov 24, 2026): login/sign-up fields never show saved credentials pre-filled (account() in src.html).
+   The fields start readonly until tapped; they must still look like normal, editable fields. */
+#acct input[readonly]{background:var(--card,#fff);color:var(--ink);cursor:text}
+/* lets account() notice a browser autofill (Chrome/Safari fire this animation when they fill a field) */
+@keyframes cv-autofill{from{opacity:1}to{opacity:1}}
+#acct input:-webkit-autofill{animation:cv-autofill 1ms}

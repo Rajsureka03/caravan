@@ -28,6 +28,9 @@ safe=lambda x: x.replace('</','<\\/')
 rd_dir=os.path.join(d,'redesign')
 rd_css=''.join('/* '+f+' */\n'+open(os.path.join(rd_dir,f),encoding='utf-8').read()+'\n' for f in sorted(os.listdir(rd_dir)) if f.endswith('.css')) if os.path.isdir(rd_dir) else ''
 s=s.replace('/*__REDESIGN__*/',rd_css.replace('</','<\\/'))
+# Culture tab (Nov 23, 2026): the 3D landmarks bundle (culture/culture3d.js) is inlined at /*__CULTURE__*/
+cu=os.path.join(d,'culture','culture3d.js')
+s=s.replace('/*__CULTURE__*/',open(cu,encoding='utf-8').read().replace('</','<\\/') if os.path.exists(cu) else '')
 s=s.replace('/*__DATA__*/null',safe(data)).replace('/*__TOPO__*/null',safe(topo)).replace('/*__GEO__*/null',safe(geo)).replace('/*__SCHOOLS__*/null',safe(schools)).replace('/*__FLAGS__*/null',safe(flags)).replace('/*__PLACES__*/null',safe(places))
 open(os.path.join(d,'index.html'),'w',encoding='utf-8').write(s)
 print('built', len(s))

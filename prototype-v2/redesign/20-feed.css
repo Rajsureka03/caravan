@@ -131,6 +131,9 @@
   .rd-fexp{align-self:center}
   .rd-feed .reels{margin-top:8px;height:calc(100dvh - 62px - 64px - 96px - 46px - 34px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:380px;border-radius:var(--r-card);gap:10px}
   .rd-nocats .reels{height:auto;min-height:380px}
+  /* one feed (Nov 23, 2026): on For you there is nothing to switch between, so the tab row goes and the reel takes its space */
+  .rd-solo .rd-ftabs{display:none}
+  .rd-solo .reels{height:calc(100dvh - 62px - 64px - 96px - 34px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
   .rd-feed .reel{border-radius:var(--r-card)}
   .rd-feed .rl-info{right:72px}
 }
