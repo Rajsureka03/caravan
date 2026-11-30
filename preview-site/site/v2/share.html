@@ -96,8 +96,11 @@
   else { $('h').textContent = 'Nothing to share'; $('sub').textContent = 'Open Share on a journal entry in Caravan, then pick an app.'; }
   setTimeout(function () { if (!P) { $('h').textContent = 'Nothing arrived'; $('sub').textContent = 'Go back to Caravan and tap the app again.'; } }, 20000);
 
+  // only these sites may talk to this window: this site itself, the two Caravan sites, and the claude.ai artifact (add its exact origin here)
+  var ALLOWED = [location.origin, 'https://caravan.rajsureka03.workers.dev', 'https://caravan-preview.rajsureka03.workers.dev'];
   window.addEventListener('message', function (e) {
     var d = e.data && e.data.caravanShare; if (!d || P || e.source !== HOST) return;
+    if (ALLOWED.indexOf(e.origin) < 0) { say('This share window only works when opened from Caravan (' + e.origin + ').', 'bad'); return; }
     if (typeof d.device === 'string' && /^[A-Za-z0-9_-]{22,64}$/.test(d.device)) DEV = d.device;   // the app keeps this device's key (storage here can be partitioned)
     P = d; files = (d.files || []).filter(function (f) { return f instanceof Blob; }).slice(0, 10);
     var name = NAMES[d.app] || 'the app';
@@ -171,7 +174,13 @@
         if (w) w.location = j.url; else location.href = j.url;
         say('Connect in the Instagram window. Your post goes up as soon as you’re connected.');
         var polls = 0, poll = setInterval(async function () { if (++polls > 60 || ig.connected) { clearInterval(poll); return; } var s = await fetch('/api/social/instagram/status', { headers: await auth() }).then(function (r) { return r.json(); }).catch(function () { return {}; }); if (s.connected && !ig.connected) { clearInterval(poll); ig.connected = true; ig.username = s.username; $('go').textContent = 'Post to @' + s.username; $('go').click(); } }, 3000);
-        window.addEventListener('message', function onM(ev) { if (ev.origin !== location.origin || !ev.data || !('caravanInstagram' in ev.data)) return; window.removeEventListener('message', onM); if (ev.data.caravanInstagram) { clearInterval(poll); if (!ig.connected) { ig.connected = true; $('go').click(); } } else say('Instagram wasn’t connected.', 'bad'); });
+        window.addEventListener('message', async function onM(ev) { if (ev.origin !== location.origin || !ev.data || !('caravanInstagram' in ev.data)) return; window.removeEventListener('message', onM);
+          if (ev.data.caravanIgClaim) {   // the Instagram window couldn't finish with this site's saved key: claim it with this window's identity
+            var c = await fetch('/api/social/instagram/claim', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, await auth()), body: JSON.stringify({ code: ev.data.caravanIgClaim }) }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+            if (c.connected) { clearInterval(poll); ig.connected = true; ig.username = c.username; $('go').textContent = 'Post to @' + c.username; $('go').click(); } else say('Instagram wasn’t connected.', 'bad');
+            return;
+          }
+          if (ev.data.caravanInstagram) { clearInterval(poll); if (!ig.connected) { ig.connected = true; $('go').click(); } } else say('Instagram wasn’t connected.', 'bad'); });
         return;
       }
       $('go').disabled = true; say('Posting to Instagram… (up to 30 seconds)');

@@ -15,7 +15,8 @@
  * Instagram (Instagram API with Instagram Login): members connect their own Instagram Business or Creator account,
  * then Caravan publishes to it (feed post, Reel or Story). Personal accounts can't be published to by any app.
  *   POST /api/social/instagram/connect     -> { url }   (open it; Instagram asks the member to allow Caravan)
- *   GET  /api/social/instagram/callback    Instagram sends the member back here; we store their token (encrypted)
+ *   GET  /api/social/instagram/callback    Instagram sends the member back here; the token is held as pending (encrypted)
+ *   POST /api/social/instagram/claim       { code }  the identity that started /connect claims the pending token
  *   GET  /api/social/instagram/status      -> { connected, username }
  *   POST /api/social/instagram/publish     { share, caption, as: "post" | "reel" | "story" }  -> { ok, id }
  *   POST /api/social/instagram/disconnect
@@ -128,6 +129,41 @@ async function igLoad(env: SocialEnv, uid: string): Promise<IgTok | null> {
   const o = await env.SHARE_BUCKET!.get(`social/ig/${uid}.json`); if (!o) return null;
   try { const { iv, ct } = (await o.json()) as { iv: string; ct: string }; return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64u(iv) }, await aesKey(env.INSTAGRAM_APP_SECRET!), unb64u(ct)))); } catch { return null; }
 }
+// Nov 30, 2026 (security): Instagram's answer is held as "pending" under a one-time code until the same Caravan identity
+// that started the connection claims it (POST /claim). Without this, someone could send another person their own connect
+// link and that person's Instagram would be linked to the sender's Caravan identity.
+type IgPending = { uid: string; tok: IgTok; exp: number };
+const igPendingKey = (code: string) => `social/ig-pending/${code}.json`;
+async function igPendingSave(env: SocialEnv, code: string, p: IgPending) {
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aesKey(env.INSTAGRAM_APP_SECRET!), enc.encode(JSON.stringify(p)));
+  await env.SHARE_BUCKET!.put(igPendingKey(code), JSON.stringify({ iv: b64u(iv), ct: b64u(ct) }));
+}
+async function igPendingLoad(env: SocialEnv, code: string): Promise<IgPending | null> {
+  const o = await env.SHARE_BUCKET!.get(igPendingKey(code)); if (!o) return null;
+  try { const { iv, ct } = (await o.json()) as { iv: string; ct: string }; const p = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64u(iv) }, await aesKey(env.INSTAGRAM_APP_SECRET!), unb64u(ct)))) as IgPending; return p.exp > Date.now() ? p : null; } catch { return null; }
+}
+// The page Instagram sends the member back to: it claims the pending connection with this site's saved sign-in / device key
+// (the same identity the app used to start it). If that isn't the right identity (e.g. the share window was opened from the
+// claude.ai app, whose device key only that window holds), it hands the code to the window that opened it to claim.
+const igClaimPage = (code: string, username: string) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Instagram</title><body style="font:17px system-ui;padding:24px"><p id="m">Connecting your Instagram…</p><p><a href="/feed">Back to Caravan</a></p><script>
+(async function () {
+  var code = ${JSON.stringify(code)}, user = ${JSON.stringify(username).replace(/</g, '\\u003c')}, m = document.getElementById('m');
+  var tok = null, devs = [];
+  try { var s = JSON.parse(localStorage.getItem('sb-javznbuiujiywzavssiw-auth-token') || 'null'); tok = s && (s.access_token || (s.currentSession && s.currentSession.access_token)) || null; } catch (e) {}
+  ['caravan2.device', 'caravan-device'].forEach(function (k) { try { var v = localStorage.getItem(k); if (!v) return; try { v = JSON.parse(v); } catch (e) {} if (typeof v === 'string' && /^[A-Za-z0-9_-]{22,64}$/.test(v) && devs.indexOf(v) < 0) devs.push(v); } catch (e) {} });
+  if (!devs.length) devs.push(null);
+  for (var i = 0; i < devs.length; i++) {
+    var h = { 'content-type': 'application/json' }; if (tok) h.authorization = 'Bearer ' + tok; if (devs[i]) h['x-caravan-device'] = devs[i];
+    if (!tok && !devs[i]) break;
+    try { var r = await fetch('/api/social/instagram/claim', { method: 'POST', headers: h, body: JSON.stringify({ code: code }) }); if (r.ok) {
+      m.textContent = 'Connected @' + (user || 'your account') + '. You can close this window.';
+      try { opener && opener.postMessage({ caravanInstagram: true }, location.origin); } catch (e) {}
+      setTimeout(function () { close(); }, 1200); return; } } catch (e) {}
+  }
+  if (opener) { try { opener.postMessage({ caravanInstagram: false, caravanIgClaim: code }, location.origin); m.textContent = 'Finishing in Caravan… you can close this window.'; setTimeout(function () { close(); }, 1200); return; } catch (e) {} }
+  m.textContent = 'Instagram wasn’t connected. Go back to Caravan and tap Connect Instagram again.';
+})();
+</script>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 const igRedirect = (url: URL) => `${url.origin}/api/social/instagram/callback`;
 
 async function instagram(req: Request, env: SocialEnv, url: URL): Promise<Response> {
@@ -147,8 +183,9 @@ async function instagram(req: Request, env: SocialEnv, url: URL): Promise<Respon
     const token = s2.access_token || s1.access_token;
     const me = (await (await fetch(`${IG_GRAPH}/me?fields=user_id,username,account_type&access_token=${encodeURIComponent(token)}`)).json().catch(() => ({}))) as { user_id?: string; username?: string; account_type?: string };
     if (!me.user_id) return page('Couldn’t read your Instagram account. Try again.', false);
-    await igSave(env, uid, { igId: String(me.user_id), username: me.username || '', token, expires: Date.now() + (s2.expires_in || 3600) * 1000 });
-    return page(`Connected @${me.username || 'your account'}. You can close this window.`, true);
+    const claim = b64u(crypto.getRandomValues(new Uint8Array(24)));
+    await igPendingSave(env, claim, { uid, exp: Date.now() + 10 * 60e3, tok: { igId: String(me.user_id), username: me.username || '', token, expires: Date.now() + (s2.expires_in || 3600) * 1000 } });
+    return igClaimPage(claim, me.username || '');
   }
 
   if (!sameSite(req, url)) return json({ error: 'forbidden' }, 403);
@@ -158,6 +195,14 @@ async function instagram(req: Request, env: SocialEnv, url: URL): Promise<Respon
     const ts = String(Date.now()), state = `${user.id}.${ts}.${await hmac(env.INSTAGRAM_APP_SECRET, `${user.id}.${ts}`)}`;
     const q = new URLSearchParams({ client_id: env.INSTAGRAM_APP_ID, redirect_uri: igRedirect(url), response_type: 'code', scope: 'instagram_business_basic,instagram_business_content_publish', state });
     return json({ url: `https://www.instagram.com/oauth/authorize?${q}` });
+  }
+  if (step === 'claim' && req.method === 'POST') {   // only the identity that started the connection can finish it
+    const code = String((await body(req)).code || '');
+    if (!/^[A-Za-z0-9_-]{32}$/.test(code)) return json({ error: 'bad_code' }, 400);
+    const p = await igPendingLoad(env, code);
+    if (!p || p.uid !== user.id) return json({ error: 'not_yours' }, 403);
+    await igSave(env, user.id, p.tok); await env.SHARE_BUCKET.delete(igPendingKey(code));
+    return json({ ok: true, connected: true, username: p.tok.username });
   }
   if (step === 'status') { const t = await igLoad(env, user.id); return json({ connected: !!t && t.expires > Date.now(), username: t?.username || '' }); }
   if (step === 'disconnect' && req.method === 'POST') { await env.SHARE_BUCKET.delete(`social/ig/${user.id}.json`); return json({ ok: true }); }

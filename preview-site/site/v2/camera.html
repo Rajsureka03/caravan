@@ -57,8 +57,14 @@
   var say = function (t, cls) { var m = $('msg'); m.className = 'msg' + (cls ? ' ' + cls : ''); m.textContent = t; };
   $('close').onclick = function () { stop(); window.close(); };
   if (!host) { $('h').textContent = 'Open this from Caravan'; $('sub').textContent = 'Go back to your journal and tap Open camera.'; return; }
-  // the Caravan app answers with its origin, so the photos only ever go back to it
-  window.addEventListener('message', function (e) { if (e.source === host && e.data && e.data.caravanCamHello) hostOrigin = e.origin; });
+  // only these sites may talk to this window: this site itself, the two Caravan sites, and the claude.ai artifact (add its exact origin here)
+  var ALLOWED = [location.origin, 'https://caravan.rajsureka03.workers.dev', 'https://caravan-preview.rajsureka03.workers.dev'];
+  // the Caravan app answers with its origin, so the photos only ever go back to it (and only if that origin is on the list)
+  window.addEventListener('message', function (e) {
+    if (e.source !== host || !e.data || !e.data.caravanCamHello) return;
+    if (ALLOWED.indexOf(e.origin) < 0) { say('This camera only works when opened from Caravan (' + e.origin + ').', 'bad'); return; }
+    hostOrigin = e.origin;
+  });
   try { host.postMessage({ caravanCam: 'ready' }, '*'); } catch (e) {}
   $('h').textContent = VIDEO ? 'Record a clip' : 'Take a photo';
   $('snap').textContent = VIDEO ? 'Start recording' : 'Take photo';

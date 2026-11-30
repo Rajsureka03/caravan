@@ -80,7 +80,8 @@ export async function handleResume(req: Request, env: ResumeEnv, url: URL): Prom
     if (req.method === 'GET') return json({ enabled: !!env.ANTHROPIC_API_KEY });
     if (req.method !== 'POST') throw new HttpError(405, 'method_not_allowed');
     if (!env.ANTHROPIC_API_KEY) throw new HttpError(503, 'not_configured');
-    const from = req.headers.get('origin'); if (from) { let ok = false; try { ok = new URL(from).host === url.host; } catch { ok = false; } if (!ok) throw new HttpError(403, 'forbidden'); }
+    const from = req.headers.get('origin'); { if (!from) throw new HttpError(403, 'forbidden'); let ok = false;   // Nov 30, 2026: browsers always send Origin on POST; scripts without it are refused
+    try { ok = new URL(from).host === url.host; } catch { ok = false; } if (!ok) throw new HttpError(403, 'forbidden'); }
     const raw = await req.text(); if (raw.length > MAX_TEXT + 20000) throw new HttpError(413, 'too_large');
     let body: { action?: string; text?: unknown; profile?: unknown; job?: unknown };
     try { body = JSON.parse(raw); } catch { throw new HttpError(400, 'bad_json'); }
