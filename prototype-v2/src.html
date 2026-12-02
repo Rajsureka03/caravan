@@ -1175,6 +1175,11 @@ html.evd-open{overflow:hidden}
 .mr-faces button:focus-visible{outline:3px solid var(--gold)}.mr-faces svg{width:46px;height:auto;display:block}
 .mr-faces .dot{position:absolute;top:0;right:0;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid var(--blue)}
 @media (min-width:1001px){main.app.has-dock{padding-right:124px}}
+/* swipe right to close the open Messages screen (msgClose / MSW) */
+.mdock.open.swiping{will-change:transform}
+.mdock.open.swipe-anim{transition:transform .24s cubic-bezier(.2,.7,.3,1)}
+.mdock.open.swiping,.mdock.open.swipe-anim{box-shadow:-14px 0 28px -16px rgba(14,31,77,.45)}
+.mdock.open .msgs,.mdock.open .mscroll{overscroll-behavior-x:none}
 @media (max-width:1000px){
   .mdock.closed{top:auto;bottom:16px;width:auto}
   .mdock.closed .mrail2{flex-direction:row;border-radius:999px}.mdock.closed .mr-faces{display:none}
@@ -1952,6 +1957,7 @@ function route() {
   if (!S.account || !S.loggedIn) { if (S.account) S.after = '#' + page; location.hash = S.account ? '#login' : (!S.origin ? '#start' : !area() ? '#city' : '#join'); return; }
   if (!S.origin || !area()) { location.hash = S.origin ? '#city' : '#start'; return; }
   permsOnce();
+  S.msgFromPage = page === 'messages' && /^(home|feed|people|events|jobs|market|profile|explore|team|journal|saved|tagged|passport|food|services)$/.test(prev || '') ? prev : page === 'messages' ? S.msgFromPage : null;   // swipe-to-close goes back there
   return appPage(page);
 }
 // Nov 18, 2026: everything on by default. Inside claude.ai each capability (microphone/dictation, Ask Caravan's Claude,
@@ -3164,6 +3170,60 @@ function msgDock() {
 }
 function msgFilter() { const t = String(S.msgQ || '').trim().toLowerCase(); document.querySelectorAll('.mhome [data-q]').forEach(li => { li.hidden = !!t && li.dataset.q.indexOf(t) < 0; }); }
 function msgRerender(focusSel) { const y = scrollY, draft = (document.getElementById('cmp') || {}).value; appPage(S.page || 'home'); scrollTo(0, y); const c = document.getElementById('cmp'); if (c && draft && focusSel !== '#cmp-clear') c.value = draft; const f = focusSel && document.querySelector(focusSel === '#cmp-clear' ? '#cmp' : focusSel); if (f) f.focus({ preventScroll: true }); const box = document.getElementById('msgs'); if (box) box.scrollTop = box.scrollHeight; msgFilter(); }
+// ---- Dec 2, 2026: swipe left-to-right anywhere on the open Messages screen to close it (like a phone's back swipe).
+// The screen follows the finger; past ~35% of its width (or a quick flick) it slides away and the page underneath
+// returns. Touch only (mouse drags stay text selection). The direction is decided on the first real movement:
+// vertical drags are left to the thread/list scroll, right-to-left drags are ignored, and a drag that starts in a text
+// field, a strip that can still scroll back, or anything marked data-swipe-own (its own horizontal swipe) is left alone.
+function msgClose() {
+  S.msgOpen = false;
+  if (location.hash === '#messages' && S.msgFromPage) { S.msgFromPage = null; history.back(); return; }   // came here by link: go back to where they were
+  msgRerender('[data-minbox], .mr-top, [data-hmsg]');
+}
+const MSW = { on: false };
+function mswBlocked(el, dock) {
+  for (let n = el; n && n !== dock; n = n.parentElement) {
+    if (n.matches('input, textarea, select, [contenteditable=""], [contenteditable="true"], [data-swipe-own], .kb')) return true;
+    if (n.scrollLeft > 0 && n.scrollWidth > n.clientWidth) return true;   // a sideways strip: let it scroll back first
+  }
+  return false;
+}
+document.addEventListener('touchstart', e => {
+  MSW.on = false;
+  const dock = document.querySelector('.mdock.open'); if (!dock || e.touches.length !== 1 || !dock.contains(e.target)) return;
+  if (mswBlocked(e.target, dock)) return;
+  const t = e.touches[0];
+  Object.assign(MSW, { on: true, dock, x0: t.clientX, y0: t.clientY, dx: 0, lock: '', t0: e.timeStamp, tl: e.timeStamp, xl: t.clientX, v: 0, w: dock.getBoundingClientRect().width || innerWidth });
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!MSW.on) return;
+  if (e.touches.length !== 1 || !MSW.dock.isConnected) { mswEnd(false); return; }   // pinch, or the screen re-rendered
+  const t = e.touches[0], dx = t.clientX - MSW.x0, dy = t.clientY - MSW.y0;
+  if (!MSW.lock) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+    // sideways only when clearly sideways and to the right; anything else belongs to scrolling
+    if (dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.3) { MSW.lock = 'x'; MSW.x0 = t.clientX - 1; MSW.dock.classList.remove('swipe-anim'); MSW.dock.classList.add('swiping'); }
+    else { MSW.on = false; return; }
+  }
+  if (e.cancelable) e.preventDefault();   // no page scroll while the screen is being dragged
+  MSW.dx = Math.max(0, t.clientX - MSW.x0);
+  const dt = e.timeStamp - MSW.tl; if (dt > 0) MSW.v = 0.8 * ((t.clientX - MSW.xl) / dt) + 0.2 * MSW.v;
+  MSW.tl = e.timeStamp; MSW.xl = t.clientX;
+  MSW.dock.style.transform = 'translate3d(' + MSW.dx + 'px,0,0)';
+}, { passive: false });
+function mswEnd(allow) {
+  const d = MSW.dock, was = MSW.on && MSW.lock === 'x'; MSW.on = false; if (!was || !d) return;
+  const go = allow && (MSW.dx > MSW.w * 0.35 || (MSW.v > 0.5 && MSW.dx > 40));
+  d.classList.remove('swiping');
+  if (!d.isConnected) return;
+  if (RM) { d.style.transform = ''; if (go) msgClose(); return; }
+  d.classList.add('swipe-anim');
+  d.style.transform = go ? 'translate3d(' + (MSW.w + 24) + 'px,0,0)' : '';
+  let done = false; const fin = () => { if (done) return; done = true; d.classList.remove('swipe-anim'); if (go) msgClose(); };
+  d.addEventListener('transitionend', fin, { once: true }); setTimeout(fin, 320);
+}
+document.addEventListener('touchend', () => mswEnd(true));
+document.addEventListener('touchcancel', () => mswEnd(false));
 // ---- who's around (presence) for the messages sidebar. SAMPLE presence in this prototype. ----
 const PRES_PAGES = ['Events', 'People', 'Marketplace', 'Jobs', 'Food & nightlife', 'Ask Caravan', 'Home'];
 function presence(p) {
