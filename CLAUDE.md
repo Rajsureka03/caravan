@@ -176,6 +176,9 @@ Caravan Prototype/   (repo root; private GitHub repo)
 - [ ] Add GeoNames attribution; filter city sub-districts; draw more country monuments.
 - [ ] Later (user said not yet): Runway partnership email.
 
+## Swipe to close Messages (Dec 2, 2026)
+In `prototype-v2/src.html`: on touch screens, swiping left to right anywhere on the open Messages screen (list or a conversation) drags the screen with the finger and closes it past ~35% of its width or on a quick flick (`msgClose`, `MSW`, `mswEnd`; CSS `.mdock.open.swiping` / `.swipe-anim`). The direction locks on the first ~8 px: vertical drags and right-to-left drags are left alone. Drags that start in inputs, the `.kb` keyboard, a sideways strip that can still scroll back, or anything marked `data-swipe-own` are ignored, so any future per-message swipe should carry `data-swipe-own`. If Messages was opened by link (`#messages`) from an app page, closing goes back in history (`S.msgFromPage`, set in `route()`). Mouse drags don't trigger it. Reduced motion: no slide animation. Tested headless (iPhone viewport, CDP touch).
+
 ## Simple phone layout (Nov 18, 2026)
 Phones only (max-width 760px); computers unchanged. In `prototype-v2/src.html`: `isMob()`, `mnavHTML()` (5 tabs: Home=#feed, Explore=#explore, + = `mCreate()` sheet, Inbox=#messages via `data-minbox`, You=#profile), `mStories()` (stories row on the feed: today's BeReal-style moment `data-mmoment` -> `mMoment()` = jOpen + jCamStart, then chats/online people `data-dm`), `explorePage()` (6 tiles `MTILES`, your plans, phrase), You-page shortcuts via aliases `#journal`/`#saved`/`#tagged`, `data-medit` toggles the profile form. On phones `appPage('home')` renders the feed. CSS block "Phones: simple" hides intro paragraphs/fine print, extra feed tabs and category chips, makes network activity a swipe row. Backup: `backups/src-pre-mobilesimple.html`.
 
