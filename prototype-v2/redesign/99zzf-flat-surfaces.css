@@ -1,0 +1,26 @@
+/* Pass 68 (Dec 3, 2026): no tinted "glow" fills. Pills, badges, chips, tags, icon tiles and the active tab used
+   translucent accent washes (rgba(orange,.12) etc.) and warm brown borders that read as a halo on black. They now sit on
+   flat dark surfaces with crisp 1px hairlines; the accent stays in the text/icon and, for active or highlighted states,
+   as a 1px muted stroke. Brand colors, layout, spacing and type are unchanged. */
+html.sp-on body .sp{--flat:#16181E;--flat2:#1A1D24;--hair:rgba(255,255,255,.1);--hair2:rgba(255,255,255,.14);--acc-stroke:rgba(33,37,41,.5)}
+/* navigation pill (bottom dock / Ask) */
+html.sp-on body .sp .sp-dock a[aria-current="page"],html.sp-on:not(.sp-askmin) body .sp .sp-dock .sp-dock-ask{background:var(--flat2)!important;box-shadow:inset 0 0 0 1px var(--hair2)!important}
+/* icon containers */
+html.sp-on body .sp :is(.sp-csic,.sp-stic,.sp-emptyic,.sp-ic-ev,.sp-ic-mk,.sp-ic-fd){background:var(--flat2)!important;box-shadow:inset 0 0 0 1px var(--hair)!important}
+html.sp-on body .sp .fdp-tile{background:var(--flat2)!important;background-image:none!important;box-shadow:inset 0 0 0 1px var(--hair)!important;color:#495057!important}
+#plt .plt-ic{background:#1A1D24!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+/* pills, badges, tags: flat fill, accent kept in the text and a 1px muted stroke */
+html.sp-on body .sp :is(.fdp-badge,.fdr-why,.nf-badge,.ack-due.today,.spf-type,.cw-sh,.cw-pill,.cwc-tag,.pf-badge.tier,.er-tag,.sp-tag.acc){background:var(--flat)!important;background-image:none!important;border:1px solid color-mix(in srgb,currentColor 42%,transparent)!important;box-shadow:none!important}
+html.sp-on body .sp .fdp-badge::before{box-shadow:none!important}
+html.sp-on body .sp :is(.lp-logistics,.lp-highlight){background:#121216!important}
+html.sp-on body .sp .fd-perks:not([aria-pressed="true"]){border-color:var(--hair2)!important;color:#E5E7EB!important;background:var(--flat)!important}
+html.sp-on body .sp :is(.fd-info-b:hover,.fd-info.on .fd-info-b){background:var(--flat2)!important;border-color:var(--hair2)!important}
+/* selected chips: flat surface + crisp accent stroke */
+html.sp-on body .sp :is(.sp-chip,.spf-pill,.spf-fchip)[aria-pressed="true"],html.sp-on body .sp .sp-prof-in :is(.chip,.seg button)[aria-pressed="true"],html.sp-on body .sp .cw-ck input:checked+span{background:var(--flat2)!important;border-color:var(--acc-stroke)!important}
+html.sp-on body .sp .sp-disc.hot{background:var(--flat2)!important;border-color:var(--acc-stroke)!important}
+/* hover states: a neutral surface shift instead of a colored wash */
+html.sp-on body .sp :is(.spf-ib:hover,.spf-a.lk:hover,.spf-a.rt:hover,.spf-a.sv:hover,.spf-compose .spf-ib:hover,.plt-cta:hover){background:rgba(255,255,255,.06)!important}
+/* call-outs on Food & Nightlife / Deals & Perks and Market: neutral hairlines, no warm halo */
+html.sp-on body .sp :is(.fdp-call,.fd-tip,.nf-hint,.sp-note,.sp-deal,.cwp-gate){border-color:var(--hair)!important;background:#111318!important}
+/* press feedback instead of glow */
+html.sp-on body .sp :is(.nf-chip,.sp-chip,.fd-perks,.fdp-badge,.sp-go,.nf-mpost,.nf-mf):active{transform:scale(.98)}

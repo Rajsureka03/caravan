@@ -1,0 +1,9 @@
+# Curated Feed (/api/curated-feed). Copy to .dev.vars for `npx wrangler dev`; for the live site add them as
+# Secrets in Cloudflare (Workers & Pages > caravan > Settings > Variables and Secrets). All optional:
+# with none set, the Feed serves Caravan's checked video list (fallback mode).
+YOUTUBE_API_KEY=            # Google Cloud > APIs & Services > YouTube Data API v3 > Credentials > API key
+CURATED_YT_CHANNELS=        # optional: channel IDs (UC...) read through free RSS, comma-separated
+APIFY_API_TOKEN=            # apify.com > Settings > API & Integrations > Personal API token
+CURATED_IG_HASHTAGS=        # optional: e.g. internationalstudents,f1visa,nycfood
+CURATED_IG_HANDLES=         # optional: creator handles, e.g. queensnightmarket,studyintheusa
+INSTAGRAM_SEED_POSTS=       # optional: team-picked post/reel URLs, ";"-separated, each "url|City, ST|topic"

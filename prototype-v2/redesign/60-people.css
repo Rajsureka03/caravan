@@ -42,7 +42,7 @@
   font:700 0.875rem/1 var(--body);letter-spacing:0;text-transform:none;color:var(--blue-ink);background:none}
 .pc .pc-state svg{width:18px;height:18px;padding:2px;border-radius:50%;background:var(--tint-blue);box-shadow:inset 0 0 0 1.5px var(--blue);color:var(--blue)}
 .pc .sent::before{content:"";width:18px;height:18px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--blue);
-  background:var(--tint-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F3D8C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center/14px no-repeat}
+  background:var(--tint-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F3D8C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E") center/14px no-repeat}
 .pc .sent:focus{outline:none}.pc .sent:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .pg-people .pagehead+.people+.rd-note{margin-top:-6px}
 .pp-empty{grid-column:1/-1;padding:var(--pad-card);border:1px dashed var(--rule);border-radius:var(--r-card);background:var(--paper)}
@@ -71,7 +71,7 @@
 .mr-more{border-style:solid;border-width:1.5px;font-size:0.875rem}
 
 /* ============ Messages panel ============ */
-.mdock .mpanel{border-radius:var(--r-panel);box-shadow:0 30px 60px -34px rgba(14,31,77,.5),0 0 0 1px rgba(14,31,77,.06)}
+.mdock .mpanel{border-radius:var(--r-panel);box-shadow:0 30px 60px -34px rgba(0,0,0,0.5), 0 0 0 1px rgba(14,31,77,.06)}
 .mhome .mh{padding:14px 16px 12px}
 .mhome .mh h2{font-size:1.875rem;line-height:1;color:var(--blue-ink)}
 .mclose{min-height:40px}
@@ -92,7 +92,7 @@
 .mstrip button{width:70px;flex:none;padding:6px 2px;border:0;border-radius:var(--r-btn-sm);background:transparent;font-size:0.7812rem;font-weight:600}
 .mstrip button:hover{background:var(--tint-blue)}
 .mstrip button:focus-visible{outline:3px solid var(--gold);outline-offset:0}
-.mstrip .pav{box-shadow:0 0 0 2px #fff,0 0 0 4px #1E9E5A}
+.mstrip .pav{box-shadow:0 0 0 2px #fff, 0 0 0 2px rgba(30,158,90,1)}
 .mppl{padding:6px 8px 10px}
 .mppl li+li{border-top:1px solid #E1E7F0}
 .mppl button{min-height:60px;padding:8px;border-radius:var(--r-btn-sm)}

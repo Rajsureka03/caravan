@@ -1,0 +1,69 @@
+/* Pass 136 (Dec 5, 2026, Raj): the section navigation is a floating, rounded, frosted dock that sits low on the screen.
+   Replaces the edge-to-edge bar (Passes 125/129/133). Bottom offset = max(8px, home-indicator inset), minus the measured
+   iPhone gap (--bn-gap). --bn-h is the clearance every page keeps under its last item (dock 60px + 8px + breathing room). */
+html.sp-on{--bn-h:76px;--dock-h:60px;--dock-off:max(8px, env(safe-area-inset-bottom,0px))}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock{position:fixed!important;inset:auto 0 auto 0!important;left:12px!important;right:12px!important;
+  bottom:calc(var(--dock-off) - var(--bn-gap,0px))!important;top:auto!important;z-index:70!important;
+  width:auto!important;max-width:448px!important;margin:0 auto!important;height:var(--dock-h)!important;padding:6px!important;
+  display:flex!important;align-items:stretch!important;justify-content:space-between!important;gap:2px!important;
+  background:rgba(255,255,255,.85)!important;-webkit-backdrop-filter:saturate(160%) blur(20px)!important;backdrop-filter:saturate(160%) blur(20px)!important;
+  border:1px solid rgba(0,0,0,.05)!important;border-radius:28px!important;box-shadow:0 8px 30px rgba(0,0,0,.08)!important;
+  transform:none!important;transition:transform .22s ease!important;justify-self:auto!important}
+html.sp-on.bn-hide body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock{transform:translateY(calc(100% + var(--dock-off) + 12px))!important}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a{flex:1 1 0!important;min-width:0!important;min-height:44px!important;height:auto!important;margin:0!important;padding:0 2px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;
+  border:0!important;border-radius:22px!important;background:transparent!important;box-shadow:none!important;
+  color:#71717A!important;font:500 11px/1 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif!important;letter-spacing:0!important;text-decoration:none!important;
+  transition:background-color .2s ease,color .2s ease!important}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a::before{display:none!important}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a svg{width:20px!important;height:20px!important;flex:none!important}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a .sp-l-long{display:none!important}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a .sp-l-short{display:block!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a:hover{color:#18181B!important}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a[aria-current="page"]{background:#18181B!important;color:#FFFFFF!important}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a:focus-visible{outline:2px solid #212529!important;outline-offset:1px}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock .sp-ind{display:none!important}
+@media (prefers-reduced-motion:reduce){html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock,html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a{transition:none!important}}
+/* things that float above it */
+html.sp-on body .sp.sp .sp-askfab.sp-askfab{bottom:calc(var(--dock-off) + var(--dock-h) + 12px - var(--bn-gap,0px))!important}
+html.sp-on.bn-hide body .sp.sp .sp-askfab.sp-askfab{bottom:calc(var(--dock-off) + 8px - var(--bn-gap,0px))!important}
+html.sp-on body .sp.sp .sp-cmd.sp-cmd{bottom:calc(var(--dock-off) + var(--dock-h) + 10px - var(--bn-gap,0px))!important}
+html.sp-on body .sp.sp .sp-ans{bottom:calc(var(--dock-off) + var(--dock-h) + 74px)!important}
+html.sp-on #toast,html.sp-on .toast{bottom:calc(var(--dock-off) + var(--dock-h) + 16px)!important}
+/* Jobs + Events workspace ends above the dock */
+@media (min-width:900px){html.sp-on body .sp[data-tab="jobs"] .jb3,html.sp-on body .sp[data-tab="events"] .jb3{height:calc(100dvh - 64px - 12px - var(--dock-h) - var(--dock-off) - 16px)!important}}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a[aria-current="page"] svg,html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a[aria-current="page"] svg *{color:#FFFFFF!important;stroke:currentColor}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a:not([aria-current="page"]) svg{color:inherit!important}
+/* Pass 137: phones, the dock sits flush on the bottom edge (rounded top corners only); a short strip inside keeps the
+   labels clear of the iPhone home line */
+@media (max-width:899px){
+  html.sp-on{--dock-off:0px;--dock-pad:calc(env(safe-area-inset-bottom,0px) * .5)}
+  html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock{left:0!important;right:0!important;max-width:none!important;bottom:calc(0px - var(--bn-gap,0px))!important;
+    height:calc(var(--dock-h) + var(--dock-pad))!important;padding:6px 8px calc(6px + var(--dock-pad))!important;border-radius:24px 24px 0 0!important;border-bottom:0!important;box-shadow:0 -6px 24px rgba(0,0,0,.06)!important}
+  html.sp-on.bn-hide body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock{transform:translateY(calc(100% + 4px))!important}
+  html.sp-on body .sp.sp .sp-askfab.sp-askfab{bottom:calc(var(--dock-h) + var(--dock-pad) + 12px - var(--bn-gap,0px))!important}
+  html.sp-on body .sp.sp .sp-cmd.sp-cmd{bottom:calc(var(--dock-h) + var(--dock-pad) + 10px - var(--bn-gap,0px))!important}
+}
+/* Pass 138: phones, no padding under the dock, and each page's content runs down to the dock (last item clears it by 8px) */
+@media (max-width:899px){
+  html.sp-on{--dock-pad:0px;--bn-h:68px}
+  html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock{height:var(--dock-h)!important;padding:6px 8px!important}
+  html.sp-on body .sp.sp .sp-scroll{padding-bottom:calc(var(--dock-h) + 8px)!important}
+  html.sp-on body .sp.sp .sp-main{padding-bottom:0!important}
+  html.sp-on body .sp.sp[data-tab="jobs"] #sp-view,html.sp-on body .sp.sp[data-tab="events"] #sp-view{padding-bottom:calc(var(--dock-h) + 8px)!important}
+  html.sp-on body .sp[data-tab="jobs"] .jb3,html.sp-on body .sp[data-tab="events"] .jb3{margin-bottom:0!important}
+  html.ios-doc.sp-on body .sp.sp:not([data-tab="messages"]){padding-bottom:calc(var(--dock-h) + 8px)!important}
+  html.ios-doc.sp-on body .sp.sp:not([data-tab="messages"]) .sp-scroll{padding-bottom:0!important}
+}
+/* Pass 142 (Dec 5, 2026, Raj): phones, the dock floats about half an inch up from the bottom edge (34pt on Face ID iPhones),
+   rounded all round with small side margins; content, Ask button and bar keep clear of it. */
+@media (max-width:899px){
+  html.sp-on{--dock-off:max(26px, env(safe-area-inset-bottom,0px))}
+  html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock{left:10px!important;right:10px!important;bottom:var(--dock-off)!important;border-radius:28px!important;border:1px solid rgba(0,0,0,.06)!important;box-shadow:0 8px 30px rgba(0,0,0,.10)!important}
+  html.sp-on.bn-hide body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock{transform:translateY(calc(100% + var(--dock-off) + 8px))!important}
+  html.sp-on body .sp.sp .sp-scroll{padding-bottom:calc(var(--dock-h) + var(--dock-off) + 8px)!important}
+  html.sp-on body .sp.sp:is([data-tab="jobs"],[data-tab="events"]) #sp-view{padding-bottom:calc(var(--dock-h) + var(--dock-off) + 8px)!important}
+  html.ios-doc.sp-on body .sp.sp:not([data-tab="messages"]){padding-bottom:calc(var(--dock-h) + var(--dock-off) + 8px)!important}
+  html.sp-on body .sp.sp .sp-askfab.sp-askfab{bottom:calc(var(--dock-off) + var(--dock-h) + 12px)!important}
+  html.sp-on body .sp.sp .sp-cmd.sp-cmd{bottom:calc(var(--dock-off) + var(--dock-h) + 10px)!important}
+}

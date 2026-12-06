@@ -1,0 +1,7 @@
+/* Pass 79 (Dec 3, 2026): swipe-to-dismiss on phones. Scroll areas don't hand their overscroll to the page (no
+   pull-to-refresh behind a card); grab bars / headers are drag-only; right drawers leave sideways pans to the gesture. */
+@media (max-width:760px) and (pointer:coarse){
+  .sp-drw-b,.evd,.nf-dbody,.rl-sheet .rv-cl,.fs-hint-card{overscroll-behavior:contain}
+  .sp-grab,[data-swd-handle]{touch-action:none}
+  .evd:not(.cbd){touch-action:pan-y pinch-zoom}
+}

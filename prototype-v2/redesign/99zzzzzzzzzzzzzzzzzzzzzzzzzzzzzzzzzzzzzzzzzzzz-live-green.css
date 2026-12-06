@@ -1,0 +1,7 @@
+/* Pass 172 (Dec 6, 2026, Raj): "Live location" (map pin, Food › Picked for you) uses the same greens as "Eventbrite synced"
+   on Events (redesign/…ev3 sync chip): text #047857, status mark #10B981. Before: #86EFAC text and pin, 1.5:1 on white.
+   Every section page is forced light (html.sp-light), so one set of values covers it. Colours only: no layout or type changes. */
+html.sp-on body .sp .fdk-loc.on:not(#_x):not(#_y){color:#047857!important;-webkit-text-fill-color:#047857!important}
+html.sp-on body .sp .fdk-loc.on:not(#_x):not(#_y) svg{color:#10B981!important;stroke:#10B981!important}
+/* Pass 173: Deals & Perks — "Student discount · verified" on each deal card, same Eventbrite-synced green (was #86EFAC on white). */
+html.sp-on body .sp .fdp-ver:not(#_x):not(#_y){color:#047857!important;-webkit-text-fill-color:#047857!important}

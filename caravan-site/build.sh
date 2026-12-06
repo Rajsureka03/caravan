@@ -11,6 +11,13 @@ src = open(sys.argv[1], encoding='utf-8').read()
 tag = '<meta charset="utf-8">'
 if tag not in src: sys.exit('build: app index.html has no ' + tag)
 inject = tag + '''
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Caravan">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 <script>
 (function () {
@@ -21,14 +28,39 @@ inject = tag + '''
   window.CARAVAN_SITE = { sb: sb };
   window.CARAVAN_CAMERA = location.origin + '/camera.html';
   window.CARAVAN_RELAY = location.origin + '/share.html';
-  window.CARAVAN_COPILOT = { runtime: '/api/copilotkit', script: '/vendor/copilotkit-core-1.84.1.js' };   // Ask Caravan on CopilotKit (Nov 22, 2026)
+  window.CARAVAN_COPILOT = { runtime: '/api/copilotkit', script: '/vendor/copilotkit-core-1.84.1.js' };
+  window.CARAVAN_AGENT = { api: '/api/caravan-agent' };   // Caravan agent, web + mobile (Nov 29, 2026): SSE + Supabase threads
   window.CARAVAN_SHARE = { api: '/api/share', instagram: '/api/social/instagram', whatsapp: '/api/social/whatsapp',
     token: function () { return sb ? sb.auth.getSession().then(function (r) { return r.data && r.data.session ? r.data.session.access_token : null; }) : Promise.resolve(null); } };
+  // Dec 2, 2026 (Pass 55): Caravan's own /api/ calls carry the member's token (the AI routes need a signed-in member)
+  (function () { var f0 = window.fetch; if (!f0) return;
+    window.fetch = function (input, init) {
+      try {
+        var u = new URL(typeof input === 'string' ? input : (input && input.url) || String(input), location.href);
+        var h0 = (init && init.headers) || (input && input.headers);
+        var has = h0 && (typeof h0.get === 'function' ? h0.get('authorization') : (h0.authorization || h0.Authorization));
+        if (u.origin === location.origin && u.pathname.indexOf('/api/') === 0 && !has) {
+          return window.CARAVAN_SHARE.token().then(function (t) {
+            if (!t) return f0.call(window, input, init);
+            var h = new Headers(h0 || undefined); h.set('authorization', 'Bearer ' + t);
+            return f0.call(window, input, Object.assign({}, init || {}, { headers: h }));
+          }, function () { return f0.call(window, input, init); });
+        }
+      } catch (e) {}
+      return f0.call(window, input, init);
+    };
+  })();
 })();
 </script>'''
+import time, json, os
+build = time.strftime('%Y%m%d%H%M%S')   # Dec 2, 2026: open tabs compare this with /version.json and refresh themselves
+inject = inject.replace(tag + '\n', tag + '\n<script>window.CARAVAN_BUILD = "' + build + '";</script>\n', 1)
 open(sys.argv[2], 'w', encoding='utf-8').write(src.replace(tag, inject, 1))
+json.dump({'build': build}, open(os.path.join(os.path.dirname(sys.argv[2]), 'version.json'), 'w'))
 PY
 cp ../preview-site/site/v2/camera.html ../preview-site/site/v2/share.html site/
 mkdir -p site/vendor && cp ../prototype-v2/vendor/copilotkit-core-1.84.1.js site/vendor/   # CopilotKit client (MIT), loaded by Ask Caravan
+rm -rf site/vendor/tesseract-7 && cp -R ../prototype-v2/vendor/tesseract-7 site/vendor/   # Pass 175: on-device Student ID reader (tesseract.js, Apache-2.0)
 [ -f ../preview-site/site/apple-touch-icon.png ] && cp ../preview-site/site/apple-touch-icon.png site/ || true
+cp pwa/_headers pwa/manifest.webmanifest pwa/icon-192.png pwa/icon-512.png pwa/icon-512-maskable.png pwa/sw.js site/   # installable app (Add to Home Screen)
 echo "build: site/ ready (index.html, camera.html, share.html)"

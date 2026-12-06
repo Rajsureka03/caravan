@@ -1,0 +1,13 @@
+/* Nov 29, 2026 (Raj): three fixes */
+/* 1. Call availability: the coloured dot no longer sits on top of "Available / Busy / Do not disturb / Appear offline" */
+.mav{position:relative}
+.mav .pres{left:12px!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:10px!important;height:10px!important;z-index:1}
+.mav select,.mdw .mcalls .mav select,#mdock .mdw .mcalls select{padding-left:30px!important;padding-right:30px!important;text-indent:0!important}
+/* 2. Famous dishes on phones: the dish picture stays inside its own area above the name and description */
+.fd-card .d3{height:auto!important;flex:none;overflow:hidden;position:relative}
+.fd-card .d3in{aspect-ratio:200/170;max-height:190px;margin:0 auto;width:auto;height:190px;max-width:100%}
+@media (max-width:760px){.fd-card .d3in{height:170px;max-height:170px}.fd-card .fd-b{position:relative;z-index:1;background:var(--card)}}
+/* 3. LinkedIn posts in the Feed on phones: swipes move the feed; "Read post" scrolls inside the post */
+@media (hover:none),(pointer:coarse){.reel .li-embed{pointer-events:none}.reel.li-live .li-embed{pointer-events:auto}}
+.li-read{border:0;cursor:pointer;font:inherit}
+.reel.li-live .li-read{background:#E8983E;color:#1a1206}

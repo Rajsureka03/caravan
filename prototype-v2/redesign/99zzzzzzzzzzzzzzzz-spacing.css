@@ -1,0 +1,19 @@
+/* Pass 126 (Dec 4, 2026, Raj): more breathing room on every page, and a slimmer bottom bar that tucks away while you scroll down */
+html.sp-on body .sp.sp .sp-view{gap:20px!important}
+html.sp-on body .sp.sp .sp-rows{gap:20px!important;padding-bottom:40px!important}
+html.sp-on body .sp.sp .sp-rows>.sp-row,html.sp-on body .sp.sp .sp-row{padding:18px 20px!important;column-gap:16px!important;row-gap:12px!important}
+html.sp-on body .sp.sp .sp-scroll.spf-scroll{gap:48px!important}
+html.sp-on body .sp.sp .sp-main{padding-top:32px!important}
+html.sp-on body .sp.sp[data-tab="jobs"] .sp-main,html.sp-on body .sp.sp[data-tab="events"] .sp-main,html.sp-on body .sp.sp[data-tab="feed"] .sp-main{padding-top:0!important}
+html.sp-on body .sp .jb3 .jb3-row{padding:16px 20px 16px 17px!important}
+html.sp-on body .sp .jb3 .jb3-sec{padding-top:24px!important;padding-bottom:24px!important}
+html.sp-on body .sp.sp .cwc,html.sp-on body .sp.sp .cw-card{padding:20px!important}
+/* bottom bar: 56px, flush to the bottom edge; hides on scroll down, returns on scroll up */
+html.sp-on{--bn-h:56px}
+html.sp-on body .sp.sp .sp-dock.sp-dock{transition:transform .22s ease!important}
+html.sp-on.bn-hide body .sp.sp .sp-dock.sp-dock{transform:translateY(calc(100% + 2px))!important}
+html.sp-on body .sp.sp .sp-dock.sp-dock>a{gap:2px!important;font-size:11px!important}
+html.sp-on body .sp.sp .sp-dock.sp-dock>a svg{width:19px!important;height:19px!important}
+html.sp-on body .sp.sp .sp-askfab,html.sp-on body .sp.sp .sp-cmd{transition:bottom .22s ease!important}
+html.sp-on.bn-hide body .sp.sp .sp-askfab{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+@media (prefers-reduced-motion:reduce){html.sp-on body .sp.sp .sp-dock.sp-dock,html.sp-on body .sp.sp .sp-askfab{transition:none!important}}

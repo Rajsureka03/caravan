@@ -1,0 +1,10 @@
+/* 79-feed-side-controls.css (Nov 25, 2026): sound + full-screen buttons live in the side rail of each video */
+.rl-acts .rl-ctl{display:flex;flex-direction:column;align-items:center;gap:12px}
+.rl-acts .rl-ctl:empty{display:none}
+.rl-acts .rl-snd,.rl-acts .rl-full{position:static;order:0;margin:0!important;width:48px;height:48px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;cursor:pointer}
+.rl-acts .rl-snd svg,.rl-acts .rl-full svg{width:22px;height:22px}
+.rl-acts .rl-snd:focus-visible,.rl-acts .rl-full:focus-visible{outline:3px solid var(--gold,#F5C84A);outline-offset:2px}
+@media (min-width:761px){.rd-feed .rl-acts .rl-snd,.rd-feed .rl-acts .rl-full{background:var(--card);border:1.5px solid var(--rule);color:var(--blue)}
+  .rd-feed .rl-acts .rl-snd:hover,.rd-feed .rl-acts .rl-full:hover{border-color:var(--blue)}}
+html[data-ui="clean"] .rd-feed .rl-acts :is(.rl-snd,.rl-full){background:var(--cu-surface,var(--card))!important;border:1px solid var(--cu-line,var(--rule))!important;color:var(--cu-ink,var(--ink))!important}
+@media (max-width:760px){html[data-ui="clean"] .rd-feed .rl-acts :is(.rl-snd,.rl-full){background:rgba(0,0,0,.5)!important;border:0!important;color:#fff!important}}

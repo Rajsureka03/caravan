@@ -1,0 +1,6 @@
+/* 75-tour-close.css (Nov 24, 2026): the welcome tour can be closed at any step (TG_X / tgDismiss in src.html) */
+.tg-card{position:absolute}
+.tg-x{position:absolute;top:10px;right:10px;z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid var(--rule,rgba(0,0,0,.12));background:var(--card,#fff);color:var(--ink,#16181D);display:grid;place-items:center;cursor:pointer}
+.tg-x:hover{background:var(--tint-blue,#E8EEFB)}
+.tg-x:focus-visible{outline:3px solid var(--gold,#F6C342);outline-offset:2px}
+.tg-card>.tg-k,.tg-card>h2{padding-right:44px}

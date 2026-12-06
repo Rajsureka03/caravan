@@ -1,0 +1,61 @@
+function account(mode) {
+  const o = origin(), c = city(), a = o && (c || S.here) ? area() : null, join = mode === 'join';
+  root.innerHTML = `
+  <div class="ob">
+    <aside class="ob-side">
+      <a class="word" href="#welcome">Caravan<span>.</span></a>
+      ${join ? '<div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>' : ''}
+      <h2>${join ? 'Make your Caravan account' : 'Welcome back'}</h2>
+      <p>${join ? 'Caravan is for members only, so everyone you meet here has an account. It takes a minute.' : 'Log in with your email and password.'}</p>
+      <form id="acct" novalidate autocomplete="off" style="display:flex;flex-direction:column;gap:16px">
+        <label class="field" for="ac-email">Email<input id="ac-email" name="cv-e-${Date.now().toString(36)}" type="email" autocomplete="off" readonly data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" autocapitalize="off" spellcheck="false" inputmode="email" required placeholder="you@example.com" value=""></label>
+        <div class="field"><label for="ac-pw">Password</label><div class="pw"><input id="ac-pw" name="cv-p-${Date.now().toString(36)}" type="password" autocomplete="${join ? 'new-password' : 'off'}" readonly data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" required minlength="8" placeholder="${join ? 'At least 8 characters' : 'Your password'}"><button type="button" id="ac-show" aria-controls="ac-pw" aria-pressed="false">Show</button></div>
+          ${join ? '<span class="hint">8 or more characters, with at least one letter and one number.</span>' : '<a class="ac-forgot" href="#reset">Forgot password?</a>'}</div>
+        <p class="field"><span class="err" id="ac-err" role="alert"></span></p>
+        <button class="btn" type="submit" id="ac-go">${join ? 'Create account' : 'Log in'}</button>
+      </form>
+      <p style="font-size:0.875rem">${join ? 'Already have an account? <a href="#login">Log in</a> · <a href="#reset">Forgot password?</a>' : 'New to Caravan? <a href="#start">Create an account</a>'}</p>
+      <p style="margin-top:auto;font-size:0.7812rem;color:var(--mute)">${SITE() ? 'Log in from any phone or computer with this email and password.' : 'Prototype: your account is kept in this browser only, and your password is stored as a one-way hash, never as text.'}</p>
+    </aside>
+    <div class="acct-art" aria-hidden="true">
+      <div class="env2">
+        ${join && o ? `<div class="st1">${stamp(o.lm || CULTURES[o.r].lm, o.hi, o.n, CULTURES[o.r].tone)}</div>` : ''}
+        ${join && a ? `<svg class="pm1" viewBox="-160 -160 320 320">${postmarkSVG(a.n, today(), 300)}</svg>` : ''}
+        <div class="to"><span>PAR AVION · TO</span><b>${join ? 'A new member' : 'A Caravan member'}</b><b style="color:var(--blue)">${join && a ? esc(S.here ? a.n : c.n) + ', ' + esc(S.here ? a.s : c.s) : 'United States'}</b></div>
+      </div>
+    </div>
+  </div>`;
+  const pw = $('#ac-pw'), sh = $('#ac-show'), err = $('#ac-err');
+  sh.onclick = () => { const on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; sh.textContent = on ? 'Hide' : 'Show'; sh.setAttribute('aria-pressed', String(on)); };
+  $('#acct').onsubmit = async ev => {
+    ev.preventDefault(); err.textContent = '';
+    const email = $('#ac-email').value.trim().toLowerCase(), p = pw.value;
+    if (!emailOk(email)) { err.textContent = 'Enter a valid email address, like name@example.com.'; $('#ac-email').focus(); return; }
+    if (join) {
+      if (p.length < 8 || !/[a-z]/i.test(p) || !/\d/.test(p)) { err.textContent = 'Use 8 or more characters with at least one letter and one number.'; pw.focus(); return; }
+      if (SITE()) { await siteJoin(email, p, err); return; }
+      if (!S.account) { const c = await acPull(); if (c) { S.account = c; save(); } }
+      if (S.account && S.account.email === email) { err.innerHTML = 'You already have a Caravan account with this email, so there’s no need to sign up again. <a href="#login">Log in instead</a>.'; return; }
+      const salt = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join('');
+      S.account = { email, name: nameFrom(email), salt, hash: await hashPw(p, salt), created: new Date().toISOString(), langs: [], about: '', looking: [] };
+      S.loggedIn = true; save(); toast('Welcome to Caravan, ' + S.account.name + '. Your passport is ready.'); location.hash = '#home';
+    } else {
+      if (SITE()) { await siteLogin(email, p, err); return; }
+      if (!S.account) { const c = await acPull(); if (c) S.account = c; }
+      if (!S.account) { err.innerHTML = 'There’s no Caravan account for that email here yet. <a href="#start">Create an account</a>.'; return; }
+      if (S.account.email !== email || (await hashPw(p, S.account.salt)) !== S.account.hash) { err.textContent = 'That email and password don’t match your Caravan account.'; pw.select(); return; }
+      acRestoreProfile(); S.loggedIn = true; save(); toast('Welcome back, ' + S.account.name + '.');
+      location.hash = !S.origin ? '#start' : !area() ? '#city' : (S.after || '#home'); S.after = null;
+    }
+  };
+  const typed = new Set(); ['#ac-email', '#ac-pw'].forEach(q => { const i = $(q); i.value = ''; i.addEventListener('keydown', () => typed.add(q)); i.addEventListener('paste', () => typed.add(q)); });
+  // Nov 24, 2026: never show saved credentials pre-filled. Fields start readonly (browsers and password managers don't autofill
+  // those) and unlock the moment the member taps, clicks or tabs in. Anything filled in before that is cleared.
+  let progFocus = false; const touched = new Set(), wipe = () => ['#ac-email', '#ac-pw'].forEach(q => { const i = document.querySelector(q); if (i && !typed.has(q) && !touched.has(q)) i.value = ''; });
+  ['#ac-email', '#ac-pw'].forEach(q => { const i = $(q), open = () => { if (!progFocus) touched.add(q); i.removeAttribute('readonly'); };
+    i.addEventListener('pointerdown', open); i.addEventListener('touchstart', open, { passive: true }); i.addEventListener('focus', open);
+    i.addEventListener('animationstart', e => { if (e.animationName === 'cv-autofill' && !typed.has(q) && !touched.has(q)) setTimeout(() => { i.value = ''; }, 0); }); });
+  [120, 600, 1500, 3000].forEach(ms => setTimeout(wipe, ms));   // clear anything a password manager drops in
+  window.addEventListener('pageshow', e => { if (e.persisted) { typed.clear(); touched.clear(); ['#ac-email', '#ac-pw'].forEach(q => { const i = document.querySelector(q); if (i) { i.value = ''; i.setAttribute('readonly', ''); } }); } }, { once: true });
+  if (matchMedia('(pointer: fine)').matches) { progFocus = true; $('#ac-email').focus(); progFocus = false; }   // desktop: ready to type (focus unlocks it); phones: no keyboard pop-up, no autofill sheet
+}

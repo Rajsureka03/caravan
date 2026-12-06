@@ -1,0 +1,17 @@
+/* Pass 152 (Dec 5, 2026, Raj): Ask Caravan suggested prompts without boxes — plain tappable text (no border, no fill). */
+html.sp-on body .sp-qchips .sp-chip:not(#_a):not(#_b):not(#_c),
+html.sp-on body .mc-sugg .chip:not(#_a):not(#_b):not(#_c),
+html.sp-on body .sp-ans-b .sp-chips-off:not(#_a):not(#_b):not(#_c){
+  border:0!important;background:transparent!important;box-shadow:none!important;outline-offset:2px}
+html.sp-on body .sp-qchips .sp-chip:not(#_a):not(#_b):not(#_c),
+html.sp-on body .mc-sugg .chip:not(#_a):not(#_b):not(#_c){color:#212529!important;font-weight:600!important;padding-left:4px!important;padding-right:8px!important}
+html.sp-on body :is(.sp-qchips .sp-chip,.mc-sugg .chip):not(#_a):not(#_b):not(#_c):hover{text-decoration:underline!important;text-underline-offset:3px;background:transparent!important}
+html.sp-on body .sp-ans-b .sp-chips-off:not(#_a):not(#_b):not(#_c){color:#5F676E!important;padding-left:4px!important}
+html.sp-on body .sp-qchips:not(#_a):not(#_b):not(#_c){border:0!important;background:transparent!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+/* Pass 153 (Dec 5, 2026, Raj): prompts as pills — soft terracotta fill, fully rounded, no hard box */
+html.sp-on body .sp-qchips .sp-chip:not(#_a):not(#_b):not(#_c):not(#_d),
+html.sp-on body .mc-sugg .chip:not(#_a):not(#_b):not(#_c):not(#_d){
+  border:1px solid #DEE2E6!important;background:#F1F3F5!important;color:#18191B!important;border-radius:999px!important;
+  padding:0 14px!important;min-height:36px!important;display:inline-flex!important;align-items:center!important;font-weight:600!important;text-decoration:none!important}
+html.sp-on body :is(.sp-qchips .sp-chip,.mc-sugg .chip):not(#_a):not(#_b):not(#_c):not(#_d):hover{background:#E9ECEF!important;border-color:#CED4DA!important;text-decoration:none!important}
+html.sp-on body .sp-qchips:not(#_a):not(#_b):not(#_c){gap:8px!important}

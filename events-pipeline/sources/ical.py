@@ -90,11 +90,27 @@ def collect(feed, tz):
             not loc and bool(re.search(r'\b(virtual|online|webinar|zoom)\b', v.get('SUMMARY', ''), re.I)))
         cats = v.get('CATEGORIES', [])
         ev = N.build(
-            SOURCE, feed['name'], feed['city'], v.get('SUMMARY'), start, end, all_day=all_day,
+            feed.get('source', SOURCE), feed['name'], feed['city'], v.get('SUMMARY'), start, end, all_day=all_day,
             venue='' if online else loc, host=v.get('ORGANIZER') or feed.get('host', ''),
             url=v.get('URL', '') or feed.get('page', ''), description=v.get('DESCRIPTION', ''), online=online,
             base_tags=['cultural'] if any(re.search(r'cultur', c, re.I) for c in cats) else [],
             school=feed.get('school', ''), uid=v.get('UID'), tz=tz, status=v.get('STATUS'))
         if ev:
+            if feed.get('source') == 'Meetup' and not online:
+                pl = _meetup_place(feed, (v.get('SUMMARY') or '') + ' ' + (v.get('DESCRIPTION') or '')[:600])
+                if pl:
+                    ev['ll'], ev['ll_approx'] = [pl[0], pl[1]], True
+                    if not ev.get('venue'):
+                        ev['venue'] = pl[2]
             out.append(ev)
     return out
+
+
+def _meetup_place(feed, text):
+    """Nov 24, 2026: usual meeting place of a Meetup group (config.MEETUP_PLACE_RULES / MEETUP_PLACES), or None."""
+    import config
+    for rx, pl in getattr(config, 'MEETUP_PLACE_RULES', []):
+        if re.search(rx, text, re.I):
+            return pl
+    m = re.search(r'meetup\.com/([^/]+)/', feed.get('url', ''))
+    return getattr(config, 'MEETUP_PLACES', {}).get(m.group(1).lower()) if m else None

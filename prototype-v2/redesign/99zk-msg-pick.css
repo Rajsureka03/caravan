@@ -1,0 +1,19 @@
+/* Dec 2, 2026 (Raj): a compact "Pick a conversation" header — about the height of one conversation row */
+html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-h{display:flex!important;align-items:center!important;gap:10px!important;min-height:0!important;padding:10px 54px 10px 14px!important}
+html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-h .mdw-empty-ic{flex:none!important;width:30px!important;height:30px!important;border-radius:9px!important;margin:0!important}
+html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-h .mdw-empty-ic svg{width:16px!important;height:16px!important}
+html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-h > div{min-width:0!important}
+html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-h h3{margin:0!important;font-size:15px!important;line-height:1.25!important}
+html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-h p{margin:1px 0 0!important;font-size:12.5px!important;line-height:1.35!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html.sp-on body #mdock .mdw .mdw-pick > .mdw-x{top:10px!important;right:10px!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
+html.sp-on body #mdock .mdw .mdw-pick > .mdw-x svg{width:14px!important;height:14px!important}
+/* search + Chats/People on one row, tighter */
+html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-tools{display:flex!important;flex-direction:row-reverse!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;padding:8px 12px!important}
+html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-tools .msearch{flex:1 1 auto!important;min-width:0!important;min-height:36px!important;height:36px!important;margin:0!important}
+html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-tools .msearch input{font-size:14px!important;min-height:0!important;height:34px!important;padding-top:0!important;padding-bottom:0!important}
+html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-tools .mtabs{flex:none!important;width:auto!important;margin:0!important;height:36px!important;padding:3px!important}
+html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-tools .mtabs button{min-height:0!important;height:28px!important;padding:0 12px!important;font-size:13px!important}
+@media (max-width:600px){
+  html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-h p{display:none!important}
+  html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-tools .msearch input::placeholder{font-size:13px}
+}

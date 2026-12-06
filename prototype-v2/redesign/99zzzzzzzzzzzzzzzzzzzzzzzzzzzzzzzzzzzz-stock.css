@@ -1,0 +1,36 @@
+/* Pass 159 (Dec 5, 2026, Raj): stock pictures on every Feed card. Picture layer (z 0) → scrim (z 1) → content and buttons (z 2). */
+.stk-media{position:relative;display:block;overflow:hidden;background:linear-gradient(100deg,#E9ECEF 30%,#F1F3F5 50%,#E9ECEF 70%) 0 0/300% 100%;animation:stkSk 1.4s linear infinite}
+.stk-media.ok{animation:none;background:#DEE2E6}
+.stk-media .stk-img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease,transform .5s cubic-bezier(.4,0,.2,1)}
+.stk-media.ok .stk-img{opacity:1}
+@keyframes stkSk{from{background-position:100% 0}to{background-position:0 0}}
+.stk-tag{position:absolute;top:12px;right:12px;z-index:2;font:600 11px/1 var(--fig,Inter),sans-serif;padding:5px 8px;border-radius:999px;background:rgba(24,25,27,.62);color:#FFFFFF;letter-spacing:.02em;pointer-events:none}
+/* Discover: one picture fills the whole card, same 4:5 frame for every type */
+.disc-card.dfc{aspect-ratio:4/5;background:#18191B;border:0;display:block;isolation:isolate}
+.dfc .dfc-media{position:absolute;inset:0;z-index:0}
+.dfc .dfc-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(24,25,27,.45) 0%,rgba(24,25,27,0) 26%,rgba(24,25,27,0) 40%,rgba(24,25,27,.78) 72%,rgba(24,25,27,.94) 100%)}
+.dfc .dfc-top{position:absolute;top:12px;left:12px;right:12px;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
+.dfc .dfc-top .stk-tag{position:static;margin-left:auto}
+.dfc .dfc-top .disc-date{position:static}
+.dfc .dfc-kick{font:700 11px/1 var(--fig,Inter),sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#FFFFFF;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:6px 8px;border-radius:6px}
+.dfc .dfc-c{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:16px 20px 18px;display:flex;flex-direction:column;gap:4px;color:#FFFFFF}
+.dfc .dfc-c h3{margin:0;font:700 18px/1.3 var(--fig,Inter),sans-serif;letter-spacing:-.01em;color:#FFFFFF!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.dfc .dfc-c p{margin:0;font-size:13px;color:rgba(255,255,255,.92)}
+.dfc .dfc-c .disc-m{font-size:13px;color:rgba(255,255,255,.88)!important;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.dfc .dfc-c .disc-price{color:#FFFFFF}
+.dfc .dfc-acts{display:flex;gap:8px;margin-top:6px}
+.dfc .dfc-acts .disc-pri,.dfc .dfc-acts .disc-sec{margin-top:0;position:relative;z-index:2}
+.dfc .dfc-acts .disc-pri{background:#FFFFFF;color:#18191B!important}.dfc .dfc-acts .disc-pri:hover{background:#E9ECEF}
+.dfc .dfc-acts .disc-sec{background:rgba(255,255,255,.14);color:#FFFFFF!important;border:1px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.dfc .dfc-acts .disc-sec:hover{background:rgba(255,255,255,.26)}
+.disc-card.dfc:focus-visible,.dfc .dfc-acts :focus-visible{outline:2px solid #212529;outline-offset:3px;box-shadow:0 0 0 5px #FFFFFF}
+.disc-card.dfc:hover .stk-img{transform:scale(1.03)}
+/* For You / Following / Live: posts without a photo get a stock picture across the card */
+.fx-card .fx-stk{aspect-ratio:4/3;width:100%;border-radius:16px;margin:0}
+@media (prefers-reduced-motion:reduce){.stk-media{animation:none}.stk-media .stk-img{transition:none}.disc-card.dfc:hover .stk-img{transform:none}}
+/* older global heading/link colours win otherwise: lift these with an id-level :not() */
+.dfc:not(#_x) .dfc-c h3:not(#_y){color:#FFFFFF!important;opacity:1}
+.dfc:not(#_x) .dfc-c,.dfc:not(#_x) .dfc-c b,.dfc:not(#_x) .dfc-c .disc-price{color:#FFFFFF!important}
+.dfc:not(#_x) .dfc-c .disc-m{color:rgba(255,255,255,.88)!important}
+.dfc:not(#_x) .dfc-acts .disc-pri:not(#_y){background:#FFFFFF!important;color:#18191B!important}
+.dfc:not(#_x) .dfc-acts .disc-sec:not(#_y){background:rgba(255,255,255,.14)!important;color:#FFFFFF!important;border:1px solid rgba(255,255,255,.55)!important}
+.stk-tag,.dfc .dfc-kick{white-space:nowrap;flex:none}.dfc .dfc-kick{max-width:62%;overflow:hidden;text-overflow:ellipsis}

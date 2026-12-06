@@ -1,0 +1,32 @@
+/* Pass 88 (Dec 3, 2026, Raj): no sideways movement. Pages scroll up and down only. */
+/* the page column can never be wider than the screen */
+html.sp-on body .sp>*,html.sp-on body .sp-main,html.sp-on body .sp-view,html.sp-on body .sp-scroll,html.sp-on body .sp-rows{min-width:0!important;max-width:100%}
+html.sp-on body .sp-scroll{overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-x:none}
+/* tablet: short tab labels so the top bar fits (it needed ~1049px with the long ones) */
+@media (min-width:761px) and (max-width:1199px){
+  html.sp-on body .sp .sp-l-long{display:none!important}
+  html.sp-on body .sp .sp-l-short{display:inline!important}
+  html.sp-on body .sp .sp-top{min-width:0;max-width:100%;grid-template-columns:auto minmax(0,1fr) auto!important}
+  html.sp-on body .sp .sp-dock{min-width:0;justify-self:center}
+}
+/* narrower tablets: icon-only tabs (labels kept for screen readers) */
+@media (min-width:761px) and (max-width:959px){
+  html.sp-on body .sp .sp-dock :is(.sp-l-long,.sp-l-short){position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  html.sp-on body .sp .sp-dock a{padding:0 12px!important;gap:0!important}
+}
+/* Market: a locked grid, vertical touch only, nothing draggable */
+html.sp-on body .sp[data-tab="market"] .sp-scroll{touch-action:pan-y}
+html.sp-on body .sp[data-tab="market"] .sp-scroll>.sp-rows{touch-action:pan-y;width:100%}
+html.sp-on body .sp[data-tab="market"] .sp-scroll>.sp-rows>.sp-row{min-width:0!important;width:100%;max-width:100%}
+html.sp-on body .sp[data-tab="market"] .sp-row.sp-mk{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+html.sp-on body .sp[data-tab="market"] .sp-row.sp-mk :is(.sp-thumb,img,a){-webkit-user-drag:none;user-drag:none}
+html.sp-on body .sp[data-tab="market"] .sp-row.sp-mk .sp-row-m{min-width:0!important;overflow-wrap:anywhere}
+html.sp-on body .sp[data-tab="market"] .sp-row.sp-mk .sp-row-m h3{overflow:hidden;text-overflow:ellipsis}
+html.sp-on body .sp[data-tab="market"] .sp-row.sp-mk:is(:hover,:active){transform:none!important}
+@media (min-width:640px){
+  html.sp-on body .sp[data-tab="market"] .sp-scroll>.sp-rows{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-items:start}
+  html.sp-on body .sp[data-tab="market"] .sp-scroll>.sp-rows>:not(.sp-row){grid-column:1/-1}
+}
+@media (min-width:1200px){
+  html.sp-on body .sp[data-tab="market"] .sp-scroll>.sp-rows{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}

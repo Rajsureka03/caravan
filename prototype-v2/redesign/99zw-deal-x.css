@@ -1,0 +1,9 @@
+/* Pass 59 (Dec 2, 2026): ✕ at the top right of each Picked for you card */
+html.sp-on .sp .fdk-wrap{position:relative}
+html.sp-on .sp .fdk-x{position:absolute;top:6px;right:6px;z-index:2;display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid #2E2E34;background:rgba(0,0,0,.72);color:#E5E7EB;cursor:pointer}
+html.sp-on .sp .fdk-x::before{content:"";position:absolute;inset:-6px}   /* 44px tap area */
+html.sp-on .sp .fdk-x:hover{color:#fff;border-color:rgba(33,37,41,.7)}
+html.sp-on .sp .fdk-x:focus-visible{outline:2px solid #CED4DA;outline-offset:2px}
+html.sp-on .sp .fdk-wrap .fdk-card{padding-right:40px}
+html.sp-on .sp .fdk-wrap .fdk-img{width:calc(100% + 52px)}
+html.sp-on .sp .fdk-unhide{display:inline-block;margin-top:6px;font-size:13px}

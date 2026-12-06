@@ -76,11 +76,25 @@ def main(argv):
     for f in feeds['luma']:
         jobs.append(('Luma', 'luma.com/' + f['slug'], lambda f=f: luma.collect(f, tz_of(f['city']))))
     for f in feeds['ical']:
-        jobs.append(('iCal', f['url'], lambda f=f: ical.collect(f, tz_of(f['city']))))
-    jobs.append(('Eventbrite', 'api', lambda: eventbrite.collect(config.CITIES, log)))
-    jobs.append(('Meetup', 'api', lambda: meetup.collect(config.CITIES, log)))
+        jobs.append((f.get('source', 'iCal'), f['url'], lambda f=f: ical.collect(f, tz_of(f['city']))))
+    jobs.append(('Eventbrite', 'pages', lambda: eventbrite.collect(config.CITIES, log, organizers=getattr(config, 'EVENTBRITE_ORGANIZERS', []), series=getattr(config, 'EVENTBRITE_SERIES', []))))
+    jobs.append(('Meetup', 'pages', lambda: meetup.collect(config.CITIES, log)))   # Nov 29, 2026: public find pages
 
-    raw, per_feed, failures = [], {}, {}
+    # Nov 24, 2026: `--only Meetup,Eventbrite` refreshes just those sources and keeps every other source's events from
+    # the last full run (out/events-all.json). A full run takes several minutes; this one takes seconds.
+    only = None
+    for k, x in enumerate(argv):
+        if x == '--only' and k + 1 < len(argv):
+            only = set(y.strip() for y in argv[k + 1].split(',') if y.strip())
+    kept = []
+    if only:
+        jobs = [j for j in jobs if j[0] in only]
+        prev = os.path.join(OUT, 'events-all.json')
+        if os.path.exists(prev):
+            with open(prev, encoding='utf-8') as f:
+                kept = [e for e in json.load(f) if e.get('source') not in only]
+        log('--only %s: %d feeds, keeping %d events from other sources' % (','.join(sorted(only)), len(jobs), len(kept)))
+    raw, per_feed, failures = list(kept), {}, {}
     with ThreadPoolExecutor(16) as ex:
         futs = {ex.submit(fn): (src, name) for src, name, fn in jobs}
         for fut in as_completed(futs):
@@ -135,6 +149,10 @@ def slim(e):
     x = {k: e.get(k) for k in ('id', 'title', 'start', 'end', 'venue', 'host', 'school', 'url', 'free', 'online', 'tags', 'source')}
     d = ' '.join(str(e.get('description') or '').split())   # shown in the app's event detail view
     x['desc'] = (d[:420].rsplit(' ', 1)[0] + '…') if len(d) > 420 else d
+    if e.get('ll'):
+        x['ll'] = e['ll']   # [lat, lon] of the venue, when the source gives one (Eventbrite)
+        if e.get('ll_approx'):
+            x['approx'] = True   # a Meetup group's usual meeting place, not this event's exact venue
     return x
 
 
@@ -167,6 +185,34 @@ def _dedupe_variants(evs):
     return out
 
 
+# Nov 24, 2026: Meetup and Eventbrite events feed the app's Feed, so they get reserved slots in every bucket (campus
+# calendars list hundreds of events and used to crowd them out), lose obvious promo spam, and a weekly series shows
+# its next two dates instead of filling a bucket.
+COMMUNITY = ('Meetup', 'Eventbrite')
+SPAM = _re.compile(r"\b(vip|bottle service|threesome|club'?g|hookah|twerk|18\+ party|21\+ party|strip|lingerie|speed dating)\b", _re.I)
+
+
+def _community_clean(evs):
+    seen, out = Counter(), []
+    for e in evs:
+        if e['source'] in COMMUNITY:
+            if SPAM.search(e.get('title') or ''):
+                continue
+            k = _re.sub(r'[^a-z0-9]+', ' ', (e.get('title') or '').lower()).strip()
+            seen[k] += 1
+            if seen[k] > 2:
+                continue
+        out.append(e)
+    return out
+
+
+def _pick(L, cap, reserve):
+    com = [e for e in L if e['source'] in COMMUNITY][:reserve]
+    rest = [e for e in L if e['source'] not in COMMUNITY][:cap - len(com)]
+    return sorted(com + rest, key=lambda e: _utc(e['start']))
+
+
+
 def write_prototype(events, report):
     from datetime import datetime, timezone  # noqa: F811 (local import keeps the module header untouched)
     cities = {}
@@ -178,18 +224,19 @@ def write_prototype(events, report):
         now_iso = datetime.now(timezone.utc).isoformat()
         evs = sorted((e for e in grouped[city] if _utc(e['start']) >= now_iso and not ADMIN.search(e['title'] or '')), key=lambda e: e['start'])
         evs = _dedupe_variants(evs)
+        evs = _community_clean(evs)
         ll = config.CITIES.get(city, (None, None))[0]
         if ll is None or not evs:
             continue
         # "all" = events not tied to one culture ("Open to all" in the app)
         open_all = [e for e in evs if not e['regions']]
         n = {'all': len(open_all)}
-        ev = {'all': [slim(e) for e in open_all[:8]]}
+        ev = {'all': [slim(e) for e in _pick(open_all, 14, 8)]}
         for r in N.TARGET_REGIONS:
             rs = [e for e in evs if r in e['regions']]
             if rs:
                 n[r] = len(rs)
-                ev[r] = [slim(e) for e in rs[:6]]
+                ev[r] = [slim(e) for e in _pick(rs, 10, 5)]
         cities[city] = {'ll': ll, 'n': n, 'ev': ev}
     out = {
         'generated': report['generated'],

@@ -1,0 +1,9 @@
+name = "caravan-api"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+
+[vars]
+# "1" serves the seed data from @caravan/shared/mock (no Supabase needed). Set to "0" in production.
+MOCK = "1"
+ALLOWED_ORIGINS = "http://localhost:3000"
+# SUPABASE_URL and SUPABASE_ANON_KEY: `wrangler secret put SUPABASE_URL` etc. (never commit them)

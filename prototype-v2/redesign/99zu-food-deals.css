@@ -1,0 +1,36 @@
+/* Pass 57 (Dec 2, 2026): Picked for you = deal cards */
+html.sp-on .sp .fdk-h{align-items:center}
+html.sp-on .sp .fdk-h p{flex-basis:100%}
+html.sp-on .sp .fdk-tune{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #2E2E34;background:#000;color:#E5E7EB;font:600 13px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+html.sp-on .sp .fdk-loc{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:#5F676E}
+html.sp-on .sp .fdk-loc.on{color:#86EFAC}
+html.sp-on .sp .fdk-loc button{background:none;border:0;color:#CED4DA;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:32px;cursor:pointer;padding:0 2px}
+html.sp-on .sp .fdk-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;height:100%;min-height:150px;padding:12px;text-align:left;border-radius:16px;border:1px solid #2A2A30;background:#0E0E11;color:#E5E7EB;font:400 13.5px/1.35 "Figtree",system-ui,sans-serif;cursor:pointer;overflow:hidden}
+html.sp-on .sp .fdk-card:hover{border-color:rgba(33,37,41,.55)}
+html.sp-on .sp .fdk-img{display:block;width:calc(100% + 24px);margin:-12px -12px 6px;height:88px;overflow:hidden;background:#1A1A1F}
+html.sp-on .sp .fdk-img img{width:100%;height:100%;object-fit:cover;display:block}
+.fdk-off{display:inline-block;padding:4px 9px;border-radius:999px;background:#212529;color:#111;font:800 13px/1.2 "Figtree",system-ui,sans-serif;max-width:100%}
+.fdk-off.big{font-size:15px;margin-bottom:8px}
+html.sp-on .sp .fdk-rest{color:#fff;font-weight:700;font-size:15px;line-height:1.25}
+.fdk-meta{display:flex;flex-wrap:wrap;gap:4px 10px;color:#5F676E;font-size:12.5px}
+.fdk-when{color:#CED4DA}
+.fdk-check{font-size:12px;color:#FCD34D}
+html.sp-on .sp .fdk-empty{margin:0;color:#5F676E;font-size:13.5px}
+html.sp-on .sp .fdk-skel{gap:8px}
+html.sp-on .sp .fdk-skel i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#1A1A1F,#26262C,#1A1A1F);background-size:200% 100%;animation:fdkSh 1.2s linear infinite}
+html.sp-on .sp .fdk-skel i:nth-child(1){width:60%;height:22px}html.sp-on .sp .fdk-skel i:nth-child(2){width:80%}html.sp-on .sp .fdk-skel i:nth-child(3){width:45%}
+@keyframes fdkSh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){html.sp-on .sp .fdk-skel i{animation:none}}
+.fdk-sheet fieldset{border:0;margin:0 0 12px;padding:0}
+.fdk-sheet legend{font-weight:700;color:#fff;margin-bottom:6px}
+.fdk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fdk-chip{position:relative}
+.fdk-chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.fdk-chip span{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #2E2E34;background:#000;color:#E5E7EB;font-size:13.5px}
+.fdk-chip input:checked+span{background:#212529;border-color:#212529;color:#111;font-weight:700}
+.fdk-chip input:focus-visible+span{outline:2px solid #CED4DA;outline-offset:2px}
+.fdk-how,.fdk-src{font-size:13.5px}
+.fdk-src a{color:#CED4DA}
+.fdk-sheet .an-acts{display:flex;gap:10px;align-items:stretch;margin-top:6px}
+.fdk-sheet .an-acts>*{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;font:700 15px/1 "Figtree",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.fdk-sheet .an-later{background:transparent;border:1px solid #3A3A42;color:#E5E7EB}

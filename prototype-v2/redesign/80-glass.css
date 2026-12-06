@@ -4,7 +4,7 @@
    Apple devices; SF itself is never bundled, its licence forbids web use). Delete this file to remove the whole layer. */
 :root{
   /* System font for text and controls; Big Shoulders stays the display face */
-  --body:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --body:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
 
   /* Glass tiers */
   --glass-ut-bg:rgba(18,20,26,.30);         --glass-ut-fx:blur(14px) saturate(160%);   /* ultra-thin, over video */
@@ -13,9 +13,9 @@
   --glass-thick-bg:rgba(247,249,252,.88);   --glass-thick-fx:blur(32px) saturate(180%);/* thick: sheets with lots of text */
   --glass-tint-bg:rgba(31,61,140,.86);      --glass-tint-fx:blur(22px) saturate(170%); /* tinted: Caravan-blue top bar */
   --glass-ink-bg:rgba(22,24,29,.80);                                                    /* tinted dark: toasts */
-  --glass-edge:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.35);   /* specular top edge */
-  --glass-edge-dark:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.12);
-  --glass-shadow:0 12px 32px -14px rgba(14,31,77,.38),0 2px 6px -2px rgba(14,31,77,.12);
+  --glass-edge:inset 0 0 0 1px rgba(255,255,255,.35);   /* specular top edge */
+  --glass-edge-dark:inset 0 0 0 1px rgba(255,255,255,.12);
+  --glass-shadow:0 12px 32px -14px rgba(0,0,0,0.38), 0 2px 6px -2px rgba(0,0,0,0.12);
 
   /* Concentric radii for the chrome: sheet > menu > control */
   --r-sheet:22px; --r-menu:16px; --r-ctl:12px;
@@ -45,7 +45,7 @@ svg[viewBox="0 0 24 24"][stroke]:not([stroke="none"]),svg[viewBox="0 0 24 24"] [
   /* Top bar: tinted Caravan-blue glass; the airmail stripe stays underneath */
   .app-head{background:var(--glass-tint-bg);-webkit-backdrop-filter:var(--glass-tint-fx);backdrop-filter:var(--glass-tint-fx)}
   /* Selected tab: a bright glass pill */
-  .tabs a[aria-current=page],.fx-tabind{background:rgba(255,255,255,.94);box-shadow:var(--glass-edge),0 4px 12px -6px rgba(5,12,40,.5)}
+  .tabs a[aria-current=page],.fx-tabind{background:rgba(255,255,255,.94);box-shadow:var(--glass-edge), 0 4px 12px -6px rgba(0,0,0,0.5)}
   .tabs a,.fx-tabind{border-radius:999px}
 
   /* Phone tab bar: a floating glass capsule */
@@ -61,7 +61,7 @@ svg[viewBox="0 0 24 24"][stroke]:not([stroke="none"]),svg[viewBox="0 0 24 24"] [
 
   /* Ask Caravan sheet: thick glass (it carries a conversation) */
   .evd.cbd{background:var(--glass-thick-bg);-webkit-backdrop-filter:var(--glass-thick-fx);backdrop-filter:var(--glass-thick-fx);
-    border-radius:var(--r-sheet);box-shadow:var(--glass-edge),0 30px 60px -24px rgba(14,31,77,.5)}
+    border-radius:var(--r-sheet);box-shadow:var(--glass-edge), 0 30px 60px -24px rgba(0,0,0,0.5)}
   .evd.cbd .cb-bar,.evd.cbd .cb-set,.evd.cbd .cb-in-row,.evd.cbd form{background:transparent}
 
   /* Toasts and the New look switch: dark tinted glass */

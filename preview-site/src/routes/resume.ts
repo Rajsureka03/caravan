@@ -16,7 +16,7 @@ export type ResumeEnv = { ANTHROPIC_API_KEY?: string; RESUME_MODEL?: string; SHA
 
 class HttpError extends Error { constructor(public status: number, public code: string) { super(code); } }
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
-const MAX_TEXT = 40000, PER_MIN = 20, PER_DAY = 60;
+const MAX_TEXT = 40000, MAX_FILE = 12_000_000, PER_MIN = 20, PER_DAY = 60;   // MAX_FILE: base64 characters (about 8 MB of file)
 const hits = new Map<string, number[]>();
 
 const S = (d = '') => ({ type: 'string', description: d });
@@ -82,11 +82,19 @@ export async function handleResume(req: Request, env: ResumeEnv, url: URL): Prom
     if (!env.ANTHROPIC_API_KEY) throw new HttpError(503, 'not_configured');
     const from = req.headers.get('origin'); { if (!from) throw new HttpError(403, 'forbidden'); let ok = false;   // Nov 30, 2026: browsers always send Origin on POST; scripts without it are refused
     try { ok = new URL(from).host === url.host; } catch { ok = false; } if (!ok) throw new HttpError(403, 'forbidden'); }
-    const raw = await req.text(); if (raw.length > MAX_TEXT + 20000) throw new HttpError(413, 'too_large');
-    let body: { action?: string; text?: unknown; profile?: unknown; job?: unknown };
+    const raw = await req.text(); if (raw.length > MAX_FILE + 60000) throw new HttpError(413, 'too_large');
+    let body: { action?: string; text?: unknown; profile?: unknown; job?: unknown; file?: { type?: unknown; data?: unknown } };
     try { body = JSON.parse(raw); } catch { throw new HttpError(400, 'bad_json'); }
-    let system: string, user: string, schema: Record<string, unknown>;
-    if (body.action === 'parse') {
+    let system: string, user: string, schema: Record<string, unknown>, fileBlock: Record<string, unknown> | null = null;
+    if (body.action === 'parse' && body.file && typeof body.file.data === 'string' && body.file.data) {   // a scanned PDF or a photo of the resume
+      const mt = String(body.file.type || ''), data = body.file.data;
+      if (data.length > MAX_FILE) throw new HttpError(413, 'big');
+      if (!/^[A-Za-z0-9+/=]+$/.test(data.slice(0, 2000))) throw new HttpError(400, 'bad_file');
+      if (mt === 'application/pdf') fileBlock = { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data } };
+      else if (['image/jpeg', 'image/png', 'image/gif', 'image/webp'].includes(mt)) fileBlock = { type: 'image', source: { type: 'base64', media_type: mt, data } };
+      else throw new HttpError(415, 'type');
+      system = PARSE_SYSTEM; user = 'The attached file is the resume (the <resume> data). Read it and fill in the profile. If it is not a resume, leave every field empty.'; schema = PROFILE_SCHEMA;
+    } else if (body.action === 'parse') {
       const text = String(body.text || '').slice(0, MAX_TEXT); if (text.trim().length < 80) throw new HttpError(400, 'too_short');
       system = PARSE_SYSTEM; user = '<resume>\n' + text + '\n</resume>'; schema = PROFILE_SCHEMA;
     } else if (body.action === 'tailor') {
@@ -105,7 +113,7 @@ export async function handleResume(req: Request, env: ResumeEnv, url: URL): Prom
       model: env.RESUME_MODEL || 'claude-opus-5-5', max_tokens: 6000,
       output_config: { effort: 'low', format: { type: 'json_schema', schema } as Anthropic.Beta.BetaJSONOutputFormat },
       betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
-      system, messages: [{ role: 'user', content: user }],
+      system, messages: [{ role: 'user', content: fileBlock ? ([fileBlock, { type: 'text', text: user }] as unknown as Anthropic.Beta.BetaContentBlockParam[]) : user }],
     });
     const text = r.content.filter(b => b.type === 'text').map(b => (b as { text: string }).text).join('');
     let out: unknown; try { out = JSON.parse(text); } catch { throw new HttpError(502, 'bad_output'); }

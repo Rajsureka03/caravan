@@ -1,71 +1,102 @@
-"""Eventbrite - official API v3 only (Eventbrite's Terms forbid scraping eventbrite.com pages).
+"""Eventbrite public city listing pages (Nov 29, 2026, Raj: page collection instead of the token-only API).
 
-Needs EVENTBRITE_TOKEN (a private OAuth token). Eventbrite retired its public event *search*
-endpoint in 2020, so the API can only list events of known organizers or venues: put their IDs in
-EVENTBRITE_ORG_IDS (comma-separated organization IDs) and/or EVENTBRITE_VENUE_IDS.
-Without a token this adapter logs "skipped: no token" and returns nothing.
+Reads https://www.eventbrite.com/d/<st>--<city-slug>/<keyword>-events/ for each city and keyword, through the polite client
+(robots.txt honoured, 1 request/second per site, 12 h cache, honest User-Agent). Each page embeds its search results as
+window.__SERVER_DATA__ (search_data.events.results: name, start/end date+time, timezone, primary_venue with lat/lon,
+summary, url, id); the ItemList JSON-LD block is used as a fallback (date only). If EVENTBRITE_TOKEN is set, the official
+API adapter (eventbrite_api.py) runs too, for the organizers listed in config.
 """
-import os
+import json
 import re
+import urllib.parse
 
 import http_client as H
 import normalize as N
+from sources import eventbrite_api
 
 SOURCE = 'Eventbrite'
-API = 'https://www.eventbriteapi.com/v3'
+KEYWORDS = ['international', 'cultural', 'language-exchange']
 
 
-def _city_key(venue, cities):
-    addr = (venue or {}).get('address') or {}
-    city, st = addr.get('city') or '', addr.get('region') or ''
-    if not city:
+def _slug(city):
+    name, st = [x.strip() for x in city.split(',')]
+    return '%s--%s' % (st.lower(), re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-'))
+
+
+def _server_data(text):
+    i = text.find('window.__SERVER_DATA__')
+    if i < 0:
         return None
-    key = '%s, %s' % (city, st)
-    return key  # cities outside config.CITIES keep their own name
+    s = text.find('{', i)
+    try:
+        d, _ = json.JSONDecoder().raw_decode(text[s:])
+        return d
+    except ValueError:
+        return None
 
 
-def collect(cities, log, max_pages=5):
-    token = os.environ.get('EVENTBRITE_TOKEN', '').strip()
-    if not token:
-        log('Eventbrite: skipped: no token')
-        return []
-    hdr = {'Authorization': 'Bearer ' + token}
-    ids = [('organizations', x.strip()) for x in os.environ.get('EVENTBRITE_ORG_IDS', '').split(',') if x.strip()]
-    ids += [('venues', x.strip()) for x in os.environ.get('EVENTBRITE_VENUE_IDS', '').split(',') if x.strip()]
-    if not ids:
-        log('Eventbrite: token set but no EVENTBRITE_ORG_IDS / EVENTBRITE_VENUE_IDS; nothing to list')
-        return []
+def _ld_items(text):
     out = []
-    for kind, i in ids:
-        cont = None
-        for _ in range(max_pages):
-            url = '%s/%s/%s/events/?status=live&time_filter=current_future&expand=venue,organizer&page_size=50' % (API, kind, i)
-            if cont:
-                url += '&continuation=' + cont
+    for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', text, re.S):
+        try:
+            d = json.loads(b)
+        except ValueError:
+            continue
+        if isinstance(d, dict) and d.get('@type') == 'ItemList':
+            out += [x.get('item') or {} for x in d.get('itemListElement', [])]
+    return out
+
+
+def _ll(v):
+    try:
+        a = (v or {}).get('address') or {}
+        lat, lon = float(a.get('latitude')), float(a.get('longitude'))
+        return [round(lat, 5), round(lon, 5)]
+    except (TypeError, ValueError):
+        return None
+
+
+def collect(cities, log, max_pages=1, organizers=(), series=()):
+    out = []
+    for city in cities:
+        for kw in KEYWORDS:
+            url = 'https://www.eventbrite.com/d/%s/%s-events/' % (_slug(city), kw)
             try:
-                d = H.api_request(url, headers=hdr)
-            except H.FetchError as e:
-                log('Eventbrite %s %s: %s' % (kind, i, e))
-                break
-            for e in d.get('events', []):
-                if e.get('listed') is False or e.get('status') not in (None, 'live', 'started'):
-                    continue
-                city = _city_key(e.get('venue'), cities)
-                online = bool(e.get('online_event'))
-                if not city:
-                    continue
-                tz = (e.get('start') or {}).get('timezone') or 'UTC'
-                v = e.get('venue') or {}
-                ev = N.build(SOURCE, 'Eventbrite', city, (e.get('name') or {}).get('text'),
-                             (e.get('start') or {}).get('utc'), (e.get('end') or {}).get('utc'),
-                             venue=v.get('name', ''), host=(e.get('organizer') or {}).get('name', ''),
-                             url=e.get('url', ''), description=(e.get('summary') or ''),
-                             free=e.get('is_free') if isinstance(e.get('is_free'), bool) else None,
-                             online=online, uid=e.get('id'), tz=tz)
-                if ev:
-                    out.append(ev)
-            pg = d.get('pagination') or {}
-            cont = pg.get('continuation')
-            if not pg.get('has_more_items') or not cont:
-                break
+                text = H.fetch(url, quiet_404=True)
+            except (H.Blocked, H.FetchError) as e:
+                log('Eventbrite %s %s: %s' % (city, kw, e))
+                continue
+            d = _server_data(text) or {}
+            res = (((d.get('search_data') or {}).get('events') or {}).get('results')) or []
+            if res:
+                for x in res:
+                    if x.get('is_online_event'):
+                        continue
+                    tz = x.get('timezone') or None
+                    st = '%sT%s:00' % (x.get('start_date'), x.get('start_time') or '00:00') if x.get('start_date') else None
+                    en = '%sT%s:00' % (x.get('end_date'), x.get('end_time') or '00:00') if x.get('end_date') else None
+                    v = x.get('primary_venue') or {}
+                    a = v.get('address') or {}
+                    venue = ', '.join(p for p in (v.get('name'), a.get('address_1'), a.get('city')) if p)
+                    org = (x.get('primary_organizer') or {}).get('name', '')
+                    ta = x.get('ticket_availability') or {}
+                    free = ta.get('is_free') if isinstance(ta.get('is_free'), bool) else None
+                    ev = N.build(SOURCE, 'Eventbrite', city, x.get('name'), st, en, venue=venue, host=org, url=x.get('url', ''),
+                                 description=x.get('summary') or '', free=free, online=False, uid=x.get('id'), tz=tz)
+                    if ev:
+                        ll = _ll(v)
+                        if ll:
+                            ev['ll'] = ll
+                        out.append(ev)
+            else:   # fallback: the ItemList JSON-LD (dates only)
+                for it in _ld_items(text):
+                    loc = it.get('location') or {}
+                    a = loc.get('address') or {}
+                    ev = N.build(SOURCE, 'Eventbrite', city, it.get('name'), it.get('startDate'), it.get('endDate'), all_day=True,
+                                 venue=', '.join(p for p in (loc.get('name'), a.get('streetAddress'), a.get('addressLocality')) if p),
+                                 url=it.get('url', ''), description=it.get('description') or '', uid=it.get('url'))
+                    if ev:
+                        out.append(ev)
+    if eventbrite_api._token():   # official API too, when a token exists
+        out += eventbrite_api.collect(cities, log, organizers=organizers, series=series)
     return out

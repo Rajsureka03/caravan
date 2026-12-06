@@ -1,0 +1,13 @@
+/* 99zh-ios-scroll.css — Dec 1, 2026 (Raj): on iPhone browsers the page scrolls as a document so Safari can collapse its
+   bars while you scroll (the closest thing to full screen a website gets there). Messages keeps its own panes. */
+html.ios-doc.sp-on,html.ios-doc.sp-on body{overflow:visible!important;height:auto!important;overscroll-behavior:auto}
+html.ios-doc.sp-on .sp:not([data-tab="messages"]){position:relative!important;inset:auto!important;display:block!important;min-height:100dvh}
+html.ios-doc.sp-on .sp:not([data-tab="messages"]) .sp-top{position:sticky!important;top:0;z-index:35}
+html.ios-doc.sp-on .sp:not([data-tab="messages"]) .sp-main{overflow:visible!important;min-height:0}
+html.ios-doc.sp-on .sp:not([data-tab="messages"]) :is(#sp-view,.sp-view){height:auto!important;min-height:0;overflow:visible!important}
+html.ios-doc.sp-on .sp:not([data-tab="messages"]) .sp-scroll{flex:none!important;height:auto!important;overflow:visible!important;-webkit-mask:none!important;mask:none!important}
+html.ios-doc.sp-on .sp:not([data-tab="messages"]) .pf-tabs{top:58px}
+html.ios-doc.sp-on .sp:not([data-tab="messages"]){overflow:visible!important}
+html.ios-doc.sp-on .sp:not([data-tab="messages"]) .sp-top{transition:transform .22s ease}
+html.ios-doc.ios-hidehd.sp-on .sp:not([data-tab="messages"]) .sp-top{transform:translateY(-110%)}
+@media (prefers-reduced-motion:reduce){html.ios-doc.sp-on .sp .sp-top{transition:none}}

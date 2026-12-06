@@ -1,0 +1,35 @@
+/* 99q-inbox.css — Nov 30, 2026 (Raj): the Messages page (#messages). The same conversation component as the slide-over
+   (#mdock .mdw, its dark tokens and composer), laid out in the page instead of over it: split pane on desktop,
+   list → thread on phones. */
+.sp-inbox{max-width:1150px!important;width:100%;margin:0 auto;gap:12px}
+.sp-inbox-h{align-items:center}
+.sp-inbox-h .sp-newmsg{margin-left:auto;height:36px;padding:0 16px;font-size:13.5px}
+.lv-dot{width:8px;height:8px;border-radius:999px;background:var(--dim);flex:none}
+.lv-dot.on{background:#5FD47A;box-shadow:0 0 0 3px rgba(95,212,122,.18)}
+.sp-inbox-pane{flex:1;min-height:0;position:relative}
+html.sp-on .sp-inbox #mdock.mdock.mdw-page{position:absolute!important;inset:0!important;z-index:1!important;height:auto!important;top:0!important;bottom:0!important}
+html:has(.mdw-page){overflow:visible}
+.mdw-page .mdw-bg{display:none}
+.mdw-page .mdw{position:absolute;inset:0;width:auto;grid-template-columns:320px minmax(0,1fr);border:1px solid var(--mw-line);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.45);animation:none!important}
+.mdw-page .mdw-x,.mdw-page .mhome .mclose,.mdw-page .mdw-full{display:none!important}
+.mdw-page .mdw-thread .mh .msg-x{display:none!important}
+.mdw-full{display:block;margin:10px 14px 0;padding:8px 12px;border-radius:12px;background:var(--mw-card);border:1px solid var(--mw-line);color:var(--mw-acc)!important;font-size:13px;font-weight:650;text-decoration:none;text-align:center}
+.mdw-full:hover{background:var(--mw-card2)}
+.sp-menu-a{display:flex;align-items:center;gap:8px;width:100%;padding:10px;border-radius:10px;color:var(--ink);font-size:13.5px;text-decoration:none}
+.sp-menu-a:hover,.sp-menu-a:focus-visible{background:rgba(255,255,255,.06)}
+.sp-badge-in{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--acc);color:var(--on);font-size:10.5px;font-weight:800;line-height:18px;text-align:center}
+/* new-message picker */
+.lv-picks{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.lv-pick{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border-radius:14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.lv-pick:hover,.lv-pick:focus-visible{background:rgba(255,255,255,.05)}
+.lv-pick-t{flex:1;min-width:0;display:flex;flex-direction:column}.lv-pick-t b{font-size:14.5px}.lv-pick-t span{color:var(--dim);font-size:12.5px}
+@media (max-width:767px){
+  .sp-inbox{gap:8px}
+  .sp-inbox.in-thread .sp-inbox-h{display:none}
+  .mdw-page .mdw{grid-template-columns:minmax(0,1fr);border-radius:18px}
+  .sp-inbox-h .sp-newmsg{height:34px;padding:0 12px}
+}
+/* the slide-over sits inside .sp-main's stacking context: lift main above the header while it's open */
+html.sp-on .sp-main.dock-open{z-index:40}
+.mdw-page .mdw-list .mh h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mdw-page .mdw-list .mh{min-height:0;padding-top:6px!important;padding-bottom:0!important}

@@ -1,0 +1,41 @@
+/* 99zb-compact.css — Dec 1, 2026 (Raj): Ask Caravan as a floating ✦ button; phones get one row of filters. */
+html.sp-on.sp-askmin .sp .sp-cmd{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(12px)!important}
+html.sp-on .sp .sp-cmd{transition:opacity .18s ease,transform .18s ease}
+html.sp-on .sp .sp-askfab{position:fixed;z-index:60;right:max(20px,calc(50vw - 560px));bottom:24px;display:none;place-items:center;width:52px;height:52px;border-radius:999px;border:0;background:#212529;color:#111;box-shadow:0 2px 6px rgba(0,0,0,.5);cursor:pointer}
+html.sp-on.sp-askmin .sp .sp-askfab{display:grid}
+html.sp-on .sp .sp-askfab:hover{filter:brightness(1.06)}
+html.sp-on .sp .sp-askfab:focus-visible{outline:2px solid #fff;outline-offset:3px}
+html.sp-on.sp-askmin .sp .sp-main{padding-bottom:24px!important}
+html.sp-on.sp-askmin .sp .sp-scroll{-webkit-mask:none;mask:none}
+/* the phone "Filters" toggle only exists on phones */
+html.sp-on .sp .nf-mf,html.sp-on .sp .nf-mperks,html.sp-on .sp .nf-mpost{display:none!important}
+@media (max-width:640px){
+  html.sp-on .sp .sp-askfab{right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:48px;height:48px}
+  html.sp-on.sp-askmin .sp .sp-main{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))!important}
+  html.sp-on .sp .sp-wctl{display:none!important}
+  html.sp-on .sp .sp-h1{font-size:28px!important;line-height:1.05!important;margin:0 0 8px!important}
+  html.sp-on .sp .sp-fhead{margin-bottom:6px!important}
+  html.sp-on .sp .nf-mf{display:inline-flex!important;align-items:center;gap:6px;flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #2E2E34;background:#141417;color:#F3F4F6;font:600 13px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+  html.sp-on .sp .nf-mf[aria-expanded="true"]{border-color:#212529}
+  html.sp-on .sp .nf-bar{margin:0 0 6px;gap:6px}
+  html.sp-on .sp .nf-edit{display:none}
+  html.sp-on .sp .nf-mperks{display:inline-flex!important;flex:none;min-height:34px}
+  html.sp-on .sp .nf-mpost{display:inline-flex!important;align-items:center;gap:4px;flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:0;background:#212529;color:#111;font:700 13px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+  html.sp-on .sp .sp-view:has(.nf-bar) .sp-bar .fd-perks:not(.nf-mperks){display:none!important}
+  /* closed: only the one row (Filters · For You · niches); open: everything */
+  html.sp-on:not(.sp-mfo) .sp .sp-view:has(.nf-bar) .sp-bar,
+  html.sp-on:not(.sp-mfo) .sp .nf-row2,
+  html.sp-on:not(.sp-mfo) .sp .nf-subs{display:none!important}
+  html.sp-on.sp-mfo .sp .nf-edit{display:inline-flex}
+  html.sp-on .sp .sp-view:has(.nf-bar) .sp-bar{margin-bottom:6px!important}
+  html.sp-on .sp .sp-count{margin:2px 0 6px!important}
+  /* feed: one-line composer, no follow strip, no layout toggle */
+  html.sp-on .sp .spf-chiprow{display:none!important}
+  html.sp-on .sp .spf-compose:not(:focus-within) .spf-cbar .spf-ib,html.sp-on .sp .spf-compose:not(:focus-within) .spf-ccount{display:none}
+  html.sp-on .sp .spf-compose:not(:focus-within){display:flex;align-items:center;gap:10px;padding-top:8px!important;padding-bottom:8px!important}
+  html.sp-on .sp .spf-compose:not(:focus-within) .spf-cmain{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+  html.sp-on .sp .spf-compose:not(:focus-within) textarea{flex:1;min-width:0;min-height:36px!important;height:36px!important;padding-top:8px!important;padding-bottom:8px!important}
+  html.sp-on .sp .spf-compose:not(:focus-within) .spf-cbar{margin:0!important;padding:0!important;border:0!important}
+  html.sp-on .sp .spf-compose:not(:focus-within) .spf-post-btn{min-height:36px!important;padding:0 14px!important}
+}
+@media (prefers-reduced-motion:reduce){html.sp-on .sp .sp-cmd{transition:none}}

@@ -1,0 +1,15 @@
+/* Pass 60 (Dec 2, 2026): Market listing pills */
+.lp-pills{display:flex;flex-wrap:wrap;gap:5px;list-style:none;margin:6px 0 0;padding:0}
+.lp-pill{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:999px;font:600 12px/1.2 "Figtree",system-ui,sans-serif;white-space:nowrap;border:1px solid #2E2E34;background:#121216;color:#D1D5DB}
+.lp-primary{border-color:#3A3A42;background:#1A1A1F;color:#F3F4F6}
+.lp-logistics{border-color:rgba(96,165,250,.45);background:rgba(96,165,250,.10);color:#BFDBFE}
+.lp-highlight{border-color:rgba(33,37,41,.5);background:rgba(33,37,41,.12);color:#CED4DA}
+.lp-neutral{border-color:#2A2A30;background:transparent;color:#5F676E}
+.lp-tag{color:#E5E7EB}
+.sp-drw .lp-pills{margin:10px 0 12px;gap:6px}
+.sp-drw .lp-pill{min-height:30px;font-size:13px;padding:0 11px}
+.lp-notes{margin:6px 0 12px;color:#B8BEC9;font-size:13.5px}
+.lp-notes summary{cursor:pointer;color:#5F676E;font-weight:600;min-height:32px;display:flex;align-items:center}
+.lp-prev:not(:empty){margin:10px 0;padding:12px;border-radius:14px;border:1px dashed #3A3A42;background:#0B0B0D}
+.lp-prev-h{margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5F676E}
+.lp-prev .lp-tag{margin:0}

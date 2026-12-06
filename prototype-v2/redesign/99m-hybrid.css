@@ -1,0 +1,87 @@
+/* 99m-hybrid.css (Nov 30, 2026, Raj): hybrid pass. The previous Caravan craft (true-black canvas, solid borderless #1C1C1E cards,
+   heavy display titles, ringed date discs, outline tag pills, white active pills, round tinted icon containers) applied inside the
+   current minimal Spatial layout. Same four tabs, same content; only the surface layer changes. Springs/touch targets from 99l stay. */
+.sp,.sj{--s0:#000;--card:#1C1C1E;--card-h:#232326;--card-2:#2C2C2E;--ink:#FFFFFF;--mute:#A1A1A6;--dim:#8E8E93;--tint-or:#212529;--tint-bl:#5AB0F0;--tint-gr:#5FD47A;--tint-gd:#F5C84A}
+html.sp-on,html.sp-on body,.sp,.sj{background:#000!important}
+.sp-glow{display:none!important}
+/* solid, borderless cards (no glass): the previous surface */
+.sp-card,.sp-row,.sp-quick,.sj-card{background:var(--card)!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:0 14px 30px -22px rgba(0,0,0,.9)!important;border-radius:20px}
+.sp-row{border-radius:18px}
+.sp-card:hover,.sp-row:hover{background:var(--card-h)!important;border-color:rgba(255,255,255,.08)!important}
+.sp-row::after,.sp-card::after{display:none}
+.sp-m-ev .sp-row,.sp-m-fd .sp-row,.sp-m-mk .sp-tile{background:var(--card)!important}
+/* Pulse: sections breathe on the canvas instead of boxes inside boxes */
+.sp-mod{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important}
+.sp-pulse{grid-template-rows:auto auto minmax(0,1fr) minmax(0,1fr);row-gap:16px;column-gap:28px}
+.sp-hero{grid-column:1/-1;grid-row:1}
+.sp-m-stats{grid-row:2!important;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0!important}
+.sp-stat{background:var(--card);border:0!important;border-radius:18px;padding:12px 16px!important;box-shadow:none}
+.sp-stat b{font-size:28px;font-weight:800}
+.sp-m-ev{grid-row:3/5!important}.sp-m-mk{grid-row:3!important}.sp-m-fd{grid-row:4!important}
+@media (max-width:1100px) and (min-width:761px){.sp-m-ev{grid-column:1/-1;grid-row:3!important}.sp-m-mk{grid-column:1/7;grid-row:4!important}.sp-m-fd{grid-column:7/13;grid-row:4!important}.sp-pulse{grid-template-rows:auto auto minmax(0,1fr) minmax(0,1fr)}}
+.sp-mod-h{margin:0 2px 10px}
+.sp-mod-h h2{display:flex;align-items:center;gap:10px;font-size:19px!important;font-weight:750!important;letter-spacing:-.02em!important;text-transform:none!important;color:var(--ink)!important}
+.sp-more{background:transparent!important;color:var(--tint-or)!important;font-size:13px;font-weight:700;padding:0 2px!important}
+.sp-more:hover{color:#343A40!important;text-decoration:underline;text-underline-offset:3px}
+/* round tinted icon containers */
+.sp-ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:999px;flex:none}
+.sp-ic-ev{background:rgba(33,37,41,.16);color:var(--tint-or)}
+.sp-ic-mk{background:rgba(90,176,240,.16);color:var(--tint-bl)}
+.sp-ic-fd{background:rgba(95,212,122,.16);color:var(--tint-gr)}
+/* heavy display titles */
+.sp-hero{display:flex;align-items:center;gap:14px;min-width:0}
+.sp-stamp{flex:none;display:block;width:46px;transform:rotate(-6deg);filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+.sp-stamp svg{display:block;width:100%;height:auto}
+.sp-h1{margin:0;font-size:clamp(28px,3.2vw,40px);font-weight:800;letter-spacing:-.035em;line-height:1.05;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-view>.sp-h1{margin:2px 0 2px}
+/* ringed date disc (previous event treatment) */
+.sp-disc{width:46px;height:46px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:inset 0 0 0 2px rgba(33,37,41,.7);color:var(--ink)}
+.sp-disc small{font-size:9px;font-weight:800;letter-spacing:.08em;color:var(--tint-or)}
+.sp-disc b{font-size:17px;font-weight:800;margin-top:1px}
+.sp-disc.hot{background:var(--tint-or);box-shadow:none}
+.sp-disc.hot small,.sp-disc.hot b{color:#1A1206}
+.sp-ev.sp-row{grid-template-columns:46px minmax(0,1fr) auto auto;padding-left:10px}
+.sp-ev .sp-meta .sp-t{flex:none!important;color:var(--ink);font-weight:650}
+.sp-ev .sp-meta span:nth-child(2){flex:0 1 auto!important;min-width:0}
+.sp-ev .sp-meta span:first-child{flex:none!important}
+/* outline tag pills */
+.sp-tag{background:transparent!important;border:1px solid rgba(33,37,41,.55);color:#343A40!important;height:24px;padding:0 10px;font-weight:650;letter-spacing:.01em}
+.sp-tile-b .sp-tag{border-color:rgba(255,255,255,.18);color:var(--mute)!important}
+.sp-tag.acc{background:rgba(33,37,41,.14)!important}
+/* white active pills (tab bar and filters), like the previous nav */
+.sp-dock{background:var(--card)!important;border-color:rgba(255,255,255,.08)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (max-width:760px){.sp-dock{background:rgba(28,28,30,.94)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}
+.sp-ind{background:#FFFFFF!important;box-shadow:0 6px 18px -8px rgba(0,0,0,.7)!important}
+.sp-dock a{color:var(--mute)}
+.sp-dock a[aria-current="page"]{color:#0A0A0A!important}
+.sp-dock .sp-tab-pulse svg,.sp-dock .sp-tab-events svg{color:var(--tint-or)}
+.sp-dock .sp-tab-market svg{color:var(--tint-bl)}
+.sp-dock .sp-tab-food svg{color:var(--tint-gr)}
+.sp-dock a[aria-current="page"] svg{filter:saturate(1.2) brightness(.85)}
+.sp-chip{background:var(--card)!important;border-color:transparent!important;color:#E5E5EA;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.sp-chip .num{color:var(--dim)}
+.sp-chip[aria-pressed="true"]{background:#FFFFFF!important;color:#0A0A0A!important;border-color:#FFFFFF!important;box-shadow:0 6px 16px -10px rgba(0,0,0,.8)!important}
+.sp-chip[aria-pressed="true"] .num{color:#55555C!important}
+/* buttons: solid orange primary, quiet secondary */
+.sp-cta,.sp-send{background:var(--tint-or)!important;color:#1A1206!important;box-shadow:none}
+.sp-go{border-color:rgba(255,255,255,.18);background:transparent}
+.sp-go[aria-pressed="true"]{background:var(--tint-or)!important;border-color:var(--tint-or)!important;color:#1A1206!important}
+.sp-ib{background:var(--card)!important;border-color:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.sp-me{background:linear-gradient(135deg,#F5C84A,#212529)!important;color:#1A1206!important;font-weight:800}
+.sp-cmd{background:rgba(28,28,30,.92)!important;border-color:rgba(255,255,255,.1)!important}
+.sp-when b{font-size:15px}
+/* phones */
+@media (max-width:760px){
+  .sp-pulse{row-gap:14px}
+  .sp-hero{order:-1}
+  .sp-stamp{width:38px}
+  .sp-h1{font-size:30px}
+  .sp-m-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+  .sp-stat{padding:10px 12px!important}
+  .sp-stat b{font-size:22px}
+  .sp-ev.sp-row{grid-template-columns:42px minmax(0,1fr) auto}
+  .sp-disc{width:42px;height:42px}
+}
+.sp-disc.hot small{color:rgba(26,18,6,.8)!important}
+.sp-word{font-size:22px!important;font-weight:800}

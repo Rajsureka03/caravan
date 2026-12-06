@@ -1,0 +1,17 @@
+/* Pass 118 (Dec 4, 2026, Raj): swipe between pages; the Jobs close button sits lower */
+.psw-hint{position:fixed;top:50%;z-index:120;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:999px;background:rgba(24,24,27,.92);border:1px solid rgba(255,255,255,.16);color:#F4F4F5;font:700 14px/1 "Figtree",system-ui,sans-serif;pointer-events:none;transform:translateY(-50%) scale(calc(.9 + var(--p,0) * .1));transition:background-color .15s ease}
+.psw-hint.r{right:14px}.psw-hint.l{left:14px}
+.psw-hint.go{background:#212529;color:#1A1206;border-color:#212529}
+@keyframes pswInL{from{transform:translate3d(36px,0,0);opacity:.4}to{transform:none;opacity:1}}
+@keyframes pswInR{from{transform:translate3d(-36px,0,0);opacity:.4}to{transform:none;opacity:1}}
+#sp-view.psw-in-l{animation:pswInL .32s cubic-bezier(.2,.8,.2,1) both}
+#sp-view.psw-in-r{animation:pswInR .32s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){#sp-view.psw-in-l,#sp-view.psw-in-r{animation:none}}
+/* Jobs: the ✕ lines up with the company line instead of hugging the top edge */
+html.sp-on body .sp .jb3 .jb3-x{top:22px;right:20px}
+html.sp-on body .sp .jb3 .jb3-ph{padding-top:24px}
+@media (max-width:899px){
+  html.jb3-sheet .jb3-pane::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#D6D1C7;z-index:4}
+  html.sp-on body .sp .jb3 .jb3-ph{padding-top:30px}
+  html.sp-on body .sp .jb3 .jb3-x{top:28px;right:16px;width:36px;height:36px}
+}

@@ -14,6 +14,8 @@
   "r2_buckets": [{ "binding": "SHARE_BUCKET", "bucket_name": "caravan-shares" }],
   // Nov 18, 2026: Workers AI for /api/voice (speech to text, so Safari needs no Siri/Dictation setting)
   "ai": { "binding": "AI" },
+  // Nov 25, 2026: sends queued event reminders by text/WhatsApp (src/routes/notify.ts sendDue); does nothing until its secrets are set
+  "triggers": { "crons": ["*/5 * * * *"] },
   "vars": {
     // Public values (the same ones the page already uses); the publishable key is safe to expose.
     "SUPABASE_URL": "https://javznbuiujiywzavssiw.supabase.co",

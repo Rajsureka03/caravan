@@ -8,7 +8,7 @@
 /* ---- cover ---- */
 .pp-cover{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;aspect-ratio:5/7;max-height:74vh;padding:34px 22px;border:0;border-radius:8px 18px 18px 8px;cursor:pointer;color:#F6D57A;text-align:center;
   background:radial-gradient(120% 80% at 25% 0%,rgba(255,255,255,.16),transparent 50%),repeating-linear-gradient(115deg,rgba(255,255,255,.03) 0 2px,transparent 2px 6px),linear-gradient(160deg,#2B4FA8,#1F3D8C 45%,#142A66);
-  box-shadow:inset 12px 0 18px -12px rgba(0,0,0,.6),inset 0 0 0 2px rgba(246,213,122,.35),0 24px 40px -20px rgba(14,31,77,.75),5px 5px 0 -1px #EFE8D8,9px 9px 0 -2px #E2D9C4;
+  box-shadow:inset 12px 0 18px -12px rgba(0,0,0,.6), inset 0 0 0 2px rgba(246,213,122,.35), 0 24px 40px -20px rgba(0,0,0,0.75), 5px 5px 0 -1px #EFE8D8, 9px 9px 0 -2px #E2D9C4;
   transform-origin:left center;transition:transform 640ms cubic-bezier(.34,1.3,.5,1),opacity 640ms ease;backface-visibility:hidden;-webkit-tap-highlight-color:transparent}
 .pp-cover:active{transform:scale(.985) rotateY(-4deg)}
 .pp-cover:focus-visible{outline:3px solid var(--gold);outline-offset:5px}
@@ -30,7 +30,7 @@
 .pp.flip .pp-pages,.pp.open .pp-pages{display:block}
 .pp.flip .pp-pages{animation:ppin 640ms ease both}
 @keyframes ppin{from{opacity:.4;transform:scale(.98)}}
-.pp-track{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:14px;box-shadow:0 22px 40px -22px rgba(14,31,77,.55),0 0 0 1px #E6DFCF}
+.pp-track{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:14px;box-shadow:0 22px 40px -22px rgba(0,0,0,0.55), 0 0 0 1px #E6DFCF}
 .pp-track::-webkit-scrollbar{display:none}
 .pp-track:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .pp-page{position:relative;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:14px;padding:16px 16px 56px;overflow:hidden;color:#1B2033;
@@ -81,7 +81,7 @@
 .pp-mrz:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* ---- page 2: visa stamps ---- */
 .pp-stampfield{flex:1;min-height:320px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px;align-content:start;border-radius:10px;transition:box-shadow 200ms ease}
-.pp-stampfield.on{cursor:crosshair;box-shadow:0 0 0 2px rgba(215,38,46,.55),0 0 0 6px rgba(215,38,46,.12)}
+.pp-stampfield.on{cursor:crosshair;box-shadow:0 0 0 2px rgba(215,38,46,.55), 0 0 0 2px rgba(215,38,46,0.55)}
 .pp-st{padding:2px;border:0;border-radius:12px;background:none;cursor:pointer;transition:transform 220ms cubic-bezier(.34,1.56,.64,1),filter 220ms ease}
 .pp-st svg{display:block;width:100%;height:auto;mix-blend-mode:multiply}
 .pp-st:hover,.pp-st:focus-visible{transform:translateY(-4px) scale(1.05);filter:drop-shadow(0 8px 10px rgba(0,0,0,.16))}
@@ -155,3 +155,48 @@
 /* phones: the passport leads the profile */
 @media (max-width:760px){main.app.pg-profile>.ppw{order:0}.pp-page{min-height:560px}}
 @media (prefers-reduced-motion:reduce){.pp-cover,.pp-photo,.pp-seal,.pp-st,.pp-curl,.pp-fuel,.pp-holo-badge{transition:none!important}.pp-souv.slam,.pp-ink,.ppsh,.pp.flip .pp-pages{animation:none!important}.pp-photo:hover .pp-seal{animation:none!important}}
+/* Nov 29, 2026 (Raj): the "No stamps yet" message is lighter so it reads on the dark box */
+html[data-theme=dark] .pp-visa .pp-empty{color:#ECE6DA}
+html[data-theme=dark] .pp-visa .pp-empty a{color:#F6A15A}
+.pp-visa .pp-empty{color:#5F687C}
+/* passport photos (event experiences, meet-ups with friends) */
+.ppm{margin:10px 6px 4px}
+.ppm-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ppm-add{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 16px;border-radius:999px;border:1.5px dashed #C9A15A;background:rgba(255,250,240,.7);color:#7A4E12;font:700 .875rem/1 var(--body,system-ui);cursor:pointer}
+.ppm-add span{font-size:1.1rem}
+.ppm-hint{margin:0;font-size:.8125rem;color:#6B6F80;max-width:30ch}
+.ppm-grid{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ppm-ph{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:10px;overflow:hidden;background:#E7E2D6;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18);transform:rotate(-1deg)}
+.ppm-grid li:nth-child(even) .ppm-ph{transform:rotate(1.2deg)}
+.ppm-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ppm-ph.gone{display:none}
+.ppm-tag{position:absolute;left:6px;bottom:6px;padding:2px 7px;border-radius:999px;font:800 .625rem/1.4 var(--body,system-ui);letter-spacing:.04em;text-transform:uppercase;background:#1F3D8C;color:#fff}
+.ppm-tag.friends{background:#B85C3E}
+.ppm-n{position:absolute;right:6px;top:6px;min-width:20px;height:20px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font:700 .6875rem/20px var(--body,system-ui);text-align:center}
+#ppmsheet,#ppmview{position:fixed;inset:0;z-index:125}
+.ppm-bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.ppm-sh{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:92dvh;overflow:auto;background:#1C1C1E;color:#fff;border-radius:22px 22px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;box-shadow:0 -20px 50px rgba(0,0,0,.5)}
+html[data-theme=light] .ppm-sh{background:#fff;color:#1A1917}
+.ppm-grab{align-self:center;width:40px;height:5px;border-radius:999px;background:#4A4A4E}
+.ppm-top{display:flex;align-items:center;justify-content:space-between}.ppm-top h2{margin:0;font-size:1.25rem}
+.ppm-x{width:44px;height:44px;border-radius:999px;border:0;background:#fff;color:#1A1917;font-size:1.5rem;line-height:1;cursor:pointer}
+.ppm-kind{display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(127,127,127,.18)}
+.ppm-kind button{flex:1;min-height:40px;border:0;border-radius:999px;background:none;color:inherit;font-weight:700;font-size:.875rem;cursor:pointer}
+.ppm-kind button[aria-checked="true"]{background:#E8983E;color:#1a1206}
+.ppm-thumbs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ppm-thumbs li{position:relative}.ppm-thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.ppm-rm{position:absolute;right:-4px;top:-4px;width:28px;height:28px;border-radius:999px;border:0;background:#fff;color:#1A1917;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.ppm-pick{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px;border:2px dashed #E8983E;border-radius:16px;font-weight:800;cursor:pointer;text-align:center}
+.ppm-pick small{font-weight:500;opacity:.75}
+.ppm-pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.ppm-f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.875rem}
+.ppm-f input{min-height:44px;font-size:16px;padding:0 12px;border-radius:12px;border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.12);color:inherit}
+.ppm-opt{font-weight:500;opacity:.7}
+.ppm-note{margin:0;font-size:.75rem;opacity:.7}
+.ppm-acts{display:flex;gap:8px;justify-content:flex-end}.ppm-acts .btn{min-height:44px}
+.ppm-v{position:absolute;inset:max(16px,env(safe-area-inset-top,0px)) 12px max(16px,env(safe-area-inset-bottom,0px));margin:auto;max-width:560px;max-height:90dvh;overflow:auto;background:#1C1C1E;color:#fff;border-radius:20px;padding:56px 14px 16px}
+.ppm-v .ppm-x{position:absolute;right:10px;top:10px}
+.ppm-vimgs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}
+.ppm-vimgs img{flex:none;width:100%;max-height:60dvh;object-fit:contain;border-radius:12px;scroll-snap-align:start;background:#000}
+.ppm-vtx{display:flex;flex-direction:column;gap:6px;padding-top:10px}.ppm-vtx .ppm-tag{position:static;align-self:flex-start}
+.ppm-vtx p{margin:0}.ppm-vtx small{opacity:.7}.ppm-del{align-self:flex-start;color:#FF8A80!important;min-height:44px}

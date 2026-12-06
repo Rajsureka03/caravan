@@ -66,6 +66,21 @@ async function whatsapp(req: Request, env: SocialEnv, url: URL): Promise<Respons
   const user = await whoIs(req, env); if (!user) return json({ error: 'not_signed_in' }, 401);
   const b = await body(req), to = String(b.to || '').replace(/[\s().-]/g, '');
   if (!E164.test(to)) return json({ error: 'bad_number', hint: 'Use the full number with country code, like +91 98765 43210.' }, 400);
+  // Nov 29, 2026: an invite to Caravan from the profile (text only, the member's own invite link; same daily limit)
+  if (b.invite === true) {
+    const link = String(b.link || ''); let okLink = false; try { okLink = new URL(link).host === url.host; } catch { okLink = false; }
+    if (!okLink) return json({ error: 'bad_link' }, 400);
+    const day0 = new Date().toISOString().slice(0, 10), ck0 = `social/sms-count/${user.id}/${day0}`;
+    const c0 = await env.SHARE_BUCKET!.get(ck0), n0 = c0 ? Number(await c0.text()) || 0 : 0;
+    if (n0 >= 20) return json({ error: 'daily_limit' }, 429);
+    const f0 = new URLSearchParams({ To: to, Body: 'Your friend invited you to Caravan, the community for international students: ' + link.slice(0, 300) + '\nReply STOP to opt out.' });
+    if (env.TWILIO_MESSAGING_SERVICE_SID) f0.set('MessagingServiceSid', env.TWILIO_MESSAGING_SERVICE_SID); else f0.set('From', env.TWILIO_FROM!);
+    const r0 = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_ACCOUNT_SID}/Messages.json`, { method: 'POST', body: f0, headers: { authorization: 'Basic ' + btoa(`${env.TWILIO_ACCOUNT_SID}:${env.TWILIO_AUTH_TOKEN}`), 'content-type': 'application/x-www-form-urlencoded' } });
+    const j0 = (await r0.json().catch(() => ({}))) as { sid?: string; message?: string };
+    if (!r0.ok || !j0.sid) return json({ error: 'sms_failed', detail: j0.message || r0.status }, 502);
+    await env.SHARE_BUCKET!.put(ck0, String(n0 + 1));
+    return json({ ok: true, id: j0.sid });
+  }
   const meta = await ownShare(env, user.id, b.share); if (!meta) return json({ error: 'bad_share' }, 404);
 
   // daily limit per member
@@ -98,6 +113,21 @@ async function sms(req: Request, env: SocialEnv, url: URL): Promise<Response> {
   const user = await whoIs(req, env); if (!user) return json({ error: 'not_signed_in' }, 401);
   const b = await body(req), to = String(b.to || '').replace(/[\s().-]/g, '');
   if (!E164.test(to)) return json({ error: 'bad_number', hint: 'Use the full number with country code, like +1 404 555 1234.' }, 400);
+  // Nov 29, 2026: an invite to Caravan from the profile (text only, the member's own invite link; same daily limit)
+  if (b.invite === true) {
+    const link = String(b.link || ''); let okLink = false; try { okLink = new URL(link).host === url.host; } catch { okLink = false; }
+    if (!okLink) return json({ error: 'bad_link' }, 400);
+    const day0 = new Date().toISOString().slice(0, 10), ck0 = `social/sms-count/${user.id}/${day0}`;
+    const c0 = await env.SHARE_BUCKET!.get(ck0), n0 = c0 ? Number(await c0.text()) || 0 : 0;
+    if (n0 >= 20) return json({ error: 'daily_limit' }, 429);
+    const f0 = new URLSearchParams({ To: to, Body: 'Your friend invited you to Caravan, the community for international students: ' + link.slice(0, 300) + '\nReply STOP to opt out.' });
+    if (env.TWILIO_MESSAGING_SERVICE_SID) f0.set('MessagingServiceSid', env.TWILIO_MESSAGING_SERVICE_SID); else f0.set('From', env.TWILIO_FROM!);
+    const r0 = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_ACCOUNT_SID}/Messages.json`, { method: 'POST', body: f0, headers: { authorization: 'Basic ' + btoa(`${env.TWILIO_ACCOUNT_SID}:${env.TWILIO_AUTH_TOKEN}`), 'content-type': 'application/x-www-form-urlencoded' } });
+    const j0 = (await r0.json().catch(() => ({}))) as { sid?: string; message?: string };
+    if (!r0.ok || !j0.sid) return json({ error: 'sms_failed', detail: j0.message || r0.status }, 502);
+    await env.SHARE_BUCKET!.put(ck0, String(n0 + 1));
+    return json({ ok: true, id: j0.sid });
+  }
   const meta = await ownShare(env, user.id, b.share); if (!meta) return json({ error: 'bad_share' }, 404);
   const day = new Date().toISOString().slice(0, 10), ck = `social/sms-count/${user.id}/${day}`;
   const c = await env.SHARE_BUCKET!.get(ck), n = c ? Number(await c.text()) || 0 : 0;

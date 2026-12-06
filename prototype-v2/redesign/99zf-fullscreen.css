@@ -1,0 +1,53 @@
+/* 99zf-fullscreen.css — Dec 1, 2026 (Raj): use the whole browser window; chip rows and card rows sit still (wrap instead of side-scrolling). */
+/* ---------- full width on computers ---------- */
+@media (min-width:900px){
+  html.sp-on .sp .sp-top{padding:0 32px!important}
+  html.sp-on .sp .sp-main{padding-left:32px!important;padding-right:32px!important}
+  html.sp-on .sp .sp-view{max-width:none!important}
+  html.sp-on .sp .sp-view:not(.spf)>:not(.sp-scroll),html.sp-on .sp .sp-view:not(.spf)>.sp-scroll>*{max-width:none!important;width:100%}
+  html.sp-on .sp.sp-wide .sp-view:not(.spf)>:not(.sp-scroll),html.sp-on .sp.sp-wide .sp-view:not(.spf)>.sp-scroll>*{max-width:none!important}
+  /* Compact: cards flow into columns; Expanded: one full-width row per item (more detail) */
+  html.sp-on .sp:not(.sp-wide) .sp-view:not(.spf) .sp-scroll>.sp-rows{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:12px;align-items:start}
+  html.sp-on .sp:not(.sp-wide) .sp-scroll>.sp-rows>:is(.sp-sech,.sp-note,.sp-emptyst,.fdr,.fdp-call,.mk-revbar,.fdp-empty,h2,p){grid-column:1/-1}
+  html.sp-on .sp:not(.sp-wide) .sp-scroll>.sp-rows>.sp-row{height:100%}
+  /* feed: wide column plus the right rail */
+  html.sp-on .sp .spf-grid{max-width:none!important;grid-template-columns:minmax(0,1fr) 340px!important;gap:32px}
+  html.sp-on .sp .spf .spf-rail{display:block!important}
+  html.sp-on .sp .spf-media img,html.sp-on .sp .spf-media iframe{max-height:520px;object-fit:cover}
+  /* connect + profile */
+  html.sp-on .sp .cwc-page,html.sp-on .sp .cwc-page>*{max-width:none!important}
+  html.sp-on .sp .sp-prof-in{max-width:1400px!important}
+}
+@media (min-width:900px) and (max-width:1199px){html.sp-on .sp .spf-grid{grid-template-columns:minmax(0,1fr)!important}html.sp-on .sp .spf .spf-rail{display:none!important}}
+/* ---------- rows that used to slide sideways now sit still ---------- */
+html.sp-on .sp :is(.sp-chips,.sp-bar>.sp-chips,.spf-pills,.cwc-pills,.nf-grp){flex-wrap:wrap!important;overflow:visible!important;scroll-snap-type:none!important;-webkit-mask:none!important;mask:none!important;margin-right:0!important}
+html.sp-on .sp .nf-chips{flex-wrap:wrap!important;overflow:hidden!important;scroll-snap-type:none!important;-webkit-mask:none!important;mask:none!important;max-height:80px;align-content:flex-start}
+html.sp-on .sp .nf-chips.all{max-height:none}
+html.sp-on .sp .nf-row1{align-items:flex-start}
+html.sp-on .sp .nf-morechips{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px dashed #3A3A42;background:transparent;color:#D1D5DB;font:600 13px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+html.sp-on .sp .nf-morechips[hidden]{display:none}
+html.sp-on .sp .nf-grp{row-gap:6px}
+html.sp-on .sp .nf-grp .nf-gl{width:100%}
+@media (min-width:641px){html.sp-on .sp .nf-grp .nf-gl{width:78px}}
+html.sp-on .sp .fdr-row{display:grid!important;grid-auto-flow:row!important;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;grid-auto-columns:auto!important;overflow:visible!important;scroll-snap-type:none!important}
+html.sp-on .sp .cwc-row{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))!important;overflow:visible!important;scroll-snap-type:none!important;margin:0!important;padding:0!important}
+html.sp-on .sp .cwc-row>.cwc{flex:none!important}
+@media (max-width:640px){
+  html.sp-on .sp .fdr-row{grid-template-columns:1fr 1fr!important}
+  html.sp-on .sp .fdr-card{min-height:118px}
+  html.sp-on .sp .cwc-row{grid-template-columns:1fr!important}
+  html.sp-on .sp .nf-row1{flex-wrap:wrap}
+  html.sp-on .sp .nf-chips{max-height:78px;flex:1 1 100%!important;order:5}
+  html.sp-on .sp .nf-morechips{order:6}
+  html.sp-on:not(.sp-mfo) .sp .nf-chips,html.sp-on:not(.sp-mfo) .sp .nf-morechips{display:none!important}
+}
+/* full-screen button */
+html.sp-on .sp .sp-fs[aria-pressed="true"]{border-color:#212529;color:#CED4DA}
+@media (max-width:640px){html.sp-on .sp .sp-fs{display:none}}
+/* Ask Caravan: close button in the bar; on phones the ✦ sits in the top bar, not over content */
+html.sp-on .sp .sp-askx{flex:none;display:grid;place-items:center;width:34px;height:34px;margin-left:4px;border-radius:999px;border:0;background:transparent;color:#5F676E;cursor:pointer}
+html.sp-on .sp .sp-askx:hover{background:#1C1C21;color:#F3F4F6}
+html.sp-on .sp .sp-askhd{display:grid;color:#CED4DA}
+html.sp-on:not(.sp-askmin) .sp .sp-askhd{border-color:#212529}
+html.sp-on .sp .sp-askfab{display:none!important}
+html.sp-on body .sp.sp .sp-cmd input:not([type=file]):not([type=checkbox]):not([type=radio]){outline:none!important;box-shadow:none!important;border:0!important}

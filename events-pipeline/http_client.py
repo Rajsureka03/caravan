@@ -18,6 +18,9 @@ CACHE_DIR = os.path.join(HERE, 'cache')
 CACHE_TTL = 12 * 3600
 TIMEOUT = 20
 MIN_INTERVAL = 1.0  # seconds between requests to the same host
+# Nov 29, 2026: slower pacing for busy commercial sites, and a stop for the rest of the run when a site says 429 (too many)
+HOST_INTERVAL = {'eventbrite.com': 4.0, 'meetup.com': 2.0, 'luma.com': 1.5}
+_backoff = set()
 
 # Generic identity. No personal name/email is ever sent; set CONTACT_EMAIL to add one deliberately.
 _contact = os.environ.get('CONTACT_EMAIL', '').strip()
@@ -66,7 +69,7 @@ def _raw_get(url, accept=None):
     host = rate_key(urllib.parse.urlsplit(url).netloc.lower())
     lock = _host_lock(host)
     with lock:
-        wait = _host_last.get(host, 0) + MIN_INTERVAL - time.time()
+        wait = _host_last.get(host, 0) + HOST_INTERVAL.get(host, MIN_INTERVAL) - time.time()
         if wait > 0:
             time.sleep(wait)
         headers = {'User-Agent': USER_AGENT, 'Accept-Encoding': 'gzip'}
@@ -136,7 +139,10 @@ def _cache_read(url):
     try:
         if time.time() - os.path.getmtime(p) < CACHE_TTL:
             with open(p, encoding='utf-8') as f:
-                return json.load(f)
+                o = json.load(f)
+            if isinstance(o, dict) and (o.get('status') in (0, 429) or 500 <= (o.get('status') or 0) < 600):
+                return None   # temporary failures are retried, not remembered
+            return o
     except (OSError, ValueError):
         pass
     return None
@@ -160,6 +166,8 @@ def fetch(url, accept=None, quiet_404=False):
         if cached['status'] != 200:
             raise FetchError('HTTP %s (cached)' % cached['status'])
         return cached['body']
+    if rate_key(host) in _backoff:
+        raise FetchError('HTTP 429 earlier this run: pausing ' + rate_key(host))
     if not robots_ok(url):
         STATS['robots_blocked'] += 1
         _err(host, 'blocked by robots.txt: ' + url)
@@ -170,7 +178,11 @@ def fetch(url, accept=None, quiet_404=False):
         _err(host, '%s: %s' % (type(e).__name__, e))
         raise FetchError(str(e))
     text = body.decode('utf-8', 'replace')
-    _cache_write(url, {'status': status, 'final_url': final, 'body': text if status == 200 else ''})
+    if status == 429:
+        _backoff.add(rate_key(host)); _err(host, 'HTTP 429: pausing this site for the rest of the run')
+        raise FetchError('HTTP 429')
+    if status == 200 or status == 404 or status == 410:   # never cache temporary failures (429 / 5xx)
+        _cache_write(url, {'status': status, 'final_url': final, 'body': text if status == 200 else ''})
     if status != 200:
         if not (quiet_404 and status == 404):
             _err(host, 'HTTP %s: %s' % (status, url))

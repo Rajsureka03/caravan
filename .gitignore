@@ -24,3 +24,17 @@ backups/
 
 # Paperclip per-task working copies (created locally by Paperclip)
 .paperclip/
+
+# Dec 6, 2026 (Raj, GitHub push): scratch, backups and local tooling stay off GitHub
+.claude/
+_stage/
+**/_stage/
+**/_to_delete/
+**/backups/
+**/backup-*/
+*.tgz
+*.log
+*-artifact-content-authored-by-others.txt
+CaravanPreview/**/xcuserdata/
+CaravanPreview/**/DerivedData/
+.DS_Store

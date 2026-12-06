@@ -1,0 +1,69 @@
+/* Pass 69 (Dec 3, 2026): Sign in / Sign up / first-run setup. One centered column (max 400px), only the wordmark and a
+   back arrow on top, no app navigation, no art panel, charcoal surfaces, pill controls, one orange CTA. */
+html.sj-on .fx-panel,html.sj-on #mdock,html.sj-on .sp-dock,html.sj-on #amb{display:none!important}
+html.sj-on body .sj.sj2{background:#0B0D10!important;grid-template-columns:1fr!important;place-items:center!important;padding:24px 16px calc(24px + env(safe-area-inset-bottom,0px))!important}
+html.sj-on body .sj.sj2 .sj-art,html.sj-on body .sj.sj2 .sp-glow{display:none!important}
+html.sj-on body .sj.sj2 .sj-card{width:min(400px,100%)!important;margin:auto!important;padding:28px 24px!important;gap:14px!important;background:#101216!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:20px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media (max-width:480px){html.sj-on body .sj.sj2 .sj-card{background:transparent!important;border-color:transparent!important;padding:8px 4px!important}}
+html.sj-on body .sj2 .sj-top{display:flex;align-items:center;gap:6px;margin:0 0 4px}
+html.sj-on body .sj2 .sj-back{display:inline-grid;place-items:center;width:34px;height:34px;margin-left:-8px;border-radius:999px;color:#5F676E;text-decoration:none}
+html.sj-on body .sj2 .sj-back:hover{background:#161920;color:#F3F4F6}
+html.sj-on body .sj2 h1{font-size:26px!important;line-height:1.2!important;font-weight:700!important;color:#F3F4F6!important;margin:2px 0 0!important}
+html.sj-on body .sj2 .sj-sub{margin:-6px 0 4px!important;color:#5F676E!important;font-size:14.5px!important}
+/* fields */
+html.sj-on body .sj2 .sj-f label{font-size:13px!important;font-weight:600!important;color:#D1D5DB!important}
+html.sj-on body .sj.sj2 .sj-card input:not([type=checkbox]),html.sj-on body .sj.sj2 .sj-card select{background:#161920!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:12px!important;height:46px!important;color:#F3F4F6!important;box-shadow:none!important}
+html.sj-on body .sj.sj2 .sj-card input:focus,html.sj-on body .sj.sj2 .sj-card select:focus{border-color:rgba(33,37,41,.6)!important;box-shadow:0 0 0 3px rgba(33,37,41,.14)!important;outline:none}
+html.sj-on body .sj2 .sj-lrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+html.sj-on body .sj2 .sj-forgot{font-size:13px!important;font-weight:600;text-decoration:none;color:#495057!important}
+html.sj-on body .sj2 .sj-pw{position:relative}
+html.sj-on body .sj.sj2 .sj-card .sj-pw input{padding-right:48px!important}
+html.sj-on body .sj2 .sj-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:999px;background:transparent;color:#5F676E;cursor:pointer}
+html.sj-on body .sj2 .sj-eye:hover{background:rgba(255,255,255,.06);color:#F3F4F6}
+html.sj-on body .sj2 .sj-hint{margin:2px 0 0;font-size:12.5px;color:#6B7280}
+html.sj-on body .sj2 .sj-hint .ok{color:#4ADE80}
+html.sj-on body .sj2 .sj-err{min-height:0!important;margin:0!important;color:#F87171!important;font-size:13px!important}
+html.sj-on body .sj2 .sj-err:empty{display:none}
+/* buttons: one orange pill, neutral pill sign-ins */
+html.sj-on body .sj2 .sj-go{height:48px!important;border-radius:999px!important;background:#212529!important;border:0!important;color:#111!important;font-weight:700!important;box-shadow:none!important;display:inline-flex!important;align-items:center;justify-content:center;gap:8px}
+html.sj-on body .sj2 .sj-go:disabled{opacity:.75;cursor:default}
+html.sj-on body .sj2 .sj-sso .ac-sso{height:46px!important;border-radius:999px!important;background:#161920!important;border:1px solid rgba(255,255,255,.12)!important;color:#F3F4F6!important;box-shadow:none!important}
+html.sj-on body .sj2 .sj-sso .ac-sso:hover{background:#1C2029!important}
+html.sj-on body .sj2 :is(.sj-go,.ac-sso):active{transform:scale(.98)}
+html.sj-on body .sj2 .ac-or{color:#6B7280!important;font-size:12px!important}
+html.sj-on body .sj2 .sj-fine{margin:2px 0 0!important;text-align:center;font-size:12px!important;color:#6B7280!important}
+html.sj-on body .sj2 .sj-alt{margin:4px 0 0!important;text-align:center;font-size:14px!important;color:#5F676E!important}
+html.sj-on body .sj2 .sj-alt a{color:#495057!important;font-weight:650}
+html.sj-on body .sj2 .sj-skip{align-self:center;margin:2px 0 0;padding:8px 14px;border-radius:999px;font-size:14px!important;color:#5F676E!important;font-weight:600}
+html.sj-on body .sj2 .sj-skip:hover{background:#161920;color:#F3F4F6!important}
+html.sj-on body .sj2 .sj-spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(17,17,17,.25);border-top-color:#111;animation:sj-spin .8s linear infinite}
+@keyframes sj-spin{to{transform:rotate(360deg)}}
+html.sj-on body .sj2 .ac-joined,html.sj-on body .sj2 .sj-card>.sheet{border-radius:14px}
+/* Pass 70 (Dec 3, 2026): icon-only social row (Google + Facebook), same neutral surface for both, rounded-xl like the inputs */
+html.sj-on body .sj2 .sar-or{margin:6px 0 0!important}
+.sar{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:16px;margin:2px 0 0}
+.sar-btn{display:grid;place-items:center;width:56px;height:48px;padding:0;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#161920;color:#F3F4F6;cursor:pointer;
+  transition:background-color .15s ease,border-color .15s ease,transform .1s ease}
+.sar-btn:hover{background:#1C2029;border-color:rgba(255,255,255,.16)}
+.sar-btn:focus-visible{outline:2px solid rgba(33,37,41,.75);outline-offset:2px}
+.sar-btn:active{transform:scale(.98)}
+.sar-btn:disabled{cursor:default;opacity:.6}
+.sar-btn[aria-busy="true"]{opacity:1}
+.sar-ic{width:22px;height:22px;display:block}
+.sar-spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:#F3F4F6;animation:sj-spin .8s linear infinite}
+/* Pass 74 (Dec 3, 2026): browser autofill. Chrome/Edge/Safari paint saved logins with their own light-blue box and
+   force the text color, which clashed with the dark #161920 inputs (white text on a light box). Keep our surface and
+   off-white text in every autofill state. The animation hook from 72-no-autofill.css is untouched. */
+html.sj-on body .sj2 .sj-card :is(input,textarea,select):is(:-webkit-autofill,:autofill),
+html.sj-on body .sj2 .sj-card :is(input,textarea,select):-webkit-autofill:hover{
+  -webkit-text-fill-color:#F3F4F6!important;color:#F3F4F6!important;caret-color:#F3F4F6!important;
+  -webkit-box-shadow:0 0 0 1000px #161920 inset!important;box-shadow:0 0 0 1000px #161920 inset!important;
+  border-color:rgba(255,255,255,.08)!important;transition:background-color 9999s ease-out 0s,color 9999s ease-out 0s}
+html.sj-on body .sj2 .sj-card :is(input,textarea,select):-webkit-autofill:focus,
+html.sj-on body .sj2 .sj-card :is(input,textarea,select):-webkit-autofill:active{
+  -webkit-text-fill-color:#F3F4F6!important;caret-color:#F3F4F6!important;
+  -webkit-box-shadow:0 0 0 1000px #161920 inset,0 0 0 3px rgba(33,37,41,.14)!important;box-shadow:0 0 0 1000px #161920 inset,0 0 0 3px rgba(33,37,41,.14)!important;
+  border-color:rgba(33,37,41,.6)!important}
+/* everywhere else in the dark app (search boxes, profile and listing forms): keep each field's own background and light text */
+html.sp-on :is(input,textarea,select):-webkit-autofill,html[data-theme="dark"] :is(input,textarea,select):-webkit-autofill{
+  -webkit-text-fill-color:#F3F4F6;caret-color:#F3F4F6;transition:background-color 9999s ease-out 0s,color 9999s ease-out 0s}

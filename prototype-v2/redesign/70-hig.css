@@ -27,7 +27,7 @@
 }
 
 /* The bell's activity panel: flat paper like every other Par Avion panel (no translucent blur) */
-.bellp{background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--rule);box-shadow:0 24px 50px -24px rgba(14,31,77,.45)}
+.bellp{background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--rule);box-shadow:0 24px 50px -24px rgba(0,0,0,0.45)}
 
 /* Text sizes are in rem (Nov 22, 2026), so text grows with the reader's browser text-size setting. Avatar initials are
    drawn inside fixed circles, so they stay in px like the stamp captions. */

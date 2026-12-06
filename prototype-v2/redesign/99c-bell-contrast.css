@@ -1,0 +1,11 @@
+/* 99c-bell-contrast.css: Notifications panel readable on every design (Nov 25, 2026).
+   Solid panel (no see-through), text in each design's ink/mute colours, neutral buttons. */
+html[data-ui="clean"] .bellp,html[data-ui="clean"] .bellp-h{background:var(--cu-surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-ui="clean"] .bellp{color:var(--cu-ink)!important;box-shadow:0 0 0 1px var(--cu-line),0 24px 50px -16px rgba(0,0,0,.45)!important}
+html[data-ui="clean"] .bellp :is(b,strong,h2,h3,h4,label,li>div>span:first-child,.rem-t){color:var(--cu-ink)!important}
+html[data-ui="clean"] .bellp :is(small,p,.meta,time){color:var(--cu-mute)!important}
+html[data-ui="clean"] .bellp :is(.btn.ghost,.btn.small:not(.primary)){background:var(--cu-fill)!important;color:var(--cu-ink)!important;box-shadow:inset 0 0 0 1px var(--cu-line)!important}
+html[data-ui="clean"] .bellp :is(.btn.ghost,.btn.small:not(.primary)):hover{background:var(--cu-line)!important}
+html[data-ui="clean"] .bellp svg{color:var(--cu-accent-ink)}
+html[data-ui="clean"] .bellp .bellp-x{color:var(--cu-ink)!important;box-shadow:inset 0 0 0 1.5px var(--cu-line)!important}
+html[data-ui="clean"] .bellp li{border-color:var(--cu-line)!important}

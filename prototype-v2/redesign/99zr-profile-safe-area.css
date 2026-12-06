@@ -1,0 +1,10 @@
+/* Pass 53 (Dec 2, 2026, Raj): a student's profile on phones. The page uses viewport-fit=cover with a see-through status
+   bar, so the profile drawer (and pop-up cards) ran under the iPhone status bar / notch and hid the name and the close
+   button. Keep them inside the safe area, top and bottom. */
+.cw-mod-host.drawer .cw-mod{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.cw-mod-host:not(.drawer){padding-top:env(safe-area-inset-top,0px)}
+.cw-mod-host:not(.drawer) .cw-mod{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 8px)}
+.cw-mod-host:not(.drawer) .cw-mod .cw-mod-b{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+/* the drawer is exactly the screen's height and its body scrolls (the Connect button was pushed off the bottom) */
+.cw-mod-host.drawer .cw-mod{height:100%;max-height:100%;overflow:hidden}
+.cw-mod-host .cw-mod-b{flex:1 1 auto;min-height:0}

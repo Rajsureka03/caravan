@@ -1,101 +1,108 @@
 {
- "built": "2026-11-15T00:03:17+00:00",
- "seconds": 669,
- "count": 5133,
+ "built": "2026-11-29T20:43:34+00:00",
+ "seconds": 708,
+ "count": 5193,
  "by_source": {
-  "Lever": 354,
-  "Workday": 1691,
-  "Ashby": 646,
-  "YC": 157,
-  "Oracle": 300,
-  "Greenhouse": 1953,
-  "Hacker News": 14,
-  "Eightfold": 18
+  "Ashby": 649,
+  "Greenhouse": 1975,
+  "Workday": 1656,
+  "YC": 163,
+  "Oracle": 321,
+  "Lever": 393,
+  "Eightfold": 22,
+  "Hacker News": 14
  },
  "by_type": {
-  "Internship": 3691,
-  "New grad": 1442
+  "New grad": 1467,
+  "Internship": 3726
  },
  "by_sponsorship": {
-  "unspecified": 3214,
-  "no": 1064,
-  "yes": 49,
-  "citizens": 806
+  "unspecified": 3323,
+  "citizens": 768,
+  "no": 1054,
+  "yes": 48
  },
  "h1b_data": false,
  "counters": {
   "discovery": {
-   "greenhouse": 313,
-   "lever": 91,
-   "ashby": 309,
-   "workday postings": 2972,
+   "greenhouse": 319,
+   "lever": 97,
+   "ashby": 279,
+   "workday postings": 2868,
    "extra greenhouse": 59,
    "extra lever": 7,
    "extra ashby": 8
   },
-  "Ashby": {
-   "skipped: not intern/new-grad": 12769,
-   "kept": 693,
-   "skipped: outside the US": 118,
-   "skipped: older than 120 days": 92
+  "Greenhouse": {
+   "skipped: outside the US": 514,
+   "skipped: not intern/new-grad": 37524,
+   "kept": 2001,
+   "skipped: older than 120 days": 271
   },
   "Workday": {
-   "skipped: not intern/new-grad": 192,
-   "kept": 1903,
-   "skipped: outside the US": 343,
-   "unavailable: HTTP 422": 43,
-   "unavailable: HTTP 403": 6,
-   "unavailable: HTTP 429": 21,
-   "unavailable: redirect target disallowed by robots": 1
+   "kept": 1875,
+   "skipped: not intern/new-grad": 162,
+   "skipped: outside the US": 296,
+   "unavailable: HTTP 403": 4,
+   "unavailable: HTTP 422": 38,
+   "unavailable: HTTP 429": 1
   },
-  "Eightfold": {
-   "skipped: outside the US": 35,
-   "skipped: not intern/new-grad": 16,
-   "kept": 19,
-   "skipped: older than 120 days": 2
-  },
-  "Oracle": {
-   "kept": 322,
-   "skipped: not intern/new-grad": 20,
-   "skipped: outside the US": 47,
-   "skipped: older than 120 days": 1
-  },
-  "Greenhouse": {
-   "skipped: not intern/new-grad": 36757,
-   "kept": 1971,
-   "skipped: older than 120 days": 247,
-   "skipped: outside the US": 513
+  "Ashby": {
+   "skipped: not intern/new-grad": 11074,
+   "kept": 662,
+   "skipped: outside the US": 121,
+   "skipped: older than 120 days": 72
   },
   "Lever": {
-   "skipped: not intern/new-grad": 5457,
-   "kept": 357,
-   "skipped: outside the US": 140,
-   "skipped: older than 120 days": 94
+   "kept": 396,
+   "skipped: not intern/new-grad": 5483,
+   "skipped: outside the US": 136,
+   "skipped: older than 120 days": 109
+  },
+  "Oracle": {
+   "kept": 346,
+   "skipped: not intern/new-grad": 27,
+   "skipped: outside the US": 43,
+   "skipped: older than 120 days": 1
+  },
+  "Eightfold": {
+   "skipped: outside the US": 31,
+   "skipped: not intern/new-grad": 19,
+   "kept": 22,
+   "skipped: older than 120 days": 2
   },
   "YC": {
-   "raw": 513,
-   "skipped: experience required": 353,
-   "kept": 157,
-   "skipped: outside the US": 3
+   "raw": 510,
+   "skipped: experience required": 344,
+   "skipped: outside the US": 3,
+   "kept": 163
   },
   "Hacker News": {
-   "raw": 244,
+   "raw": 236,
    "kept": 14
   },
   "sponsor history": {
-   "partial": 272,
-   "exact": 2804,
-   "no record": 1484,
-   "brand": 573,
+   "partial": 310,
+   "exact": 2731,
+   "no record": 1491,
+   "brand": 661,
    "data window": 0,
    "from 2024-10-01 to 2026-09-30": 1
   }
  },
  "errors": [
   {
+   "source": "ashby:evenup",
+   "error": "HTTP 404"
+  },
+  {
+   "source": "ashby:klaviyo",
+   "error": "HTTP 404"
+  },
+  {
    "source": "ashby:whatnot",
    "error": "HTTP 404"
   }
  ],
- "error_count": 1
+ "error_count": 3
 }

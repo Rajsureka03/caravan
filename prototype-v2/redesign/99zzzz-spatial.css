@@ -1,0 +1,63 @@
+/* Pass 113 (Dec 4, 2026, Raj): spatial feel on Events, Market, Food & Nightlife, Jobs (html[data-sx]); JS in src.html (sx*) */
+
+/* 1 · ambient backdrop: two slow aurora glows behind the content, very low contrast so text stays crisp */
+html[data-sx] .sp-main{position:relative;isolation:isolate}
+html[data-sx] .sp-main::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;opacity:.55;
+  background:radial-gradient(38vmax 30vmax at 18% 12%,rgba(33,37,41,.10),transparent 70%),
+             radial-gradient(42vmax 34vmax at 85% 30%,rgba(99,102,241,.09),transparent 70%),
+             radial-gradient(36vmax 30vmax at 50% 95%,rgba(20,184,166,.07),transparent 70%);
+  animation:sxAurora 48s ease-in-out infinite alternate;will-change:transform}
+@keyframes sxAurora{0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}50%{transform:translate3d(3vmax,-2vmax,0) rotate(6deg) scale(1.06)}100%{transform:translate3d(-3vmax,2vmax,0) rotate(-5deg) scale(1.02)}}
+html[data-sx="food"] .sp-main::before{background:radial-gradient(38vmax 30vmax at 18% 12%,rgba(33,37,41,.12),transparent 70%),radial-gradient(42vmax 34vmax at 85% 30%,rgba(181,140,255,.09),transparent 70%),radial-gradient(36vmax 30vmax at 50% 95%,rgba(33,37,41,.05),transparent 70%)}
+html[data-sx="jobs"] .sp-main::before{background:radial-gradient(38vmax 30vmax at 18% 12%,rgba(59,130,246,.10),transparent 70%),radial-gradient(42vmax 34vmax at 85% 30%,rgba(33,37,41,.07),transparent 70%),radial-gradient(36vmax 30vmax at 50% 95%,rgba(20,184,166,.06),transparent 70%)}
+
+/* 2 · command bar: luminous hairline under the bar, pills that press and glow */
+html[data-sx] body .sp .cb{position:relative}
+html[data-sx] body .sp .cb-pills :is(.nf-chip,.nf-fy,.ev-intl,.fd-perks,.sp-chip,.cb-seg button){transition:transform .45s var(--spring,ease),background-color .2s ease,border-color .2s ease,box-shadow .25s ease,color .2s ease}
+html[data-sx] body .sp .cb-pills :is(.nf-chip,.nf-fy,.ev-intl,.fd-perks,.sp-chip,.cb-seg button):active{transform:scale(.93);transition-duration:.08s}
+html[data-sx] body .sp .cb-pills :is(.nf-chip,.nf-fy,.ev-intl,.fd-perks,.sp-chip,.cb-seg button)[aria-pressed="true"]{box-shadow:0 0 0 1px rgba(33,37,41,.55),0 0 18px -4px rgba(33,37,41,.55);animation:sxPop .45s var(--spring,ease)}
+@keyframes sxPop{0%{transform:scale(.92)}100%{transform:scale(1)}}
+html[data-sx] body .sp :is(.cb-ft,.cb-act){transition:transform .45s var(--spring,ease),border-color .15s ease,background .15s ease,box-shadow .2s ease}
+html[data-sx] body .sp :is(.cb-ft,.cb-act):active{transform:scale(.95);transition-duration:.08s}
+html[data-sx] body .sp .cb-ft[aria-expanded="true"]{box-shadow:0 0 0 1px rgba(33,37,41,.5),0 0 22px -6px rgba(33,37,41,.6)}
+/* the switch's sliding highlight (Food / Nightlife) */
+html[data-sx] body .sp .cb-seg{position:relative}
+.sx-ind{position:absolute;z-index:0;border-radius:999px;background:rgba(33,37,41,.22);box-shadow:0 0 0 1px rgba(33,37,41,.6),0 0 18px -4px rgba(33,37,41,.6);pointer-events:none;transition:left .45s var(--spring,ease),width .45s var(--spring,ease)}
+.cb-seg.sx-sliding button[aria-pressed="true"]{background:transparent!important;box-shadow:none!important;animation:none!important}
+.cb-seg button{position:relative;z-index:1}
+
+/* 3 · the Filters tray: glass with a gradient hairline, unfolds on a spring */
+html[data-sx] body .sp .cb-panel{position:relative;background:linear-gradient(160deg,rgba(32,32,38,.82),rgba(18,18,22,.86));-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
+  border:1px solid transparent;box-shadow:0 18px 40px -24px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06);transform-origin:top center;animation:sxTray .5s var(--spring,ease) both}
+html[data-sx] body .sp .cb-panel::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(120deg,rgba(33,37,41,.55),rgba(255,255,255,.08) 35%,rgba(99,102,241,.4) 70%,rgba(255,255,255,.06));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@keyframes sxTray{0%{opacity:0;transform:translateY(-8px) scaleY(.92)}60%{opacity:1}100%{opacity:1;transform:none}}
+html[data-sx] body .sp .cb-panel > *{animation:sxUp .4s var(--spring,ease) both}
+html[data-sx] body .sp .cb-panel > *:nth-child(2){animation-delay:.03s}html[data-sx] body .sp .cb-panel > *:nth-child(3){animation-delay:.06s}html[data-sx] body .sp .cb-panel > *:nth-child(n+4){animation-delay:.09s}
+
+/* 4 · cards: tilt toward the pointer with a specular sheen (mouse/trackpad), press on touch */
+html[data-sx] #sp-view .sp-rows{perspective:1000px}
+html[data-sx] #sp-view .sp-rows > .sp-row{transform-style:flat;transition:transform .5s var(--spring,ease),box-shadow .25s ease,border-color .2s ease,background-color .2s ease;will-change:auto}
+html.sp-on[data-sx] body .sp #sp-view .sp-rows > .sp-row.sx-tilt{transform:perspective(1000px) rotateX(var(--sx-rx,0deg)) rotateY(var(--sx-ry,0deg)) translateZ(0) translateY(-2px)!important;transition:transform .18s ease-out,box-shadow .25s ease,border-color .2s ease;
+  box-shadow:0 18px 36px -22px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);z-index:2}
+html[data-sx] #sp-view .sp-rows > .sp-row::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s ease;z-index:0;
+  background:radial-gradient(240px circle at var(--sx-mx,50%) var(--sx-my,50%),rgba(255,255,255,.09),rgba(33,37,41,.05) 40%,transparent 70%)}
+html[data-sx] #sp-view .sp-rows > .sp-row.sx-tilt::before{opacity:1}
+@media (hover:none),(pointer:coarse){html.sp-on[data-sx] body .sp #sp-view .sp-rows > .sp-row:active{transform:scale(.985)!important;transition-duration:.1s}}
+
+/* 5 · results: stagger in on a new page; new results fade up after a filter change (kept ones glide, see sxPlay) */
+#sp-view.sx-enter .sp-rows > :is(.sp-row,article,h2,.sp-note):nth-child(-n+12){animation:sxUp .5s var(--spring,ease) both}
+#sp-view.sx-enter .sp-rows > :nth-child(2){animation-delay:.03s}#sp-view.sx-enter .sp-rows > :nth-child(3){animation-delay:.06s}#sp-view.sx-enter .sp-rows > :nth-child(4){animation-delay:.09s}
+#sp-view.sx-enter .sp-rows > :nth-child(5){animation-delay:.12s}#sp-view.sx-enter .sp-rows > :nth-child(6){animation-delay:.15s}#sp-view.sx-enter .sp-rows > :nth-child(7){animation-delay:.18s}
+#sp-view.sx-enter .sp-rows > :nth-child(8){animation-delay:.21s}#sp-view.sx-enter .sp-rows > :nth-child(9){animation-delay:.24s}#sp-view.sx-enter .sp-rows > :nth-child(n+10){animation-delay:.27s}
+#sp-view .sp-rows > .sx-new{animation:sxUp .45s var(--spring,ease) var(--sx-d,0ms) both}
+@keyframes sxUp{0%{opacity:0;transform:translateY(10px) scale(.985)}100%{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-sx] .sp-main::before{animation:none}
+  html[data-sx] body .sp .cb-panel,html[data-sx] body .sp .cb-panel > *,#sp-view.sx-enter .sp-rows > *,#sp-view .sp-rows > .sx-new,
+  html[data-sx] body .sp .cb-pills [aria-pressed="true"]{animation:none!important}
+  html.sp-on[data-sx] body .sp #sp-view .sp-rows > .sp-row.sx-tilt{transform:none!important}
+  .sx-ind{display:none}
+}

@@ -1,0 +1,95 @@
+/* Pass 87 (Dec 3, 2026, Raj): calm, product-grade UI pass.
+   Neutral surfaces, 1px hairlines, type-driven hierarchy, one accent, status as 6px dots.
+   Dark theme kept: neutral-50/200/500/900 are mapped to their dark equivalents below. */
+:root{--cv-bg:#09090B;--cv-s1:#111113;--cv-s2:#18181B;--cv-line:rgba(255,255,255,.08);--cv-line2:rgba(255,255,255,.14);
+  --cv-ink:#FAFAFA;--cv-ink2:#D4D4D8;--cv-mute:#A1A1AA;--cv-dim:#71717A;--cv-amber:#F59E0B;--cv-ok:#22C55E;--cv-acc:#212529}
+
+/* ---- status dot ---------------------------------------------------------------------------------------------------- */
+.cv-dot{display:inline-block;flex:none;width:6px;height:6px;border-radius:50%;background:var(--cv-amber);vertical-align:middle}
+.cv-dot.ok{background:var(--cv-ok)}
+
+/* ---- 1. listing review bar: compact hairline row ------------------------------------------------------------------- */
+html.sp-on body .sp .mk-revbar{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:8px 8px 8px 14px;border-radius:8px;
+  border:1px solid var(--cv-line);background:var(--cv-s1);color:var(--cv-ink2);font:500 13.5px/1.3 "Figtree",system-ui,sans-serif;cursor:default;text-align:left}
+html.sp-on body .sp .mk-revbar .mk-revt{flex:1;min-width:0}
+html.sp-on body .sp .mk-revbar .mk-revt b{color:var(--cv-ink);font-weight:650}
+
+/* ---- buttons: smaller, quieter -------------------------------------------------------------------------------------- */
+html.sp-on body .sp-cta.sm,html.sp-on body .sp .sp-cta.sm{height:30px;padding:0 12px;font-size:12.5px;border-radius:6px}
+html.sp-on body .sp .sp-link.sub,.sp-link.sub{color:var(--cv-mute)!important;font-weight:500;font-size:13px;padding:0}
+html.sp-on body .sp .sp-link.sub:hover,.sp-link.sub:hover{color:var(--cv-ink)!important}
+
+/* ---- 2. finish registering: list at the top of Events --------------------------------------------------------------- */
+html.sp-on body .sp .xr-need-list{gap:0!important;padding:0!important;border-radius:8px!important;border:1px solid var(--cv-line)!important;background:var(--cv-s1)!important}
+html.sp-on body .sp .xr-nh{display:flex;align-items:center;gap:8px;margin:0;padding:10px 14px;font:600 13px/1.2 "Figtree",system-ui,sans-serif;color:var(--cv-ink);letter-spacing:0;text-transform:none}
+html.sp-on body .sp .xr-nh .num{color:var(--cv-dim);font-weight:500}
+html.sp-on body .sp .xr-need-row{padding:10px 14px;border-top:1px solid var(--cv-line);gap:6px 12px}
+html.sp-on body .sp .xr-need-m{display:flex;flex-direction:column;gap:2px;min-width:0}
+html.sp-on body .sp .xr-need-m b{color:var(--cv-ink);font-weight:600;font-size:14px}
+html.sp-on body .sp .xr-need-m span{color:var(--cv-mute);font-size:12.5px}
+html.sp-on body .sp .xr-need-row .xr-acts{display:flex;align-items:center;gap:12px}
+html.sp-on body .sp .xr-need-row .sp-cta{height:30px;padding:0 12px;font-size:12.5px;border-radius:6px}
+html.sp-on body .sp .xr-need-row .sp-link{color:var(--cv-mute);font-weight:500;font-size:13px;padding:0}
+html.sp-on body .sp .xr-need-row .sp-link:hover{color:var(--cv-ink)}
+html.sp-on body .sp .xr-x{width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--cv-dim)}
+html.sp-on body .sp .xr-x:hover{background:var(--cv-s2);color:var(--cv-ink)}
+
+/* event detail box (drawer + registration sheet) */
+html.sp-on body .sp .xr-box,.ea-sheet .xr-box{gap:10px}
+html.sp-on body .sp .xr-action,html.sp-on body .sp .xr-confirmed,.ea-sheet .xr-action,.ea-sheet .xr-confirmed{padding:12px 14px;border-radius:8px;border:1px solid var(--cv-line)!important;background:var(--cv-s1)!important}
+.xr-box .xr-st{display:flex;align-items:center;gap:10px;margin:0}
+.xr-box .xr-st>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.xr-box .xr-st b{color:var(--cv-ink)!important;font-weight:600;font-size:14px}
+.xr-box .xr-st small{color:var(--cv-mute);font-size:12.5px}
+.xr-box .xr-acts{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+.xr-box .xr-acts .sp-link{color:var(--cv-ink2);font-weight:550;padding:0}
+.xr-box .xr-more{display:flex;flex-wrap:wrap;gap:16px;margin:0}
+.xr-box .xr-help{margin:0;color:var(--cv-mute);font-size:13px;line-height:1.45}
+.xr-armed{outline:0!important;background:var(--cv-ink)!important;color:var(--cv-bg)!important}
+
+/* card status: "Unfinished" / "Registered" as dot + text, not loud chips */
+html.sp-on body .sp .sp-go.xr-need,html.sp-on body .sp .sp-go.xr-done{display:inline-flex;align-items:center;gap:6px;border:0!important;background:transparent!important;
+  color:var(--cv-mute)!important;font-weight:550;font-size:12.5px;padding:0 4px;box-shadow:none!important}
+html.sp-on body .sp .sp-go.xr-done svg{color:var(--cv-ok)}
+
+/* ---- 5. pills → muted text ------------------------------------------------------------------------------------------ */
+html.sp-on body .lp-pills{display:block!important;margin-top:4px;line-height:1.5;min-width:0;max-width:100%}
+html.sp-on body .lp-pills>.lp-pill{display:inline-block!important;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+html.sp-on body .lp-pill,html.sp-on body .sp-drw .lp-pill{min-height:0;padding:0;border:0!important;background:none!important;border-radius:0;color:var(--cv-mute)!important;font:500 12.5px/1.5 "Figtree",system-ui,sans-serif}
+html.sp-on body .lp-pill:not(:last-child)::after{content:"·";margin:0 6px;color:var(--cv-dim)}
+html.sp-on body .lp-pill.lp-highlight,html.sp-on body .lp-pill.lp-primary:first-child{color:var(--cv-ink2)!important}
+html.sp-on body .sp-drw .lp-pills{margin:8px 0 12px}
+
+html.sp-on body .spf-badges{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin:2px 0 6px}
+html.sp-on body .spf-type,html.sp-on body .spf-tpb,html.sp-on body .spf-type[class*="ty-"]{height:auto;padding:0;border-radius:0;background:none!important;border:0!important;font-size:12.5px;font-weight:500;color:var(--cv-mute)!important;text-decoration:none!important;box-shadow:none!important;border-bottom:0!important}
+html.sp-on body .spf-type{color:var(--cv-ink2)!important;font-weight:600}
+html.sp-on body .spf-badges>*+*::before{content:"·";margin:0 6px;color:var(--cv-dim);font-weight:400}
+
+html.sp-on body .cwc-tag{padding:0!important;border:0!important;background:none!important;color:var(--cv-mute)!important;font-weight:500;gap:4px}
+
+/* ---- 6. card clutter: flat rows on phones, hairline cards in the wide grid ------------------------------------------ */
+html.sp-on body .sp :is(.sp-row,.spf-post,.cwc,.fd-tip){border-radius:10px!important;box-shadow:none!important}
+html.sp-on body .sp .sp-rows>:is(.sp-row.sp-ev,.sp-row.sp-mk,.sp-row.sp-cs),html.sp-on body .sp .sp-view-ev .sp-ev,html.sp-on body .sp .spf-post,html.sp-on body .sp .cwc{background:var(--cv-s1)!important;border:1px solid var(--cv-line)!important}
+@media (max-width:767px){
+  html.sp-on body .sp .sp-rows:has(>.sp-row:is(.sp-ev,.sp-mk,.sp-cs)){gap:0!important}
+  html.sp-on body .sp .sp-rows>.sp-row:is(.sp-ev,.sp-mk,.sp-cs),html.sp-on body .sp .sp-view-ev .sp-rows>.sp-ev{border-radius:0!important;border:0!important;border-bottom:1px solid var(--cv-line)!important;background:transparent!important;padding:14px 2px!important}
+  html.sp-on body .sp .sp-rows>:is(.xr-need-list,.mk-revbar){margin-bottom:8px!important}
+  html.sp-on body .sp .spf-post{border-radius:0!important;border:0!important;border-bottom:1px solid var(--cv-line)!important;background:transparent!important;padding-left:2px!important;padding-right:2px!important}
+  html.sp-on body .sp :has(>.spf-post){gap:0!important}
+}
+/* the row's own button: quiet hairline */
+html.sp-on body .sp .sp-row .sp-go.xr-go{background:transparent!important;border:1px solid var(--cv-line2)!important;box-shadow:none!important;border-radius:6px!important;height:30px;font-size:12.5px;font-weight:550}
+html.sp-on body .sp .sp-row .sp-go:is(.xr-need,.xr-done){border:0!important;background:transparent!important;color:var(--cv-mute)!important;box-shadow:none!important;padding:0 2px!important}
+
+/* ---- 7. avatars: flat fill, hairline ring ---------------------------------------------------------------------------- */
+html.sp-on body .spf-av,html.sp-on body .cw-av{background:var(--cv-s2)!important;background-image:none!important;color:var(--cv-ink2)!important;box-shadow:0 0 0 1px var(--cv-line2)!important}
+html.sp-on body .spf-av:has(img),html.sp-on body .cw-av:has(img){background:transparent!important}
+
+/* ---- 3. Ask: same weight as the other tabs, no orange glow ----------------------------------------------------------- */
+html.sp-on body .sp .sp-dock .sp-dock-ask{color:var(--cv-mute)!important;background:transparent!important}
+html.sp-on body .sp .sp-dock .sp-dock-ask:hover{color:var(--cv-ink)!important}
+html.sp-on body .sp .sp-askfab{background:var(--cv-ink)!important;color:var(--cv-bg)!important;box-shadow:0 1px 2px rgba(0,0,0,.4)!important}
+html.sp-on body .mc-ic{background:var(--cv-s2)!important;color:var(--cv-ink2)!important}
+
+/* section count labels: plain, not letter-spaced mono */
+html.sp-on body .sp .sp-count,html.sp-on body .sp .sp-rows>.sp-sech{letter-spacing:.02em}

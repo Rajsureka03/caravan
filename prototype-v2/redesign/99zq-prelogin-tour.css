@@ -1,0 +1,29 @@
+/* Pass 52 (Dec 2, 2026): "See how Caravan works" walkthrough before sign-in */
+.plt-cta{display:inline-flex;align-self:flex-start;width:auto;max-width:100%;align-items:center;gap:8px;margin:6px 0 14px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(33,37,41,.45);background:rgba(33,37,41,.10);color:#CED4DA;font:600 14px/1 "Figtree","Inter",system-ui,sans-serif;cursor:pointer}
+.plt-cta:hover{background:rgba(33,37,41,.18)}
+.plt-cta:focus-visible{outline:2px solid #CED4DA;outline-offset:2px}
+#plt{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:16px 12px max(16px,env(safe-area-inset-bottom));font:400 15px/1.5 "Figtree","Inter",system-ui,sans-serif}
+#plt .plt-scrim{position:absolute;inset:0;background:rgba(0,0,0,.66)}
+#plt .plt-card{position:relative;width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;padding:26px 22px 20px;border-radius:22px;background:#0B0B0D;border:1px solid #2A2A30;color:#E5E7EB;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#plt .plt-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:#5F676E;display:grid;place-items:center;cursor:pointer}
+#plt .plt-ic{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:rgba(33,37,41,.14);color:#212529;margin-bottom:14px}
+#plt .plt-k{display:block;color:#CED4DA;font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+#plt h2{margin:4px 0 8px;font-size:23px;line-height:1.2;color:#fff;outline:none!important;box-shadow:none!important}
+#plt p{margin:0 0 14px;color:#D1D5DB}
+#plt .plt-pts{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 16px;padding:0}
+#plt .plt-pts li{padding:5px 10px;border-radius:999px;background:#1A1A1F;border:1px solid #2A2A30;font-size:13px;color:#E5E7EB}
+#plt .plt-dots{display:flex;gap:6px;justify-content:center;margin:4px 0 2px}
+#plt .plt-dots button{width:26px;height:24px;padding:0;border:0;background:transparent;cursor:pointer;position:relative}
+#plt .plt-dots button::after{content:"";position:absolute;left:3px;right:3px;top:10px;height:4px;border-radius:2px;background:#2A2A30}
+#plt .plt-dots button[aria-selected=true]::after{background:#212529}
+#plt .plt-n{text-align:center;font-size:12.5px;color:#5F676E;margin:0 0 12px}
+#plt .plt-acts,#plt .plt-end{display:flex;gap:10px;justify-content:space-between;align-items:center}
+#plt .plt-end{flex-direction:column;align-items:stretch}
+#plt button.plt-next,#plt button.plt-back{min-height:46px;padding:0 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+#plt .plt-next{background:#212529;border:0;color:#111}
+#plt .plt-back{background:transparent;border:1px solid #3A3A42;color:#E5E7EB}
+#plt .plt-acts .plt-next{margin-left:auto}
+#plt .plt-skip{background:none;border:0;color:#5F676E;font:inherit;text-decoration:underline;text-underline-offset:3px;min-height:44px;cursor:pointer;padding:0}
+#plt button:focus-visible{outline:2px solid #CED4DA;outline-offset:2px}
+.cb-pend{margin-top:10px}
+html.sp-on .sp .cb-pend .sp-chip.cb-yes,.cb-pend .cb-yes{background:#212529!important;color:#111!important;border-color:#212529!important;font-weight:700}

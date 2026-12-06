@@ -1,0 +1,8 @@
+/* Pass 107 (Dec 4, 2026, Raj): phones: Ask Caravan stays above the on-screen keyboard */
+@media (max-width:760px){
+  html.sp-on.sp-kbup .sp .sp-cmd{bottom:calc(var(--askkb,0px) + 8px)!important;transition:none!important}
+  html.sp-on.sp-kbup .sp .sp-ans{bottom:calc(var(--askkb,0px) + 74px)!important;max-height:max(140px,calc(var(--askvh,60vh) - 96px))!important}
+  html.sp-on.sp-kbup .sp .sp-dock,html.sp-on.sp-kbup .sp .sp-askfab{visibility:hidden}
+  /* a suggestion is in the bar, keyboard down: make Go obvious */
+  html.sp-on .sp .sp-send.sp-send-hi{background:#212529!important;color:#1A1206!important;border-radius:10px;box-shadow:0 0 0 4px rgba(33,37,41,.18)}
+}

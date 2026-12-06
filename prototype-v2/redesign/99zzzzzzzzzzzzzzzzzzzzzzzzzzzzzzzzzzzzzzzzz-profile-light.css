@@ -1,0 +1,47 @@
+/* Pass 165 (Dec 6, 2026, Raj): Profile › Passport, Phone & invites and Settings on the app's light mode.
+   Cause: an older dark theme paints every .sheet in these panels #000 with !important, while the Pass 155 gray swap
+   turned their text into light-page ink — dark text on black. Tokens copied from the Profile tab's own light cards:
+   canvas #F8F9FA, card #FFF + 1px #DEE2E6 + 16px radius, ink #18191B, body #495057, meta/labels #343A40/#5F676E,
+   inputs #FFF + 1px #CED4DA + 10px radius, primary #212529. Scoped to the three panels only. */
+:is(#pfp-passport,#pfp-reach,#pfp-settings):not(#_x){background:transparent!important;color:#18191B}
+:is(#pfp-passport,#pfp-reach,#pfp-settings):not(#_x) :is(.sheet,section.sheet):not(#_y){background:#FFFFFF!important;background-image:none!important;border:1px solid #DEE2E6!important;border-radius:16px!important;box-shadow:none!important;color:#18191B!important}
+/* every block inside a card sits on the card (no nested black boxes) */
+:is(#pfp-reach,#pfp-settings):not(#_x) .sheet :is(form,fieldset,div,dl,ul,li,dt,dd,.inv-link,.inv-share,.nt-ch,.nt-opts,.prof-acts,.mini-h):not(#_y){background-color:transparent!important;background-image:none!important;box-shadow:none!important}
+:is(#pfp-reach,#pfp-settings):not(#_x) .sheet :is(form,fieldset,.nt-opts):not(#_y){border-color:#E9ECEF!important}
+/* type */
+:is(#pfp-passport,#pfp-reach,#pfp-settings):not(#_x) :is(h2,h3,legend:not(.sr),b,strong,dt):not(#_y){color:#18191B!important;opacity:1!important}
+:is(#pfp-passport,#pfp-reach,#pfp-settings):not(#_x) .sheet :is(p,span,dd,small,.nt-lead,.inv-why,.err):not(#_y){color:#495057!important;opacity:1!important}
+:is(#pfp-reach,#pfp-settings):not(#_x) .sheet :is(label,.field,.nt-ck):not(#_y){color:#343A40!important;opacity:1!important}
+:is(#pfp-reach,#pfp-settings):not(#_x) .sheet .nt-ck span:not(#_y),:is(#pfp-reach,#pfp-settings):not(#_x) .sheet .nt-ck b:not(#_y){color:#343A40!important}
+:is(#pfp-reach,#pfp-settings):not(#_x) .sheet .err:not(#_y){color:#C92A2A!important}
+:is(#pfp-reach,#pfp-settings):not(#_x) .sheet a:not(.btn):not(#_y){color:#18191B!important;text-decoration:underline;text-underline-offset:3px}
+/* inputs: white field, gray border, dark text, readable placeholder (5.9:1), clear focus */
+:is(#pfp-reach,#pfp-settings):not(#_x) .sheet :is(input[type=text],input[type=tel],input[type=email],input[type=url],input[type=search],input:not([type]),textarea,select):not(#_y){background:#FFFFFF!important;color:#18191B!important;-webkit-text-fill-color:#18191B!important;border:1px solid #CED4DA!important;border-radius:10px!important;box-shadow:none!important;opacity:1!important}
+:is(#pfp-reach,#pfp-settings):not(#_x) .sheet :is(input,textarea)::placeholder{color:#5F676E!important;-webkit-text-fill-color:#5F676E!important;opacity:1!important}
+:is(#pfp-reach,#pfp-settings):not(#_x) .sheet :is(input,textarea,select):not(#_y):focus{outline:2px solid #212529!important;outline-offset:1px!important;border-color:#212529!important}
+:is(#pfp-reach,#pfp-settings):not(#_x) .sheet input[type=checkbox]:not(#_y){accent-color:#212529;width:18px;height:18px}
+/* invite link box reads as a field */
+#pfp-reach:not(#_x) .inv-link:not(#_y){background:#F8F9FA!important;border:1px solid #DEE2E6!important;border-radius:12px!important}
+#pfp-reach:not(#_x) .inv-link .inv-ic:not(#_y),#pfp-reach:not(#_x) .inv-link svg{color:#5F676E!important;stroke:currentColor}
+#pfp-reach:not(#_x) .inv-link input:not(#_y){background:transparent!important;border:0!important}
+/* buttons: primary graphite, secondary white outline, chips outline; visible focus */
+:is(#pfp-reach,#pfp-settings):not(#_x) .sheet :is(.btn,button[type=submit]):not(.ghost):not(.small):not(.chip):not(#_y){background:#212529!important;color:#FFFFFF!important;border:1px solid #212529!important;opacity:1!important}
+:is(#pfp-reach,#pfp-settings):not(#_x) .sheet :is(.btn,button[type=submit]):not(.ghost):not(.small):not(.chip):not(#_y):hover{background:#343A40!important}
+:is(#pfp-reach,#pfp-settings):not(#_x) .sheet :is(.btn.small,.btn.ghost,.sp-sec,.chip,.nt-ch button):not(#_y){background:#FFFFFF!important;color:#18191B!important;border:1px solid #CED4DA!important;opacity:1!important}
+:is(#pfp-reach,#pfp-settings):not(#_x) .sheet :is(.btn.small,.btn.ghost,.sp-sec,.chip,.nt-ch button):not(#_y):hover{background:#F1F3F5!important;border-color:#ADB5BD!important}
+:is(#pfp-reach,#pfp-settings):not(#_x) .sheet :is(.nt-ch button[aria-pressed="true"],.chip[aria-pressed="true"]):not(#_y){background:#212529!important;color:#FFFFFF!important;border-color:#212529!important}
+:is(#pfp-reach,#pfp-settings):not(#_x) .sheet :is(button,.btn,a):focus-visible{outline:2px solid #212529!important;outline-offset:2px!important}
+:is(#pfp-reach,#pfp-settings):not(#_x) .sheet :is(button,.btn):disabled:not(#_y){background:#F1F3F5!important;color:#5F676E!important;border:1px dashed #ADB5BD!important;cursor:not-allowed}
+/* Settings › Account: Log out reads as a destructive action, still on white */
+#pfp-settings:not(#_x) .sp-prof-acct .sp-sec:not(#_y){color:#C92A2A!important;border-color:#F1AEB5!important}
+#pfp-settings:not(#_x) .sp-prof-acct .sp-sec:not(#_y):hover{background:#FFF5F5!important}
+/* Passport tab: the passport cover keeps its own art; the actions under it use the light buttons */
+#pfp-passport:not(#_x) .mc-acts .btn:not(#_y){background:#FFFFFF!important;color:#18191B!important;border:1px solid #CED4DA!important}
+#pfp-passport:not(#_x) .mc-acts .btn:not(#_y):hover{background:#F1F3F5!important}
+#pfp-passport:not(#_x) .mc-acts .btn svg{color:#18191B!important;stroke:currentColor}
+/* phones: the four profile tabs scroll inside their own row instead of pushing the whole page sideways */
+.pf-tabs:not(#_x){max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;flex-wrap:nowrap;box-sizing:border-box}
+.pf-tabs:not(#_x)::-webkit-scrollbar{display:none}
+.pf-tabs:not(#_x)>button{flex:none}
+/* Log out: red label on white (5.4:1) */
+#pfp-settings:not(#_x) .sp-prof-acct button.sp-sec:not(#_y):not(#_z){color:#C92A2A!important;-webkit-text-fill-color:#C92A2A!important}

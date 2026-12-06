@@ -1,0 +1,9 @@
+# Dec 2, 2026 security audit: headers for the pages and files (the Worker adds the same ones to /api/* and /s/*)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), payment=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://www.youtube.com https://*.daily.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.daily.co wss://*.daily.co; img-src 'self' data: blob: https:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; frame-src https:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'

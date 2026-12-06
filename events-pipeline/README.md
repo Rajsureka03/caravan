@@ -34,14 +34,21 @@ Outputs:
 | Localist | `sources/localist.py` | `https://<host>/api/2/events?days=42&pp=100&page=N`, at most 5 pages per host and 10 per city. |
 | Luma | `sources/luma.py` | City discover page `https://luma.com/<slug>`, from the embedded `__NEXT_DATA__` JSON. One page per city; online-only events are dropped. |
 | iCal | `sources/ical.py` | Public `.ics` feeds listed in `config.ICAL` (Trumba-hosted international-office and campus calendars). |
-| Eventbrite | `sources/eventbrite.py` | Official API v3 only. Does nothing without `EVENTBRITE_TOKEN`. |
-| Meetup | `sources/meetup.py` | Official GraphQL API only. Does nothing without `MEETUP_TOKEN`. |
+| Meetup | `sources/ical.py` | Each group's public calendar feed `https://www.meetup.com/<group>/events/ical/` (Meetup's own calendar export; no key; robots.txt allows it). Groups are listed in `config.MEETUP_GROUPS`; discovery drops ones that no longer exist. Up to 10 upcoming events per group. |
+| Eventbrite | `sources/eventbrite.py` | Official API v3 only. Token in `eventbrite_token.txt` (git-ignored) or `EVENTBRITE_TOKEN`. Lists events of the organizers in `config.EVENTBRITE_ORGANIZERS`, only in cities Caravan covers. |
+| Meetup (API) | `sources/meetup.py` | Official GraphQL search, needs Meetup Pro + `MEETUP_TOKEN`. Optional; the group feeds above need neither. |
 
 The pipeline never scrapes Eventbrite or Meetup HTML, because both sites' Terms forbid it.
 
 ### Getting API keys
 
-**Eventbrite (`EVENTBRITE_TOKEN`)**
+**Eventbrite (`eventbrite_token.txt`)**
+
+To add an organizer: open its page (eventbrite.com/o/<name>-<ID>) and add `('<ID>', 'Name', 'City, ST')` to `EVENTBRITE_ORGANIZERS` in config.py.
+
+To add a Meetup group: add `('<group-url-name>', 'Name', 'City, ST')` to `MEETUP_GROUPS`, then run `python3 discover.py` (or `collect.py --discover`).
+
+Original setup notes:
 1. Sign in at eventbrite.com and go to *Account Settings → Developer Links → API Keys*
    (https://www.eventbrite.com/platform/api-keys). Create an API key.
 2. Copy the **Private token** and run `export EVENTBRITE_TOKEN=...`.
@@ -128,3 +135,17 @@ To add coverage, edit `config.py`:
 
 Then run `python3 collect.py --discover`. Add new cities to `CITIES` with lat/lon and a timezone,
 or the prototype file skips them.
+
+## Nov 24, 2026: Meetup + Eventbrite in the Feed
+- Refresh just Meetup and Eventbrite (about a minute) and keep every other source from the last full run:
+  `python3 collect.py --only Meetup,Eventbrite`, then rebuild the app (`cd ../prototype-v2 && python3 build.py countries-110m.json`).
+- `write_prototype` reserves slots for Meetup/Eventbrite in every bucket (8 of 14 in "all", 5 of 10 per culture), drops
+  obvious promo spam (VIP / club / hookah …) and keeps at most two dates of a repeating series.
+- Eventbrite: an organizer's list leaves out *series* (weekly) events; add those to `config.EVENTBRITE_SERIES` by the number
+  at the end of the event link. Only published ("live") dates are used. Eventbrite has no search API, so coverage depends on
+  the organizers and series listed in config.py.
+- New Atlanta sources: Meetup "Spanish • English • Italian Exchange" and "Future Expats"; Eventbrite Kultur Ensemble,
+  Persian Cultural Center, Afrovibez, Atlanta Social (+ its weekly series).
+- Meetup places (Nov 24): Meetup's free calendar feed has no venue, so `config.MEETUP_PLACE_RULES` (keyword in the event
+  title/description -> place) and `config.MEETUP_PLACES` (group slug -> usual meeting place) give approximate positions
+  (`ll` + `approx` in events.json). The app labels these "About N mi". Edit those lists when a group moves or a new one is added.

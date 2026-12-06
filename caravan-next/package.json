@@ -1,0 +1,12 @@
+{
+  "name": "caravan-next",
+  "private": true,
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "test": "npm run test -w @caravan/shared",
+    "typecheck": "npm run typecheck -w @caravan/shared && npm run typecheck -w @caravan/worker && npm run typecheck -w @caravan/web",
+    "db:test": "bash supabase/tests/run_local.sh",
+    "dev:web": "npm run dev -w @caravan/web",
+    "dev:worker": "npm run dev -w @caravan/worker"
+  }
+}

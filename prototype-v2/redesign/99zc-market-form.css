@@ -1,0 +1,33 @@
+/* 99zc-market-form.css — Dec 1, 2026 (Raj): the Sell form in the drawer + team review list. */
+html.sp-on .sp .mkf{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+html.sp-on .sp .mkf-ph{display:flex;align-items:center;gap:12px}
+html.sp-on .sp .mkf-phb{flex:none;display:grid;place-items:center;align-content:center;gap:4px;width:96px;height:96px;border-radius:16px;border:1.5px dashed #3A3A42;background:#141417;color:#D1D5DB;font:600 12px/1.2 "Figtree",system-ui,sans-serif;cursor:pointer;overflow:hidden;padding:0}
+html.sp-on .sp .mkf-phb.on{border-style:solid;border-color:#2E2E34}
+html.sp-on .sp .mkf-phb img{width:100%;height:100%;object-fit:cover}
+html.sp-on .sp .mkf-phb:focus-visible{outline:2px solid #212529;outline-offset:2px}
+html.sp-on .sp .mkf-hint{margin:0;color:#5F676E;font-size:12.5px;line-height:1.4}
+html.sp-on .sp .mkf-f{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+html.sp-on .sp .mkf-f>span{color:#D1D5DB;font:600 13px/1.2 "Figtree",system-ui,sans-serif;display:flex;justify-content:space-between}
+html.sp-on .sp .mkf-n{font-style:normal;color:#6B7280;font-weight:500}
+html.sp-on body .sp.sp .mkf.mkf input:not([type=file]):not([type=checkbox]):not([type=radio]),html.sp-on body .sp.sp .mkf.mkf select,html.sp-on body .sp.sp .mkf.mkf textarea{width:100%!important;min-height:44px!important;padding:10px 12px!important;border-radius:12px!important;border:1px solid #2E2E34!important;background:#0B0B0D!important;color:#F3F4F6!important;font:400 16px/1.35 "Figtree",system-ui,sans-serif!important;box-sizing:border-box!important;box-shadow:none!important;-webkit-appearance:none;appearance:none}
+html.sp-on .sp .mkf textarea{resize:vertical;min-height:84px}
+html.sp-on body .sp.sp .mkf.mkf input:not([type=file]):not([type=checkbox]):not([type=radio]):focus,html.sp-on body .sp.sp .mkf.mkf select:focus,html.sp-on body .sp.sp .mkf.mkf textarea:focus{outline:none!important;border-color:#212529!important;box-shadow:0 0 0 3px rgba(33,37,41,.18)!important}
+html.sp-on .sp .mkf input:disabled{opacity:.45}
+html.sp-on .sp .mkf-row{display:flex;gap:10px;align-items:flex-end}
+html.sp-on .sp .mkf-money{position:relative;display:block}
+html.sp-on .sp .mkf-money b{position:absolute;z-index:1;left:12px;top:50%;transform:translateY(-50%);color:#5F676E;font-weight:600}
+html.sp-on body .sp.sp .mkf.mkf .mkf-money input:not([type=file]):not([type=checkbox]):not([type=radio]){padding-left:28px!important}
+html.sp-on body .sp .mkf select{background-image:linear-gradient(45deg,transparent 50%,#9CA3AF 50%),linear-gradient(135deg,#9CA3AF 50%,transparent 50%)!important;background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%!important;background-size:5px 5px!important;background-repeat:no-repeat!important;padding-right:32px!important}
+html.sp-on body .sp .mkf input:disabled{opacity:.45}
+html.sp-on .sp .mkf-free{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #2E2E34;background:#141417;color:#F3F4F6;font:600 14px/1 "Figtree",system-ui,sans-serif;cursor:pointer;flex:none}
+html.sp-on .sp .mkf-free input{width:18px;height:18px;accent-color:#212529}
+html.sp-on .sp .mkf .sp-err:empty{display:none}
+html.sp-on .sp .mkf .sp-err{margin:0;color:#FCA5A5;font-size:13.5px}
+html.sp-on .sp .mk-revbar{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:10px 14px;border-radius:12px;border:1px solid #166534;background:#052E16;color:#BBF7D0;font:600 13.5px/1.2 "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
+html.sp-on .sp .mk-rev{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid #1C1C21}
+html.sp-on .sp .mk-rev .sp-thumb{width:64px;height:64px;border-radius:12px;background:#141417 var(--img) center/cover}
+html.sp-on .sp .mk-rev b{display:block;color:#fff}
+html.sp-on .sp .mk-rev p{margin:4px 0;color:#D1D5DB;font-size:13px}
+html.sp-on .sp .mk-rev small{color:#5F676E}
+html.sp-on .sp .mk-revacts{grid-column:2;display:flex;gap:8px}
+@media (max-width:640px){html.sp-on .sp .mkf-row{flex-wrap:wrap}html.sp-on .sp .mkf-phb{width:80px;height:80px}}

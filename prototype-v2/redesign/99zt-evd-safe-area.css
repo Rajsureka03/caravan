@@ -1,0 +1,9 @@
+/* Pass 56 (Dec 2, 2026, Raj): the event / registration panel on phones. It is full width and full height, and in the
+   installed app (see-through status bar) its top bar and ✕ sat under the iPhone status bar / notch, so it couldn't be
+   closed. Start it below the status bar and keep its end above the home bar. (Ask Caravan's sheet, .cbd, already fits.) */
+#evd .evd:not(.cbd){top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#evd .evd-bg{top:0}
+@media (max-width:760px){
+  #evd .evd:not(.cbd) .evd-bar{min-height:52px}
+  #evd .evd:not(.cbd) .evd-bar .ib{width:48px;height:48px}
+}

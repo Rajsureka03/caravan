@@ -197,4 +197,78 @@ export const INTERIORS = {
       return { spots: [{ n: 'Grand Gallery', eye: [0, 1.8, 0.5], look: [0, 18, -36] }, { n: 'King’s Chamber', eye: [-3.2, top.y + 1.7, C.z + 1.6], look: [sx, top.y + 0.6, C.z] }, { n: 'Look back down', eye: [0, top.y + 1.6, top.z + 2], look: [0, 0, 0] }],
         hot: [[0.9, Math.sin(0.454) * 16 + 6, -Math.cos(0.454) * 16], [-5.2, C.y + 1, C.z], [sx, top.y + 1.3, C.z]], light: 0.9, amb: 0.3 };
     } },
+  boro: { label: 'On the galleries and summit', sky: true, facts: [
+      ['Stories in stone', 'The galleries are lined with 2,672 carved relief panels. Walking clockwise, pilgrims read the life of the Buddha and moral tales, panel by panel.'],
+      ['A Buddha in every niche', 'Seated Buddhas look out from niches along the balustrades. Their hand gestures change with the direction they face.'],
+      ['Guardians at the gates', 'Each stairway passes under a gateway crowned with a kala, a fierce protective face that guards the way up.'],
+      ['Hidden in the stupas', 'Each latticed stupa on the round terraces holds a seated Buddha. Two have been left open, so you can see the statue inside.'],
+      ['Sunrise over Merapi', 'From the summit at dawn, mist fills the valley and Mount Merapi rises on the horizon. Visits to the upper terraces are limited, so book ahead.']],
+    build(K) {
+      const S = '#7D786F', stone = new THREE.MeshStandardMaterial({ map: blocks('#837D73', '#5E5950', 6, 2), roughness: 0.95 });
+      const relief = new THREE.MeshStandardMaterial({ roughness: 0.95, map: tex(512, 256, (g, w, h) => {   // carved narrative panels
+        g.fillStyle = '#7A746A'; g.fillRect(0, 0, w, h);
+        for (let k = 0; k < 2600; k++) { g.fillStyle = k % 2 ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.05)'; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+        g.fillStyle = '#5E594F'; g.fillRect(0, 0, w, 14); g.fillRect(0, h - 14, w, 14); for (let x = 0; x < w; x += 128) g.fillRect(x, 0, 8, h);
+        for (let p = 0; p < 4; p++) { const x0 = p * 128 + 14;
+          for (let f = 0; f < 3; f++) { const x = x0 + 18 + f * 32 + (p % 2) * 6, y = 150; g.fillStyle = '#6A645A'; g.beginPath(); g.arc(x, y - 70, 9, 0, 7); g.fill(); g.fillRect(x - 9, y - 60, 18, 46); g.fillRect(x - 12, y - 14, 9, 40); g.fillRect(x + 3, y - 14, 9, 40);
+            g.fillStyle = '#8E887D'; g.beginPath(); g.arc(x - 2, y - 72, 4, 0, 7); g.fill(); g.fillRect(x - 7, y - 58, 5, 40); }
+          g.fillStyle = '#655F55'; g.beginPath(); g.arc(x0 + 100, 70, 22, 0, 7); g.fill(); g.fillRect(x0 + 97, 70, 6, 120);   // a tree
+          if (p % 2) { g.fillStyle = '#6A645A'; g.beginPath(); g.moveTo(x0 + 4, 205); g.lineTo(x0 + 110, 205); g.lineTo(x0 + 96, 225); g.lineTo(x0 + 18, 225); g.fill(); } }
+      }, [5, 1]) });
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 60), new THREE.MeshStandardMaterial({ map: blocks('#8A8478', '#6A655C', 12, 18), roughness: 0.95 })); ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, -20); K.scene.add(ground);
+      // the gallery: main wall on the left, balustrade on the right, running away from you
+      const L = 44;
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 4.2, L), [relief, stone, stone, stone, stone, stone]); wall.position.set(-1.6, 2.1, -L / 2 + 4); K.scene.add(wall);
+      const bal = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.7, L), [stone, relief, stone, stone, stone, stone]); bal.position.set(1.6, 0.85, -L / 2 + 4); K.scene.add(bal);
+      K.box(1.2, 0.3, L, '#6F6A61', -1.6, 4.35, -L / 2 + 4); K.box(1, 0.25, L, '#6F6A61', 1.6, 1.82, -L / 2 + 4);
+      // Buddha (seated, meditation pose) built from simple shapes
+      const buddha = (x, y, z, s = 1, ry = 0, c = '#6E695F') => {
+        const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(s); K.scene.add(g);
+        const m = K.mat(c, { flatShading: false }); const add = (geo, px, py, pz, rx = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.rotation.set(rx, 0, rz); g.add(o); return o; };
+        add(new THREE.CylinderGeometry(0.5, 0.55, 0.18, 16), 0, 0.09, 0);                     // lotus base
+        add(new THREE.CapsuleGeometry(0.16, 0.7, 4, 10), 0, 0.3, 0.12, 0, Math.PI / 2);       // crossed legs
+        add(new THREE.CylinderGeometry(0.2, 0.28, 0.6, 12), 0, 0.68, 0);                       // body
+        for (const sd of [-1, 1]) { const a = add(new THREE.CapsuleGeometry(0.07, 0.4, 4, 8), sd * 0.26, 0.6, 0.06, 0.5, sd * 0.2); }
+        add(new THREE.SphereGeometry(0.1, 10, 8), 0, 0.42, 0.24);                              // hands in the lap
+        add(new THREE.SphereGeometry(0.17, 14, 12), 0, 1.12, 0);                                // head
+        add(new THREE.SphereGeometry(0.1, 10, 8), 0, 1.3, 0);                                   // ushnisha
+        for (const sd of [-1, 1]) add(new THREE.BoxGeometry(0.04, 0.18, 0.06), sd * 0.17, 1.08, 0);   // long ears
+        return g;
+      };
+      // niches with Buddhas on top of the balustrade, and little stupa finials between them
+      for (let z = 2; z > -L + 6; z -= 4) {
+        K.box(0.9, 1.3, 0.9, S, 1.6, 2.6, z); K.box(0.6, 1, 0.3, '#3E3A34', 1.6, 2.5, z - 0.38);
+        buddha(1.6, 1.98, z - 0.15, 0.55, Math.PI); K.cone(0.55, 0.9, 8, S, 1.6, 3.7, z);
+        K.lathe([[0, 0], [0.25, 0], [0.28, 0.2], [0.18, 0.4], [0.05, 0.5], [0, 0.75]], 8, S, 1.6, 1.95, z - 2);
+      }
+      // a kala gateway over the gallery
+      const gz = -14; for (const sd of [-1, 1]) K.box(0.9, 4, 1.2, S, sd * 1.25, 2, gz);
+      K.box(3.4, 1.3, 1.2, S, 0, 4.6, gz); K.box(1.4, 1.1, 0.4, '#6A645A', 0, 4.6, gz + 0.7);
+      for (const sd of [-1, 1]) { K.ball(0.18, '#3A362F', sd * 0.35, 4.85, gz + 0.92, undefined, 1); K.box(0.14, 0.22, 0.1, '#B9B2A4', sd * 0.22, 4.25, gz + 0.92); }
+      K.cone(1.2, 1.6, 8, S, 0, 6, gz);
+      // the summit, reached by the "Top terrace" spot: round terraces, latticed stupas, the open one with its Buddha, the great stupa
+      const T0 = new THREE.Vector3(80, 12, 0);
+      const terr = new THREE.Mesh(new THREE.CylinderGeometry(16, 17, 1, 48), stone); terr.position.set(T0.x, T0.y - 0.5, T0.z); K.scene.add(terr);
+      const latt = new THREE.MeshStandardMaterial({ roughness: 0.9, alphaTest: 0.5, side: THREE.DoubleSide, map: tex(256, 256, (g, w) => {
+        g.fillStyle = '#857F74'; g.fillRect(0, 0, w, w); g.globalCompositeOperation = 'destination-out';
+        for (let y = 0; y < w; y += 32) for (let x = 0; x < w; x += 32) { const o = (y / 32) % 2 ? 16 : 0; g.beginPath(); g.moveTo(x + o + 16, y + 5); g.lineTo(x + o + 27, y + 16); g.lineTo(x + o + 16, y + 27); g.lineTo(x + o + 5, y + 16); g.closePath(); g.fill(); }
+      }, [4, 2]) });
+      const bell = [[0, 0], [1.5, 0], [1.6, 0.8], [1.45, 2], [0.9, 2.8], [0.3, 3.1], [0, 3.15]].map(p => new THREE.Vector2(p[0], p[1]));
+      for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, x = T0.x + Math.cos(a) * 12, z = T0.z + Math.sin(a) * 12, open = i === 0;
+        const st = new THREE.Mesh(new THREE.LatheGeometry(open ? [[0, 0], [1.5, 0], [1.6, 0.8], [1.52, 1.05]].map(p => new THREE.Vector2(p[0], p[1])) : bell, 18), latt); st.position.set(x, T0.y, z); K.scene.add(st);
+        if (!open) { K.cyl(0.18, 0.3, 1.4, 6, S, x, T0.y + 3.8, z); }
+        buddha(x, T0.y + 0.05, z, 1.35, -a - Math.PI / 2, open ? '#A39B8C' : '#8E877B');
+      }
+      const big = K.lathe([[0, 0], [7, 0], [7.4, 3], [6.6, 7], [3.8, 10], [1, 11], [0.7, 14], [0, 15.5]], 32, S, T0.x, T0.y, T0.z); big.material = stone;
+      // the view: jungle and Mount Merapi far below and beyond
+      const far = new THREE.Mesh(new THREE.CircleGeometry(1800, 48), K.mat('#4E7A3A')); far.rotation.x = -Math.PI / 2; far.position.y = -24; K.scene.add(far);
+      const pts = []; for (let i = 0; i < 500; i++) { const a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 600; pts.push([Math.cos(a) * r + T0.x, -24 + 4, Math.sin(a) * r]); }
+      K.instanced(new THREE.IcosahedronGeometry(5, 0), '#3F6E2E', pts);
+      K.cone(420, 340, 12, '#5D6D7E', T0.x - 700, 146, -1300); const smoke = K.mat('#E3E6EA', { transparent: true, opacity: 0.5 }); for (let k = 0; k < 5; k++) K.put(new THREE.IcosahedronGeometry(40 + k * 14, 1), smoke, T0.x - 700 + k * 40, 330 + k * 40, -1300);
+      lamp(K, 0, 3.6, -6, '#FFE7C2', 8, 18); lamp(K, 0, 3.6, -24, '#FFE7C2', 8, 18); K.scene.add(new THREE.AmbientLight('#FFFFFF', 0.4));
+      const o = Math.PI;
+      return { sky: true, light: 1.1, amb: 0.4,
+        spots: [{ n: 'Gallery', eye: [0, 1.65, 5], look: [0, 1.8, -30] }, { n: 'Relief panels', eye: [0.7, 1.65, -6], look: [-1.2, 2, -8] }, { n: 'Kala gate', eye: [0, 1.65, -9], look: [0, 4.6, gz] }, { n: 'Top terrace', eye: [T0.x + 8.2, T0.y + 2.6, T0.z + 1.6], look: [T0.x + 12, T0.y + 1.1, T0.z] }, { n: 'The view', eye: [T0.x - 13, T0.y + 1.7, T0.z - 4], look: [T0.x - 700, 120, -1300] }],
+        hot: [[-1.2, 2.4, -8], [1.6, 2.6, -6.4], [0, 4.6, gz + 0.9], [T0.x + 12, T0.y + 2, T0.z], [T0.x - 700, 300, -1300]] };
+    } },
 };

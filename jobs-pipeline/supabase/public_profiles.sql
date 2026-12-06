@@ -17,7 +17,7 @@ begin
     (select s.unitid from public.schools s where s.unitid = uid),
     left(m->>'degree', 50), left(m->>'grad_year', 10), left(m->>'major', 200), left(m->>'field', 200),
     -- public by default for incoming and current students, unless the sign-up form says otherwise
-    seg in ('incoming', 'current') and coalesce(m->>'show_in_community', 'true') <> 'false'
+    coalesce(seg in ('incoming', 'current'), false) and coalesce(m->>'show_in_community', 'true') <> 'false'   -- never NULL (Nov 29, 2026 fix)
   )
   on conflict (id) do nothing;
   return new;

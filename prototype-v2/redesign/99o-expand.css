@@ -1,0 +1,101 @@
+/* 99o-expand.css — Nov 30, 2026 (Raj): one column on every page, Compact (680px) by default, Expanded (~1150px) from the switch at
+   the right of each filter bar. Detail cells (.sp-xd) are always rendered; .sp-wide shows them. Only widths, the switch and the
+   conditional cells change: card surfaces, type and colours are the existing ones. */
+/* containers: the scroll area stays full width (wheel works anywhere); the content inside is the column */
+.sp .sp-view:not(.spf)>:not(.sp-scroll),.sp .sp-view:not(.spf)>.sp-scroll>*{width:100%;max-width:680px;margin-left:auto;margin-right:auto;transition:max-width .2s ease-in-out}
+.sp.sp-wide .sp-view:not(.spf)>:not(.sp-scroll),.sp.sp-wide .sp-view:not(.spf)>.sp-scroll>*{max-width:1150px}
+.sp .spf-grid{max-width:680px;margin:0 auto;grid-template-columns:minmax(0,1fr)!important;transition:max-width .2s ease-in-out}
+.sp.sp-wide .spf-grid{max-width:1150px}
+@media (min-width:1100px){.sp.sp-wide .spf-grid{grid-template-columns:minmax(0,1fr) 300px!important}}
+/* the Compact | Expanded switch */
+.sp-wctl{display:inline-flex;flex:none;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);margin-left:auto}
+.sp .sp-wctl button{height:30px;padding:0 13px;border:0;border-radius:999px;background:transparent;color:var(--mute);font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;transition:background .2s ease-in-out,color .2s ease-in-out;box-shadow:none}
+.sp .sp-wctl button:hover{color:var(--ink)}
+.sp .sp-wctl button[aria-pressed="true"]{background:rgba(255,255,255,.12);color:var(--ink)}
+.sp .sp-wctl button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.spf-top{display:flex;align-items:center;gap:12px}
+.spf-top .spf-tabs{flex:1;min-width:0}
+/* one item per row: never a card grid */
+.sp .sp-rows,.sp .sp-rows-2,.sp .sp-rows-mk{display:flex!important;flex-direction:column;gap:6px}
+/* detail cells */
+.sp .sp-xd{display:none;min-width:0}
+.sp.sp-wide .sp-xd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:center}
+.sp-xc{min-width:0;display:flex;flex-direction:column;gap:2px;font-size:12.5px;line-height:1.35;color:var(--mute)}
+.sp-xc b{color:var(--ink);font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-xc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-xc .sp-xdesc{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sp-xacc{color:var(--acc)!important}
+.sp-xlink{color:var(--acc);text-decoration:none;font-weight:600;font-size:12.5px}
+.sp-xlink:hover{text-decoration:underline}
+/* rows: Compact templates */
+.sp .sp-row .sp-tag{display:none}
+.sp .sp-row .sp-tag.keep{display:inline-flex}
+.sp-xonly{display:none}
+.sp.sp-wide .sp-xonly{display:inline}
+.sp .sp-ev.sp-row{grid-template-columns:46px minmax(0,1fr) auto}
+.sp .sp-spot.sp-row{grid-template-columns:64px minmax(0,1fr) auto}
+.sp .sp-mk.sp-row{grid-template-columns:52px minmax(0,1fr) auto;padding-left:8px}
+.sp-go-l{display:none}
+.sp.sp-wide .sp-go-s{display:none}.sp.sp-wide .sp-go-l{display:inline}
+.sp-thumb{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:#18181B center/cover no-repeat;color:#52525B;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.sp-thumb[style*="--img"]{background-image:var(--img)}
+.sp-mk .sp-price-t{color:var(--ink);font-weight:700;font-size:13px}
+.sp-mk .sp-meta s{margin-left:6px}
+.sp-mk .sp-msgbtn{justify-self:end}
+/* rows: Expanded templates (desktop) */
+@media (min-width:768px){
+  .sp.sp-wide .sp-ev.sp-row{grid-template-columns:46px minmax(0,.9fr) minmax(0,2.1fr) auto auto}
+  .sp.sp-wide .sp-spot.sp-row{grid-template-columns:64px minmax(0,.9fr) minmax(0,2.1fr) auto auto}
+  .sp.sp-wide .sp-mk.sp-row{grid-template-columns:52px minmax(0,.9fr) minmax(0,2.1fr) auto}
+  .sp.sp-wide .sp-row .sp-tag{display:inline-flex}
+  .sp.sp-wide .sp-row{min-height:66px}
+}
+/* rows: Expanded on phones — details stack under the essentials, never sideways */
+@media (max-width:767px){
+  .sp.sp-wide .sp-row .sp-xd{grid-column:2/-1;grid-row:2;grid-template-columns:minmax(0,1fr);gap:6px;padding:2px 0 4px}
+  .sp.sp-wide .sp-row .sp-xc{flex-direction:row;flex-wrap:wrap;gap:4px 8px}
+  .sp .sp-row .sp-tag.keep{display:none}
+  .sp-wctl{margin-left:0;align-self:flex-end}
+  .sp .sp-wctl button{height:32px;padding:0 14px}
+}
+/* Feed: details column per post in Expanded */
+.sp.sp-wide .spf-post:not(.full){grid-template-columns:40px minmax(0,1fr) 220px;column-gap:16px}
+.sp.sp-wide .spf-side{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:4px 0 0 16px;border-left:1px solid rgba(255,255,255,.06);font-size:13px;color:var(--mute)}
+.spf-side p{margin:0}
+.spf-tp{display:inline-flex;height:24px;align-items:center;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);color:var(--ink);font-size:12px;font-weight:600}
+.spf-lastrep{color:var(--dim);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.spf-lastrep b{color:var(--mute);font-weight:600}
+.sp .spf-side .spf-follow{height:30px;padding:0 14px;margin-top:2px;border-radius:999px;border:0;background:var(--ink)!important;color:#09090B!important;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.sp .spf-side .spf-follow[aria-pressed="true"]{background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+@media (max-width:767px){
+  .sp.sp-wide .spf-post:not(.full){grid-template-columns:36px minmax(0,1fr)}
+  .sp.sp-wide .spf-side{grid-column:2;grid-row:2;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0 4px;border-left:0;border-top:1px solid rgba(255,255,255,.06)}
+  .spf-top{gap:8px}
+  .spf-top .sp-wctl{align-self:center}
+}
+/* Feed: follow chips (Compact) vs. the rail (Expanded, wide screens) */
+.spf-chiprow{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
+.spf-chiprow::-webkit-scrollbar{display:none}
+.spf-chiplab{flex:none;color:var(--dim);font-size:12.5px;font-weight:600;margin-right:2px}
+.sp .spf-fchip{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+.sp .spf-fchip::before{content:"+";color:var(--acc);font-weight:800}
+.sp .spf-fchip:hover{border-color:rgba(255,255,255,.24)}
+.sp .spf-fchip[aria-pressed="true"]{background:rgba(255,255,255,.08);border-color:transparent}
+.sp .spf-fchip[aria-pressed="true"]::before{content:"✓";color:var(--ink)}
+.sp .spf-rail{display:none!important}
+@media (min-width:1100px){.sp.sp-wide .spf-rail{display:flex!important}.sp.sp-wide .spf-chiprow{display:none}}
+@media (prefers-reduced-motion:reduce){.sp .sp-view>*,.sp .sp-scroll>*,.sp .spf-grid,.sp-wctl button{transition:none!important}}
+/* the filter chips scroll sideways inside the bar instead of pushing it (and the switch) past the screen edge */
+.sp .sp-bar{min-width:0}
+.sp .sp-bar>.sp-chips{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+.sp .sp-bar>.sp-chips::-webkit-scrollbar{display:none}
+.sp .sp-bar>.sp-chips>*{flex:none}
+@media (min-width:768px){.sp.sp-wide .sp-bar{flex-wrap:nowrap}.sp.sp-wide .sp-bar>.sp-chips{flex:0 1 auto}.sp.sp-wide .sp-bar>.sp-quick{flex:1 1 300px;min-width:240px;max-width:420px}}
+/* Expanded: fixed tag + action columns so the detail columns line up row to row */
+@media (min-width:768px){
+  .sp.sp-wide .sp-ev.sp-row{grid-template-columns:46px minmax(0,.9fr) minmax(0,2.1fr) 92px 96px}
+  .sp.sp-wide .sp-spot.sp-row{grid-template-columns:64px minmax(0,.9fr) minmax(0,2.1fr) 92px 104px}
+  .sp.sp-wide .sp-mk.sp-row{grid-template-columns:52px minmax(0,.9fr) minmax(0,2.1fr) 112px}
+  .sp.sp-wide .sp-row .sp-tag{justify-self:center}
+  .sp.sp-wide .sp-row .sp-go,.sp.sp-wide .sp-mk .sp-msgbtn,.sp.sp-wide .sp-mk .sp-tag.keep{justify-self:end}
+}

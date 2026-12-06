@@ -1,0 +1,5 @@
+/* Pass 179 (Dec 6, 2026, Raj): Ask Caravan from inside a conversation — header button, always reachable (keyboard up, dock hidden). */
+.mh-ask:not(#_x):not(#_y){display:inline-grid!important;place-items:center!important;flex:none!important;width:40px!important;height:40px!important;border-radius:999px!important;border:1px solid #DEE2E6!important;background:#FFFFFF!important;color:#18191B!important;cursor:pointer!important}
+.mh-ask:not(#_x):not(#_y):hover{background:#F8F9FA!important}
+.mh-ask:not(#_x):not(#_y) svg{stroke:currentColor!important;width:20px!important;height:20px!important}
+.mh-ask:not(#_x):not(#_y):focus-visible{outline:2px solid #212529!important;outline-offset:2px!important}

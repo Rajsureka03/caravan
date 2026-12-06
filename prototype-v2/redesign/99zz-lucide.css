@@ -1,0 +1,5 @@
+/* Pass 63 (Dec 2, 2026): Lucide icons everywhere. Shared rules: stroke follows the text colour, never shrinks in a flex row,
+   and the bottom navigation dock draws its icons at 24px (inline 14-16, buttons 18-20 are set where each icon is drawn). */
+svg.lucide{flex:0 0 auto;stroke:currentColor}
+html.sp-on .sp .sp-dock a svg.lucide{width:20px;height:20px}   /* desktop: icon beside its label */
+@media (max-width:760px){html.sp-on .sp .sp-dock a svg.lucide{width:24px;height:24px}}   /* phone: icon above its label */

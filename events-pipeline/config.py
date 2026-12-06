@@ -273,3 +273,115 @@ FEED_OVERRIDES = {
     # rutgers.campusgroups.com is Rutgers-Newark's RaiderLink, not New Brunswick
     'https://rutgers.campusgroups.com/rss_events': {'school': 'Rutgers University-Newark', 'city': 'Newark, NJ'},
 }
+
+# Meetup groups read through each group's public iCalendar feed (https://www.meetup.com/<group>/events/ical/).
+# That feed is Meetup's own calendar-subscription export, needs no key or login, and meetup.com/robots.txt allows it
+# (it disallows /api/ and search pages, which we never touch). One feed per group, up to its next 10 events.
+# discover.py probes each one and drops groups that no longer exist. (slug, name, "City, ST")
+MEETUP_GROUPS = [
+    # Atlanta
+    ('expats-living-abroad-language-exchange-and-english-club', 'ATL Expats & Language Exchange', 'Atlanta, GA'),
+    ('atlanta-english-esl-conversation-meetup', 'Atlanta English (ESL) Conversation', 'Atlanta, GA'),
+    ('Friends-of-Alliance-Francaise-Atlanta', 'Friends of Alliance Française Atlanta', 'Atlanta, GA'),
+    ('atlanta-joie-de-vivre', 'Atlanta Joie de Vivre (French)', 'Atlanta, GA'),
+    ('atlanta-spanish-immersion-meetup-language-exchanges', 'Atlanta Spanish | Language Exchanges', 'Atlanta, GA'),
+    ('languageexchangeatlanta', 'Language Exchange Atlanta', 'Atlanta, GA'),
+    ('caribbeans-in-atlanta', 'Caribbeans in Atlanta', 'Atlanta, GA'),
+    ('network-of-indian-professionals-atlanta-chapter', 'NetIP Atlanta (Indian professionals)', 'Atlanta, GA'),
+    ('atlanta-spanish-english-language-exchange-intercambio', 'Spanish • English • Italian Exchange (international & exchange students)', 'Atlanta, GA'),
+    ('Future-expats', 'Future Expats Atlanta', 'Atlanta, GA'),
+    # New York
+    ('speakit-nyc', 'SpeakIt NYC Language Exchange', 'New York, NY'),
+    ('lexpal-nyc-internationals-language-lovers', 'LexPal NYC Internationals', 'New York, NY'),
+    ('30s-40s-nyc-expatriates-internationals', 'NYC Expats & Internationals (30s-40s)', 'New York, NY'),
+    ('international-friends-english', 'International Friends (English learners)', 'New York, NY'),
+    ('nyc-languages-and-cultures-meetup-group-at-lil-jays-cafe', 'NYC Languages & Cultures', 'New York, NY'),
+    ('new-york-langroops-language-exchange', 'Langroops NYC', 'New York, NY'),
+    ('english-speaking-practice-nyc', 'English Speaking Practice NYC', 'New York, NY'),
+    ('manhattan-mandarins-free-mandarin-english-exchange-group', 'Mandarin-English Exchange NYC', 'New York, NY'),
+    ('the-new-spanish-english-language-exchange', 'Spanish-English Language Exchange NYC', 'New York, NY'),
+    # Boston
+    ('language-lovers-Boston', 'Language Lovers & Polyglots Boston', 'Boston, MA'),
+    ('boston-japanese', 'Boston Japanese & English Language Club', 'Boston, MA'),
+    ('boston-language-club', 'Boston Language Club', 'Boston, MA'),
+    ('PolyglotClubNewEngland', 'Polyglot Club New England', 'Boston, MA'),
+    ('boston-english-conversation-and-activity-meetup-group', 'Boston English Conversation', 'Boston, MA'),
+    ('meetup-group-euroboston', 'EuroBoston', 'Boston, MA'),
+    # Chicago
+    ('intlcafe-io', "INT'L CAFE Chicago", 'Chicago, IL'),
+    ('korean-138', 'Chicago Korean Language Group', 'Chicago, IL'),
+    ('meet-international-people-chicago', 'Meet International People Chicago', 'Chicago, IL'),
+    # San Francisco Bay Area
+    ('friends-of-europe', 'Friends of Europe SF', 'San Francisco, CA'),
+    ('sf-babel', 'SF Babel', 'San Francisco, CA'),
+    ('spanfran', 'SpanFran Spanish/French Exchange', 'San Francisco, CA'),
+    ('SanFranciscoHostel', 'SF Travelers, Students & Expats', 'San Francisco, CA'),
+    ('bay-area-polyglots-and-language-lovers', 'Bay Area Polyglots', 'San Francisco, CA'),
+    # Washington, DC
+    ('dclanguageexchangegroup', 'DC Language Exchange', 'Washington, DC'),
+    ('Internationals', 'DC International Professionals/Expats', 'Washington, DC'),
+    ('Asian-Languages-Exchange-Group', 'Asian Languages Exchange DC', 'Washington, DC'),
+    # Houston, Denver
+    ('meetup-group-kapynvew', 'Houston Internationals & Newcomers', 'Houston, TX'),
+    ('denverinternational', 'Denver International', 'Denver, CO'),
+]
+
+# Eventbrite organizers to list once EVENTBRITE_TOKEN is set (Eventbrite has no keyless or search API).
+# Add one by pasting its organizer page: eventbrite.com/o/<name>-<ORGANIZER ID>. (id, name, "City, ST")
+# Also read from EVENTBRITE_ORGANIZER_IDS (comma-separated) if set.
+EVENTBRITE_ORGANIZERS = [
+    ('2508219488', "Alliance Française d'Atlanta", 'Atlanta, GA'),
+    ('6763508451', 'Mer Events (DC language exchanges & internationals)', 'Washington, DC'),
+    ('99285248581', 'Meet People Social Chicago', 'Chicago, IL'),
+    ('99281814711', 'Meet People Social Boston', 'Boston, MA'),
+    ('16604205488', 'Northeastern Office of Global Services', 'Boston, MA'),
+    ('88863247703', 'Kultur Ensemble Atlanta (Alliance Française + Goethe-Zentrum)', 'Atlanta, GA'),
+    ('121271086630', 'Persian Cultural Center of Atlanta', 'Atlanta, GA'),
+    ('64817265893', 'Afrovibez (Atlanta)', 'Atlanta, GA'),
+    ('121251376619', 'Atlanta Social (language exchange & international mixers)', 'Atlanta, GA'),
+]
+
+# Eventbrite *series* (weekly or repeating events). An organizer's event list leaves these out, so list them here by the
+# series id: the number at the end of the event's eventbrite.com/e/... link. (id, name, "City, ST")
+EVENTBRITE_SERIES = [
+    ('1987421155175', 'Atlanta Social and Language Exchange (weekly)', 'Atlanta, GA'),
+]
+
+
+# ---- Where Meetup groups usually meet (Nov 24, 2026) ----
+# Meetup's free calendar feed has no venue, so the app can't measure distance to a Meetup event. These are hand-checked
+# usual meeting spots (from the groups' public pages), so the Feed's 10-mile rule can use a real neighbourhood instead of
+# the city centre. Positions are approximate (the app says "about N mi"). Update when a group moves.
+# Rules are checked in order: title/description keyword -> place; then the group's usual place. (lat, lon, label)
+MEETUP_PLACE_RULES = [
+    (r'kennestone|marietta', (33.968, -84.551, 'Marietta')),
+    (r'kennesaw', (34.023, -84.616, 'Kennesaw')),
+    (r'doraville', (33.898, -84.283, 'Doraville')),
+    (r'decatur', (33.775, -84.296, 'Decatur')),
+    (r'buckhead|polanco', (33.848, -84.373, 'Buckhead')),
+    (r'el ponce|old 4th ward|poncey', (33.773, -84.362, 'Old Fourth Ward')),
+    (r'west midtown|santo gallo', (33.783, -84.410, 'West Midtown')),
+    (r'kendall square', (42.3629, -71.0901, 'Kendall Square, Cambridge')),
+    (r'@ ?bu\b|boston university', (42.3505, -71.1054, 'Boston University')),
+    (r"mj o'?connor", (42.3510, -71.0700, 'Back Bay')),
+    (r'glenview', (42.0698, -87.7878, 'Glenview')),
+    (r'evanston', (42.0451, -87.6877, 'Evanston')),
+    (r'lakeview', (41.9434, -87.6553, 'Lakeview')),
+    (r"maria'?s", (41.8378, -87.6510, 'Bridgeport')),
+    (r'wrigleyville', (41.9475, -87.6566, 'Wrigleyville')),
+    (r'revolution taproom|kedzie', (41.9395, -87.7067, 'Avondale')),
+    (r'brooklyn', (40.6782, -73.9442, 'Brooklyn')),
+    (r'muddy waters', (37.7599, -122.4219, 'Mission District')),
+    (r'lucky bar|dupont', (38.9096, -77.0434, 'Dupont Circle')),
+]
+MEETUP_PLACES = {   # group slug (lower case) -> usual place
+    'languageexchangeatlanta': (33.898, -84.283, 'Doraville'),
+    'friends-of-alliance-francaise-atlanta': (33.789, -84.384, 'Midtown (Alliance Française)'),
+    'atlanta-joie-de-vivre': (33.779, -84.369, 'Midtown'),
+    'atlanta-spanish-immersion-meetup-language-exchanges': (33.773, -84.362, 'Old Fourth Ward'),
+    'dclanguageexchangegroup': (38.9096, -77.0434, 'Dupont Circle'),
+    'asian-languages-exchange-group': (38.9096, -77.0434, 'Dupont Circle'),
+    'spanfran': (37.7599, -122.4219, 'Mission District'),
+    'meetup-group-euroboston': (42.3510, -71.0700, 'Back Bay'),
+    'korean-138': (42.0698, -87.7878, 'Glenview'),
+}

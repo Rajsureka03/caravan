@@ -1,0 +1,105 @@
+/* 99t-inbox-pick.css — Dec 1, 2026 (Raj): the conversation list lives in the right-hand "Pick a conversation" pane.
+   Left: Messages header, Chats/People, search, Calls and the Online now people (a vertical list on desktop).
+   Right: "Pick a conversation" + the list, or the open chat (with a back arrow to the list). Platform tokens only
+   (--chat-* from 99s = #0B0B0D / #141417 / #222226, borders #222226 / #2E2E34, text #F3F4F6 / #9CA3AF, orange #212529). */
+html.sp-on #mdock .mdw{grid-template-columns:272px minmax(0,1fr)}
+html.sp-on #mdock .mdw-list{display:flex;flex-direction:column;min-height:0}
+html.sp-on #mdock .mdw-list .mpanel{display:flex!important;flex-direction:column;min-height:0;flex:1}
+html.sp-on #mdock .mdw-list .mscroll{flex:1;min-height:0;overflow:auto}
+html.sp-on #mdock .mdw-list .mfine{margin:0;padding:10px 14px 12px;border-top:1px solid var(--chat-line);font:var(--chat-meta);color:var(--chat-dim)!important}
+/* Online now: a vertical people list on desktop (say hi in one tap) */
+@media (min-width:768px){
+  html.sp-on #mdock .mdw-list .mstrip{display:flex;flex-direction:column;gap:2px;overflow:visible;padding:0 0 8px;border-bottom:0!important;margin:0}
+  html.sp-on #mdock .mdw-list .mstrip button{flex-direction:row!important;width:100%!important;gap:10px!important;padding:7px 8px!important;border-radius:12px!important;font:500 14px/1.2 "Figtree",system-ui,sans-serif!important;color:var(--chat-ink)!important;justify-content:flex-start}
+  html.sp-on #mdock .mdw-list .mstrip button:hover{background:var(--chat-surface)!important}
+  html.sp-on #mdock .mdw-list .mstrip .pav{width:34px!important;height:34px!important;font-size:12px!important}
+  html.sp-on #mdock .mdw-list .mstrip button:hover .pav{transform:none;box-shadow:none}
+}
+/* the right pane: header + list, both on the platform surfaces */
+html.sp-on #mdock .mdw-pick{display:flex!important;flex-direction:column;min-height:0;flex:1;background:var(--chat-canvas)!important}
+html.sp-on #mdock .mdw-pick-h{display:flex;align-items:center;gap:14px;padding:18px 64px 14px 20px;border-bottom:1px solid var(--chat-line)}
+html.sp-on #mdock .mdw-pick-h .mdw-empty-ic{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:12px!important;background:var(--chat-acc-wash)!important;color:var(--chat-acc)!important}
+html.sp-on #mdock .mdw-pick-h .mdw-empty-ic svg{width:20px;height:20px}
+html.sp-on #mdock .mdw-pick-h h3{margin:0;font:700 19px/1.2 "Bricolage Grotesque","Figtree",sans-serif!important;letter-spacing:-.015em;color:var(--chat-head)!important}
+html.sp-on #mdock .mdw-pick-h p{margin:2px 0 0;font:var(--chat-text)!important;font-size:13.5px!important;color:var(--chat-muted)!important}
+html.sp-on #mdock .mdw-picklist{flex:1;min-height:0;overflow:auto;padding:10px 12px 16px!important}
+html.sp-on #mdock .mdw-pick .mdw-x{position:absolute;top:16px;right:16px}
+/* conversation + people rows: platform cards */
+html.sp-on #mdock .mdw .mppl{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+html.sp-on #mdock .mdw .mppl > li > button{gap:12px!important;padding:12px 14px!important;border-radius:var(--chat-r-card)!important;background:#000000!important;border:1px solid #26262A!important;color:var(--chat-ink)!important;box-shadow:none!important;transition:border-color .18s ease,background-color .18s ease}
+html.sp-on #mdock .mdw .mppl > li > button:hover{background:#000000!important;border-color:#2E2E34!important}
+html.sp-on #mdock .mdw .mppl > li > button[aria-current="true"]{border-color:var(--chat-acc-line)!important;background:var(--chat-acc-wash)!important}
+html.sp-on #mdock .mdw .mppl > li > button[aria-current="true"]::before{display:none}
+html.sp-on #mdock .mdw .mppl .pl b{font:600 15px/1.25 "Figtree",system-ui,sans-serif!important;color:var(--chat-head)!important}
+html.sp-on #mdock .mdw .mppl .pl small{font:400 13.5px/1.35 "Figtree",system-ui,sans-serif!important;color:var(--chat-muted)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.sp-on #mdock .mdw .mppl .is-unread .pl small{color:var(--chat-ink)!important;font-weight:600!important}
+html.sp-on #mdock .mdw .mppl .mt-at{font:500 11.5px/1 "Figtree",system-ui,sans-serif!important;color:var(--chat-dim)!important;align-self:flex-start;margin-top:3px;white-space:nowrap}
+html.sp-on #mdock .mdw .mppl .badge{background:var(--chat-acc)!important;color:var(--chat-acc-ink)!important;-webkit-text-fill-color:var(--chat-acc-ink)!important;font:700 11px/20px "Figtree",system-ui,sans-serif!important}
+html.sp-on #mdock .mdw .mnone{color:var(--chat-muted)!important;background:#000000;border:1px dashed var(--chat-line-2);border-radius:var(--chat-r-card);padding:20px 16px!important}
+html.sp-on #mdock .mdw .mnone b{display:block;color:var(--chat-head);font:700 16px/1.3 "Bricolage Grotesque","Figtree",sans-serif;margin-bottom:4px}
+/* initials avatars: the Feed's tinted gradients, presence dots in platform green */
+html.sp-on #mdock .mdw .pav{color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:0 0 0 1px var(--chat-line-2)}
+html.sp-on #mdock .mdw .pav.t-red{background:linear-gradient(135deg,#F43F5E,#BE123C)!important}
+html.sp-on #mdock .mdw .pav.t-gold{background:linear-gradient(135deg,#EAB308,#A16207)!important}
+html.sp-on #mdock .mdw .pav.t-blue{background:linear-gradient(135deg,#6366F1,#4338CA)!important}
+html.sp-on #mdock .mdw .pav.t-ink{background:linear-gradient(135deg,#495057,#212529)!important}
+html.sp-on #mdock .mdw :is(.pres.on,.pav .pres.on,.pav i.on){background:#34D399!important;box-shadow:0 0 0 2px var(--chat-canvas)!important}
+/* the open chat always has a way back to the list (it used to be phones only) */
+html.sp-on #mdock .mdw .mdw-thread [data-threadback]{display:inline-flex!important}
+/* left-pane controls on platform surfaces */
+html.sp-on #mdock .mdw .mcalls{display:flex;align-items:center;justify-content:space-between;gap:10px}
+html.sp-on #mdock .mdw .mcalls b{font:500 11px/1 "JetBrains Mono",ui-monospace,monospace!important;letter-spacing:.08em;text-transform:uppercase;color:var(--chat-muted)!important}
+html.sp-on #mdock .mdw .mav{position:relative;display:flex;align-items:center}
+html.sp-on #mdock .mdw .mav .pres{position:absolute;left:12px;top:50%;margin-top:-4px;width:8px;height:8px;border-radius:999px;pointer-events:none;z-index:1}
+html.sp-on #mdock .mdw .mav select{padding-left:28px!important;padding-right:30px!important}
+html.sp-on #mdock .mdw .mkick{color:var(--chat-muted)!important}
+html.sp-on #mdock .mdw .mkick span{color:var(--chat-acc)!important}
+/* phones: controls on top, the list (or the open chat) below */
+@media (max-width:767px){
+  html.sp-on #mdock .mdw{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  html.sp-on #mdock .mdw:not(.has-thread) .mdw-thread{display:flex!important}
+  html.sp-on #mdock .mdw:not(.has-thread) .mdw-list{border-right:0!important;border-bottom:1px solid var(--chat-line)!important}
+  html.sp-on #mdock .mdw:not(.has-thread) .mdw-list .mscroll{flex:none;overflow:visible}
+  html.sp-on #mdock .mdw:not(.has-thread) .mdw-list .mfine{display:none}
+  html.sp-on #mdock .mdw.has-thread{grid-template-rows:minmax(0,1fr)}
+  html.sp-on #mdock .mdw-pick-h{padding:14px 16px 12px}
+  html.sp-on #mdock .mdw-pick .mdw-x{display:none!important}
+  html.sp-on #mdock .mdw-picklist{padding:10px 10px 16px!important}
+}
+/* the old empty-state centring must not apply to the list pane */
+html.sp-on #mdock .mdw .mdw-pick{align-items:stretch!important;justify-content:flex-start!important;text-align:left!important;place-items:stretch!important}
+html.sp-on #mdock .mdw .mdw-pick .mppl > li{min-width:0;width:100%}
+html.sp-on #mdock .mdw .mdw-pick .mppl > li > button{width:100%!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important}
+html.sp-on #mdock .mdw .mppl .pl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+html.sp-on #mdock .mdw .mppl .pl small{max-width:100%}
+html.sp-on #mdock .mdw .mhome .mclose svg{display:block!important;width:18px;height:18px;color:var(--chat-ink)!important;stroke:currentColor!important}
+html.sp-on #mdock .mdw .mhome .mclose .mclose-t{display:none}
+html.sp-on #mdock .mdw .mhome .mclose{width:36px!important;height:36px!important;padding:0!important;display:inline-grid!important;place-items:center}
+@media (max-width:767px){ html.sp-on #mdock .mdw.has-thread .mdw-list{display:none!important} }
+@media (min-width:768px){ html.sp-on #mdock .mdw .mdw-list .mhome .mclose{display:none!important} }   /* one close button: the right pane's */
+html.sp-on #mdock.mdw-page .mdw .mhome .mclose,html.sp-on .sp-inbox #mdock .mdw .mhome .mclose{display:none!important}
+
+/* ---------- Dec 1, 2026 (Raj): no sidebar — Messages is just the "Pick a conversation" pane (or the open chat) ---------- */
+html.sp-on #mdock .mdw.mdw-solo{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+@media (min-width:768px){
+  html.sp-on #mdock:not(.mdw-page) .mdw.mdw-solo{width:min(560px,100vw)!important}
+  html.sp-on #mdock.mdw-page .mdw.mdw-solo{left:50%!important;right:auto!important;width:min(760px,calc(100% - 32px))!important;transform:translateX(-50%)}
+}
+html.sp-on #mdock .mdw.mdw-solo .mdw-thread{display:flex!important;flex-direction:column;min-height:0}
+html.sp-on #mdock .mdw.mdw-solo .mdw-thread > *{flex:1;min-height:0}
+html.sp-on #mdock .mdw.mdw-solo .mdw-pick .mdw-x{display:inline-grid!important;place-items:center}
+html.sp-on #mdock .mdw-pick-tools{display:flex;gap:10px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--chat-line)}
+html.sp-on #mdock .mdw .mdw-pick-tools .mtabs{flex:none!important;display:inline-flex!important;width:auto!important;max-width:none!important;gap:2px!important;padding:3px!important;margin:0!important;border-radius:12px!important;border:1px solid #26262A!important}
+html.sp-on #mdock .mdw .mdw-pick-tools .mtabs button{flex:none!important;width:auto!important;min-height:0!important;padding:8px 14px!important;border-radius:9px;font:600 13.5px/1 "Figtree",system-ui,sans-serif;color:var(--chat-muted);background:transparent;border:0;cursor:pointer}
+html.sp-on #mdock .mdw-pick-tools .mtabs button[aria-selected="true"]{color:var(--chat-head)}
+html.sp-on #mdock .mdw .mdw-pick-tools .msearch{flex:1 1 auto!important;width:auto!important;min-width:0!important;margin:0!important;display:flex!important;align-items:center;gap:8px;padding:0 12px;height:38px;border-radius:12px;border:1px solid #2E2E34;background:#000}
+html.sp-on #mdock .mdw-pick-tools .msearch svg{width:16px;height:16px;flex:none;color:var(--chat-muted)}
+html.sp-on #mdock .mdw .mdw-pick-tools .msearch input{display:block!important;width:100%!important;flex:1;min-width:0;background:transparent!important;border:0!important;outline:0;box-shadow:none!important;color:var(--chat-ink);font:400 14px/1 "Figtree",system-ui,sans-serif;padding:0!important;height:100%}
+html.sp-on #mdock .mdw-pick-tools .msearch:focus-within{border-color:rgba(33,37,41,.6)}
+@media (max-width:767px){
+  html.sp-on #mdock .mdw-pick-h{padding-right:60px}
+  html.sp-on #mdock .mdw-pick .mdw-x{top:12px;right:12px}
+  html.sp-on #mdock .mdw-pick-tools{flex-direction:column;align-items:stretch;padding:10px 12px}
+  html.sp-on #mdock .mdw .mdw-pick-tools .mtabs{width:100%!important}
+  html.sp-on #mdock .mdw .mdw-pick-tools .mtabs button{flex:1!important}
+}

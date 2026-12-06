@@ -1,0 +1,104 @@
+/* Pass 102 (Dec 3, 2026, Raj): Apply with Caravan + employer dashboard. Drawer look copied from 99zzt (#ax -> .ej-dr). */
+.ej-dr{position:fixed;inset:0;z-index:9000;display:flex;justify-content:flex-end;color:#E4E4E7;font-family:"Figtree",system-ui,sans-serif}
+.ej-dr .ax-scrim,.ax-modal .ax-scrim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.ej-dr .ax-panel{position:relative;display:flex;flex-direction:column;width:min(720px,100%);height:100%;background:#0E0E11;border-left:1px solid rgba(255,255,255,.08);overflow:auto;overscroll-behavior:contain;animation:axIn .22s ease}
+@media (prefers-reduced-motion:reduce){.ej-dr .ax-panel{animation:none}}
+.ej-dr .ax-top{position:sticky;top:0;z-index:3;display:flex;align-items:flex-start;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 12px;background:#0E0E11;border-bottom:1px solid rgba(255,255,255,.08)}
+.ej-dr .ax-t{flex:1;min-width:0}
+.ej-dr .ax-t h2{margin:0;font-size:17px;line-height:1.3;color:#FAFAFA}
+.ej-dr .ax-t p{margin:3px 0 0;font-size:12.5px;color:#A1A1AA}
+.ej-dr .ax-body{display:flex;flex-direction:column;gap:14px;padding:14px 18px calc(28px + env(safe-area-inset-bottom));min-width:0}
+.ej-dr .ax-bar{position:sticky;top:0;z-index:2;display:flex;flex-direction:column;gap:8px;margin:-14px -18px 0;padding:12px 18px;background:rgba(14,14,17,.96);border-bottom:1px solid rgba(255,255,255,.06)}
+.ej-dr .ax-bar-r{display:flex;flex-wrap:wrap;gap:8px}
+.ej-dr .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #212529;background:#212529;color:#1A1206;font:600 13.5px/1 "Figtree",system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.ej-dr .btn.ghost{background:transparent;color:#FAFAFA;border-color:rgba(255,255,255,.18)}
+.ej-dr .btn[disabled]{opacity:.5;cursor:default}
+.ej-dr .ax-safe{display:flex;gap:8px;align-items:flex-start;margin:0;padding:8px 10px;border-radius:8px;background:rgba(33,37,41,.1);color:#CED4DA;font-size:12.5px;line-height:1.4}
+.ej-dr .ax-safe svg,.ej-dr .ax-visa svg{flex:none;margin-top:1px}
+.ej-dr .ax-jrbox{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);font-size:13px;line-height:1.45;color:#D4D4D8}
+.ej-dr .ax-jrbox p{margin:0 0 8px}
+.ej-dr .ax-steps{display:flex;gap:6px;font-size:12px;color:#71717A}
+.ej-dr .ax-steps>*{flex:1;padding:6px 0;border-top:2px solid rgba(255,255,255,.1);font-weight:600}
+.ej-dr .ax-steps b{color:#FAFAFA;border-top-color:#212529}
+.ej-dr .ax-visa{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;color:#A1A1AA}
+.ej-dr .ax-visa b{color:#E4E4E7}
+.ej-dr .ax-link{margin-left:auto;padding:0;border:0;background:none;color:#CED4DA;font:600 13px/1 inherit;cursor:pointer;text-decoration:underline}
+.ej-dr .ax-h3{margin:4px 0 0;font-size:16px;color:#FAFAFA}
+.ej-dr .ax-desc{margin:0;font-size:12.5px;line-height:1.45;color:#A1A1AA}
+.ej-dr .ax-warn{margin:0;padding:8px 10px;border-radius:8px;background:rgba(248,113,113,.1);color:#FCA5A5;font-size:12.5px;line-height:1.4}
+.ej-dr .ax-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+.ej-dr .ax-sticky{position:sticky;bottom:calc(-28px - env(safe-area-inset-bottom));margin:0 -18px calc(-28px - env(safe-area-inset-bottom));padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:rgba(14,14,17,.96);border-top:1px solid rgba(255,255,255,.08)}
+.ej-dr .ax-left{margin-right:auto;font-size:12.5px;color:#A1A1AA}
+.ej-dr .ax-ok{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4;color:#E4E4E7}
+.ej-dr .ax-ok input{margin-top:3px;width:18px;height:18px;accent-color:#212529;flex:none}
+.ej-dr .ax-rev li,.ej-dr .ax-guide .kit-rows li{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
+.ej-dr .kit-rows{list-style:none;margin:0;padding:0}
+.ej-dr .kit-rows span{color:#A1A1AA}
+.ej-dr .kit-rows b{color:#FAFAFA;font-weight:600;overflow-wrap:anywhere}
+.ej-dr .kit-copy{height:28px;padding:0 10px;border-radius:7px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#E4E4E7;font:600 12px/1 inherit;cursor:pointer}
+.ej-dr .ax-done{align-self:flex-start}
+.ej-dr .ax-guide{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.ej-dr .ax-gs h4{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:14px;color:#FAFAFA}
+.ej-dr .ax-gs h4 i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#18181B;color:#CED4DA;font:700 12px/1 inherit;font-style:normal}
+.ej-dr .ax-live{display:flex;flex-direction:column;gap:10px}
+.ej-dr .ax-livebar{display:flex;flex-direction:column;gap:8px}
+.ej-dr .ax-lst{font-size:13px;color:#CED4DA}
+.ej-dr .ax-liveview{width:100%;height:min(70dvh,720px);border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#fff}
+.ej-dr .ax-h3{margin:10px 0 0}
+/* Jobs tab section */
+html.sp-on body .sp .ej-sec{margin:0 0 18px;padding:14px;border-radius:14px;background:#121216;border:1px solid rgba(33,37,41,.22)}
+html.sp-on body .sp .ej-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+html.sp-on body .sp .ej-head h2{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;color:#FAFAFA}
+html.sp-on body .sp .ej-empty,.ej-dr .ej-empty{margin:4px 0;font-size:13px;color:#A1A1AA}
+html.sp-on body .sp .ej-foot{margin:10px 0 0;font-size:12.5px;color:#A1A1AA}
+html.sp-on body .sp .ej-st{height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#D4D4D8;font:600 12.5px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+/* lists inside the drawers */
+.ej-dr .ej-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ej-dr .ej-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.ej-dr .ej-list li>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ej-dr .ej-list b{color:#FAFAFA;font-size:14px}
+.ej-dr .ej-list small{color:#A1A1AA;font-size:12.5px;overflow-wrap:anywhere}
+.ej-dr .ej-btns{display:flex;gap:6px;flex:none}
+.ej-dr .ej-pill{flex:none;font-style:normal;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#18181B;color:#D4D4D8}
+.ej-dr .ej-pill.s-live,.ej-dr .ej-pill.s-offer,.ej-dr .ej-pill.s-shortlisted,.ej-dr .ej-pill.s-interviewing{background:rgba(74,222,128,.12);color:#86EFAC}
+.ej-dr .ej-pill.s-not_selected,.ej-dr .ej-pill.s-withdrawn,.ej-dr .ej-pill.s-closed{background:rgba(255,255,255,.06);color:#71717A}
+.ej-dr .sp-link{padding:0;border:0;background:none;color:#CED4DA;font:600 13px/1.3 "Figtree",system-ui,sans-serif;cursor:pointer;text-decoration:underline;align-self:flex-start}
+.ej-dr .ej-emph{display:flex;align-items:center;gap:10px;font-size:16px;color:#FAFAFA}
+.ej-dr .ej-emph select{margin-left:auto;min-height:36px;border-radius:8px;background:#141418;color:#FAFAFA;border:1px solid rgba(255,255,255,.16)}
+.ej-dr .ej-ok{display:flex;align-items:center;gap:6px;margin:0;color:#86EFAC;font-size:13px}
+.ej-dr .ej-tabs button{flex:1;padding:8px 0;border:0;border-top:2px solid rgba(255,255,255,.1);background:none;color:#71717A;font:600 13px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+.ej-dr .ej-tabs button[aria-selected="true"]{color:#FAFAFA;border-top-color:#212529}
+.ej-dr .ej-left{justify-content:flex-start}
+.ej-dr .ej-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.ej-dr .ej-q{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.ej-dr .ej-q .ej-ql{grid-column:1/-1}
+.ej-dr .ej-q input.ej-ql,.ej-dr .ej-q select{min-height:40px;padding:8px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:#141418;color:#FAFAFA;font:14px "Figtree",system-ui,sans-serif}
+.ej-dr .ej-qr{display:flex;align-items:center;gap:6px;font-size:13px}
+.ej-dr .ej-desc summary{cursor:pointer;font-weight:600;color:#E4E4E7}
+.ej-dr .ej-desc p{font-size:13.5px;line-height:1.5;color:#D4D4D8}
+.ej-dr .ej-ai{align-self:flex-start}
+.ej-dr .ej-ans{list-style:none;margin:0;padding:0}
+.ej-dr .ej-ans li{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.ej-dr .ej-ans b{display:block;color:#A1A1AA;font-size:12.5px}
+.ej-dr .ej-ans p,.ej-dr .ej-note{margin:4px 0 0;color:#FAFAFA;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.ej-dr .fx-seg{display:flex;flex-wrap:wrap;gap:6px}
+.ej-dr .fx-seg button{height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#E4E4E7;font:600 12.5px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+.ej-dr .fx-seg button[aria-pressed="true"]{background:#212529;border-color:#212529;color:#1A1206}
+.ej-dr .ej-team{padding:12px;border-radius:12px;border:1px dashed rgba(33,37,41,.4)}
+.ej-dr .ax-rev li{grid-template-columns:minmax(0,40%) minmax(0,1fr) 0}
+/* Pass 105 (Dec 4, 2026, Raj): employer pill above the Jobs search, visa filter, active filter chips */
+html.sp-on body .sp .spj-pill{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px 8px;max-width:100%;margin:2px 0 10px;padding:7px 8px 7px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:#121216;color:#A1A1AA;font:500 13px/1.3 "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left;transition:border-color .15s ease,background .15s ease}
+html.sp-on body .sp .spj-pill b{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;background:#212529;color:#1A1206;font-weight:700;white-space:nowrap}
+html.sp-on body .sp .spj-pill:hover,html.sp-on body .sp .spj-pill:focus-visible{border-color:rgba(33,37,41,.6);background:#16120F}
+html.sp-on body .sp .spj-visa{margin-top:8px}
+html.sp-on body .sp .spj-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px}
+html.sp-on body .sp .spj-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid rgba(33,37,41,.45);background:rgba(33,37,41,.12);color:#CED4DA;font:600 12.5px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+html.sp-on body .sp .spj-chip span{font-size:14px;line-height:1}
+html.sp-on body .sp .spj-clear{height:28px;padding:0 6px;border:0;background:none;color:#A1A1AA;font:600 12.5px/1 "Figtree",system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+@media (max-width:480px){html.sp-on body .sp .spj-pill{border-radius:18px}}
+/* Pass 106 (Dec 4, 2026, Raj): phones: Jobs filters fold away while scrolling the list (like Events and Food); "Filters" reopens them */
+html.sp-on body .sp .spj-mbar{display:none}
+@media (max-width:640px){
+  html.sp-on body .sp .spj-mbar{display:flex;gap:6px;margin:0 0 6px}
+  html.sp-on:not(.sp-mfo) body .sp .sp-view-jb .spj-seg{display:none!important}
+}

@@ -1,0 +1,9 @@
+/* Nov 25, 2026 (Raj): right after sign-up the welcome card and tour covered the navigation, so its buttons did nothing.
+   The navigation now stays on top and works; tapping it closes the tour (it can be replayed from the profile). */
+html.tg-on #root{z-index:auto!important}
+html.tg-on .bnav{z-index:97!important}
+html.tg-on .app-head{z-index:97!important}
+@media (max-width:899px){
+  html.tg-on .tg-card.dock{bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
+  html.tg-on #tg.tg-modal .tg-card{top:calc(50% - 7px)!important;max-height:calc(100dvh - 56px - 82px - 24px)!important}
+}

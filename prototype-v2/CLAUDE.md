@@ -1,0 +1,219 @@
+
+## Pass 121 (Dec 4, 2026) — Jobs: spatial stability for the application form
+- ≥1024px: `<aside id="jbm" class="jbm docked">` is the 3rd column of `.jb3-split.dock` (480px; 1280+: list 34% | brief | panel; 1024–1279: list | panel, brief hidden). `jbmDockHtml()` renders it, `jbmDock(i)` swaps contents in place (called from `jb3Select` and `jb3ClosePane`). Panel ✕ = "Clear" (clears the selection); footer Reset (draft → profile defaults) + Submit.
+- <1024px: `#jbm.modal` fixed `inset:0;margin:auto;width:min(640px,92dvw);height:min(760px,88dvh)`, no animations/transforms. Resize across 1024 closes the modal and re-renders.
+- CLS 0: `.jbm-e` always rendered (min-height 20px), `.jbm-rbox` fixed 136px, Submit min-width 196px, `scrollbar-gutter:stable`, footer `padding-bottom:max(16px, env(safe-area-inset-bottom))`. `jbmSetErr()` clears an error line in place.
+- jb3 keydown guard and `pswBusy` now check `#jbm.modal` only. CSS: `redesign/99zzzzzzzzzzz-apply-stable.css`. Test: `~/t/t121.py` (panel box identical across selects/errors/clear at 1440 & 1100; modal identical at 900 & 375).
+## Pass 122 (Dec 4, 2026) — Jobs: labelled Close bar on an opened listing
+- `jb3Pane` header starts with `.jb3-cbar` (48px, hairline divider, part of the sticky header) holding `.jb3-close` (X 16px stroke 1.75 + "Close", aria-label "Close job listing", Esc). Title block `.jb3-tblock` 24px (20px phones) + 4px below; 12/16px rhythm. Sheets (<900): Close on the left. Old `.jb3-x` removed.
+- `.jbm-x` (window/panel) restyled to the same light labelled button ("Close" / "Clear"). CSS: `redesign/99zzzzzzzzzzzz-job-close.css`. React reference: JobListingDetail.tsx (chat deliverable).
+## Pass 123 (Dec 4, 2026) — Events board (Jobs editorial look, real events only)
+- `spEventsView()` → `spEventsView3()` (old list kept as `spEventsViewV2`). `EV3` state; `ev3List/ev3Row/ev3Pane/ev3RegCard/ev3Cta/ev3Select/ev3Close`. Reuses jb3 classes inside `#ev3.jb3.ev3`; phones use `html.ev3-sheet` (+ SWD swipe-down, pswBusy).
+- Filters: date, format (in person/virtual/hybrid from `online` + text), category (spEvCat/arts/free), source (Caravan, Eventbrite, Meetup, Luma, campus calendars), International & H-1B, search; tabs Discover / My registered events; Post an event = existing `data-spmpost="newev"`.
+- Registration adapter: Caravan-hosted → `rsvDetail` (RSVP pills + calendar); Eventbrite with ID → `ebxOpen` checkout via xrBlock; everything else → "Save my spot" form: opens host, `xrStart` (Unfinished), copies details, steps "Saved in Caravan → Confirm on <site> → Mark registered". Never shown as registered/synced until confirmed. No import-from-link yet (no backend for it).
+- `SX_TABS` no longer includes events. CSS `redesign/99zzzzzzzzzzzzz-events-board.css` = generated tab-scoped Jobs rules (backups/patches-20261130/p123/gencss123.py) + ev3-extra.css. Tests: `~/t/t123.py`, `t123b.py`.
+## Pass 124 (Dec 4, 2026) — Light mode on Feed, Jobs, Events, Market, Food
+- `spPage` toggles `html.sp-light` when SP.tab is feed/jobs/events/market/food (data-theme stays 'dark' so old classic light rules don't kick in). Connect, Messages, Profile stay dark.
+- `redesign/99zzzzzzzzzzzzzz-light.css`: overrides both token sets (`--c-*` on `.sp`, `--cv-*` on html) to white/slate-200/slate-900, accent #C84B31; then targeted overrides (header, dock, rows, chips, search inputs, Feed tabs/filters/author text, Jobs/Events black frame → white).
+- Checker: `~/t/dark.js` + `~/t/t124b.py <tabs> <width>` lists still-dark boxes and light-on-light text. Remaining dark by design: pills over photos (fx-when/fx-credit/fx-lang), Ask button.
+- Reference prototype (React): https://claude.ai/artifact/4n3CqnuJkJgxqVg9xDAE1M (react-prototypes/CaravanLight.tsx in the chat outputs).
+## Pass 125 (Dec 4, 2026) — Section navigation at the bottom, logo on top
+- CSS only: `redesign/99zzzzzzzzzzzzzzz-bottom-nav.css` makes `.sp-dock` (still inside `.sp-top` in the markup) `position:fixed` at the bottom on every sp page and size (64px + safe area; icons over labels under 900px, icon + label beside on desktop; active = brand color + 2px top line). `.sp-top` keeps logo + actions; its backdrop-filter/transform are removed (they made the fixed bar stick to the header).
+- Room for the bar: `.sp-main` padding-bottom; Jobs/Events frame height minus `--bn-h`; Ask bar, answer panel, toasts and Ask button moved above it. Test: `~/t/t125.py` (positions on all 8 tabs at 1440 and 390).
+## Pass 126 (Dec 4, 2026) — Connect on white, more spacing, slimmer bottom bar that hides on scroll
+- `sp-light` now also covers Connect (search box + people cards overridden in light.css).
+- `redesign/99zzzzzzzzzzzzzzzz-spacing.css`: view gap 20, row gap 20, card padding 18/20, feed gap 48, main padding-top 32, Jobs/Events rows 16px; `--bn-h` 56px.
+- Bottom bar hides on scroll down (>80px, any scroller except dialogs/drawers) and returns on scroll up / tab change / keyboard focus: `html.bn-hide` toggled by the Pass 126 module after the ev3 SWD push. Test: `~/t/t126.py`.
+## Pass 127 (Dec 4, 2026) — Terracotta name, pages run to the bottom
+- `redesign/99zzzzzzzzzzzzzzzzz-fill.css`: `.sp-word` #C84B31; `.sp-main` padding-bottom 0 and `.sp-scroll` gets padding-bottom (bar height + 24) so every scroller reaches the screen edge (no blank band above the bar, none when it hides). Jobs/Events frame: 24px from the top bar, ends 12px above the bar. Test: `~/t/t127.py`.
+## Pass 128 (Dec 4, 2026) — Bar full-width fix, white Ask chat, black Connect names, tighter top, Close on the title line
+- Bug: at ~1024px the header is a grid and `justify-self:center` shrank the fixed bar to a centred pill raised off the edge. Fixed with width:100% + justify-self:stretch (checked 390–1440).
+- `redesign/99zzzzzzzzzzzzzzzzzz-fix128.css`: Ask (.sp-ans/.sp-cmd/.sp-askfab) white; Connect `.cwc-id b` black, chips/buttons light; `.sp-main` padding-top 12; Jobs/Events 12px from top bar.
+- Jobs + Events panes: `.jb3-cbar` row removed; `.jb3-trow` = title + Close (right) on one line. Tests: `~/t/t128.py`, `t128b.py`.
+## Pass 129 (Dec 4, 2026) — Phone bar on the real bottom edge; shorter employer copy
+- iPhone (Raj's screenshots): fixed `bottom:0` sat ~60pt above the screen bottom (Safari toolbar tucked / web-app viewport). Pass 129 module (before the Pass 126 module) pins a hidden probe at bottom:0, compares it with visualViewport bottom and sets `--bn-gap`; `redesign/99zzzzzzzzzzzzzzzzzzz-mobile-bar.css` moves the bar, Ask bar/button, employer drawer (.ej-dr) and #ax down by it (≤899px only). Simulated in `~/t/t129.py`; not verifiable on a real iPhone from here.
+- Employer flow text shortened (team verify box, signup intro, email hint, pending/verified lines, role description hint, protected-traits note).
+## Pass 130 (Dec 4, 2026) — Profile/settings, Messages and Caravan for employers on white
+- `sp-light` now also on profile + messages (so the whole signed-in app is light). light.css overrides the Messages variable sets (`--mw-*`, `--chat-*`, `--nv-*` on #mdock/.mdw) plus id-level rules (tabs, search, bubbles, composer), Profile sheets/tabs, and the `.ej-dr` / `#ax` drawers (panel, inputs, buttons). Checker: `~/t/t130.py`.
+## Pass 131 (Dec 4, 2026) — Profile › Event accounts on white
+- light.css: `#er-sec` (Event accounts sheet), its rows, icons, feed input, status colors, plus `.er-tag` / `.er-line` (Registered tags) in light colors. Checked on a stand-in section (`~/t/t131.py`); the real one needs a signed-in account.
+## Pass 132 (Dec 4, 2026) — Home-screen app: bar to the real bottom edge
+- Pass 129's probe saw no gap on Raj's iPhone, so it's the home-screen web app case: page drawn from the top of the screen (black-translucent) but innerHeight ~59pt shorter than the screen. In standalone mode `--bn-gap` = screen height − max(innerHeight, probe bottom). Simulated in `~/t/t132.py` (Safari/desktop unchanged, home-screen gap 59px → bar bottom = screen bottom). Needs a real-device check.
+## Pass 133 (Dec 4, 2026) — Phone bar lower, Jobs tabs spacing, Campus Labs box
+- `redesign/99zzzzzzzzzzzzzzzzzzzz-mobile-bar2.css`: phone bar 52px + 45% of the safe-area inset (was 56 + 100%), icons lower.
+- light.css: `.er-feed` (Settings › Event accounts calendar-link form, the Campus Labs box) transparent; `.jb3-seg` buttons 36px tall, 16px side padding (12px phones, scroll if needed); `.jb3-empty` padding. Test `~/t/t133.py`.
+## Pass 134 (Dec 4, 2026) — Bar back on phones; screen-check line
+- Pass 132's home-screen screen-height correction hid the bar on Raj's iPhone: removed (probe-only gap remains, plus the Pass 133 slimmer bar).
+- Temporary `navDiag()` line under Settings › Event accounts ("Screen check: app · screen · inner · client · vv · fixedBottom · safe · bar · gap · ios-doc") so a phone screenshot gives the real numbers. Remove once the bar position is settled.
+## Pass 135 (Dec 4, 2026) — Eventbrite sync status on Events
+- `ev3SyncChip()` in the Events header (after Post an event): uses the real `event-sync` status (ER.links: OAuth link, last_sync, last_error) — "Eventbrite synced · 5 min ago · N events" + Sync now; "not connected" + Connect (only if ER.ebReady); "needs reconnecting" + Reconnect; "sync failed" + Sync now; hidden when signed out. `erPaintProfile()` also repaints it (`ev3PaintSync`). CSS appended to 99zzzz…-mobile-bar2.css. Test `~/t/t135.py` (fake status: synced / none / expired).
+## Pass 136 (Dec 5, 2026) — Floating frosted dock
+- `redesign/99zzzzzzzzzzzzzzzzzzzzz-float-dock.css` (loads last): `.sp-dock` = fixed pill, left/right 12px, max-width 448px centered, 60px tall, radius 28, white/85 + blur(20px) saturate, 1px black/5 border, shadow 0 8px 30px black/8; bottom = max(8px, safe-area) − --bn-gap. Items stacked icon 20px + 11px label, ≥44px tall; active = zinc-900 pill with white text/icon. Hides on scroll down (bn-hide). --bn-h 76 (page clearance), --dock-h 60, --dock-off. Ask button, Ask bar, answers, toasts and the Jobs/Events frame sit above it. Test `~/t/t136.py`. React reference: react-prototypes/CaravanDock.tsx (chat).
+## Pass 137 (Dec 5, 2026) — Phone dock flush with the bottom edge
+- float-dock.css (≤899px): full width, bottom 0 (− --bn-gap), radius 24/24/0/0, inner bottom padding = 50% of the safe-area inset so labels clear the home line; Ask button/bar follow. Desktop keeps the floating pill.
+## Pass 138 (Dec 5, 2026) — Phone: zero padding under the dock, content runs to it
+- float-dock.css (≤899px): dock 60px, no safe-area padding; `.sp-scroll` / Jobs+Events `#sp-view` padding-bottom = dock + 8px (ios-doc: on `.sp`). Measured with `~/t/t138.py`: last item ends 8px above the dock on every tab (short pages like Connect simply end).
+## Pass 139 (Dec 5, 2026) — Feed and Events edge to edge
+- `redesign/99zzzzzzzzzzzzzzzzzzzzzz-full-width.css`: Events (all sizes) — no side padding, `.jb3` full width, no side borders/radius, split not capped. Feed — `.fx-card` box removed (hairline divider only); phones: main/scroll side padding 0, `.fx-col` full width, photos/videos square-cornered edge to edge, post text 14px gutters, tabs/stories/composer/filters keep 12px. Desktop Feed keeps its 576px column. Check `~/t/t139.py`.
+## Pass 140 (Dec 5, 2026) — Jobs edge to edge
+- full-width.css: Jobs gets the Events treatment (no side padding/borders/radius, full width, no bottom margin on phones). In the in-app browser at 375×812 the dock is flush at the bottom; the gap Raj still sees is device-specific (needs the Settings "Screen check" numbers).
+## Pass 141 (Dec 5, 2026) — iPhone home-screen app: blank strip under the bar
+- Raj's screenshot (393×852 pt): the app is drawn from the top of the screen under the status bar (black-translucent) but its viewport is 852 − 59 = 793 pt, so the bottom 59 pt are outside the page (blank). Moving fixed elements down can't paint there (Pass 132 hid the bar). Fix: `apple-mobile-web-app-status-bar-style` → `default` (src.html + caravan-site/build.sh inject), theme-color #FFFFFF, manifest display fullscreen → standalone, colors #FFFFFF. iOS may need the home-screen icon removed and re-added to pick this up. Backups: backups/build-pre141.sh, manifest-pre141.webmanifest, src-pre141.html.
+## Pass 142 (Dec 5, 2026) — Phone dock raised ~half an inch
+- float-dock.css (≤899px): bottom = max(26px, safe-area inset) (34pt on Face ID iPhones), 10px side margins, fully rounded, content/Ask clear it. Desktop unchanged.
+## Pass 143 (Dec 5, 2026) — Phones: swipe right to go back
+- Module before Pass 129: touch gesture (≤899px) — innermost layer wins: Connect profile drawer (#cw-mod → cwCloseModal) → open conversation ([data-threadback]/[data-msgclose]) → requests panel (#cwp) → Messages page (history.back or #feed) → Messages drawer ([data-mdwclose]). Layer follows the finger; completes past 80px or a quick flick, else springs back. Skips fields, media, sideways rails, dock/top bar. pswBusy now also covers #cw-mod, #cwp, #mdock .mdw and the Messages tab so page-swipe doesn't fight it. Test `~/t/t143.py` (thread → list → previous page). Profile drawer needs a live account to test.
+## Pass 144 (Dec 5, 2026) — One typeface, one icon weight, calmer cards
+- src.html head loads Plus Jakarta Sans 400–700 (Google Fonts, preconnect). `redesign/99zzzzzzzzzzzzzzzzzzzzzzz-type.css`: all text Plus Jakarta Sans except the `.sp-word` wordmark (id-weight `:not(#_a)` selectors beat older !important font rules; audit `~/t/t144.py` shows 0 leaks of Figtree/Bricolage/JetBrains/Newsreader); tokens --f-display/--f-body/--f-mono/--serif/--mono → Jakarta; tabular-nums on numbers; weights 700 titles / 600 card titles+actions / 500 tabs+pills / 400 body; phone h1 26px; phone page gutters 16px (Feed/Events/Jobs stay edge to edge); Lucide stroke 1.65 (1.75 in primary buttons/active tab), round caps; dock icons 24px; no sparkle badge icons/glow/card shadows; max 2 pills per Market card and Connect card; 44px buttons on phones.
+## Pass 144 reverted (Dec 5, 2026) — Raj asked to undo
+- src.html restored from backups/src-pre144.html (Pass 143 swipe-back kept); type.css moved to backups/patches-20261130/type-pass144-reverted.css; the Pass 144 version of src is backups/src-pass144.html.
+## Pass 145 (Dec 5, 2026) — New nav icons + blue nav pills
+- After the SPI map: LC gains cv-jobs / cv-events / cv-food (Raj's Material-style SVGs) and cv-feed / cv-market (matching); SPI.feed/events/jobs/market/food point at them (SPI.home unchanged).
+- `redesign/99zzzzzzzzzzzzzzzzzzzzzzz-nav-pills.css`: bottom bar tabs = white pills with #E2E8F0 border, text #475569; current page #EFF6FF bg, #1D4ED8 text/icon, inset ring #BFDBFE; icons stroke 1.75. Accent elsewhere stays terracotta (Raj chose "icons + blue nav pills").
+## Pass 146 (Dec 5, 2026) — Bottom navigation standard (Jakarta labels, Lucide 1.65, blue active pill)
+- src.html head loads Plus Jakarta Sans again (used by the nav only; the rest of the app keeps its fonts after the Pass 144 undo).
+- Pass 145 nav-pills.css moved to backups; new `redesign/99zzzzzzzzzzzzzzzzzzzzzzz-nav-v2.css`: tokens --nav-ink #737373, --nav-ink-hover #171717, --nav-on #1D4ED8, --nav-on-icon #2563EB, --nav-pill rgba(37,99,235,.10), --nav-line #E5E5E5; dock 64px (--dock-h), white/96 + hairline, no heavy shadow; items 54px tall, icon 22px stroke 1.65, label 11px 500 (600 active) one line with ellipsis; active = blue label/icon + 48×28 soft pill behind the icon (::before). Keeps 7 tabs and the floating position (Raj's choices). Pass 145 icons kept.
+## Pass 147 (Dec 5, 2026) — Icon, mark and type system v3 (from the caravan-v3 package Raj approved)
+- src.html: `spZ` + new `spSvg` snap icon sizes to 16/20/24 (bigger callouts untouched) and scale stroke so every icon renders 1.5px (class `ci ci-N`). After the Pass 145 block: `CI3` drawings (same as react-prototypes/CaravanIcons.tsx in the chat package) override common Lucide names in LC (calendar, briefcase, shopping-bag, utensils, users, message-*, search, x, plus, check, heart, bookmark, share, camera, link, arrow-up-right, eye, user, log-out, map-pin, house, tag, pencil…); SPI.reply → cv-reply, SPI.walk → arrow-up-right.
+- Removed: package placeholder icons (Market tile, drawer), Food row/heading category icons, AI bubble in empty states + answer header, icons on Message/Connect/Save buttons, pin in drawer meta lines; Directions gets a trailing ↗. New SP_MARK (solid #C2410C disc, white horizon) + SVG favicon link; PWA icons + apple-touch-icon regenerated (old ones in backups/icons-pre147). Bricolage dropped from the font request.
+- `redesign/99zzzzzzzzzzzzzzzzzzzzzzzz-icons-v3.css`: stroke widths per size, pre-rendered Lucide at 1.8, Figtree for the whole app (serif/mono display faces retired), dock 24px icons + terracotta current tab (blue retired), Food row grid without the 40px icon column. Test `~/t/t147.py`. Backup: backups/src-pre147.html.
+## Pass 148 (Dec 5, 2026) — Gmail-style colour bar icons + circular letter avatars (built, NOT deployed yet)
+- Raj's choices: white bar kept (no dark mode), no Profile tab, all 7 bar icons in the Google 4-colour style, avatars on Jobs, Food & Nightlife, Events and the Messages list.
+- src.html (after the Pass 147 SPI line): `GC`, `GIC` (ask, feed, events, jobs, market, food, connect, profile — 24px, stroke 2, paths classed g-b/g-r/g-y/g-g), `gIc(k, z)`, `gAv(name)` (40px circle, fill from #7E6B64/#1A73E8/#E8710A/#F9AB00/#24C1E0/#E52592 by name hash, white initial), `jbNew(j)` + capture click listener storing opened jobs in localStorage `cv-jb-seen` (blue dot on roles posted ≤7 days and not opened).
+- Dock uses gIc + aria-label per tab; account menu "Profile & settings" gets the profile icon. jb3Row + jbmHead: jb3-mono → gAv; ev3Row: date tile → gAv(host); spcCard: gAv(name) back in the 40px column; Messages panel list (mpanel): gAv instead of pav/stamp, unread count badge → #8AB4F8 dot after the time. Roboto 500/700 loaded for bar labels.
+- `redesign/99zzzzzzzzzzzzzzzzzzzzzzzzz-gmail-icons.css`: #C2E7FF active pill, labels Roboto 11.5px #5F6368 / #1F1F1F 700, colour strokes forced per class, avatar + dot styles, Food row grid with the 40px column. Test `~/t/t148.py`. Backup: backups/src-pre148.html.
+## Pass 149 (Dec 5, 2026) — Bar colours back to Pass 147 (deployed)
+- Appended to gmail-icons.css: dock icons single-colour slate #64748B, current tab icon #C2410C + label #9A3412 on the #FFF7ED pill (replaces the Google 4-colour strokes and #C2E7FF pill). Icon shapes, Roboto labels and the letter avatars stay. Live md5 d4273d7dba46.
+## Pass 150 (Dec 5, 2026) — Connection requests panel on white (deployed)
+- New `redesign/99zzzzzzzzzzzzzzzzzzzzzzzzzz-cwp-white.css`, scoped to #cwp: white card + arrow, slate text, #E2E8F0 hairlines, light tabs/search/menus/forms, terracotta primary (Accept) and accents, solid avatar tones with white initials, lighter backdrop. Profile modal (#cw-mod) unchanged. Test ~/t/t150.py (injects stand-in request rows since requests need a live account). Live md5 9793d64d3769.
+## Pass 151 (Dec 5, 2026) — Google 4-colour icons on Feed, Connect and Connection requests (deployed)
+- src.html (after Pass 148 module): gCi + GIC glyphs chat, share, save, heart, spark (4-colour sparkle), camera, pin, check, x, link (two people joined by a yellow/red link); GIC.wave is a getter over LC.hand (defined later in the file); FX_GIC maps feed reactions (wave/miss/relate/welcome → wave/heart/connect/spark).
+- Feed: reactions, Say hi, comments, share, save, Share a moment, Check in use gIc. Connect/requests: cwCta Accept (check), Message (chat), Connect (link), Decline (x); spark on Connect tags + match line; top-bar requests icon and 'Browse people on Connect' use the link glyph; incoming requests get a #8AB4F8 dot; cwAv shows one initial.
+- `redesign/99zzzzzzzzzzzzzzzzzzzzzzzzzzz-google-feed-connect.css`: pressed = filled colour, feed filter + requests tab active pill #C2E7FF/#004A77, cw-btn chips (tonal #C2E7FF primary, #E0E0E0 outlined secondary), Gmail-palette avatars (40px in #cwp), #E0E0E0 borders, white surfaces. Bottom bar untouched (Pass 149 colours). Test ~/t/t151.py. Backup src-pre151.html. Live md5 d4967dd7a7bf.
+## Pass 152 (Dec 5, 2026) — Ask Caravan suggested prompts without boxes (deployed)
+- New `redesign/99zzzzzzzzzzzzzzzzzzzzzzzzzzzz-ask-prompts.css`: .sp-qchips container and its .sp-chip prompts, the 'Don't show these suggestions' button (.sp-chips-off) and the Messages bot prompts (.mc-sugg .chip) lose border/fill; prompts are terracotta 600 text (underline on hover). Test ~/t/t152.py. Live md5 9a85cc456a9e.
+## Pass 153 (Dec 5, 2026) — Ask Caravan prompts as pills (deployed)
+- ask-prompts.css: .sp-qchips .sp-chip and .mc-sugg .chip = fully rounded pills, #FFF7ED fill, #FED7AA border, #9A3412 text, 36px tall, hover #FFEDD5; 8px gaps; 'Don't show these suggestions' stays grey text. Live md5 eefa3bd2b9fc.
+## Pass 154 (Dec 5, 2026) — Messaging bridge: WhatsApp (Cloud API) now, Apple Messages for Business planned — HIDDEN, not deployed
+- Backend in ../messaging-bridge/ (README, sql/001_messaging_bridge.sql NOT APPLIED, Edge Functions msg-link / msg-wa-webhook / msg-bridge-dispatch / msg-apple-webhook + _shared). Worker alias /api/v1/integrations/whatsapp/webhook → msg-wa-webhook (caravan-site/src/index.ts; backup backups/worker-index-pre154.ts).
+- src.html (after FX_GIC): MSGI module — MSGI_ON=false (staff preview: localStorage cv-msgi=1); msgiSec() in Profile after erProfileSec(); chat header badges (.msgi-badges) in messagesPanel. CSS redesign/99zzzzzzzzzzzzzzzzzzzzzzzzzzzzz-msgi.css. Tests ~/t/t154.py (hidden = no section/badges/errors); UI flows tested in a cloud harness with a fake backend. Backup src-pre154.html.
+- Pass 154 deployed (hidden): live md5 64439351c2cd. Worker alias live and forwarding (Supabase answers 'function not found' until msg-wa-webhook is deployed). SQL still not applied.
+## Pass 155 (Dec 5, 2026) — Caravan gray (Google/Gmail layer removed) + 'no AI slop' pass
+- _stage/p155/gray155.py: backup redesign → backups/redesign-pre155; hex swap in redesign/*.css (terracotta/orange accents → #212529/#343A40/#18191B, soft fills → #F1F3F5/#E9ECEF/#DEE2E6, Google 4-colour + Gmail blues → grays, slate scale → Caravan gray, rgba accents → rgba(33,37,41)); Roboto dropped; gmail-icons.css + google-feed-connect.css retired to the backup folder. Then #6C757D text → #5F676E and color:#9CA3AF → #5F676E (AA 4.85+ on every gray).
+- src.html: GC = currentColor (single-tone icons), GAV = one monogram fill, SP_MARK + favicon #212529, Inter font link (was Roboto), FX welcome reaction uses a house icon (no sparkle), sparkle removed from Connect tags/match line, Messaging badges without emoji ('Synced with WhatsApp'). PWA/apple-touch icons regenerated in #212529. Backup src-pre155.html.
+- New `redesign/99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-caravan-gray.css`: tokens, canvas #F8F9FA, Inter, 600 headings -0.01em, single-tone icons 1.75 stroke, dock (#5F676E inactive / #18191B active on #E9ECEF), monogram avatars (#E9ECEF/#343A40, 1px #DEE2E6 ring), graphite primary buttons (radius 10), neutral tags/dots, 150ms colour transitions, AA fixes. AA scan ~/t/t155.py: 0 failures on home/events/jobs/market/food/connect/profile at 393 and 1280. Google 'Sign in with Google' logo left as is (Google brand rules).
+- Pass 155 deployed: live md5 f52246d277a4.
+## Pass 156 (Dec 5, 2026) — Circular indicator (built, NOT deployed yet)
+- New `redesign/99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-circle-indicator.css`: bottom bar current tab = 36px #212529 circle behind the icon (inset 2px auto auto 50% — nav-v2's inset:auto had pushed it off-centre), icon paths forced white, scale/fade in 200ms cubic-bezier(.4,0,.2,1), hover #E9ECEF circle; counter badges (.sp-badge etc.) 18px #343A40 + 2px white ring; 6px leading focus dot on Ask prompts, account menu, Connect menu and feed filters (hover/:focus-visible); prompts as #E9ECEF pills; reduced-motion respected. Bound to SP.tab via aria-current. Test ~/t/t156.py (circle centre = icon centre 20px at 393 and 1280; switching to Jobs moves it). React twin: react-prototypes/CircularIndicator.tsx (chat).
+## Pass 157 (Dec 6, 2026) — Feed › Discover (Universal Discovery Feed with real data)
+- src.html: DISC module (before the fx view section): discData() = Moments (fxAll posts with photos), Events (spEvents upcoming), Marketplace (spItems with photo; Example-photo tag kept), Food (spcList for spcCity), Listings (Market sublease with photo + first DATA.jobs); discGrid() round-robins types into a 1/2/3-column grid; pills All/📸 Moments/📅 Events/🛍️ Marketplace/🍔 Food/📋 Listings + search (#disc-q) repaint #disc-body only; empty state with Show everything. Buttons reuse app actions: Details → evdOpen('event|id'), Message → data-spmsg, cards → data-spopen item:/cs:, Directions → spcDir, jobs → #jobs. fxView: new first tab 'Discover' (FX.tab default 'discover'); For You / Following / Live unchanged.
+- CSS redesign/99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-disc.css (gray tokens, 16:9 / 4:3 / 1:1 / 3:2 media, date badge, hover lift, reduced motion). Test ~/t/t157.py: 3 cols desktop / 1 phone, filters, empty state, event + market drawers, For You still works, no errors. Backup src-pre157.html.
+- Pass 157 deployed: live md5 cb2a01e10569.
+
+## Pass 158 (Dec 5, 2026) — one card shell for Events, Jobs, Food, Market, Connect
+- `fcCard(o)` (inserted before `spEvCard`) + `fcDate(start)`: header (avatar | title + context | side value), body (2-line clamp), media (4:3, real photos only), ≤4 pills, footer actions. Same tokens as the Discover card (`.disc-card`).
+- Rewritten through it: `ev3Row`, `jb3Row` (still `<button role=option>` with data-ev3sel/data-jb3sel; footer action is a look-alike span), `spcCard`, `spSpotCard`, `spItemCard`, `cwCardC` (header is the `data-cwbio` button; `cwCta` in footer).
+- CSS: `redesign/99`+35 z's+`-feedcard.css`. `!important` only on the containers (.sp-rows:has(>.fc), .cwc-grid/.cwc-row, .jb3-ul) because older rules force flex/2-col with !important.
+- Elastic-scroll check now also matches `.fc`. Old cursor tilt (sx) no longer applies to these cards (they use the Feed hover lift).
+- Backup: backups/src-pre158.html. Test: ~/t/t158.py. Connect cards need sign-in so were not exercised locally.
+
+## Pass 159 (Dec 5, 2026) — stock pictures on every Feed card (temporary)
+- `STK` (Unsplash ids by topic: news, events, food, market, home, jobs, any), `stkUrl`, `stkIdx`, `stkImg(cat, key, alt, real)`, `stkTag`, plus capture-phase load/error handlers on `.stk-img` (fallback walk: same topic → `any` → remove img, gray skeleton stays). Inserted right before `discCard`.
+- `discCard` rewritten: every Discover card is a 4:5 full-bleed picture (`.dfc`) → scrim → kicker/date + "Stock image" tag on top → title/meta/buttons at the bottom (z 2). Real photos (member moments, listing photos) are used first.
+- `fxCard`: posts without photos get a 4:3 stock picture (`.fx-stk`) instead of the place tile; the event banner stays under it for event posts; the place pill now shows for every post.
+- CSS: `redesign/99`+36 z's+`-stock.css`. Swap to real media: pass a URL as `real` to `stkImg`, or drop STK entries. Backup: backups/src-pre159.html. Test: ~/t/t159.py.
+
+## Pass 160 (Dec 5, 2026) — opened cards are full screen; Connect is 2 columns
+- `FSO` + `fsSync()` (before the Pass 159 block): Events/Jobs `.jb3-split` gets `.fs-open` (role=dialog, aria-modal, focus to Close) only after a card is opened by click/Enter; Close, Escape and hash change drop it (desktop auto-selects the first item, so "has a selection" can't be the trigger). html.fs-lock locks the page behind; html.fs-pane sets #main z-index auto (its z 1 kept the top bar z60 and dock z70 above the pane).
+- CSS `redesign/99`+37 z's+`-fullscreen.css` (note: an older unrelated `99zf-fullscreen.css` exists): .sp-drw, .evd, .cw-mod-host.drawer .cw-mod and .jb3-split.fs-open → fixed inset 0, z 1000, content centred at 820px. Jobs keeps the application column at min(460px,40vw) on ≥1024px.
+- Connect `.cwc-grid`/`.cwc-row`: 1 column, 2 from 768px (in the feedcard css). Backup: backups/src-pre160.html. Test: ~/t/t160.py (elementFromPoint at 5 points = the view on top).
+
+## Messaging bridge backend — live (Dec 5, 2026)
+- Raj ran messaging-bridge/sql/001_messaging_bridge.sql in the Supabase SQL editor (apply_migration approvals kept timing out). Verified: msg_links, msg_outbox (RLS on), trigger messages_bridge, 6 msg_bridge_* functions, vault key, cron caravan-msg-bridge-tick (*/2) + -purge (04:23).
+- Edge Functions deployed v1: msg-link (verify_jwt true), msg-bridge-dispatch, msg-wa-webhook, msg-apple-webhook (verify_jwt false; vault key / HMAC auth).
+- Smoke test: dispatch wrong key 403; wake() via vault key → 200 {"ok":true}; WA/Apple webhooks 503 not_configured (no Meta/Apple secrets yet); worker alias /api/v1/integrations/whatsapp/webhook → 503 not_configured. MSGI_ON still false.
+
+## Pass 161 (Dec 5, 2026) — Deals & Perks cards on white
+- CSS only: `redesign/99`+38 z's+`-deals-white.css`: `.sp-row.fdp-deal` (partner + in-venue) white, 1px #E9ECEF, 20px radius, soft hover shadow.
+
+## Pass 162 (Dec 5, 2026) — AA contrast on Food dark cards
+- Cause: 99zzf-flat-surfaces paints .fdp-school/.fdp-call/.sl-tool #111318 !important while the Pass 155 gray swap gave their text light-page ink → 1.06–3.4:1. Inputs also had -webkit-text-fill-color from an older rule (beats color, incl. placeholders).
+- `redesign/99`+39 z's+`-dark-cards-aa.css`: headings #FFF, body #E2E8F0, helper #CBD5E1, links white underlined, inputs #1C2027 + #64748B border + #CBD5E1 placeholder + white focus ring, primary buttons light fill/dark label, secondary dark raised + border, distinct disabled, Leaflet controls dark-on-white.
+- Also fixed: Food card "Directions" (a.fc-btn.pri) was white-on-white from `.sp-main a[href]{background:#FFF!important}` (feedcard css). Audit ~/t/a162.py: 0 fails; t155 all tabs 0 fails.
+
+## Pass 163 (Dec 6, 2026) — listing submissions: no silent failures + Profile › Your listings
+- Audit: Events post = localStorage spEvents first, then community_event_publish RPC (student_events.user_id = auth.uid(), status pending → approved). It was called with quiet=true, so signed-out / server-missing cases saved locally with NO message. Roles = employer drawer → job_posts insert (employer_id + created_by = uid); public Jobs only shows roles of VERIFIED employers (RLS) but the toast always said "live"; Jobs board cache (EJ.live) was cleared but not refetched. No unified "my listings" view existed in the current UI (legacy myListings() reads only the local S.mine). Events and roles are not linked in the schema.
+- Fixes: cevPublish(rec,'post') toasts on every outcome; post toasts say "Sending it for review…" / "on this device"; role toast depends on employer verification; ejLoadLive(true)+spRefresh after role save; ULS module (before erProfileSec) = Profile "Your listings" reading community_events(mine) + local unpublished events, job_posts of my employers, market_listings seller_id=me + local S.mine items; ulsInvalidate() from event publish/withdraw, role save, mkLoad(true). toast(msg, ms) optional duration.
+- CSS redesign/99+40 z's-your-listings.css. Proposed (not applied) sql/163_link_events_to_employers.sql. Backup backups/src-pre163.html.
+- Dec 6: sql/163 APPLIED (migration link_events_to_employers_163; verified 2 columns + student_event_set_employer). Pass 163 site LIVE (md5 adaec04efb9f). No UI uses employer_id / event_id yet.
+
+## Pass 164 (Dec 6, 2026)
+- ULS: dirty cleared in finally (a persistent load error re-rendered → refetched in a loop). msg-* functions redeployed with WA_GRAPH_VERSION default v27.0. Verified as Raj via SQL (RLS): community_events/job_posts/market_listings queries work (2 items). WhatsApp: webhook verified + messages subscribed; number is Meta TEST account; Caravan templates not created yet; MSGI_ON still false.
+- Pass 164 LIVE (md5 201a9da6bf7d). WhatsApp templates submitted in Test Messaging Account (WABA 2626769631100619): caravan_verify_code (Authentication, copy code, en_US, 10-min expiry) and caravan_new_message (Utility, en_US, {{1}} sender {{2}} preview) — status In review.
+
+## Pass 165 (Dec 6, 2026) — Profile › Passport / Phone & invites / Settings on light mode
+- Cause: an older dark theme painted .sheet in these panels #000 !important; Pass 155 gray swap made their text dark → dark on black.
+- CSS only: redesign/99+41 z's-profile-light.css, scoped to #pfp-passport/#pfp-reach/#pfp-settings: white cards (#DEE2E6 border, 16px), ink/body/label tokens from the Profile tab, white inputs (#CED4DA, placeholder #5F676E, focus ring), primary graphite / secondary outline / pressed chips, invite link box #F8F9FA, Log out red #C92A2A, passport action buttons light. .pf-tabs scrolls inside itself on phones (page used to shift 37px sideways). Audit ~/t/a165.py: 0 contrast fails; only dark surfaces left are the graphite primary buttons. Backup src-pre165 (src unchanged).
+- Pass 166: msgiOn() also true for the owner account (rpc market_is_owner, cached per uid) so Raj sees Settings › WhatsApp on live; members still hidden. Templates still In review at Dec 6.
+
+## Pass 167 (Dec 6, 2026) — unified pills + WhatsApp/iMessage/Arrival alerts light cards + WhatsApp verify wired to profile
+- No schema change: the user link already lives in msg_links (user_id, handle, status pending/connected/paused, opted_in_at = verified time) via msg-link start/confirm/unlink. src: msgiSavedPhone() pre-fills from localStorage caravan2.phone (Phone & invites); msgiChangeRow() (Change number / Use a different number); Unlink→Disconnect; row pills Verified/Pending/Paused/Not connected/Not available yet; msgiHeroBadge() "WhatsApp verified" in .pf-badges (all profile tabs incl. Passport), refreshed in msgiPaint.
+- CSS redesign/99+42 z's-pills-integrations.css: one pill (24px, 0 10px, 12px/600) + variants ok/pend/bad/off/tag mapped onto .cv-pill .pf-badge .uls-st .msgi-badge, header counts; #msgi-sec #er-sec #al-card light cards, tinted W/i icon badges, graphite/outline buttons. Fixture audit ~/t/t167.py: 74 items 0 fails. Backup src-pre167.html. NOT published yet.
+
+## Pass 168 (Dec 6, 2026)
+- Raj: "turn it on". MSGI_ON = true — the WhatsApp/iMessage card in Profile > Settings is now visible to every signed-in member, not just the owner. Backup backups/src-pre168.html.
+
+## Pass 169 (Dec 6, 2026)
+- Raj brief: bind WhatsApp links to the signed-in member. Audit: no hardcoded user numbers; wa.me/?text= share links (no number, WhatsApp chat picker) kept; only Send to my phone targets a number (the member own).
+- caravan2.phone now carries the member uid (get/put in the #nt-js module, CVX.uid bridge). Another account on the same browser never sees or uses it; a number saved during sign-up is claimed by the account that signs in. Profile phone block and share sheet refresh on account switch.
+- msgiSavedPhone only prefills this member number. msgiSync() resets the WhatsApp card state when the uid changes; stale status replies dropped; hero and chat badges hidden unless they belong to the current uid.
+- Not-linked WhatsApp button now reads Connect your WhatsApp. Backup backups/src-pre169.html.
+
+## Pass 170 (Dec 6, 2026)
+- One search bar style on Feed (#disc-q), Events (#ev3-q), Jobs (#jb3-q), Market (#srch-mq), Food (#srch-fq), Connect (#cw-pq). New redesign/99+43z-search-type.css.
+- Type: Inter (inherit), 14px/400/20px, ink #18191B, placeholder #5F676E same font+size; <=640px 16px/22px (iOS zoom). Before: 15/400, 13/500 (16 on phone), 15/400, 14.5/400.
+- Box: 40px, white, 1px #DEE2E6, 999px radius, 16px icon #5F676E, focus #212529 + 3px ring. Market/Food min-height 44 override removed.
+
+## Pass 171 (Dec 6, 2026)
+- Profile tabs: each section now lives in exactly one tab. Before, Your listings, WhatsApp/iMessage and Arrival alerts sat under the tab panels and showed on all four tabs.
+- Profile: details, Universities, Your listings. Passport: unchanged. Phone & invites: Your phone number (was Texts & WhatsApp), Reply from WhatsApp or iMessage (was Messaging integrations), Invite people. Settings: Appearance, Feed preferences, Arrival alerts, Event accounts (moved from Profile), Account.
+- Removed the Pass 134 navDiag "Screen check" debug line (call + function).
+- Passport: the two photo prompts reworded so they no longer repeat each other.
+- Backup backups/src-pre171.html. Test ~/t/t171.py (innerHTML hook injects the live-only sections before pfLayout).
+
+## Pass 172 (Dec 6, 2026)
+- Live location pill (Food > Picked for you, .fdk-loc.on, map pin) now uses the Eventbrite synced greens (Events .ev3-sync.ok): text #047857, pin #10B981. Was #86EFAC (1.5:1 on white); now 5.5:1. New redesign/99+44z-live-green.css. Events page has no Live location element; the only one is on Food.
+
+## Pass 173 (Dec 6, 2026)
+- Deals & Perks: .fdp-ver ("Student discount · verified") #86EFAC -> #047857, same file as Pass 172. Other Deals & Perks greens checked: notify button and suggestion line are not green any more (overridden by earlier passes).
+
+## Pass 174 (Dec 6, 2026)
+- Food > Deals & Perks: Student ID card is now a light wallet pass (.sidp): school-colour top bar, tinted surface + faint diagonal security lines, SVG shield monogram, school name + card label (formatStudentIdLabel), Verified/Picked by you/From your profile pill + inline Change, metadata line, footer with deal status + See deals for all schools / Only my card. Picker (no school) and Student ID deals callout (.sidd) are light cards. Old .fdp-school/.fdp-call/.fdp-notify/.fdp-req classes no longer rendered there (Pass 162 dark rules now unused for these).
+- SCH_THEME: monogram + official primary/accent for all 80 schools in SCH.list, keyed by IPEDS unitid; neutral grey fallback; schInk picks white/dark shield text (all 80 >=3:1, card-name text >=4.5:1).
+- Card names: unchanged (SCH.list / schools.card_brand_name); schools with no branded card show "<School> Student ID".
+- CSS redesign/99+45z-student-id-pass.css. Backup backups/src-pre174.html.
+
+## Pass 175 (Dec 6, 2026)
+- Scan your Student ID (Food > Deals & Perks school picker, and Change on the pass): sheet .sidx with Physical card (front + optional back) or Wallet pass (one screenshot) dropzones, drag-and-drop, previews with remove, scanning beam + progress, results.
+- OCR on the device with tesseract.js 7 (vendor/tesseract-7: tesseract.min.js, worker.min.js, core/*-lstm.wasm.js, lang/eng best_int; build.sh copies it to site/vendor). Images never uploaded or stored; object URLs revoked on close.
+- detectUniversityFromId(text): scores all SCH.list schools by full name (8), name words (5/2), email domain (7), card brand (6; generic names like UCard/Husky Card/i-card 2), short name (4) / initials (1). high = score>=7 and gap>=4 -> applied at once; guess (>=3) -> "Is this X?" with up to 2 alternates; none -> retry or search.
+- Raj decisions: on-device (not an AI vision API); a scan counts as "From your Student ID" (via student_id), never Verified. mySchool() reads store schoolPickVia. Profile update tries school_verified_via student_id, falls back without it.
+- Synthetic test cards: GT front -> high, UGA back/pass -> high, vague card -> none. ~1.6 s each in headless Chromium. CSS redesign/99+46z-student-id-scan.css. Backup backups/src-pre175.html.
+
+## Pass 176 (Dec 6, 2026)
+- Scan sheet: wallet text replaced with icons. Added lucide "wallet" to LC. Picker: two small icon tiles (id-card = card photo, wallet = digital wallet; aria-labels/titles) before "Read on this device". Sheet tabs "Card" / "Digital wallet" with icons; wallet dropzone uses the wallet icon. Apple/Google Wallet logos NOT used (trademarked artwork; their badges are only for adding passes). Fixed: .sidx-drops mode class "card" collided with the global .card rule (dark strip) -> m-card / m-pass. Backup backups/src-pre176.html.
+
+## Pass 177 (Dec 6, 2026)
+- Raj: removed the picker paragraph ("Deals here are unlocked with a Student ID…"), the "Read on this device, never uploaded." line next to the icons, and the privacy line in the scan sheet. Kept the generic wallet icon (no Apple/Google logos). Backup backups/src-pre177.html.
+
+## Pass 178 (Dec 6, 2026)
+- "Search 80 schools" (#sch-q) and "Suggest a restaurant" (.sidd-req input) fills #F8F9FA -> #FFFFFF in redesign/99+45z-student-id-pass.css; the 1px #DEE2E6 border and dark focus ring keep them defined. Backup backups/student-id-pass-pre178.css.
+
+## Pass 179 (Dec 6, 2026)
+- Messages: every conversation header (sp .mh and classic .th) has an Ask Caravan AI button (.mh-ask, data-askfab, gIc ask icon), except the Ask Caravan thread itself. Reachable even when the phone keyboard hides the dock (sp-kbup) or the dock is scrolled away. Opens the same Ask bar with focus in #sp-q. CSS redesign/99+47z-thread-ask.css. Backup backups/src-pre179.html.
+
+## Pass 180 (Dec 6, 2026)
+- Feed: "+ Post" (.fx-newpost, data-fxnew=photo -> existing fxCompose sheet, which already saves to the feed) beside the Discover/For You/Following/Live tabs on desktop; on phones a 52px round + above the dock (drops to 20px when the dock hides).
+- Jobs: employer CTA moved from the bottom (.jb3-foot) to directly under the header (.jb3-hire compact card, data-empopen unchanged).
+- Connect: square-pen "New message" button in the header (.cwc-new) -> .ncm sheet: To: searches CW.rows (directory, with Connected / Requested / Not connected pills) and existing threads; email/phone -> "Invite <addr> to Caravan" (editable invMsg, send opens mailto:/sms:, Copy invite link). Connected member -> cwMessage(id, draft) (cwMessage gained a draft arg -> S.greet); not connected -> Send connection request / Accept. cwPaint repaints the sheet. Lucide square-pen added to LC.
+- CSS redesign/99+48z-post-hire-compose.css. Backup backups/src-pre180.html. Not deployed live (Raj asked for GitHub only).

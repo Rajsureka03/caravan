@@ -1,0 +1,7 @@
+/* 99e-clean-fixes.css (Nov 25, 2026): event / register drawer headers used --blue-ink as their background, which in the
+   dark Clean UI designs (C2, C6, C12, C13, C15, C20, iOS) is white, so the white title vanished. Give them a fill instead. */
+html[data-ui="clean"] .evd-head{background:var(--cu-fill)!important;color:var(--cu-ink)!important}
+html[data-ui="clean"] .evd-head :is(h2,#evd-h){color:var(--cu-ink)!important}
+html[data-ui="clean"] .evd-head .evd-where{color:var(--cu-mute)!important}
+html[data-ui="clean"] .evd-head .tag:not(.red){background:var(--cu-surface)!important;border-color:var(--cu-line)!important;color:var(--cu-ink)!important}
+html[data-ui="clean"] .evd-head .tag.red{background:var(--cu-accent)!important;border-color:var(--cu-accent)!important;color:var(--cu-on)!important}

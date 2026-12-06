@@ -13,7 +13,7 @@
 .ac-rules li{display:flex;align-items:center;gap:6px}
 .ac-rules li::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--rule);box-sizing:border-box;transition:background .15s,border-color .15s}
 .ac-rules li.ok{color:#12805C;font-weight:600}
-.ac-rules li.ok::before{border-color:#12805C;background:#12805C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2l2 2L9 4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/10px no-repeat}
+.ac-rules li.ok::before{border-color:#12805C;background:#12805C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/10px no-repeat}
 #ac-match.ok{color:#12805C;font-weight:600}
 #ac-match.no{color:var(--red-text,var(--red))}
 /* log-in: a clear path to sign-up instead of a footnote */
@@ -27,3 +27,7 @@
 .lg-pm span{font-size:.6rem;letter-spacing:.2em}
 .lg-pm b{font:800 1.6rem/1 var(--display,inherit);letter-spacing:.04em;margin:2px 0}
 @media (max-width:760px){.lg-pm{width:66px;height:66px;right:4%;top:4%;border-width:2px}.lg-pm b{font-size:.9rem}.lg-pm span{font-size:.45rem}}
+/* Dec 2, 2026 (Raj): Login postcard ink matches the Signup postcard's postmark ink (#16181D, postmarkSVG). The member name was
+   var(--ink), which is white in the dark theme and vanished on the white card; the WELCOME BACK stamp (ring + text) was orange. */
+.acct-art.lg-art .env2 .to b:first-of-type{color:#16181D}
+.acct-art.lg-art .env2 .lg-pm,.acct-art.lg-art .env2 .lg-pm span,.acct-art.lg-art .env2 .lg-pm b{color:#16181D;border-color:#16181D}

@@ -1,0 +1,3 @@
+/* Pass 161 (Dec 5, 2026, Raj): Food › Deals & Perks cards (partner deals + in-venue specials) on white, same edge as the Feed card */
+.sp-row.fdp-deal:not(#_x):not(#_y){background:#FFFFFF!important;background-image:none!important;border:1px solid #E9ECEF!important;border-radius:20px!important;box-shadow:none!important}
+.sp-row.fdp-deal:not(#_x):not(#_y):hover{background:#FFFFFF!important;border-color:#DEE2E6!important;box-shadow:0 12px 28px -16px rgba(24,25,27,.22)!important}

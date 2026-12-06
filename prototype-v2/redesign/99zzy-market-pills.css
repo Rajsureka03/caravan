@@ -1,0 +1,16 @@
+/* Pass 110 (Dec 4, 2026, Raj): Market listing details are pills again (not dot-separated text); they wrap, never scroll sideways */
+html.sp-on body .lp-pills{display:flex!important;flex-wrap:wrap!important;gap:5px!important;margin:6px 0 0!important;padding:0;list-style:none;line-height:1.2;min-width:0;max-width:100%}
+html.sp-on body .lp-pills>.lp-pill{display:inline-flex!important;align-items:center;min-height:24px;padding:0 9px!important;border-radius:999px;border:1px solid #2E2E34!important;background:#141417!important;color:#D4D4D8!important;font:600 12px/1.2 "Figtree",system-ui,sans-serif!important;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html.sp-on body .lp-pill:not(:last-child)::after{content:none!important}
+html.sp-on body .lp-pill.lp-primary{border-color:#3A3A42!important;background:#1C1C21!important;color:#F4F4F5!important}
+html.sp-on body .lp-pill.lp-logistics{border-color:rgba(96,165,250,.4)!important;background:rgba(96,165,250,.1)!important;color:#BFDBFE!important}
+html.sp-on body .lp-pill.lp-highlight{border-color:rgba(33,37,41,.5)!important;background:rgba(33,37,41,.12)!important;color:#CED4DA!important}
+html.sp-on body .lp-pill.lp-neutral{border-color:#2A2A30!important;background:transparent!important;color:#A1A1AA!important}
+html.sp-on body .sp-drw .lp-pills{margin:10px 0 12px!important;gap:6px!important}
+html.sp-on body .sp-drw .lp-pills>.lp-pill{min-height:30px;font-size:13px!important;padding:0 11px!important}
+/* Pass 112 (Dec 4, 2026): example photos on the founder's listings are labelled and credited */
+.sp-thumb,.sp-drw-img{position:relative}
+.sp-exb{position:absolute;left:3px;bottom:3px;padding:0 4px;border-radius:4px;background:rgba(0,0,0,.72);color:#fff;font:600 8.5px/14px "Figtree",system-ui,sans-serif;font-style:normal;letter-spacing:.02em;pointer-events:none}
+.sp-drw-img .sp-exb{left:10px;bottom:10px;padding:0 8px;font-size:11.5px;line-height:20px;border-radius:999px}
+.sp-phcred{margin:6px 0 0;color:#8B8B93;font-size:11.5px;line-height:1.35}
+.sp-phcred a{color:#B4B4BC;text-decoration:underline}

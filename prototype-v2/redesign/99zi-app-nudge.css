@@ -1,0 +1,14 @@
+/* Dec 1, 2026: "Get the Caravan app" popup for phone browsers */
+.app-nudge .an-top{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.app-nudge .an-ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;overflow:hidden;background:#151518;border:1px solid #26262b}
+.app-nudge .an-ic img{width:52px;height:52px;display:block}
+.app-nudge .an-ic img + svg{display:none}
+.app-nudge .an-ic svg{width:28px;height:28px}
+.app-nudge .an-top p{margin:2px 0 0}
+.app-nudge .an-perks{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;color:#D1D5DB;font-size:14px}
+.app-nudge .an-perks li::before{content:"✓";color:#CED4DA;font-weight:800;margin-right:8px}
+.app-nudge ol{margin:0 0 14px;padding-left:20px;display:grid;gap:6px}
+.app-nudge .an-acts{display:flex;gap:10px}
+.app-nudge .an-acts button{flex:1;min-height:46px;border-radius:12px;font:700 15px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+.app-nudge .an-later{border-radius:999px !important;background:transparent;border:1px solid #2e2e34;color:#D1D5DB}
+.app-nudge .an-acts .fs-hint-ok{margin:0;width:auto}

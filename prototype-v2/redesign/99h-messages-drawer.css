@@ -1,0 +1,297 @@
+/* Nov 29, 2026: Messages as a slide-over split drawer (right rail stays as the trigger). Tokens scoped to the drawer. */
+.mdock.mdw-on{
+  /* Nov 29, 2026 (Raj): the Caravan dark brand palette, copied from the "Caravan iOS" dark tokens in 99d-ios.css
+     (--cu-bg, --cu-surface, --io-raise, --cu-line, --cu-accent, --cu-accent-ink, --cu-ink, --cu-mute). Written as fixed
+     values on purpose: Messages stays dark even when Appearance is Light, where --cu-* would turn light. */
+  --mw-canvas:#000000;--mw-canvas2:#000000;--mw-shell:#000000;--mw-card:#1C1C1E;--mw-card2:#2C2C2E;--mw-in:#2C2C2E;
+  --mw-line:rgba(255,255,255,.09);--mw-line2:rgba(255,255,255,.18);--mw-acc:#212529;--mw-acc2:#343A40;--mw-on:#1A1206;
+  --mw-sec:#2C2C2E;--mw-ink:#FFFFFF;--mw-mute:#98989F;--mw-bar:rgba(30,30,32,.78);--mw-green:#5FD47A;--mw-red:#FF6961;--mw-thumb:#3A3A3C;
+  --mw-r:18px;--mw-ease:cubic-bezier(.32,1.25,.5,1);
+  position:fixed!important;inset:0!important;top:0!important;right:0!important;bottom:0!important;left:0!important;width:auto!important;height:auto!important;max-height:none!important;
+  z-index:100!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;display:block!important;border-radius:0!important}
+html:has(.mdock.mdw-on){overflow:hidden}
+.evd-bg,.cnn-bg{z-index:120!important}.evd,.cnn{z-index:121!important}.toast{z-index:140!important}
+.mdw-bg{position:absolute;inset:0;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
+.mdw{position:absolute;top:0;right:0;bottom:0;width:min(820px,100vw);display:grid;grid-template-columns:300px minmax(0,1fr);
+  background:var(--mw-shell);color:var(--mw-ink);border-left:1px solid var(--mw-line);box-shadow:-24px 0 64px rgba(0,0,0,.55),-2px 0 0 rgba(0,0,0,.4);overflow:hidden;font-size:15px}
+.mdw-fresh .mdw-bg{animation:mdwFade .22s ease-out both}
+.mdw-fresh .mdw{animation:mdwIn .46s var(--mw-ease) both}
+@keyframes mdwFade{from{opacity:0}}
+@keyframes mdwIn{from{transform:translateX(104%)}}
+/* panes */
+.mdw-list{position:relative;min-height:0;display:flex;flex-direction:column;background:var(--mw-canvas2);border-right:1px solid var(--mw-line)}
+.mdw-thread{position:relative;min-height:0;display:flex;flex-direction:column;background:var(--mw-canvas)}
+.mdw .mpanel{position:relative;flex:1;min-height:0;display:flex!important;flex-direction:column;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0!important;padding:0!important;color:var(--mw-ink);max-height:none!important;height:auto!important;width:auto!important}
+.mdw .mpanel *{border-color:var(--mw-line)}
+/* left pane */
+.mdw .mhome .mh{display:flex;align-items:center;justify-content:space-between;padding:18px 16px 10px;border:0!important;background:none!important}
+.mdw .mhome .mh h2{font-size:1.35rem!important;font-weight:750;letter-spacing:-.01em;color:var(--mw-ink)!important;margin:0}
+.mdw .mhome .mclose{display:none!important}
+.mdw .mtop{display:flex;flex-direction:column;gap:10px;padding:0 14px 10px;background:none!important;border:0!important}
+.mdw .msearch{order:-1;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:999px!important;background:var(--mw-card)!important;border:1px solid var(--mw-line)!important;color:var(--mw-mute)}
+.mdw .msearch svg{width:16px;height:16px;flex:none}
+.mdw .msearch input{flex:1;min-width:0;background:none!important;border:0!important;outline:0;color:var(--mw-ink)!important;font:inherit;font-size:.875rem;padding:0!important;box-shadow:none!important;height:auto}
+.mdw .msearch:focus-within{border-color:var(--mw-acc)!important;box-shadow:0 0 0 3px rgba(33,37,41,.3)}
+.mdw .msearch input::placeholder{color:var(--mw-mute)}
+.mdw .mtabs{display:flex;gap:4px;padding:3px;border-radius:999px!important;background:var(--mw-card)!important;border:1px solid var(--mw-line)!important;box-shadow:none!important}
+.mdw .mtabs button{flex:1;border:0!important;border-radius:999px!important;background:none!important;color:var(--mw-mute)!important;font-size:.8125rem;font-weight:650;padding:7px 8px!important;min-height:0;box-shadow:none!important}
+.mdw .mtabs button[aria-selected="true"]{background:var(--mw-in)!important;color:var(--mw-ink)!important}
+.mdw .mcalls{display:flex;align-items:center;justify-content:space-between;font-size:.75rem;color:var(--mw-mute)}
+.mdw .mcalls b{font-weight:600;color:var(--mw-mute)}
+.mdw .mcalls select{background:var(--mw-card)!important;color:var(--mw-ink)!important;border:1px solid var(--mw-line)!important;border-radius:999px!important;font-size:.75rem;padding:4px 10px!important}
+.mdw .mscroll{flex:1;min-height:0;overflow:auto;padding:0 8px 8px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mw-line) transparent}
+.mdw .mkick{display:flex;justify-content:space-between;align-items:baseline;margin:6px 8px 8px;font-size:.6875rem!important;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mw-mute)!important}
+.mdw .mkick span{letter-spacing:0;text-transform:none;font-weight:600;color:var(--mw-acc)}
+.mdw .mstrip{display:flex;gap:10px;overflow-x:auto;padding:2px 6px 12px;margin:0;list-style:none;scrollbar-width:none;border-bottom:1px solid var(--mw-line)!important;margin-bottom:8px}
+.mdw .mstrip::-webkit-scrollbar{display:none}
+.mdw .mstrip button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none!important;border:0!important;padding:0!important;color:var(--mw-mute)!important;font-size:.6875rem;width:52px;box-shadow:none!important}
+.mdw .mstrip button:hover .pav{transform:translateY(-2px);box-shadow:0 0 0 2px var(--mw-acc)}
+.mdw .mstrip .pav{transition:transform .18s,box-shadow .18s}
+.mdw .mppl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.mdw .mppl > li > button{position:relative;display:flex!important;align-items:center;gap:11px;width:100%;text-align:left;padding:10px 12px!important;border-radius:14px!important;border:0!important;background:none!important;color:var(--mw-ink)!important;box-shadow:none!important;transition:background .15s}
+.mdw .mppl > li > button:hover{background:var(--mw-card)!important}
+.mdw .mppl > li > button[aria-current="true"]{background:var(--mw-in)!important}
+.mdw .mppl > li > button[aria-current="true"]::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--mw-acc)}
+.mdw .mppl .pl{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mdw .mppl .pl b{font-size:.9rem;font-weight:650;color:var(--mw-ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mdw .mppl .pl small{font-size:.78rem;color:var(--mw-mute)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mdw .mppl .is-unread .pl b,.mdw .mppl .is-unread .pl small{color:var(--mw-ink)!important;font-weight:700}
+.mdw .mt-at{align-self:flex-start;margin-top:2px;font-size:.6875rem;color:var(--mw-mute);white-space:nowrap}
+.mdw .mppl .badge{position:static!important;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--mw-acc)!important;color:var(--mw-on)!important;font-size:.6875rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:0!important}
+.mdw .mnone{list-style:none;padding:22px 14px;text-align:center;color:var(--mw-mute)!important;font-size:.85rem;line-height:1.45}
+.mdw .mnone b{display:block;color:var(--mw-ink);font-size:.95rem;margin-bottom:4px}
+.mdw .mnone q{color:var(--mw-ink);quotes:none}
+.mdw .mfine{margin:0!important;padding:10px 16px!important;font-size:.6875rem!important;color:var(--mw-mute)!important;border-top:1px solid var(--mw-line)!important;background:none!important}
+.mdw .pav{border:0!important}
+.mdw .pres.on{background:var(--mw-green)!important;box-shadow:0 0 0 2px var(--mw-canvas2)!important}
+/* skeleton on first open */
+.mdw-skel{position:absolute;inset:118px 0 0;background:var(--mw-canvas2);padding:8px 16px;display:flex;flex-direction:column;gap:14px;pointer-events:none;animation:mdwSkelOut .2s ease-out .38s forwards}
+.mdw-skel i{display:block;height:44px;border-radius:14px;background:linear-gradient(90deg,var(--mw-card) 0%,var(--mw-card2) 50%,var(--mw-card) 100%);background-size:200% 100%;animation:mdwShim 1s linear infinite}
+@keyframes mdwShim{to{background-position:-200% 0}}
+@keyframes mdwSkelOut{to{opacity:0;visibility:hidden}}
+/* right pane: header */
+.mdw .mdw-thread .mh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:14px 16px!important;background:var(--mw-bar)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:0!important;border-bottom:1px solid var(--mw-line)!important;color:var(--mw-ink)}
+.mdw .mdw-thread .mh b{font-family:inherit!important;font-size:1.05rem!important;font-weight:700;color:var(--mw-ink)!important}
+.mdw .mdw-thread .mh span{color:var(--mw-mute)!important}
+.mdw .ib{width:36px;height:36px;border-radius:999px!important;display:inline-flex;align-items:center;justify-content:center;background:var(--mw-card)!important;border:1px solid var(--mw-line)!important;color:var(--mw-ink)!important;flex:none;transition:background .15s,border-color .15s}
+.mdw .ib:hover{background:var(--mw-in)!important;border-color:var(--mw-line2)!important}
+.mdw .ib svg{width:18px;height:18px}
+.mdw [data-threadback]{display:none!important}
+/* feed */
+.mdw .msgs{flex:1;min-height:0;max-height:none!important;overflow:auto;display:flex;flex-direction:column;gap:0!important;padding:18px 18px 12px!important;background:none!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mw-line) transparent}
+.mdw .mrow{position:relative;display:flex;align-items:flex-end;gap:8px;margin-top:3px}
+.mdw .mrow.c-first{margin-top:14px}
+.mdw .msgs > .mrow:first-child,.mdw .mdw-div + .mrow{margin-top:0}
+.mdw .mrow.me{justify-content:flex-end}
+.mdw .mrow-av{width:28px;flex:none;display:flex}
+.mdw .mrow-av .pav{width:28px!important;height:28px!important;font-size:.625rem!important}
+.mdw .mrow-av .pres{display:none}
+.mdw .msg{max-width:min(440px,78%)!important;margin:0!important;padding:9px 13px!important;font-size:.9375rem;line-height:1.42;border:0!important;border-image:none!important;box-shadow:none!important;border-radius:20px!important;word-wrap:break-word;white-space:pre-wrap}
+.mdw .msg.me{background:linear-gradient(180deg,var(--mw-acc2),var(--mw-acc))!important;color:var(--mw-on)!important}
+.mdw .msg.them{background:var(--mw-card)!important;color:var(--mw-ink)!important}
+.mdw .mrow.me:not(.c-first) .msg{border-top-right-radius:6px!important}
+.mdw .mrow.me:not(.c-last) .msg{border-bottom-right-radius:6px!important}
+.mdw .mrow.them:not(.c-first) .msg{border-top-left-radius:6px!important}
+.mdw .mrow.them:not(.c-last) .msg{border-bottom-left-radius:6px!important}
+.mdw .msg small{display:block;margin-top:4px;font-size:.6875rem!important;opacity:1!important;color:var(--mw-mute)!important}
+.mdw .msg.me small{color:rgba(26,18,6,.8)!important}
+.mdw .msg .tr{border-top-color:rgba(255,255,255,.14)!important;color:#C7C7CC!important}
+.mdw .msg .xl{color:var(--mw-acc)!important}
+.mdw .msg.me .xl{color:var(--mw-on)!important}
+.mdw .msg-img{border-radius:14px!important;max-width:240px}
+.mdw .mrx{position:absolute;bottom:-9px;right:10px;font-size:.7rem;line-height:1;padding:3px 6px;border-radius:999px;background:var(--mw-card);border:1px solid var(--mw-line);color:var(--mw-red)}
+.mdw .mrow.them .mrx{right:auto;left:10px}
+.mdw .msg{position:relative}
+.mdw .mrow:has(.mrx){margin-bottom:8px}
+.mdw .m-new{animation:mdwMsg .34s var(--mw-ease) both}
+@keyframes mdwMsg{from{opacity:0;transform:translateY(10px) scale(.97)}}
+/* quick actions */
+.mdw .mqa{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--mw-card);border:1px solid var(--mw-line);opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .15s,transform .15s;align-self:center;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.mdw .mrow.me .mqa{order:-1}
+.mdw .mrow:hover .mqa,.mdw .mrow:focus-within .mqa{opacity:1;pointer-events:auto;transform:none}
+.mdw .mqa button{width:28px;height:28px;border-radius:999px;border:0;background:none;color:var(--mw-mute);display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;padding:0;cursor:pointer}
+.mdw .mqa button:hover,.mdw .mqa button:focus-visible{background:var(--mw-in);color:var(--mw-ink)}
+.mdw .mqa button[aria-pressed="true"]{color:var(--mw-red)}
+.mdw .mqa svg{width:15px;height:15px}
+@media (hover:none){.mdw .mqa{display:none}}
+/* shared event card */
+.mdw .msg.has-ev{padding:6px!important}
+.mdw .mev{display:flex;align-items:center;gap:10px;width:100%;min-width:220px;text-align:left;padding:8px 10px 8px 8px;border-radius:14px;border:1px solid rgba(26,18,6,.18);background:rgba(26,18,6,.12);color:inherit;cursor:pointer}
+.mdw .msg.them .mev{background:var(--mw-card2);border-color:var(--mw-line)}
+.mdw .mev-d,.mdw-share .mev-d{flex:none;width:44px;height:48px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--mw-sec);color:#fff;line-height:1}
+.mdw .mev-d small,.mdw-share .mev-d small{font-size:.625rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mw-acc2)!important;margin:0!important}
+.mdw .mev-d b,.mdw-share .mev-d b{font-size:1.1rem;font-weight:800}
+.mdw .mev-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mdw .mev-t b{font-size:.875rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
+.mdw .mev-t small{margin:0!important;font-size:.72rem!important}
+/* unread divider, typing, new pill, failure banner */
+.mdw-div{display:flex;align-items:center;gap:10px;margin:16px 0 4px;color:var(--mw-acc);font-size:.6875rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.mdw-div::before,.mdw-div::after{content:"";flex:1;height:1px;background:var(--mw-acc);opacity:.6}
+.mdw-typing{display:inline-flex;gap:4px;align-self:flex-start;margin:0 18px 8px 54px;padding:10px 13px;border-radius:18px;background:var(--mw-card)}
+.mdw-typing i{width:7px;height:7px;border-radius:50%;background:var(--mw-acc);animation:mdwDot 1.1s ease-in-out infinite}
+.mdw-typing i:nth-child(2){animation-delay:.15s}.mdw-typing i:nth-child(3){animation-delay:.3s}
+@keyframes mdwDot{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+.mdw-newpill{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);z-index:3;border:0;border-radius:999px;padding:8px 14px;background:var(--mw-acc);color:var(--mw-on);font-weight:750;font-size:.8125rem;box-shadow:0 10px 24px rgba(0,0,0,.45);cursor:pointer;animation:mdwMsg .25s ease-out}
+.mdw-newpill[hidden]{display:none}
+.mdw-fail{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 14px 8px;padding:10px 12px;border-radius:14px;background:rgba(255,105,97,.12);border:1px solid rgba(255,105,97,.4);color:#ffd5d5;font-size:.8125rem}
+.mdw-fail span{flex:1 1 180px}
+.mdw-fail button{border:1px solid var(--mw-line);background:var(--mw-card);color:var(--mw-ink);border-radius:999px;padding:5px 12px;font-size:.75rem;font-weight:700;cursor:pointer}
+.mdw-fail [data-mfretry]{background:var(--mw-acc);border-color:var(--mw-acc);color:var(--mw-on)}
+.mdw-fail .mdw-fail-x{padding:5px 9px}
+/* composer */
+.mdw .wlbar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 0;margin:0!important;background:none!important;border:0!important}
+.mdw .wlbar .wl{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--mw-mute)!important}
+.mdw .wlbar select{background:var(--mw-card)!important;color:var(--mw-ink)!important;border:1px solid var(--mw-line)!important;border-radius:999px!important;font-size:.75rem;padding:4px 10px!important}
+.mdw .composer{position:relative;display:flex!important;align-items:flex-end;gap:6px;margin:8px 14px 14px!important;padding:6px!important;border-radius:22px!important;background:var(--mw-card)!important;border:1px solid var(--mw-line)!important;box-shadow:none!important;transition:border-color .15s,box-shadow .15s}
+.mdw .composer:focus-within{border-color:var(--mw-acc)!important;box-shadow:0 0 0 3px rgba(33,37,41,.22)!important}
+.mdw .composer textarea{flex:1;min-width:0;resize:none;border:0!important;outline:0;background:none!important;color:var(--mw-ink)!important;font:inherit;font-size:.9375rem;line-height:1.4;padding:8px 6px!important;max-height:160px;min-height:36px;box-shadow:none!important;overflow-y:auto}
+.mdw .composer textarea::placeholder{color:var(--mw-mute)}
+.mdw .composer .btn{flex:none;width:36px;height:36px;min-height:0;padding:0!important;border-radius:999px!important;display:inline-flex;align-items:center;justify-content:center;box-shadow:none!important}
+.mdw .composer .btn.ghost{background:none!important;border:0!important;color:var(--mw-mute)!important}
+.mdw .composer .btn.ghost:hover,.mdw .composer .btn.ghost[aria-expanded="true"],.mdw .composer .btn.ghost[aria-pressed="true"]{background:var(--mw-in)!important;color:var(--mw-ink)!important}
+.mdw .composer .btn svg{width:18px;height:18px}
+.mdw .composer button[type=submit]{background:var(--mw-acc)!important;color:var(--mw-on)!important;border:0!important;transition:transform .15s,opacity .15s,background .15s}
+.mdw .composer button[type=submit]:hover{background:var(--mw-acc2)!important;transform:scale(1.06)}
+.mdw .composer.is-empty button[type=submit]{opacity:.4;transform:none}
+.mdw .composer.is-sending button[type=submit],.mdw .composer button[type=submit]:disabled{width:auto;padding:0 12px!important;opacity:.7;font-size:.75rem;font-weight:700;cursor:progress}
+.mdw .cmp-live{margin:-6px 18px 10px!important;font-size:.75rem;color:var(--mw-acc)!important}
+.mdw-share{position:absolute;left:0;bottom:calc(100% + 8px);width:min(320px,calc(100vw - 40px));max-height:300px;overflow:auto;padding:8px;border-radius:18px;background:var(--mw-card2);border:1px solid var(--mw-line);box-shadow:0 18px 40px rgba(0,0,0,.55);z-index:4;animation:mdwMsg .2s ease-out}
+.mdw-share > p{margin:4px 8px 8px;font-size:.6875rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mw-mute)}
+.mdw-share button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px;border:0;border-radius:12px;background:none;color:var(--mw-ink);cursor:pointer}
+.mdw-share button:hover,.mdw-share button:focus-visible{background:var(--mw-in)}
+.mdw-share .mev-t b{font-size:.8125rem;font-weight:650}
+.mdw-share .mev-t small{font-size:.72rem;color:var(--mw-mute)}
+.mdw-share .mdw-share-none{text-transform:none;letter-spacing:0;font-weight:500;font-size:.8125rem}
+.mdw .mev-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mdw-hello{margin:auto;color:var(--mw-mute);text-align:center;max-width:280px;font-size:.875rem}
+/* empty right pane */
+.mdw-empty{align-items:center;justify-content:center}
+.mdw-empty .mdw-x{position:absolute;top:14px;right:16px}
+.mdw-empty-in{text-align:center;max-width:300px;padding:24px}
+.mdw-empty-ic{display:inline-flex;width:56px;height:56px;border-radius:18px;align-items:center;justify-content:center;background:var(--mw-card);border:1px solid var(--mw-line);color:var(--mw-acc);margin-bottom:14px}
+.mdw-empty-ic svg{width:26px;height:26px}
+.mdw-empty h3{margin:0 0 6px;font-size:1.05rem;color:var(--mw-ink)}
+.mdw-empty p{margin:0;color:var(--mw-mute);font-size:.875rem;line-height:1.5}
+/* focus */
+.mdw :focus-visible{outline:2px solid var(--mw-acc)!important;outline-offset:2px}
+/* the rail (closed state): hover, tooltips, saffron unread dots */
+.mrail2 .mr-top,.mrail2 [data-dm],.mrail2 .mr-more{position:relative;transition:transform .16s,box-shadow .16s,background .16s}
+.mrail2 [data-dm]:hover,.mrail2 [data-dm]:focus-visible{transform:translateY(-2px)}
+.mrail2 [data-dm]:hover .pav,.mrail2 [data-dm]:focus-visible .pav{box-shadow:0 0 0 2px #212529}
+.mrail2 .mr-more:hover,.mrail2 .mr-top:hover{filter:brightness(1.12)}
+.mr-dot{position:absolute;top:-1px;right:-1px;width:10px;height:10px;border-radius:50%;background:#212529;box-shadow:0 0 0 2px #000000;pointer-events:none}
+.mrail2 [data-tip]::after{content:attr(data-tip);position:absolute;right:calc(100% + 10px);top:50%;transform:translate(4px,-50%);white-space:nowrap;padding:5px 10px;border-radius:999px;background:#1C1C1E;border:1px solid rgba(255,255,255,.09);color:#fff;font-size:.75rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .14s,transform .14s;z-index:5}
+.mrail2 [data-tip]:hover::after,.mrail2 [data-tip]:focus-visible::after{opacity:1;transform:translate(0,-50%)}
+/* mobile: full screen, one pane at a time */
+@media (max-width:767px){
+  .mdw{width:100vw;grid-template-columns:minmax(0,1fr);border-left:0}
+  .mdw-list,.mdw-thread,.mdw .mpanel,.mdw .mh{min-width:0;max-width:100vw}
+  .mdw .mdw-thread{display:none}
+  .mdw.has-thread .mdw-list{display:none}
+  .mdw.has-thread .mdw-thread{display:flex}
+  .mdw [data-threadback]{display:inline-flex!important}
+  .mdw .mhome .mclose{display:inline-flex!important;background:var(--mw-card)!important;color:var(--mw-ink)!important;border:1px solid var(--mw-line)!important;border-radius:999px!important}
+  .mdw .mdw-thread .mh{padding-top:calc(12px + env(safe-area-inset-top,0px))!important}
+  .mdw .mhome .mh{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+  .mdw .composer{margin-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
+  .mdw .msg{max-width:84%!important}
+  .mdw-newpill{bottom:150px}
+  .mdock.mdw-on > .mpanel{padding-bottom:0!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .mdw-fresh .mdw,.mdw-fresh .mdw-bg,.mdw .m-new,.mdw-typing i,.mdw-skel i,.mdw-share,.mdw-newpill{animation:none!important}
+  .mdw-skel{display:none}
+  .mdw *,.mrail2 *{transition:none!important}
+}
+/* stronger than the app's global form-field rules */
+#mdock .mdw #composer textarea#cmp{background:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff;border:0!important;box-shadow:none!important;min-height:36px!important;height:36px;padding:8px 6px!important;border-radius:0!important;font-size:.9375rem!important;line-height:1.4!important;margin:0!important;appearance:none}
+#mdock .mdw #composer .btn{width:36px!important;height:36px!important;min-width:0!important;min-height:0!important;margin:0!important}
+#mdock .mdw #composer button[type=submit]:disabled,#mdock .mdw #composer.is-sending button[type=submit]{width:auto!important;padding:0 12px!important}
+#mdock .mdw .msearch input{background:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff;min-height:0!important;height:auto!important;border:0!important}
+#mdock .mdw #composer button[type=submit]{width:44px!important;height:44px!important}
+
+/* Nov 29, 2026 (Raj): on phones every full-screen view must have a visible way out.
+   Messages list: a round × in the header (the old text 'Close' button could sit off-screen). */
+.mdw .mhome .mh{gap:8px}
+@media (max-width:899px){
+  .mdw .mhome .mclose{display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:44px!important;height:44px!important;min-width:44px;padding:0!important;border-radius:999px!important;background:var(--mw-card)!important;color:var(--mw-ink)!important;border:1px solid var(--mw-line)!important;font-size:0!important}
+  .mdw .mhome .mclose::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E") center/contain no-repeat}
+}
+/* safety net for any other full-screen view without its own close button (added by mobExitWatch in src.html) */
+.mob-exit{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:2147483000;width:44px;height:44px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.92);color:#1A1917;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
+.mob-exit svg{width:20px;height:20px}
+html.dark .mob-exit,[data-theme=dark] .mob-exit{background:rgba(28,28,30,.92);color:#fff;border-color:#2C2C2E}
+/* Caravan agent conversation in Messages (Nov 29, 2026) */
+.pav.mc-av{background:var(--mw-acc,#212529)!important;color:var(--mw-on,#1A1206)!important;display:inline-grid;place-items:center}
+.pav.mc-av svg{width:58%;height:58%}
+.mdw .msg.mc-run{padding:6px!important;background:transparent!important;max-width:min(440px,86%)!important}
+.mdw .msg.mc-run .agr{background:var(--mw-card,#1C1C1E);border-color:var(--mw-line,#2C2C2E);color:#fff}
+.mdw .msg.mc-run .agr-t,.mdw .msg.mc-run .agr-wait{color:var(--mw-mute,#98989F)}
+.mdw .msg.mc-run .agr-steps li{color:#fff}
+.mdw .msg.mc-run .agr-stop{border-color:var(--mw-line,#2C2C2E);color:#fff}
+.mdw .mc-cards{margin-top:8px;white-space:normal}
+.mdw .mc-cards a,.mdw .mc-cards button{color:inherit}
+.mc-sugg{display:flex;gap:6px;overflow-x:auto;padding:0 14px 8px;scrollbar-width:none}
+.mc-sugg::-webkit-scrollbar{display:none}
+.mc-sugg .chip{flex:none;min-height:36px;border-radius:999px;border:1px solid var(--mw-line,#2C2C2E);background:var(--mw-card,#1C1C1E);color:#fff;padding:0 12px;font-size:.8125rem;white-space:nowrap}
+/* Nov 29, 2026 (Raj): on phones the Messages close buttons are white (dark ×) so they stand out on the dark panel */
+@media (max-width:899px){
+  #mdock .mdw .mhome .mclose,#mdock .mdw .msg-x,#mdock .mdw .mdw-x{background:#fff!important;color:#1A1917!important;border-color:#fff!important;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+  #mdock .mdw .mhome .mclose:hover,#mdock .mdw .msg-x:hover,#mdock .mdw .mdw-x:hover{background:#F2F2F4!important}
+}
+/* Nov 29, 2026 (Raj): the welcome tour sits above the Messages panel. Its "Messages" step opens the panel, which
+   (z-index 100) covered the tour card, so new members couldn't press Next, close the tour or reach the rest of the app. */
+#tg{z-index:110!important}
+/* Nov 29, 2026 (Raj): the phone close button draws a real × (the CSS-mask icon came out 0 px wide on some phones) */
+.mclose .mclose-x{display:none}
+@media (max-width:899px){
+  #mdock .mdw .mhome .mclose::before{content:none!important;display:none!important}
+  #mdock .mdw .mhome .mclose .mclose-x{display:block;width:22px;height:22px;flex:none;color:#1A1917;stroke:#1A1917}
+  #mdock .mdw .mhome .mclose .mclose-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+/* Nov 29, 2026 (Raj): phones — the keyboard no longer swallows the conversation. The panel is sized to the visible area
+   (--vvh/--vvt from visualViewport, set by mdwKeyboard in src.html); while typing, extras above the box are hidden. */
+@media (max-width:767px){
+  main.dock-open #mdock.open.mdw-on,html body #mdock.mdock.mdw-on,.mdock.mdw-on{top:var(--vvt,0px)!important;bottom:auto!important;height:var(--vvh,100dvh)!important}
+  .mdock.mdw-kb .mdw .wlbar,.mdock.mdw-kb .mdw .wltip,.mdock.mdw-kb .mdw .mc-sugg,.mdock.mdw-kb .mdw .mdw-newpill{display:none!important}
+  .mdock.mdw-kb .mdw .mdw-thread .mh{padding-top:8px!important;padding-bottom:8px!important;min-height:0!important}
+  .mdock.mdw-kb .mdw .mdw-thread .mh b{font-size:1.0625rem!important}
+  .mdock.mdw-kb .mdw .mdw-thread .mh > div[style*="flex:1"] > span{display:none!important}
+  .mdock.mdw-kb .mdw .mdw-thread .mh .pav,.mdock.mdw-kb .mdw .mdw-thread .mh .mc-av{width:30px!important;height:30px!important;flex:none}
+  .mdock.mdw-kb .mdw .composer{margin-bottom:6px!important}
+}
+/* Nov 29, 2026 (Raj): the composer's photo, share-an-event and microphone icons came out 0 px wide (blank buttons) */
+#mdock .mdw #composer .btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;flex:none!important}
+#mdock .mdw #composer .btn svg{width:20px!important;height:20px!important;min-width:20px!important;flex:none!important;display:block!important}
+#mdock .mdw #composer .cmp-x svg,#mdock .mdw #composer .cmp-mic svg{stroke:currentColor}
+
+/* Nov 29, 2026 (Raj): messaging matches the dark orange-and-black brand palette (tokens above). No light-mode leftovers:
+   dark scrollbars (the base dark theme's are navy), dark native controls, and the agent run card's light tints recoloured. */
+.mdock.mdw-on{color-scheme:dark}
+.mdw,.mdw *{scrollbar-color:var(--mw-thumb) transparent}
+.mdw ::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+.mdw ::-webkit-scrollbar-track{background:transparent!important}
+.mdw ::-webkit-scrollbar-thumb{background:var(--mw-thumb)!important;border:2px solid transparent!important;background-clip:padding-box!important;border-radius:999px}
+.mdw select,.mdw option{background:var(--mw-card)!important;color:var(--mw-ink)!important}
+.mdw ::selection{background:var(--mw-acc);color:var(--mw-on)}
+.mdw .composer textarea:focus-visible,.mdw .msearch input:focus-visible{outline:0!important}
+.mdw .mppl > li > button[aria-current="true"] .pl b{color:var(--mw-ink)!important}
+.mdw .msg.has-ev .mev-t small{color:inherit!important;opacity:.85}
+.mdw .agr{background:var(--mw-card)!important;border-color:var(--mw-line)!important;color:var(--mw-ink)}
+.mdw .agr-dot,.mdw .agr-steps .st-running .agr-i{background-color:var(--mw-acc)!important;box-shadow:none!important}
+.mdw .agr-pill{background:rgba(33,37,41,.18)!important;color:var(--mw-acc2)!important}
+.mdw .agr-i{background:rgba(95,212,122,.16)!important;color:var(--mw-green)!important}
+.mdw .agr-steps .st-error .agr-i{background:rgba(255,105,97,.16)!important;color:var(--mw-red)!important}
+.mdw .agr-steps li{color:var(--mw-ink)!important}
+.mdw .agr-t,.mdw .agr-wait{color:var(--mw-mute)!important}
+.mdw .agr-wait::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent)!important}
+.mdw .agr-stop{border-color:var(--mw-line2)!important;color:var(--mw-ink)!important}
+/* Nov 29, 2026 (Raj): Messages is always the dark brand palette. Under Appearance = Light the "Caravan iOS Light" skin
+   repainted the panel white behind white text; the drawer now carries the dark platform tokens for everything inside it. */
+.mdock.mdw-on{
+  --cu-bg:#000000;--cu-surface:#1C1C1E;--cu-fill:#2C2C2E;--cu-ink:#FFFFFF;--cu-mute:#98989F;--cu-line:rgba(255,255,255,.09);
+  --cu-accent:#212529;--cu-accent-ink:#343A40;--cu-on:#FFFFFF;--io-raise:#2C2C2E;--io-bar:rgba(30,30,32,.78);--io-cur:rgba(255,255,255,.10);
+  --paper:#000000;--sheet:#2C2C2E;--card:#1C1C1E;--ink:#FFFFFF;--mute:#98989F;--rule:rgba(255,255,255,.09);--blue:#343A40;--blue-ink:#FFFFFF;--red:#212529;
+  color:#FFFFFF}
+#mdock .mdw .badge,#mdock .mdw .badge *{background:var(--mw-acc)!important;color:var(--mw-on)!important;-webkit-text-fill-color:var(--mw-on)}
+#mdock .mdw .pav.t-gold,#mdock .mdw .mstrip .pav.t-gold{color:var(--mw-on)!important;-webkit-text-fill-color:var(--mw-on)}

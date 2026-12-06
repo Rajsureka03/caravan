@@ -1,0 +1,33 @@
+/* Pass 55 (Dec 2, 2026): arrival checklist, saved places, arrival alerts */
+.ack{margin:4px 0 14px;padding:16px;border-radius:18px;background:#0E0E11;border:1px solid #2A2A30;color:#E5E7EB;font:400 14.5px/1.45 "Figtree",system-ui,sans-serif}
+.ack-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.ack-h h2{margin:0;font:700 17px/1.2 "Bricolage Grotesque","Figtree",sans-serif;color:#fff}
+.ack-n{font-size:12.5px;color:#5F676E}
+.ack-sub{margin:0 0 10px;color:#5F676E;font-size:13.5px}
+.ack-list{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:2px}
+.ack-i{display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid #1E1E23}
+.ack-i label{flex:1;display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer}
+.ack-i input{width:20px;height:20px;accent-color:#212529;flex:none}
+.ack-i.done label span{color:#6B7280;text-decoration:line-through}
+.ack-due{font-size:12px;padding:3px 8px;border-radius:999px;background:#1A1A1F;color:#5F676E;white-space:nowrap}
+.ack-due.today{background:rgba(33,37,41,.16);color:#CED4DA}
+.ack-due.late{background:rgba(239,68,68,.16);color:#FCA5A5}
+.ack-x{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:#6B7280;cursor:pointer}
+.ack-x:hover{color:#E5E7EB;background:#1A1A1F}
+.ack-sug{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.ack-add{display:flex;gap:8px;flex-wrap:wrap}
+.ack-add input{flex:1 1 180px;min-height:42px;padding:0 12px;border-radius:12px;background:#000;border:1px solid #2E2E34;color:#F3F4F6;font:inherit}
+.ack-add input[type=date]{flex:0 1 150px;color-scheme:dark}
+.ack-add .sp-cta{min-height:42px}
+.svp-rail{margin:0 0 12px}
+.svp-rail ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.svp-rail li{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:#0E0E11;border:1px solid #2A2A30}
+.svp-rail li>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.svp-rail li b{color:#fff;font-weight:650}
+.svp-rail li span{color:#5F676E;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svp-btn[aria-pressed=true]{color:#CED4DA;border-color:rgba(33,37,41,.5)}
+.al-card h2{margin:0 0 6px}
+.al-prefs{list-style:none;margin:0 0 12px;padding:0}
+.al-prefs li label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+.al-prefs input{width:20px;height:20px;accent-color:#212529}
+.al-acts{display:flex;gap:8px;flex-wrap:wrap}

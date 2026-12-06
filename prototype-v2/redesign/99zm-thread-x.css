@@ -1,0 +1,8 @@
+/* Dec 2, 2026 (Raj): an open chat on the Messages page (e.g. from Connect › Message) gets an X that closes it and
+   returns to the page the member came from. ‹ still goes to the conversation list. */
+html.sp-on body #mdock.mdw-page .mdw .mdw-thread .mh .msg-x{display:inline-grid!important;place-items:center!important;flex:none!important;width:36px!important;height:36px!important;min-width:36px!important;margin-left:4px!important;border-radius:10px!important;order:99!important}
+html.sp-on body #mdock.mdw-page .mdw .mdw-thread .mh .msg-x svg{width:16px!important;height:16px!important}
+@media (max-width:600px){
+  html.sp-on body #mdock.mdw-page .mdw .mdw-thread .mh{gap:8px!important}
+  html.sp-on body #mdock.mdw-page .mdw .mdw-thread .mh [data-mshare] span{display:none!important}
+}

@@ -26,16 +26,16 @@ html[data-theme=dark]{--amb-op:.42;--glass-card:rgba(255,255,255,.075);--glass-c
 @keyframes amb-d2{to{transform:translate(-12vw,16vh) scale(.92)}}
 @keyframes amb-d3{to{transform:translate(10vw,-14vh) scale(1.08)}}
 html.amb-idle #amb .o{animation-play-state:paused}
-html:not(.fx-ambient) #amb{display:none}
+#amb{display:none!important}   /* Pass 67: no ambient color orbs behind the app */
 
 /* ---- Glass cards ---- */
 html.fx-ambient .amb-glass{background:var(--glass-card)!important;-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
-  border-color:var(--glass-line)!important;box-shadow:inset 0 1px 0 var(--glass-hl),0 10px 30px -18px rgba(14,31,77,.35);position:relative;isolation:isolate}
+  border-color:var(--glass-line)!important;box-shadow:0 10px 30px -18px rgba(0,0,0,.35);position:relative;isolation:isolate}
 html.fx-ambient .amb-glass-in{background:var(--glass-card-in)!important;border-color:var(--glass-line)!important}
 @media (max-width:760px){ html.fx-ambient .amb-glass{-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%)} }
 /* cursor glow under the card and a one-time shimmer on hover (mouse only) */
 html.fx-ambient .amb-glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .25s;
-  background:radial-gradient(240px circle at var(--amb-mx,50%) var(--amb-my,50%),rgba(246,195,66,.22),transparent 70%)}
+  background:none;display:none}
 html.fx-ambient .amb-glass.amb-hot::before{opacity:1}
 .amb-shim{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:2}
 .amb-shim::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:amb-shim .9s cubic-bezier(.16,1,.3,1) forwards}

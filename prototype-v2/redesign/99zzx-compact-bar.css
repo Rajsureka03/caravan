@@ -1,0 +1,43 @@
+/* Pass 109 (Dec 4, 2026, Raj): one compact search + filter bar (Events, Market, Food & Nightlife, Jobs) */
+html.sp-on body .sp .cb{display:flex;flex-direction:column;gap:6px;margin:0 0 8px;min-width:0}
+html.sp-on body .sp .cb-row{display:flex;align-items:center;gap:8px;min-width:0}
+html.sp-on body .sp .cb-row .sp-srch{flex:1 1 auto;min-width:0;margin:0!important;max-width:none!important}
+html.sp-on body .sp .cb-grow{flex:1}
+html.sp-on body .sp .cb-row .sp-wctl{margin:0!important;flex:none}
+html.sp-on body .sp :is(.cb-ft,.cb-act){flex:none;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:999px;font:600 13.5px/1 "Figtree",system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:border-color .15s ease,background .15s ease}
+html.sp-on body .sp .cb-ft{border:1px solid rgba(255,255,255,.16);background:#141417;color:#F3F4F6}
+html.sp-on body .sp .cb-ft[aria-expanded="true"]{border-color:#212529;background:#1A1410}
+html.sp-on body .sp .cb-ft .nf-badge{margin-left:2px}
+html.sp-on body .sp .cb-act{border:0;background:#212529;color:#1A1206;font-weight:700}
+html.sp-on body .sp :is(.cb-ft,.cb-act):focus-visible{outline:2px solid #212529;outline-offset:2px}
+/* one line of quick pills that scrolls sideways */
+html.sp-on body .sp .cb-pills{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;max-height:none!important;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;padding:1px 0;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+html.sp-on body .sp .cb-pills::-webkit-scrollbar{display:none}
+html.sp-on body .sp .cb-pills>*{flex:none!important;margin:0!important}
+html.sp-on body .sp .cb-pills :is(.nf-chip,.nf-fy,.ev-intl,.fd-perks,.sp-chip){height:32px;min-height:32px!important;display:inline-flex;align-items:center;white-space:nowrap}
+html.sp-on body .sp .cb-seg{display:inline-flex!important;gap:4px;padding:0!important;border:0!important;background:none!important}
+html.sp-on body .sp .cb-seg button{height:32px;padding:0 12px;border-radius:999px}
+html.sp-on body .sp .cb-sep{flex:none;width:1px;height:18px;background:rgba(255,255,255,.14);margin:0 2px!important}
+/* secondary filters panel */
+html.sp-on body .sp .cb-panel{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:#121216;animation:cbIn .16s ease}
+html.sp-on body .sp .cb-panel[hidden]{display:none}
+@keyframes cbIn{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){html.sp-on body .sp .cb-panel{animation:none}}
+html.sp-on body .sp .cb-panel .nf-grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}
+html.sp-on body .sp .cb-panel .nf-gl{flex:0 0 100%;font-size:12px;font-weight:700;letter-spacing:.02em;color:#A1A1AA;text-transform:uppercase}
+html.sp-on body .sp .cb-panel .cb-tools{gap:12px}
+/* active filters */
+html.sp-on body .sp .cb-active{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+html.sp-on body .sp .cb-active::-webkit-scrollbar{display:none}
+html.sp-on body .sp .cb-chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid rgba(33,37,41,.45);background:rgba(33,37,41,.12);color:#CED4DA;font:600 12.5px/1 "Figtree",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+html.sp-on body .sp .cb-chip span{font-size:14px;line-height:1}
+html.sp-on body .sp .cb-clear{flex:none;height:28px;padding:0 6px;border:0;background:none;color:#A1A1AA;font:600 12.5px/1 "Figtree",system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+/* the old pieces these pages no longer use */
+html.sp-on body .sp .sp-view .spj-mbar{display:none!important}
+/* phones: the pill row folds away while the list scrolls (Pass 91); Filters or scrolling to the top brings it back */
+@media (max-width:640px){
+  html.sp-on body .sp :is(.cb-ft,.cb-act){height:38px;padding:0 12px}
+  html.sp-on body .sp .cb-ft .cb-ft-l{display:none}
+  html.sp-on body .sp .cb-act span{display:inline}
+  html.sp-on:not(.sp-mfo) body .sp .cb-pills{display:none!important}
+}

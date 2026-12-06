@@ -1,0 +1,11 @@
+/* Dec 2, 2026 (Raj): Student Guide cards: 3-4 key takeaways + the official source */
+.sp .gr-tk{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:#0B0B0D;border:1px solid #26262B}
+.sp .gr-tk ul{margin:0;padding:0 0 0 18px;display:grid;gap:6px}
+.sp .gr-tk li{color:#E5E7EB;font:400 13.5px/1.5 "Figtree",system-ui,sans-serif}
+.sp .gr-tk li::marker{color:#212529}
+.sp .gr-src{display:inline-flex;align-items:center;gap:4px;margin-top:10px;color:#CED4DA!important;font:600 12.5px/1.3 "Figtree",system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;word-break:break-word}
+.sp .gr-src:hover{color:#DEE2E6!important}
+html.sp-on .sp .sp-st .sp-row-m{min-width:0}
+html.sp-on .sp .sp-st.sp-row{align-items:start}
+.sp-drw .gr-tk{margin:12px 0}
+@media (max-width:600px){html.sp-on .sp .sp-st:has(.gr-tk) .sp-go{display:none!important}html.sp-on .sp .sp-st:has(.gr-tk) .sp-row-m{grid-column:2/-1!important}}

@@ -1,0 +1,46 @@
+/* Pass 156 (Dec 5, 2026, Raj): circular indicator — one component, three uses.
+   1) Active tab (bottom bar): a 36px graphite circle behind the current icon; the icon turns white. It scales/fades in
+      (200ms, cubic-bezier(.4,0,.2,1)) whenever the current tab changes — the bar re-renders, so the circle settles on the new tab.
+   2) Counter badge: 18px charcoal circle, white 11px bold number, 2px white ring (messages, connection requests).
+   3) Focus dot: prompts and menu options grow a 6px leading dot on hover / keyboard focus.
+   Gray tokens only: #212529 active, #343A40 badges, #E9ECEF/#DEE2E6 neutral, #495057 neutral text. */
+html.sp-on{--ci-on:#212529;--ci-badge:#343A40;--ci-soft:#E9ECEF;--ci-line:#DEE2E6;--ci-ease:cubic-bezier(.4,0,.2,1)}
+
+/* ---------- 1) bottom bar ---------- */
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a::before{
+  width:36px!important;height:36px!important;inset:2px auto auto 50%!important;margin:0 0 0 -18px!important;border-radius:50%!important;z-index:0!important;
+  background:transparent!important;transform:scale(.6);opacity:0;transition:transform .2s var(--ci-ease),opacity .2s var(--ci-ease),background-color .2s var(--ci-ease)!important}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a[aria-current="page"]::before{
+  background:var(--ci-on)!important;transform:scale(1);opacity:1;animation:ciIn .2s var(--ci-ease)}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a:not([aria-current="page"]):hover::before{background:var(--ci-soft)!important;transform:scale(1);opacity:1}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a svg.g-ic:not(#_a):not(#_b):not(#_c):not(#_d){margin-top:8px!important;position:relative;z-index:1;transition:color .2s var(--ci-ease)}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a[aria-current="page"] svg.g-ic:not(#_a):not(#_b):not(#_c):not(#_d){color:#FFFFFF!important}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a{padding-top:0!important;gap:6px!important}
+@keyframes ciIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ---------- 2) counter badges ---------- */
+html.sp-on body :is(.sp-badge,.sp-badge-in,.cwp-ic .sp-badge,.sp-ib .sp-badge):not(#_a):not(#_b){
+  min-width:18px!important;height:18px!important;padding:0 5px!important;border-radius:9px!important;box-sizing:border-box!important;
+  background:var(--ci-badge)!important;color:#FFFFFF!important;font:700 11px/18px var(--fig,Inter),sans-serif!important;text-align:center!important;
+  box-shadow:0 0 0 2px #FFFFFF!important;border:0!important;display:inline-grid!important;place-items:center!important;
+  transition:transform .2s var(--ci-ease)}
+html.sp-on body .mpanel button[data-thread] .badge:not(#_a){background:var(--ci-badge)!important;color:#fff!important;min-width:18px;height:18px;border-radius:9px;font:700 11px/18px var(--fig,Inter),sans-serif}
+
+/* ---------- 3) focus dot on prompts and options ---------- */
+html.sp-on body :is(.sp-qchips .sp-chip,.mc-sugg .chip,.sp-menu .sp-menu-a,.cw-menu button,.fx-filters button):not(#_a):not(#_b):not(#_c)::before{
+  content:"";display:inline-block;flex:none;width:0;height:6px;margin-right:0;border-radius:50%;background:var(--ci-on);vertical-align:middle;
+  opacity:0;transition:width .2s var(--ci-ease),margin-right .2s var(--ci-ease),opacity .2s var(--ci-ease)}
+html.sp-on body :is(.sp-qchips .sp-chip,.mc-sugg .chip,.sp-menu .sp-menu-a,.cw-menu button,.fx-filters button):not(#_a):not(#_b):not(#_c):is(:hover,:focus-visible)::before{
+  width:6px;margin-right:8px;opacity:1}
+/* on a dark (selected) filter the dot turns white so it still reads */
+html.sp-on.sp-light body .sp .fx-filters button[aria-pressed="true"]:not(#_a):not(#_b):not(#_c)::before{background:#FFFFFF}
+/* prompts: neutral gray pills that darken slightly under the dot */
+html.sp-on body :is(.sp-qchips .sp-chip,.mc-sugg .chip):not(#_a):not(#_b):not(#_c):not(#_d){background:var(--ci-soft)!important;border-color:var(--ci-line)!important;color:#18191B!important;transition:background-color .2s var(--ci-ease)}
+html.sp-on body :is(.sp-qchips .sp-chip,.mc-sugg .chip):not(#_a):not(#_b):not(#_c):not(#_d):is(:hover,:focus-visible){background:var(--ci-line)!important}
+
+@media (prefers-reduced-motion:reduce){
+  html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a::before,
+  html.sp-on body :is(.sp-qchips .sp-chip,.mc-sugg .chip,.sp-menu .sp-menu-a,.cw-menu button,.fx-filters button)::before{transition:none!important;animation:none!important}
+}
+/* the bar's older rule colours the icon's paths directly; the active icon must be white on the circle */
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a[aria-current="page"] svg.g-ic:not(#_a):not(#_b):not(#_c):not(#_d) *{color:#FFFFFF!important;stroke:#FFFFFF!important}

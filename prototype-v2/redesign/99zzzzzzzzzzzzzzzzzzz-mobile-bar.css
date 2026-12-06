@@ -1,0 +1,8 @@
+/* Pass 129 (Dec 4, 2026, Raj): phones only. The bar is moved down by --bn-gap (measured in JS) so it meets the bottom edge. */
+@media (max-width:899px){
+  html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock{bottom:calc(0px - var(--bn-gap,0px))!important;inset:auto 0 calc(0px - var(--bn-gap,0px)) 0!important}
+  html.sp-on body .sp.sp .sp-cmd.sp-cmd{bottom:calc(var(--bn-h) + 12px + env(safe-area-inset-bottom,0px) - var(--bn-gap,0px))!important}
+  html.sp-on body .sp.sp .sp-askfab.sp-askfab{bottom:calc(var(--bn-h) + 16px + env(safe-area-inset-bottom,0px) - var(--bn-gap,0px))!important}
+}
+/* employer + application drawers also reach the real bottom edge on phones */
+@media (max-width:899px){html .ej-dr,html #ax{bottom:calc(0px - var(--bn-gap,0px))!important}}

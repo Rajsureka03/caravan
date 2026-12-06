@@ -1,0 +1,7 @@
+/* Pass 61 (Dec 2, 2026): photo / title check on Sell */
+.lv-warn{padding:12px;border-radius:14px;border:1px solid rgba(252,211,77,.4);background:rgba(252,211,77,.08);color:#FDE68A;font-size:14px}
+.lv-warn p{margin:0 0 8px}
+.lv-h{font-weight:800;color:#FDE68A}
+.lv-acts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.lv-ok{font-size:13px;color:#5F676E}
+#mk-cat:invalid,#mk-cond:invalid{color:#5F676E}

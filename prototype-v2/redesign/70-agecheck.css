@@ -64,8 +64,10 @@ html.fc-lock,html.fc-lock body{overflow:hidden}
 .fc-done.warn .fc-big{background:var(--tint-gold,#FDF3D7);color:var(--gold-deep,#9A6B00);font-size:1.25rem;letter-spacing:.05em}
 .fc-done .fc-fine{margin-top:4px}
 .fc-h3{margin:4px 0 8px;font:800 1.3rem/1.2 var(--display,inherit)}
-.fc-idcard{position:relative;width:170px;height:106px;margin:4px auto 16px;border-radius:12px;background:linear-gradient(135deg,var(--blue,#1F3D8C),#2c56b8);box-shadow:0 10px 24px rgba(31,61,140,.28);padding:16px 14px 0 70px;display:flex;flex-direction:column;gap:9px}
+.fc-idcard{position:relative;width:170px;height:106px;margin:4px auto 16px;border-radius:12px;background:linear-gradient(135deg,var(--blue,#1F3D8C),#2c56b8);box-shadow:0 10px 24px rgba(0,0,0,0.28);padding:16px 14px 0 70px;display:flex;flex-direction:column;gap:9px}
 .fc-idcard i{position:absolute;left:14px;top:16px;width:44px;height:56px;border-radius:8px;background:rgba(255,255,255,.85)}
 .fc-idcard b{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.55)}
 .fc-idcard b:nth-child(3){width:70%}.fc-idcard b:nth-child(4){width:45%;background:var(--gold,#F6C342)}
 @media (prefers-reduced-motion:reduce){.fc-spin{animation-duration:2.4s!important}}
+/* Nov 25, 2026: one step only (look at the camera), so the step bar is hidden */
+.fc-steps:has(li:only-child){display:none}

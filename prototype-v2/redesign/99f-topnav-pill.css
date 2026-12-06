@@ -1,0 +1,9 @@
+/* Nov 25, 2026 (Raj): top navigation (Home, Feed, Events, People, Jobs…): the selected tab is a solid button.
+   Dark looks: white button with black text. Light looks: black button with white text. No ring or border around it. */
+html[data-ui="clean"][data-skin][data-skin] .tabs a[aria-current="page"]{background:transparent!important;box-shadow:none!important;border-color:transparent!important;color:#000000!important;opacity:1}
+html[data-ui="clean"][data-skin][data-skin] .tabs:not(.fx-has) a[aria-current="page"]{background:#FFFFFF!important}
+html[data-ui="clean"][data-skin][data-skin] .tabs .fx-tabind{background:#FFFFFF!important;border:0!important;box-shadow:0 1px 2px rgba(0,0,0,.25)!important}
+html[data-ui="clean"][data-skin][data-skin]:not([data-theme="dark"]) .tabs a[aria-current="page"]{color:#FFFFFF!important}
+html[data-ui="clean"][data-skin][data-skin]:not([data-theme="dark"]) .tabs:not(.fx-has) a[aria-current="page"]{background:#000000!important}
+html[data-ui="clean"][data-skin][data-skin]:not([data-theme="dark"]) .tabs .fx-tabind{background:#000000!important}
+html[data-ui="clean"][data-skin][data-skin] .tabs a:focus-visible{outline:2px solid var(--cu-accent);outline-offset:2px}

@@ -73,10 +73,11 @@
 .job.jb-empty{display:block}
 
 /* ---- on-campus panel (the page's one chevron panel) ---- */
-.oc-rules{border-radius:var(--r-panel);padding:22px 24px 32px;
-  background:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--paper) 14px 21px,var(--blue-deep) 21px 35px,var(--paper) 35px 42px) left bottom/100% 8px no-repeat,var(--blue)}
-.oc-rules h2{margin:0}
-.oc-for{margin:2px 0 14px;color:#C7D4F2;font-size:0.875rem;font-weight:600}
+/* Nov 29, 2026: readable card (was solid accent fill with yellow bold text, hard to read in dark mode) */
+.oc-rules{border-radius:var(--r-panel);padding:22px 24px;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-left:6px solid var(--blue)}
+.oc-rules h2{margin:0;color:var(--ink)}
+.oc-rules li,.oc-rules b{color:var(--ink)}
+.oc-for{margin:2px 0 14px;color:var(--mute);font-size:0.875rem;font-weight:600}
 .oc-schools{background:var(--paper);border-radius:var(--r-panel);padding:22px 24px}
 .oc-schools h3{font-size:1.5rem}
 .oc-schools li{border:1px solid var(--rule);border-radius:var(--r-card);background:var(--card);padding:14px 16px;gap:10px}
@@ -122,7 +123,7 @@ p.jb-ocfine{margin:-4px 0 0}
   .jb-status{flex-wrap:nowrap}
   .jb-status .rd-toggle{flex:1 1 0;justify-content:center;min-height:44px}
 
-  .oc-rules{padding:18px 18px 28px}
+  .oc-rules{padding:18px}
   .oc-rules h2{font-size:1.875rem}
   .oc-schools{padding:18px}
   .oc .oc-fine,p.jb-ocfine{display:block!important}

@@ -65,7 +65,7 @@ Focus: outlines, never glows (3px solid gold, 3px offset; 3px blue on light-gold
 Keyboard reaches everything; Escape closes drawers. State shown in form, not colour alone. ~100 languages for writing.
 
 ## 9. Voice
-Short, warm, practical. Airmail words where they fit (passport, stamps, postmarks, Postcard / Airmail / Express / First Class). Honest; samples labelled.
+Short, warm, practical. Airmail words where they fit (passport, stamps, postmarks). Deal tiers are Bronze / Silver / Gold / Platinum (founder decision, Nov 27, 2026). Honest; samples labelled.
 
 ## 10. Apple HIG rules (added Nov 22, 2026, founders' decision)
 Par Avion stays the look. On top of it, every UI change follows Apple's Human Interface Guidelines where they are

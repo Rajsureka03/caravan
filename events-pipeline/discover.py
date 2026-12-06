@@ -31,10 +31,12 @@ def run(log=print, workers=24):
         jobs.append(('luma', slug, '', city))
     for url, name, city, school in config.ICAL:
         jobs.append(('ical', url, school, city, name))
+    for slug, name, city in getattr(config, 'MEETUP_GROUPS', []):
+        jobs.append(('meetup', 'https://www.meetup.com/%s/events/ical/' % slug, '', city, name, slug))
 
     def probe(job):
         kind, target = job[0], job[1]
-        mod = {'campusgroups': campusgroups, 'engage': engage, 'localist': localist, 'luma': luma, 'ical': ical}[kind]
+        mod = {'campusgroups': campusgroups, 'engage': engage, 'localist': localist, 'luma': luma, 'ical': ical, 'meetup': ical}[kind]
         try:
             return job, mod.probe(target)
         except Exception as e:  # never let one probe kill discovery
@@ -64,6 +66,8 @@ def run(log=print, workers=24):
                 if any(f['city'] == city for f in found['luma']):
                     continue
                 found['luma'].append({'slug': ok, 'city': city})
+            elif kind == 'meetup':
+                found['ical'].append({'url': ok, 'school': '', 'city': city, 'name': job[4], 'source': 'Meetup', 'page': 'https://www.meetup.com/%s/' % job[5], 'host': job[4]})
             else:
                 found['ical'].append({'url': ok, 'school': school, 'city': city, 'name': job[4]})
     # Phase 2: CampusGroups for schools that have no Engage site
@@ -97,8 +101,8 @@ def run(log=print, workers=24):
     found['generated'] = time.strftime('%Y-%m-%dT%H:%M:%S%z')
     with open(FEEDS, 'w', encoding='utf-8') as f:
         json.dump(found, f, indent=1)
-    log('discover: %d campusgroups, %d engage, %d localist, %d luma, %d ical (of %d candidates) in %.0fs' % (
-        len(found['campusgroups']), len(found['engage']), len(found['localist']), len(found['luma']), len(found['ical']), len(jobs),
+    log('discover: %d campusgroups, %d engage, %d localist, %d luma, %d ical (%d Meetup groups) (of %d candidates) in %.0fs' % (
+        len(found['campusgroups']), len(found['engage']), len(found['localist']), len(found['luma']), len(found['ical']), sum(f.get('source') == 'Meetup' for f in found['ical']), len(jobs),
         time.time() - t0))
     return found
 

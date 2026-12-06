@@ -1,0 +1,70 @@
+/* 99d-ios.css (Nov 25, 2026): "Caravan iOS" look, from Raj's reference screenshots (fitness app, iOS 26 style) and the
+   apple-hig skill. ?skin=ios (dark, like the screenshots) and ?skin=ios-l (light). Same features; only the look changes.
+   Ideas taken: true-black canvas, borderless rounded cards (#1C1C1E), heavy large titles, grey secondary text, one warm
+   orange accent, coloured accents per data type, pill buttons and chips, a floating capsule tab bar whose current tab
+   sits in its own capsule, 44pt+ targets, SF system font. */
+html[data-skin="ios"]{--cu-bg:#000000;--cu-surface:#1C1C1E;--cu-ink:#FFFFFF;--cu-mute:#98989F;--cu-line:rgba(255,255,255,.09);--cu-accent:#212529;--cu-accent-ink:#343A40;--cu-on:#FFFFFF;--cu-fill:#2C2C2E;--cu-r:26px;
+  --io-raise:#2C2C2E;--io-bar:rgba(30,30,32,.78);--io-cur:rgba(255,255,255,.10);--io-green:#5FD47A;--io-blue:#5AB0F0;--io-gold:#F5C84A;--io-violet:#A584FF}
+html[data-skin="ios-l"]{--cu-bg:#F2F2F7;--cu-surface:#FFFFFF;--cu-ink:#000000;--cu-mute:#6E6E73;--cu-line:rgba(60,60,67,.12);--cu-accent:#E8742A;--cu-accent-ink:#C25A12;--cu-on:#FFFFFF;--cu-fill:#E9E9EE;--cu-r:26px;
+  --io-raise:#F2F2F7;--io-bar:rgba(250,250,252,.82);--io-cur:rgba(0,0,0,.06);--io-green:#2E9E4F;--io-blue:#2F7FC4;--io-gold:#B98400;--io-violet:#6B4FD6}
+html[data-skin^="ios"]{--cu-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI","Helvetica Neue",Arial,sans-serif;--cu-mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --paper:var(--cu-bg);--sheet:var(--cu-fill);--card:var(--cu-surface);--ink:var(--cu-ink);--mute:var(--cu-mute);--rule:var(--cu-line);--blue:var(--cu-accent-ink);--blue-ink:var(--cu-ink);--red:var(--cu-accent);
+  --display:var(--cu-font);--body:var(--cu-font)}
+
+/* canvas + type: heavy large titles, quiet secondary text */
+html[data-skin^="ios"][data-ui="clean"] body{background:var(--cu-bg)!important;letter-spacing:-.01em}
+html[data-skin^="ios"][data-ui="clean"] h1,html[data-skin^="ios"][data-ui="clean"] .pagehead h1{font-weight:800!important;letter-spacing:-.035em!important;line-height:1.04!important}
+html[data-skin^="ios"][data-ui="clean"] .pagehead h1{font-size:clamp(2.1rem,1.8rem + 1.4vw,2.75rem)!important}
+html[data-skin^="ios"][data-ui="clean"] h2{font-weight:750!important;letter-spacing:-.025em!important}
+html[data-skin^="ios"][data-ui="clean"] .pagehead{border:0!important}
+
+/* top bar: blends into the canvas; desktop tabs are a floating segmented capsule like the reference */
+html[data-skin^="ios"][data-ui="clean"] .app-head{background:color-mix(in srgb,var(--cu-bg) 80%,transparent)!important;border-bottom:0!important}
+html[data-skin^="ios"][data-ui="clean"] .app-head .tabs{background:var(--io-bar)!important;border:.5px solid var(--cu-line);padding:4px!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+html[data-skin^="ios"][data-ui="clean"] .app-head .tabs a{color:var(--cu-ink)!important;opacity:.82;min-height:36px!important;padding:8px 16px!important}
+html[data-skin^="ios"][data-ui="clean"] .app-head .tabs a[aria-current="page"]{background:var(--cu-bg)!important;opacity:1;color:var(--cu-ink)!important;box-shadow:none!important}
+html[data-skin^="ios"][data-ui="clean"] .app-head .word span{color:var(--cu-accent)!important}
+html[data-skin^="ios"][data-ui="clean"] .cbpill{background:var(--io-raise)!important;color:var(--cu-accent)!important}
+
+/* cards: borderless, big radius, no shadow (dark) or a whisper of one (light) */
+html[data-skin^="ios"][data-ui="clean"] :is(.card,.sheet,.hm-card,.item,.svc,.mklive,.rd-fn,.mk-empty,.rd-ftabs,.np-card,.amb-glass,.amb-glass-in,.evd,.rd-fnotes,.pc,.ev,.postcard,.mtile,.nt-pf,.bellp,.mpanel){border:0!important;border-radius:var(--cu-r)!important;background:var(--cu-surface)!important;box-shadow:none!important}
+html[data-skin="ios-l"][data-ui="clean"] :is(.card,.sheet,.hm-card,.item,.svc,.mklive,.pc,.ev,.postcard,.mtile,.nt-pf){box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -12px rgba(0,0,0,.08)!important}
+html[data-skin^="ios"][data-ui="clean"] :is(.card,.item,.hm-card):hover{border:0!important;filter:brightness(1.04)}
+html[data-skin^="ios"][data-ui="clean"] .ev-list{gap:14px!important}
+
+/* buttons: filled pill (primary) and grey pill (secondary), 50pt like the reference's "Choose a Split" */
+html[data-skin^="ios"][data-ui="clean"] .btn{border-radius:999px!important;min-height:50px;padding:0 22px!important;font-weight:650!important;font-size:1.0625rem}
+html[data-skin^="ios"][data-ui="clean"] .btn.small{min-height:40px;padding:0 16px!important;font-size:.9375rem}
+html[data-skin^="ios"][data-ui="clean"] .btn.ghost{background:var(--io-raise)!important;color:var(--cu-ink)!important}
+html[data-skin^="ios"][data-ui="clean"] .btn.ghost:hover{filter:brightness(1.12)}
+html[data-skin^="ios"][data-ui="clean"] .prof-logout,html[data-skin^="ios"][data-ui="clean"] .mlogout{background:color-mix(in srgb,#FF453A 16%,transparent)!important;color:#FF6961!important}
+html[data-skin="ios-l"][data-ui="clean"] .prof-logout,html[data-skin="ios-l"][data-ui="clean"] .mlogout{color:#D70015!important}
+html[data-skin^="ios"][data-ui="clean"] :is(.chip,.rd-toggle,.nt-sh){background:var(--io-raise)!important;border:0!important;border-radius:999px!important;min-height:40px;color:var(--cu-ink)!important;font-weight:600!important}
+html[data-skin^="ios"][data-ui="clean"] :is(.chip,.rd-toggle)[aria-pressed="true"]{background:var(--cu-ink)!important;color:var(--cu-bg)!important}
+html[data-skin^="ios"][data-ui="clean"] .rd-link{color:var(--cu-accent-ink)!important;text-decoration:none!important;font-weight:650}
+
+/* segmented control: capsule with the current item in a darker inner capsule (reference: Friends · Profile · Settings) */
+html[data-skin^="ios"][data-ui="clean"] .seg{background:var(--io-raise)!important;border-radius:999px!important;padding:4px!important}
+html[data-skin^="ios"][data-ui="clean"] .seg button{border-radius:999px!important;min-height:36px}
+html[data-skin="ios"][data-ui="clean"] .seg button[aria-pressed="true"],html[data-skin="ios"][data-ui="clean"] .seg [aria-selected="true"]{background:#000!important;color:#fff!important;box-shadow:none!important}
+
+/* fields: filled, rounded, no outline until focus */
+html[data-skin^="ios"][data-ui="clean"] :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--io-raise)!important;border:0!important;border-radius:16px!important;color:var(--cu-ink)!important;min-height:48px}
+html[data-skin^="ios"][data-ui="clean"] :is(input,select,textarea):focus-visible{outline:2px solid var(--cu-accent)!important;outline-offset:1px}
+
+/* data colours: dates and badges pick up the reference's coloured accents */
+html[data-skin^="ios"][data-ui="clean"] .date{color:var(--cu-accent)!important;border-color:color-mix(in srgb,var(--cu-accent) 45%,transparent)!important;background:transparent!important}
+html[data-skin^="ios"][data-ui="clean"] .tag{background:var(--io-raise)!important;color:var(--cu-mute)!important;border:0!important;border-radius:999px!important}
+html[data-skin^="ios"][data-ui="clean"] .tag.gold{color:var(--io-gold)!important}
+html[data-skin^="ios"][data-ui="clean"] .badge{background:var(--cu-accent)!important;color:#fff!important}
+
+/* phones: floating capsule tab bar; the current tab gets its own capsule and the accent colour */
+@media (max-width:760px){
+  html[data-skin^="ios"][data-ui="clean"] .bnav{left:12px!important;right:12px!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;padding:6px!important;border-radius:999px!important;
+    background:var(--io-bar)!important;border:.5px solid var(--cu-line)!important;-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 12px 32px -12px rgba(0,0,0,.6)!important}
+  html[data-skin^="ios"][data-ui="clean"] .bnav a{border-radius:999px!important;min-height:52px;color:var(--cu-ink)!important;font-weight:600!important}
+  html[data-skin^="ios"][data-ui="clean"] .bnav a[aria-current="page"]{background:var(--io-cur)!important;color:var(--cu-accent)!important}
+  html[data-skin^="ios"][data-ui="clean"] .bnav .mn-plus{border-radius:999px!important}
+  html[data-skin^="ios"][data-ui="clean"] .pagehead h1{font-size:2.125rem!important}
+}
+@media (prefers-reduced-transparency:reduce){html[data-skin^="ios"][data-ui="clean"] :is(.bnav,.app-head,.app-head .tabs){background:var(--cu-surface)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}

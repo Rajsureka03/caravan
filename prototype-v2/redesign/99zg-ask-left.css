@@ -1,0 +1,23 @@
+/* 99zg-ask-left.css — Dec 1, 2026 (Raj): Ask Caravan lives bottom-left (floating on computers, first tab on phones); iPhone full-screen hint. */
+html.sp-on .sp .sp-askhd{display:none!important}
+html.sp-on .sp .sp-dock-ask{display:none!important}
+@media (min-width:761px){
+  html.sp-on.sp-askmin .sp .sp-askfab{display:grid!important;left:24px;right:auto;bottom:24px}
+  html.sp-on .sp .sp-main{padding-left:88px!important}
+  html.sp-on .sp .sp-top{padding-left:88px!important}
+}
+@media (max-width:760px){
+  html.sp-on .sp .sp-dock{grid-template-columns:repeat(6,1fr)!important}
+  html.sp-on .sp .sp-dock .sp-dock-ask{display:flex!important;color:#CED4DA!important}
+  html.sp-on:not(.sp-askmin) .sp .sp-dock .sp-dock-ask{background:rgba(33,37,41,.14)!important;border-radius:14px}
+  html.sp-on .sp .sp-fs{display:grid!important}
+}
+/* iPhone: how to get full screen */
+.fs-hint{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:end center}
+.fs-hint-scrim{position:absolute;inset:0;background:rgba(0,0,0,.7)}
+.fs-hint-card{position:relative;width:100%;max-width:520px;margin:0;padding:20px 20px max(20px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:#0B0B0D;border:1px solid #222226;border-bottom:0;color:#E5E7EB;font:400 15px/1.5 "Figtree",system-ui,sans-serif}
+.fs-hint-card h2{margin:0 0 6px;font:800 20px/1.2 "Bricolage Grotesque","Figtree",sans-serif;color:#fff}
+.fs-hint-card p{margin:0 0 10px;color:#5F676E}
+.fs-hint-card ol{margin:0 0 16px;padding-left:20px}.fs-hint-card li{margin:4px 0}
+.fs-hint-ok{width:100%;min-height:46px;border:0;border-radius:999px;background:#212529;color:#111;font:700 15px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+html.sp-on .sp .sp-menu [data-install]{display:flex;align-items:center;gap:8px;color:#CED4DA}
