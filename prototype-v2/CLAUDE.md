@@ -217,3 +217,6 @@
 - Jobs: employer CTA moved from the bottom (.jb3-foot) to directly under the header (.jb3-hire compact card, data-empopen unchanged).
 - Connect: square-pen "New message" button in the header (.cwc-new) -> .ncm sheet: To: searches CW.rows (directory, with Connected / Requested / Not connected pills) and existing threads; email/phone -> "Invite <addr> to Caravan" (editable invMsg, send opens mailto:/sms:, Copy invite link). Connected member -> cwMessage(id, draft) (cwMessage gained a draft arg -> S.greet); not connected -> Send connection request / Accept. cwPaint repaints the sheet. Lucide square-pen added to LC.
 - CSS redesign/99+48z-post-hire-compose.css. Backup backups/src-pre180.html. Not deployed live (Raj asked for GitHub only).
+
+## Pass 181 (Dec 6, 2026)
+- Profile > Your listings inverted: white section, near-black text outside; listing rows (.uls-row) solid #0A0A0A cards (#262626 border, #171717 hover), white titles, #D4D4D4 meta, dark-surface status pills (Live green / In review yellow / Not approved red / Sold-Closed dashed), white Open/Manage/View pill buttons. Group counts as light pills. No tabs exist (Events / Roles / Marketplace are grouped lists); no markup change. CSS redesign/99+49z-listings-inverted.css (#uls-sec scoped, no shared card classes touched). 28 text items >= 4.5:1.
