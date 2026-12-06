@@ -230,3 +230,8 @@
 - Subnav search standardized: search is the first (leftmost) item in every subnav row; >=50% of the row from 768px up; full width under 768px (other controls wrap below / scroll sideways). 40px tall everywhere.
 - Markup: Jobs + Events .jb3-f now = <label class="jb3-q"> + <div class="jb3-fx"> (other controls). Messages .mdw-pick-tools / .mtop: label.msearch moved before .seg.mtabs (old row-reverse overridden to row).
 - CSS redesign/99+51z-subnav-search.css. Market .cb-row wraps 768–1023 so the 50% search fits. Checked with ~/t/t183.py at 1440/1024/768/375: first, 40px, no overflow, no errors. Backup backups/src-pre183.html.
+
+## Pass 184 (Dec 6, 2026)
+- Market + Food & Nightlife use searchWithFilterBar(o) (cbBar with menu:true; the shared SearchWithFilterBar). Row = search (flex 1, min-width 0) + 40px square filter icon (sliders-horizontal, aria-label "Filter results", count badge + tinted state when filters are on) + page action (+ Sell; icon-only on phones). Quick-pill strip removed; categories (Food: All/Food/Nightlife, Deals & Perks, niches) live in the menu with the sub-filters and sort.
+- Menu: popover anchored right under the icon from 768px; bottom sheet (fixed, scrim, sticky header Filters + Reset all + close, sticky "Show N results") under 768px. Click outside / Escape / Show results close it; choices re-render and focus returns to the same control. Reset all keeps the search text (data-cbkeepq).
+- Active chips under the row only when something is on; "Remove X filter" labels; Clear all from 2 chips. CSS redesign/99+52z-search-filter-bar.css. Tests ~/t/t184.py, t184b.py (1280/768/375/320: row 40px, no page overflow, popover right edge = icon right edge). Backup backups/src-pre184.html. Events/Jobs bars unchanged.

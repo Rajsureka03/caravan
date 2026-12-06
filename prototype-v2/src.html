@@ -12268,7 +12268,7 @@ function spMarketView() {
   SP.mkc = 'all';   // Dec 2, 2026: no category pills
   const all = spItems(), B = spMkFilter(all), L = nfApply('market', B), cats = SP_MKF;
   const CB = cbParts('market', B);   // Pass 109: compact bar
-  return `<div class="sp-view">${spH1()}${cbBar({ p: 'market', k: 'mq', pills: CB.pills, panel: CB.panel, act: CB.act, n: CB.n,
+  return `<div class="sp-view">${spH1()}${cbBar({ p: 'market', k: 'mq', pills: CB.pills, panel: CB.panel, act: CB.act, n: CB.n, menu: true, count: L.length,
       action: `<button type="button" class="cb-act" data-spmpost="sell">${spSvg(SPI.plus, 15)}<span>Sell</span></button>`, wide: spWideCtl() })}${mkReviewBar()}
     ${spCountLine(L.length, 'listing', SP.mkc !== 'all' ? (SP_MKF.find(c => c[0] === SP.mkc) || [0, ''])[1] : '', 'mk')}
     <div class="sp-scroll"><div class="sp-rows sp-rows-mk">${L.length ? L.map(it => spItemCard(it, all.indexOf(it))).join('') : nfEmpty('market') || spEmpty('Nothing listed here yet', 'Try another category, or list something in one line above.', 'mk')}</div></div></div>`;
@@ -12578,7 +12578,7 @@ function spFoodView() {
     <header class="sp-fhead"><h1 class="sp-h1">Food &amp; Nightlife</h1><span class="fd-info"><button type="button" class="fd-info-b" data-fdinfo aria-label="About Food &amp; Nightlife picks and deals" aria-expanded="false" aria-describedby="fd-tip"><svg class="lucide" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button><span class="fd-tip" id="fd-tip" role="tooltip"><b>What’s coming</b>Personalized picks and partner discounts are on the way.<br><b>Today</b><b class="fd-tip-k">Deals &amp; Perks</b> shows verified student discounts.</span></span>${slLine(SLOC ? slWhere(slFar(c)) : c.key ? 'Curated for ' + where : 'Spots near ' + where)}</header>${slSlot()}
 
     ${(() => { const CB = cbParts('food', B.concat(B2)), act = (SP.fdp !== 'all' ? [[SP.fdp === 'food' ? 'Food' : 'Nightlife', 'data-spfdp="all"']] : []).concat(Object.keys(SP_FDX).filter(on).map(k => [SP_FDX[k], `data-spfd2="${k}"`]), SP.fpkPerks ? [] : CB.act);   // Pass 109: compact bar
-      return cbBar({ p: 'food', k: SP.fpkPerks ? '' : 'fq', pills: `<span class="sp-seg cb-seg" role="group" aria-label="Food or nightlife">${seg}</span>` + fpkPerksPill() + (SP.fpkPerks ? '' : CB.pills), panel: SP.fpkPerks ? '' : CB.panel, act, n: CB.n, wide: spWideCtl() }); })()}
+      return cbBar({ p: 'food', k: SP.fpkPerks ? '' : 'fq', pills: `<span class="sp-seg cb-seg" role="group" aria-label="Food or nightlife">${seg}</span>` + fpkPerksPill() + (SP.fpkPerks ? '' : CB.pills), panel: SP.fpkPerks ? '' : CB.panel, act, n: CB.n, menu: true, count: SP.fpkPerks ? null : total, wide: spWideCtl() }); })()}
     ${SP.fpkPerks ? '' : spCountLine(total, 'spot', active ? label : '', 'fd')}
     <div class="sp-scroll"><div class="sp-rows">${SP.fpkPerks ? fpkPerksView(c) : spSavedRail() + none + fpkRail(c) + curated + nearH}${SP.fpkPerks ? '' : !L.length && !near.length ? nfEmpty('food') || spEmpty(active ? 'No spots match these filters' : 'No spots yet', active ? 'Turn a filter off or reset to see everything.' : 'Pick a city in your profile to see curated picks.', 'fd') : ''}</div></div></div>`;
 }
@@ -19276,6 +19276,7 @@ function cbParts(p, base) {   // the niche filter pieces from nfBar, split into 
   return { pills: fy + chips, panel: subs, act, n: nfSubOn(p).length + (v.sort !== 'rel' ? 1 : 0) };
 }
 function cbBar(o) {   // { p, k (search key or ''), pills, panel, act: [[label, attrs]], n, action, wide }
+  if (o.menu) return searchWithFilterBar(o);
   const open = !!(SP.cbOpen[o.p] && o.panel), q = o.k ? String(SP[o.k] || '').trim() : '', act = (o.act || []).slice();
   if (q) act.push(['“' + q.slice(0, 40) + '”', `data-srchx="${o.k}"`]);
   return `<section class="cb" data-cb="${o.p}" aria-label="Search and filters">
@@ -19285,17 +19286,51 @@ function cbBar(o) {   // { p, k (search key or ''), pills, panel, act: [[label, 
     ${act.length ? `<div class="cb-active" role="group" aria-label="Active filters">${act.map(a => `<button type="button" class="cb-chip" ${a[1]} aria-label="Remove filter: ${esc(a[0])}">${esc(a[0])}<span aria-hidden="true">×</span></button>`).join('')}<button type="button" class="cb-clear" data-cbclear="${o.p}">Clear all</button></div>` : ''}
   </section>`;
 }
+// ===== Pass 184 (Dec 6, 2026, Raj): SearchWithFilterBar for Market and Food & Nightlife =====
+// One row: search (fills the row) + a square filter icon right next to it (count badge when anything is on) + the page action.
+// No quick-pill strip: every category, sort and option lives in the filter menu (bottom sheet under 768px, popover anchored
+// under the button from 768px). Active filters show as removable chips under the row; "Clear all" appears from 2 chips.
+function searchWithFilterBar(o) {   // same options as cbBar, plus menu: true, count (results for the Show button)
+  const open = !!SP.cbOpen[o.p], q = o.k ? String(SP[o.k] || '').trim() : '', act = (o.act || []).slice(), nOn = act.length;
+  if (q) act.push(['“' + q.slice(0, 40) + '”', `data-srchx="${o.k}"`]);
+  const body = (o.pills ? `<div class="nf-grp cb-quick" role="group" aria-label="Categories"><span class="nf-gl">Categories</span>${o.pills}</div>` : '') + (o.panel || '');
+  const show = o.count == null ? 'Show results' : `Show ${Number(o.count).toLocaleString('en-US')} result${o.count === 1 ? '' : 's'}`;
+  return `<section class="cb cb-menu" data-cb="${o.p}" aria-label="Search and filters">
+    <div class="cb-row">${o.k ? spSrch(o.k) : '<span class="cb-grow"></span>'}<div class="cb-fwrap"><button type="button" class="cb-ft cb-ic${nOn ? ' on' : ''}" data-cbtog="${o.p}" aria-expanded="${open}" aria-haspopup="dialog" aria-controls="cb-panel-${o.p}" aria-label="Filter results${nOn ? ', ' + nOn + ' on' : ''}">${spSvg('sliders-horizontal', 18)}${nOn ? `<span class="cb-ic-n num" aria-hidden="true">${nOn}</span>` : ''}</button>
+      <div class="cb-panel cb-pop" id="cb-panel-${o.p}" role="dialog" aria-label="Filters"${open ? '' : ' hidden'}>
+        <div class="cb-pop-h"><b>Filters</b><button type="button" class="cb-reset" data-cbclear="${o.p}" data-cbkeepq${nOn ? '' : ' disabled'}>Reset all</button><button type="button" class="cb-pop-x" data-cbtog="${o.p}" aria-label="Close filters">${spSvg('x', 16)}</button></div>
+        <div class="cb-pop-b">${body}</div>
+        <div class="cb-pop-f"><button type="button" class="cb-apply" data-cbtog="${o.p}">${show}</button></div>
+      </div></div>${o.action || ''}${o.wide || ''}</div>
+    ${act.length ? `<div class="cb-active" role="group" aria-label="Active filters">${act.map(a => `<button type="button" class="cb-chip" ${a[1]} aria-label="Remove ${esc(a[0])} filter">${esc(a[0])}<span aria-hidden="true">×</span></button>`).join('')}${act.length > 1 ? `<button type="button" class="cb-clear" data-cbclear="${o.p}">Clear all</button>` : ''}</div>` : ''}
+  </section>`;
+}
+function cbMenuClose(p, focusBtn) { SP.cbOpen[p] = false; const pn = document.getElementById('cb-panel-' + p); if (pn) pn.hidden = true;
+  document.querySelectorAll(`.cb-ic[data-cbtog="${p}"]`).forEach(b => { b.setAttribute('aria-expanded', 'false'); if (focusBtn) b.focus({ preventScroll: true }); });
+  document.documentElement.classList.remove('cb-sheet-on'); }
+document.addEventListener('pointerdown', e => {   // click outside closes the menu
+  const pn = document.querySelector('.cb-menu .cb-pop:not([hidden])'); if (!pn) return;
+  if (e.target.closest && e.target.closest('.cb-fwrap')) return; cbMenuClose(pn.id.replace('cb-panel-', ''), false); }, true);
+document.addEventListener('click', e => {   // inside the menu: keep it open across the re-render and put focus back on the same control
+  const b = e.target.closest && e.target.closest('.cb-pop button'); if (!b || b.hasAttribute('data-cbtog')) return;
+  const a = [...b.attributes].find(x => /^data-(nf|sp|cb)/.test(x.name)); if (!a) return; const sel = `.cb-pop [${a.name}="${(a.value || '').replace(/"/g, '\\"')}"]`;
+  setTimeout(() => { const n = document.querySelector(sel) || document.querySelector('.cb-pop:not([hidden]) .cb-pop-x'); if (n) n.focus({ preventScroll: true }); }, 0); }, true);
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const pn = document.querySelector('.cb-menu .cb-pop:not([hidden])'); if (!pn) return;
+  e.preventDefault(); e.stopPropagation(); cbMenuClose(pn.id.replace('cb-panel-', ''), true); }, true);
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-cbtog],[data-cbclear]'); if (!t || !t.closest('.sp')) return; e.preventDefault(); e.stopPropagation();
+  if (t.dataset.cbtog && t.closest('.cb-menu')) { const p = t.dataset.cbtog; if (SP.cbOpen[p]) { cbMenuClose(p, true); return; } SP.cbOpen[p] = true; const pn = document.getElementById('cb-panel-' + p); if (pn) pn.hidden = false;
+    document.querySelectorAll(`.cb-ic[data-cbtog="${p}"]`).forEach(b => b.setAttribute('aria-expanded', 'true')); if (innerWidth < 768) document.documentElement.classList.add('cb-sheet-on');
+    const f = pn && pn.querySelector('.cb-pop-b button'); if (f) f.focus({ preventScroll: true }); return; }
   if (t.dataset.cbtog) { const p = t.dataset.cbtog, on = !SP.cbOpen[p]; SP.cbOpen[p] = on; const pn = document.getElementById('cb-panel-' + p); if (pn) pn.hidden = !on; t.setAttribute('aria-expanded', String(on));
     if (on && typeof mfSet === 'function') { mfSet(true); MFO.auto = false; } if (on) { const f = pn && pn.querySelector('button'); if (f) f.focus({ preventScroll: true }); } return; }
   const p = t.dataset.cbclear;
   if (NF_PAGES[p]) { const v = nfV(p); NF.v[p] = { fy: false, t: [], all: false, open: v.open, sub: {}, sort: 'rel' }; try { nfUrl(); } catch (x) {} }
-  ({ events: ['eq'], market: ['mq'], food: ['fq'], jobs: ['jq'] }[p] || []).forEach(k => { SP[k] = ''; });
+  if (!t.hasAttribute('data-cbkeepq')) ({ events: ['eq'], market: ['mq'], food: ['fq'], jobs: ['jq'] }[p] || []).forEach(k => { SP[k] = ''; });
   if (p === 'events') SP.intl = false;
   if (p === 'food') { SP.fdp = 'all'; SP.fd = {}; }
   if (p === 'jobs') { SPJ.ty = 'all'; SPJ.visa = 'all'; SPJ.n = 40; try { spjUrl(); } catch (x) {} }
-  spRefresh(); const s = document.querySelector('.cb-row input'); if (s) s.focus({ preventScroll: true });
+  spRefresh(); if (t.closest('.cb-pop')) return; const s = document.querySelector('.cb-row input'); if (s) s.focus({ preventScroll: true });
 }, true);
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const pn = e.target && e.target.closest && e.target.closest('.cb-panel'); if (!pn) return;
   const p = pn.id.replace('cb-panel-', ''); SP.cbOpen[p] = false; pn.hidden = true; const b = document.querySelector(`[data-cbtog="${p}"]`); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); } });
