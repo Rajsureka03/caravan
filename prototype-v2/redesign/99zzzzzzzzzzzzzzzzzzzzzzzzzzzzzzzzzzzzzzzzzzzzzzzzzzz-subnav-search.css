@@ -1,0 +1,31 @@
+/* Pass 183 (Dec 6, 2026, Raj): one subnav rule — the search is the left-most item of a page's subnav row and takes at
+   least half of it (768px and up); other controls sit to its right and scroll sideways instead of squeezing it. Under
+   768px the search is a full-width row of its own with the controls underneath. Search box stays 40px (Pass 170). */
+/* Events + Jobs: the filter row becomes its own full-width row under the title / view tabs */
+.jb3-bar:not(#_x) .jb3-f:not(#_y){flex:1 0 100%!important;width:100%!important;margin-left:0!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:12px!important;min-width:0!important}
+.jb3-bar:not(#_x) .jb3-f:not(#_y)>.jb3-q{order:0!important;flex:1 0 50%!important;min-width:50%!important;width:auto!important;max-width:none!important}
+.jb3-bar:not(#_x) .jb3-f:not(#_y)>.jb3-fx{order:1!important;flex:0 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important;gap:8px!important;overflow-x:auto!important;scrollbar-width:none!important;padding:2px 0!important}
+.jb3-bar:not(#_x) .jb3-f:not(#_y)>.jb3-fx::-webkit-scrollbar{display:none}
+.jb3-bar:not(#_x) .jb3-f:not(#_y)>.jb3-fx>*{flex:none!important}
+/* Connect */
+.cwc-bar:not(#_x):not(#_y){display:flex!important}
+.cwc-bar:not(#_x):not(#_y)>.cwc-q{flex:0 0 50%!important;min-width:50%!important;width:50%!important;max-width:none!important}
+/* Messages: search first, tabs (and Calls) to its right */
+:is(.mdw-pick-tools,.mtop):not(#_x):not(#_y){display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important}
+:is(.mdw-pick-tools,.mtop):not(#_x):not(#_y)>.msearch{order:0!important;flex:1 0 50%!important;min-width:50%!important;width:auto!important;margin:0!important}
+:is(.mdw-pick-tools,.mtop):not(#_x):not(#_y)>:not(.msearch){order:1!important;flex:0 1 auto!important;min-width:0!important;overflow-x:auto!important;scrollbar-width:none!important}
+/* phones: search full width on top, controls underneath */
+@media (max-width:767px){
+  .jb3-bar:not(#_x) .jb3-f:not(#_y),:is(.mdw-pick-tools,.mtop):not(#_x):not(#_y){flex-wrap:wrap!important;gap:8px!important}
+  .jb3-bar:not(#_x) .jb3-f:not(#_y)>.jb3-q,:is(.mdw-pick-tools,.mtop):not(#_x):not(#_y)>.msearch,.cwc-bar:not(#_x):not(#_y)>.cwc-q{flex:1 0 100%!important;min-width:100%!important;width:100%!important}
+  .jb3-bar:not(#_x) .jb3-f:not(#_y)>.jb3-fx,:is(.mdw-pick-tools,.mtop):not(#_x):not(#_y)>:not(.msearch){flex:1 0 100%!important;max-width:100%!important}
+}
+/* fixes after the first check */
+:is(.mdw-pick-tools,.mtop):not(#_x):not(#_y){flex-direction:row!important}
+:is(.mdw-pick-tools,.mtop):not(#_x):not(#_y)>.msearch{height:40px!important;min-height:40px!important;box-sizing:border-box!important}
+@media (min-width:768px){.cb-row:not(#_x):not(#_y)>.sp-srch{flex:1 0 50%!important;min-width:50%!important}}
+@media (max-width:767px){
+  .cb-row:not(#_x):not(#_y){flex-wrap:wrap!important}
+  .cb-row:not(#_x):not(#_y)>.sp-srch{flex:1 0 100%!important;min-width:100%!important;width:100%!important;order:-1!important}
+}
+@media (min-width:768px) and (max-width:1023px){.cb-row:not(#_x):not(#_y){flex-wrap:wrap!important;row-gap:8px!important}}

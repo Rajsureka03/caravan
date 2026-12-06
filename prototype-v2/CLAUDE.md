@@ -220,3 +220,13 @@
 
 ## Pass 181 (Dec 6, 2026)
 - Profile > Your listings inverted: white section, near-black text outside; listing rows (.uls-row) solid #0A0A0A cards (#262626 border, #171717 hover), white titles, #D4D4D4 meta, dark-surface status pills (Live green / In review yellow / Not approved red / Sold-Closed dashed), white Open/Manage/View pill buttons. Group counts as light pills. No tabs exist (Events / Roles / Marketplace are grouped lists); no markup change. CSS redesign/99+49z-listings-inverted.css (#uls-sec scoped, no shared card classes touched). 28 text items >= 4.5:1.
+
+## Pass 182 (Dec 6, 2026)
+- Messages: conversation rows (not Ask Caravan) swipe left (pointer events: touch, pen, mouse drag) to reveal Report (grey) and Block (red); no Delete. The list had no visible Report/Block/Delete buttons to remove (block/report lived in the thread header ⋯ sheet, still there). Threshold half of 152px tray; one open at a time; tap elsewhere / scroll / Escape / swipe back closes; tap on an open row closes it instead of opening the chat; vertical drags stay native (touch-action pan-y); data-psw-skip stops page swipe.
+- safetySheet(n, opener, start): start report (reason form) or block (confirm). Block = local blocked list + thread removed + lvLoad skips blocked names; calls rpc block_user / report_user when sql/182_block_and_report_members.sql is applied (NOT applied: asks Raj). Lucide flag + ban added. CSS redesign/99+50z-msg-swipe.css. Backup backups/src-pre182.html.
+- Pass 182 SQL applied Dec 6 (Raj, SQL editor). Verified: user_blocks + user_reports (RLS on), block_user/unblock_user/report_user (authenticated only), send_message raises blocked; test block in a rolled-back transaction worked.
+
+## Pass 183 (Dec 6, 2026)
+- Subnav search standardized: search is the first (leftmost) item in every subnav row; >=50% of the row from 768px up; full width under 768px (other controls wrap below / scroll sideways). 40px tall everywhere.
+- Markup: Jobs + Events .jb3-f now = <label class="jb3-q"> + <div class="jb3-fx"> (other controls). Messages .mdw-pick-tools / .mtop: label.msearch moved before .seg.mtabs (old row-reverse overridden to row).
+- CSS redesign/99+51z-subnav-search.css. Market .cb-row wraps 768–1023 so the 50% search fits. Checked with ~/t/t183.py at 1440/1024/768/375: first, 40px, no overflow, no errors. Backup backups/src-pre183.html.
