@@ -1,0 +1,41 @@
+/* Pass 191 (Dec 7, 2026, Raj): the three Profile-page cards are white with black text and solid black buttons, in light and
+   dark appearance. Scoped by id: Your profile (#pfp-profile .pf-grp + the details form #prof-form), Phone & invites
+   (#nt-pf, #msgi-sec, #invite) and Your university (#pfu-sec). Nothing else on the page changes.
+   Tokens: card #FFFFFF, border #E5E7EB, text #000000 / secondary #374151, input border #D1D5DB, placeholder #6B7280,
+   button #000000 → hover #1F2937, button text #FFFFFF. */
+html body .sp :is(#pfp-profile .pf-grp,#prof-form,#nt-pf,#msgi-sec,#invite,#pfu-sec):not(#_x):not(#_y){background:#FFFFFF!important;border:1px solid #E5E7EB!important;color:#000000!important;box-shadow:none!important}
+/* all non-button text black (secondary copy #374151) */
+html body .sp :is(#pfp-profile .pf-grp,#prof-form,#nt-pf,#msgi-sec,#invite,#pfu-sec) :is(h1,h2,h3,h4,legend,label,b,strong,p,span,small,li,a:not(.btn):not(.sp-cta),div,summary,.field,.mini-h,.er-m,.er-head):not(button *):not(.cv-pill):not(.pf-row-ic):not(#_x):not(#_y){color:#000000!important}
+html body .sp :is(#pfp-profile .pf-grp,#prof-form,#nt-pf,#msgi-sec,#invite,#pfu-sec) :is(.hint,.nt-lead,.inv-why,.er-head p,.msgi-hint,.pfu-msg,.pfu-more,.pfu-none,.nt-ck span,.er-m span,.pfu-cur span,.mini-h span,.nt-st):not(button *):not(#_x):not(#_y){color:#374151!important}
+html body .sp #pfp-profile .pf-grp :is(.pf-row,.pf-row-t,.pf-row-v):not(#_x):not(#_y){color:#000000!important}
+html body .sp #pfp-profile .pf-grp :is(.pf-row-l,.pf-row-v.empty,.pf-row-ic,.pf-row-chev):not(#_x):not(#_y){color:#374151!important}
+html body .sp #pfp-profile .pf-grp .pf-row+.pf-row::before{background:#E5E7EB!important}
+html body .sp #pfp-profile .pf-grp .pf-row:not(#_x):hover{background:#F9FAFB!important}
+html body .sp #pfp-profile .pf-grp .pf-row:not(#_x):focus-visible{outline:2px solid #000000!important;outline-offset:-2px!important}
+html body .sp .pfu-ic:not(#_x){background:#F3F4F6!important;color:#000000!important}
+/* inputs, textareas, selects, the typeahead */
+html body .sp :is(#prof-form,#nt-pf,#msgi-sec,#invite,#pfu-sec) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select):not(#_x):not(#_y){background:#FFFFFF!important;border:1px solid #D1D5DB!important;color:#000000!important;-webkit-text-fill-color:#000000!important;caret-color:#000000!important;box-shadow:none!important;opacity:1!important}
+html body .sp :is(#prof-form,#nt-pf,#msgi-sec,#invite,#pfu-sec) :is(input,textarea)::placeholder{color:#6B7280!important;-webkit-text-fill-color:#6B7280!important;opacity:1!important}
+html body .sp :is(#prof-form,#nt-pf,#msgi-sec,#invite,#pfu-sec) :is(input,textarea,select):not(#_x):focus-visible{outline:2px solid #000000!important;outline-offset:1px!important;border-color:#000000!important}
+html body .sp :is(#prof-form,#nt-pf,#msgi-sec,#invite,#pfu-sec) :is(input,textarea):is(:-webkit-autofill,:autofill){-webkit-text-fill-color:#000000!important;-webkit-box-shadow:0 0 0 1000px #FFFFFF inset!important;box-shadow:0 0 0 1000px #FFFFFF inset!important}
+html body .sp :is(#prof-form,#nt-pf,#msgi-sec,#invite,#pfu-sec) input[readonly]:not(#_x):not(#_y){background:#F9FAFB!important;color:#000000!important;-webkit-text-fill-color:#000000!important}
+html body .sp :is(#prof-form,#nt-pf,#msgi-sec,#invite,#pfu-sec) :is(option,optgroup){background:#FFFFFF!important;color:#000000!important}
+html body .sp #pfu-sec .pfu-ghost:not(#_x){background:#FFFFFF!important;color:#9CA3AF!important}
+html body .sp #pfu-sec .pfu-box input:not(#_x):not(#_y):not(#_z){background:transparent!important}
+html body .sp #pfu-sec .pfu-list:not(#_x){background:#FFFFFF!important;border-color:#D1D5DB!important}
+html body .sp #pfu-sec .pfu-list li:not(#_x) :is(b){color:#000000!important}
+html body .sp #pfu-sec .pfu-list li:not(#_x) span{color:#374151!important}
+html body .sp #pfu-sec .pfu-list li:is(:hover,[aria-selected="true"]):not(#_x){background:#F3F4F6!important}
+html body .sp :is(#nt-pf,#msgi-sec,#invite) input[type=checkbox]{accent-color:#000000}
+/* buttons: solid black, white text and icons */
+html body .sp :is(#prof-form,#nt-pf,#msgi-sec,#invite,#pfu-sec) :is(button,.btn,a.sp-cta,a.sp-sec):not(.pfu-list *):not(#_x):not(#_y){background:#000000!important;border:1px solid #000000!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;box-shadow:none!important}
+html body .sp :is(#prof-form,#nt-pf,#msgi-sec,#invite,#pfu-sec) :is(button,.btn,a.sp-cta,a.sp-sec):not(.pfu-list *):not(#_x):not(#_y) *{color:#FFFFFF!important}
+html body .sp :is(#prof-form,#nt-pf,#msgi-sec,#invite,#pfu-sec) :is(button,.btn,a.sp-cta,a.sp-sec):not(.pfu-list *):not(:disabled):not(#_x):not(#_y):hover{background:#1F2937!important;border-color:#1F2937!important}
+html body .sp :is(#prof-form,#nt-pf,#msgi-sec,#invite,#pfu-sec) :is(button,.btn,a.sp-cta,a.sp-sec):not(#_x):focus-visible{outline:2px solid #000000!important;outline-offset:2px!important}
+html body .sp :is(#prof-form,#nt-pf,#msgi-sec,#invite,#pfu-sec) :is(button,.btn):disabled:not([data-sent]):not(#_x):not(#_y){background:#4B5563!important;border-color:#4B5563!important;color:#FFFFFF!important;cursor:not-allowed}
+/* toggles (Looking for chips, Text / WhatsApp choice): off = white with a black outline, on = solid black */
+html body .sp :is(#prof-form,#nt-pf) :is(button[aria-pressed="false"],button[role="radio"][aria-checked="false"]):not(#_x):not(#_y){background:#FFFFFF!important;color:#000000!important;-webkit-text-fill-color:#000000!important;border-color:#000000!important}
+html body .sp :is(#prof-form,#nt-pf) :is(button[aria-pressed="false"],button[role="radio"][aria-checked="false"]):not(#_x):not(#_y) *{color:#000000!important}
+html body .sp :is(#prof-form,#nt-pf) :is(button[aria-pressed="false"],button[role="radio"][aria-checked="false"]):not(#_x):not(#_y):hover{background:#F3F4F6!important}
+/* inner wrappers carry no dark fill of their own */
+html body .sp :is(#pfp-profile .pf-grp,#prof-form,#nt-pf,#msgi-sec,#invite,#pfu-sec) :is(form,fieldset,label,div,p,span,ul,li,details,summary,.field,.nt-ck,.nt-opts,.nt-verify,.er-row,.msgi-form,.inv-link,.inv-share,.inv-form):not(button):not(button *):not(.cv-pill):not(.pfu-list):not(.pfu-list *):not(.pfu-ghost):not(.pfu-ic):not(.pf-row):not(.msgi-ic):not(.er-ic):not(#_x):not(#_y){background:transparent!important}

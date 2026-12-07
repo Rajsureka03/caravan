@@ -278,4 +278,17 @@
 - Invites are ephemeral: no invited list, no "N invited", no localStorage 'caravan2.invites' (deleted on load), passport tile "People invited" replaced by "Stamps collected". Text / email invites clear the field and don't re-render the page.
 - invFlash(form, label): the clicked button shows "Text Sent" / "Invite Sent" (or "Opened in Messages" / "Opened in Mail" when the phone's app opens instead) for 800 ms, disabled (no double send), then resets; polite live region per form; timers in INV_T, cleared on pagehide and when re-flashed.
 - Server unchanged: event-mail app_invite still logs sender + SHA-256 contact_hash (no address) for the 10/day and once-a-week limits and opt-outs.
-- spProfileView now console.error()s if profile() throws. Tests ~/t/t189.py. Backup backups/src-pre189.html. Not deployed.
+- spProfileView now console.error()s if profile() throws. Tests ~/t/t189.py. Backup backups/src-pre189.html. Deployed Dec 7 (live md5 f899a982a2e0); on GitHub a29ea03.
+
+## Pass 190 (Dec 7, 2026)
+- Profile & Settings: header (avatar, name, school · line, badges, counts) + one horizontal tablist PF_TABS = Passport | Profile | Settings | University (pill active state, scrolls sideways, never wraps; arrows/Home/End; ?pt= in the URL, restored on reload; default Profile; old 'reach' → Profile). Pass 188 back rows / no-tab layout replaced.
+- Profile tab: Name / About / Languages rows (open #prof-form) + Phone number row (focuses #nt-num) + .pf-reach (phone number block, WhatsApp/iMessage, invites). Settings tab: appearance, feed prefs, alerts, Event accounts (Eventbrite, campus feeds, Meetup & Campus Labs), account. "Where you live": hero route and the "Where you're from and live" row removed.
+- University tab (pfUniSec / PFU): current school from sign-up (S.uni[0]) + other schools; Edit → inline combobox over SCHOOLS (same matching as sign-up), listbox + inline completion ghost, ArrowUp/Down, Enter picks then saves, Tab completes, Esc closes list then cancels; Save replaces S.uni[0] (keeps status and other schools) + save().
+- Market: "Your listings" (#uls-sec) rows are platform cards (white, #E9ECEF, 20px radius, 16px padding, 16/600 title, 13px meta, 24px grid; dark variant). Pass 181 inverted CSS moved to backups/listings-inverted.css.pass181. Market item cards already used fcCard; added the shared hover/focus ring to clickable .fc cards.
+- CSS redesign/99+57z-profile-tabs-uni-cards.css (+ Pass 188 file trimmed). Test ~/t/t190.py, t190d.py. Backup backups/src-pre190.html.
+- Pass 190 deployed Dec 7 (live md5 4f9f34b4bcc2).
+
+## Pass 191 (Dec 7, 2026)
+- White cards on Profile: Your profile (#pfp-profile .pf-grp, #prof-form), Phone & invites (#nt-pf, #msgi-sec, #invite), Your university (#pfu-sec). White #FFFFFF, border #E5E7EB, text #000 (secondary #374151), inputs white / #D1D5DB / black text / #6B7280 placeholder (autofill too), typeahead list white. Buttons solid #000, white text+icons, hover #1F2937, focus ring black; disabled #4B5563 except the 800 ms "Sent" state (stays black). Toggles (Looking for, Text/WhatsApp) off = white + black outline, on = black. Inner wrappers forced transparent (the phone block's labels had black fills). Status pills keep their colours.
+- Was: #nt-pf, #invite and #pfu-sec rendered black with near-black text (1.0–1.8:1). Now 0 elements under 4.5:1 (~/t/t191a.py). CSS redesign/99+58z-profile-white-cards.css.
+- Pass 191 deployed Dec 7 (live md5 1c9cd2c28859). Passes 190-191 not yet on GitHub (last push a29ea03).

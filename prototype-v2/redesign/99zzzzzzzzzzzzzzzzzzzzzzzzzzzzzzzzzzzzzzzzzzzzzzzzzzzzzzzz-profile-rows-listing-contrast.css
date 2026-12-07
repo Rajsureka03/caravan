@@ -1,12 +1,10 @@
 /* Pass 188 (Dec 7, 2026, Raj)
-   1) Profile, WhatsApp-style: centred avatar + name, then full-width grouped rows (details, then navigation). No tab bar;
-      Phone & invites / Passport / Settings open with a "‹ Profile" back row. The edit form opens from a details row.
+   1) Profile, WhatsApp-style: centred avatar + name, then full-width grouped rows (details, then navigation). (Pass 190: tab bar back; see -profile-tabs-uni.css) The edit form opens from a details row.
    2) Market listing forms (Sell drawer form.mkf, older Sell sheet .lst, Your listings): text on dark fields is always
       light (#F8F9FA on #0B0B0D–#2C2C2E ≈ 15–19:1), placeholders #ADB5BD (≈ 8:1), also when typed, focused, disabled,
       invalid or browser-autofilled; dropdown options dark with light text; labels on the white drawer are dark. */
 /* ---------- 1) Profile ---------- */
 html.sp-on body .sp .prof.pf-on .pf-hero:not(#_x):not(#_y){flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:10px!important;padding:24px 16px 18px!important;border:0!important;border-radius:0!important;background:transparent!important}
-.prof.pf-on:not([data-pfv="profile"]) .pf-hero{display:none!important}
 html.sp-on body .sp .prof.pf-on .pf-av:not(#_x){position:relative!important;margin:0 auto!important}
 html.sp-on body .sp .prof.pf-on .pf-av .avatar:not(#_x){width:112px!important;height:112px!important;font-size:36px!important}
 html.sp-on body .sp .prof.pf-on .pf-av-edit:not(#_x){position:absolute!important;right:0!important;bottom:2px!important;width:36px!important;height:36px!important;border-radius:999px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:#212529!important;border:2px solid #FFFFFF!important;color:#FFFFFF!important;cursor:pointer!important}
@@ -32,12 +30,6 @@ html.sp-on body .sp .prof.pf-on .pf-badges:not(#_x){justify-content:center!impor
 html.sp-on body .sp .prof.pf-on #prof-form.pf-editform:not(#_x){display:block!important}
 html.sp-on body .sp .prof.pf-on #prof-form.pf-editform[hidden]:not(#_x){display:none!important}
 .prof.pf-on .pf-panel[data-pfp="profile"] .pf-col .sheet{border-radius:14px!important;border:1px solid #E9ECEF!important;box-shadow:none!important}
-.pf-back{display:flex;align-items:center;gap:8px;margin:4px 0 12px}
-.pf-back h2{margin:0;font:700 20px/1.2 "Figtree",system-ui,sans-serif;color:#18191B}
-.pf-backb{display:inline-flex;align-items:center;gap:2px;height:36px;padding:0 10px 0 4px;border:0;border-radius:999px;background:transparent;color:#343A40;font:600 14px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
-.pf-backb:hover{background:#F1F3F5}
-.pf-backb:focus-visible{outline:2px solid #212529;outline-offset:2px}
-.pf-panel:not([data-pfp="profile"])>.pf-back{grid-column:1/-1}
 /* Phone & invites: tighter after the shorter copy */
 html.sp-on body .sp #msgi-sec .er-head p:not(#_x),html.sp-on body .sp #nt-pf .nt-lead:not(#_x),html.sp-on body .sp #invite .inv-why:not(#_x){margin:2px 0 10px!important;max-width:60ch}
 /* Your listings now sits on Market */

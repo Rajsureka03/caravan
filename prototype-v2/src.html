@@ -13441,81 +13441,140 @@ document.addEventListener('submit', async e => {
 // into: a hero bar (avatar, name, email · since, from → now, badges, counts, Edit details, ⋯), four tabs
 // (Profile | Passport | Phone & invites | Settings) and two-column grids on computers. Pass 188: no tabs, WhatsApp-style rows. Nothing is re-created, so saving,
 // photo upload, schools, alerts, invites, feed preferences, event accounts and log out keep working unchanged.
-const PF_TABS = [['profile', 'Profile'], ['passport', 'Passport'], ['reach', 'Phone & invites'], ['settings', 'Settings']];
+// ===== Pass 190 (Dec 7, 2026, Raj): Profile & Settings = header + one horizontal tab bar + 4 sections =====
+// Passport | Profile (name, about, languages, phone, WhatsApp + invites) | Settings (preferences + event accounts + account)
+// | University (last; inline typeahead editor over the sign-up SCHOOLS list). The tab is kept in the address (?pt=).
+// "Where you live" (city / hometown route) is not shown anywhere on this page. Older links to 'reach' land on Profile.
+const PF_TABS = [['passport', 'Passport'], ['profile', 'Profile'], ['settings', 'Settings'], ['uni', 'University']];
+const pfTabFromUrl = () => { try { const v = new URLSearchParams(location.search).get('pt'); return PF_TABS.some(t => t[0] === v) ? v : null; } catch (x) { return null; } };
 function pfShow(t, focus) {
+  if (t === 'reach') t = 'profile';
   if (!PF_TABS.some(x => x[0] === t)) t = 'profile'; SP.pft = t;
+  document.querySelectorAll('.pf-tabs [role="tab"]').forEach(b => { const on = b.dataset.pft === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on) { if (focus) b.focus(); try { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (x) {} } });
   document.querySelectorAll('.pf-panel').forEach(p => { p.hidden = p.dataset.pfp !== t; });
-  const prof = document.querySelector('.prof.pf-on'); if (prof) prof.dataset.pfv = t;   // the header shows on Profile only
-  if (focus) { const f = t === 'profile' ? document.querySelector(`.pf-rows [data-pfgo="${focus === true ? '' : focus}"]`) || document.querySelector('.pf-rows .pf-row') : document.querySelector(`#pfp-${t} .pf-backb`); if (f) f.focus({ preventScroll: true }); }
-  if (focus) { const sc = document.querySelector('.sp-prof .sp-scroll'); if (sc) sc.scrollTop = 0; }
+  try { const u = new URL(location.href); if (u.searchParams.get('pt') !== t) { u.searchParams.set('pt', t); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (x) {}
 }
+// ---- University tab: shows the school from sign-up; Edit opens an inline typeahead over SCHOOLS ----
+const PFU = { editing: false, q: '', hits: [], act: -1, pick: null };
+const pfuNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function pfuSearch(q) {
+  const t = pfuNorm(q.trim()); if (t.length < 2) return [];
+  const w = t.split(/\s+/);
+  return SCHOOLS.filter(x => { const h = pfuNorm(x.n + ' ' + (x.alias || '') + ' ' + x.city + ' ' + x.st); return w.every(v => h.indexOf(v) >= 0); })
+    .sort((a, b) => ((pfuNorm(b.n).indexOf(t) === 0 || pfuNorm(b.alias).split(' ').indexOf(t) >= 0) - (pfuNorm(a.n).indexOf(t) === 0 || pfuNorm(a.alias).split(' ').indexOf(t) >= 0)) || (b.size - a.size)).slice(0, 8);
+}
+function pfUniSec() {
+  const L = S.uni || [], u = L[0];
+  const view = u ? `<div class="pfu-cur"><span class="pfu-ic" aria-hidden="true">${spSvg('graduation-cap', 20)}</span><div><b>${esc(u.n)}</b><span>${esc([u.city, u.st].filter(Boolean).join(', '))}${u.status ? ' · ' + esc(uniLabel(u.status)) : ''}</span></div></div>`
+    : `<p class="pfu-none">No university added yet.</p>`;
+  const more = L.length > 1 ? `<p class="pfu-more">Also on your list: ${L.slice(1).map(x => esc(x.n)).join(', ')}</p>` : '';
+  const ed = PFU.editing ? `<div class="pfu-edit"><label for="pfu-q">University</label>
+      <div class="pfu-box"><input id="pfu-q" type="text" role="combobox" aria-autocomplete="both" aria-expanded="${PFU.hits.length > 0}" aria-controls="pfu-list" ${PFU.act >= 0 ? `aria-activedescendant="pfu-o${PFU.act}"` : ''} autocomplete="off" spellcheck="false" placeholder="Start typing: Georgia Tech, NYU…" value="${esc(PFU.q)}">
+        <span class="pfu-ghost" aria-hidden="true"></span></div>
+      <ul id="pfu-list" class="pfu-list" role="listbox" aria-label="Matching universities"${PFU.hits.length ? '' : ' hidden'}>${PFU.hits.map((x, i) => `<li id="pfu-o${i}" role="option" aria-selected="${i === PFU.act}" data-pfuo="${i}"><b>${esc(x.n)}</b><span>${esc(x.city)}, ${esc(x.st)}</span></li>`).join('')}</ul>
+      <p class="pfu-msg" role="status" aria-live="polite">${PFU.pick ? 'Selected: ' + esc(PFU.pick.n) : PFU.q.trim().length >= 2 && !PFU.hits.length ? 'No US school by that name.' : ''}</p>
+      <div class="pfu-acts"><button type="button" class="sp-cta" data-pfusave${PFU.pick ? '' : ' disabled'}>Save</button><button type="button" class="sp-sec" data-pfucancel>Cancel</button></div></div>`
+    : `<div class="pfu-acts"><button type="button" class="sp-sec" data-pfuedit>${spSvg('pencil', 14)}${u ? 'Edit' : 'Add university'}</button></div>`;
+  return `<section class="sheet pf-unisec" id="pfu-sec" aria-labelledby="pfu-h"><h2 id="pfu-h">Your university</h2>${view}${more}${ed}</section>`;
+}
+function pfuPaint(focusInput) {
+  const s = document.getElementById('pfu-sec'); if (!s) return; const caret = focusInput && document.activeElement && document.activeElement.id === 'pfu-q' ? document.activeElement.selectionStart : null;
+  s.outerHTML = pfUniSec(); pfuGhost();
+  if (focusInput) { const i = document.getElementById('pfu-q'); if (i) { i.focus({ preventScroll: true }); const p = caret == null ? i.value.length : caret; try { i.setSelectionRange(p, p); } catch (x) {} } }
+}
+function pfuGhost() {   // inline completion hint: the rest of the best match's name, after what was typed
+  const g = document.querySelector('.pfu-ghost'), i = document.getElementById('pfu-q'); if (!g || !i) return;
+  const top = PFU.hits[PFU.act >= 0 ? PFU.act : 0], v = i.value;
+  g.textContent = top && v && pfuNorm(top.n).indexOf(pfuNorm(v)) === 0 ? v + top.n.slice(v.length) : '';
+}
+document.addEventListener('input', e => { if (!e.target || e.target.id !== 'pfu-q') return; PFU.q = e.target.value; PFU.pick = null; PFU.hits = pfuSearch(PFU.q); PFU.act = PFU.hits.length ? 0 : -1; pfuPaint(true); });
+document.addEventListener('keydown', e => {
+  if (!e.target || e.target.id !== 'pfu-q') return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!PFU.hits.length) return; e.preventDefault(); PFU.act = (PFU.act + (e.key === 'ArrowDown' ? 1 : -1) + PFU.hits.length) % PFU.hits.length; pfuPaint(true); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (PFU.pick) { pfuSave(); return; } const x = PFU.hits[PFU.act >= 0 ? PFU.act : 0]; if (x) { PFU.pick = x; PFU.q = x.n; PFU.hits = []; PFU.act = -1; pfuPaint(true); } }
+  else if (e.key === 'Tab' && !e.shiftKey && PFU.hits.length && !PFU.pick) { const x = PFU.hits[PFU.act >= 0 ? PFU.act : 0]; if (x && pfuNorm(x.n).indexOf(pfuNorm(PFU.q)) === 0) { e.preventDefault(); PFU.pick = x; PFU.q = x.n; PFU.hits = []; PFU.act = -1; pfuPaint(true); } }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (PFU.hits.length) { PFU.hits = []; PFU.act = -1; pfuPaint(true); } else pfuCancel(); }
+}, true);
+function pfuCancel() { Object.assign(PFU, { editing: false, q: '', hits: [], act: -1, pick: null }); pfuPaint(false); const b = document.querySelector('[data-pfuedit]'); if (b) b.focus(); }
+function pfuSave() {   // the same update sign-up makes (S.uni + save()); keeps the status and any other schools on the list
+  const x = PFU.pick; if (!x) return; const L = (S.uni || []).slice(), old = L[0];
+  L[0] = { id: x.id, n: x.n, city: x.city, st: x.st, status: (old && old.status) || 'attending' };
+  S.uni = L.filter((u, i) => i === 0 || u.id !== x.id); save();
+  Object.assign(PFU, { editing: false, q: '', hits: [], act: -1, pick: null }); pfuPaint(false); toast('University saved.');
+  const b = document.querySelector('[data-pfuedit]'); if (b) b.focus();
+}
+document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('#pfu-list')) e.preventDefault(); });   // keep the caret in the box while picking
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-pfuedit],[data-pfucancel],[data-pfusave],[data-pfuo]'); if (!t) return; e.preventDefault();
+  if (t.hasAttribute('data-pfuedit')) { const u = (S.uni || [])[0]; Object.assign(PFU, { editing: true, q: u ? u.n : '', hits: [], act: -1, pick: null }); pfuPaint(true); const i = document.getElementById('pfu-q'); if (i) i.select(); return; }
+  if (t.hasAttribute('data-pfucancel')) { pfuCancel(); return; }
+  if (t.hasAttribute('data-pfusave')) { pfuSave(); return; }
+  const x = PFU.hits[+t.dataset.pfuo]; if (x) { PFU.pick = x; PFU.q = x.n; PFU.hits = []; PFU.act = -1; pfuPaint(true); }
+});
 function pfLayout() {
   const inner = document.querySelector('.sp-prof-in'); if (!inner || inner.dataset.pf) return; const prof = inner.querySelector('.prof'); if (!prof) return;
   inner.dataset.pf = '1';
   const $ = s => inner.querySelector(s), A = S.account || {}, card = $('.prof > .card'), who = card && card.querySelector('.prof-who');
-  // ---- hero bar ----
+  // ---- header: centred avatar (pencil = photo) + name + school line; no "where you live" ----
   const hero = document.createElement('header'); hero.className = 'pf-hero';
   const av = document.createElement('div'); av.className = 'pf-av';
   ['.avatar', 'label[for="ph-in"]', '#ph-in'].forEach(s => { const n = card && card.querySelector(s); if (n) av.appendChild(n); });
   const lab = av.querySelector('label[for="ph-in"]'); if (lab) { lab.className = 'pf-av-edit'; lab.setAttribute('aria-label', S.photo ? 'Change photo' : 'Add a photo'); lab.innerHTML = spSvg('pencil', 14) + '<span class="sr">' + (S.photo ? 'Change photo' : 'Add a photo') + '</span>'; }
   const id = document.createElement('div'); id.className = 'pf-id';
-  const name = who && who.querySelector('b'), line = who && who.querySelector('span:not(.prof-route)'), route = who && who.querySelector('.prof-route');
-  id.innerHTML = `<h1 class="pf-name">${esc((name && name.textContent) || A.name || 'Your profile')}</h1><p class="pf-sub">${esc([(line && line.textContent) || '', (route && route.textContent || '').replace(' · now in ', ' → ')].filter(Boolean).join(' · '))}</p><div class="pf-badges"></div>`;
+  const name = who && who.querySelector('b'), line = who && who.querySelector('span:not(.prof-route)'), u0 = (S.uni || [])[0];
+  id.innerHTML = `<h1 class="pf-name">${esc((name && name.textContent) || A.name || 'Your profile')}</h1><p class="pf-sub">${esc([u0 ? u0.n.replace(/^Georgia Institute of Technology.*/, 'Georgia Tech') : '', (line && line.textContent) || ''].filter(Boolean).join(' · '))}</p><div class="pf-badges"></div>`;
   const badges = id.querySelector('.pf-badges');
-  (card ? [...card.querySelectorAll('.uniprof li')] : []).slice(0, 2).forEach(li => { const b = document.createElement('span'); b.className = 'pf-badge'; const parts = [...li.childNodes].map(n => n.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean); b.textContent = parts.join(' · ').replace(/^Georgia Institute of Technology/, 'Georgia Tech'); badges.appendChild(b); });
   const tier = $('.pp-tier-bronze, [class*="pp-tier-"]'); if (tier) { const b = document.createElement('span'); b.className = 'pf-badge tier'; b.textContent = tier.textContent.trim(); badges.appendChild(b); }
   try { const vb = msgiHeroBadge(); if (vb) badges.insertAdjacentHTML('beforeend', vb); } catch (x) {}   // Pass 167
   const quick = $('nav.mquick'); if (quick) { quick.className = 'pf-counts'; quick.setAttribute('aria-label', 'Your activity'); badges.appendChild(quick); }
-  hero.append(av, id);   // Pass 188: WhatsApp-style header (avatar + name); editing happens from the rows below
-  const move = card && card.querySelector('.rd-link[href]');
-  // ---- tabs + panels ----
-  // Pass 188: no tab bar. Profile lists rows (details + navigation); the other sections open with a "‹ Profile" back row.
-  const panel = (k, cls) => { const p = document.createElement('div'); p.className = 'pf-panel ' + (cls || ''); p.id = 'pfp-' + k; p.dataset.pfp = k; p.setAttribute('role', 'region'); p.setAttribute('aria-labelledby', 'pfh-' + k);
-    const nm = (PF_TABS.find(t => t[0] === k) || [0, ''])[1];
-    p.innerHTML = k === 'profile' ? `<h2 class="sr" id="pfh-profile">Profile</h2>` : `<div class="pf-back"><button type="button" class="pf-backb" data-pfgo="profile" aria-label="Back to Profile">${spSvg('chevron-left', 18)}<span>Profile</span></button><h2 id="pfh-${k}">${nm}</h2></div>`; return p; };
-  const pProf = panel('profile', 'pf-grid'), pPass = panel('passport'), pReach = panel('reach', 'pf-grid'), pSet = panel('settings', 'pf-grid');
-  // Profile: details form | universities + event accounts
-  const form = $('#prof-form'), colR = document.createElement('div'); colR.className = 'pf-col';
-  const A2 = S.account || {}, ph = (() => { try { return msgiSavedPhone(); } catch (x) { return ''; } })();
+  hero.append(av, id);
+  // ---- tab bar ----
+  const tabs = document.createElement('div'); tabs.className = 'pf-tabs'; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Profile and settings');
+  tabs.innerHTML = PF_TABS.map(t => `<button type="button" role="tab" id="pft-${t[0]}" data-pft="${t[0]}" aria-controls="pfp-${t[0]}" aria-selected="false" tabindex="-1">${t[1]}</button>`).join('');
+  const panel = (k, cls, h) => { const p = document.createElement('div'); p.className = 'pf-panel ' + (cls || ''); p.id = 'pfp-' + k; p.dataset.pfp = k; p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 'pft-' + k); p.tabIndex = 0; if (h) p.innerHTML = `<h2 class="sr">${h}</h2>`; return p; };
+  const pPass = panel('passport'), pProf = panel('profile', '', 'Profile'), pSet = panel('settings', '', 'Preferences and settings'), pUni = panel('uni');
+  // Passport
+  const pp = $('section.ppw'); if (pp) pPass.appendChild(pp);
+  // Profile: detail rows (open the edit form) + phone number + WhatsApp + invites
+  const form = $('#prof-form'), A2 = S.account || {}, ph = (() => { try { return msgiSavedPhone(); } catch (x) { return ''; } })();
   const row = (attrs, ic, label, val, empty) => `<button type="button" class="pf-row" ${attrs}><span class="pf-row-ic" aria-hidden="true">${spSvg(ic, 18)}</span><span class="pf-row-m"><span class="pf-row-l">${label}</span><span class="pf-row-v${val ? '' : ' empty'}">${esc(val || empty)}</span></span><span class="pf-row-chev" aria-hidden="true">${spSvg('chevron-right', 16)}</span></button>`;
-  const nav = (k, ic, label) => `<button type="button" class="pf-row pf-nav" data-pfgo="${k}"><span class="pf-row-ic" aria-hidden="true">${spSvg(ic, 18)}</span><span class="pf-row-m"><span class="pf-row-t">${label}</span></span><span class="pf-row-chev" aria-hidden="true">${spSvg('chevron-right', 16)}</span></button>`;
   const rows = document.createElement('div'); rows.className = 'pf-rows';
-  rows.innerHTML = `<div class="pf-grp" role="group" aria-label="Your details">${row('data-pfedit="pf-name"', 'user', 'Name', A2.name, 'Add your name')}${row('data-pfedit="pf-about"', 'info', 'About', A2.about, 'Add a few words about you')}${row('data-pfedit="pf-langs"', 'languages', 'Languages', (A2.langs || []).join(', '), 'Add the languages you speak')}${row('data-pfgo="reach"', 'smartphone', 'Phone', ph, 'Add your number')}</div>
-    <div class="pf-grp" role="group" aria-label="More">${nav('reach', 'message-circle', 'Phone & invites')}${nav('passport', 'stamp', 'Passport')}${nav('settings', 'sliders-horizontal', 'Settings')}</div>`;
-  if (move) { move.className = 'pf-row pf-nav'; move.innerHTML = `<span class="pf-row-ic" aria-hidden="true">${spSvg('globe', 18)}</span><span class="pf-row-m"><span class="pf-row-t">Where you’re from and live</span></span><span class="pf-row-chev" aria-hidden="true">${spSvg('chevron-right', 16)}</span>`; rows.lastElementChild.appendChild(move); }
+  rows.innerHTML = `<div class="pf-grp" role="group" aria-label="Your details">${row('data-pfedit="pf-name"', 'user', 'Name', A2.name, 'Add your name')}${row('data-pfedit="pf-about"', 'info', 'About', A2.about, 'Add a few words about you')}${row('data-pfedit="pf-langs"', 'languages', 'Languages', (A2.langs || []).join(', '), 'Add the languages you speak')}${row('data-pfphone', 'smartphone', 'Phone number', ph, 'Add your number')}</div>`;
   pProf.appendChild(rows);
   if (form) { form.hidden = true; form.classList.add('pf-editform'); const acts = form.querySelector('.prof-acts'); if (acts && !acts.querySelector('[data-pfeditx]')) acts.insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost" data-pfeditx>Cancel</button>'); pProf.appendChild(form); }
-  const uni = card && card.querySelector('.uniprof');
-  if (uni) { const sec = document.createElement('section'); sec.className = 'sheet pf-uni'; sec.setAttribute('aria-labelledby', 'pf-uni-h'); const h = uni.querySelector(':scope > b'); if (h) { const h2 = document.createElement('h2'); h2.id = 'pf-uni-h'; h2.textContent = h.textContent; h.replaceWith(h2); } sec.appendChild(uni); colR.appendChild(sec); }
-  pProf.appendChild(colR);
-  const pp = $('section.ppw'); if (pp) pPass.appendChild(pp);
-  // Pass 171: Phone & invites = your number, WhatsApp/iMessage linking, invites. Settings = appearance, feed, alerts, connected event sites, account.
-  const inv = $('#invite'); const nt = $('#nt-pf'), msgi = $('#msgi-sec'); [nt, msgi, inv].forEach(n => { if (n) pReach.appendChild(n); });
-  const cf = $('.cf-prof'), th = $('.prof-theme'), al = $('#al-card'), ev = $('#er-sec'), acct = $('.sp-prof-acct'); [th, cf, al, ev, acct].forEach(n => { if (n) pSet.appendChild(n); });
-  // duplicates and leftovers out of the way (kept in the DOM, hidden)
+  const reach = document.createElement('div'); reach.className = 'pf-reach'; reach.setAttribute('aria-label', 'Phone and invites'); reach.setAttribute('role', 'group');
+  [$('#nt-pf'), $('#msgi-sec'), $('#invite')].forEach(n => { if (n) reach.appendChild(n); }); pProf.appendChild(reach);
+  // Settings: appearance, feed, alerts, event accounts (Eventbrite, campus feeds, Meetup & Campus Labs), account
+  [$('.prof-theme'), $('.cf-prof'), $('#al-card'), $('#er-sec'), $('.sp-prof-acct')].forEach(n => { if (n) pSet.appendChild(n); });
+  // University (last)
+  Object.assign(PFU, { editing: false, q: '', hits: [], act: -1, pick: null }); pUni.insertAdjacentHTML('beforeend', pfUniSec());
+  // leftovers hidden (kept in the DOM): the old card (incl. "Change where you're from or live"), page head, duplicate buttons
   [$('.pagehead'), $('button.medit'), $('button.mlogout'), card].forEach(n => { if (n) n.classList.add('pf-gone'); });
   inner.querySelectorAll('#prof-form .prof-logout').forEach(n => n.classList.add('pf-gone'));
   const hint = form && form.querySelector('#pf-name') && form.querySelector('#pf-name').closest('.field'); if (hint) { const s = hint.querySelector('.hint'); if (s) s.classList.add('pf-gone'); }
   const lh = form && form.querySelector('#pf-langs') && form.querySelector('#pf-langs').closest('.field'); if (lh) { const s = lh.querySelector('.hint'); if (s) s.classList.add('pf-gone'); const i = lh.querySelector('input'); if (i && !i.placeholder) i.placeholder = 'e.g. English, Hindi'; }
-  prof.prepend(hero, pProf, pPass, pReach, pSet); prof.classList.add('pf-on', 'editing');
-  // the phone-alerts block is added after the form a moment later (and re-drawn when it checks your number): keep it in its tab
-  const mo = new MutationObserver(() => { const n = inner.querySelector('#nt-pf'); if (n && n.parentNode !== pReach) pReach.prepend(n); if (!document.body.contains(inner)) mo.disconnect(); });
+  prof.prepend(hero, tabs, pPass, pProf, pSet, pUni); prof.classList.add('pf-on', 'editing');
+  // the phone block is added a moment later (and re-drawn when it checks your number): keep it first in Phone & invites
+  const mo = new MutationObserver(() => { const n = inner.querySelector('#nt-pf'); if (n && n.parentNode !== reach) reach.prepend(n); if (!document.body.contains(inner)) mo.disconnect(); });
   mo.observe(inner, { childList: true, subtree: true });
-  if (S.toStamps) SP.pft = 'passport';
-  pfShow(SP.pft || 'profile');
+  pfShow(S.toStamps ? 'passport' : pfTabFromUrl() || SP.pft || 'profile');
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-pfedit],[data-pfeditx],[data-pfgo]');
+  const t = e.target.closest && e.target.closest('[data-pft],[data-pfedit],[data-pfeditx],[data-pfphone],[data-pfgo]');
   if (!t) return;
-  if (t.dataset.pfgo) { const from = document.querySelector('.prof.pf-on') && document.querySelector('.prof.pf-on').dataset.pfv; pfShow(t.dataset.pfgo, t.dataset.pfgo === 'profile' ? from || true : true); return; }
+  if (t.dataset.pft) { pfShow(t.dataset.pft); return; }
+  if (t.dataset.pfgo) { pfShow(t.dataset.pfgo, true); return; }
+  if (t.hasAttribute('data-pfphone')) { pfShow('profile'); const i = document.getElementById('nt-num'); if (i) { i.scrollIntoView({ block: 'center', behavior: 'smooth' }); i.focus({ preventScroll: true }); } return; }
   const f = document.getElementById('prof-form'); if (!f) return;
   if (t.hasAttribute('data-pfeditx')) { f.hidden = true; const r = document.querySelector('.pf-rows .pf-row'); if (r) r.focus(); return; }
   pfShow('profile'); f.hidden = false; const i = document.getElementById(t.dataset.pfedit || 'pf-name'); if (i) { i.scrollIntoView({ block: 'center', behavior: 'smooth' }); i.focus({ preventScroll: true }); }
 });
-document.addEventListener('keydown', e => {   // arrow keys move between tabs; Esc closes the ⋯ menu
-  if (e.key !== 'Escape') return; const prof = document.querySelector('.prof.pf-on'); if (!prof) return;   // Esc: close the edit form, or go back to Profile
-  const f = document.getElementById('prof-form'); if (f && !f.hidden && f.contains(e.target)) { e.stopPropagation(); f.hidden = true; const r = document.querySelector('.pf-rows .pf-row'); if (r) r.focus(); return; }
-  if (prof.dataset.pfv && prof.dataset.pfv !== 'profile' && !(e.target.closest && e.target.closest('input,textarea,select,[role=dialog]'))) { e.stopPropagation(); pfShow('profile', prof.dataset.pfv); }
+document.addEventListener('keydown', e => {   // tabs: arrows / Home / End; Esc closes the details form
+  const tab = e.target.closest && e.target.closest('.pf-tabs [role="tab"]');
+  if (tab && ['ArrowRight', 'ArrowLeft', 'Home', 'End'].indexOf(e.key) >= 0) { e.preventDefault(); const L = PF_TABS.map(x => x[0]), i = L.indexOf(tab.dataset.pft);
+    pfShow(L[e.key === 'Home' ? 0 : e.key === 'End' ? L.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : L.length - 1)) % L.length], true); return; }
+  if (e.key !== 'Escape') return;
+  const f = document.getElementById('prof-form'); if (f && !f.hidden && f.contains(e.target)) { e.stopPropagation(); f.hidden = true; const r = document.querySelector('.pf-rows .pf-row'); if (r) r.focus(); }
 }, true);
 
 // ===== Niches & interests (Dec 1, 2026, Raj): one filter system for Events, Market and Food & Nightlife =====
