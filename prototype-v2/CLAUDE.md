@@ -375,3 +375,26 @@
   ≤480 px tabs tighten (padding 0 9px, 13.5px, gap 2px) so all four fit at 375-430 px (scroll below ~340 px).
   Needed the `html.sp-on body .sp .prof.pf-on .pf-tabs …` specificity to beat the existing tab rule. Test ~/t/t199.py.
 - Pass 199 deployed Dec 7 (Raj ran the deploy; live md5 93d5fb401d69). Passes 198-199 not pushed to GitHub yet (at c496ee0).
+
+## Pass 200 (Dec 7, 2026): University pill logo removed + Curated Discovery Feed (Feed › Discover)
+- University tab pill is plain text again (logo stays in the "Your university" card).
+- sql/200_discover_schema.sql (Raj runs): PostGIS; feed_items (geo_point geography, normalized_tags GIN, media +
+  fallback cols, expires_at, platform/external_post_id unique, college_code); feed_put_* + triggers from events,
+  market_listings, feed_posts, food_nightlife_spots, feed_items_cache (YouTube); feed_upsert_social (ON CONFLICT
+  (platform, external_post_id), service_role only); team-only discover_sync_static/finish/versions for bundled
+  events.json + OSM places. Backfill calls feed_put_* directly (no other triggers fire).
+- sql/200b_discover_feed_query.sql: discover_feed(lat,lng,radius,tags,sources,q,as_of,cursor_score,cursor_id,limit,
+  prev_venue,scope): 0.45 proximity + 0.35 recency/urgency + 0.20 tag overlap + source base, ×0.97^(n-1) per source;
+  keyset paging; shelves (all: tonight/videos/late; food: late/videos/drops); venue never twice in a row.
+  Dry-runs (rolled back) passed for schema + scope 'all'; the scope 'food' dry run timed out on a Supabase prompt.
+- src.html: discView() → DFD (shelves, grid, IO paging, lazy media, muted autoplay, click-to-play embeds, onerror
+  fallbacks, Save in caravan2.discsave). Falls back to discGrid() when the RPC is missing. dfdSyncMaybe(): team
+  browser pushes changed cities (events + places with nearest-college code) in ≤1500 batches.
+- CSS (68 z)-discover-feed.css. Tests ~/t/t200.py (Discover), t202.py (sync).
+
+## Pass 201 (Dec 7, 2026): Food & Nightlife Discovery Feed (Food page)
+- spFoodView body → fnfView() (FNF state; p_scope 'food'); "Picked for you" (fpkRail) removed, also from the classic
+  fallback. Own inline SVG sprite FNF_SPRITE (fi()); text monogram college badges fnfBadge()/fnfCode() — never official
+  school marks. CTAs: venue View menu+Map+Save, event Details+Map+Save, listing View listing+Save, video View spot+Open post+Save.
+- Test ~/t/t201.py (shelves, CTAs, badges, no Lucide icons, fallback).
+- Passes 200-201 deployed Dec 7 (live md5 2b799f109548). sql/200 + 200b NOT run yet (site falls back). Not pushed to GitHub.

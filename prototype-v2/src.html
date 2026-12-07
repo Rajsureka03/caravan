@@ -12696,6 +12696,7 @@ function slSet(v, o) {
   const before = SLOC ? SLOC.lat + ',' + SLOC.lon : '';
   SLOC = v && slOk(+v.lat, +v.lon) ? { lat: +(+v.lat).toFixed(5), lon: +(+v.lon).toFixed(5), label: String(v.label || 'Pinned spot').replace(/[<>]/g, '').slice(0, 80), source: v.source || 'pin' } : null;
   store.set('sloc', SLOC); slUrl(); slChips();
+  try { setTimeout(dfdReload, 0); } catch (x) {}   // Pass 200: Discover follows the picked place
   if ((SLOC ? SLOC.lat + ',' + SLOC.lon : '') !== before) { SP.rows = null; SP.fdKeep = true; }
   const ae = document.activeElement, keep = SLT.node && SLT.node.contains(ae) ? ae : null;
   if (SP.tab === 'food' || SP.tab === 'events') { try { spRefresh(); } catch (e) {} }
@@ -12892,7 +12893,7 @@ document.addEventListener('click', e => {
     SLT.gseq++; slSet({ lat: x.c[1], lon: x.c[0], label: x.n + ', ' + x.s, source: 'city' }); slMsg('Showing ' + x.n + ' within ' + SLR + ' mi.'); }
   else if (t.dataset.slr) { const r = +t.dataset.slr; if (SL_RADII.indexOf(r) < 0) return; SLR = r; store.set('slr', r);
     if (SLT.node) SLT.node.querySelectorAll('[data-slr]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.slr === r)));
-    if (SP.tab === 'food') { try { spRefresh(); } catch (x) {} } slMount(); slMsg('Search radius: ' + r + ' mi.'); }
+    if (SP.tab === 'food') { try { spRefresh(); } catch (x) {} } try { dfdReload(); } catch (x) {} slMount(); slMsg('Search radius: ' + r + ' mi.'); }
   else if (t.hasAttribute('data-slreset')) { SLT.gseq++; SLT.rseq++; const i = SLT.node && SLT.node.querySelector('#sl-q'); if (i) i.value = ''; slSug([], ''); slSet(null); slMsg('Back to ' + slSavedName() + '.'); if (!SLT.open) toast('Back to ' + slSavedName() + '.'); }
 }, true);
 
@@ -12915,11 +12916,132 @@ function spFoodView() {
   return `<div class="sp-view">
     <header class="sp-fhead"><h1 class="sp-h1">Food &amp; Nightlife</h1><span class="fd-info"><button type="button" class="fd-info-b" data-fdinfo aria-label="About Food &amp; Nightlife picks and deals" aria-expanded="false" aria-describedby="fd-tip"><svg class="lucide" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button><span class="fd-tip" id="fd-tip" role="tooltip"><b>What’s coming</b>Personalized picks and partner discounts are on the way.<br><b>Today</b><b class="fd-tip-k">Deals &amp; Perks</b> shows verified student discounts.</span></span>${slLine(SLOC ? slWhere(slFar(c)) : c.key ? 'Curated for ' + where : 'Spots near ' + where)}</header>${slSlot()}
 
-    ${(() => { const CB = cbParts('food', B.concat(B2)), act = (SP.fdp !== 'all' ? [[SP.fdp === 'food' ? 'Food' : 'Nightlife', 'data-spfdp="all"']] : []).concat(Object.keys(SP_FDX).filter(on).map(k => [SP_FDX[k], `data-spfd2="${k}"`]), SP.fpkPerks ? [] : CB.act);   // Pass 109: compact bar
+    ${FNF.ok !== false && !SP.fpkPerks ? '' : (() => { const CB = cbParts('food', B.concat(B2)), act = (SP.fdp !== 'all' ? [[SP.fdp === 'food' ? 'Food' : 'Nightlife', 'data-spfdp="all"']] : []).concat(Object.keys(SP_FDX).filter(on).map(k => [SP_FDX[k], `data-spfd2="${k}"`]), SP.fpkPerks ? [] : CB.act);   // Pass 109: compact bar
       return cbBar({ p: 'food', k: SP.fpkPerks ? '' : 'fq', pills: `<span class="sp-seg cb-seg" role="group" aria-label="Food or nightlife">${seg}</span>` + fpkPerksPill() + (SP.fpkPerks ? '' : CB.pills), panel: SP.fpkPerks ? '' : CB.panel, act, n: CB.n, menu: true, count: SP.fpkPerks ? null : total, wide: spWideCtl() }); })()}
-    ${SP.fpkPerks ? '' : spCountLine(total, 'spot', active ? label : '', 'fd')}
-    <div class="sp-scroll"><div class="sp-rows">${SP.fpkPerks ? fpkPerksView(c) : spSavedRail() + none + fpkRail(c) + curated + nearH}${SP.fpkPerks ? '' : !L.length && !near.length ? nfEmpty('food') || spEmpty(active ? 'No spots match these filters' : 'No spots yet', active ? 'Turn a filter off or reset to see everything.' : 'Pick a city in your profile to see curated picks.', 'fd') : ''}</div></div></div>`;
+    ${SP.fpkPerks || FNF.ok !== false ? '' : spCountLine(total, 'spot', active ? label : '', 'fd')}
+    <div class="sp-scroll"><div class="sp-rows">${SP.fpkPerks ? fpkPerksView(c) : FNF.ok !== false ? fnfView(c) : spSavedRail() + none + curated + nearH}${SP.fpkPerks || FNF.ok !== false ? '' : !L.length && !near.length ? nfEmpty('food') || spEmpty(active ? 'No spots match these filters' : 'No spots yet', active ? 'Turn a filter off or reset to see everything.' : 'Pick a city in your profile to see curated picks.', 'fd') : ''}</div></div></div>`;
 }
+// ===== Pass 201 (Dec 7, 2026, Raj): Food & Nightlife Discovery Feed (the Food page) =====
+// Same engine as Discover (feed_items + discover_feed with p_scope 'food'). No "Picked for you". Icons for this page are
+// Caravan's own inline SVG sprite (FNF_SPRITE, no icon library). College badges are plain text monograms in Caravan's
+// style ("GT", "UGA"), never a school's official logo. One primary button + up to two icon buttons per card:
+//   venue: View menu · Map · Save     event: Details · Map · Save     listing: View listing · Save     video: View spot · Open post · Save
+const FNF = { src: 'all', tags: [], q: '', asOf: null, next: null, lastV: null, items: [], shelves: null, busy: false, ok: null, err: '', seq: 0 };
+const FNF_SRC = [['all', 'All'], ['place', 'Food & drink'], ['event', 'Events'], ['video', 'Videos'], ['market', 'Pop-ups & listings']];
+const FNF_TAGS = [['late-night', 'Late night'], ['nightlife', 'Nightlife'], ['coffee', 'Coffee'], ['free-food', 'Free food'], ['halal', 'Halal'], ['vegetarian', 'Vegetarian'], ['music', 'Live music'], ['dessert', 'Dessert']];
+const FNF_SHELF = [['late', 'Late-night spots nearby', 'moon'], ['videos', 'Trending food videos', 'play'], ['drops', 'Campus food drops', 'tag']];
+const FNF_SPRITE = `<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="fi-bookmark" viewBox="0 0 24 24"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V21l-6.5-4.2L5.5 21V4.5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="fi-bookmark-on" viewBox="0 0 24 24"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V21l-6.5-4.2L5.5 21V4.5a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="fi-pin" viewBox="0 0 24 24"><path d="M12 21.5s-7-6.2-7-11.8a7 7 0 0 1 14 0c0 5.6-7 11.8-7 11.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.7" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="fi-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="fi-play" viewBox="0 0 24 24"><path d="M8 5.5v13a.8.8 0 0 0 1.2.7l10.4-6.5a.8.8 0 0 0 0-1.4L9.2 4.8A.8.8 0 0 0 8 5.5z" fill="currentColor"/></symbol>
+  <symbol id="fi-check" viewBox="0 0 24 24"><path d="M12 2.5l2.4 1.8 3-.1.9 2.9 2.4 1.8-.9 2.9.9 2.9-2.4 1.8-.9 2.9-3-.1L12 21.5l-2.4-1.8-3 .1-.9-2.9L3.3 15l.9-2.9-.9-2.9 2.4-1.8.9-2.9 3 .1z" fill="currentColor"/><path d="M8.3 12.2l2.5 2.5 5-5.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="fi-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="fi-tag" viewBox="0 0 24 24"><path d="M3.5 12.3V4.5a1 1 0 0 1 1-1h7.8l8.2 8.2a1.4 1.4 0 0 1 0 2l-6.8 6.8a1.4 1.4 0 0 1-2 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="fi-fork" viewBox="0 0 24 24"><path d="M7 3v8m-3-8v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4-3.5 7.5V13H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="fi-glass" viewBox="0 0 24 24"><path d="M6 3.5h12l-1 6a5 5 0 0 1-10 0zM12 14.5v6M8 20.5h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="fi-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="fi-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="fi-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="fi-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>`;
+const fi = (id, s, cls) => `<svg class="fi${cls ? ' ' + cls : ''}" width="${s || 16}" height="${s || 16}" aria-hidden="true" focusable="false"><use href="#fi-${id}"/></svg>`;
+function fnfSprite() { if (!document.getElementById('fi-pin')) document.body.insertAdjacentHTML('afterbegin', FNF_SPRITE); }
+// "Georgia Tech GT" alias → GT; else the capitals of the name ("University of Georgia" → UG… → the alias's UGA when present)
+function fnfCode(name) {
+  if (!name) return ''; const sc = (typeof SCHOOLS !== 'undefined' ? SCHOOLS : []).find(x => x.n === name || x.n.toLowerCase() === String(name).toLowerCase());
+  const al = sc ? String(sc.alias || '') : ''; const m = al.match(/\b[A-Z][A-Z&]{1,5}\b/); if (m) return m[0];
+  return String(name).replace(/\b(of|the|and|at|in|for)\b/gi, ' ').split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase()).join('').slice(0, 4);
+}
+function fnfBadge(code, name) {   // Caravan's own text monogram: not a school's official mark
+  if (!code) return ''; const w = 14 + code.length * 9;
+  return `<span class="fnf-col" title="${esc(name || code)}"><svg width="${w}" height="22" viewBox="0 0 ${w} 22" role="img" aria-label="${esc(name || code)}"><rect x=".5" y=".5" width="${w - 1}" height="21" rx="6" fill="#fff" stroke="#CED4DA"/><text x="${w / 2}" y="15.2" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11.5" font-weight="800" letter-spacing=".04em" fill="#212529">${esc(code)}</text></svg></span>`;
+}
+function fnfView(c) {
+  fnfSprite(); setTimeout(fnfMount, 0);
+  const pill = (a, v, on, l) => `<button type="button" class="dfd-pill" ${a}="${esc(v)}" aria-pressed="${on}">${l}</button>`;
+  return `<div class="dfd fnf" id="fnf"><div class="dfd-bar" role="search">
+      <div class="dfd-row1"><label class="dfd-q">${fi('search', 18)}<span class="sr">Search Food &amp; Nightlife</span><input id="fnf-q" type="search" placeholder="Search spots, cuisines, food events…" value="${esc(FNF.q)}" autocomplete="off" enterkeyhint="search"></label></div>
+      <div class="dfd-pills" role="group" aria-label="Show">${FNF_SRC.map(s => pill('data-fnfsrc', s[0], FNF.src === s[0], esc(s[1]))).join('')}</div>
+      <div class="dfd-pills dfd-tags" role="group" aria-label="Tags">${FNF_TAGS.map(t => pill('data-fnftag', t[0], FNF.tags.indexOf(t[0]) >= 0, '#' + esc(t[1]))).join('')}</div>
+    </div><div id="fnf-body" aria-live="polite" aria-busy="${FNF.busy}">${fnfBody()}</div></div>`;
+}
+function fnfBody() {
+  if (FNF.ok === false) return null;   // the classic Food page renders instead (see spFoodView)
+  if (FNF.ok === null && FNF.busy) return dfdSkel();
+  const sh = FNF.shelves && FNF.src === 'all' && !FNF.q ? FNF_SHELF.map(s => { const L = FNF.shelves[s[0]] || []; return L.length ? `<section class="dfd-shelf" aria-labelledby="fnf-sh-${s[0]}"><div class="dfd-shh"><h3 id="fnf-sh-${s[0]}">${fi(s[2], 16)}${esc(s[1])}</h3>
+      <span class="dfd-arr"><button type="button" class="dfd-ar" data-fnfscroll="-1" aria-label="Scroll ${esc(s[1])} back">${fi('left', 16)}</button><button type="button" class="dfd-ar" data-fnfscroll="1" aria-label="Scroll ${esc(s[1])} forward">${fi('right', 16)}</button></span></div>
+      <ul class="dfd-rail" role="list">${L.map(it => `<li>${fnfCard(it, true)}</li>`).join('')}</ul></section>` : ''; }).join('') : '';
+  const grid = FNF.items.length ? `<ul class="dfd-grid" role="list">${FNF.items.map(it => `<li>${fnfCard(it)}</li>`).join('')}</ul>`
+    : FNF.busy ? '' : `<div class="dfd-empty"><b>${FNF.err ? 'Couldn’t load Food &amp; Nightlife' : 'Nothing matches yet'}</b><p>${FNF.err ? 'Check your connection and try again.' : 'Try fewer filters, or a bigger radius.'}</p><button type="button" class="dfd-btn pri" data-fnfclear>${FNF.err ? 'Try again' : 'Show everything'}</button></div>`;
+  const more = FNF.next ? `<div class="dfd-more" id="fnf-more" aria-hidden="true">${FNF.busy ? '<span class="dfd-spin"></span>' : ''}</div>` : FNF.items.length ? '<p class="dfd-end">You’re all caught up.</p>' : '';
+  return sh + (sh && FNF.items.length ? '<h3 class="dfd-h">More food &amp; nightlife near you</h3>' : '') + grid + more;
+}
+function fnfCard(it, rail) {
+  const x = it.extra || {}, src = it.source, k = x.kind;
+  const mi = it.dist_m != null ? (it.dist_m < 160 ? 'Here' : (it.dist_m / 1609.34 < 10 ? (it.dist_m / 1609.34).toFixed(1) : Math.round(it.dist_m / 1609.34)) + ' mi') : '';
+  const label = src === 'place' ? (k === 'n' ? 'Bar & nightlife' : k === 'm' ? 'Live music' : 'Food') : src === 'event' ? 'Food event' : src === 'market' ? 'Pop-up · listing' : src === 'video' ? ({ youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok' }[it.platform] || 'Video') : 'Member';
+  const sub = [src === 'event' ? dfdWhen(it) : '', src === 'place' ? (it.tags || []).filter(t => !/^(food|nightlife|late-night|music)$/.test(t)).slice(0, 2).join(' · ') : '', src === 'market' && it.price_cents != null ? (it.price_cents ? '$' + Math.round(it.price_cents / 100) : 'Free') : '', mi].filter(Boolean).join(' · ');
+  const col = (src === 'place' || src === 'market') ? (it.college || fnfCode(x.school)) : '';   // badge replaces deals / live-location / school-name text
+  const sv = dfdSaved().has(it.id), id = esc(it.id), t = esc(it.title);
+  const save = `<button type="button" class="fnf-ib" data-fnfsave="${id}" aria-pressed="${sv}" aria-label="${sv ? 'Saved' : 'Save'}: ${t}">${fi(sv ? 'bookmark-on' : 'bookmark', 18)}</button>`;
+  const map = it.lat != null ? `<a class="fnf-ib" href="https://www.google.com/maps/search/?api=1&amp;query=${it.lat},${it.lng}" target="_blank" rel="noopener" aria-label="Map: ${t}">${fi('pin', 18)}</a>` : '';
+  const acts = src === 'place' ? `<button type="button" class="fnf-cta" data-fnfopen="${id}">View menu</button>${map}${save}`
+    : src === 'event' ? `<button type="button" class="fnf-cta" data-fnfopen="${id}">Details</button>${map}${save}`
+    : src === 'market' ? `<button type="button" class="fnf-cta" data-fnfopen="${id}">View listing</button>${save}`
+    : src === 'video' ? `<button type="button" class="fnf-cta" data-fnfopen="${id}">View spot</button>${it.url ? `<a class="fnf-ib" href="${esc(it.url)}" target="_blank" rel="noopener" aria-label="Open post on ${esc(label)}: ${t}">${fi('ext', 18)}</a>` : ''}${save}`
+    : `<button type="button" class="fnf-cta" data-fnfopen="${id}">View spot</button>${save}`;
+  let media = dfdMedia(it, rail).replace(/data-dfdplay=/g, 'data-fnfplay=').replace(/<span class="dfd-pl"[^>]*>[\s\S]*?<\/span>/, `<span class="dfd-pl" aria-hidden="true">${fi('play', 22)}</span>`);
+  media = media.replace(/<svg class="lucide[\s\S]*?<\/svg>/g, m => fi(src === 'event' ? 'cal' : src === 'market' ? 'tag' : src === 'video' ? 'play' : k === 'n' || k === 'm' ? 'glass' : 'fork', 30));
+  return `<article class="dfd-card fnf-card s-${esc(src)}${rail ? ' rail' : ''}" aria-labelledby="fnf-t-${id}${rail ? '-r' : ''}">${media}${col ? `<span class="fnf-colw">${fnfBadge(col, x.school || '')}</span>` : ''}
+    <div class="dfd-b"><span class="dfd-src">${src === 'video' ? fi('check', 12, 'fi-src') : ''}${esc(label)}</span><h4 id="fnf-t-${id}${rail ? '-r' : ''}">${t}</h4>${sub ? `<p class="dfd-sub">${esc(sub)}</p>` : ''}
+      <div class="fnf-acts">${acts}</div></div></article>`;
+}
+async function fnfLoad(more) {
+  const sb = typeof SITE === 'function' ? SITE() : null; if (!sb) { FNF.ok = false; return fnfFallback(); }
+  if (FNF.busy || (more && !FNF.next)) return;
+  const seq = ++FNF.seq; FNF.busy = true; FNF.err = ''; if (!more) { FNF.items = []; FNF.next = null; FNF.lastV = null; FNF.asOf = null; FNF.shelves = null; } fnfPaint();
+  const c = dfdCenter();
+  let r; try { r = await sb.rpc('discover_feed', { p_lat: c ? c.lat : null, p_lng: c ? c.lng : null, p_radius_m: Math.round(dfdMiles() * 1609.34), p_tags: FNF.tags,
+    p_sources: FNF.src === 'all' ? [] : [FNF.src], p_q: FNF.q || null, p_as_of: FNF.asOf, p_cursor_score: more ? FNF.next.score : null, p_cursor_id: more ? FNF.next.id : null,
+    p_limit: 24, p_prev_venue: more ? FNF.lastV : null, p_scope: 'food' }); } catch (e) { r = { error: e }; }
+  if (seq !== FNF.seq) return; FNF.busy = false;
+  if (r.error) { const m = String((r.error.code || '') + ' ' + (r.error.message || '')); if (/PGRST202|42883|could not find the function|discover_feed/i.test(m) && FNF.ok !== true) { FNF.ok = false; return fnfFallback(); } FNF.err = 'load'; return fnfPaint(); }
+  const d = r.data || {}; FNF.ok = true; FNF.asOf = d.as_of || FNF.asOf; FNF.next = d.next || null; FNF.lastV = d.last_venue || null; if (!more) FNF.shelves = d.shelves || null;
+  const seen = new Set(FNF.items.map(x => x.id)); (d.items || []).forEach(x => { if (!seen.has(x.id)) FNF.items.push(x); });
+  fnfPaint(); if (!more) dfdSyncMaybe();
+}
+function fnfFallback() { try { if (SP.tab === 'food') spRefresh(); } catch (x) {} }
+function fnfPaint() { const b = document.getElementById('fnf-body'); if (!b) return; const h = fnfBody(); if (h === null) return fnfFallback(); const sc = b.closest('.sp-scroll'), y = sc ? sc.scrollTop : 0; b.setAttribute('aria-busy', String(FNF.busy)); b.innerHTML = h; if (sc) sc.scrollTop = y; fnfObserve(b); }
+function fnfMount() { const b = document.getElementById('fnf-body'); if (!b) return; if (FNF.ok === null && !FNF.busy) fnfLoad(false); else if (FNF.ok && !FNF.items.length && !FNF.busy && !FNF.err) fnfLoad(false); else fnfObserve(b); }
+let FNF_MIO = null;
+function fnfObserve(root) {
+  dfdObserve(root);   // lazy images/videos + autoplay (shared)
+  if (!('IntersectionObserver' in window)) return;
+  FNF_MIO = FNF_MIO || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) fnfLoad(true); }), { rootMargin: '600px 0px' });
+  FNF_MIO.disconnect(); const m = root.querySelector('#fnf-more'); if (m) FNF_MIO.observe(m);
+}
+function fnfFind(id) { const all = FNF.items.concat(...Object.values(FNF.shelves || {})); return all.find(x => x.id === id) || null; }
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-fnfsrc],[data-fnftag],[data-fnfclear],[data-fnfscroll],[data-fnfplay],[data-fnfopen],[data-fnfsave]'); if (!t || !t.closest('#fnf')) return;
+  e.preventDefault(); e.stopPropagation();
+  const pills = () => { document.querySelectorAll('[data-fnfsrc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fnfsrc === FNF.src))); document.querySelectorAll('[data-fnftag]').forEach(b => b.setAttribute('aria-pressed', String(FNF.tags.indexOf(b.dataset.fnftag) >= 0))); };
+  if (t.dataset.fnfsrc) { FNF.src = t.dataset.fnfsrc; pills(); return fnfLoad(false); }
+  if (t.dataset.fnftag) { const k = t.dataset.fnftag, i = FNF.tags.indexOf(k); if (i >= 0) FNF.tags.splice(i, 1); else FNF.tags.push(k); pills(); return fnfLoad(false); }
+  if (t.hasAttribute('data-fnfclear')) { FNF.src = 'all'; FNF.tags = []; FNF.q = ''; const q = document.getElementById('fnf-q'); if (q) q.value = ''; pills(); return fnfLoad(false); }
+  if (t.dataset.fnfscroll) { const r = t.closest('.dfd-shelf').querySelector('.dfd-rail'); r.scrollBy({ left: (+t.dataset.fnfscroll) * r.clientWidth * 0.85, behavior: 'smooth' }); return; }
+  if (t.dataset.fnfplay) { const it = fnfFind(t.dataset.fnfplay); if (!it || !it.embed) return; const f = document.createElement('iframe'); f.className = 'dfd-embed'; f.src = it.embed; f.title = it.title; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; t.replaceWith(f); return; }
+  if (t.dataset.fnfsave) { const S2 = dfdSaved(), id = t.dataset.fnfsave, on = !S2.has(id); if (on) S2.add(id); else S2.delete(id); try { localStorage.setItem('caravan2.discsave', JSON.stringify([...S2].slice(-500))); } catch (x) {}
+    document.querySelectorAll(`[data-fnfsave="${CSS.escape(id)}"]`).forEach(b => { b.setAttribute('aria-pressed', String(on)); b.innerHTML = fi(on ? 'bookmark-on' : 'bookmark', 18); b.setAttribute('aria-label', (on ? 'Saved' : 'Save') + ': ' + ((fnfFind(id) || {}).title || '')); }); try { toast(on ? 'Saved.' : 'Removed from saved.'); } catch (x) {} return; }
+  if (t.dataset.fnfopen) { const it = fnfFind(t.dataset.fnfopen); if (!it) return;
+    if (it.source === 'place') { window.open('https://www.google.com/search?q=' + encodeURIComponent(it.title + ' ' + (it.subtitle || '') + ' menu'), '_blank', 'noopener'); return; }   // View menu
+    if (it.source === 'video') { const p = document.querySelector(`[data-fnfplay="${CSS.escape(it.id)}"]`); if (p) { p.click(); return; } if (it.url) window.open(it.url, '_blank', 'noopener'); return; }   // View spot: play it here
+    dfdOpen(it, t); }
+}, true);
+let FNF_QT = 0;
+document.addEventListener('input', e => { if (!e.target || e.target.id !== 'fnf-q') return; FNF.q = e.target.value.trim().slice(0, 80); clearTimeout(FNF_QT); FNF_QT = setTimeout(() => fnfLoad(false), 300); });
+
 // ===== Student (Nov 30, 2026, Raj): the classic app's student curation, one list per city =====
 // Essentials, arrival, discounts, study spots, housing threads and peer tips. City-aware (transit, library, study cafés and
 // budget eats come from the city's curated data); housing and tips come from the Community posts in the Feed.
@@ -13819,7 +13941,7 @@ function pfuSave() {   // the same update sign-up makes (S.uni + save()); keeps 
   const x = PFU.pick; if (!x) return; const L = (S.uni || []).slice(), old = L[0];
   L[0] = { id: x.id, n: x.n, city: x.city, st: x.st, status: (old && old.status) || 'attending' };
   S.uni = L.filter((u, i) => i === 0 || u.id !== x.id); save();
-  Object.assign(PFU, { editing: false, q: '', hits: [], act: -1, pick: null }); pfuPaint(false); pfUniTabPaint(); toast('University saved.');
+  Object.assign(PFU, { editing: false, q: '', hits: [], act: -1, pick: null }); pfuPaint(false); toast('University saved.');
   const b = document.querySelector('[data-pfuedit]'); if (b) b.focus();
 }
 document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('#pfu-list')) e.preventDefault(); });   // keep the caret in the box while picking
@@ -13849,7 +13971,7 @@ function pfLayout() {
   hero.append(av, id);
   // ---- tab bar ----
   const tabs = document.createElement('div'); tabs.className = 'pf-tabs'; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Profile and settings');
-  tabs.innerHTML = PF_TABS.map(t => `<button type="button" role="tab" id="pft-${t[0]}" data-pft="${t[0]}" aria-controls="pfp-${t[0]}" aria-selected="false" tabindex="-1"${t[0] === 'uni' ? pfUniTabAttrs() : ''}>${t[0] === 'uni' ? pfUniTabIcon() : ''}${t[1]}</button>`).join('');
+  tabs.innerHTML = PF_TABS.map(t => `<button type="button" role="tab" id="pft-${t[0]}" data-pft="${t[0]}" aria-controls="pfp-${t[0]}" aria-selected="false" tabindex="-1">${t[1]}</button>`).join('');   // Pass 200 (Raj): no logo on the University pill; it stays in the card
   const panel = (k, cls, h) => { const p = document.createElement('div'); p.className = 'pf-panel ' + (cls || ''); p.id = 'pfp-' + k; p.dataset.pfp = k; p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 'pft-' + k); p.tabIndex = 0; if (h) p.innerHTML = `<h2 class="sr">${h}</h2>`; return p; };
   const pPass = panel('passport'), pProf = panel('profile', '', 'Profile'), pSet = panel('settings', '', 'Preferences and settings'), pUni = panel('uni');
   // Passport
@@ -18680,11 +18802,215 @@ function discGrid() {
   if (!mixed.length) return `<div class="disc-empty"><b>Nothing matches${q ? ' “' + esc(DISC.q.trim()) + '”' : ' here yet'}</b><span>Try another word or show everything.</span><button type="button" class="disc-pri" data-discclear>Show everything</button></div>`;
   return `<div class="disc-grid">${mixed.map(discCard).join('')}</div>`;
 }
-function discView() {
-  return `<div class="disc"><div class="disc-bar"><label class="disc-q">${spSvg('search', 18)}<input id="disc-q" type="search" aria-label="Search Discover" placeholder="Search moments, events, food, listings…" value="${esc(DISC.q)}" autocomplete="off"></label>
-    <div class="disc-pills" role="group" aria-label="Filter Discover">${DISC_F.map(f => `<button type="button" data-discf="${f[0]}" aria-pressed="${DISC.f === f[0]}">${f[1]}</button>`).join('')}</div></div>
-    <div id="disc-body">${discGrid()}</div></div>`;
+// ===== Pass 200 (Dec 7, 2026, Raj): Curated Discovery Feed — the Feed page's Discover tab =====
+// Server: sql/200 + 200b → sb.rpc('discover_feed') ranks feed_items by location (your place + radius), recency/event
+// urgency and tags, returns 3 shelves (Happening tonight, Trending videos, Late-night eats) + a vertical feed with
+// cursor paging. Sources: events, food & nightlife, marketplace, members' posts, YouTube. Media: cached thumbnail first,
+// then the direct media URL, then a click-to-play embed, then the card's designed fallback (no stock pictures).
+// If the database side isn't installed yet, the earlier Discover grid (discGrid) shows instead.
+const DFD = { src: 'all', tags: [], q: '', asOf: null, next: null, lastV: null, items: [], shelves: null, busy: false, ok: null, err: '', seq: 0, saved: null };
+const DFD_SRC = [['all', 'All'], ['event', 'Events'], ['place', 'Food & nightlife'], ['video', 'Videos'], ['market', 'Marketplace'], ['member', 'Members']];
+const DFD_TAGS = [['free', 'Free'], ['music', 'Music'], ['food', 'Food'], ['nightlife', 'Nightlife'], ['late-night', 'Late night'], ['coffee', 'Coffee'], ['sports', 'Sports'], ['culture', 'Culture'], ['study', 'Study']];
+const DFD_SHELF = [['tonight', 'Happening tonight near you', 'calendar'], ['videos', 'Trending videos', 'play'], ['late', 'Late-night eats & drinks', 'wine']];
+function dfdSaved() { if (!DFD.saved) { try { DFD.saved = new Set(JSON.parse(localStorage.getItem('caravan2.discsave') || '[]')); } catch (x) { DFD.saved = new Set(); } } return DFD.saved; }
+function dfdCenter() {   // the place Discover ranks around: the picked place, else live location, else the saved city
+  try { if (SLOC) return { lat: SLOC.lat, lng: SLOC.lon }; } catch (x) {}
+  try { if (S.here && isFinite(S.here.lat)) return { lat: S.here.lat, lng: S.here.lon }; } catch (x) {}
+  try { const c = city(); if (c && c.c) return { lat: c.c[1], lng: c.c[0] }; } catch (x) {}
+  return null;
 }
+const dfdMiles = () => { try { return SLR || 5; } catch (x) { return 5; } };
+function dfdWhere() { try { if (SLOC) return slWhere(dfdMiles() + ' mi'); } catch (x) {} const c = (() => { try { return city(); } catch (x) { return null; } })(); return c ? 'Near ' + esc(c.n) + ` <span class="sp-dim">· ${dfdMiles()} mi</span>` : 'Pick a place to see what’s near'; }
+function discView() {
+  const pill = (attr, v, on, label) => `<button type="button" class="dfd-pill" ${attr}="${esc(v)}" aria-pressed="${on}">${label}</button>`;
+  return `<div class="dfd" id="dfd"><div class="dfd-bar" role="search">
+      <div class="dfd-row1"><label class="dfd-q">${spSvg('search', 18)}<span class="sr">Search Discover</span><input id="dfd-q" type="search" placeholder="Search events, food, videos, listings…" value="${esc(DFD.q)}" autocomplete="off" enterkeyhint="search"></label>
+        <div class="dfd-loc">${slLine(dfdWhere())}</div></div>${slSlot()}
+      <div class="dfd-pills" role="group" aria-label="Show">${DFD_SRC.map(s => pill('data-dfdsrc', s[0], DFD.src === s[0], esc(s[1]))).join('')}</div>
+      <div class="dfd-pills dfd-tags" role="group" aria-label="Tags">${DFD_TAGS.map(t => pill('data-dfdtag', t[0], DFD.tags.indexOf(t[0]) >= 0, '#' + esc(t[1]))).join('')}</div>
+    </div><div id="dfd-body" aria-live="polite" aria-busy="${DFD.busy}">${dfdBody()}</div></div>`;
+}
+function dfdBody() {
+  if (DFD.ok === false) return `<div class="disc">${discGrid()}</div>`;   // database side not installed yet
+  if (DFD.ok === null && DFD.busy) return dfdSkel();
+  const sh = DFD.shelves && DFD.src === 'all' && !DFD.q ? DFD_SHELF.map(s => dfdShelf(s, DFD.shelves[s[0]] || [])).join('') : '';
+  const grid = DFD.items.length ? `<ul class="dfd-grid" role="list">${DFD.items.map(it => `<li>${dfdCard(it)}</li>`).join('')}</ul>`
+    : DFD.busy ? '' : `<div class="dfd-empty"><b>${DFD.err ? 'Couldn’t load Discover' : 'Nothing matches yet'}</b><p>${DFD.err ? 'Check your connection and try again.' : DFD.q || DFD.tags.length || DFD.src !== 'all' ? 'Try fewer filters, or a bigger radius.' : 'Try a bigger radius, or pick a Caravan city.'}</p>
+        <button type="button" class="dfd-btn pri" data-dfdclear>${DFD.err ? 'Try again' : 'Show everything'}</button></div>`;
+  const more = DFD.next ? `<div class="dfd-more" id="dfd-more" aria-hidden="true">${DFD.busy ? '<span class="dfd-spin"></span>' : ''}</div>` : DFD.items.length ? '<p class="dfd-end">You’re all caught up.</p>' : '';
+  return sh + (sh && DFD.items.length ? '<h3 class="dfd-h">More to discover</h3>' : '') + grid + more;
+}
+const dfdSkel = () => `<div class="dfd-skel" aria-hidden="true">${'<i></i>'.repeat(6)}</div><p class="sr" role="status">Loading Discover…</p>`;
+function dfdShelf(s, L) {
+  if (!L.length) return '';
+  return `<section class="dfd-shelf" aria-labelledby="dfd-sh-${s[0]}"><div class="dfd-shh"><h3 id="dfd-sh-${s[0]}">${spSvg(s[2], 16)}${esc(s[1])}</h3>
+      <span class="dfd-arr"><button type="button" class="dfd-ar" data-dfdscroll="-1" aria-label="Scroll ${esc(s[1])} back">${spSvg('chevron-left', 16)}</button><button type="button" class="dfd-ar" data-dfdscroll="1" aria-label="Scroll ${esc(s[1])} forward">${spSvg('chevron-right', 16)}</button></span></div>
+    <ul class="dfd-rail" role="list">${L.map(it => `<li>${dfdCard(it, true)}</li>`).join('')}</ul></section>`;
+}
+function dfdWhen(it) {
+  if (!it.starts_at) return ''; const d = new Date(it.starts_at), now = new Date(), h = (d - now) / 36e5;
+  const t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(':00', '');
+  if (h < 0) return 'Now'; if (d.toDateString() === now.toDateString()) return (d.getHours() >= 17 ? 'Tonight ' : 'Today ') + t;
+  const tm = new Date(now); tm.setDate(tm.getDate() + 1); if (d.toDateString() === tm.toDateString()) return 'Tomorrow ' + t;
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + t;
+}
+function dfdPill(it) {
+  if (it.source === 'event') { const w = dfdWhen(it); return 'Event · ' + (/^(Tonight|Today|Tomorrow|Now)/.exec(w) || [])[0] || (it.starts_at ? new Date(it.starts_at).toLocaleDateString('en-US', { weekday: 'short' }) : 'Soon'); }
+  if (it.source === 'place') { const k = it.extra && it.extra.kind; return k === 'n' ? 'Bar & nightlife' : k === 'm' ? 'Live music' : 'Food'; }
+  if (it.source === 'video') return { youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok' }[it.platform] || 'Video';
+  if (it.source === 'market') return 'Marketplace';
+  return 'Member';
+}
+const dfdIc = it => it.source === 'event' ? 'calendar' : it.source === 'market' ? 'tag' : it.source === 'video' ? 'play' : it.source === 'member' ? 'camera' : (it.extra && it.extra.kind) === 'n' ? 'wine' : (it.extra && it.extra.kind) === 'm' ? 'mic' : 'utensils';
+function dfdNoImg(it) {   // designed fallback: no stock pictures
+  if (it.source === 'event' && it.starts_at) { const d = new Date(it.starts_at);
+    return `<div class="dfd-ni ev" aria-hidden="true"><span class="dfd-cal"><b>${d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase()}</b><i>${d.getDate()}</i></span></div>`; }
+  return `<div class="dfd-ni ${esc(it.source)}" aria-hidden="true">${spSvg(dfdIc(it), 30)}</div>`;
+}
+function dfdMedia(it, rail) {
+  const ar = it.source === 'video' && it.platform === 'youtube' ? 'a169' : it.aspect === '9:16' ? 'a916' : it.aspect === '16:9' ? 'a169' : 'a45';
+  const thumb = it.thumb || (it.kind === 'image' ? it.media : '') || '', fb = it.fallback || '';
+  if (it.kind === 'embed' && it.embed) return `<div class="dfd-m ${ar}"><button type="button" class="dfd-play" data-dfdplay="${esc(it.id)}" aria-label="Play video: ${esc(it.title)}">
+      ${thumb ? `<img class="dfd-img" data-src="${esc(thumb)}" data-fb="${esc(fb)}" alt="" decoding="async">` : dfdNoImg(it)}<span class="dfd-pl" aria-hidden="true">${spSvg('play', 22)}</span></button></div>`;
+  if (it.kind === 'video' && it.media) return `<div class="dfd-m ${ar}"><video class="dfd-vid" data-src="${esc(it.media)}" ${thumb ? `poster="${esc(thumb)}"` : ''} muted playsinline loop preload="none" aria-label="${esc(it.title)}"></video></div>`;
+  if (thumb) return `<div class="dfd-m ${ar}"><img class="dfd-img" data-src="${esc(thumb)}" data-fb="${esc(fb)}" alt="${esc(it.title)}" decoding="async"></div>`;
+  return `<div class="dfd-m ${rail ? 'a45' : 'aflat'}">${dfdNoImg(it)}</div>`;
+}
+function dfdCard(it, rail) {
+  const mi = it.dist_m != null ? (it.dist_m < 160 ? 'Here' : (it.dist_m / 1609.34 < 10 ? (it.dist_m / 1609.34).toFixed(1) : Math.round(it.dist_m / 1609.34)) + ' mi') : '';
+  const sub = [it.source === 'event' ? dfdWhen(it) : '', it.subtitle || '', it.price_cents != null ? (it.price_cents ? '$' + Math.round(it.price_cents / 100) : 'Free') : '', mi].filter(Boolean).join(' · ');
+  const sv = dfdSaved().has(it.id);
+  return `<article class="dfd-card s-${esc(it.source)}${rail ? ' rail' : ''}" aria-labelledby="dfd-t-${esc(it.id)}${rail ? '-r' : ''}">
+    ${dfdMedia(it, rail)}
+    <div class="dfd-b"><span class="dfd-src">${spSvg(dfdIc(it), 12)}${esc(dfdPill(it))}</span>
+      <h4 id="dfd-t-${esc(it.id)}${rail ? '-r' : ''}">${esc(it.title)}</h4>
+      ${sub ? `<p class="dfd-sub">${esc(sub)}</p>` : ''}
+      ${!rail && (it.tags || []).length ? `<p class="dfd-chips">${it.tags.slice(0, 3).map(t => `<span>#${esc(t)}</span>`).join('')}</p>` : ''}
+      <div class="dfd-acts">${it.lat != null ? `<a class="dfd-act" href="https://www.google.com/maps/search/?api=1&amp;query=${it.lat},${it.lng}" target="_blank" rel="noopener" aria-label="Map: ${esc(it.title)}">${spSvg('map-pin', 14)}<span>Map</span></a>` : ''}
+        <button type="button" class="dfd-act" data-dfdopen="${esc(it.id)}" aria-label="Details: ${esc(it.title)}">${spSvg('info', 14)}<span>Details</span></button>
+        <button type="button" class="dfd-act" data-dfdsave="${esc(it.id)}" aria-pressed="${sv}" aria-label="${sv ? 'Saved' : 'Save'}: ${esc(it.title)}">${spSvg('bookmark', 14)}<span>${sv ? 'Saved' : 'Save'}</span></button></div></div></article>`;
+}
+// ---------- loading ----------
+async function dfdLoad(more) {
+  const sb = typeof SITE === 'function' ? SITE() : null;
+  if (!sb) { DFD.ok = false; return dfdPaint(); }
+  if (DFD.busy) return; if (more && !DFD.next) return;
+  const seq = ++DFD.seq; DFD.busy = true; DFD.err = ''; if (!more) { DFD.items = []; DFD.next = null; DFD.lastV = null; DFD.asOf = null; DFD.shelves = null; } dfdPaint();
+  const c = dfdCenter(), args = { p_lat: c ? c.lat : null, p_lng: c ? c.lng : null, p_radius_m: Math.round(dfdMiles() * 1609.34),
+    p_tags: DFD.tags, p_sources: DFD.src === 'all' ? [] : [DFD.src], p_q: DFD.q || null, p_as_of: DFD.asOf,
+    p_cursor_score: more ? DFD.next.score : null, p_cursor_id: more ? DFD.next.id : null, p_limit: 24, p_prev_venue: more ? DFD.lastV : null };
+  let r; try { r = await sb.rpc('discover_feed', args); } catch (e) { r = { error: e }; }
+  if (seq !== DFD.seq) return;
+  DFD.busy = false;
+  if (r.error) {
+    const m = String((r.error && (r.error.code || '') + ' ' + (r.error.message || '')) || '');
+    if (/PGRST202|42883|could not find the function|discover_feed/i.test(m) && DFD.ok !== true) DFD.ok = false; else DFD.err = 'load';
+    return dfdPaint();
+  }
+  const d = r.data || {}; DFD.ok = true; DFD.asOf = d.as_of || DFD.asOf; DFD.next = d.next || null; DFD.lastV = d.last_venue || null;
+  if (!more) DFD.shelves = d.shelves || null;
+  const seen = new Set(DFD.items.map(x => x.id)); (d.items || []).forEach(x => { if (!seen.has(x.id)) DFD.items.push(x); });
+  dfdPaint(); if (!more) dfdSyncMaybe();
+}
+function dfdPaint() {
+  const b = document.getElementById('dfd-body'); if (!b) return;
+  const sc = b.closest('.spf-scroll'), y = sc ? sc.scrollTop : 0;
+  b.setAttribute('aria-busy', String(DFD.busy)); b.innerHTML = dfdBody(); if (sc) sc.scrollTop = y;
+  dfdObserve(b);
+}
+function dfdMount() { const b = document.getElementById('dfd-body'); if (!b) return; if (DFD.ok === null && !DFD.busy && !DFD.items.length) dfdLoad(false); else if (DFD.ok && !DFD.items.length && !DFD.busy && !DFD.err) dfdLoad(false); else dfdObserve(b); }
+function dfdReload() { if (!document.getElementById('dfd')) return; dfdLoad(false); }
+// ---------- lazy media, autoplay, infinite scroll ----------
+let DFD_IO = null, DFD_VIO = null, DFD_MIO = null;
+function dfdObserve(root) {
+  if (!('IntersectionObserver' in window)) { root.querySelectorAll('[data-src]').forEach(dfdHydrate); return; }
+  DFD_IO = DFD_IO || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { DFD_IO.unobserve(e.target); dfdHydrate(e.target); } }), { rootMargin: '400px 0px' });
+  DFD_VIO = DFD_VIO || new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (!v.src) return;
+    if (e.isIntersecting && e.intersectionRatio >= 0.6 && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); }), { threshold: [0, 0.6, 1] });
+  DFD_MIO = DFD_MIO || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) dfdLoad(true); }), { rootMargin: '600px 0px' });
+  root.querySelectorAll('[data-src]').forEach(el => DFD_IO.observe(el));
+  root.querySelectorAll('video.dfd-vid').forEach(v => DFD_VIO.observe(v));
+  DFD_MIO.disconnect(); const m = root.querySelector('#dfd-more'); if (m) DFD_MIO.observe(m);
+}
+function dfdHydrate(el) { const s = el.getAttribute('data-src'); if (!s) return; el.removeAttribute('data-src'); el.src = s; if (el.tagName === 'VIDEO') { try { el.load(); } catch (x) {} if (DFD_VIO) DFD_VIO.observe(el); } }
+// media that fails (expired social CDN URL, 404): try the fallback picture, then the designed fallback tile
+document.addEventListener('error', e => {
+  const el = e.target; if (!el || !el.classList) return;
+  if (el.classList.contains('dfd-img')) {
+    const fb = el.getAttribute('data-fb'); if (fb && el.src !== fb) { el.removeAttribute('data-fb'); el.src = fb; return; }
+    const card = el.closest('.dfd-card'), id = card && card.querySelector('[data-dfdopen]') && card.querySelector('[data-dfdopen]').dataset.dfdopen, it = dfdFind(id);
+    const box = document.createElement('div'); box.innerHTML = it ? dfdNoImg(it) : '<div class="dfd-ni" aria-hidden="true"></div>'; el.replaceWith(box.firstElementChild);
+  } else if (el.classList.contains('dfd-vid')) {
+    const card = el.closest('.dfd-card'), id = card && card.querySelector('[data-dfdopen]') && card.querySelector('[data-dfdopen]').dataset.dfdopen, it = dfdFind(id);
+    const box = document.createElement('div'); box.innerHTML = it && it.thumb ? `<img class="dfd-img" src="${esc(it.thumb)}" alt="${esc(it.title)}">` : (it ? dfdNoImg(it) : ''); if (box.firstElementChild) el.replaceWith(box.firstElementChild);
+  }
+}, true);
+function dfdFind(id) { if (!id) return null; const all = DFD.items.concat(...Object.values(DFD.shelves || {})); return all.find(x => x.id === id) || null; }
+// ---------- interactions ----------
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-dfdsrc],[data-dfdtag],[data-dfdclear],[data-dfdscroll],[data-dfdplay],[data-dfdopen],[data-dfdsave]'); if (!t || !t.closest('#dfd')) return;
+  e.preventDefault(); e.stopPropagation();
+  if (t.dataset.dfdsrc) { DFD.src = t.dataset.dfdsrc; dfdPills(); return dfdLoad(false); }
+  if (t.dataset.dfdtag) { const k = t.dataset.dfdtag, i = DFD.tags.indexOf(k); if (i >= 0) DFD.tags.splice(i, 1); else DFD.tags.push(k); dfdPills(); return dfdLoad(false); }
+  if (t.hasAttribute('data-dfdclear')) { DFD.src = 'all'; DFD.tags = []; DFD.q = ''; const q = document.getElementById('dfd-q'); if (q) q.value = ''; dfdPills(); return dfdLoad(false); }
+  if (t.dataset.dfdscroll) { const r = t.closest('.dfd-shelf').querySelector('.dfd-rail'); r.scrollBy({ left: (+t.dataset.dfdscroll) * r.clientWidth * 0.85, behavior: typeof spCalm === 'function' && spCalm() ? 'auto' : 'smooth' }); return; }
+  if (t.dataset.dfdplay) { const it = dfdFind(t.dataset.dfdplay); if (!it || !it.embed) return;
+    const f = document.createElement('iframe'); f.className = 'dfd-embed'; f.src = it.embed; f.title = it.title; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.loading = 'lazy'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+    t.replaceWith(f); return; }
+  if (t.dataset.dfdsave) { const S2 = dfdSaved(), id = t.dataset.dfdsave, on = !S2.has(id); if (on) S2.add(id); else S2.delete(id);
+    try { localStorage.setItem('caravan2.discsave', JSON.stringify([...S2].slice(-500))); } catch (x) {}
+    document.querySelectorAll(`[data-dfdsave="${CSS.escape(id)}"]`).forEach(b => { b.setAttribute('aria-pressed', String(on)); const s = b.querySelector('span'); if (s) s.textContent = on ? 'Saved' : 'Save'; b.setAttribute('aria-label', (on ? 'Saved' : 'Save') + ': ' + ((dfdFind(id) || {}).title || '')); });
+    try { toast(on ? 'Saved to Discover.' : 'Removed from saved.'); } catch (x) {} return; }
+  if (t.dataset.dfdopen) dfdOpen(dfdFind(t.dataset.dfdopen), t);
+}, true);
+function dfdOpen(it, opener) {
+  if (!it) return; const x = it.extra || {};
+  if (it.source === 'event') { const id = x.event_id; if (id) { try { evdOpen('event|' + id, opener); return; } catch (e) {} } if (it.url) { window.open(it.url, '_blank', 'noopener'); return; } location.hash = '#events'; return; }
+  if (it.source === 'video') { if (it.embed) { const b = document.querySelector(`[data-dfdplay="${CSS.escape(it.id)}"]`); if (b) { b.click(); return; } } if (it.url) window.open(it.url, '_blank', 'noopener'); return; }
+  if (it.source === 'market') { location.hash = '#market'; return; }
+  if (it.source === 'member') { FX.tab = 'foryou'; try { appPage('feed'); } catch (e) { location.hash = '#feed'; } return; }
+  if (it.source === 'place') { const q = encodeURIComponent(it.title + (it.subtitle ? ', ' + it.subtitle : '')); window.open('https://www.google.com/maps/search/?api=1&query=' + q, '_blank', 'noopener'); }
+}
+function dfdPills() { document.querySelectorAll('[data-dfdsrc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.dfdsrc === DFD.src))); document.querySelectorAll('[data-dfdtag]').forEach(b => b.setAttribute('aria-pressed', String(DFD.tags.indexOf(b.dataset.dfdtag) >= 0))); }
+let DFD_QT = 0;
+document.addEventListener('input', e => { if (!e.target || e.target.id !== 'dfd-q') return; DFD.q = e.target.value.trim().slice(0, 80); clearTimeout(DFD_QT); DFD_QT = setTimeout(() => dfdLoad(false), 300); });
+// ---------- team-only: copy the events + OpenStreetMap places bundled with the site into feed_items ----------
+// Runs in a Caravan team member's browser (discover_sync_static checks is_caravan_team), one city at a time, only for
+// cities whose bundled data changed since the last sync. Members never run it.
+const dfdHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+async function dfdSyncMaybe() {
+  if (DFD.syncing || DFD.synced) return; const sb = SITE(); if (!sb || !lvOn()) return;
+  let team = false; try { const t = await sb.rpc('is_caravan_team'); team = !!(t && t.data); } catch (x) {} if (!team) { DFD.synced = true; return; }
+  let have = {}; try { const v = await sb.rpc('discover_sync_versions'); if (v.error) return; have = v.data || {}; } catch (x) { return; }
+  const jobs = [];
+  Object.keys(DATA.cities || {}).forEach(key => { const c = DATA.cities[key], ev = (c.ev && c.ev.all) || []; if (!c.ll) return;
+    const reg = {}; Object.keys(c.ev || {}).forEach(r => { if (r !== 'all') (c.ev[r] || []).forEach(e => { (reg[e.id] = reg[e.id] || []).push(r); }); });
+    const items = ev.filter(e => e && e.id && e.title && e.start).map(e => ({ source: 'event', ref: 'ev:' + e.id, title: e.title, subtitle: e.host || e.venue || e.school || '', body: e.desc || '', url: e.url || '',
+      starts_at: e.start, ends_at: e.end || null, lat: c.ll[0], lng: c.ll[1], venue: e.venue || e.host || '',
+      tags: ['event'].concat(e.tags || [], e.free ? ['free'] : [], e.online ? ['online'] : [], reg[e.id] || [], (reg[e.id] || []).length ? ['culture'] : []),
+      college: e.school ? fnfCode(e.school) : '', extra: { event_id: e.id, school: e.school || '', host: e.host || '' } }));
+    const ver = 'e' + dfdHash(items.map(i => i.ref + i.starts_at + i.title).join('|'));
+    if (have['event|' + key] !== ver) jobs.push({ key, src: 'event', ver, items }); });
+  const mi2 = (a, b, c, d) => { const x = (d - b) * Math.cos((a + c) * Math.PI / 360), y = c - a; return Math.sqrt(x * x + y * y) * 69.1; };
+  if (typeof PLACES_RAW === 'object' && PLACES_RAW && PLACES_RAW.c) Object.keys(PLACES_RAW.c).forEach(key => { const rows = PLACES_RAW.c[key] || [];
+    const r0 = rows[0], near = r0 ? (SCHOOLS || []).filter(sc => sc.c && sc.size >= 3 && mi2(r0[1], r0[2], sc.c[1], sc.c[0]) < 40) : [];   // colleges around this city
+    const campus = r => { let best = null, bd = 2; near.forEach(sc => { const d = mi2(r[1], r[2], sc.c[1], sc.c[0]); if (d < bd) { bd = d; best = sc; } }); return best; };   // nearest college within 2 mi
+    const items = rows.map(r => { const sc = campus(r); return ({ college: sc ? fnfCode(sc.n) : '', source: 'place', ref: 'pl:' + dfdHash(key + '|' + r[0] + '|' + r[1] + '|' + r[2]), title: r[0], subtitle: r[5] || '', lat: r[1], lng: r[2], venue: r[0] + '|' + r[1] + ',' + r[2],
+      tags: (r[3] === 'n' ? ['nightlife', 'late-night'] : r[3] === 'm' ? ['music', 'nightlife'] : ['food']).concat(String(r[4] || '').split(';').filter(Boolean)), chain: r[6] === 1, extra: { kind: r[3], school: sc ? sc.n : '' } }); });
+    const ver = 'p2' + (PLACES_RAW.built || '') + ':' + rows.length;
+    if (have['place|' + key] !== ver) jobs.push({ key, src: 'place', ver, items }); });
+  if (!jobs.length) { DFD.synced = true; return; }
+  DFD.syncing = true; let done = 0;
+  try {
+    for (const j of jobs) {
+      for (let i = 0; i < j.items.length; i += 1500) { const r = await sb.rpc('discover_sync_static', { p_city: j.key, p_version: j.ver, p_items: j.items.slice(i, i + 1500) }); if (r.error) throw r.error; }
+      await sb.rpc('discover_sync_finish', { p_city: j.key, p_source: j.src, p_version: j.ver });
+      done++; if (done % 10 === 0) console.info('Discover sync', done + '/' + jobs.length);
+    }
+    DFD.synced = true; try { toast('Discover is up to date: ' + done + ' city updates synced.'); } catch (x) {} dfdLoad(false);
+  } catch (e) { console.warn('Discover sync stopped', e); } finally { DFD.syncing = false; }
+}
+
 const discPaint = () => { const b = document.getElementById('disc-body'); if (b) b.innerHTML = discGrid(); document.querySelectorAll('[data-discf]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.discf === DISC.f))); };
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-discf],[data-discclear],[data-discev]'); if (!t) return;
@@ -18702,7 +19028,7 @@ function fxView() {
   const me = S.account && S.account.name || 'You';
   const tabs = `<div class="fx-tabs" role="tablist" aria-label="Feed">${[['discover', 'Discover'], ['foryou', 'For You'], ['following', 'Following'], ['live', 'Live']].map(t => `<button type="button" role="tab" data-fxtab="${t[0]}" aria-selected="${FX.tab === t[0]}">${t[1]}</button>`).join('')}</div>`
     + `<button type="button" class="fx-newpost" data-fxnew="photo" aria-label="Create a post" title="Create a post">${spSvg('plus', 18)}<span>Post</span></button>`;   // Pass 180
-  if (FX.tab === 'discover') return `<div class="sp-view spf fx fx-disc"><div class="sp-scroll spf-scroll"><div class="disc-wrap"><div class="fx-tabrow">${tabs}</div>${discView()}</div></div></div>`;   // Pass 157
+  if (FX.tab === 'discover') { setTimeout(dfdMount, 0); return `<div class="sp-view spf fx fx-disc"><div class="sp-scroll spf-scroll"><div class="disc-wrap"><div class="fx-tabrow">${tabs}</div>${discView()}</div></div></div>`; }   // Pass 157 → Pass 200
   return `<div class="sp-view spf fx"><div class="sp-scroll spf-scroll"><div class="fx-col">
     <div class="fx-tabrow">${tabs}</div>
     <div id="fx-pulse">${fxPulse()}</div>
