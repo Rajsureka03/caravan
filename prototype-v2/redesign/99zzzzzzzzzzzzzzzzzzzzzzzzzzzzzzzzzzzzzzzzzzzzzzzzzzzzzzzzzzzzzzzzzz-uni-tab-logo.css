@@ -1,0 +1,10 @@
+/* Pass 197: the saved college's icon on the University tab pill. Fixed 18 px slot: the cap shows until the icon loads,
+   and stays if there is none or it fails, so the pill never changes size or shows a broken image. */
+.pf-tabs:not(#_x) [role="tab"]#pft-uni{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important}
+.pf-tabs:not(#_x) .pft-ic{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 18px;width:18px;height:18px}
+.pf-tabs:not(#_x) .pft-def{display:inline-flex;line-height:0}
+.pf-tabs:not(#_x) .pft-def svg{width:16px;height:16px}
+.pf-tabs:not(#_x) .pft-logo{position:absolute;inset:0;width:18px;height:18px;object-fit:contain;border-radius:4px;background:#fff;padding:1px;box-sizing:border-box;opacity:0;transition:opacity .15s}
+.pf-tabs:not(#_x) .pft-ic.has-logo .pft-logo{opacity:1}
+.pf-tabs:not(#_x) .pft-ic.has-logo .pft-def{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.pf-tabs .pft-logo{transition:none}}

@@ -15863,6 +15863,18 @@ html.tfa-gate-on body{overflow:hidden}
 .tfa-gate:not(#_x) .tfa-gate-card p,.tfa-gate:not(#_x) .tfa-gate-card .cw-f{color:#374151!important}
 @media (max-width:899px){html.jb3-sheet #jb3-pane:not(#_x):not(#_y) .jb3-pills{padding-top:22px}}   /* clear the sheet's grab handle */
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-uni-tab-logo.css */
+/* Pass 197: the saved college's icon on the University tab pill. Fixed 18 px slot: the cap shows until the icon loads,
+   and stays if there is none or it fails, so the pill never changes size or shows a broken image. */
+.pf-tabs:not(#_x) [role="tab"]#pft-uni{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important}
+.pf-tabs:not(#_x) .pft-ic{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 18px;width:18px;height:18px}
+.pf-tabs:not(#_x) .pft-def{display:inline-flex;line-height:0}
+.pf-tabs:not(#_x) .pft-def svg{width:16px;height:16px}
+.pf-tabs:not(#_x) .pft-logo{position:absolute;inset:0;width:18px;height:18px;object-fit:contain;border-radius:4px;background:#fff;padding:1px;box-sizing:border-box;opacity:0;transition:opacity .15s}
+.pf-tabs:not(#_x) .pft-ic.has-logo .pft-logo{opacity:1}
+.pf-tabs:not(#_x) .pft-ic.has-logo .pft-def{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.pf-tabs .pft-logo{transition:none}}
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -28010,6 +28022,24 @@ document.addEventListener('submit', async e => {
 // | University (last; inline typeahead editor over the sign-up SCHOOLS list). The tab is kept in the address (?pt=).
 // "Where you live" (city / hometown route) is not shown anywhere on this page. Older links to 'reach' land on Profile.
 const PF_TABS = [['passport', 'Passport'], ['profile', 'Profile'], ['settings', 'Settings'], ['uni', 'University']];
+// Pass 197 (Dec 7, 2026, Raj): the University tab shows the saved college's own site icon (served by Caravan's
+// /api/school-icon, cached; the browser never contacts the school). The cap icon fills the same 18 px slot until the
+// icon loads, and stays if there's no school, no .edu site, no icon, or the image fails. Follows S.uni[0], so it is
+// saved and synced like the university itself, and changes when the member taps Save.
+function pfUniSchool() { const u = (S.uni || [])[0]; return u ? (SCHOOLS.find(x => x.id === u.id) || null) : null; }
+function pfUniTabIcon() {
+  const u = (S.uni || [])[0], sc = pfUniSchool(), d = sc ? advDomain(sc.web) : '';
+  return `<span class="pft-ic" aria-hidden="true"><span class="pft-def">${spSvg('graduation-cap', 16)}</span>${d ? `<img class="pft-logo" src="/api/school-icon?d=${encodeURIComponent(d)}" alt="" width="18" height="18" decoding="async" loading="lazy" referrerpolicy="no-referrer" data-pftlogo="${esc(u.n)}">` : ''}</span>`;
+}
+function pfUniTabAttrs() { const u = (S.uni || [])[0]; return u ? ` aria-label="University: ${esc(u.n)}" title="${esc(u.n)}"` : ''; }
+function pfUniTabPaint() {
+  const b = document.getElementById('pft-uni'); if (!b) return; const ic = b.querySelector('.pft-ic');
+  const html = pfUniTabIcon(); if (ic) ic.outerHTML = html; else b.insertAdjacentHTML('afterbegin', html);
+  const u = (S.uni || [])[0]; if (u) { b.setAttribute('aria-label', 'University: ' + u.n); b.title = u.n; } else { b.removeAttribute('aria-label'); b.removeAttribute('title'); }
+}
+// load / error don't bubble, so listen in the capture phase. A tiny or failed image keeps the cap icon.
+document.addEventListener('load', e => { const i = e.target; if (!i || !i.classList || !i.classList.contains('pft-logo')) return; if (i.naturalWidth < 8) { i.remove(); return; } i.parentElement && i.parentElement.classList.add('has-logo'); }, true);
+document.addEventListener('error', e => { const i = e.target; if (i && i.classList && i.classList.contains('pft-logo')) i.remove(); }, true);
 const pfTabFromUrl = () => { try { const v = new URLSearchParams(location.search).get('pt'); return PF_TABS.some(t => t[0] === v) ? v : null; } catch (x) { return null; } };
 function pfShow(t, focus) {
   if (t === 'reach') t = 'profile';
@@ -28064,7 +28094,7 @@ function pfuSave() {   // the same update sign-up makes (S.uni + save()); keeps 
   const x = PFU.pick; if (!x) return; const L = (S.uni || []).slice(), old = L[0];
   L[0] = { id: x.id, n: x.n, city: x.city, st: x.st, status: (old && old.status) || 'attending' };
   S.uni = L.filter((u, i) => i === 0 || u.id !== x.id); save();
-  Object.assign(PFU, { editing: false, q: '', hits: [], act: -1, pick: null }); pfuPaint(false); toast('University saved.');
+  Object.assign(PFU, { editing: false, q: '', hits: [], act: -1, pick: null }); pfuPaint(false); pfUniTabPaint(); toast('University saved.');
   const b = document.querySelector('[data-pfuedit]'); if (b) b.focus();
 }
 document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('#pfu-list')) e.preventDefault(); });   // keep the caret in the box while picking
@@ -28094,7 +28124,7 @@ function pfLayout() {
   hero.append(av, id);
   // ---- tab bar ----
   const tabs = document.createElement('div'); tabs.className = 'pf-tabs'; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Profile and settings');
-  tabs.innerHTML = PF_TABS.map(t => `<button type="button" role="tab" id="pft-${t[0]}" data-pft="${t[0]}" aria-controls="pfp-${t[0]}" aria-selected="false" tabindex="-1">${t[1]}</button>`).join('');
+  tabs.innerHTML = PF_TABS.map(t => `<button type="button" role="tab" id="pft-${t[0]}" data-pft="${t[0]}" aria-controls="pfp-${t[0]}" aria-selected="false" tabindex="-1"${t[0] === 'uni' ? pfUniTabAttrs() : ''}>${t[0] === 'uni' ? pfUniTabIcon() : ''}${t[1]}</button>`).join('');
   const panel = (k, cls, h) => { const p = document.createElement('div'); p.className = 'pf-panel ' + (cls || ''); p.id = 'pfp-' + k; p.dataset.pfp = k; p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 'pft-' + k); p.tabIndex = 0; if (h) p.innerHTML = `<h2 class="sr">${h}</h2>`; return p; };
   const pPass = panel('passport'), pProf = panel('profile', '', 'Profile'), pSet = panel('settings', '', 'Preferences and settings'), pUni = panel('uni');
   // Passport

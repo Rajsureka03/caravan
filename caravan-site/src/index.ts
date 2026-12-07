@@ -29,7 +29,8 @@ import { handleTeamListing } from './teamListing';
 import { handleTeamEvent } from './teamEvent';
 import { handleGeo } from '../../preview-site/src/routes/geo';
 import { handleJobDetail } from '../../preview-site/src/routes/jobDetail';   // Pass 116: full postings inside Caravan
-import { handleJobBrief } from '../../preview-site/src/routes/jobBrief';   // Pass 195: scannable role brief (members only)
+import { handleJobBrief } from '../../preview-site/src/routes/jobBrief';
+import { handleSchoolIcon } from '../../preview-site/src/routes/schoolIcon';   // Pass 197: University tab icon   // Pass 195: scannable role brief (members only)
 import { handleApplyStart, handleApplyCallback } from '../../preview-site/src/routes/applyPass';   // Pass 115: external apply pass-through   // Pass 111: address search for the Food & Nightlife location tool
 
 type Env = BrowserSessionEnv & CaravanAgentEnv & ShareEnv & SocialEnv & VoiceEnv & GuideEnv & TeamEnv & ResumeEnv & CopilotEnv & AdvisorEnv & MenuEnv & CuratedFeedEnv & ListingPillsEnv & ListingCheckEnv & { ASSETS: { fetch(req: Request): Promise<Response> } };
@@ -79,6 +80,7 @@ async function route(req: Request, env: Env, ctx?: { waitUntil(p: Promise<unknow
     if (p === '/api/feed-tags') return handleFeedTags(req, env, url);   // Pass 186 (Dec 6, 2026): AI category pills + public place for a new Feed post
     if (p === '/api/form-help') return handleFormHelp(req, env as any, url);   // Dec 3, 2026: AI answers an event's sign-up questions from the member's profile (members only)
     if (p === '/api/listing-check') return handleListingCheck(req, env, url);   // Dec 2, 2026: does the photo match the title? (members only)   // Dec 2, 2026: Market listing pills (members only)
+    if (p === '/api/school-icon') return handleSchoolIcon(req, env, url);   // Pass 197 (Dec 7, 2026): a college's own site icon, served by Caravan
     if (p === '/api/job-brief') return handleJobBrief(req, env, url);   // Pass 195 (Dec 7, 2026): AI scannable brief; notices kept verbatim
     if (p === '/api/job-detail') return handleJobDetail(req, env, url);   // Pass 116: Greenhouse / Lever / Ashby / Workday / Oracle / Eightfold postings
     if (p === '/api/apply/start') return handleApplyStart(req, env as any, url);   // Pass 115: single-use apply token + tracked URL

@@ -352,3 +352,13 @@
 - Also: sign-in gate heading forced dark (was invisible in dark mode).
 - CSS (65 z)-job-pills-bar.css. Tests ~/t/t196b.py (light/dark × 1280/820/390/320, scroll, resize).
 - Passes 195-196 deployed Dec 7 (live md5 6c19a427bb2c). Not pushed to GitHub yet (GitHub at 50dc74a).
+
+## Pass 197 (Dec 7, 2026): college icon on the University tab pill
+- Worker GET /api/school-icon?d=<x.edu> (preview-site/src/routes/schoolIcon.ts, public): fetches the college's own
+  homepage, picks apple-touch-icon > largest rel=icon > /favicon.ico, serves the image (nosniff + locked CSP), cached
+  30 days (misses 1 day). .edu only, https, 5 s timeouts, 400 KB page / 200 KB icon. Tests: test/schoolIcon.test.ts (4).
+- src.html: pfUniTabIcon()/pfUniTabAttrs()/pfUniTabPaint(): fixed 18 px slot; cap icon until the img loads (capture-phase
+  load/error listeners; <8 px or error → cap stays). aria-label "University: <school>". Repainted in pfuSave (on Save).
+  Derived from S.uni[0] → persisted/synced like the university. Raj chose "school's own site icon via Caravan" + "on Save".
+- CSS (66 z)-uni-tab-logo.css. Browser test ~/t/t197.py (load / phone / 404 fallback, tab switch, reload).
+- Pass 197 deployed Dec 7 (live md5 be0c57799992). Live check: asu/gatech/uga/mit icons served (distinct), unknown .edu 404, non-.edu 400. Not pushed to GitHub yet (at 80a30d9).
