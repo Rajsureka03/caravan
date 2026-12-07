@@ -18679,7 +18679,7 @@ const discClip = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); re
 function discData() {
   const out = { news: [], events: [], market: [], food: [], listings: [] };
   try {
-    out.news = fxAll().filter(p => (p.media || []).some(m => m.url && m.role !== 'selfie')).slice(0, 6).map(p => {
+    out.news = fxAll().filter(p => !p.sample && (p.media || []).some(m => m.url && m.role !== 'selfie')).slice(0, 6).map(p => {
       const m = p.media.find(x => x.url && x.role !== 'selfie');
       const place = p.place_name || (p.city || '').replace(/, [A-Z]{2}$/, '');
       return { k: 'news', id: 'n' + p.id, img: m.url, title: discClip(p.body || ('A moment' + (place ? ' near ' + place : '')), 90), sub: place ? 'Near ' + place : '',
@@ -18779,7 +18779,8 @@ const stkTag = s => s ? '<span class="stk-tag">Stock image</span>' : '';
 function discCard(c) {   // Pass 159: every Discover card is a full-bleed picture with a scrim; content and buttons sit above it
   const cat = c.k === 'listings' ? (c.kind === 'home' ? 'home' : 'jobs') : c.k;
   const alt = { news: 'Photo for the moment: ', events: 'Picture for the event: ', market: 'Photo of ', food: 'Picture for ', home: 'Photo of ', jobs: 'Picture for the role: ' }[cat] + c.title;
-  const im = stkImg(cat, c.id || c.title, alt, c.img || '');
+  // Pass 203: no stock pictures on Discover. A real photo when the card has one, else a designed tile for its topic.
+  const im = c.img ? stkImg(cat, c.id || c.title, alt, c.img) : { stock: false, html: `<span class="dfc-ni ${cat}">${spSvg({ news: 'camera', events: 'calendar', market: 'tag', food: 'utensils', home: 'house', jobs: 'briefcase' }[cat] || 'sparkles', 34)}</span>` };
   const open = c.k === 'market' || c.k === 'food' || c.kind === 'home' ? ` data-spopen="${c.k === 'food' ? 'cs' : 'item'}:${c.i}" tabindex="0"` : '';
   const top = c.k === 'events' ? `<span class="disc-date"><b>${esc(c.mon)}</b><i>${esc(String(c.day))}</i></span>`
     : c.k === 'news' ? `<span class="dfc-kick">Moment${c.sample ? ' · Sample' : ''}</span>`
@@ -18999,12 +19000,27 @@ async function dfdSyncMaybe() {
       tags: (r[3] === 'n' ? ['nightlife', 'late-night'] : r[3] === 'm' ? ['music', 'nightlife'] : ['food']).concat(String(r[4] || '').split(';').filter(Boolean)), chain: r[6] === 1, extra: { kind: r[3], school: sc ? sc.n : '' } }); });
     const ver = 'p2' + (PLACES_RAW.built || '') + ':' + rows.length;
     if (have['place|' + key] !== ver) jobs.push({ key, src: 'place', ver, items }); });
+  // the Feed page's curated, tagged YouTube videos (CURATED: topic, culture region, city, restaurant), by city
+  try {
+    const byCity = {};
+    (typeof CURATED !== 'undefined' ? CURATED : []).filter(v => v && v.src === 'yt' && v.id && !v.ne).forEach(v => {
+      const key = (typeof CUR_METRO !== 'undefined' && CUR_METRO[v.city]) || v.city, c = DATA.cities && DATA.cities[key]; if (!c || !c.ll) return;
+      const pl = typeof CUR_PLACE !== 'undefined' ? CUR_PLACE[v.id] : null;
+      (byCity[key] = byCity[key] || []).push({ source: 'video', platform: 'youtube', external_post_id: v.id, title: v.t, author: pl ? pl.n : '',
+        url: 'https://www.youtube.com/watch?v=' + v.id, thumbnail_url: 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg',
+        embed_url: 'https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&playsinline=1', aspect: '16:9', lat: c.ll[0], lng: c.ll[1],
+        hashtags: [v.cat, v.r !== 'all' ? v.r : '', v.r !== 'all' ? 'culture' : '', v.cat === 'food' || pl ? 'food' : '', pl && pl.cuisine ? pl.cuisine : ''].filter(Boolean),
+        venue_key: pl ? 'place:' + pl.n.toLowerCase() : 'yt:' + v.id, extra: pl ? { place: pl.n, cuisine: pl.cuisine || '' } : {} });
+    });
+    Object.keys(byCity).forEach(key => { const items = byCity[key], ver = 'v' + dfdHash(items.map(i => i.external_post_id + i.title + i.hashtags.join()).join('|'));
+      if (store.get('dfdvid:' + key, '') !== ver) jobs.push({ key, src: 'video', ver, items, local: true }); });
+  } catch (x) {}
   if (!jobs.length) { DFD.synced = true; return; }
   DFD.syncing = true; let done = 0;
   try {
     for (const j of jobs) {
       for (let i = 0; i < j.items.length; i += 1500) { const r = await sb.rpc('discover_sync_static', { p_city: j.key, p_version: j.ver, p_items: j.items.slice(i, i + 1500) }); if (r.error) throw r.error; }
-      await sb.rpc('discover_sync_finish', { p_city: j.key, p_source: j.src, p_version: j.ver });
+      if (j.local) store.set('dfdvid:' + j.key, j.ver); else await sb.rpc('discover_sync_finish', { p_city: j.key, p_source: j.src, p_version: j.ver });
       done++; if (done % 10 === 0) console.info('Discover sync', done + '/' + jobs.length);
     }
     DFD.synced = true; try { toast('Discover is up to date: ' + done + ' city updates synced.'); } catch (x) {} dfdLoad(false);

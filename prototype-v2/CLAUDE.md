@@ -398,3 +398,15 @@
   school marks. CTAs: venue View menu+Map+Save, event Details+Map+Save, listing View listing+Save, video View spot+Open post+Save.
 - Test ~/t/t201.py (shelves, CTAs, badges, no Lucide icons, fallback).
 - Passes 200-201 deployed Dec 7 (live md5 2b799f109548). sql/200 + 200b NOT run yet (site falls back). Not pushed to GitHub.
+
+## Pass 202 (Dec 7) — Feed's curated videos into Discover + Food feeds (NOT deployed)
+- dfdSyncMaybe now also sends CURATED yt videos (skip `ne`) per city (CUR_METRO maps suburbs) as source 'video' items: tags = cat, region (+culture), food/cuisine from CUR_PLACE; venue_key = place name for restaurant videos (venue de-dup).
+- sql/200 discover_sync_static routes source='video' items through feed_upsert_social (platform+post id unique) and counts them. Version tracked in localStorage `caravan2.dfdvid:<city>` (not discover_sync_versions).
+- Member photo posts already flow in via the feed_posts trigger. Tested t202: 27 cities, 110 videos, no errors.
+- Still waiting on Raj to run sql/200 then sql/200b.
+
+## Pass 203 (Dec 7) — no stock pictures on Discover (NOT deployed)
+- Pass 202 is live (deployed Dec 7 by Raj).
+- The Discover fallback grid (discGrid, shown until sql/200+200b run) used Unsplash stock for events/food/jobs and the Pexels sample moments. discCard now uses a real photo only; otherwise a designed tile (.dfc-ni, dark gradient + topic icon; redesign/(…zzz)-discover-nostock.css). Sample moments are left out of Discover.
+- Marketplace cards keep Raj's own example photos (RAJ_PHOTOS, labelled "Example photo").
+- The Moments feed's fxCard still uses stkImg for posts without photos (not changed). Test: ~/t/t203.py.

@@ -223,10 +223,14 @@ revoke all on function public.feed_put_event(public.events), public.feed_put_mar
 -- p_items: [{ source:'event'|'place', ref, title, subtitle, body, url, starts_at, ends_at, lat, lng, tags[], venue, chain, extra }]
 create or replace function public.discover_sync_static(p_city text, p_version text, p_items jsonb) returns integer
 language plpgsql security definer set search_path = public, extensions as $$
-declare n integer;
+declare n integer; v integer := 0; x jsonb;
 begin
   if not public.is_caravan_team() then raise exception 'team only'; end if;
   if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) > 3000 then raise exception 'bad items'; end if;
+  -- the Feed page's curated, tagged videos: same upsert as any social post (one row per platform + post id)
+  for x in select value from jsonb_array_elements(p_items) where value ->> 'source' = 'video' and value ->> 'platform' in ('youtube', 'instagram', 'tiktok') loop
+    perform feed_upsert_social(x || jsonb_build_object('city_key', p_city)); v := v + 1;
+  end loop;
   insert into feed_items (source, source_ref, title, subtitle, body, url, starts_at, ends_at, published_at, normalized_tags, city_key, venue_key,
                           geo_point, is_chain, college_code, extra, sync_version, active)
   select x ->> 'source', 'static:' || (x ->> 'ref'), left(x ->> 'title', 200), left(x ->> 'subtitle', 200), left(x ->> 'body', 500), x ->> 'url',
@@ -243,7 +247,7 @@ begin
     venue_key = excluded.venue_key, geo_point = excluded.geo_point, is_chain = excluded.is_chain, college_code = excluded.college_code, extra = excluded.extra,
     sync_version = excluded.sync_version, active = true, updated_at = now();
   get diagnostics n = row_count;
-  return n;
+  return n + v;
 end $$;
 -- After a city's batches are in, rows from an older bundle (events that dropped off, closed places) are switched off.
 create or replace function public.discover_sync_finish(p_city text, p_source text, p_version text) returns integer

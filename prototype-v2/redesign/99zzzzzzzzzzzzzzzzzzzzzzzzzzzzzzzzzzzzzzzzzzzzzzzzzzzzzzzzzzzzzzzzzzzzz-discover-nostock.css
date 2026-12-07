@@ -1,0 +1,10 @@
+/* Pass 203: Discover cards without a real photo get a designed tile instead of a stock picture */
+.stk-media .dfc-ni{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:flex-end;padding:56px 22px 0;color:rgba(255,255,255,.55)}
+.stk-media:has(.dfc-ni){animation:none}
+.dfc-ni svg{width:56px;height:56px;stroke-width:1.5}
+.dfc-ni.events{background:linear-gradient(150deg,#4338CA,#1E1B4B)}
+.dfc-ni.food{background:linear-gradient(150deg,#C2410C,#431407)}
+.dfc-ni.market{background:linear-gradient(150deg,#047857,#022C22)}
+.dfc-ni.home{background:linear-gradient(150deg,#0E7490,#083344)}
+.dfc-ni.jobs{background:linear-gradient(150deg,#334155,#0F172A)}
+.dfc-ni.news,.dfc-ni.any{background:linear-gradient(150deg,#7E22CE,#2E1065)}
