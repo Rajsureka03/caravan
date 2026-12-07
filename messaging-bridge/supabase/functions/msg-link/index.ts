@@ -11,7 +11,12 @@ import { whatsapp } from '../_shared/whatsapp.ts';
 import { apple } from '../_shared/apple.ts';
 
 const PROVIDERS: Record<string, Provider> = { whatsapp, imessage: apple };
-const CODE_TTL_MS = 10 * 60_000, MAX_CODES_PER_HOUR = 3, MAX_TRIES = 5;
+const CODE_TTL_MS = 10 * 60_000, MAX_CODES_PER_HOUR = 3, MAX_TRIES = 5, RESEND_COOLDOWN_S = 45;
+
+function sessionIdOf(jwt: string): string | null {   // Pass 194: the sign-in session this request belongs to
+  try { const part = jwt.split('.')[1]; const p = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(part.length / 4) * 4, '=')));
+    return typeof p.session_id === 'string' ? p.session_id : null; } catch { return null; }
+}
 
 Deno.serve(async (req) => {
   const h = cors(req);
@@ -24,6 +29,17 @@ Deno.serve(async (req) => {
   const uid = u?.user?.id;
   if (!uid) return json({ error: 'signed_out' }, 401, h);
 
+  // Pass 194: WhatsApp two-step sign-in. If it's on, this session must have passed it; changing the number needs a
+  // fresh code (step-up); disconnecting is refused until 2FA is turned off (it would leave no way to get codes).
+  const sid = sessionIdOf(jwt);
+  const [{ data: tfa }, { data: ms }] = await Promise.all([
+    db.from('account_2fa').select('enabled').eq('user_id', uid).maybeSingle(),
+    sid ? db.from('mfa_sessions').select('stepup_until').eq('session_id', sid).eq('user_id', uid).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  const tfaOn = !!tfa?.enabled;
+  if (tfaOn && !ms) return json({ error: 'mfa_required' }, 403, h);
+  const stepup = !!(ms?.stepup_until && Date.parse(ms.stepup_until) > Date.now());
+
   let b: any = {}; try { b = await req.json(); } catch { /* empty */ }
   const action = String(b.action || 'status'), channel = String(b.channel || 'whatsapp');
   const p = PROVIDERS[channel];
@@ -34,6 +50,7 @@ Deno.serve(async (req) => {
     return json({
       links: (data || []).map(l => ({ ...l, window_open: !!l.last_inbound_at && now.getTime() - Date.parse(l.last_inbound_at) < 24 * 3600_000, last_inbound_at: undefined })),
       available: { whatsapp: whatsapp.configured(), imessage: apple.configured() },
+      twofa: { enabled: tfaOn, stepup },
     }, 200, h);
   };
   if (action === 'status') return status();
@@ -45,6 +62,11 @@ Deno.serve(async (req) => {
     if (!p.configured()) return json({ error: 'not_available' }, 409, h);
     if (b.consent !== true) return json({ error: 'consent_required' }, 400, h);
     // rate limit: 3 codes an hour per member and channel
+    if (tfaOn && channel === 'whatsapp' && !stepup) return json({ error: 'stepup_required' }, 403, h);
+    if (link?.status === 'pending' && link.updated_at) {   // Pass 194: 45 s between codes
+      const wait = RESEND_COOLDOWN_S - Math.floor((now.getTime() - Date.parse(link.updated_at)) / 1000);
+      if (wait > 0) return json({ error: 'cooldown', cooldown_s: wait }, 429, h);
+    }
     const sentRecently = link?.verify_sent_at && now.getTime() - Date.parse(link.verify_sent_at) < 3600_000 ? link.verify_sent : 0;
     if (sentRecently >= MAX_CODES_PER_HOUR) return json({ error: 'too_many_codes', retry_after_min: 60 }, 429, h);
 
@@ -98,6 +120,7 @@ Deno.serve(async (req) => {
     const mode = b.mode === 'always' ? 'always' : 'away';
     await db.from('msg_links').update({ forward_mode: mode, updated_at: iso }).eq('id', link.id); return status();
   }
+  if (action === 'unlink' && tfaOn && channel === 'whatsapp') return json({ error: 'twofa_on' }, 409, h);
   if (action === 'unlink') { await db.from('msg_links').delete().eq('id', link.id); return status(); }   // cascades the queue
   return json({ error: 'unknown_action' }, 400, h);
 });

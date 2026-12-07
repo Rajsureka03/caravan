@@ -15755,6 +15755,66 @@ html body .sp :is(#pfp-profile .pf-grp,#prof-form,#nt-pf,#msgi-sec,#invite,#pfu-
 .pf-reach:not(#_x) #nt-pf.nt-slim + #msgi-sec:not(#_y):not(#_z) #msgi-h{font-size:1.05rem!important}
 #nt-pf.nt-slim:not(:has(+ #msgi-sec)) .nt-wa-hint{display:none}
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-whatsapp-2fa.css */
+/* Pass 194: WhatsApp card — verified number, Caravan alerts switch, two-step sign-in, recovery codes; sign-in gate. */
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-alerts{flex:1 1 100%;display:flex;align-items:flex-start;gap:12px;padding:12px 0 4px;border-top:1px solid #E5E7EB;margin-top:4px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-alerts-l{display:flex;flex-direction:column;gap:2px;cursor:pointer;color:#111827}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-alerts-l b{font-weight:600;font-size:15px;color:#111827}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-alerts-l span{font-size:13px;color:#374151}
+/* switch: 44x26 track, 22 px knob; on = dark, off = grey; clear focus ring */
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-switch{flex:0 0 auto;position:relative;width:46px!important;min-width:46px!important;height:28px!important;padding:0!important;border-radius:999px!important;border:0!important;background:#9CA3AF!important;cursor:pointer;transition:background .15s;margin-top:1px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-switch[aria-checked=true]{background:#111827!important}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-switch:focus-visible{outline:3px solid #2563EB!important;outline-offset:2px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-switch:disabled{opacity:.6;cursor:progress}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-switch-k{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff!important;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-switch[aria-checked=true] .tfa-switch-k{transform:translateX(18px)}
+/* two-step sign-in panel */
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-sec{flex:1 1 100%;display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid #E5E7EB}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-row > div:first-child{display:flex;flex-direction:column;gap:2px;flex:1 1 240px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-row b{font-size:15px;color:#111827}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-row span{font-size:13px;color:#374151}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-step{display:flex;flex-direction:column;gap:10px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-lead{margin:0;font-size:14px;color:#111827}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-rc{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-rc input{height:40px;padding:0 10px;border:1px solid #CED4DA;border-radius:10px;background:#fff;color:#111827;font:500 15px ui-monospace,Menlo,monospace}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-codes,#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-warn{display:flex;flex-direction:column;gap:8px;padding:14px!important;border-radius:12px;background:#F3F4F6!important;border:1px solid #E5E7EB}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-warn{background:#FEF2F2!important;border-color:#FCA5A5}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-codes p,#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-warn p{margin:0;font-size:13px;color:#374151!important}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-codes b,#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-warn b{color:#111827}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-codes-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-codes-list li{background:#fff!important;border:1px solid #E5E7EB;border-radius:8px;padding:6px 10px;text-align:center}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-codes-list code{font:600 15px ui-monospace,SFMono-Regular,Menlo,monospace;color:#111827;letter-spacing:.04em;background:transparent}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .cw-btn.danger{background:#B91C1C!important;color:#fff!important;border-color:#B91C1C!important}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-pill{margin-left:6px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-rc-open{align-self:flex-start;font-size:13px}
+/* country code + national number */
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-e164{display:flex;flex-direction:column;gap:6px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-e164-l{font-size:13px;font-weight:600;color:#111827}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-e164-row{display:flex;gap:8px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-e164-row select{flex:0 0 auto;width:auto!important;min-width:96px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-e164-row input{flex:1 1 auto;min-width:0}
+/* sign-in gate: full-screen, white card, the app stays hidden behind it */
+html.tfa-gate-on body{overflow:hidden}
+.tfa-gate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(17,24,39,.72);backdrop-filter:blur(6px)}
+.tfa-gate .tfa-gate-card{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:16px;background:#fff;color:#111827;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:inherit}
+.tfa-gate h2{margin:0;font-size:22px;color:#111827}
+.tfa-gate p{margin:0;font-size:14px;color:#374151}
+.tfa-gate .msgi-err{color:#B91C1C;min-height:1em}
+.tfa-gate .msgi-err:empty{display:none}
+.tfa-gate .cwp-acts{display:flex;flex-wrap:wrap;gap:8px}
+.tfa-gate .cw-btn{height:42px;padding:0 16px;border-radius:10px;border:1px solid #111827;background:#fff;color:#111827;font-weight:600;cursor:pointer}
+.tfa-gate .cw-btn.pri{background:#111827;color:#fff}
+.tfa-gate .cw-btn:disabled{opacity:.55;cursor:not-allowed}
+.tfa-gate .cw-btn:focus-visible,.tfa-gate .rd-link:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
+.tfa-gate .rd-link{align-self:flex-start;background:none;border:0;padding:0;color:#1D4ED8;text-decoration:underline;font-size:14px;cursor:pointer}
+.tfa-gate .tfg-out{color:#374151}
+.tfa-gate .cw-f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#111827}
+.tfa-gate .cw-f input{height:44px;padding:0 12px;border:1px solid #CED4DA;border-radius:10px;font:500 16px ui-monospace,Menlo,monospace;color:#111827;background:#fff}
+.tfa-gate .otp6-help{font-size:13px;color:#374151}
+@media (max-width:420px){.tfa-gate{padding:12px}.tfa-gate .tfa-gate-card{padding:20px}#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-codes-list{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){#msgi-sec .tfa-switch,#msgi-sec .tfa-switch-k{transition:none!important}}
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -16335,6 +16395,7 @@ async function sbPushNow() {   // Dec 2, 2026: create/update this member's row n
 // Nov 29, 2026 (Raj): signing up or logging in always starts in dark mode (members can switch to Light in Profile › Appearance)
 const darkOnSignIn = () => { try { if (window.caravanTheme) caravanTheme.set('dark'); } catch (x) {} };
 async function sbSignedIn(user) {   // after log-in (or a saved session): this member's account + details on this device
+  await tfaGate();   // Pass 194: two-step sign-in, when it's on for this member
   if (S.account && ((S.account.uid && S.account.uid !== user.id) || (S.account.email && user.email && S.account.email !== user.email))) { memberReset(); avStash(); avClear(); avReload('#home'); return; }   // Dec 1, 2026: another member was here: start clean
   const wasIn = !!S.loggedIn;
   const row = await sbPull(user.id), local = S.account && S.account.email === user.email ? S.account : null;
@@ -26068,15 +26129,47 @@ const MSGI_ERR = {
   not_on_whatsapp: 'That number doesn’t seem to be on WhatsApp.', too_many_codes: 'Too many codes for now. Try again in an hour.',
   consent_required: 'Tick the box to agree to get Caravan messages there.', wrong_code: 'That code isn’t right.', code_expired: 'That code expired. Send a new one.',
   too_many_tries: 'Too many tries. Send a new code.', not_available: 'This isn’t available yet.', send_failed: 'Couldn’t send the code. Try again in a minute.',
-  signed_out: 'Sign in again to change this.', unavailable: 'Couldn’t reach Caravan. Try again.'
+  signed_out: 'Sign in again to change this.', unavailable: 'Couldn’t reach Caravan. Try again.',
+  // Pass 194
+  cooldown: 'Wait a few seconds before asking for another code.', stepup_required: 'Confirm it’s you with a WhatsApp code first.',
+  twofa_on: 'Turn off two-step sign-in before disconnecting WhatsApp.', mfa_required: 'Finish signing in with your WhatsApp code first.',
+  no_whatsapp: 'Connect and verify your WhatsApp first.', already_on: 'Two-step sign-in is already on.', not_on: 'Two-step sign-in is off.',
+  whatsapp_failed: 'WhatsApp couldn’t deliver the code to your number.', bad_code: 'Enter all 6 digits.', no_code_pending: 'Send a new code first.',
+  bad_cc_number: 'That number doesn’t look complete for that country.'
 };
+// Pass 194: country code + national number (E.164). Common countries for Caravan's students first, then the rest by code.
+const MSGI_CC = [['US', '1', 'United States / Canada', 10, 10], ['IN', '91', 'India', 10, 10], ['CN', '86', 'China', 11, 11], ['NG', '234', 'Nigeria', 10, 10],
+  ['GB', '44', 'United Kingdom', 10, 10], ['PK', '92', 'Pakistan', 10, 10], ['BD', '880', 'Bangladesh', 10, 10], ['NP', '977', 'Nepal', 10, 10],
+  ['KR', '82', 'South Korea', 9, 10], ['VN', '84', 'Vietnam', 9, 10], ['BR', '55', 'Brazil', 10, 11], ['MX', '52', 'Mexico', 10, 10],
+  ['GH', '233', 'Ghana', 9, 9], ['KE', '254', 'Kenya', 9, 9], ['SA', '966', 'Saudi Arabia', 9, 9], ['AE', '971', 'United Arab Emirates', 9, 9],
+  ['TR', '90', 'Türkiye', 10, 10], ['ID', '62', 'Indonesia', 9, 12], ['PH', '63', 'Philippines', 10, 10], ['JP', '81', 'Japan', 10, 10],
+  ['DE', '49', 'Germany', 10, 11], ['FR', '33', 'France', 9, 9], ['IT', '39', 'Italy', 9, 10], ['ES', '34', 'Spain', 9, 9],
+  ['EG', '20', 'Egypt', 10, 10], ['IR', '98', 'Iran', 10, 10], ['LK', '94', 'Sri Lanka', 9, 9], ['TW', '886', 'Taiwan', 9, 9],
+  ['HK', '852', 'Hong Kong', 8, 8], ['SG', '65', 'Singapore', 8, 8], ['MY', '60', 'Malaysia', 9, 10], ['TH', '66', 'Thailand', 9, 9],
+  ['CO', '57', 'Colombia', 10, 10], ['AU', '61', 'Australia', 9, 9], ['ET', '251', 'Ethiopia', 9, 9], ['ZA', '27', 'South Africa', 9, 9]];
+function msgiPhoneField(label) {
+  const cc = MSGI.cc || 'US';
+  return `<div class="cw-f msgi-e164"><span class="msgi-e164-l" id="msgi-phone-l">${esc(label)}</span><div class="msgi-e164-row">
+    <label class="sr" for="msgi-cc">Country code</label><select id="msgi-cc" autocomplete="tel-country-code">${MSGI_CC.map(c => `<option value="${c[0]}"${c[0] === cc ? ' selected' : ''}>${c[0]} +${c[1]}</option>`).join('')}</select>
+    <label class="sr" for="msgi-phone">Phone number</label><input id="msgi-phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="${cc === 'US' ? '(470) 555-0123' : 'Phone number'}" maxlength="18" aria-describedby="msgi-phone-l"></div></div>`;
+}
+function msgiPhoneValue() {   // → '+<cc><national>' or throws bad_cc_number
+  const sel = document.getElementById('msgi-cc'), inp = document.getElementById('msgi-phone'); if (!inp) return '';
+  const raw = inp.value.trim(); let d = raw.replace(/\D/g, '');
+  if (raw.startsWith('+')) { if (d.length < 8 || d.length > 15) throw new Error('bad_phone'); return '+' + d; }   // typed a full +number: trust it
+  const c = MSGI_CC.find(x => x[0] === (sel ? sel.value : 'US')) || MSGI_CC[0]; MSGI.cc = c[0];
+  if (d.startsWith(c[1]) && d.length === c[1].length + c[4]) d = d.slice(c[1].length);   // pasted with the country code but no +
+  if (d.startsWith('0') && c[0] !== 'IT') d = d.slice(1);   // trunk 0 (UK 07…, India 0…, Nigeria 080…)
+  if (d.length < c[3] || d.length > c[4]) throw new Error('bad_cc_number');
+  return '+' + c[1] + d;
+}
 async function msgiCall(body) {
   const sb = SITE(); if (!sb) throw new Error('unavailable');
   const r = await sb.functions.invoke('msg-link', { body });
   if (r.error) { let d = {}; try { d = await r.error.context.json(); } catch (x) {} const e = new Error(d.error || 'unavailable'); e.d = d; throw e; }
   return r.data || {};
 }
-function msgiTake(d, u) { if (u !== undefined && u !== MSGI.uid) return; if (d && d.links) { MSGI.links = d.links; MSGI.avail = d.available || MSGI.avail; } MSGI.down = false; MSGI.at = Date.now(); }
+function msgiTake(d, u) { if (u !== undefined && u !== MSGI.uid) return; if (d && d.links) { MSGI.links = d.links; MSGI.avail = d.available || MSGI.avail; } if (d && d.twofa) MSGI.tfa = Object.assign(MSGI.tfa || {}, d.twofa); MSGI.down = false; MSGI.at = Date.now(); }
 function msgiSync() {   // Pass 169: never show another account's link state after switching accounts
   let u = null; try { u = mkUid(); } catch (x) {}
   if (MSGI.uid !== u) Object.assign(MSGI, { uid: u, links: null, avail: {}, at: 0, down: false, err: {}, note: {}, open: {} });
@@ -26085,7 +26178,7 @@ async function msgiLoad(force) {
   msgiSync();
   if (!msgiOn() || !lvOn() || MSGI.busy) return; if (!force && Date.now() - MSGI.at < 60e3) return;
   MSGI.busy = true;
-  const u0 = MSGI.uid; try { msgiTake(await msgiCall({ action: 'status' }), u0); } catch (e) { MSGI.down = true; MSGI.at = Date.now(); MSGI.links = MSGI.links || []; }
+  const u0 = MSGI.uid; try { const d = await msgiCall({ action: 'status' }); msgiTake(d, u0); if (d.twofa) MSGI.tfa = Object.assign(MSGI.tfa || {}, d.twofa); const w = msgiLink('whatsapp'); if (w && (w.status === 'connected' || w.status === 'paused')) await tfaLoad(); } catch (e) { MSGI.down = true; MSGI.at = Date.now(); MSGI.links = MSGI.links || []; }
   finally { MSGI.busy = false; msgiPaint(); }
 }
 const msgiLink = ch => (MSGI.links || []).find(l => l.channel === ch) || null;
@@ -26098,7 +26191,7 @@ function msgiRow(ch) {
   else if (!L) {
     const form = MSGI.open[ch];
     body = `${head(ch === 'whatsapp' ? 'Optional. Add your own number to get alerts there.' : 'Messages and replies in Apple Messages.', '<span class="cv-pill off">Not connected</span>')}${form ? '' : `<button type="button" class="cw-btn sm pri" data-msgi="open" data-ch="${ch}">${ch === 'whatsapp' ? 'Connect your WhatsApp' : 'Link'}</button>`}`;
-    if (form) body += `<div class="msgi-form">${ch === 'whatsapp' ? `<label class="cw-f">Your WhatsApp number<input id="msgi-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your number, with country code" maxlength="20" value=""></label><span class="msgi-hint">Only if you want Caravan alerts on WhatsApp.</span>` : ''}
+    if (form) body += `<div class="msgi-form">${ch === 'whatsapp' ? `${msgiPhoneField('Your WhatsApp number')}<span class="msgi-hint">Used for Caravan alerts on WhatsApp and, if you turn it on, two-step sign-in.</span>` : ''}
       <label class="msgi-ok"><input type="checkbox" id="msgi-consent-${ch}"> I agree to get Caravan messages on ${C.name} from Caravan’s ${ch === 'whatsapp' ? 'business number' : 'Apple business account'}. I can reply STOP anytime.</label>
       <div class="cwp-acts"><button type="button" class="cw-btn sm pri" data-msgi="start" data-ch="${ch}">${ch === 'whatsapp' ? 'Send code' : 'Open Messages'}</button><button type="button" class="cw-btn sm ghost" data-msgi="close" data-ch="${ch}">Cancel</button></div></div>`;
   } else if (L.status === 'pending') {
@@ -26106,17 +26199,189 @@ function msgiRow(ch) {
     body = `${head(ch === 'whatsapp' ? `We sent a 6-digit code to •••• ${esc(L.handle_last4 || '')} on WhatsApp.` : 'Send the message Apple Messages opened, then come back.', '<span class="cv-pill pend">Pending</span>')}
       ${ch === 'whatsapp' ? `<div class="msgi-form">${otp6('msgi-code', { label: 'WhatsApp code', submit: '[data-msgi=confirm][data-ch=whatsapp]', err: !!MSGI.err[ch] })}
       <p class="msgi-hint otp6-help">In WhatsApp, tap <b>Copy code</b>, then come back here. The code fills in when you paste.</p>${otp6PasteBtn('msgi-code')}
-      <div class="cwp-acts"><button type="button" class="cw-btn sm pri" data-msgi="confirm" data-ch="${ch}">Confirm code</button><button type="button" class="cw-btn sm ghost" data-msgi="change" data-ch="${ch}">Use a different number</button><button type="button" class="cw-btn sm ghost" data-msgi="unlink" data-ch="${ch}">Cancel</button></div></div>` : `<div class="cwp-acts"><button type="button" class="cw-btn sm ghost" data-msgi="refresh" data-ch="${ch}">I sent it</button><button type="button" class="cw-btn sm ghost" data-msgi="unlink" data-ch="${ch}">Cancel</button></div>`}`;
+      <div class="cwp-acts"><button type="button" class="cw-btn sm pri" data-msgi="confirm" data-ch="${ch}">Confirm code</button>${MSGI.lastPhone ? msgiResendBtn('data-msgi="resend" data-ch="whatsapp"', MSGI.coolUntil) : ''}<button type="button" class="cw-btn sm ghost" data-msgi="change" data-ch="${ch}">Use a different number</button><button type="button" class="cw-btn sm ghost" data-msgi="unlink" data-ch="${ch}">Cancel</button></div></div>` : `<div class="cwp-acts"><button type="button" class="cw-btn sm ghost" data-msgi="refresh" data-ch="${ch}">I sent it</button><button type="button" class="cw-btn sm ghost" data-msgi="unlink" data-ch="${ch}">Cancel</button></div>`}`;
   } else {
     const on = L.status === 'connected';
-    const why = L.paused_reason === 'opt_out' ? 'Paused · you replied STOP' : L.paused_reason === 'undeliverable' ? 'Paused · couldn’t deliver there' : 'Paused';
+    const why = L.paused_reason === 'opt_out' ? 'Alerts paused · you replied STOP' : L.paused_reason === 'undeliverable' ? 'Alerts paused · couldn’t deliver there' : 'Alerts off';
     if (MSGI.open[ch]) return msgiChangeRow(ch, L, msg);
-    body = `${head(on ? `Linked to •••• ${esc(L.handle_last4 || '')}` : why, on ? '<span class="cv-pill ok">Verified</span>' : '<span class="cv-pill pend">Paused</span>')}
-      <div class="msgi-form"><label class="cw-f">Send me Caravan messages<select data-msgi-mode="${ch}"><option value="away"${L.forward_mode !== 'always' ? ' selected' : ''}>Only when I’m away from Caravan</option><option value="always"${L.forward_mode === 'always' ? ' selected' : ''}>Every message</option></select></label>
-      <div class="cwp-acts">${on ? `<button type="button" class="cw-btn sm ghost" data-msgi="pause" data-ch="${ch}">Pause</button>` : `<button type="button" class="cw-btn sm pri" data-msgi="resume" data-ch="${ch}">Resume</button>`}${ch === 'whatsapp' ? `<button type="button" class="cw-btn sm ghost" data-msgi="change" data-ch="${ch}">Change number</button>` : ''}<button type="button" class="cw-btn sm ghost" data-msgi="unlink" data-ch="${ch}">Disconnect</button></div></div>`;
+    if (ch !== 'whatsapp') {
+      body = `${head(on ? 'Linked' : why, on ? '<span class="cv-pill ok">Verified</span>' : '<span class="cv-pill pend">Paused</span>')}<div class="cwp-acts">${on ? `<button type="button" class="cw-btn sm ghost" data-msgi="pause" data-ch="${ch}">Pause</button>` : `<button type="button" class="cw-btn sm pri" data-msgi="resume" data-ch="${ch}">Resume</button>`}<button type="button" class="cw-btn sm ghost" data-msgi="unlink" data-ch="${ch}">Disconnect</button></div>`;
+    } else {
+      // Pass 194 (Raj): verified number, then the Caravan alerts switch right under it, then two-step sign-in.
+      const T = MSGI.tfa || {}, busy = MSGI.toggling;
+      body = `${head(`•••• ${esc(L.handle_last4 || '')}`, `<span class="cv-pill ok">Verified</span>${T.enabled ? '<span class="cv-pill ok tfa-pill">2FA on</span>' : ''}`)}
+      <div class="msgi-alerts">
+        <button type="button" class="tfa-switch" role="switch" id="msgi-alerts" aria-checked="${on}" aria-describedby="msgi-alerts-d" data-msgi="${on ? 'pause' : 'resume'}" data-ch="whatsapp"${busy ? ' disabled' : ''}><span class="tfa-switch-k" aria-hidden="true"></span></button>
+        <label for="msgi-alerts" class="msgi-alerts-l"><b>Caravan alerts on WhatsApp</b><span id="msgi-alerts-d">${on ? 'On. New Caravan messages reach you on WhatsApp.' : esc(why) + '. Your number stays verified.'}</span></label>
+      </div>
+      ${on ? `<div class="msgi-form"><label class="cw-f">Send me Caravan messages<select data-msgi-mode="${ch}"><option value="away"${L.forward_mode !== 'always' ? ' selected' : ''}>Only when I’m away from Caravan</option><option value="always"${L.forward_mode === 'always' ? ' selected' : ''}>Every message</option></select></label></div>` : ''}
+      ${tfaBlock(L)}
+      <div class="cwp-acts msgi-num-acts"><button type="button" class="cw-btn sm ghost" data-msgi="change" data-ch="${ch}">Change number</button>${T.enabled ? '' : `<button type="button" class="cw-btn sm ghost" data-msgi="unlink" data-ch="${ch}">Disconnect</button>`}</div>
+      ${T.enabled ? '<p class="msgi-hint">To disconnect WhatsApp, turn off two-step sign-in first.</p>' : ''}`;
+    }
   }
   return `<div class="er-row msgi-row" data-ch="${ch}">${body}${msg}</div>`;
 }
+// ---------- Pass 194: WhatsApp two-step sign-in (2FA) ----------
+// Server: Edge Function msg-2fa + sql/194 (mfa_gate refuses database requests from a session that still owes the code).
+// MSGI.tfa = { enabled, stepup, recovery_left, step: null | 'enable' | 'stepup' | 'codes', next, codes, err, note, coolUntil, rc }
+function msgiResendBtn(attrs, until) {
+  const left = Math.max(0, Math.ceil(((until || 0) - Date.now()) / 1000));
+  return `<button type="button" class="cw-btn sm ghost tfa-resend" ${attrs} data-until="${until || 0}"${left ? ' disabled' : ''}>${left ? `Resend code in ${left}s` : 'Resend code'}</button>`;
+}
+setInterval(() => document.querySelectorAll('.tfa-resend[data-until]').forEach(b => {
+  const left = Math.max(0, Math.ceil((+b.dataset.until - Date.now()) / 1000));
+  b.disabled = !!left || b.hasAttribute('data-busy'); b.textContent = left ? `Resend code in ${left}s` : 'Resend code';
+}), 1000);
+async function tfaCall(body) {
+  const sb = SITE(); if (!sb) throw new Error('unavailable');
+  const r = await sb.functions.invoke('msg-2fa', { body });
+  if (r.error) { let d = {}; try { d = await r.error.context.json(); } catch (x) {} const e = new Error(d.error || 'unavailable'); e.d = d; throw e; }
+  return r.data || {};
+}
+function tfaCodeForm(purpose, lead) {
+  const T = MSGI.tfa;
+  return `<div class="tfa-step" role="group" aria-label="WhatsApp code">
+    <p class="tfa-lead">${lead}</p>
+    ${otp6('tfa-code', { label: 'WhatsApp code', submit: '[data-tfa=verify]', err: !!T.err })}
+    <p class="msgi-hint otp6-help">In WhatsApp, tap <b>Copy code</b>, then come back here.</p>${otp6PasteBtn('tfa-code')}
+    <div class="cwp-acts"><button type="button" class="cw-btn sm pri" data-tfa="verify" data-purpose="${purpose}">Verify</button>${msgiResendBtn(`data-tfa="send" data-purpose="${purpose}"`, T.coolUntil)}<button type="button" class="cw-btn sm ghost" data-tfa="cancel">Cancel</button></div>
+    ${purpose === 'stepup' ? `${T.rc ? `<div class="tfa-rc"><label class="cw-f">Recovery code<input id="tfa-rc" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx" maxlength="12"></label><button type="button" class="cw-btn sm" data-tfa="recovery">Use recovery code</button></div>` : '<button type="button" class="rd-link tfa-rc-open" data-tfa="rc">No access to WhatsApp? Use a recovery code</button>'}` : ''}
+  </div>`;
+}
+function tfaCodesPanel(codes) {
+  return `<div class="tfa-codes" role="group" aria-labelledby="tfa-codes-h">
+    <b id="tfa-codes-h">Save your recovery codes</b>
+    <p>If you can’t get WhatsApp codes (lost phone, new number), each of these lets you sign in once. This is the only time Caravan shows them.</p>
+    <ol class="tfa-codes-list">${codes.map(c => `<li><code>${esc(c)}</code></li>`).join('')}</ol>
+    <div class="cwp-acts"><button type="button" class="cw-btn sm" data-tfa="copy">Copy codes</button><button type="button" class="cw-btn sm" data-tfa="download">Download .txt</button><button type="button" class="cw-btn sm pri" data-tfa="saved">I’ve saved them</button></div>
+  </div>`;
+}
+function tfaBlock(L) {
+  const T = MSGI.tfa || (MSGI.tfa = {});
+  if (T.available !== true && !T.enabled) return '';   // Pass 194: only once the server side is in
+  const msg = `${T.err ? `<p class="msgi-err" role="alert">${esc(T.err)}</p>` : ''}${T.note ? `<p class="msgi-note" role="status">${esc(T.note)}</p>` : ''}`;
+  let inner;
+  if (T.step === 'codes') inner = tfaCodesPanel(T.codes || []);
+  else if (T.step === 'enable') inner = tfaCodeForm('enable', `We sent a 6-digit code to •••• ${esc(L.handle_last4 || '')} on WhatsApp. Enter it to turn on two-step sign-in.`);
+  else if (T.step === 'stepup') inner = tfaCodeForm('stepup', `Confirm it’s you. We sent a 6-digit code to •••• ${esc(L.handle_last4 || '')} on WhatsApp.`);
+  else if (T.confirmOff) inner = `<div class="tfa-warn" role="alertdialog" aria-labelledby="tfa-warn-h"><b id="tfa-warn-h">Turn off two-step sign-in?</b><p>It’s your only second step. Without it, anyone who has your password can sign in to your Caravan account. Your recovery codes will stop working.</p><div class="cwp-acts"><button type="button" class="cw-btn sm danger" data-tfa="off-go">Turn it off</button><button type="button" class="cw-btn sm ghost" data-tfa="cancel">Keep it on</button></div></div>`;
+  else if (T.enabled) inner = `<div class="tfa-row"><div><b>Two-step sign-in</b><span>On. Signing in on a new device asks for a WhatsApp code. ${T.recovery_left != null ? `${T.recovery_left} recovery code${T.recovery_left === 1 ? '' : 's'} left.` : ''}</span></div>
+      <div class="cwp-acts"><button type="button" class="cw-btn sm ghost" data-tfa="new-codes">New recovery codes</button><button type="button" class="cw-btn sm ghost" data-tfa="off">Turn off</button></div></div>`;
+  else inner = `<div class="tfa-row"><div><b>Two-step sign-in</b><span>Off. Turn it on and Caravan asks for a WhatsApp code whenever you sign in on a new device.</span></div>
+      <div class="cwp-acts"><button type="button" class="cw-btn sm pri" data-tfa="enable"${L.status !== 'connected' && L.status !== 'paused' ? ' disabled' : ''}>Turn on</button></div></div>`;
+  return `<div class="tfa-sec" id="tfa-sec">${inner}${msg}</div>`;
+}
+async function tfaLoad() {
+  try { const d = await tfaCall({ action: 'status' }); MSGI.tfa = Object.assign(MSGI.tfa || {}, { available: d.available !== false, enabled: !!d.enabled, stepup: !!d.stepup, recovery_left: d.recovery_left }); }
+  catch (e) { MSGI.tfa = Object.assign(MSGI.tfa || {}, { available: false }); }   // not deployed: no 2FA section
+}
+async function tfaSend(purpose) {
+  const T = MSGI.tfa;
+  try { const d = await tfaCall({ action: 'send', purpose }); T.coolUntil = Date.now() + (d.cooldown_s || 45) * 1000; T.note = ''; T.err = ''; return true; }
+  catch (e) { if (e.d && e.d.cooldown_s) { T.coolUntil = Date.now() + e.d.cooldown_s * 1000; return true; } T.err = MSGI_ERR[e.message] || MSGI_ERR.unavailable; return false; }
+}
+function tfaFocus() { setTimeout(() => { const i = document.getElementById('tfa-code'); if (i) i.focus(); }, 30); }
+async function tfaAfterStepup() {   // what the member was trying to do when we asked for a code
+  const T = MSGI.tfa, next = T.next; T.next = null; T.step = null; T.stepup = true;
+  if (next === 'disable') { T.confirmOff = true; return; }
+  if (next === 'recovery_new') { try { const d = await tfaCall({ action: 'recovery_new' }); T.codes = d.recovery_codes || []; T.step = 'codes'; T.recovery_left = T.codes.length; } catch (e) { T.err = MSGI_ERR[e.message] || MSGI_ERR.unavailable; } return; }
+  if (next === 'change') { MSGI.open.whatsapp = true; }
+}
+function tfaNeedsStepup(next) {   // returns true when it started a step-up instead of acting now
+  const T = MSGI.tfa || {}; if (!T.enabled || T.stepup) return false;
+  T.next = next; T.step = 'stepup'; T.rc = false; T.err = ''; T.note = '';
+  if (!T.coolUntil || T.coolUntil < Date.now()) tfaSend('stepup').then(() => { msgiPaint(); tfaFocus(); });
+  msgiPaint(); tfaFocus(); return true;
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest && e.target.closest('[data-tfa]'); if (!t || !t.closest('#msgi-sec')) return;
+  e.preventDefault(); const T = MSGI.tfa || (MSGI.tfa = {}), a = t.dataset.tfa; T.err = ''; T.note = '';
+  if (a === 'cancel') { Object.assign(T, { step: null, next: null, confirmOff: false, rc: false }); msgiPaint(); return; }
+  if (a === 'rc') { T.rc = true; msgiPaint(); setTimeout(() => { const i = document.getElementById('tfa-rc'); if (i) i.focus(); }, 30); return; }
+  if (a === 'copy') { const txt = (T.codes || []).join('\n'); try { await navigator.clipboard.writeText(txt); T.note = 'Copied. Paste them somewhere safe, like a password manager.'; } catch (x) { T.note = 'Select the codes and copy them.'; } msgiPaint(); return; }
+  if (a === 'download') { const blob = new Blob(['Caravan recovery codes\nEach code signs you in once if you can’t get a WhatsApp code.\n\n' + (T.codes || []).join('\n') + '\n'], { type: 'text/plain' }); const u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = 'caravan-recovery-codes.txt'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); return; }
+  if (a === 'saved') { T.codes = null; T.step = null; T.note = T.enabled ? 'Two-step sign-in is on.' : ''; msgiPaint(); return; }
+  t.disabled = true; t.setAttribute('data-busy', '');
+  try {
+    if (a === 'enable') { T.step = 'enable'; if (await tfaSend('enable')) {} msgiPaint(); tfaFocus(); return; }
+    if (a === 'send') { await tfaSend(t.dataset.purpose); msgiPaint(); tfaFocus(); return; }
+    if (a === 'off') { if (tfaNeedsStepup('disable')) return; T.confirmOff = true; msgiPaint(); return; }
+    if (a === 'new-codes') { if (tfaNeedsStepup('recovery_new')) return; T.next = 'recovery_new'; await tfaAfterStepup(); msgiPaint(); return; }
+    if (a === 'off-go') { await tfaCall({ action: 'disable' }); Object.assign(T, { enabled: false, confirmOff: false, step: null, recovery_left: 0, note: 'Two-step sign-in is off.' }); msgiPaint(); return; }
+    if (a === 'verify') {
+      const purpose = t.dataset.purpose, i = document.getElementById('tfa-code'), code = i ? i.value : '';
+      const d = await tfaCall({ action: 'verify', purpose, code });
+      if (purpose === 'enable') { Object.assign(T, { enabled: true, codes: d.recovery_codes || [], step: 'codes', recovery_left: (d.recovery_codes || []).length }); msgiPaint(); return; }
+      await tfaAfterStepup(); msgiPaint(); return;
+    }
+    if (a === 'recovery') { const i = document.getElementById('tfa-rc'); const d = await tfaCall({ action: 'recovery', code: i ? i.value : '' }); T.recovery_left = d.recovery_left; await tfaAfterStepup(); msgiPaint(); return; }
+  } catch (err) {
+    const k = err.message;
+    if (k === 'stepup_required') { T.stepup = false; T.confirmOff = false; tfaNeedsStepup(a === 'off-go' ? 'disable' : 'recovery_new'); return; }
+    T.err = (MSGI_ERR[k] || MSGI_ERR.unavailable) + (k === 'wrong_code' && err.d && err.d.tries_left != null ? ` ${err.d.tries_left} tries left.` : '');
+    if (k === 'too_many_tries' || k === 'code_expired') T.coolUntil = 0;
+    msgiPaint(); if (a === 'verify') tfaFocus();
+  } finally { t.disabled = false; t.removeAttribute('data-busy'); }
+});
+
+// ---------- Pass 194: sign-in gate ----------
+// After a sign-in (or a saved session), a member with two-step sign-in on must enter a WhatsApp code before Caravan loads
+// their things. The database refuses their requests until then anyway (mfa_gate); this is the screen for it.
+const TFG = { open: false, coolUntil: 0, err: '', last4: '', rc: false, busy: false };
+async function tfaGate() {
+  const sb = SITE(); if (!sb) return;
+  let st = null; try { const r = await sb.functions.invoke('msg-2fa', { body: { action: 'status' } }); if (!r.error) st = r.data; } catch (x) {}
+  if (!st || !st.required) return;   // not on, already passed, or 2FA not deployed: carry on (the server still enforces it)
+  Object.assign(TFG, { open: true, last4: st.last4 || '', err: '', rc: false, coolUntil: st.cooldown_s ? Date.now() + st.cooldown_s * 1000 : 0 });
+  tfgPaint();
+  if (!st.cooldown_s) tfgSend();
+  return new Promise(() => {});   // never resolves: a successful code reloads the page
+}
+function tfgPaint() {
+  let el = document.getElementById('tfa-gate');
+  if (!TFG.open) { if (el) el.remove(); document.documentElement.classList.remove('tfa-gate-on'); return; }
+  const keep = document.activeElement && document.activeElement.id;
+  const html = `<div class="tfa-gate-card" role="dialog" aria-modal="true" aria-labelledby="tfg-h" aria-describedby="tfg-d">
+    <h2 id="tfg-h">Finish signing in</h2>
+    <p id="tfg-d">Two-step sign-in is on for this account. Enter the 6-digit code we sent to your WhatsApp${TFG.last4 ? ` •••• ${esc(TFG.last4)}` : ''}.</p>
+    ${TFG.rc ? `<label class="cw-f">Recovery code<input id="tfg-rc" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx" maxlength="12"></label>
+      <div class="cwp-acts"><button type="button" class="cw-btn pri" data-tfg="recovery">Use recovery code</button><button type="button" class="cw-btn ghost" data-tfg="back">Use a WhatsApp code</button></div>`
+    : `${otp6('tfg-code', { label: 'WhatsApp code', submit: '[data-tfg=verify]', err: !!TFG.err })}
+      <p class="msgi-hint otp6-help">In WhatsApp, tap <b>Copy code</b>, then come back here.</p>${otp6PasteBtn('tfg-code')}
+      <div class="cwp-acts"><button type="button" class="cw-btn pri" data-tfg="verify">Verify</button>${msgiResendBtn('data-tfg="send"', TFG.coolUntil)}</div>
+      <button type="button" class="rd-link" data-tfg="rc">No access to WhatsApp? Use a recovery code</button>`}
+    <p class="msgi-err" role="alert">${esc(TFG.err)}</p>
+    <button type="button" class="rd-link tfg-out" data-tfg="signout">Sign out</button>
+  </div>`;
+  if (!el) { el = document.createElement('div'); el.id = 'tfa-gate'; el.className = 'tfa-gate'; document.body.appendChild(el); }
+  el.innerHTML = html; document.documentElement.classList.add('tfa-gate-on');
+  const f = document.getElementById(keep && document.getElementById(keep) && el.contains(document.getElementById(keep)) ? keep : TFG.rc ? 'tfg-rc' : 'tfg-code'); if (f) f.focus();
+}
+async function tfgSend() {
+  try { const d = await tfaCall({ action: 'send', purpose: 'signin' }); TFG.coolUntil = Date.now() + (d.cooldown_s || 45) * 1000; TFG.err = ''; }
+  catch (e) { if (e.d && e.d.cooldown_s) TFG.coolUntil = Date.now() + e.d.cooldown_s * 1000; else TFG.err = MSGI_ERR[e.message] || MSGI_ERR.unavailable; }
+  tfgPaint();
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest && e.target.closest('[data-tfg]'); if (!t || !TFG.open) return;
+  e.preventDefault(); const a = t.dataset.tfg; if (TFG.busy) return;
+  if (a === 'rc') { TFG.rc = true; TFG.err = ''; tfgPaint(); return; }
+  if (a === 'back') { TFG.rc = false; TFG.err = ''; tfgPaint(); return; }
+  if (a === 'signout') { try { memberReset(); } catch (x) {} S.loggedIn = false; save(); try { await SITE().auth.signOut(); } catch (x) {} location.hash = '#login'; location.reload(); return; }
+  TFG.busy = true; t.disabled = true;
+  try {
+    if (a === 'send') { await tfgSend(); return; }
+    if (a === 'verify') { const i = document.getElementById('tfg-code'); await tfaCall({ action: 'verify', purpose: 'signin', code: i ? i.value : '' }); location.reload(); return; }
+    if (a === 'recovery') { const i = document.getElementById('tfg-rc'); await tfaCall({ action: 'recovery', code: i ? i.value : '' }); location.reload(); return; }
+  } catch (err) {
+    const k = err.message; TFG.err = (MSGI_ERR[k] || MSGI_ERR.unavailable) + (k === 'wrong_code' && err.d && err.d.tries_left != null ? ` ${err.d.tries_left} tries left.` : '');
+    if (k === 'too_many_tries' || k === 'code_expired' || k === 'no_code_pending') TFG.coolUntil = 0;
+    tfgPaint();
+  } finally { TFG.busy = false; t.disabled = false; }
+});
+document.addEventListener('keydown', e => { if (TFG.open && e.key === 'Enter' && e.target && e.target.id === 'tfg-rc') { e.preventDefault(); const b = document.querySelector('[data-tfg=recovery]'); if (b) b.click(); } });
+
 function msgiSavedPhone() {   // Pass 167: the number saved in Profile › Phone & invites, as +E.164 when possible (Pass 189: shown on the Profile 'Phone' row only; never pre-fills WhatsApp)
   try { const P = JSON.parse(localStorage.getItem('caravan2.phone')) || {}; const u = mkUid();   // Pass 169: only this member's own number
     if (!u || (P.uid && P.uid !== u)) return ''; const n = String(P.num || '').trim(); if (!n) return '';
@@ -26125,7 +26390,7 @@ function msgiSavedPhone() {   // Pass 167: the number saved in Profile › Phone
 function msgiChangeRow(ch, L, msg) {   // Pass 167: new number on the same card; the old link stays until a new code is sent
   const C = MSGI_CH[ch];
   return `<div class="er-row msgi-row" data-ch="${ch}"><span class="er-ic msgi-ic msgi-ic-${ch}" aria-hidden="true">W</span><div class="er-m"><b>${C.name}</b><span>We’ll send a code to your new number.</span></div>
-    <div class="msgi-form"><label class="cw-f">New WhatsApp number<input id="msgi-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your number, with country code" maxlength="20" value=""></label>
+    <div class="msgi-form">${msgiPhoneField('New WhatsApp number')}${MSGI.tfa && MSGI.tfa.enabled ? '<span class="msgi-hint">Two-step sign-in codes go to the new number once you confirm it. Until then, sign in with a recovery code.</span>' : ''}
     <label class="msgi-ok"><input type="checkbox" id="msgi-consent-${ch}"> I agree to get Caravan messages on WhatsApp from Caravan’s business number. I can reply STOP anytime.</label>
     <div class="cwp-acts"><button type="button" class="cw-btn sm pri" data-msgi="start" data-ch="${ch}">Send code</button><button type="button" class="cw-btn sm ghost" data-msgi="close" data-ch="${ch}">Keep •••• ${esc((L && L.handle_last4) || '')}</button></div></div>${msg}</div>`;
 }
@@ -26199,8 +26464,11 @@ document.addEventListener('paste', e => {
 // tapping a box puts the caret on that digit (the input sits on top, so we map the x position)
 document.addEventListener('pointerup', e => {
   const inp = e.target.classList && e.target.classList.contains('otp6-in') ? e.target : null; if (!inp) return;
-  const r = inp.getBoundingClientRect(), i = Math.max(0, Math.min(5, Math.floor((e.clientX - r.left) / (r.width / 6))));
-  const at = Math.min(i, inp.value.length); requestAnimationFrame(() => { inp.setSelectionRange(at, Math.min(at + (at < inp.value.length ? 1 : 0), 6)); otp6Sync(inp, false); });
+  const r = inp.getBoundingClientRect(), i = Math.max(0, Math.min(5, Math.floor((e.clientX - r.left) / (r.width / 6)))), v0 = inp.value;
+  requestAnimationFrame(() => {   // only if nothing was typed in between (fast typists), so the caret never jumps back
+    if (inp.value !== v0) return;
+    const at = Math.min(i, inp.value.length); inp.setSelectionRange(at, Math.min(at + (at < inp.value.length ? 1 : 0), 6)); otp6Sync(inp, false);
+  });
 });
 // left/right move one digit; Backspace on a selected digit removes it and steps back (native behaviour of one field)
 document.addEventListener('keydown', e => {
@@ -26236,27 +26504,35 @@ function msgiPaint() {
 document.addEventListener('click', async e => {
   const t = e.target.closest && e.target.closest('[data-msgi]'); if (!t) return;
   e.preventDefault(); const act = t.dataset.msgi, ch = t.dataset.ch; MSGI.err[ch] = ''; MSGI.note[ch] = '';
-  if (act === 'open' || act === 'close' || act === 'change') { MSGI.open[ch] = act !== 'close'; msgiPaint(); if (act === 'open') { const i = document.getElementById(ch === 'whatsapp' ? 'msgi-phone' : 'msgi-consent-' + ch); if (i) i.focus(); } return; }
+  if (act === 'change' && ch === 'whatsapp' && tfaNeedsStepup('change')) return;   // Pass 194: re-check before changing a 2FA number
+  if (act === 'open' || act === 'close' || act === 'change') { MSGI.open[ch] = act !== 'close'; msgiPaint(); if (act === 'open' || act === 'change') { const i = document.getElementById(ch === 'whatsapp' ? 'msgi-phone' : 'msgi-consent-' + ch); if (i) i.focus(); } return; }
   if (act === 'refresh') { msgiLoad(true); return; }
   const body = { action: act, channel: ch };
   if (act === 'start') {
     const c = document.getElementById('msgi-consent-' + ch); body.consent = !!(c && c.checked);
-    if (ch === 'whatsapp') { const p = document.getElementById('msgi-phone'); body.phone = p ? p.value : ''; }
+    if (ch === 'whatsapp') { try { body.phone = msgiPhoneValue(); } catch (x) { MSGI.err[ch] = MSGI_ERR[x.message] || MSGI_ERR.bad_phone; msgiPaint(); const i = document.getElementById('msgi-phone'); if (i) i.focus(); return; } MSGI.lastPhone = body.phone; }
   }
+  if (act === 'resend') { if (!MSGI.lastPhone) return; body.action = 'start'; body.phone = MSGI.lastPhone; body.consent = true; }
   if (act === 'confirm') { const c = document.getElementById('msgi-code'); body.code = c ? c.value : ''; }
   if (act === 'unlink' && !confirm('Disconnect ' + MSGI_CH[ch].name + '? Caravan messages will stop going there.')) return;
+  // Pass 194: the alerts switch flips at once and flips back if the server says no
+  const sw = t.getAttribute('role') === 'switch' ? t : null;
+  if (sw) { MSGI.toggling = true; const L0 = msgiLink(ch); if (L0) { L0._prev = L0.status; L0.status = act === 'pause' ? 'paused' : 'connected'; L0.paused_reason = act === 'pause' ? 'user' : null; } msgiPaint(); }
   t.disabled = true;
   try {
     const d = await msgiCall(body);
-    if (act === 'start') {
-      MSGI.open[ch] = false;
+    if (act === 'start' || act === 'resend') {
+      MSGI.open[ch] = false; MSGI.coolUntil = Date.now() + 45e3; if (act === 'resend') MSGI.note[ch] = 'New code sent.';
       if (d.open_url) { MSGI.note[ch] = 'Apple Messages opened with your code. Send it, then tap “I sent it”.'; window.open(d.open_url, '_blank', 'noopener'); }
       msgiTake(await msgiCall({ action: 'status' }));
     } else msgiTake(d);
     if (act === 'confirm') MSGI.note[ch] = 'Linked. New Caravan messages will reach you on ' + MSGI_CH[ch].name + '.';
   } catch (err) {
     const k = err.message; MSGI.err[ch] = (MSGI_ERR[k] || MSGI_ERR.unavailable) + (k === 'wrong_code' && err.d && err.d.tries_left != null ? ` ${err.d.tries_left} tries left.` : '');
-  } finally { t.disabled = false; msgiPaint(); }
+    if (k === 'cooldown' && err.d && err.d.cooldown_s) MSGI.coolUntil = Date.now() + err.d.cooldown_s * 1000;
+    if (sw) { const L0 = msgiLink(ch); if (L0 && L0._prev) L0.status = L0._prev; MSGI.err[ch] = 'Couldn’t change your WhatsApp alerts. Try again.'; }
+    if (k === 'stepup_required' && MSGI.tfa) { MSGI.tfa.stepup = false; MSGI.err[ch] = ''; tfaNeedsStepup(act === 'start' ? 'change' : null); }
+  } finally { t.disabled = false; MSGI.toggling = false; msgiPaint(); if (sw) { const n = document.getElementById('msgi-alerts'); if (n) n.focus(); } }
 });
 document.addEventListener('change', async e => {
   const s = e.target.closest && e.target.closest('[data-msgi-mode]'); if (!s) return;

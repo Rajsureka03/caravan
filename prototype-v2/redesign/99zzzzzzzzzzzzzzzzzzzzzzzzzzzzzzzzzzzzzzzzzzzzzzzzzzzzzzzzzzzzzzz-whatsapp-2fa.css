@@ -1,0 +1,58 @@
+/* Pass 194: WhatsApp card — verified number, Caravan alerts switch, two-step sign-in, recovery codes; sign-in gate. */
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-alerts{flex:1 1 100%;display:flex;align-items:flex-start;gap:12px;padding:12px 0 4px;border-top:1px solid #E5E7EB;margin-top:4px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-alerts-l{display:flex;flex-direction:column;gap:2px;cursor:pointer;color:#111827}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-alerts-l b{font-weight:600;font-size:15px;color:#111827}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-alerts-l span{font-size:13px;color:#374151}
+/* switch: 44x26 track, 22 px knob; on = dark, off = grey; clear focus ring */
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-switch{flex:0 0 auto;position:relative;width:46px!important;min-width:46px!important;height:28px!important;padding:0!important;border-radius:999px!important;border:0!important;background:#9CA3AF!important;cursor:pointer;transition:background .15s;margin-top:1px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-switch[aria-checked=true]{background:#111827!important}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-switch:focus-visible{outline:3px solid #2563EB!important;outline-offset:2px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-switch:disabled{opacity:.6;cursor:progress}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-switch-k{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff!important;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-switch[aria-checked=true] .tfa-switch-k{transform:translateX(18px)}
+/* two-step sign-in panel */
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-sec{flex:1 1 100%;display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid #E5E7EB}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-row > div:first-child{display:flex;flex-direction:column;gap:2px;flex:1 1 240px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-row b{font-size:15px;color:#111827}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-row span{font-size:13px;color:#374151}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-step{display:flex;flex-direction:column;gap:10px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-lead{margin:0;font-size:14px;color:#111827}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-rc{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-rc input{height:40px;padding:0 10px;border:1px solid #CED4DA;border-radius:10px;background:#fff;color:#111827;font:500 15px ui-monospace,Menlo,monospace}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-codes,#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-warn{display:flex;flex-direction:column;gap:8px;padding:14px!important;border-radius:12px;background:#F3F4F6!important;border:1px solid #E5E7EB}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-warn{background:#FEF2F2!important;border-color:#FCA5A5}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-codes p,#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-warn p{margin:0;font-size:13px;color:#374151!important}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-codes b,#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-warn b{color:#111827}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-codes-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-codes-list li{background:#fff!important;border:1px solid #E5E7EB;border-radius:8px;padding:6px 10px;text-align:center}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-codes-list code{font:600 15px ui-monospace,SFMono-Regular,Menlo,monospace;color:#111827;letter-spacing:.04em;background:transparent}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .cw-btn.danger{background:#B91C1C!important;color:#fff!important;border-color:#B91C1C!important}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-pill{margin-left:6px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-rc-open{align-self:flex-start;font-size:13px}
+/* country code + national number */
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-e164{display:flex;flex-direction:column;gap:6px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-e164-l{font-size:13px;font-weight:600;color:#111827}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-e164-row{display:flex;gap:8px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-e164-row select{flex:0 0 auto;width:auto!important;min-width:96px}
+#msgi-sec:not(#_x):not(#_y):not(#_z) .msgi-e164-row input{flex:1 1 auto;min-width:0}
+/* sign-in gate: full-screen, white card, the app stays hidden behind it */
+html.tfa-gate-on body{overflow:hidden}
+.tfa-gate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(17,24,39,.72);backdrop-filter:blur(6px)}
+.tfa-gate .tfa-gate-card{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:16px;background:#fff;color:#111827;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:inherit}
+.tfa-gate h2{margin:0;font-size:22px;color:#111827}
+.tfa-gate p{margin:0;font-size:14px;color:#374151}
+.tfa-gate .msgi-err{color:#B91C1C;min-height:1em}
+.tfa-gate .msgi-err:empty{display:none}
+.tfa-gate .cwp-acts{display:flex;flex-wrap:wrap;gap:8px}
+.tfa-gate .cw-btn{height:42px;padding:0 16px;border-radius:10px;border:1px solid #111827;background:#fff;color:#111827;font-weight:600;cursor:pointer}
+.tfa-gate .cw-btn.pri{background:#111827;color:#fff}
+.tfa-gate .cw-btn:disabled{opacity:.55;cursor:not-allowed}
+.tfa-gate .cw-btn:focus-visible,.tfa-gate .rd-link:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
+.tfa-gate .rd-link{align-self:flex-start;background:none;border:0;padding:0;color:#1D4ED8;text-decoration:underline;font-size:14px;cursor:pointer}
+.tfa-gate .tfg-out{color:#374151}
+.tfa-gate .cw-f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#111827}
+.tfa-gate .cw-f input{height:44px;padding:0 12px;border:1px solid #CED4DA;border-radius:10px;font:500 16px ui-monospace,Menlo,monospace;color:#111827;background:#fff}
+.tfa-gate .otp6-help{font-size:13px;color:#374151}
+@media (max-width:420px){.tfa-gate{padding:12px}.tfa-gate .tfa-gate-card{padding:20px}#msgi-sec:not(#_x):not(#_y):not(#_z) .tfa-codes-list{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){#msgi-sec .tfa-switch,#msgi-sec .tfa-switch-k{transition:none!important}}

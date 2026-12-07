@@ -312,3 +312,21 @@
 - Profile save no longer requires #nt-consent when it isn't there; keeps the old channel when there's no toggle.
 - CSS (62 z)-phone-one-card.css: slim card sits flush on #msgi-sec (one card, divider); the "connect it below" hint
   only shows when the WhatsApp card is present (:has). tests: ~/t/t193.py (off), t193b.py (on). Deployed Dec 7 (live md5 69fbddf0ec7f).
+
+## Pass 194 (Dec 7, 2026): WhatsApp two-step sign-in (2FA) + alerts switch
+- sql/194_whatsapp_2fa.sql (Raj runs): account_2fa, mfa_sessions (by JWT session_id), mfa_challenges (hashed codes,
+  rate limits), security_events; mfa_ok(); mfa_gate() as PostgREST db_pre_request (blocks every table + RPC for a
+  session that owes the code); restrictive "2FA gate" on dm_calls/system_notifications/sync_requests/storage.objects.
+  Dry-run in a rolled-back transaction passed. Undo lines at the bottom of the file.
+- Edge Function msg-2fa v1 (messaging-bridge/supabase/functions/msg-2fa): status/send/verify/recovery/disable/
+  recovery_new. 45 s cooldown; 5/h per member, 8/h per number, 20/h per IP; 10-min single-use codes, 5 tries;
+  10 hashed recovery codes; step-up (10 min) for turning off, new codes, changing number. Says available:false until SQL.
+- msg-link v10: refuses a session that owes 2FA (mfa_required); change number needs step-up; no unlink while 2FA on;
+  45 s resend cooldown; status returns twofa {enabled, stepup}.
+- src.html: sign-in gate (tfaGate at the top of sbSignedIn; full-screen card, otp6, resend timer, recovery code,
+  sign out; success reloads). WhatsApp card: number + Verified/2FA pills → "Caravan alerts on WhatsApp" switch
+  (role=switch; pause/resume; optimistic with rollback) → forward mode → two-step sign-in panel → Change number /
+  Disconnect. Country code select + national number (MSGI_CC, E.164). Resend code with timer on the pending row.
+- otp6 fix: tapping a box then typing fast no longer overwrites the first digit.
+- CSS (63 z)-whatsapp-2fa.css. Tests: ~/t/mock194.js (fake Supabase), t194a (gate), t194c (card), t194d (turn off).
+- Deployed Dec 7 (live md5 e105ead92c77). msg-link v10 + msg-2fa v1 live. sql/194 NOT run yet (2FA section hidden until it is).
