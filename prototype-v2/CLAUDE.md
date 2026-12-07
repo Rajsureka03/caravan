@@ -264,3 +264,18 @@
 - Radius filters the map-based "near you" spots (spSpots: r.mi <= SLR); the section header shows "within N mi" and the true count (list still shows the nearest 40). Curated picks stay per city (no coordinates).
 - CSS redesign/99+55z-location-radius.css. Test ~/t/t187.py, t187b.py (1 mi = 55 spots, 25 mi = 1012 in Atlanta). Backup backups/src-pre187.html.
 - Pass 187 deployed Dec 6 (live md5 65d695a8fb1b).
+
+## Pass 188 (Dec 7, 2026)
+- Profile (pfLayout) is WhatsApp-style: centred 112px avatar with pencil (photo), name, sub line, badges, activity counts. No tab bar and no Edit details / ⋯ buttons. Profile panel = grouped full-width rows: Name, About, Languages (open #prof-form, now hidden until a row is tapped; Cancel / Esc closes; Save re-renders), Phone (→ Phone & invites); then Phone & invites, Passport, Settings, Where you're from and live. Other sections open with a "‹ Profile" back row (Esc goes back); the header shows on Profile only (data-pfv). Universities still under the rows.
+- "Your listings" (ulsSec) removed from Profile; now rendered on the Market page under the search bar (same ids, refresh, CSS). ULS loader untouched.
+- Phone & invites copy shortened (msgi head, not-connected lines, saved-number hint, change-number line, Apple line, unavailable note, phone lead, invite line). Consent texts unchanged.
+- Listing forms (Sell drawer form.mkf, older .lst sheet): light text #F8F9FA on dark fields in every state incl. :-webkit-autofill (inset box-shadow + text-fill), options dark #1C1C1F with light text, placeholders #ADB5BD, labels on the white drawer #343A40, Cancel light, .lst photo buttons light. Audit ~/t/t188c.py: 0 elements under 4.5:1 (was 7 + 2). ~/t/t188d.py covers profile rows, edit/save, back/Esc, field states.
+- CSS redesign/99+56z-profile-rows-listing-contrast.css. Backup backups/src-pre188.html.
+- Pass 188 deployed Dec 7 (live md5 28d2aaa2ba2f).
+
+## Pass 189 (Dec 7, 2026)
+- WhatsApp linking never pre-fills a number: the field is empty (placeholder "Your number, with country code"), hint "Only if you want Caravan alerts on WhatsApp.", not-connected line "Optional. Add your own number to get alerts there." msgiSavedPhone() now only feeds the Profile "Phone" row.
+- Invites are ephemeral: no invited list, no "N invited", no localStorage 'caravan2.invites' (deleted on load), passport tile "People invited" replaced by "Stamps collected". Text / email invites clear the field and don't re-render the page.
+- invFlash(form, label): the clicked button shows "Text Sent" / "Invite Sent" (or "Opened in Messages" / "Opened in Mail" when the phone's app opens instead) for 800 ms, disabled (no double send), then resets; polite live region per form; timers in INV_T, cleared on pagehide and when re-flashed.
+- Server unchanged: event-mail app_invite still logs sender + SHA-256 contact_hash (no address) for the 10/day and once-a-week limits and opt-outs.
+- spProfileView now console.error()s if profile() throws. Tests ~/t/t189.py. Backup backups/src-pre189.html. Not deployed.

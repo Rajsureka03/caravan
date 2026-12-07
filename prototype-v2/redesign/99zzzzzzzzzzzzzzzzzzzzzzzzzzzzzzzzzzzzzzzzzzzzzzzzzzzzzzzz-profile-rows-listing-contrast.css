@@ -1,0 +1,60 @@
+/* Pass 188 (Dec 7, 2026, Raj)
+   1) Profile, WhatsApp-style: centred avatar + name, then full-width grouped rows (details, then navigation). No tab bar;
+      Phone & invites / Passport / Settings open with a "‹ Profile" back row. The edit form opens from a details row.
+   2) Market listing forms (Sell drawer form.mkf, older Sell sheet .lst, Your listings): text on dark fields is always
+      light (#F8F9FA on #0B0B0D–#2C2C2E ≈ 15–19:1), placeholders #ADB5BD (≈ 8:1), also when typed, focused, disabled,
+      invalid or browser-autofilled; dropdown options dark with light text; labels on the white drawer are dark. */
+/* ---------- 1) Profile ---------- */
+html.sp-on body .sp .prof.pf-on .pf-hero:not(#_x):not(#_y){flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:10px!important;padding:24px 16px 18px!important;border:0!important;border-radius:0!important;background:transparent!important}
+.prof.pf-on:not([data-pfv="profile"]) .pf-hero{display:none!important}
+html.sp-on body .sp .prof.pf-on .pf-av:not(#_x){position:relative!important;margin:0 auto!important}
+html.sp-on body .sp .prof.pf-on .pf-av .avatar:not(#_x){width:112px!important;height:112px!important;font-size:36px!important}
+html.sp-on body .sp .prof.pf-on .pf-av-edit:not(#_x){position:absolute!important;right:0!important;bottom:2px!important;width:36px!important;height:36px!important;border-radius:999px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:#212529!important;border:2px solid #FFFFFF!important;color:#FFFFFF!important;cursor:pointer!important}
+html.sp-on body .sp .prof.pf-on .pf-id:not(#_x){display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;min-width:0!important;width:100%!important}
+html.sp-on body .sp .prof.pf-on .pf-name:not(#_x){margin:0!important;font:700 24px/1.2 "Figtree",system-ui,sans-serif!important;color:#18191B!important}
+html.sp-on body .sp .prof.pf-on .pf-sub:not(#_x){margin:0!important;color:#5F676E!important;font-size:14px!important}
+html.sp-on body .sp .prof.pf-on .pf-badges:not(#_x){justify-content:center!important;margin-top:6px!important}
+.prof.pf-on .pf-panel{max-width:640px;margin:0 auto;width:100%}
+.prof.pf-on .pf-panel[data-pfp="profile"]{display:flex!important;flex-direction:column;gap:16px}
+.prof.pf-on .pf-panel[data-pfp="profile"][hidden]{display:none!important}
+.pf-rows{display:flex;flex-direction:column;gap:16px}
+.pf-grp{display:flex;flex-direction:column;border-radius:14px;background:#FFFFFF;border:1px solid #E9ECEF;overflow:hidden}
+.pf-row{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:10px 14px;border:0;background:transparent;color:#18191B;text-align:left;font:inherit;text-decoration:none;cursor:pointer;position:relative}
+.pf-row+.pf-row::before{content:"";position:absolute;top:0;left:50px;right:0;height:1px;background:#E9ECEF}
+.pf-row:hover{background:#F8F9FA}
+.pf-row:focus-visible{outline:2px solid #212529;outline-offset:-2px;border-radius:12px}
+.pf-row-ic{flex:none;display:inline-flex;width:22px;justify-content:center;color:#5F676E}
+.pf-row-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pf-row-l{font:500 12.5px/1.2 "Figtree",system-ui,sans-serif;color:#5F676E}
+.pf-row-v,.pf-row-t{font:500 15.5px/1.35 "Figtree",system-ui,sans-serif;color:#18191B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-row-v.empty{color:#868E96}
+.pf-row-chev{flex:none;color:#ADB5BD;display:inline-flex}
+html.sp-on body .sp .prof.pf-on #prof-form.pf-editform:not(#_x){display:block!important}
+html.sp-on body .sp .prof.pf-on #prof-form.pf-editform[hidden]:not(#_x){display:none!important}
+.prof.pf-on .pf-panel[data-pfp="profile"] .pf-col .sheet{border-radius:14px!important;border:1px solid #E9ECEF!important;box-shadow:none!important}
+.pf-back{display:flex;align-items:center;gap:8px;margin:4px 0 12px}
+.pf-back h2{margin:0;font:700 20px/1.2 "Figtree",system-ui,sans-serif;color:#18191B}
+.pf-backb{display:inline-flex;align-items:center;gap:2px;height:36px;padding:0 10px 0 4px;border:0;border-radius:999px;background:transparent;color:#343A40;font:600 14px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+.pf-backb:hover{background:#F1F3F5}
+.pf-backb:focus-visible{outline:2px solid #212529;outline-offset:2px}
+.pf-panel:not([data-pfp="profile"])>.pf-back{grid-column:1/-1}
+/* Phone & invites: tighter after the shorter copy */
+html.sp-on body .sp #msgi-sec .er-head p:not(#_x),html.sp-on body .sp #nt-pf .nt-lead:not(#_x),html.sp-on body .sp #invite .inv-why:not(#_x){margin:2px 0 10px!important;max-width:60ch}
+/* Your listings now sits on Market */
+.sp-view #uls-sec{margin:0 0 14px}
+
+/* ---------- 2) Listing forms: light text on dark fields ---------- */
+:is(form.mkf,.lst,#uls-sec) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea):not(#_x):not(#_y){color:#F8F9FA!important;-webkit-text-fill-color:#F8F9FA!important;caret-color:#F8F9FA!important;opacity:1!important}
+:is(form.mkf,.lst) :is(input,textarea)::placeholder{color:#ADB5BD!important;-webkit-text-fill-color:#ADB5BD!important;opacity:1!important}
+:is(form.mkf,.lst) :is(input,select,textarea):focus-visible{outline:2px solid #F8F9FA!important;outline-offset:2px!important;box-shadow:0 0 0 4px #212529!important}
+:is(form.mkf,.lst) :is(input,select,textarea):disabled,:is(form.mkf,.lst) :is(input,select,textarea)[readonly]{color:#CED4DA!important;-webkit-text-fill-color:#CED4DA!important;cursor:not-allowed}
+:is(form.mkf,.lst) :is(input,select,textarea):is([aria-invalid="true"],:user-invalid){color:#F8F9FA!important;-webkit-text-fill-color:#F8F9FA!important;border-color:#FF6B6B!important}
+:is(form.mkf,.lst) :is(input,select,textarea):is(:-webkit-autofill,:autofill),:is(form.mkf,.lst) :is(input,select,textarea):-webkit-autofill:is(:hover,:focus){-webkit-text-fill-color:#F8F9FA!important;caret-color:#F8F9FA!important;-webkit-box-shadow:0 0 0 1000px #1C1C1F inset!important;box-shadow:0 0 0 1000px #1C1C1F inset!important;transition:background-color 9999s ease-out 0s!important}
+:is(form.mkf,.lst) select:not(#_x){color-scheme:dark}
+:is(form.mkf,.lst) :is(option,optgroup){background:#1C1C1F!important;color:#F8F9FA!important}
+:is(form.mkf,.lst) option:disabled{color:#ADB5BD!important}
+/* labels and buttons around the fields */
+html.sp-on body .sp form.mkf .mkf-f>span:not(#_x),html.sp-on body .sp form.mkf .mkf-f:not(#_x){color:#343A40!important}
+html.sp-on body .sp form.mkf .mkf-hint:not(#_x){color:#5F676E!important}
+html.sp-on body .sp form.mkf .sp-sec:not(#_x){color:#F8F9FA!important}
+html body .lst .lst-add:not(#_x):not(#_y):not(#_z){color:#F8F9FA!important}

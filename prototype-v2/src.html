@@ -3968,7 +3968,7 @@ function passportBook() {
   const cults = new Set(S.stamps.map(x => x.r)).size, souv = store.get('ppsouv', []), no = memberNo(), start = S.toStamps ? 1 : 0;
   const ymd = String(iss.getFullYear()).slice(2) + String(iss.getMonth() + 1).padStart(2, '0') + String(iss.getDate()).padStart(2, '0');
   const mrz1 = ppMrz('P CRV' + sur + '  ' + given, 44), mrz2 = ppMrz(no + ' ' + (o.n || '').slice(0, 3) + ymd + ' ' + T.t.n + '  MEMBER', 44), egg = ppMrz('HI ' + String(given || sur).split(' ')[0] + ' SEE YOU AT THE NEXT FESTIVAL', 44);
-  const regsN = Object.keys(regs()).length, jn = myJournal().length, sv = Object.keys((JX() || {}).saves || {}).length, inv = store.get('invites', []).length;
+  const regsN = Object.keys(regs()).length, jn = myJournal().length, sv = Object.keys((JX() || {}).saves || {}).length;
   const pg = (i, cls2, label, body, extra) => `<section class="pp-page ${cls2}" data-ppi="${i}" aria-label="${label}"${extra || ''}>${ppGuil()}${body}<span class="pp-pgno" aria-hidden="true">${i + 1}</span>${i < PP_PAGES.length - 1 ? `<button type="button" class="pp-curl" data-ppnext aria-label="Next page"></button>` : `<button type="button" class="pp-curl" data-ppgo="0" aria-label="Back to the first page"></button>`}</section>`;
   const cover = `<button type="button" class="pp-cover" data-ppopen aria-expanded="${open}" aria-label="Open your Caravan passport">
       <span class="pp-cv-top">Caravan · Par Avion</span>
@@ -3998,7 +3998,7 @@ function passportBook() {
       </div>
       ${ppmGrid('event')}
       <div class="pp-tools"><button type="button" class="btn small pp-mode" data-ppmode aria-pressed="false">${PP_IC.stamp}Stamp my passport!</button><button type="button" class="pp-snd" data-ppsound aria-pressed="${!!store.get('ppsound', false)}" aria-label="Stamp sound">${PP_IC.snd}</button><button type="button" class="rd-link pp-clear" data-ppclear${souv.length ? '' : ' hidden'}>Clear souvenirs</button></div>`;
-  const tiles = [[cults + '/9', 'Cultures collected', 0, cults / 9], [regsN, 'Events registered', 1], [jn, 'Journal moments', 2], [inv, 'People invited', 3]];
+  const tiles = [[cults + '/9', 'Cultures collected', 0, cults / 9], [regsN, 'Events registered', 1], [jn, 'Journal moments', 2], [(S.stamps || []).length, 'Stamps collected', 3]];   // Pass 189: no invite count (invites aren't kept)
   const quests = `<div class="pp-pagehead"><span>Side quests · Fun facts</span><span>${esc(o.hi)}</span></div>${ppDoodle('cup', 'd3')}${ppDoodle('star', 'd4')}
       <ul class="pp-qgrid">${tiles.map(t => `<li style="--c:${PP_INKS[t[2]]}"><b>${esc(String(t[0]))}</b><span>${esc(t[1])}</span>${t[3] != null ? `<span class="pp-bar" aria-hidden="true"><i style="width:${Math.round(t[3] * 100)}%"></i></span>` : ''}</li>`).join('')}</ul>
       <ul class="pp-facts"><li><span>Hello from home</span><b>${esc(o.hi)}</b></li><li><span>Route</span><b>${esc(fromLabel())} → ${esc(place)}</b></li><li><span>Member since</span><b>${esc(iss.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }))}</b></li><li><span>Saved posts</span><b>${sv}</b></li></ul>
@@ -4123,15 +4123,14 @@ function memberCard() {
   <div class="mc-acts"><button type="button" class="btn small" data-mcshare>${MC_IC.share}Share my card</button><button type="button" class="btn small ghost" data-mcsave>${MC_IC.save}Save image</button></div>`;
 }
 function inviteSection() {
-  const L = store.get('invites', []), url = inviteUrl();
+  const url = inviteUrl();   // Pass 189: nothing about who was invited is kept (no list, no count)
   return `<section class="sheet pinv" id="invite" aria-labelledby="inv-h">
-    <div class="mini-h"><h2 id="inv-h">Invite people</h2>${L.length ? `<span>${L.length} invited</span>` : ''}</div>
-    <p class="inv-why">Caravan is invite-only. Bring in people you trust.</p>
+    <div class="mini-h"><h2 id="inv-h">Invite people</h2></div>
+    <p class="inv-why">Caravan is invite-only. Invite people you trust.</p>
     <div class="inv-link"><span class="inv-ic">${INV_IC.link}</span><input id="inv-url" readonly value="${esc(url)}" aria-label="Your invite link"><button type="button" class="btn small" data-invcopy>Copy</button></div>
     <div class="inv-share" role="group" aria-label="Share your invite">${navigator.share ? '<button type="button" class="chip" data-invsh="share">Share…</button>' : ''}<button type="button" class="chip" data-invsh="wa">WhatsApp</button><button type="button" class="chip" data-invsh="sms">Text</button><button type="button" class="chip" data-invsh="mail">Email</button></div>
-    <form class="inv-form" data-invsms novalidate><label class="field" for="inv-phone">Invite by text message<input id="inv-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="+1 404 555 1234"></label><button type="submit" class="btn">Text invite</button><span class="err" id="inv-perr" role="alert"></span></form>
-    <form class="inv-form" data-invform novalidate><label class="field" for="inv-email">Invite by email<input id="inv-email" type="email" inputmode="email" autocomplete="off" placeholder="friend@university.edu"></label><button type="submit" class="btn">Send invite</button><span class="err" id="inv-err" role="alert"></span></form>
-    ${L.length ? `<ul class="inv-list">${L.slice().reverse().map(x => `<li><span class="inv-av" aria-hidden="true">${esc(x.e.charAt(0).toUpperCase())}</span><span class="inv-e">${esc(x.e)}</span><span class="tag gold">Invited ${esc(new Date(x.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</span></li>`).join('')}</ul>` : ''}
+    <form class="inv-form" data-invsms novalidate><label class="field" for="inv-phone">Invite by text message<input id="inv-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="Friend’s number"></label><button type="submit" class="btn" data-def="Text invite">Text invite</button><span class="err" id="inv-perr" role="alert"></span><span class="sr" role="status" aria-live="polite" data-invlive></span></form>
+    <form class="inv-form" data-invform novalidate><label class="field" for="inv-email">Invite by email<input id="inv-email" type="email" inputmode="email" autocomplete="off" placeholder="Friend’s email"></label><button type="submit" class="btn" data-def="Send invite">Send invite</button><span class="err" id="inv-err" role="alert"></span><span class="sr" role="status" aria-live="polite" data-invlive></span></form>
   </section>`;
 }
 // Share the members' card as an image (Nov 23, 2026): drawn on a canvas with the member's name, level, number, stamps and
@@ -4167,6 +4166,18 @@ async function mcardShare(save) {
   toast(save ? 'Card saved as an image.' : 'Card saved as an image. Post it anywhere with your invite link.');
 }
 document.addEventListener('click', e => { const s1 = e.target.closest('[data-mcshare]'), s2 = e.target.closest('[data-mcsave]'); if (s1 || s2) mcardShare(!!s2); });
+// Pass 189 (Dec 7, 2026): invites are ephemeral. The clicked button says "Invite Sent" / "Text Sent" for 800 ms (disabled, so
+// a double tap can't send twice), the field clears, and a polite live region announces it. Any older saved list is deleted.
+try { localStorage.removeItem('caravan2.invites'); } catch (x) {}
+const INV_T = {};
+function invFlash(f, label, say) {
+  const btn = f.querySelector('button[type=submit]'), inp = f.querySelector('input'), live = f.querySelector('[data-invlive]'), k = f.hasAttribute('data-invsms') ? 'sms' : 'mail';
+  clearTimeout(INV_T[k]); if (inp) inp.value = '';
+  if (btn) { btn.disabled = true; btn.dataset.sent = '1'; btn.textContent = label; }
+  if (live) live.textContent = say || label;
+  INV_T[k] = setTimeout(() => { delete INV_T[k]; if (btn && btn.isConnected) { btn.disabled = false; delete btn.dataset.sent; btn.textContent = btn.dataset.def || btn.textContent; } if (live && live.isConnected) live.textContent = ''; }, 800);
+}
+addEventListener('pagehide', () => Object.keys(INV_T).forEach(k => { clearTimeout(INV_T[k]); delete INV_T[k]; }));   // no timers left behind
 const invMsg = () => 'Join me on Caravan, the members-only community for international talent. Here’s my invite: ' + inviteUrl();
 function invOpen(href) { const a = document.createElement('a'); a.href = href; if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } document.body.appendChild(a); a.click(); a.remove(); }
 document.addEventListener('click', e => {
@@ -4183,34 +4194,35 @@ document.addEventListener('click', e => {
 // (/api/social/sms, Twilio secrets on the Worker); until then the phone's Messages app opens with the number and invite filled in.
 document.addEventListener('submit', async e => {
   const f = e.target.closest('[data-invsms]'); if (!f) return; e.preventDefault();
+  const sb0 = f.querySelector('button[type=submit]'); if (sb0 && (sb0.disabled || sb0.dataset.sent)) return;
   const i = document.getElementById('inv-phone'), err = document.getElementById('inv-perr'); err.textContent = '';
   let n = i.value.replace(/[\s().-]/g, ''); if (/^\d{10}$/.test(n)) n = '+1' + n; if (/^1\d{10}$/.test(n)) n = '+' + n;
   if (!/^\+[1-9]\d{7,14}$/.test(n)) { err.textContent = 'Enter the full number, like +1 404 555 1234.'; i.focus(); return; }
-  const L = store.get('invites', []), done = how => { if (!L.some(x => x.e === n)) L.push({ e: n, at: new Date().toISOString() }); store.set('invites', L); const y = scrollY; appPage('profile'); scrollTo(0, y); toast(how); const p = document.getElementById('inv-phone'); if (p) p.focus({ preventScroll: true }); };
+  const done = (how, label) => { invFlash(f, label || 'Text Sent', how); toast(how); };
   if (SRV()) { try {
     const st = await fetch('/api/social/sms/status').then(r => r.json()).catch(() => ({}));
     if (st.enabled) { const t = window.CARAVAN_SHARE && window.CARAVAN_SHARE.token ? await window.CARAVAN_SHARE.token() : null;
       const r = await fetch('/api/social/sms', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, t ? { authorization: 'Bearer ' + t } : {}), body: JSON.stringify({ invite: true, to: n, link: inviteUrl() }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok) return done('Invite texted to ' + n + '.');
+      if (r.ok) return done('Invite texted.');
       if (j.error === 'daily_limit') { err.textContent = 'You’ve sent today’s 20 text invites. Try again tomorrow, or share your link.'; return; }
       if (j.error === 'bad_number') { err.textContent = j.hint || 'Check the number.'; return; } }
   } catch (x) {} }
   invOpen('sms:' + encodeURIComponent(n) + (/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(invMsg()));
-  done('Your Messages app has the invite ready. Tap Send.');
+  done('Your Messages app has the invite ready. Tap Send.', 'Opened in Messages');
 });
 document.addEventListener('submit', e => {
   const f = e.target.closest('[data-invform]'); if (!f) return; e.preventDefault();
+  const sb0 = f.querySelector('button[type=submit]'); if (sb0 && (sb0.disabled || sb0.dataset.sent)) return;
   const i = document.getElementById('inv-email'), err = document.getElementById('inv-err'), v = i.value.trim().toLowerCase(); err.textContent = '';
   if (!emailOk(v)) { err.textContent = 'Enter your friend’s email, like name@university.edu.'; i.focus(); return; }
   if (S.account && v === String(S.account.email || '').toLowerCase()) { err.textContent = 'That’s your own email. To test, use a different address you can check.'; i.focus(); return; }
-  const L = store.get('invites', []);
   // Nov 29, 2026: no local 'already invited' block: the server allows the same person once a week, and old mailto-only tries never sent anything
   // Nov 29, 2026 (Raj): Caravan emails the invite itself (event-mail "app_invite", Brevo). Falls back to your own email app if it can't.
   const btn = f.querySelector('button[type=submit]'), mailto = () => invOpen('mailto:' + v + '?subject=' + encodeURIComponent('Join me on Caravan') + '&body=' + encodeURIComponent(invMsg()));
-  const done = msg => { if (!L.some(x => x.e === v)) L.push({ e: v, at: new Date().toISOString() }); store.set('invites', L); const y = scrollY; appPage('profile'); scrollTo(0, y); const n = document.getElementById('inv-email'); if (n) n.focus({ preventScroll: true }); toast(msg); };
+  const done = (msg, label) => { invFlash(f, label || 'Invite Sent', msg); toast(msg); };
   const sb = SITE();
-  if (!sb || !S.account || !S.account.uid) { mailto(); done('Invite ready to send from your email.'); return; }
+  if (!sb || !S.account || !S.account.uid) { mailto(); done('Invite ready to send from your email.', 'Opened in Mail'); return; }
   if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
   (async () => {
     let j = {}, ok = false;
@@ -4218,12 +4230,12 @@ document.addEventListener('submit', e => {
       const r = await fetch('https://javznbuiujiywzavssiw.supabase.co/functions/v1/event-mail', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t, apikey: 'sb_publishable_DSOfwJHKa3wuzWqID9OA8g_7U5fsH1l' }, body: JSON.stringify({ action: 'app_invite', to: v, link: inviteUrl() }) });
       j = await r.json().catch(() => ({})); ok = r.ok && j.ok; } catch (x) {}
     if (btn) { btn.disabled = false; btn.textContent = 'Send invite'; }
-    if (ok) { done('Invite sent to ' + v + '. Ask them to check spam if it doesn’t show up.'); return; }
+    if (ok) { done('Invite sent. Ask them to check spam if it doesn’t show up.'); return; }
     const M = { own_email: 'That’s your own email. To test, use a different address you can check.', already_invited: 'You already invited ' + v + ' this week.', daily_limit: 'That’s 10 email invites today. Copy your invite link above to share more.', opted_out: v + ' has asked not to get Caravan emails.', bad_email: 'Enter your friend’s email, like name@university.edu.' };
     if (M[j.code]) { err.textContent = M[j.code]; i.focus(); return; }
     if (j.code === 'not_signed_in') { err.textContent = 'Please sign in again, then send the invite.'; return; }
     console.warn('Caravan invite not sent:', j.code || 'network');
-    mailto(); done('Caravan couldn’t send it (' + (j.code || 'network error') + '), so it opened in your email app instead.');
+    mailto(); done('Caravan couldn’t send it (' + (j.code || 'network error') + '), so it opened in your email app instead.', 'Opened in Mail');
   })();
 });
 // ---------- Photo ID (private; for verification) ----------
@@ -11927,13 +11939,13 @@ function msgiRow(ch) {
   if (!L && !avail) body = `${head(C.soon, '<span class="cv-pill off">Not available yet</span>')}<button type="button" class="cw-btn sm ghost" disabled>Link</button>`;
   else if (!L) {
     const form = MSGI.open[ch];
-    body = `${head(ch === 'whatsapp' ? 'Get Caravan messages on WhatsApp and reply there.' : 'Get Caravan messages in Apple Messages and reply there.', '<span class="cv-pill off">Not connected</span>')}${form ? '' : `<button type="button" class="cw-btn sm pri" data-msgi="open" data-ch="${ch}">${ch === 'whatsapp' ? 'Connect your WhatsApp' : 'Link'}</button>`}`;
-    if (form) body += `<div class="msgi-form">${ch === 'whatsapp' ? `<label class="cw-f">Your WhatsApp number<input id="msgi-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+1 404 555 1234" maxlength="20" value="${esc(msgiSavedPhone())}"></label>${msgiSavedPhone() ? '<span class="msgi-hint">From your number in Phone &amp; invites. Change it if your WhatsApp uses another one.</span>' : ''}` : ''}
+    body = `${head(ch === 'whatsapp' ? 'Optional. Add your own number to get alerts there.' : 'Messages and replies in Apple Messages.', '<span class="cv-pill off">Not connected</span>')}${form ? '' : `<button type="button" class="cw-btn sm pri" data-msgi="open" data-ch="${ch}">${ch === 'whatsapp' ? 'Connect your WhatsApp' : 'Link'}</button>`}`;
+    if (form) body += `<div class="msgi-form">${ch === 'whatsapp' ? `<label class="cw-f">Your WhatsApp number<input id="msgi-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your number, with country code" maxlength="20" value=""></label><span class="msgi-hint">Only if you want Caravan alerts on WhatsApp.</span>` : ''}
       <label class="msgi-ok"><input type="checkbox" id="msgi-consent-${ch}"> I agree to get Caravan messages on ${C.name} from Caravan’s ${ch === 'whatsapp' ? 'business number' : 'Apple business account'}. I can reply STOP anytime.</label>
       <div class="cwp-acts"><button type="button" class="cw-btn sm pri" data-msgi="start" data-ch="${ch}">${ch === 'whatsapp' ? 'Send code' : 'Open Messages'}</button><button type="button" class="cw-btn sm ghost" data-msgi="close" data-ch="${ch}">Cancel</button></div></div>`;
   } else if (L.status === 'pending') {
     if (MSGI.open[ch]) return msgiChangeRow(ch, L, msg);
-    body = `${head(ch === 'whatsapp' ? `We sent a 6-digit code to •••• ${esc(L.handle_last4 || '')} on WhatsApp.` : 'Send the message that opened in Apple Messages, then come back here.', '<span class="cv-pill pend">Pending</span>')}
+    body = `${head(ch === 'whatsapp' ? `We sent a 6-digit code to •••• ${esc(L.handle_last4 || '')} on WhatsApp.` : 'Send the message Apple Messages opened, then come back.', '<span class="cv-pill pend">Pending</span>')}
       ${ch === 'whatsapp' ? `<div class="msgi-form"><label class="cw-f">Code<input id="msgi-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>
       <div class="cwp-acts"><button type="button" class="cw-btn sm pri" data-msgi="confirm" data-ch="${ch}">Confirm code</button><button type="button" class="cw-btn sm ghost" data-msgi="change" data-ch="${ch}">Use a different number</button><button type="button" class="cw-btn sm ghost" data-msgi="unlink" data-ch="${ch}">Cancel</button></div></div>` : `<div class="cwp-acts"><button type="button" class="cw-btn sm ghost" data-msgi="refresh" data-ch="${ch}">I sent it</button><button type="button" class="cw-btn sm ghost" data-msgi="unlink" data-ch="${ch}">Cancel</button></div>`}`;
   } else {
@@ -11946,15 +11958,15 @@ function msgiRow(ch) {
   }
   return `<div class="er-row msgi-row" data-ch="${ch}">${body}${msg}</div>`;
 }
-function msgiSavedPhone() {   // Pass 167: the number saved in Profile › Phone & invites, as +E.164 when possible
+function msgiSavedPhone() {   // Pass 167: the number saved in Profile › Phone & invites, as +E.164 when possible (Pass 189: shown on the Profile 'Phone' row only; never pre-fills WhatsApp)
   try { const P = JSON.parse(localStorage.getItem('caravan2.phone')) || {}; const u = mkUid();   // Pass 169: only this member's own number
     if (!u || (P.uid && P.uid !== u)) return ''; const n = String(P.num || '').trim(); if (!n) return '';
     const d = n.replace(/[^\d]/g, ''); return n.startsWith('+') ? '+' + d : d.length === 10 ? '+1' + d : d.length > 10 ? '+' + d : n; } catch (x) { return ''; }
 }
 function msgiChangeRow(ch, L, msg) {   // Pass 167: new number on the same card; the old link stays until a new code is sent
   const C = MSGI_CH[ch];
-  return `<div class="er-row msgi-row" data-ch="${ch}"><span class="er-ic msgi-ic msgi-ic-${ch}" aria-hidden="true">W</span><div class="er-m"><b>${C.name}</b><span>Enter your new number. We’ll send a code there; messages pause until you confirm it.</span></div>
-    <div class="msgi-form"><label class="cw-f">New WhatsApp number<input id="msgi-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+1 404 555 1234" maxlength="20" value=""></label>
+  return `<div class="er-row msgi-row" data-ch="${ch}"><span class="er-ic msgi-ic msgi-ic-${ch}" aria-hidden="true">W</span><div class="er-m"><b>${C.name}</b><span>We’ll send a code to your new number.</span></div>
+    <div class="msgi-form"><label class="cw-f">New WhatsApp number<input id="msgi-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your number, with country code" maxlength="20" value=""></label>
     <label class="msgi-ok"><input type="checkbox" id="msgi-consent-${ch}"> I agree to get Caravan messages on WhatsApp from Caravan’s business number. I can reply STOP anytime.</label>
     <div class="cwp-acts"><button type="button" class="cw-btn sm pri" data-msgi="start" data-ch="${ch}">Send code</button><button type="button" class="cw-btn sm ghost" data-msgi="close" data-ch="${ch}">Keep •••• ${esc((L && L.handle_last4) || '')}</button></div></div>${msg}</div>`;
 }
@@ -11966,8 +11978,8 @@ function msgiSec() {
   if (!msgiOn() || !SITE() || !lvOn()) return '';
   msgiSync();
   if (MSGI.links == null) setTimeout(() => msgiLoad(), 0);
-  const body = MSGI.links == null ? '<p class="er-note">Loading…</p>' : MSGI.down ? '<p class="er-note">Messaging integrations aren’t available right now. Your Caravan messages work as usual.</p>' : msgiRow('whatsapp') + msgiRow('imessage');
-  return `<section class="sheet sp-prof-ev msgi" id="msgi-sec" aria-labelledby="msgi-h"><div class="er-head"><h2 id="msgi-h">Reply from WhatsApp or iMessage</h2><p>Link a chat app to get new Caravan messages there and answer without opening Caravan. Replies still land in your Caravan inbox; we only keep a message’s text until it’s delivered.</p></div>${body}</section>`;
+  const body = MSGI.links == null ? '<p class="er-note">Loading…</p>' : MSGI.down ? '<p class="er-note">WhatsApp and iMessage aren’t available right now. Caravan messages still work.</p>' : msgiRow('whatsapp') + msgiRow('imessage');
+  return `<section class="sheet sp-prof-ev msgi" id="msgi-sec" aria-labelledby="msgi-h"><div class="er-head"><h2 id="msgi-h">Reply from WhatsApp or iMessage</h2><p>Get Caravan messages in your chat app and reply there. Replies land in your Caravan inbox.</p></div>${body}</section>`;
 }
 function msgiBadge() {
   if (!msgiOn() || !MSGI.links || MSGI.down || MSGI.uid !== mkUid()) return '';
@@ -12269,7 +12281,7 @@ function spMarketView() {
   const all = spItems(), B = spMkFilter(all), L = nfApply('market', B), cats = SP_MKF;
   const CB = cbParts('market', B);   // Pass 109: compact bar
   return `<div class="sp-view">${spH1()}${cbBar({ p: 'market', k: 'mq', pills: CB.pills, panel: CB.panel, act: CB.act, n: CB.n, menu: true, count: L.length,
-      action: `<button type="button" class="cb-act" data-spmpost="sell">${spSvg(SPI.plus, 15)}<span>Sell</span></button>`, wide: spWideCtl() })}${mkReviewBar()}
+      action: `<button type="button" class="cb-act" data-spmpost="sell">${spSvg(SPI.plus, 15)}<span>Sell</span></button>`, wide: spWideCtl() })}${mkReviewBar()}${ulsSec()}
     ${spCountLine(L.length, 'listing', SP.mkc !== 'all' ? (SP_MKF.find(c => c[0] === SP.mkc) || [0, ''])[1] : '', 'mk')}
     <div class="sp-scroll"><div class="sp-rows sp-rows-mk">${L.length ? L.map(it => spItemCard(it, all.indexOf(it))).join('') : nfEmpty('market') || spEmpty('Nothing listed here yet', 'Try another category, or list something in one line above.', 'mk')}</div></div></div>`;
 }
@@ -12668,10 +12680,10 @@ function spStCard(x, i) {
     ${x.href ? `<a class="sp-go" href="${esc(x.href)}" target="_blank" rel="noopener" data-spstop aria-label="${esc(x.cta || 'Open')}: ${esc(x.t)} (opens a new tab)"><span class="sp-go-s">Open</span><span class="sp-go-l">${esc(x.cta || 'Open')} ↗</span></a>` : `<span class="sp-chev" aria-hidden="true">${spSvg(SPI.arrow, 15)}</span>`}</article>`;
 }
 function spProfileView() {   // the earlier profile page (edit details, languages, school email, passport), in the new design
-  let body = ''; try { body = profile(); } catch (x) { body = '<div class="pagehead"><h1>Your profile</h1></div>'; }
+  let body = ''; try { body = profile(); } catch (x) { console.error('profile() failed', x); body = '<div class="pagehead"><h1>Your profile</h1></div>'; }
   const A = S.account || {};
   return `<div class="sp-view sp-prof"><div class="sp-scroll"><div class="sp-prof-in">${body}
-    ${ulsSec()}${erProfileSec()}${msgiSec()}${alCard()}<section class="sheet sp-prof-acct" aria-label="Account"><div><h2>Account</h2><p>${esc(A.email || '')}</p></div><button type="button" class="sp-sec" data-logout>Log out</button></section></div></div></div>`;
+    ${erProfileSec()}${msgiSec()}${alCard()}<section class="sheet sp-prof-acct" aria-label="Account"><div><h2>Account</h2><p>${esc(A.email || '')}</p></div><button type="button" class="sp-sec" data-logout>Log out</button></section></div></div></div>`;
 }
 function spMessagesView() {   // desktop: list + thread side by side; phones: the list, then the thread full screen
   const n = S.panelThread && S.threads[S.openThread] ? S.openThread : null;
@@ -13314,7 +13326,7 @@ function erDrawerLine(e) {
 // Pass 171 (Dec 6, 2026, Raj): the temporary Pass 134 "Screen check" diagnostics line was removed from Settings.
 // ---------- Profile › Event accounts ----------
 function erAgo(t) { if (!t) return 'not synced yet'; const m = Math.round((Date.now() - Date.parse(t)) / 60e3); return m < 1 ? 'synced just now' : m < 60 ? 'synced ' + m + ' min ago' : m < 1440 ? 'synced ' + Math.round(m / 60) + ' h ago' : 'synced ' + Math.round(m / 1440) + ' d ago'; }
-// ===== Pass 163 (Dec 6, 2026, Raj): "Your listings" on Profile — everything this member posted, read from the database =====
+// ===== Pass 163 (Dec 6, 2026, Raj): "Your listings" (Pass 188: shown on the Market page only, not on Profile) — everything this member posted, read from the database =====
 // Sources (all scoped to the signed-in member server side):
 //   events  → community_events() rows with mine=true (public.student_events.user_id = auth.uid()), plus events still only
 //             on this device (spEvents in localStorage, never published) so nothing the member made is invisible.
@@ -13427,13 +13439,15 @@ document.addEventListener('submit', async e => {
 // ===== Profile, compact (Dec 1, 2026, Raj) =====
 // profile() still renders every form, field and button with its ids and handlers; pfLayout() only moves those same nodes
 // into: a hero bar (avatar, name, email · since, from → now, badges, counts, Edit details, ⋯), four tabs
-// (Profile | Passport | Phone & invites | Settings) and two-column grids on computers. Nothing is re-created, so saving,
+// (Profile | Passport | Phone & invites | Settings) and two-column grids on computers. Pass 188: no tabs, WhatsApp-style rows. Nothing is re-created, so saving,
 // photo upload, schools, alerts, invites, feed preferences, event accounts and log out keep working unchanged.
 const PF_TABS = [['profile', 'Profile'], ['passport', 'Passport'], ['reach', 'Phone & invites'], ['settings', 'Settings']];
 function pfShow(t, focus) {
   if (!PF_TABS.some(x => x[0] === t)) t = 'profile'; SP.pft = t;
-  document.querySelectorAll('.pf-tabs [data-pft]').forEach(b => { const on = b.dataset.pft === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
   document.querySelectorAll('.pf-panel').forEach(p => { p.hidden = p.dataset.pfp !== t; });
+  const prof = document.querySelector('.prof.pf-on'); if (prof) prof.dataset.pfv = t;   // the header shows on Profile only
+  if (focus) { const f = t === 'profile' ? document.querySelector(`.pf-rows [data-pfgo="${focus === true ? '' : focus}"]`) || document.querySelector('.pf-rows .pf-row') : document.querySelector(`#pfp-${t} .pf-backb`); if (f) f.focus({ preventScroll: true }); }
+  if (focus) { const sc = document.querySelector('.sp-prof .sp-scroll'); if (sc) sc.scrollTop = 0; }
 }
 function pfLayout() {
   const inner = document.querySelector('.sp-prof-in'); if (!inner || inner.dataset.pf) return; const prof = inner.querySelector('.prof'); if (!prof) return;
@@ -13452,22 +13466,27 @@ function pfLayout() {
   const tier = $('.pp-tier-bronze, [class*="pp-tier-"]'); if (tier) { const b = document.createElement('span'); b.className = 'pf-badge tier'; b.textContent = tier.textContent.trim(); badges.appendChild(b); }
   try { const vb = msgiHeroBadge(); if (vb) badges.insertAdjacentHTML('beforeend', vb); } catch (x) {}   // Pass 167
   const quick = $('nav.mquick'); if (quick) { quick.className = 'pf-counts'; quick.setAttribute('aria-label', 'Your activity'); badges.appendChild(quick); }
-  const acts = document.createElement('div'); acts.className = 'pf-acts';
-  acts.innerHTML = `<button type="button" class="sp-cta pf-editbtn" data-pfedit>${spSvg('pencil', 14)}Edit details</button><div class="pf-more"><button type="button" class="sp-sec pf-morebtn" data-pfmore aria-haspopup="menu" aria-expanded="false" aria-label="More profile options">${spSvg('ellipsis', 18)}</button><div class="pf-menu" role="menu" hidden></div></div>`;
-  const menu = acts.querySelector('.pf-menu'), move = card && card.querySelector('.rd-link[href]'); if (move) { move.setAttribute('role', 'menuitem'); move.className = 'pf-mi'; menu.appendChild(move); }
-  const mi = document.createElement('button'); mi.type = 'button'; mi.className = 'pf-mi'; mi.setAttribute('role', 'menuitem'); mi.dataset.pfgo = 'settings'; mi.textContent = 'Account & log out'; menu.appendChild(mi);
-  hero.append(av, id, acts);
+  hero.append(av, id);   // Pass 188: WhatsApp-style header (avatar + name); editing happens from the rows below
+  const move = card && card.querySelector('.rd-link[href]');
   // ---- tabs + panels ----
-  const tabs = document.createElement('div'); tabs.className = 'pf-tabs'; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Profile sections');
-  tabs.innerHTML = PF_TABS.map(t => `<button type="button" role="tab" id="pft-${t[0]}" data-pft="${t[0]}" aria-controls="pfp-${t[0]}">${t[1]}</button>`).join('');
-  const panel = (k, cls) => { const p = document.createElement('div'); p.className = 'pf-panel ' + (cls || ''); p.id = 'pfp-' + k; p.dataset.pfp = k; p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 'pft-' + k); return p; };
+  // Pass 188: no tab bar. Profile lists rows (details + navigation); the other sections open with a "‹ Profile" back row.
+  const panel = (k, cls) => { const p = document.createElement('div'); p.className = 'pf-panel ' + (cls || ''); p.id = 'pfp-' + k; p.dataset.pfp = k; p.setAttribute('role', 'region'); p.setAttribute('aria-labelledby', 'pfh-' + k);
+    const nm = (PF_TABS.find(t => t[0] === k) || [0, ''])[1];
+    p.innerHTML = k === 'profile' ? `<h2 class="sr" id="pfh-profile">Profile</h2>` : `<div class="pf-back"><button type="button" class="pf-backb" data-pfgo="profile" aria-label="Back to Profile">${spSvg('chevron-left', 18)}<span>Profile</span></button><h2 id="pfh-${k}">${nm}</h2></div>`; return p; };
   const pProf = panel('profile', 'pf-grid'), pPass = panel('passport'), pReach = panel('reach', 'pf-grid'), pSet = panel('settings', 'pf-grid');
   // Profile: details form | universities + event accounts
   const form = $('#prof-form'), colR = document.createElement('div'); colR.className = 'pf-col';
-  if (form) pProf.appendChild(form);
+  const A2 = S.account || {}, ph = (() => { try { return msgiSavedPhone(); } catch (x) { return ''; } })();
+  const row = (attrs, ic, label, val, empty) => `<button type="button" class="pf-row" ${attrs}><span class="pf-row-ic" aria-hidden="true">${spSvg(ic, 18)}</span><span class="pf-row-m"><span class="pf-row-l">${label}</span><span class="pf-row-v${val ? '' : ' empty'}">${esc(val || empty)}</span></span><span class="pf-row-chev" aria-hidden="true">${spSvg('chevron-right', 16)}</span></button>`;
+  const nav = (k, ic, label) => `<button type="button" class="pf-row pf-nav" data-pfgo="${k}"><span class="pf-row-ic" aria-hidden="true">${spSvg(ic, 18)}</span><span class="pf-row-m"><span class="pf-row-t">${label}</span></span><span class="pf-row-chev" aria-hidden="true">${spSvg('chevron-right', 16)}</span></button>`;
+  const rows = document.createElement('div'); rows.className = 'pf-rows';
+  rows.innerHTML = `<div class="pf-grp" role="group" aria-label="Your details">${row('data-pfedit="pf-name"', 'user', 'Name', A2.name, 'Add your name')}${row('data-pfedit="pf-about"', 'info', 'About', A2.about, 'Add a few words about you')}${row('data-pfedit="pf-langs"', 'languages', 'Languages', (A2.langs || []).join(', '), 'Add the languages you speak')}${row('data-pfgo="reach"', 'smartphone', 'Phone', ph, 'Add your number')}</div>
+    <div class="pf-grp" role="group" aria-label="More">${nav('reach', 'message-circle', 'Phone & invites')}${nav('passport', 'stamp', 'Passport')}${nav('settings', 'sliders-horizontal', 'Settings')}</div>`;
+  if (move) { move.className = 'pf-row pf-nav'; move.innerHTML = `<span class="pf-row-ic" aria-hidden="true">${spSvg('globe', 18)}</span><span class="pf-row-m"><span class="pf-row-t">Where you’re from and live</span></span><span class="pf-row-chev" aria-hidden="true">${spSvg('chevron-right', 16)}</span>`; rows.lastElementChild.appendChild(move); }
+  pProf.appendChild(rows);
+  if (form) { form.hidden = true; form.classList.add('pf-editform'); const acts = form.querySelector('.prof-acts'); if (acts && !acts.querySelector('[data-pfeditx]')) acts.insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost" data-pfeditx>Cancel</button>'); pProf.appendChild(form); }
   const uni = card && card.querySelector('.uniprof');
   if (uni) { const sec = document.createElement('section'); sec.className = 'sheet pf-uni'; sec.setAttribute('aria-labelledby', 'pf-uni-h'); const h = uni.querySelector(':scope > b'); if (h) { const h2 = document.createElement('h2'); h2.id = 'pf-uni-h'; h2.textContent = h.textContent; h.replaceWith(h2); } sec.appendChild(uni); colR.appendChild(sec); }
-  const uls = $('#uls-sec'); if (uls) colR.appendChild(uls);   // Pass 171: Profile = who you are + what you posted
   pProf.appendChild(colR);
   const pp = $('section.ppw'); if (pp) pPass.appendChild(pp);
   // Pass 171: Phone & invites = your number, WhatsApp/iMessage linking, invites. Settings = appearance, feed, alerts, connected event sites, account.
@@ -13478,7 +13497,7 @@ function pfLayout() {
   inner.querySelectorAll('#prof-form .prof-logout').forEach(n => n.classList.add('pf-gone'));
   const hint = form && form.querySelector('#pf-name') && form.querySelector('#pf-name').closest('.field'); if (hint) { const s = hint.querySelector('.hint'); if (s) s.classList.add('pf-gone'); }
   const lh = form && form.querySelector('#pf-langs') && form.querySelector('#pf-langs').closest('.field'); if (lh) { const s = lh.querySelector('.hint'); if (s) s.classList.add('pf-gone'); const i = lh.querySelector('input'); if (i && !i.placeholder) i.placeholder = 'e.g. English, Hindi'; }
-  prof.prepend(hero, tabs, pProf, pPass, pReach, pSet); prof.classList.add('pf-on', 'editing');
+  prof.prepend(hero, pProf, pPass, pReach, pSet); prof.classList.add('pf-on', 'editing');
   // the phone-alerts block is added after the form a moment later (and re-drawn when it checks your number): keep it in its tab
   const mo = new MutationObserver(() => { const n = inner.querySelector('#nt-pf'); if (n && n.parentNode !== pReach) pReach.prepend(n); if (!document.body.contains(inner)) mo.disconnect(); });
   mo.observe(inner, { childList: true, subtree: true });
@@ -13486,19 +13505,17 @@ function pfLayout() {
   pfShow(SP.pft || 'profile');
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-pft],[data-pfedit],[data-pfmore],[data-pfgo],.pf-menu .pf-mi');
-  const m = document.querySelector('.pf-menu'); if (m && !m.hidden && !(t && (t.hasAttribute('data-pfmore')))) { m.hidden = true; const b = document.querySelector('[data-pfmore]'); if (b) b.setAttribute('aria-expanded', 'false'); }
+  const t = e.target.closest && e.target.closest('[data-pfedit],[data-pfeditx],[data-pfgo]');
   if (!t) return;
-  if (t.dataset.pft) { pfShow(t.dataset.pft); return; }
-  if (t.dataset.pfgo) { pfShow(t.dataset.pfgo, true); return; }
-  if (t.hasAttribute('data-pfmore')) { const menu = t.parentNode.querySelector('.pf-menu'); menu.hidden = !menu.hidden; t.setAttribute('aria-expanded', String(!menu.hidden)); if (!menu.hidden) { const f = menu.querySelector('.pf-mi'); if (f) f.focus(); } return; }
-  if (t.hasAttribute('data-pfedit')) { pfShow('profile'); const i = document.getElementById('pf-name'); if (i) { i.scrollIntoView({ block: 'center', behavior: 'smooth' }); i.focus({ preventScroll: true }); } }
+  if (t.dataset.pfgo) { const from = document.querySelector('.prof.pf-on') && document.querySelector('.prof.pf-on').dataset.pfv; pfShow(t.dataset.pfgo, t.dataset.pfgo === 'profile' ? from || true : true); return; }
+  const f = document.getElementById('prof-form'); if (!f) return;
+  if (t.hasAttribute('data-pfeditx')) { f.hidden = true; const r = document.querySelector('.pf-rows .pf-row'); if (r) r.focus(); return; }
+  pfShow('profile'); f.hidden = false; const i = document.getElementById(t.dataset.pfedit || 'pf-name'); if (i) { i.scrollIntoView({ block: 'center', behavior: 'smooth' }); i.focus({ preventScroll: true }); }
 });
 document.addEventListener('keydown', e => {   // arrow keys move between tabs; Esc closes the ⋯ menu
-  const tab = e.target.closest && e.target.closest('.pf-tabs [data-pft]');
-  if (tab && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End')) { e.preventDefault(); const L = PF_TABS.map(x => x[0]), i = L.indexOf(tab.dataset.pft);
-    pfShow(L[e.key === 'Home' ? 0 : e.key === 'End' ? L.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : L.length - 1)) % L.length], true); return; }
-  if (e.key === 'Escape') { const m = document.querySelector('.pf-menu'); if (m && !m.hidden) { e.stopPropagation(); m.hidden = true; const b = document.querySelector('[data-pfmore]'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); } } }
+  if (e.key !== 'Escape') return; const prof = document.querySelector('.prof.pf-on'); if (!prof) return;   // Esc: close the edit form, or go back to Profile
+  const f = document.getElementById('prof-form'); if (f && !f.hidden && f.contains(e.target)) { e.stopPropagation(); f.hidden = true; const r = document.querySelector('.pf-rows .pf-row'); if (r) r.focus(); return; }
+  if (prof.dataset.pfv && prof.dataset.pfv !== 'profile' && !(e.target.closest && e.target.closest('input,textarea,select,[role=dialog]'))) { e.stopPropagation(); pfShow('profile', prof.dataset.pfv); }
 }, true);
 
 // ===== Niches & interests (Dec 1, 2026, Raj): one filter system for Events, Market and Food & Nightlife =====
@@ -20818,7 +20835,7 @@ if (SITE()) {   // the site: a saved session signs the member in on this device;
     const st = !has ? '' : live(P) ? (P.sub ? `<p class="nt-st ok" role="status">On. Caravan texts ${esc(pretty(P.num))}${ch === 'wa' ? ' on WhatsApp' : ''}.</p>` : `<p class="nt-st" role="status">Confirm your number to switch texts on.</p>`)
       : `<p class="nt-st" role="status">Saved. Texts start as soon as Caravan switches them on.</p>`;
     return `<section class="sheet nt-pf" id="nt-pf" aria-labelledby="nt-pf-h"><h2 id="nt-pf-h">Your phone number</h2>
-      <p class="nt-lead">For event reminders by text and <b>Send to my phone</b> when you share. Only you see it.</p>
+      <p class="nt-lead">For event reminders and <b>Send to my phone</b>. Only you see it.</p>
       <form id="nt-form" novalidate>
       <label class="field" for="nt-num">Mobile number<input id="nt-num" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="(404) 555-0123 or +91 …" value="${esc(has ? pretty(P.num) : '')}"><span class="err" id="nt-err" role="alert"></span></label>
       ${chSeg('pf', ch)}
