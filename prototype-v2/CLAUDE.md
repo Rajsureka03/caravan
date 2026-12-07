@@ -256,3 +256,11 @@
 - Removal RPC feed_post_remove_tag in sql/186_feed_remove_tag.sql (NOT applied yet: until then removing a pill on a live post rolls back).
 - Tests: preview-site/test/feedTags.test.ts (vitest, 6), ~/t/t186.py (composer, GPS -> Fox Theatre, fallback tags, author-only ×, 0 pills). CSS redesign/99+54z-feed-composer.css. Backups backups/src-pre186.html, backups/index.ts.pre186.
 - Pass 186 deployed Dec 6 (live md5 455112c9ff27; /api/feed-tags answers 401 signed out). sql/186 applied and verified: author removes a tag, another member cannot, anon has no execute (rolled back).
+
+## Pass 187 (Dec 6, 2026)
+- Food & Nightlife (one page, spFoodView) place line = one button: pin + mode badge (Live green pulse / City / Custom; none = saved profile city) + place + "· N mi" + chevron; aria-haspopup=dialog with a full aria-label. ✕ still returns to the saved city.
+- It opens the existing Pass 111 tool (search addresses/schools/cities via slLocalHits + /api/geo, Leaflet map + You pin) now as a dialog: centred from 768px, bottom sheet on phones (role=dialog, aria-modal, Escape anywhere / click outside closes, focus back on the trigger). Added: "Use my current location" at the top (GPS, live mode; denial / timeout messages kept), Caravan cities chips (SPC_RAW cities nearest first, source 'city'), Search radius 1 / 5 / 10 / 25 mi (SL_RADII, default 5).
+- Raj chose: remember on this device. SLOC saved in localStorage caravan2.sloc (URL ?lat&lng&loc&src still wins and is still written), radius in caravan2.slr. Back to saved location clears it. Shared with everything that measures "near" (npAnchor, area, Events).
+- Radius filters the map-based "near you" spots (spSpots: r.mi <= SLR); the section header shows "within N mi" and the true count (list still shows the nearest 40). Curated picks stay per city (no coordinates).
+- CSS redesign/99+55z-location-radius.css. Test ~/t/t187.py, t187b.py (1 mi = 55 spots, 25 mi = 1012 in Atlanta). Backup backups/src-pre187.html.
+- Pass 187 deployed Dec 6 (live md5 65d695a8fb1b).

@@ -15551,6 +15551,43 @@ html.sp-on body .sp .cb-menu:not(#_x) .cb-pop-b .cb-seg button .num{opacity:.7;m
 .fx-tagx:hover{opacity:1;background:rgba(127,127,127,.18)}
 .fx-tagx:focus-visible{outline:2px solid #212529;outline-offset:1px;opacity:1}
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-location-radius.css */
+/* Pass 187 (Dec 6, 2026, Raj): Food & Nightlife location trigger + picker. The place line is one button (pin, Live/City/Custom
+   badge, place, radius, chevron); it opens the tool as a dialog: centred under 70vh from 768px, a bottom sheet on phones. */
+html.sp-on body .sp button.sl-btn:not(#_x):not(#_y){gap:6px!important;padding:5px 10px 5px 9px!important;background:#FFFFFF!important;border:1px solid #DEE2E6!important;color:#495057!important;cursor:pointer!important;transition:border-color .15s ease,background .15s ease,box-shadow .15s ease!important}
+html.sp-on body .sp button.sl-btn:not(#_x):not(#_y):hover{border-color:#ADB5BD!important;background:#F8F9FA!important}
+html.sp-on body .sp button.sl-btn:not(#_x):not(#_y):focus-visible{outline:2px solid #212529!important;outline-offset:2px!important}
+html.sp-on body .sp .sl-btn .sl-where:not(#_x){color:#18191B!important}
+.sl-badge{flex:none;display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:999px;background:#F1F3F5;color:#343A40;font:700 11px/1 "Figtree",system-ui,sans-serif;letter-spacing:.02em}
+.sl-badge.live{background:#ECFDF5;color:#047857}
+.sl-badge.live i{width:7px;height:7px;border-radius:50%;background:#10B981;box-shadow:0 0 0 0 rgba(16,185,129,.5);animation:slPulse 2s ease-out infinite}
+@keyframes slPulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.5)}70%{box-shadow:0 0 0 6px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+@media (prefers-reduced-motion:reduce){.sl-badge.live i{animation:none}}
+.sl-btn .sl-rad{flex:none;color:#5F676E;font:600 12.5px/1 "Figtree",system-ui,sans-serif}
+.sl-btn .sl-rad::before{content:"·";margin-right:5px;color:#ADB5BD}
+.sl-btn .sl-chev{flex:none;display:inline-flex;color:#5F676E}
+.sl-btn .sl-chg{display:none!important}
+html.sp-on body .sp .sl-x:not(#_x){background:#FFFFFF!important;border-color:#DEE2E6!important;color:#495057!important}
+.sl-within{font:600 12px/1 "Figtree",system-ui,sans-serif;color:#5F676E;margin-left:2px}
+/* the dialog */
+html.sp-on body .sp .sl-tool:not(#_x):not(#_y){position:fixed!important;z-index:2100!important;left:50%!important;top:12vh!important;transform:translateX(-50%)!important;width:min(560px,calc(100vw - 32px))!important;max-height:76vh!important;overflow-y:auto!important;overscroll-behavior:contain!important;gap:12px!important;padding:16px!important;border-radius:18px!important;background:#FFFFFF!important;border:1px solid #DEE2E6!important;color:#18191B!important;box-shadow:0 0 0 100vmax rgba(24,25,27,.42),0 20px 50px rgba(24,25,27,.25)!important;animation:none!important}
+html.sl-dlg-on body .sp .sp-main:not(#_x){position:relative!important;z-index:2000!important}
+html.sp-on body .sp .sl-slot:not(#_x){margin:0!important}
+.sl-tool .sl-top h2{font:700 17px/1.25 "Figtree",system-ui,sans-serif;color:#18191B;margin:0}
+.sl-grp{display:flex;flex-direction:column;gap:6px}
+.sl-gl{font:700 12px/1.2 "Figtree",system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#5F676E}
+.sl-cities,.sl-radii{display:flex;flex-wrap:wrap;gap:6px}
+.sl-cities button,.sl-radii button{height:34px;padding:0 13px;border-radius:999px;border:1px solid #DEE2E6;background:#FFFFFF;color:#343A40;font:600 13px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+.sl-cities button:hover,.sl-radii button:hover{background:#F8F9FA}
+.sl-cities button[aria-pressed="true"],.sl-radii button[aria-pressed="true"]{background:#212529;border-color:#212529;color:#FFFFFF}
+.sl-cities button:focus-visible,.sl-radii button:focus-visible{outline:2px solid #212529;outline-offset:2px}
+.sl-cities:empty{display:none}
+.sl-tool .sl-live{font-weight:700}
+@media (max-width:767px){
+  html.sp-on body .sp .sl-tool:not(#_x):not(#_y){left:0!important;right:0!important;top:auto!important;bottom:0!important;transform:none!important;width:100%!important;max-height:88dvh!important;border-radius:20px 20px 0 0!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+  html.sl-dlg-on,html.sl-dlg-on body{overflow:hidden!important}
+}
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -26268,7 +26305,7 @@ function spRowTest(r, k) {   // the same pills on the live nearby list
     : k === 'music' ? r.k === 'm' : k === 'late' ? r.k === 'n' : k === 'budget' ? spSpotTest(r, 'cheap') : spSpotTest(r, k);
 }
 function spSpots() { spFdNorm(); const on = Object.keys(SP.fd).filter(k => SP.fd[k]);
-  return spRows().filter(r => (SP.fdp === 'all' || (SP.fdp === 'food' ? r.k === 'r' : r.k !== 'r')) && on.every(k => spRowTest(r, k)) && spSpotQ(r)); }
+  return spRows().filter(r => r.mi <= SLR && (SP.fdp === 'all' || (SP.fdp === 'food' ? r.k === 'r' : r.k !== 'r')) && on.every(k => spRowTest(r, k)) && spSpotQ(r)); }
 function spRowDesc(r) {   // map spots carry only a name, a cuisine/type and a distance: say exactly that
   const lab = npLabel(r.cu), noun = r.k === 'n' ? 'bar' : r.k === 'm' ? 'live music venue' : /coffee|cafe|café|tea|bakery|dessert|ice ?cream|donut|juice|bubble/i.test(lab + ' ' + r.cu) ? 'spot' : 'restaurant';
   const what = lab ? lab + ' ' + noun : noun.charAt(0).toUpperCase() + noun.slice(1);
@@ -26292,11 +26329,24 @@ function spcCard(x, c) {   // Pass 158: Feed card shell
 var SLOC = (function slFromUrl() {
   try {
     const q = new URLSearchParams(location.search), la = parseFloat(q.get('lat')), lo = parseFloat(q.get('lng'));
-    if (!isFinite(la) || !isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180 || (la === 0 && lo === 0)) return null;
+    if (!isFinite(la) || !isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180 || (la === 0 && lo === 0)) {   // Pass 187: else the place saved on this device
+      const v = store.get('sloc', null); if (!v || !isFinite(+v.lat) || !isFinite(+v.lon) || Math.abs(v.lat) > 90 || Math.abs(v.lon) > 180) return null;
+      return { lat: +(+v.lat).toFixed(5), lon: +(+v.lon).toFixed(5), label: String(v.label || 'Saved spot').replace(/[<>]/g, '').slice(0, 80), source: ['gps', 'address', 'pin', 'city'].indexOf(v.source) >= 0 ? v.source : 'pin' }; }
     const src = q.get('src');
-    return { lat: +la.toFixed(5), lon: +lo.toFixed(5), label: String(q.get('loc') || '').replace(/[<>]/g, '').trim().slice(0, 80) || 'Pinned spot', source: ['gps', 'address', 'pin'].indexOf(src) >= 0 ? src : 'pin' };
+    return { lat: +la.toFixed(5), lon: +lo.toFixed(5), label: String(q.get('loc') || '').replace(/[<>]/g, '').trim().slice(0, 80) || 'Pinned spot', source: ['gps', 'address', 'pin', 'city'].indexOf(src) >= 0 ? src : 'pin' };
   } catch (e) { return null; }
 })();
+// Pass 187 (Dec 6, 2026, Raj): the picked place (SLOC) and the search radius (SLR, miles) are remembered on this device and
+// shared by Food & Nightlife (and everything that measures "near"). Modes: live (GPS), city (a Caravan city), custom
+// (address / school / pin); none = the saved profile city. The radius limits the map-based "near you" spots.
+const SL_RADII = [1, 5, 10, 25];
+var SLR = SL_RADII.indexOf(store.get('slr', 5)) >= 0 ? store.get('slr', 5) : 5;
+const slMode = () => !SLOC ? 'saved' : SLOC.source === 'gps' ? 'live' : SLOC.source === 'city' ? 'city' : 'custom';
+function slCities() {   // Caravan's curated cities (Food & Nightlife picks), nearest to the current centre first
+  const at = slCenter(); let L = [];
+  try { L = Object.keys(SPC_RAW).map(k => CITIES.find(x => x.key === k || x.n + ', ' + x.s === k)).filter(x => x && x.c); } catch (e) { L = []; }
+  return at ? L.map(x => ({ x, mi: miles(at, x.c) })).sort((a, b) => a.mi - b.mi).map(o => o.x) : L;
+}
 const SLT = { open: false, node: null, map: null, you: null, venues: null, lf: null, seq: 0, rseq: 0, gseq: 0, t: 0, kt: 0, sug: [], sugQ: '', act: -1 };
 const slOk = (la, lo) => isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180 && !(la === 0 && lo === 0);
 const slCenter = () => { if (SLOC) return [SLOC.lon, SLOC.lat]; const a = spAt(); return a && a.ll ? a.ll : null; };
@@ -26310,7 +26360,9 @@ function slUrl() {
 }
 // the place line under a page title: a button that opens the tool, plus ✕ to go back to the saved location
 function slLine(txt) {
-  return `<div class="sl-line"><button type="button" class="sp-fcity sl-btn" data-slopen aria-expanded="${SLT.open}" aria-controls="sl-tool">${spSvg(SPI.pin, 13)}<span class="sl-where">${txt}</span><span class="sl-chg">${SLOC ? 'This visit · Change' : 'Change'}</span></button>${SLOC ? `<button type="button" class="sl-x" data-slreset aria-label="Go back to your saved location">✕</button>` : ''}</div>`;
+  const m = slMode(), badge = m === 'live' ? '<span class="sl-badge live"><i aria-hidden="true"></i>Live</span>' : m === 'city' ? '<span class="sl-badge">City</span>' : m === 'custom' ? '<span class="sl-badge">Custom</span>' : '';
+  const plain = String(txt).replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, '’');
+  return `<div class="sl-line"><button type="button" class="sp-fcity sl-btn" data-slopen aria-haspopup="dialog" aria-expanded="${SLT.open}" aria-controls="sl-tool" aria-label="Change location and search radius. ${esc(plain)}${m !== 'saved' ? ', ' + (m === 'live' ? 'live location' : m === 'city' ? 'city picked' : 'custom place') : ''}, within ${SLR} miles">${spSvg(SPI.pin, 13)}${badge}<span class="sl-where">${txt}</span><span class="sl-rad num">${SLR} mi</span><span class="sl-chev" aria-hidden="true">${spSvg('chevron-down', 14)}</span></button>${SLOC ? `<button type="button" class="sl-x" data-slreset aria-label="Go back to your saved location">✕</button>` : ''}</div>`;
 }
 const slWhere = extra => 'Near ' + esc(SLOC.label) + (extra ? ` <span class="sp-dim">· ${extra}</span>` : '');
 const slSlot = () => '<div class="sl-slot" id="sl-slot"></div>';
@@ -26326,7 +26378,7 @@ function slSet(v, o) {
   o = o || {};
   const before = SLOC ? SLOC.lat + ',' + SLOC.lon : '';
   SLOC = v && slOk(+v.lat, +v.lon) ? { lat: +(+v.lat).toFixed(5), lon: +(+v.lon).toFixed(5), label: String(v.label || 'Pinned spot').replace(/[<>]/g, '').slice(0, 80), source: v.source || 'pin' } : null;
-  slUrl();
+  store.set('sloc', SLOC); slUrl(); slChips();
   if ((SLOC ? SLOC.lat + ',' + SLOC.lon : '') !== before) { SP.rows = null; SP.fdKeep = true; }
   const ae = document.activeElement, keep = SLT.node && SLT.node.contains(ae) ? ae : null;
   if (SP.tab === 'food' || SP.tab === 'events') { try { spRefresh(); } catch (e) {} }
@@ -26339,6 +26391,9 @@ function slRelabel() {   // a reverse-geocoded name arrived: update the place li
 }
 function slMsg(t) { const m = SLT.node && SLT.node.querySelector('.sl-msg'); if (m) m.textContent = t || ''; }
 
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !SLT.open) return; if (e.target && e.target.id === 'sl-q' && SLT.sug.length) return; e.preventDefault(); slToggle(false); });
+document.addEventListener('pointerdown', e => { if (!SLT.open || !SLT.node) return; const t = e.target;
+  if (SLT.node.contains(t) || (t.closest && t.closest('.sl-btn,.leaflet-container'))) return; slToggle(false); }, true);
 // ---------- the tool: one element, moved into #sl-slot after every re-render so the map and the typing survive ----------
 function slMount() {
   const slot = document.getElementById('sl-slot');
@@ -26354,15 +26409,18 @@ new MutationObserver(() => { if (SLT.open && !slMount.q) { slMount.q = true; Pro
 
 function slBuild() {
   const n = SLT.node = document.createElement('section');
-  n.className = 'sl-tool'; n.id = 'sl-tool'; n.setAttribute('aria-labelledby', 'sl-h');
+  n.className = 'sl-tool'; n.id = 'sl-tool'; n.setAttribute('aria-labelledby', 'sl-h'); n.setAttribute('role', 'dialog'); n.setAttribute('aria-modal', 'true');
   n.innerHTML = `<div class="sl-top"><h2 id="sl-h">Where are you exploring from?</h2><button type="button" class="sl-done" data-sldone>Done</button></div>
     <div class="sl-srch">${spSvg(SPI.search || SPI.pin, 15)}<input id="sl-q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sl-sug" aria-label="Search an address, neighborhood or school" placeholder="Address, neighborhood or school" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
     <ul id="sl-sug" class="sl-sug" role="listbox" aria-label="Matching places" hidden></ul>
+    <div class="sl-acts"><button type="button" class="sl-a sl-live" data-slgps>${spSvg(SPI.pin, 14)}<span>Use my current location</span></button></div>
+    <p class="sl-msg" role="status" aria-live="polite"></p>
+    <div class="sl-grp"><span class="sl-gl" id="sl-cl">Caravan cities</span><div class="sl-cities" role="group" aria-labelledby="sl-cl"></div></div>
+    <div class="sl-grp"><span class="sl-gl" id="sl-rl">Search radius</span><div class="sl-radii" role="group" aria-labelledby="sl-rl">${SL_RADII.map(r => `<button type="button" data-slr="${r}" aria-pressed="${SLR === r}">${r} mi</button>`).join('')}</div></div>
     <div class="sl-map" id="sl-map"><p class="sl-map-fb">Loading the map…</p></div>
     <p class="sl-hint">Drag the <b>You</b> pin or tap the map to move it. With a keyboard, Tab to the pin and use the arrow keys.</p>
-    <div class="sl-acts"><button type="button" class="sl-a" data-slgps>${spSvg(SPI.pin, 14)}<span>Use my current location</span></button><button type="button" class="sl-a" data-slreset>Back to my saved location</button></div>
-    <p class="sl-msg" role="status" aria-live="polite"></p>
-    <p class="sl-note">Only for this visit. Your saved city and profile stay the same.</p>`;
+    <div class="sl-acts"><button type="button" class="sl-a" data-slreset>Back to my saved location</button></div>
+    <p class="sl-note">Remembered on this device for Food &amp; Nightlife. Your profile city stays the same.</p>`;
   const inp = n.querySelector('#sl-q');
   inp.addEventListener('input', () => {
     clearTimeout(SLT.t); const v = inp.value.trim(); slMsg('');
@@ -26378,10 +26436,14 @@ function slBuild() {
   });
   n.querySelector('#sl-sug').addEventListener('mousedown', e => e.preventDefault());   // keep the caret in the box while picking
   n.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.id !== 'sl-q') { e.stopPropagation(); slToggle(false); } });
-  slMap();
+  slMap(); slChips();
+}
+function slChips() {   // the city chips: nearest first, the picked one pressed
+  const w = SLT.node && SLT.node.querySelector('.sl-cities'); if (!w) return;
+  w.innerHTML = slCities().slice(0, 8).map(x => { const lab = x.n + ', ' + x.s, on = !!SLOC && SLOC.source === 'city' && SLOC.label === lab; return `<button type="button" data-slcity="${esc(x.key || lab)}" aria-pressed="${on}">${esc(x.n)}</button>`; }).join('');
 }
 function slToggle(on) {
-  SLT.open = on == null ? !SLT.open : !!on;
+  SLT.open = on == null ? !SLT.open : !!on; document.documentElement.classList.toggle('sl-dlg-on', SLT.open);
   slMount();
   if (SLT.open) { const i = SLT.node && SLT.node.querySelector('#sl-q'); if (i && matchMedia('(hover:hover)').matches) setTimeout(() => i.focus({ preventScroll: true }), 30); if (SLT.node) SLT.node.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); }
   else { const b = document.querySelector('.sl-btn'); if (b) b.focus({ preventScroll: true }); }
@@ -26433,7 +26495,7 @@ async function slRev(la, lo) {   // name the pinned spot; a later move wins over
   }
   if (!label) { try { const c = nearestLive([lo, la]); if (c && c.mi < 25) label = 'Pinned spot, ' + c.c.n; } catch (e) {} }
   if (n !== SLT.rseq || !SLOC || SLOC.lat.toFixed(5) + ',' + SLOC.lon.toFixed(5) !== k || !label) return;
-  SLOC.label = label.slice(0, 80); slUrl(); slRelabel();
+  SLOC.label = label.slice(0, 80); store.set('sloc', SLOC); slUrl(); slRelabel();
 }
 function slGps() {
   if (!navigator.geolocation) { slMsg('This browser can’t share its location. Search an address or move the pin instead.'); return; }
@@ -26503,12 +26565,17 @@ function slVenues() {   // the spots the list shows (after filters), as dots; th
 }
 
 document.addEventListener('click', e => {
-  const t = e.target && e.target.closest && e.target.closest('[data-slopen],[data-slreset],[data-slgps],[data-sldone],[data-slpick]'); if (!t) return;
+  const t = e.target && e.target.closest && e.target.closest('[data-slopen],[data-slreset],[data-slgps],[data-sldone],[data-slpick],[data-slcity],[data-slr]'); if (!t) return;
   e.preventDefault(); e.stopPropagation();
   if (t.hasAttribute('data-slopen')) slToggle();
   else if (t.hasAttribute('data-sldone')) slToggle(false);
   else if (t.hasAttribute('data-slgps')) slGps();
   else if (t.hasAttribute('data-slpick')) slPick(SLT.sug[+t.dataset.slpick]);
+  else if (t.dataset.slcity) { const x = CITIES.find(c => (c.key || c.n + ', ' + c.s) === t.dataset.slcity); if (!x || !x.c) { slMsg('That city isn’t available yet.'); return; }
+    SLT.gseq++; slSet({ lat: x.c[1], lon: x.c[0], label: x.n + ', ' + x.s, source: 'city' }); slMsg('Showing ' + x.n + ' within ' + SLR + ' mi.'); }
+  else if (t.dataset.slr) { const r = +t.dataset.slr; if (SL_RADII.indexOf(r) < 0) return; SLR = r; store.set('slr', r);
+    if (SLT.node) SLT.node.querySelectorAll('[data-slr]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.slr === r)));
+    if (SP.tab === 'food') { try { spRefresh(); } catch (x) {} } slMount(); slMsg('Search radius: ' + r + ' mi.'); }
   else if (t.hasAttribute('data-slreset')) { SLT.gseq++; SLT.rseq++; const i = SLT.node && SLT.node.querySelector('#sl-q'); if (i) i.value = ''; slSug([], ''); slSet(null); slMsg('Back to ' + slSavedName() + '.'); if (!SLT.open) toast('Back to ' + slSavedName() + '.'); }
 }, true);
 
@@ -26525,7 +26592,7 @@ function spFoodView() {
   const where = c.key ? (c.exact ? `${esc(c.name)}, ${esc(c.st)}` : `${esc(c.name)}, ${esc(c.st)} <span class="sp-dim">· nearest to ${esc(c.from || 'you')}${c.mi ? ', ' + c.mi + ' mi' : ''}</span>`) : (c.name ? esc(c.name) : 'near you');
   const sec = (k, h, L2) => L2.length ? `<h2 class="sp-sech sec-${k}">${h} <span class="num">${L2.length}</span>${k === 'night' ? '<em>21+ at most bars: bring your passport or ID</em>' : ''}</h2>${L2.map(x => spcCard(x, c)).join('')}` : '';
   const curated = SP.fdp === 'all' ? sec('food', 'Food', L.filter(x => x.sec === 'food')) + sec('night', 'Nightlife', L.filter(x => x.sec === 'night')) : sec(SP.fdp, SP.fdp === 'food' ? 'Food' : 'Nightlife', L);
-  const nearH = near.length ? `<h2 class="sp-sech sec-near">${spSvg(SPI.pin, 15)}${c.key ? 'More near you' : 'Spots near you'} <span class="num">${Math.min(near.length, 40)}</span></h2>${near.slice(0, 40).map(r => spSpotCard(r, rows.indexOf(r))).join('')}` : '';
+  const nearH = near.length ? `<h2 class="sp-sech sec-near">${spSvg(SPI.pin, 15)}${c.key ? 'More near you' : 'Spots near you'} <small class="sl-within">within ${SLR} mi</small> <span class="num">${near.length}</span></h2>${near.slice(0, 40).map(r => spSpotCard(r, rows.indexOf(r))).join('')}` : '';
   const none = !c.key ? `<div class="sp-note">${spSvg(SPI.spark, 16)}<p><b>No curated picks for ${esc(c.name || 'your city')} yet.</b> We’re adding cities as members join. ${near.length ? 'Here are spots near you from the map.' : 'Pick a nearby city in your profile to see picks.'}</p></div>` : '';
   const total = L.length + Math.min(near.length, 40);
   return `<div class="sp-view">

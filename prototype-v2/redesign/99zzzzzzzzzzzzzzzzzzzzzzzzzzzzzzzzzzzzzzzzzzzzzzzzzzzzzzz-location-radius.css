@@ -1,0 +1,35 @@
+/* Pass 187 (Dec 6, 2026, Raj): Food & Nightlife location trigger + picker. The place line is one button (pin, Live/City/Custom
+   badge, place, radius, chevron); it opens the tool as a dialog: centred under 70vh from 768px, a bottom sheet on phones. */
+html.sp-on body .sp button.sl-btn:not(#_x):not(#_y){gap:6px!important;padding:5px 10px 5px 9px!important;background:#FFFFFF!important;border:1px solid #DEE2E6!important;color:#495057!important;cursor:pointer!important;transition:border-color .15s ease,background .15s ease,box-shadow .15s ease!important}
+html.sp-on body .sp button.sl-btn:not(#_x):not(#_y):hover{border-color:#ADB5BD!important;background:#F8F9FA!important}
+html.sp-on body .sp button.sl-btn:not(#_x):not(#_y):focus-visible{outline:2px solid #212529!important;outline-offset:2px!important}
+html.sp-on body .sp .sl-btn .sl-where:not(#_x){color:#18191B!important}
+.sl-badge{flex:none;display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:999px;background:#F1F3F5;color:#343A40;font:700 11px/1 "Figtree",system-ui,sans-serif;letter-spacing:.02em}
+.sl-badge.live{background:#ECFDF5;color:#047857}
+.sl-badge.live i{width:7px;height:7px;border-radius:50%;background:#10B981;box-shadow:0 0 0 0 rgba(16,185,129,.5);animation:slPulse 2s ease-out infinite}
+@keyframes slPulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.5)}70%{box-shadow:0 0 0 6px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+@media (prefers-reduced-motion:reduce){.sl-badge.live i{animation:none}}
+.sl-btn .sl-rad{flex:none;color:#5F676E;font:600 12.5px/1 "Figtree",system-ui,sans-serif}
+.sl-btn .sl-rad::before{content:"·";margin-right:5px;color:#ADB5BD}
+.sl-btn .sl-chev{flex:none;display:inline-flex;color:#5F676E}
+.sl-btn .sl-chg{display:none!important}
+html.sp-on body .sp .sl-x:not(#_x){background:#FFFFFF!important;border-color:#DEE2E6!important;color:#495057!important}
+.sl-within{font:600 12px/1 "Figtree",system-ui,sans-serif;color:#5F676E;margin-left:2px}
+/* the dialog */
+html.sp-on body .sp .sl-tool:not(#_x):not(#_y){position:fixed!important;z-index:2100!important;left:50%!important;top:12vh!important;transform:translateX(-50%)!important;width:min(560px,calc(100vw - 32px))!important;max-height:76vh!important;overflow-y:auto!important;overscroll-behavior:contain!important;gap:12px!important;padding:16px!important;border-radius:18px!important;background:#FFFFFF!important;border:1px solid #DEE2E6!important;color:#18191B!important;box-shadow:0 0 0 100vmax rgba(24,25,27,.42),0 20px 50px rgba(24,25,27,.25)!important;animation:none!important}
+html.sl-dlg-on body .sp .sp-main:not(#_x){position:relative!important;z-index:2000!important}
+html.sp-on body .sp .sl-slot:not(#_x){margin:0!important}
+.sl-tool .sl-top h2{font:700 17px/1.25 "Figtree",system-ui,sans-serif;color:#18191B;margin:0}
+.sl-grp{display:flex;flex-direction:column;gap:6px}
+.sl-gl{font:700 12px/1.2 "Figtree",system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#5F676E}
+.sl-cities,.sl-radii{display:flex;flex-wrap:wrap;gap:6px}
+.sl-cities button,.sl-radii button{height:34px;padding:0 13px;border-radius:999px;border:1px solid #DEE2E6;background:#FFFFFF;color:#343A40;font:600 13px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+.sl-cities button:hover,.sl-radii button:hover{background:#F8F9FA}
+.sl-cities button[aria-pressed="true"],.sl-radii button[aria-pressed="true"]{background:#212529;border-color:#212529;color:#FFFFFF}
+.sl-cities button:focus-visible,.sl-radii button:focus-visible{outline:2px solid #212529;outline-offset:2px}
+.sl-cities:empty{display:none}
+.sl-tool .sl-live{font-weight:700}
+@media (max-width:767px){
+  html.sp-on body .sp .sl-tool:not(#_x):not(#_y){left:0!important;right:0!important;top:auto!important;bottom:0!important;transform:none!important;width:100%!important;max-height:88dvh!important;border-radius:20px 20px 0 0!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+  html.sl-dlg-on,html.sl-dlg-on body{overflow:hidden!important}
+}
