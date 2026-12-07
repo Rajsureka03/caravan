@@ -109,3 +109,7 @@ export async function handleJobDetail(req: Request, _env: unknown, url: URL): Pr
   if (cache && res.headers.get('cache-control')!.includes('max-age')) await cache.put(key, res.clone()).catch(() => {});
   return res;
 }
+
+// Pass 195: the same loader, for /api/job-brief
+export async function loadJobDetail(u: URL): Promise<Detail | null> { return load(u); }
+export type JobDetail = Detail;

@@ -1,0 +1,21 @@
+/* Pass 196: sponsorship + status pills paired in one bar pinned to the top of the role pane (jobs only; Events keep theirs).
+   Root cause of the overlap: the whole 244-282 px header (.jb3-ph) was position:sticky, so the brief scrolled under it and
+   anchors/focus landed beneath it (no scroll-padding). Now only this slim bar is sticky; the header scrolls. */
+#jb3-pane:not(#_x):not(#_y) > .jb3-ph{position:static!important;top:auto!important}
+#jb3-pane:not(#_x):not(#_y){scroll-padding-top:calc(var(--jb3-pills-h, 56px) + 8px)}
+#jb3-pane:not(#_x):not(#_y) .jb3-pills{position:sticky;top:0;z-index:4;flex:0 0 auto;display:flex;align-items:center;flex-wrap:nowrap;gap:8px;
+  padding:10px 28px;background:var(--surface,#fff)!important;border-bottom:1px solid var(--line,#E4E4E7);box-sizing:border-box;min-height:44px}
+#jb3-pane:not(#_x):not(#_y) .jb3-pills > *{margin:0!important}
+#jb3-pane:not(#_x):not(#_y) .jb3-pills .jb3-st{flex:0 0 auto;white-space:nowrap}
+/* the sponsorship pill may wrap its own text on narrow screens, but always stays beside the status pill */
+#jb3-pane:not(#_x):not(#_y) .jb3-pills .jb3-conn{flex:0 1 auto;min-width:0;white-space:nowrap}
+#jb3-pane:not(#_x):not(#_y) .jb3-pills .jb3-conn{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:999px;font-size:12.5px;line-height:1}
+#jb3-pane:not(#_x):not(#_y) .jb3-pills .jb3-st{height:26px;padding:0 10px;border-radius:999px;font-size:12px}
+#jb3-pane:not(#_x):not(#_y) .jb3-pills + .jb3-ph{padding-top:16px!important}
+#jb3-pane.theatre:not(#_x):not(#_y) .jb3-pills{display:none}
+@media (max-width:899px){#jb3-pane:not(#_x):not(#_y) .jb3-pills{padding:10px 18px}}
+@media (max-width:480px){#jb3-pane:not(#_x):not(#_y) .jb3-pills .jb3-conn{white-space:normal;height:auto;min-height:26px;padding:4px 9px;line-height:1.25}}
+/* sign-in gate heading was invisible in dark mode (theme recoloured h2) */
+.tfa-gate:not(#_x) .tfa-gate-card h2{color:#111827!important;-webkit-text-fill-color:#111827}
+.tfa-gate:not(#_x) .tfa-gate-card p,.tfa-gate:not(#_x) .tfa-gate-card .cw-f{color:#374151!important}
+@media (max-width:899px){html.jb3-sheet #jb3-pane:not(#_x):not(#_y) .jb3-pills{padding-top:22px}}   /* clear the sheet's grab handle */

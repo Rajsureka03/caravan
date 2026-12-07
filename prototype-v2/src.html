@@ -17558,7 +17558,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.g
 // / searches, Esc leaves theatre mode or closes the phone sheet. Lists and the pane are patched in place, so an open
 // form never reloads when a filter, a note or a status changes.
 Object.assign(LC, { 'maximize-2': '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>', 'minimize-2': '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>' });
-const JB3 = { jd: {}, view: 'discover', ty: 'all', visa: SPJ.visa || 'all', payv: false, q: '', n: 80, sel: -1, mode: 'brief', theatre: false, frame: {}, tok: {}, win: null, sheet: false };
+const JB3 = { jd: {}, qb: {}, jdView: 'quick', view: 'discover', ty: 'all', visa: SPJ.visa || 'all', payv: false, q: '', n: 80, sel: -1, mode: 'brief', theatre: false, frame: {}, tok: {}, win: null, sheet: false };
 const JB3_TY = [['all', 'All roles'], ['Internship', 'Internships'], ['Full-time', 'Full-time'], ['startup', 'Startups']];
 function jb3Fonts() { if (document.getElementById('jb3-fonts')) return; const l = document.createElement('link'); l.id = 'jb3-fonts'; l.rel = 'stylesheet';
   l.href = 'https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap'; document.head.appendChild(l); }
@@ -17611,16 +17611,19 @@ function jb3Pane() {
   const head = `<header class="jb3-ph">
     <div class="jb3-tblock"><p class="jb3-co"><span class="jb3-mono sm" style="--h:${jbHue(j.company)}" aria-hidden="true">${esc(jbInit(j.company))}</span>${esc(j.company)} · ${esc([j.loc, j.workplace].filter(Boolean).join(' · '))}</p>
     <div class="jb3-trow"><h2 id="jb3-h">${esc(j.title)}</h2><button type="button" class="jb3-close" data-jb3close aria-label="Close job listing" aria-keyshortcuts="Escape" title="Close (Esc)">${spSvg('x', 16)}<span>Close</span></button></div>
-    <p class="jb3-conn">${spSvg('check', 13)}${esc(note)}</p>
     <div class="jb3-acts"><button type="button" class="jb3-cta" data-jb3apply ${/^https:/.test(u) ? '' : 'disabled'}>Apply Inside Caravan</button>
       <button type="button" class="jb3-bm" data-jb3save aria-pressed="${sv}" aria-label="${sv ? 'Remove bookmark' : 'Bookmark this role'}">${sv ? 'Saved' : 'Save'}</button>
-      <span class="jb3-st ${st.k}" data-jb3stline>${esc(st.t)}</span></div></div>
+</div></div>
     <div class="jb3-tabs" role="tablist"><button type="button" role="tab" aria-selected="${JB3.mode === 'brief'}" data-jb3mode="brief">Role brief</button><button type="button" role="tab" aria-selected="${JB3.mode === 'portal'}" data-jb3mode="portal">Application portal</button></div></header>`;
-  return head + `<div class="jb3-body" id="jb3-body">${JB3.mode === 'portal' ? jb3Portal(j) : jb3Brief(j)}</div>`;
+  // Pass 196 (Dec 7, 2026, Raj): the sponsorship pill and the application status sit together in one slim bar pinned to the
+  // top of the role pane. Only this bar is sticky (the header now scrolls), it takes its own space in the layout, and the
+  // pane's scroll-padding-top follows its measured height, so it never covers the role brief.
+  const pills = `<div class="jb3-pills" id="jb3-pills" role="group" aria-label="Visa and application status"><span class="jb3-conn">${spSvg('check', 13)}${esc(note)}</span><span class="jb3-st ${st.k}" data-jb3stline>${esc(st.t)}</span></div>`;
+  return pills + head + `<div class="jb3-body" id="jb3-body">${JB3.mode === 'portal' ? jb3Portal(j) : jb3Brief(j)}</div>`;
 }
 function jb3Brief(j) {
   const k = jobKey(j), N = jb3Notes()[k] || { c: {}, t: '' }, C = [['resume', 'Tailor resume to this role'], ['cover', 'Write a short cover note'], ['ref', 'Ask a Caravan member for a referral'], ['visa', 'Confirm visa timing (OPT / H-1B)']];
-  return `<section class="jb3-sec"><h3>About the role</h3><div id="jb3-jd" class="jb3-jd">${jb3JdHtml(j)}</div></section>
+  return `<section class="jb3-sec"><div class="jb3-sh"><h3>About the role</h3>${jb3QbToggle(j)}</div><div id="jb3-jd" class="jb3-jd">${jb3JdHtml(j)}</div></section>
     <section class="jb3-sec"><h3>Compensation &amp; terms</h3><dl class="jb3-dl">
       ${(JB3.jd[jobKey(j)] || {}).comp ? `<dt>Posted pay</dt><dd class="mono">${esc(JB3.jd[jobKey(j)].comp)}</dd>` : ''}<dt>Pay</dt><dd class="mono">${j.wage ? '$' + Math.round(j.wage).toLocaleString('en-US') + ' / year <span class="jb3-dim">typical H-1B pay at this employer</span>' : '<span class="jb3-dim">Not published</span>'}</dd>
       <dt>Type</dt><dd>${esc(j.type || '—')}</dd><dt>Field</dt><dd>${esc(j.cat || '—')}</dd><dt>Where</dt><dd>${esc([j.loc, j.workplace].filter(Boolean).join(' · ') || '—')}</dd>
@@ -17654,6 +17657,7 @@ function jb3Portal(j) {
 // the full posting, from the board's public API (/api/job-detail), shown as Caravan text
 function jb3JdHtml(j) {
   const d = JB3.jd[jobKey(j)];
+  if (d && d.ok && JB3.jdView === 'quick') { const q = JB3.qb[jobKey(j)]; if (!q) return jb3QbSkel(); if (q.ok) return jb3QbHtml(j, q, d); }   // Pass 195
   if (!d) return '<div class="jb3-skel" aria-hidden="true"><i></i><i></i><i class="s"></i><i></i><i class="s"></i></div><p class="sr">Loading the full posting…</p>';
   if (!d.ok) return `<p class="jb3-dim">${d.error === 'closed' ? 'This posting looks closed on ' + esc(xaSite(j)) + '.' : 'The full description lives on ' + esc(xaSite(j)) + '.'} The facts below come from Caravan’s check.</p>`;
   let h = '', ul = false; const shown = JB3.jdAll === jobKey(j) ? d.blocks : d.blocks.slice(0, 18);
@@ -17666,7 +17670,45 @@ function jb3LoadJd(j) {
   if (!(typeof SRV === 'function' && SRV())) { JB3.jd[k] = { ok: false, error: 'offline' }; return jb3PaintJd(j); }
   JB3.jdBusy = k;
   fetch('/api/job-detail?url=' + encodeURIComponent(j.apply_url || j.url)).then(r => r.json()).catch(() => ({ ok: false, error: 'unavailable' }))
-    .then(d => { JB3.jd[k] = d || { ok: false }; JB3.jdBusy = null; jb3PaintJd(j); });
+    .then(d => { JB3.jd[k] = d || { ok: false }; JB3.jdBusy = null; jb3PaintJd(j); if (d && d.ok) jb3LoadQb(j); });
+}
+// ---------- Pass 195 (Dec 7, 2026, Raj): Quick read — the posting rewritten to scan, for international students ----------
+// /api/job-brief keeps every fact, never adds visa advice, and returns legal/compliance/sponsorship text word for word.
+// "Original posting" shows the employer's text exactly as before. Any failure falls back to the original.
+function jb3LoadQb(j) {
+  const k = jobKey(j); if (JB3.qb[k] || JB3.qbBusy === k) return;
+  JB3.qbBusy = k;
+  fetch('/api/job-brief?url=' + encodeURIComponent(j.apply_url || j.url)).then(r => r.json()).catch(() => ({ ok: false, error: 'unavailable' }))
+    .then(q => { JB3.qb[k] = q && q.ok && q.brief ? q : { ok: false, error: (q && q.error) || 'unavailable' }; JB3.qbBusy = null; jb3PaintJd(j); jb3PaintQbToggle(j); });
+}
+function jb3QbToggle(j) {
+  const d = JB3.jd[jobKey(j)], q = JB3.qb[jobKey(j)];
+  if (!d || !d.ok || (q && !q.ok)) return '<span class="jb3-qbt" id="jb3-qbt"></span>';
+  return `<span class="jb3-qbt" id="jb3-qbt" role="group" aria-label="How to read this posting"><button type="button" data-jb3qb="quick" aria-pressed="${JB3.jdView === 'quick'}">Quick read</button><button type="button" data-jb3qb="orig" aria-pressed="${JB3.jdView !== 'quick'}">Original posting</button></span>`;
+}
+function jb3PaintQbToggle(j) { const sel = (DATA.jobs || [])[JB3.sel]; if (!sel || jobKey(sel) !== jobKey(j)) return; const t = jb3$('#jb3-qbt'); if (t) t.outerHTML = jb3QbToggle(j); }
+function jb3QbSkel() { return '<div class="jb3-skel" aria-hidden="true"><i></i><i class="s"></i><i></i><i></i><i class="s"></i></div><p class="jb3-dim" role="status">Making a quick read of this posting…</p>'; }
+function jb3QbHtml(j, q, d) {
+  const b = q.brief || {}, ul = (a, cls) => a && a.length ? `<ul class="${cls || ''}">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  const sec = (h, body) => body ? `<div class="jb3-qs"><h4>${h}</h4>${body}</div>` : '';
+  const rt = { internship: 'Internship', 'full-time': 'Full-time', 'early-career': 'Early-career' }[b.role_type] || '';
+  const det = (b.details || []).map(x => `<dt>${esc(x.label)}</dt><dd>${esc(x.value)}</dd>`).join('');
+  const elig = ul(b.eligibility);
+  const steps = (b.apply || []).length
+    ? `<ol class="jb3-qsteps">${b.apply.map(a => `<li>${esc(a.step)}${a.note ? `<p class="jb3-qnote" role="note"><b>Notice from the posting:</b> ${esc(a.note)}</p>` : ''}</li>`).join('')}</ol>`
+    : `<p>The posting lists no application steps. Use <b>Apply Inside Caravan</b> above, or the <b>Application portal</b> tab.</p>`;
+  const notices = (q.notices || []).length
+    ? q.notices.map(n => `<blockquote class="jb3-qlegal">${esc(n)}</blockquote>`).join('')
+    : `<p class="jb3-dim">The posting has no legal, privacy, equal-opportunity or visa notices.</p>`;
+  return `<p class="jb3-qmeta">${rt ? `<span class="jb3-qrt">${rt}</span>` : ''}<span class="jb3-dim">Caravan’s quick read of the ${esc(d.source || xaSite(j))} posting. Check the original before you apply.</span></p>
+    ${sec('Role summary', b.summary ? `<p>${esc(b.summary)}</p>` : '')}
+    ${sec('What you will do', ul(b.do))}
+    ${sec('What you need', ul(b.need))}
+    ${sec('Nice to have', ul(b.nice))}
+    ${sec('Probably not a fit if', ul(b.not_for))}
+    ${sec('Role details &amp; eligibility', (det ? `<dl class="jb3-dl jb3-qdl">${det}</dl>` : '') + elig)}
+    ${sec('How to apply', steps)}
+    ${sec('Legal &amp; compliance notices', `<p class="jb3-dim">Word for word from the posting.</p>${notices}`)}`;
 }
 function jb3PaintJd(j) { const sel = (DATA.jobs || [])[JB3.sel]; if (!sel || jobKey(sel) !== jobKey(j)) return; const el = jb3$('#jb3-jd'); if (el) el.innerHTML = jb3JdHtml(j);
   const d = JB3.jd[jobKey(j)]; if (d && d.comp && !jb3$('#jb3-jdcomp')) { const dl = jb3$('.jb3-dl'); if (dl) dl.insertAdjacentHTML('afterbegin', `<dt id="jb3-jdcomp">Posted pay</dt><dd class="mono">${esc(d.comp)}</dd>`); } }
@@ -17682,7 +17724,17 @@ function jb3ClosePane() {
 const jb3$ = s => document.querySelector(s);
 function jb3PaintList() { const el = jb3$('#jb3-list'); if (el) el.innerHTML = jb3ListHtml(); const c = jb3$('[data-jb3count]'); if (c) c.textContent = jb3List().length.toLocaleString('en-US'); jb3Counts(); }
 function jb3Counts() { const m = jb3$('[data-jb3vc="mine"]'), s = jb3$('[data-jb3vc="saved"]'); if (m) m.textContent = Object.keys(axApps()).length; if (s) s.textContent = Object.keys(jb3Saved()).length; }
-function jb3PaintPane(focus) { const el = jb3$('#jb3-pane'); if (!el) return; el.innerHTML = jb3Pane(); el.classList.toggle('theatre', JB3.theatre); document.documentElement.classList.toggle('jb3-sheet', JB3.sheet); jb3Frame(); { const j = (DATA.jobs || [])[JB3.sel]; if (j && JB3.mode === 'brief') jb3LoadJd(j); } if (focus) { const h = jb3$('#jb3-h'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } } }
+// Pass 196: keep the pane's scroll offset equal to the pinned pill bar's height (wrapping, resize, theme, font size).
+// The jobs view can redraw the whole pane (resize, tab switch), so the bar is re-found whenever the DOM changes.
+let JB3_RO = null, JB3_BAR = null;
+function jb3PillsWatch() {
+  const bar = document.getElementById('jb3-pills'); if (bar === JB3_BAR) return; JB3_BAR = bar;
+  if (JB3_RO) JB3_RO.disconnect();
+  const set = () => document.documentElement.style.setProperty('--jb3-pills-h', (bar && bar.isConnected ? Math.ceil(bar.getBoundingClientRect().height) : 0) + 'px');
+  set(); if (bar && 'ResizeObserver' in window) { JB3_RO = new ResizeObserver(set); JB3_RO.observe(bar); }
+}
+new MutationObserver(() => { if (document.getElementById('jb3-pills') !== JB3_BAR) jb3PillsWatch(); }).observe(document.documentElement, { childList: true, subtree: true });
+function jb3PaintPane(focus) { const el = jb3$('#jb3-pane'); if (!el) return; el.innerHTML = jb3Pane(); jb3PillsWatch(); el.classList.toggle('theatre', JB3.theatre); document.documentElement.classList.toggle('jb3-sheet', JB3.sheet); jb3Frame(); { const j = (DATA.jobs || [])[JB3.sel]; if (j && JB3.mode === 'brief') jb3LoadJd(j); } if (focus) { const h = jb3$('#jb3-h'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } } }
 function jb3PaintRow(i) { const j = (DATA.jobs || [])[i], b = jb3$(`[data-jb3sel="${i}"]`); if (j && b) b.parentElement.outerHTML = jb3Row(j); }
 function jb3Select(i, focusPane) {
   const prev = JB3.sel; JB3.sel = i; JB3.mode = 'brief'; JB3.theatre = false; JB3.winClosed = false; JB3.forceWin = false; JB3.jdAll = null;
@@ -17753,7 +17805,7 @@ function spJobsView3() {
 }
 
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-jb3sel],[data-jb3view],[data-jb3mode],[data-jb3apply],[data-jb3save],[data-jb3copy],[data-jb3kitadd],[data-jb3mark],[data-jb3theatre],[data-jb3companion],[data-jb3win],[data-jb3close],[data-jb3more],[data-jb3jdall],[data-jb3forcewin]');
+  const t = e.target.closest && e.target.closest('[data-jb3sel],[data-jb3view],[data-jb3mode],[data-jb3apply],[data-jb3save],[data-jb3copy],[data-jb3kitadd],[data-jb3mark],[data-jb3theatre],[data-jb3companion],[data-jb3win],[data-jb3close],[data-jb3more],[data-jb3jdall],[data-jb3forcewin],[data-jb3qb]');
   if (!t || !t.closest('#jb3')) return; e.preventDefault();
   const j = (DATA.jobs || [])[JB3.sel];
   if (t.dataset.jb3sel != null) jb3Select(+t.dataset.jb3sel);
@@ -17770,6 +17822,7 @@ document.addEventListener('click', e => {
   else if (t.hasAttribute('data-jb3close')) jb3ClosePane();
   else if (t.hasAttribute('data-jb3more')) { JB3.n += 80; jb3PaintList(); }
   else if (t.hasAttribute('data-jb3jdall')) { if (j) { JB3.jdAll = jobKey(j); jb3PaintJd(j); } }
+  else if (t.dataset.jb3qb) { JB3.jdView = t.dataset.jb3qb; if (j) { jb3PaintJd(j); jb3PaintQbToggle(j); const b = jb3$(`[data-jb3qb="${JB3.jdView}"]`); if (b) b.focus(); } }
   else if (t.hasAttribute('data-jb3forcewin')) { JB3.forceWin = true; jb3PaintPane(); if (j) jb3OpenWin(j); }
 }, true);
 document.addEventListener('change', e => { const t = e.target; if (!t.closest || !t.closest('#jb3')) return;

@@ -1,0 +1,18 @@
+/* Pass 195: Quick read of a job posting (Role brief › About the role). Uses the jobs pane's own tokens. */
+#jb3 .jb3-sh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+#jb3 .jb3-sh h3{margin:0!important}
+#jb3 .jb3-qbt{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--surface)}
+#jb3 .jb3-qbt:empty{display:none}
+#jb3 .jb3-qbt button{border:0;background:none;color:var(--mute);font:600 12.5px/1 var(--ui);padding:7px 12px;border-radius:999px;cursor:pointer;min-height:32px}
+#jb3 .jb3-qbt button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+#jb3 .jb3-qbt button:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+#jb3 .jb3-qmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+#jb3 .jb3-qrt{display:inline-block;padding:3px 9px;border-radius:999px;border:1px solid var(--line);font:600 12px/1.2 var(--ui);color:var(--ink)}
+#jb3 .jb3-qs{margin:16px 0 0}
+#jb3 .jb3-qs h4{margin:0 0 6px!important}
+#jb3 .jb3-qs p{margin:0 0 6px;line-height:1.5}
+#jb3 .jb3-qs ul,#jb3 .jb3-qs ol{margin:0;padding-left:20px;line-height:1.5}
+#jb3 .jb3-qs li{margin:3px 0}
+#jb3 .jb3-qdl{margin:0 0 8px}
+#jb3 .jb3-qnote{margin:6px 0 2px!important;padding:8px 10px;border-left:3px solid var(--forest);background:color-mix(in srgb,var(--forest) 8%,transparent);font-size:13.5px;border-radius:0 6px 6px 0}
+#jb3 .jb3-qlegal{margin:8px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:400 13.5px/1.5 var(--ui);color:var(--ink);white-space:pre-wrap}

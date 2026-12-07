@@ -331,3 +331,24 @@
 - CSS (63 z)-whatsapp-2fa.css. Tests: ~/t/mock194.js (fake Supabase), t194a (gate), t194c (card), t194d (turn off).
 - Deployed Dec 7 (live md5 e105ead92c77). msg-link v10 + msg-2fa v1 live. sql/194 NOT run yet (2FA section hidden until it is).
 - sql/194 run by Raj Dec 7 ~14:00 UTC; verified: 4 tables, db_pre_request=public.mfa_gate, 4 '2FA gate' policies, API traffic still 200.
+
+## Pass 195 (Dec 7, 2026): Quick read for job postings
+- Worker route GET /api/job-brief?url= (preview-site/src/routes/jobBrief.ts; members only via AI_ROUTES): loads the
+  posting (loadJobDetail, exported from jobDetail.ts), Claude Haiku rewrites it per Raj's brief (summary, do, need,
+  nice, not_for, details, eligibility, apply steps). Legal/privacy/EEO/visa/sponsorship blocks are picked by code
+  (NOTICE_RX + model-flagged indices) and returned VERBATIM. guard() drops any line with a visa term or number the
+  posting doesn't contain; a step "note" must be an exact substring of the posting. Cached 7 days; 20/min, 300/day/IP.
+  Tests: preview-site/test/jobBrief.test.ts (5).
+- src.html: Role brief › About the role gets "Quick read" (default) | "Original posting". Any failure → original.
+- CSS (64 z)-job-quick-read.css. Browser test ~/t/t195.py (Makermaker.ai Research Intern, mocked brief).
+
+## Pass 196 (Dec 7, 2026): job pane pills bar
+- Root cause: the whole .jb3-ph header (244-282 px: company, title, sponsorship pill, actions, status, tabs) was
+  position:sticky, so the role brief scrolled under it and anchors/focus could land beneath it (no scroll-padding).
+- Fix: .jb3-conn (sponsorship) + .jb3-st (status, [data-jb3stline]) moved into #jb3-pills, a slim flex row pinned
+  (sticky, in flow) at the top of #jb3-pane; .jb3-ph is static now (jobs only; Events keep theirs).
+  jb3PillsWatch(): ResizeObserver → --jb3-pills-h on <html>; a MutationObserver re-finds the bar when the pane redraws.
+  #jb3-pane scroll-padding-top = bar height + 8 px. Status pill never wraps; the sponsorship pill wraps its own text ≤480 px.
+- Also: sign-in gate heading forced dark (was invisible in dark mode).
+- CSS (65 z)-job-pills-bar.css. Tests ~/t/t196b.py (light/dark × 1280/820/390/320, scroll, resize).
+- Passes 195-196 deployed Dec 7 (live md5 6c19a427bb2c). Not pushed to GitHub yet (GitHub at 50dc74a).
