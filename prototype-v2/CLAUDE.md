@@ -330,3 +330,4 @@
 - otp6 fix: tapping a box then typing fast no longer overwrites the first digit.
 - CSS (63 z)-whatsapp-2fa.css. Tests: ~/t/mock194.js (fake Supabase), t194a (gate), t194c (card), t194d (turn off).
 - Deployed Dec 7 (live md5 e105ead92c77). msg-link v10 + msg-2fa v1 live. sql/194 NOT run yet (2FA section hidden until it is).
+- sql/194 run by Raj Dec 7 ~14:00 UTC; verified: 4 tables, db_pre_request=public.mfa_gate, 4 '2FA gate' policies, API traffic still 200.
