@@ -46,6 +46,8 @@ export function normalizePhone(raw: string): string | null {
   const digits = s.replace(/[^\d]/g, '');
   if (!/^\+?[\d\s().-]+$/.test(s)) return null;
   if (digits.length < 8 || digits.length > 15 || digits.startsWith('0')) return null;
+  // No "+" and 10 digits → a US/Canada number typed without its country code ("470 955 6209"); WhatsApp needs "1" in front.
+  if (!s.startsWith('+') && digits.length === 10) return '1' + digits;
   return digits;
 }
 

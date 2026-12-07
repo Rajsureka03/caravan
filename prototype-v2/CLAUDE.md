@@ -291,4 +291,16 @@
 ## Pass 191 (Dec 7, 2026)
 - White cards on Profile: Your profile (#pfp-profile .pf-grp, #prof-form), Phone & invites (#nt-pf, #msgi-sec, #invite), Your university (#pfu-sec). White #FFFFFF, border #E5E7EB, text #000 (secondary #374151), inputs white / #D1D5DB / black text / #6B7280 placeholder (autofill too), typeahead list white. Buttons solid #000, white text+icons, hover #1F2937, focus ring black; disabled #4B5563 except the 800 ms "Sent" state (stays black). Toggles (Looking for, Text/WhatsApp) off = white + black outline, on = black. Inner wrappers forced transparent (the phone block's labels had black fills). Status pills keep their colours.
 - Was: #nt-pf, #invite and #pfu-sec rendered black with near-black text (1.0–1.8:1). Now 0 elements under 4.5:1 (~/t/t191a.py). CSS redesign/99+58z-profile-white-cards.css.
-- Pass 191 deployed Dec 7 (live md5 1c9cd2c28859). Passes 190-191 not yet on GitHub (last push a29ea03).
+- Pass 191 deployed Dec 7 (live md5 1c9cd2c28859). Passes 190-191 pushed to GitHub as d899b16.
+
+## Pass 192 (Dec 7, 2026): 6-box code input
+- `otp6(id, {label, submit, err, sms})` + `otp6PasteBtn(id)` (src.html, before msgiPaint). One real input
+  (type=text, inputmode=numeric, autocomplete=one-time-code, pattern=[0-9]*, maxlength 6) lies transparent over
+  6 drawn boxes, so keyboard autofill and paste stay native. Paste of a sentence keeps the 6-digit run.
+  Auto-presses the `submit` button at 6 digits (once per value). Enter submits. Error state clears on typing.
+- WebOTP only when `sms: true` (no SMS channel today); one request, aborted when the field is replaced.
+- Used by the WhatsApp link code (Profile > Phone & invites). Helper copy + "Paste code" button.
+- CSS: redesign/...(61 z)-otp6.css. Test: ~/t/t192.py against a standalone page (~/t/otp) built from src.html.
+- Deployed Dec 7 (live md5 137d4e140aff).
+- msg-link v9: normalizePhone adds "1" to 10-digit numbers typed without "+" (was sending 470… as +47 → 131030).
+- SMS template documented in messaging-bridge/supabase/SMS-OTP.md (SMS stays off; Twilio off).

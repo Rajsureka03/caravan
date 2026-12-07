@@ -11946,7 +11946,8 @@ function msgiRow(ch) {
   } else if (L.status === 'pending') {
     if (MSGI.open[ch]) return msgiChangeRow(ch, L, msg);
     body = `${head(ch === 'whatsapp' ? `We sent a 6-digit code to •••• ${esc(L.handle_last4 || '')} on WhatsApp.` : 'Send the message Apple Messages opened, then come back.', '<span class="cv-pill pend">Pending</span>')}
-      ${ch === 'whatsapp' ? `<div class="msgi-form"><label class="cw-f">Code<input id="msgi-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>
+      ${ch === 'whatsapp' ? `<div class="msgi-form">${otp6('msgi-code', { label: 'WhatsApp code', submit: '[data-msgi=confirm][data-ch=whatsapp]', err: !!MSGI.err[ch] })}
+      <p class="msgi-hint otp6-help">In WhatsApp, tap <b>Copy code</b>, then come back here. The code fills in when you paste.</p>${otp6PasteBtn('msgi-code')}
       <div class="cwp-acts"><button type="button" class="cw-btn sm pri" data-msgi="confirm" data-ch="${ch}">Confirm code</button><button type="button" class="cw-btn sm ghost" data-msgi="change" data-ch="${ch}">Use a different number</button><button type="button" class="cw-btn sm ghost" data-msgi="unlink" data-ch="${ch}">Cancel</button></div></div>` : `<div class="cwp-acts"><button type="button" class="cw-btn sm ghost" data-msgi="refresh" data-ch="${ch}">I sent it</button><button type="button" class="cw-btn sm ghost" data-msgi="unlink" data-ch="${ch}">Cancel</button></div>`}`;
   } else {
     const on = L.status === 'connected';
@@ -11990,6 +11991,85 @@ function msgiBadge() {
   if (L.some(l => l.status === 'paused')) out.push('<span class="msgi-badge off">Sync paused</span>');
   return out.join('');
 }
+// ---------- Pass 192: 6-box code input ----------
+// One real <input autocomplete="one-time-code"> lies on top of 6 drawn boxes, so iOS/Android keyboard autofill,
+// password managers and paste keep working exactly like a normal field. The boxes only mirror its value.
+// opts: label, submit (selector of the button to press once 6 digits are in), err (show error state), sms (turn on WebOTP).
+function otp6(id, o) {
+  o = o || {};
+  const boxes = Array.from({ length: 6 }, (_, i) => `<span class="otp6-b" data-i="${i}"></span>`).join('');
+  return `<div class="otp6${o.err ? ' err' : ''}" data-otp6="${id}"${o.submit ? ` data-otp6-submit="${esc(o.submit)}"` : ''}${o.sms ? ' data-otp6-sms' : ''}>
+    <label class="sr" for="${id}">${esc(o.label || '6-digit code')}</label>
+    <div class="otp6-boxes" aria-hidden="true">${boxes}</div>
+    <input id="${id}" class="otp6-in" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" spellcheck="false" autocapitalize="off"${o.err ? ' aria-invalid="true"' : ''}>
+  </div>`;
+}
+function otp6PasteBtn(id) {
+  return navigator.clipboard && navigator.clipboard.readText ? `<button type="button" class="cw-btn sm ghost otp6-paste" data-otp6-paste="${id}">Paste code</button>` : '';
+}
+function otp6Sync(inp, fromUser) {
+  const w = inp.closest('.otp6'); if (!w) return;
+  const v = inp.value.replace(/\D/g, '').slice(0, 6); if (inp.value !== v) inp.value = v;
+  const focused = document.activeElement === inp;
+  let at = Math.min(inp.selectionStart == null ? v.length : inp.selectionStart, 5);
+  w.querySelectorAll('.otp6-b').forEach((b, i) => { b.textContent = v[i] || ''; b.classList.toggle('on', !!v[i]); b.classList.toggle('cur', focused && i === (v.length === 6 ? Math.min(at, 5) : Math.min(at, v.length))); });
+  if (fromUser && w.classList.contains('err')) { w.classList.remove('err'); inp.removeAttribute('aria-invalid'); }
+  if (v.length === 6 && fromUser && w.dataset.otp6Submit && inp.dataset.sent !== v) {
+    inp.dataset.sent = v;
+    const b = document.querySelector(w.dataset.otp6Submit); if (b && !b.disabled) setTimeout(() => b.click(), 120);
+  }
+  if (v.length < 6) delete inp.dataset.sent;
+}
+function otp6Fill(inp, text) {
+  // "123456", "123 456", "Your code is 123456." → 123456. A lone run of 6 digits wins over other numbers in the text.
+  const t = String(text || ''), d = t.replace(/\D/g, ''), run = t.match(/(?:^|\D)(\d{6})(?!\d)/);
+  if (d.length < 6) return false;
+  inp.value = d.length === 6 ? d : run ? run[1] : d.slice(0, 6);
+  inp.focus({ preventScroll: true }); inp.setSelectionRange(6, 6); otp6Sync(inp, true);
+  requestAnimationFrame(() => { if (inp.isConnected) { inp.setSelectionRange(6, 6); otp6Sync(inp, false); } });
+  return true;
+}
+document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('otp6-in')) otp6Sync(e.target, true); });
+['focusin', 'focusout', 'keyup', 'click', 'select'].forEach(t => document.addEventListener(t, e => { if (e.target.classList && e.target.classList.contains('otp6-in')) otp6Sync(e.target, false); }));
+document.addEventListener('selectionchange', () => { const a = document.activeElement; if (a && a.classList && a.classList.contains('otp6-in')) otp6Sync(a, false); });
+// paste anywhere in the field (keyboard, long-press menu, "From WhatsApp" suggestion): keep the 6 digits, drop spaces and text
+document.addEventListener('paste', e => {
+  const inp = e.target.classList && e.target.classList.contains('otp6-in') ? e.target : null; if (!inp) return;
+  const t = (e.clipboardData || window.clipboardData).getData('text');
+  if (otp6Fill(inp, t)) e.preventDefault();
+});
+// tapping a box puts the caret on that digit (the input sits on top, so we map the x position)
+document.addEventListener('pointerup', e => {
+  const inp = e.target.classList && e.target.classList.contains('otp6-in') ? e.target : null; if (!inp) return;
+  const r = inp.getBoundingClientRect(), i = Math.max(0, Math.min(5, Math.floor((e.clientX - r.left) / (r.width / 6))));
+  const at = Math.min(i, inp.value.length); requestAnimationFrame(() => { inp.setSelectionRange(at, Math.min(at + (at < inp.value.length ? 1 : 0), 6)); otp6Sync(inp, false); });
+});
+// left/right move one digit; Backspace on a selected digit removes it and steps back (native behaviour of one field)
+document.addEventListener('keydown', e => {
+  const inp = e.target.classList && e.target.classList.contains('otp6-in') ? e.target : null; if (!inp) return;
+  if (e.key === 'Enter') { const w = inp.closest('.otp6'), b = w && w.dataset.otp6Submit && document.querySelector(w.dataset.otp6Submit); if (b) { e.preventDefault(); b.click(); } return; }
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  const at = Math.max(0, Math.min(inp.value.length, (inp.selectionStart || 0) + (e.key === 'ArrowLeft' ? -1 : 1)));
+  inp.setSelectionRange(at, at); otp6Sync(inp, false);
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-otp6-paste]'); if (!b) return;
+  const inp = document.getElementById(b.dataset.otp6Paste); if (!inp) return;
+  try { const t = await navigator.clipboard.readText(); if (!otp6Fill(inp, t)) { inp.focus(); const w = inp.closest('.otp6'); if (w) w.classList.add('err'); const h = w && w.parentElement.querySelector('.otp6-help'); if (h) h.textContent = 'No 6-digit code on your clipboard. Tap Copy code in WhatsApp first.'; } }
+  catch (x) { inp.focus(); }
+});
+// Android Chrome WebOTP: only for SMS channels (data-otp6-sms). Browsers can't read WhatsApp, so it stays off there.
+// One request at a time; aborted when the field leaves the page or is re-rendered.
+let OTP6_AC = null;
+function otp6WebOtp() {
+  const inp = document.querySelector('[data-otp6-sms] .otp6-in');
+  if (OTP6_AC && (!inp || OTP6_AC.inp !== inp)) { OTP6_AC.abort(); OTP6_AC = null; }
+  if (!inp || OTP6_AC || !('OTPCredential' in window)) return;
+  const ac = new AbortController(); ac.inp = inp; OTP6_AC = ac;
+  navigator.credentials.get({ otp: { transport: ['sms'] }, signal: ac.signal }).then(c => { if (c && c.code && inp.isConnected) otp6Fill(inp, c.code); }).catch(() => {}).finally(() => { if (OTP6_AC === ac) OTP6_AC = null; });
+}
+new MutationObserver(() => { if (OTP6_AC || document.querySelector('[data-otp6-sms]')) otp6WebOtp(); }).observe(document.documentElement, { childList: true, subtree: true });
 function msgiPaint() {
   const s = document.getElementById('msgi-sec'); if (s) { const keep = document.activeElement && document.activeElement.id; s.outerHTML = msgiSec(); if (keep) { const k = document.getElementById(keep); if (k) k.focus(); } }
   document.querySelectorAll('.msgi-badges').forEach(b => { b.innerHTML = msgiBadge(); });
