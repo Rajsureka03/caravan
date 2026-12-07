@@ -304,3 +304,11 @@
 - Deployed Dec 7 (live md5 137d4e140aff).
 - msg-link v9: normalizePhone adds "1" to 10-digit numbers typed without "+" (was sending 470… as +47 → 131030).
 - SMS template documented in messaging-bridge/supabase/SMS-OTP.md (SMS stays off; Twilio off).
+
+## Pass 193 (Dec 7, 2026): one phone card
+- profileBlock(): while /api/notify/status says sms and wa are both off, "Your phone number" is slim (class nt-slim):
+  number + Save/Remove only, for "Send to my phone". No Text/WhatsApp toggle, reminder boxes, consent or
+  "Texts start as soon as Caravan switches them on". The full card returns automatically when texts go live.
+- Profile save no longer requires #nt-consent when it isn't there; keeps the old channel when there's no toggle.
+- CSS (62 z)-phone-one-card.css: slim card sits flush on #msgi-sec (one card, divider); the "connect it below" hint
+  only shows when the WhatsApp card is present (:has). tests: ~/t/t193.py (off), t193b.py (on). Deployed Dec 7 (live md5 69fbddf0ec7f).

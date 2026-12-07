@@ -20971,6 +20971,14 @@ if (SITE()) {   // the site: a saved session signs the member in on this device;
   }
   function profileBlock() {
     const P = get() || {}, has = !!P.num, ch = P.ch || 'sms', on = k => P[k] !== false;
+    // Pass 193 (Dec 7, 2026, Raj): while automatic texts are switched off on the server (no Twilio), this card only keeps
+    // the number for "Send to my phone". No Text/WhatsApp choice, reminder boxes, consent or "Texts start…" line. It sits
+    // flush on top of the WhatsApp card, so Phone & invites reads as one place for your phone.
+    if (!LIVE.sms && !LIVE.wa) return `<section class="sheet nt-pf nt-slim" id="nt-pf" aria-labelledby="nt-pf-h"><h2 id="nt-pf-h">Your phone number</h2>
+      <p class="nt-lead">Used for <b>Send to my phone</b>, which opens Messages or WhatsApp on your own phone. Only you see it.<span class="nt-wa-hint"> For Caravan alerts on WhatsApp, connect it below.</span></p>
+      <form id="nt-form" novalidate>
+      <label class="field" for="nt-num">Mobile number<input id="nt-num" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="(404) 555-0123 or +91 …" value="${esc(has ? pretty(P.num) : '')}"><span class="err" id="nt-err" role="alert"></span></label>
+      <div class="prof-acts"><button class="btn" type="submit">${has ? 'Save' : 'Add my number'}</button>${has ? '<button type="button" class="btn ghost" data-ntremove>Remove my number</button>' : ''}</div></form></section>`;
     const st = !has ? '' : live(P) ? (P.sub ? `<p class="nt-st ok" role="status">On. Caravan texts ${esc(pretty(P.num))}${ch === 'wa' ? ' on WhatsApp' : ''}.</p>` : `<p class="nt-st" role="status">Confirm your number to switch texts on.</p>`)
       : `<p class="nt-st" role="status">Saved. Texts start as soon as Caravan switches them on.</p>`;
     return `<section class="sheet nt-pf" id="nt-pf" aria-labelledby="nt-pf-h"><h2 id="nt-pf-h">Your phone number</h2>
@@ -21071,8 +21079,9 @@ if (SITE()) {   // the site: a saved session signs the member in on this device;
     const f = e.target, er = document.getElementById('nt-err'), raw = f.querySelector('#nt-num').value;
     if (!raw.trim()) { er.textContent = 'Type your mobile number, or leave this section as it is.'; return; }
     const n = norm(raw); if (!n) { er.textContent = 'That number doesn’t look right. Use your full mobile number, with the country code if you’re outside the US.'; return; }
-    if (!f.querySelector('#nt-consent').checked) { er.textContent = 'Tick the box agreeing to texts from Caravan to turn them on.'; return; }
-    const old = get() || {}, P = Object.assign({}, old, readOpts(f), { num: n, ch: curCh(f), consent: old.consent || new Date().toISOString() });
+    const ck = f.querySelector('#nt-consent');
+    if (ck && !ck.checked) { er.textContent = 'Tick the box agreeing to texts from Caravan to turn them on.'; return; }
+    const old = get() || {}, P = Object.assign({}, old, readOpts(f), { num: n, ch: f.querySelector('.nt-ch') ? curCh(f) : (old.ch || 'sms') }, ck ? { consent: old.consent || new Date().toISOString() } : {});
     if (old.num !== n || old.ch !== P.ch) { delete P.sub; delete P.sched; }
     put(P); toast('Saved.');
     checkLive().then(() => { const s = document.getElementById('nt-pf'); if (live(P) && !P.sub) api('verify/start', { to: n, ch: P.ch }).then(j => { P.vt = j.token; put(P); if (s) { s.outerHTML = profileBlock(); document.getElementById('nt-verify').hidden = false; document.getElementById('nt-code').focus(); } }, () => toast('Couldn’t send a code right now. Try again in a minute.'));
