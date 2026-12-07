@@ -22,6 +22,7 @@ import { handleMenu, type MenuEnv } from '../../preview-site/src/routes/menu';
 import { handleCuratedFeed, type CuratedFeedEnv } from '../../preview-site/src/routes/curatedFeed';
 import { handleListingPills, type ListingPillsEnv } from '../../preview-site/src/routes/listingPills';
 import { handleListingCheck, type ListingCheckEnv } from '../../preview-site/src/routes/listingCheck';
+import { handleFeedTags } from '../../preview-site/src/routes/feedTags';   // Pass 186: Feed post category pills + place (members only)
 import { handleFormHelp } from '../../preview-site/src/routes/formHelp';
 import { handleBrowserSession, type BrowserSessionEnv } from '../../preview-site/src/routes/browserSession';
 import { handleTeamListing } from './teamListing';
@@ -50,7 +51,7 @@ function withSecurity(res: Response): Response {
 // Dec 2, 2026 (Pass 55): AI routes need a signed-in member. The site sends the member's Supabase token on every /api/
 // call (build.sh wraps fetch); it is checked with Supabase and remembered for 5 minutes per Worker instance.
 // AI routes need a signed-in member
-const AI_ROUTES = ['/api/guide', '/api/copilotkit', '/api/menu', '/api/advisor', '/api/translate', '/api/resume', '/api/event-videos', '/api/event-search', '/api/job-search', '/api/h1b-posts', '/api/linkedin-feed', '/api/listing-pills', '/api/listing-check', '/api/form-help'];
+const AI_ROUTES = ['/api/guide', '/api/copilotkit', '/api/menu', '/api/advisor', '/api/translate', '/api/resume', '/api/event-videos', '/api/event-search', '/api/job-search', '/api/h1b-posts', '/api/linkedin-feed', '/api/listing-pills', '/api/listing-check', '/api/feed-tags', '/api/form-help'];
 const okTokens = new Map<string, number>();
 async function signedIn(req: Request, env: { SUPABASE_URL: string; SUPABASE_ANON_KEY: string }): Promise<boolean> {
   const m = /^Bearer (.{20,4000})$/.exec(req.headers.get('authorization') || ''); if (!m) return false;
@@ -74,6 +75,7 @@ async function route(req: Request, env: Env, ctx?: { waitUntil(p: Promise<unknow
     if (p === '/api/copilotkit' || p.startsWith('/api/copilotkit/')) return handleCopilot(req, env, url);   // Ask Caravan on CopilotKit (Nov 22, 2026)
     if (p === '/api/curated-feed') return handleCuratedFeed(req, env, url);   // Nov 27, 2026: Feed › Videos & events (YouTube + Instagram, fallback list)
     if (p === '/api/listing-pills') return handleListingPills(req, env, url);
+    if (p === '/api/feed-tags') return handleFeedTags(req, env, url);   // Pass 186 (Dec 6, 2026): AI category pills + public place for a new Feed post
     if (p === '/api/form-help') return handleFormHelp(req, env as any, url);   // Dec 3, 2026: AI answers an event's sign-up questions from the member's profile (members only)
     if (p === '/api/listing-check') return handleListingCheck(req, env, url);   // Dec 2, 2026: does the photo match the title? (members only)   // Dec 2, 2026: Market listing pills (members only)
     if (p === '/api/job-detail') return handleJobDetail(req, env, url);   // Pass 116: Greenhouse / Lever / Ashby / Workday / Oracle / Eightfold postings
