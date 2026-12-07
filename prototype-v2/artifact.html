@@ -15869,6 +15869,29 @@ html.tfa-gate-on body{overflow:hidden}
 .pf-tabs:not(#_x) .pft-ic.has-logo .pft-logo{opacity:1}
 .pf-tabs:not(#_x) .pft-ic.has-logo .pft-def{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.pf-tabs .pft-logo{transition:none}}
+/* Pass 198: the "Your university" card's 40 px tile: cap until the college icon loads, then the icon (32 px, contained) */
+#pfu-sec:not(#_x):not(#_y) .pfu-ic{position:relative;overflow:hidden}
+#pfu-sec:not(#_x):not(#_y) .pfu-ic .pft-def{display:inline-flex;line-height:0}
+#pfu-sec:not(#_x):not(#_y) .pfu-ic .pfu-logo{position:absolute;top:4px;left:4px;width:32px;height:32px;object-fit:contain;opacity:0;transition:opacity .15s;background:transparent!important}
+#pfu-sec:not(#_x):not(#_y) .pfu-ic.has-logo{background:#fff!important;box-shadow:inset 0 0 0 1px #E5E7EB}
+#pfu-sec:not(#_x):not(#_y) .pfu-ic.has-logo .pfu-logo{opacity:1}
+#pfu-sec:not(#_x):not(#_y) .pfu-ic.has-logo .pft-def{visibility:hidden}
+@media (prefers-reduced-motion:reduce){#pfu-sec .pfu-logo{transition:none}}
+
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-profile-centering.css */
+/* Pass 199 (Dec 7, 2026, Raj): center the profile pills.
+   1) Count pills (Journal, Saved, Tagged, Passport) wrapped as a left-aligned block under the centered badges. */
+html.sp-on .sp .pf-badges:not(#_x){justify-content:center}
+html.sp-on .sp .pf-counts:not(#_x):not(#_y){display:flex!important;flex:1 1 100%;justify-content:center!important;align-items:center}
+/* 2) Tab pills: centered, and on phones tight enough that all four fit (University was cut off at the edge).
+      Below ~340 px they still scroll sideways rather than squash. */
+html.sp-on body .sp .prof.pf-on .pf-tabs:not(#_x):not(#_y):not(#_z){justify-content:safe center!important}
+html.sp-on body .sp .prof.pf-on .pf-tabs [role="tab"]:not(#_x):not(#_y):not(#_z){justify-content:center!important;align-items:center!important}
+@media (max-width:480px){
+  html.sp-on body .sp .prof.pf-on .pf-tabs:not(#_x):not(#_y):not(#_z){gap:2px!important;padding:3px!important}
+  html.sp-on body .sp .prof.pf-on .pf-tabs [role="tab"]:not(#_x):not(#_y):not(#_z){flex:1 1 auto!important;padding:0 9px!important;font-size:13.5px!important;height:34px!important}
+  html.sp-on body .sp .prof.pf-on .pf-tabs [role="tab"]#pft-uni:not(#_x):not(#_y){gap:5px!important}
+}
 
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
@@ -28020,6 +28043,11 @@ const PF_TABS = [['passport', 'Passport'], ['profile', 'Profile'], ['settings', 
 // icon loads, and stays if there's no school, no .edu site, no icon, or the image fails. Follows S.uni[0], so it is
 // saved and synced like the university itself, and changes when the member taps Save.
 function pfUniSchool() { const u = (S.uni || [])[0]; return u ? (SCHOOLS.find(x => x.id === u.id) || null) : null; }
+// Pass 198: the same college icon in the "Your university" card, replacing its cap. alt = "<school> logo".
+function pfuLogoTile(u) {
+  const sc = u ? (SCHOOLS.find(x => x.id === u.id) || null) : null, d = sc ? advDomain(sc.web) : '';
+  return `<span class="pfu-ic"><span class="pft-def" aria-hidden="true">${spSvg('graduation-cap', 20)}</span>${d ? `<img class="pft-logo pfu-logo" src="/api/school-icon?d=${encodeURIComponent(d)}" alt="${esc(u.n)} logo" width="32" height="32" decoding="async" referrerpolicy="no-referrer">` : ''}</span>`;
+}
 function pfUniTabIcon() {
   const u = (S.uni || [])[0], sc = pfUniSchool(), d = sc ? advDomain(sc.web) : '';
   return `<span class="pft-ic" aria-hidden="true"><span class="pft-def">${spSvg('graduation-cap', 16)}</span>${d ? `<img class="pft-logo" src="/api/school-icon?d=${encodeURIComponent(d)}" alt="" width="18" height="18" decoding="async" loading="lazy" referrerpolicy="no-referrer" data-pftlogo="${esc(u.n)}">` : ''}</span>`;
@@ -28052,7 +28080,7 @@ function pfuSearch(q) {
 }
 function pfUniSec() {
   const L = S.uni || [], u = L[0];
-  const view = u ? `<div class="pfu-cur"><span class="pfu-ic" aria-hidden="true">${spSvg('graduation-cap', 20)}</span><div><b>${esc(u.n)}</b><span>${esc([u.city, u.st].filter(Boolean).join(', '))}${u.status ? ' · ' + esc(uniLabel(u.status)) : ''}</span></div></div>`
+  const view = u ? `<div class="pfu-cur">${pfuLogoTile(u)}<div><b>${esc(u.n)}</b><span>${esc([u.city, u.st].filter(Boolean).join(', '))}${u.status ? ' · ' + esc(uniLabel(u.status)) : ''}</span></div></div>`
     : `<p class="pfu-none">No university added yet.</p>`;
   const more = L.length > 1 ? `<p class="pfu-more">Also on your list: ${L.slice(1).map(x => esc(x.n)).join(', ')}</p>` : '';
   const ed = PFU.editing ? `<div class="pfu-edit"><label for="pfu-q">University</label>

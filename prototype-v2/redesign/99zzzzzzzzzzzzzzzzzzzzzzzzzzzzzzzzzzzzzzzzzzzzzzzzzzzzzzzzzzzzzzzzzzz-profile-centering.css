@@ -1,0 +1,13 @@
+/* Pass 199 (Dec 7, 2026, Raj): center the profile pills.
+   1) Count pills (Journal, Saved, Tagged, Passport) wrapped as a left-aligned block under the centered badges. */
+html.sp-on .sp .pf-badges:not(#_x){justify-content:center}
+html.sp-on .sp .pf-counts:not(#_x):not(#_y){display:flex!important;flex:1 1 100%;justify-content:center!important;align-items:center}
+/* 2) Tab pills: centered, and on phones tight enough that all four fit (University was cut off at the edge).
+      Below ~340 px they still scroll sideways rather than squash. */
+html.sp-on body .sp .prof.pf-on .pf-tabs:not(#_x):not(#_y):not(#_z){justify-content:safe center!important}
+html.sp-on body .sp .prof.pf-on .pf-tabs [role="tab"]:not(#_x):not(#_y):not(#_z){justify-content:center!important;align-items:center!important}
+@media (max-width:480px){
+  html.sp-on body .sp .prof.pf-on .pf-tabs:not(#_x):not(#_y):not(#_z){gap:2px!important;padding:3px!important}
+  html.sp-on body .sp .prof.pf-on .pf-tabs [role="tab"]:not(#_x):not(#_y):not(#_z){flex:1 1 auto!important;padding:0 9px!important;font-size:13.5px!important;height:34px!important}
+  html.sp-on body .sp .prof.pf-on .pf-tabs [role="tab"]#pft-uni:not(#_x):not(#_y){gap:5px!important}
+}

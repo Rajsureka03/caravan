@@ -8,3 +8,11 @@
 .pf-tabs:not(#_x) .pft-ic.has-logo .pft-logo{opacity:1}
 .pf-tabs:not(#_x) .pft-ic.has-logo .pft-def{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.pf-tabs .pft-logo{transition:none}}
+/* Pass 198: the "Your university" card's 40 px tile: cap until the college icon loads, then the icon (32 px, contained) */
+#pfu-sec:not(#_x):not(#_y) .pfu-ic{position:relative;overflow:hidden}
+#pfu-sec:not(#_x):not(#_y) .pfu-ic .pft-def{display:inline-flex;line-height:0}
+#pfu-sec:not(#_x):not(#_y) .pfu-ic .pfu-logo{position:absolute;top:4px;left:4px;width:32px;height:32px;object-fit:contain;opacity:0;transition:opacity .15s;background:transparent!important}
+#pfu-sec:not(#_x):not(#_y) .pfu-ic.has-logo{background:#fff!important;box-shadow:inset 0 0 0 1px #E5E7EB}
+#pfu-sec:not(#_x):not(#_y) .pfu-ic.has-logo .pfu-logo{opacity:1}
+#pfu-sec:not(#_x):not(#_y) .pfu-ic.has-logo .pft-def{visibility:hidden}
+@media (prefers-reduced-motion:reduce){#pfu-sec .pfu-logo{transition:none}}

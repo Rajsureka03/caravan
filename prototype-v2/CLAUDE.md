@@ -362,3 +362,16 @@
   Derived from S.uni[0] → persisted/synced like the university. Raj chose "school's own site icon via Caravan" + "on Save".
 - CSS (66 z)-uni-tab-logo.css. Browser test ~/t/t197.py (load / phone / 404 fallback, tab switch, reload).
 - Pass 197 deployed Dec 7 (live md5 be0c57799992). Live check: asu/gatech/uga/mit icons served (distinct), unknown .edu 404, non-.edu 400. Not pushed to GitHub yet (at 80a30d9).
+
+## Pass 198 (Dec 7, 2026): college icon in the "Your university" card
+- pfuLogoTile(u) replaces the card's graduation cap (40 px .pfu-ic tile): cap until /api/school-icon loads, then the
+  icon at 32 px object-fit:contain on white, alt "<school> logo"; no school / no .edu / 404 / error → cap stays.
+  Shares the Pass 197 load/error listeners (class pft-logo). CSS appended to (66 z)-uni-tab-logo.css. Test ~/t/t198.py.
+  Built and tested locally; NOT deployed yet.
+- Pass 198 deployed Dec 7 (Raj said "deploy").
+
+## Pass 199 (Dec 7, 2026): centered profile pills
+- (67 z)-profile-centering.css: .pf-counts centered (each wrapped row centered under the badges); .pf-tabs safe-centered;
+  ≤480 px tabs tighten (padding 0 9px, 13.5px, gap 2px) so all four fit at 375-430 px (scroll below ~340 px).
+  Needed the `html.sp-on body .sp .prof.pf-on .pf-tabs …` specificity to beat the existing tab rule. Test ~/t/t199.py.
+- Pass 199 deployed Dec 7 (Raj ran the deploy; live md5 93d5fb401d69). Passes 198-199 not pushed to GitHub yet (at c496ee0).

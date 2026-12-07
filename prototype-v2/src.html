@@ -13747,6 +13747,11 @@ const PF_TABS = [['passport', 'Passport'], ['profile', 'Profile'], ['settings', 
 // icon loads, and stays if there's no school, no .edu site, no icon, or the image fails. Follows S.uni[0], so it is
 // saved and synced like the university itself, and changes when the member taps Save.
 function pfUniSchool() { const u = (S.uni || [])[0]; return u ? (SCHOOLS.find(x => x.id === u.id) || null) : null; }
+// Pass 198: the same college icon in the "Your university" card, replacing its cap. alt = "<school> logo".
+function pfuLogoTile(u) {
+  const sc = u ? (SCHOOLS.find(x => x.id === u.id) || null) : null, d = sc ? advDomain(sc.web) : '';
+  return `<span class="pfu-ic"><span class="pft-def" aria-hidden="true">${spSvg('graduation-cap', 20)}</span>${d ? `<img class="pft-logo pfu-logo" src="/api/school-icon?d=${encodeURIComponent(d)}" alt="${esc(u.n)} logo" width="32" height="32" decoding="async" referrerpolicy="no-referrer">` : ''}</span>`;
+}
 function pfUniTabIcon() {
   const u = (S.uni || [])[0], sc = pfUniSchool(), d = sc ? advDomain(sc.web) : '';
   return `<span class="pft-ic" aria-hidden="true"><span class="pft-def">${spSvg('graduation-cap', 16)}</span>${d ? `<img class="pft-logo" src="/api/school-icon?d=${encodeURIComponent(d)}" alt="" width="18" height="18" decoding="async" loading="lazy" referrerpolicy="no-referrer" data-pftlogo="${esc(u.n)}">` : ''}</span>`;
@@ -13779,7 +13784,7 @@ function pfuSearch(q) {
 }
 function pfUniSec() {
   const L = S.uni || [], u = L[0];
-  const view = u ? `<div class="pfu-cur"><span class="pfu-ic" aria-hidden="true">${spSvg('graduation-cap', 20)}</span><div><b>${esc(u.n)}</b><span>${esc([u.city, u.st].filter(Boolean).join(', '))}${u.status ? ' · ' + esc(uniLabel(u.status)) : ''}</span></div></div>`
+  const view = u ? `<div class="pfu-cur">${pfuLogoTile(u)}<div><b>${esc(u.n)}</b><span>${esc([u.city, u.st].filter(Boolean).join(', '))}${u.status ? ' · ' + esc(uniLabel(u.status)) : ''}</span></div></div>`
     : `<p class="pfu-none">No university added yet.</p>`;
   const more = L.length > 1 ? `<p class="pfu-more">Also on your list: ${L.slice(1).map(x => esc(x.n)).join(', ')}</p>` : '';
   const ed = PFU.editing ? `<div class="pfu-edit"><label for="pfu-q">University</label>
