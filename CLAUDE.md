@@ -850,3 +850,7 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - Market listings scroll left to right (`.sp-rows-mk` rail, `mkrDecorate`, arrow buttons on computers, arrow keys).
 - Events pipeline: collect.py keeps up to 60 open-to-all events per city (12 community) and 20 per culture (was 14 / 10). Takes effect on the next "Refresh Caravan Events" run.
 - Already done earlier (no change): staying signed in + Face ID (Passes 215–222), external RSVP verification (Pass 205).
+
+## Pass 228 (Dec 8, 2026, Raj): Market back to a vertical column; bright actions on dark notifications
+- Market: listings are one vertical column again (max 720px wide, no sideways scroll; the Pass 227 rail is switched off). Cards gain "Listed <when>". Only real listings are shown (Raj's 14 + live `market_listings`); we did NOT add invented listings — Raj asked for realistic unlabeled filler, declined as fake listings presented as real.
+- Notifications: `ntfDecorate` finds toasts/banners/status bars (.upd-bar, .xr-bar, .xr-banner, .cf-banner, .cwc-nudge, .xa-nudge, .toast, role=status/alert) whose drawn background is dark and marks the main action `.ntf-pri` (white, #0B0B0D text, hover #E5E5E5, focus ring white) and the rest `.ntf-sec`. The "A new version of Caravan is ready · Refresh" bar's button was #212529 with #111 text; now white. CSS: redesign/99 + 89 z's -notify-market.css.

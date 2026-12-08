@@ -50,15 +50,7 @@ html body .plt-skip, html body .spt-skip { color:#CBD5E1 !important; }
 .fxl-note { display:block; font-size:.75rem; opacity:.8; margin:4px 0; }
 .fxl-note .linkbtn { font-size:inherit; }
 
-/* Market: listings scroll left to right */
-html body .sp-rows-mk { display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important; overflow-x:auto !important; overflow-y:hidden !important; max-width:100%; min-width:0;
-  scroll-snap-type:x mandatory; gap:12px !important; padding:4px 2px 12px; overscroll-behavior-x:contain; scrollbar-width:thin; -webkit-overflow-scrolling:touch; }
-html body .sp-rows-mk > * { flex:0 0 min(78vw,280px) !important; width:min(78vw,280px) !important; max-width:none !important; scroll-snap-align:start; }
-html body .sp-rows-mk > .sp-empty, html body .sp-rows-mk > .nf-empty { flex:1 0 100% !important; width:auto !important; }
-.mk-rail { position:relative; }
-.mk-rail-btn { position:absolute; top:50%; transform:translateY(-50%); z-index:2; width:40px; height:40px; border-radius:50%; border:1px solid #CBD5E1; background:#F8FAFC; color:#0B0B0D; display:none; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.3); }
-.mk-rail-btn.prev { left:-6px; } .mk-rail-btn.next { right:-6px; }
-@media (hover:hover) and (min-width:760px) { .mk-rail-btn:not([hidden]) { display:inline-flex; } }
+
 .fx .flang-bar, .fx-disc .flang-bar { justify-content:flex-start; margin:8px 0 6px; }
 .disc-card .fxl-note { color:#F1F5F9; position:relative; z-index:2; }
 .disc-card .fxl-note .linkbtn { color:#F1F5F9; text-decoration:underline; }
@@ -71,5 +63,3 @@ html body :is(.sj-go, #ac-go, [data-authcta]) .sj-spin:not(#_x):not(#_y):not(#_z
 html body :is(.spt-next, .plt-next):not(#_x):not(#_y):not(#_z), html body :is(.spt-next, .plt-next) *:not(#_x):not(#_y):not(#_z) { color:#0B0B0D !important; }
 html body :is(.spt-next, .plt-next):not(#_x):not(#_y):not(#_z) { background:#F8FAFC !important; border:1px solid #CBD5E1 !important; }
 html body :is(.spt-back, .plt-back):not(#_x):not(#_y):not(#_z) { background:transparent !important; color:#F1F5F9 !important; border:1.5px solid #94A3B8 !important; }
-html body .sp-rows-mk:not(#_x):not(#_y):not(#_z) { display:flex !important; gap:12px !important; flex-direction:row !important; flex-wrap:nowrap !important; overflow-x:auto !important; overflow-y:hidden !important; }
-html body .sp-rows-mk:not(#_x):not(#_y):not(#_z) > *:not(#_x):not(#_y) { flex:0 0 min(78vw,280px) !important; width:min(78vw,280px) !important; max-width:none !important; grid-column:auto !important; }

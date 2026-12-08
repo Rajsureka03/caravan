@@ -10,7 +10,7 @@ declare me uuid := auth.uid(); v_id text := p_event->>'id'; t text := trim(coale
         st timestamptz := public.ev_ts(p_event->>'start'); en timestamptz := public.ev_ts(p_event->>'end');
         clean jsonb; cur public.student_events; sid uuid; ev public.events; sch integer;
         fmt text := coalesce(nullif(p_event->>'fmt', ''), 'in'); cat text := nullif(p_event->>'cat', '');
-        is_free boolean := coalesce((p_event->>'free')::boolean, true); price numeric; cap int; online text; reg text;
+        v_free boolean := coalesce((p_event->>'free')::boolean, true); price numeric; cap int; online text; reg text;
 begin
   if me is null then raise exception 'not_signed_in'; end if;
   if not public.event_can_publish() then raise exception 'not_school_email'; end if;
@@ -25,7 +25,7 @@ begin
   if fmt <> 'in' and online is null then raise exception 'bad_link'; end if;
   reg := nullif(left(trim(coalesce(p_event->>'reg_url', '')), 500), '');
   if reg is not null and reg !~ '^https://[^\s]+\.[^\s]+' then raise exception 'bad_link'; end if;
-  if not is_free then
+  if not v_free then
     price := round(coalesce((p_event->>'price')::numeric, 0), 2);
     if price < 1 or price > 500 then raise exception 'bad_price'; end if;
     if reg is null then raise exception 'paid_needs_link'; end if;
@@ -35,16 +35,16 @@ begin
   sch := coalesce(sch, public.places_school());
   clean := jsonb_strip_nulls(jsonb_build_object('id', v_id, 'title', t, 'start', st, 'end', en,
              'venue', case when fmt = 'virtual' then 'Online' else nullif(left(trim(coalesce(p_event->>'venue', '')), 200), '') end,
-             'desc', nullif(left(trim(coalesce(p_event->>'desc', '')), 1500), ''), 'free', is_free, 'price', price, 'capacity', cap,
+             'desc', nullif(left(trim(coalesce(p_event->>'desc', '')), 1500), ''), 'free', v_free, 'price', price, 'capacity', cap,
              'cat', cat, 'fmt', fmt, 'address', nullif(left(trim(coalesce(p_event->>'address', '')), 160), ''), 'online_url', online,
              'reg_url', reg, 'host_org', nullif(left(trim(coalesce(p_event->>'host_org', '')), 100), '')));
 
   -- the RSVP host row: whoever publishes an id first owns it, and nobody else can take it over
   insert into public.events (id, host_id, title, starts_at, venue, source, is_free, capacity)
-  values (v_id, me, t, st, clean->>'venue', 'caravan', is_free, cap) on conflict (id) do nothing;
+  values (v_id, me, t, st, clean->>'venue', 'caravan', v_free, cap) on conflict (id) do nothing;
   select * into ev from public.events where events.id = v_id for update;
   if ev.host_id is distinct from me then raise exception 'id_taken'; end if;
-  update public.events set title = t, starts_at = st, venue = clean->>'venue', is_free = is_free, capacity = cap, updated_at = now() where events.id = v_id;
+  update public.events set title = t, starts_at = st, venue = clean->>'venue', is_free = v_free, capacity = cap, updated_at = now() where events.id = v_id;
 
   select * into cur from public.student_events s where s.user_id = me and s.event->>'id' = v_id and s.status <> 'withdrawn'
    order by s.created_at desc limit 1 for update;

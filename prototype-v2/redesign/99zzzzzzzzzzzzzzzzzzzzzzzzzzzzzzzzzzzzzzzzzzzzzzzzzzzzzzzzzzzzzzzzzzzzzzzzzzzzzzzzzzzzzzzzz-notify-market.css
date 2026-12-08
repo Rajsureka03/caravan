@@ -1,0 +1,23 @@
+/* Pass 228 (Dec 8, 2026, Raj): bright primary actions on dark notifications; Market listings in one vertical column. */
+
+/* Dark notifications, toasts and banners: the main action is white with near-black text (about 19:1) */
+html body [data-ntfdark] .ntf-pri:not(#_x):not(#_y):not(#_z),
+html body .upd-bar .upd-go:not(#_x):not(#_y):not(#_z) {
+  background:#FFFFFF !important; color:#0B0B0D !important; border:1px solid #FFFFFF !important; font-weight:700 !important;
+  text-decoration:none !important; box-shadow:0 1px 2px rgba(0,0,0,.35) !important; opacity:1 !important; }
+html body [data-ntfdark] .ntf-pri:not(#_x):not(#_y):not(#_z) *, html body .upd-bar .upd-go:not(#_x):not(#_y):not(#_z) * { color:#0B0B0D !important; }
+html body [data-ntfdark] .ntf-pri:not(#_x):not(#_y):not(#_z):hover, html body .upd-bar .upd-go:not(#_x):not(#_y):not(#_z):hover { background:#E5E5E5 !important; border-color:#E5E5E5 !important; }
+html body [data-ntfdark] .ntf-pri:not(#_x):not(#_y):not(#_z):active, html body .upd-bar .upd-go:not(#_x):not(#_y):not(#_z):active { background:#D4D4D4 !important; transform:scale(.98); }
+html body [data-ntfdark] .ntf-pri:not(#_x):not(#_y):not(#_z):focus-visible, html body .upd-bar .upd-go:not(#_x):not(#_y):not(#_z):focus-visible { outline:2px solid #FFFFFF !important; outline-offset:3px !important; }
+html body [data-ntfdark] .ntf-pri:not(#_x):not(#_y):not(#_z):disabled { background:#A3A3A3 !important; border-color:#A3A3A3 !important; color:#171717 !important; cursor:not-allowed; transform:none; }
+/* the other buttons (Later, ✕, links) stay quiet but readable */
+html body [data-ntfdark] .ntf-sec:not(#_x):not(#_y) { color:#E5E5E5 !important; }
+html body .upd-bar .upd-x:not(#_x):not(#_y) { color:#D4D4D4 !important; }
+html body [data-ntfdark] .ntf-sec:not(#_x):not(#_y):focus-visible, html body .upd-bar .upd-x:not(#_x):not(#_y):focus-visible { outline:2px solid #FFFFFF !important; outline-offset:2px !important; }
+
+/* Market: one clean vertical column, no sideways scrolling */
+html body .sp-rows-mk:not(#_x):not(#_y):not(#_z) { display:flex !important; flex-direction:column !important; flex-wrap:nowrap !important; gap:12px !important;
+  overflow:visible !important; max-width:720px !important; margin-inline:auto !important; width:100% !important; }
+html body .sp-rows-mk:not(#_x):not(#_y):not(#_z) > * { width:100% !important; max-width:100% !important; flex:0 0 auto !important; min-width:0; }
+html body .sp-view.mkv-all .sp-scroll, html body .sp-view .sp-scroll:has(.sp-rows-mk) { overflow-x:hidden !important; }
+html body [data-ntfdark] .ntf-sec:is([aria-label="Close" i],[aria-label="Dismiss" i],[aria-label="Later" i],[aria-label="Not now" i],[aria-label="Hide" i]):not(#_x):not(#_y) { background:transparent !important; border-color:transparent !important; }

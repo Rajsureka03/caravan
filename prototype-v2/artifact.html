@@ -16417,15 +16417,7 @@ html body .plt-skip, html body .spt-skip { color:#CBD5E1 !important; }
 .fxl-note { display:block; font-size:.75rem; opacity:.8; margin:4px 0; }
 .fxl-note .linkbtn { font-size:inherit; }
 
-/* Market: listings scroll left to right */
-html body .sp-rows-mk { display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important; overflow-x:auto !important; overflow-y:hidden !important; max-width:100%; min-width:0;
-  scroll-snap-type:x mandatory; gap:12px !important; padding:4px 2px 12px; overscroll-behavior-x:contain; scrollbar-width:thin; -webkit-overflow-scrolling:touch; }
-html body .sp-rows-mk > * { flex:0 0 min(78vw,280px) !important; width:min(78vw,280px) !important; max-width:none !important; scroll-snap-align:start; }
-html body .sp-rows-mk > .sp-empty, html body .sp-rows-mk > .nf-empty { flex:1 0 100% !important; width:auto !important; }
-.mk-rail { position:relative; }
-.mk-rail-btn { position:absolute; top:50%; transform:translateY(-50%); z-index:2; width:40px; height:40px; border-radius:50%; border:1px solid #CBD5E1; background:#F8FAFC; color:#0B0B0D; display:none; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.3); }
-.mk-rail-btn.prev { left:-6px; } .mk-rail-btn.next { right:-6px; }
-@media (hover:hover) and (min-width:760px) { .mk-rail-btn:not([hidden]) { display:inline-flex; } }
+
 .fx .flang-bar, .fx-disc .flang-bar { justify-content:flex-start; margin:8px 0 6px; }
 .disc-card .fxl-note { color:#F1F5F9; position:relative; z-index:2; }
 .disc-card .fxl-note .linkbtn { color:#F1F5F9; text-decoration:underline; }
@@ -16438,8 +16430,31 @@ html body :is(.sj-go, #ac-go, [data-authcta]) .sj-spin:not(#_x):not(#_y):not(#_z
 html body :is(.spt-next, .plt-next):not(#_x):not(#_y):not(#_z), html body :is(.spt-next, .plt-next) *:not(#_x):not(#_y):not(#_z) { color:#0B0B0D !important; }
 html body :is(.spt-next, .plt-next):not(#_x):not(#_y):not(#_z) { background:#F8FAFC !important; border:1px solid #CBD5E1 !important; }
 html body :is(.spt-back, .plt-back):not(#_x):not(#_y):not(#_z) { background:transparent !important; color:#F1F5F9 !important; border:1.5px solid #94A3B8 !important; }
-html body .sp-rows-mk:not(#_x):not(#_y):not(#_z) { display:flex !important; gap:12px !important; flex-direction:row !important; flex-wrap:nowrap !important; overflow-x:auto !important; overflow-y:hidden !important; }
-html body .sp-rows-mk:not(#_x):not(#_y):not(#_z) > *:not(#_x):not(#_y) { flex:0 0 min(78vw,280px) !important; width:min(78vw,280px) !important; max-width:none !important; grid-column:auto !important; }
+
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-notify-market.css */
+/* Pass 228 (Dec 8, 2026, Raj): bright primary actions on dark notifications; Market listings in one vertical column. */
+
+/* Dark notifications, toasts and banners: the main action is white with near-black text (about 19:1) */
+html body [data-ntfdark] .ntf-pri:not(#_x):not(#_y):not(#_z),
+html body .upd-bar .upd-go:not(#_x):not(#_y):not(#_z) {
+  background:#FFFFFF !important; color:#0B0B0D !important; border:1px solid #FFFFFF !important; font-weight:700 !important;
+  text-decoration:none !important; box-shadow:0 1px 2px rgba(0,0,0,.35) !important; opacity:1 !important; }
+html body [data-ntfdark] .ntf-pri:not(#_x):not(#_y):not(#_z) *, html body .upd-bar .upd-go:not(#_x):not(#_y):not(#_z) * { color:#0B0B0D !important; }
+html body [data-ntfdark] .ntf-pri:not(#_x):not(#_y):not(#_z):hover, html body .upd-bar .upd-go:not(#_x):not(#_y):not(#_z):hover { background:#E5E5E5 !important; border-color:#E5E5E5 !important; }
+html body [data-ntfdark] .ntf-pri:not(#_x):not(#_y):not(#_z):active, html body .upd-bar .upd-go:not(#_x):not(#_y):not(#_z):active { background:#D4D4D4 !important; transform:scale(.98); }
+html body [data-ntfdark] .ntf-pri:not(#_x):not(#_y):not(#_z):focus-visible, html body .upd-bar .upd-go:not(#_x):not(#_y):not(#_z):focus-visible { outline:2px solid #FFFFFF !important; outline-offset:3px !important; }
+html body [data-ntfdark] .ntf-pri:not(#_x):not(#_y):not(#_z):disabled { background:#A3A3A3 !important; border-color:#A3A3A3 !important; color:#171717 !important; cursor:not-allowed; transform:none; }
+/* the other buttons (Later, ✕, links) stay quiet but readable */
+html body [data-ntfdark] .ntf-sec:not(#_x):not(#_y) { color:#E5E5E5 !important; }
+html body .upd-bar .upd-x:not(#_x):not(#_y) { color:#D4D4D4 !important; }
+html body [data-ntfdark] .ntf-sec:not(#_x):not(#_y):focus-visible, html body .upd-bar .upd-x:not(#_x):not(#_y):focus-visible { outline:2px solid #FFFFFF !important; outline-offset:2px !important; }
+
+/* Market: one clean vertical column, no sideways scrolling */
+html body .sp-rows-mk:not(#_x):not(#_y):not(#_z) { display:flex !important; flex-direction:column !important; flex-wrap:nowrap !important; gap:12px !important;
+  overflow:visible !important; max-width:720px !important; margin-inline:auto !important; width:100% !important; }
+html body .sp-rows-mk:not(#_x):not(#_y):not(#_z) > * { width:100% !important; max-width:100% !important; flex:0 0 auto !important; min-width:0; }
+html body .sp-view.mkv-all .sp-scroll, html body .sp-view .sp-scroll:has(.sp-rows-mk) { overflow-x:hidden !important; }
+html body [data-ntfdark] .ntf-sec:is([aria-label="Close" i],[aria-label="Dismiss" i],[aria-label="Later" i],[aria-label="Not now" i],[aria-label="Hide" i]):not(#_x):not(#_y) { background:transparent !important; border-color:transparent !important; }
 
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
@@ -24528,10 +24543,27 @@ function mkrDecorate() {
     mkrSync(r);
   });
 }
-new MutationObserver(() => { if (MKRL.t) return; MKRL.t = setTimeout(() => { MKRL.t = 0; mkrDecorate(); }, 120); }).observe(document.documentElement, { childList: true, subtree: true });
+// Pass 228 (Dec 8, 2026, Raj): the Market went back to one vertical column, so the sideways rail is off.
+
 addEventListener('resize', () => document.querySelectorAll('.sp-rows-mk[data-mkr]').forEach(mkrSync));
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.mk-rail-btn'); if (!b) return; e.preventDefault();
   const r = b.parentElement.querySelector('.sp-rows-mk'); if (r) r.scrollBy({ left: +b.dataset.mkr * r.clientWidth * .9, behavior: RM ? 'auto' : 'smooth' }); });
+// Pass 228 (Dec 8, 2026, Raj): every notification, toast or banner that sits on a dark surface gets a bright primary
+// action (white button, near-black text), so "Refresh" and friends stand out. Checked by the colour actually drawn.
+const NTF = { t: 0 };
+const NTF_SEL = '.upd-bar, .xr-bar, .xr-banner, .cf-banner, .cwc-nudge, .xa-nudge, .toast, [role="status"], [role="alert"], [role="alertdialog"]';
+function ntfBg(el) { for (let e = el; e && e !== document.documentElement; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor, m = c.match(/[\d.]+/g); if (m && (m.length < 4 || +m[3] > .5)) return m.slice(0, 3).map(Number); } return [255, 255, 255]; }
+const ntfLum = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+function ntfDecorate() {
+  document.querySelectorAll(NTF_SEL).forEach(box => {
+    if (box.closest('.sp-view, .evd, .cf-list, form') && !box.matches('.upd-bar, .xr-bar, .xr-banner, .cf-banner, .cwc-nudge, .xa-nudge, .toast')) return;   // page content, not a notification
+    const btns = [...box.querySelectorAll('button, a.btn, a[class*="-go"], a[class*="pri"]')].filter(b => b.offsetParent !== null || box.matches('.upd-bar')); if (!btns.length) return;
+    const dark = ntfLum(ntfBg(box)) < .18; box.toggleAttribute('data-ntfdark', dark); if (!dark) return;
+    const close = b => /^(close|dismiss|later|not now|hide)$/i.test((b.getAttribute('aria-label') || '').trim()) || /^[✕×x]$/i.test(b.textContent.trim()) || b.matches('.linkbtn, .rd-link, .sp-link');
+    const pri = btns.find(b => !close(b)); btns.forEach(b => { b.classList.toggle('ntf-pri', b === pri); b.classList.toggle('ntf-sec', b !== pri); });
+  });
+}
+new MutationObserver(() => { if (NTF.t) return; NTF.t = setTimeout(() => { NTF.t = 0; ntfDecorate(); }, 150); }).observe(document.documentElement, { childList: true, subtree: true });
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
   return `<div class="wlbar"><label class="wl"><span>Write in</span><select data-wlsel="${ctx}" aria-label="Language to write in">${wlOptions(c, sugg)}</select></label>${ctx === 'msg' ? `<label class="wl"><span>Read in</span><select data-rdsel aria-label="Language you read messages in">${wlOptions(readLang(), sugg)}</select></label>` : ''}
     ${wlLatin(c) || ctx === 'msg' ? '' : `<button type="button" class="btn small ghost wlconv" data-wlconv="${ctx}">Convert to ${esc(wlNative(c))}</button>`}</div>
@@ -27742,7 +27774,7 @@ function spItemCard(it, i) {   // Pass 158: Feed card shell
     side: (it.free ? 'Free' : '$' + esc(String(it.p))) + (it.was ? ` <s>$${esc(String(it.was))}</s>` : ''),
     body: body ? esc(body) : '', extra: nfWhy(it),
     media: ph ? { img: esc(ph), label: spPhotoEx(it) ? 'Example photo' : '' } : null,
-    pills: [it.cond ? esc(it.cond) : '', esc(cat), it.area ? esc(it.area) : 'Near campus', mine ? { t: it.status === 'pending' ? 'In review' : it.status === 'changes' ? 'Needs changes' : 'Your listing', k: 'st' } : ''],
+    pills: [it.cond ? esc(it.cond) : '', esc(cat), it.area ? esc(it.area) : 'Near campus', (() => { const t = Date.parse(it.created || it.created_at || '') || 0, g = t ? spAgo(t) : ''; return g ? 'Listed ' + (g === 'now' ? 'just now' : /\d[mhd]$/.test(g) ? g + ' ago' : g) : ''; })(), mine ? { t: it.status === 'pending' ? 'In review' : it.status === 'changes' ? 'Needs changes' : 'Your listing', k: 'st' } : ''],
     acts: mine ? '' : `<button type="button" class="fc-btn pri" data-spmsg="${i}">Message</button>` });
 }
 // Pass 209 (Dec 7, 2026, Raj): Food & Nightlife cards lead with a real photo of the spot's food (Google Places when
