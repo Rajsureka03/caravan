@@ -1,0 +1,7 @@
+/* Pass 211 (Dec 7, 2026, Raj): Create account / Sign in / Sign up buttons: white text on their dark fill, every state.
+   (The text was #111 on #212529 — nearly invisible.) Backgrounds are left exactly as they were. */
+html body :is(.sj-go, #ac-go, .sj2 .sj-go, [data-authcta]):not(#_x):not(#_y),
+html body :is(.sj-go, #ac-go, [data-authcta]):is(:hover, :focus-visible, :active, :disabled):not(#_x):not(#_y),
+html body :is(.sj-go, #ac-go, [data-authcta]) *:not(#_x):not(#_y){color:#FFFFFF!important}
+html body :is(.sj-go, #ac-go, [data-authcta]):focus-visible:not(#_x):not(#_y){outline:2px solid #212529!important;outline-offset:3px!important}
+html body :is(.sj-go, #ac-go, [data-authcta]) .sj-spin:not(#_x):not(#_y){border-color:rgba(255,255,255,.35)!important;border-top-color:#FFFFFF!important}

@@ -2176,6 +2176,20 @@ async function sbPushNow() {   // Dec 2, 2026: create/update this member's row n
 }
 // Nov 29, 2026 (Raj): signing up or logging in always starts in dark mode (members can switch to Light in Profile › Appearance)
 const darkOnSignIn = () => { try { if (window.caravanTheme) caravanTheme.set('dark'); } catch (x) {} };
+// Pass 211 (Dec 7, 2026, Raj): one sign-out for every Sign out / Log out button. Ends the Supabase session (on the
+// server, and on this device even when offline), removes the saved session from storage, clears this member's data on
+// the device, and reloads on the log-in screen, so a reload or a new tab never signs them back in by itself.
+async function caravanSignOut(msg) {
+  try { memberReset(); } catch (x) {} try { SP.menu = false; } catch (x) {}
+  S.loggedIn = false; try { store.set('loggedIn', false); save(); } catch (x) {}
+  const sb = typeof SITE === 'function' ? SITE() : null;
+  if (sb) { let ok = false; try { const r = await sb.auth.signOut(); ok = !(r && r.error); } catch (x) {}
+    if (!ok) { try { await sb.auth.signOut({ scope: 'local' }); } catch (x) {} } }
+  try { Object.keys(localStorage).forEach(k => { if (/^sb-.*-auth-token(-code-verifier)?$/.test(k)) localStorage.removeItem(k); }); } catch (x) {}
+  try { sessionStorage.setItem('caravan2.bye', msg || 'Signed out.'); } catch (x) {}
+  location.replace(location.pathname + '#login'); setTimeout(() => location.reload(), 30);
+}
+(() => { try { const m = sessionStorage.getItem('caravan2.bye'); if (m) { sessionStorage.removeItem('caravan2.bye'); setTimeout(() => { try { toast(m); } catch (x) {} }, 600); } } catch (x) {} })();
 async function sbSignedIn(user) {   // after log-in (or a saved session): this member's account + details on this device
   await tfaGate();   // Pass 194: two-step sign-in, when it's on for this member
   if (S.account && ((S.account.uid && S.account.uid !== user.id) || (S.account.email && user.email && S.account.email !== user.email))) { memberReset(); avStash(); avClear(); avReload('#home'); return; }   // Dec 1, 2026: another member was here: start clean
@@ -3124,7 +3138,7 @@ async function siteJoin(email, p, err, fullName) {
     if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { err.innerHTML = 'There’s already a Caravan account for this email. <a href="#login">Log in</a> with your password, or with the Google button if you signed up with Google.'; return; }
     const prof = S.origin ? acProfile() : null;
     S.account = { email, name: nm, created: new Date().toISOString(), langs: [], about: '', looking: [], profile: prof, uid: data.user ? data.user.id : null, tourDue: true };
-    if (data.session) { await sbSignedIn(data.user); await sbPushNow(); store.set('joined', { email, p: null, at: Date.now() }); try { await sb.auth.signOut(); } catch (x) {} S.loggedIn = false; save(); toast('Your Caravan account is ready. Log in to continue.'); location.hash = '#login'; return; }   // Dec 2, 2026 (Raj): new accounts go to Log in
+    if (data.session) { await sbSignedIn(data.user); await sbPushNow(); store.set('joined', null); save(); toast('Welcome to Caravan, ' + (S.account.name || 'friend') + '.'); location.hash = !setupDone() ? '#start' : (S.after || '#home'); S.after = null; return; }   // Pass 211 (Dec 7, 2026, Raj): new accounts go straight into the app; the session is kept (was: signed out to Log in, Dec 2)
     S.loggedIn = false; save();   // email confirmation is on: they confirm, then log in on any device
     const box = $('#acct'); box.innerHTML = `<div class="sheet" role="status" style="display:flex;flex-direction:column;gap:10px"><b style="font-size:1.25rem">Check your email</b><p style="margin:0">We sent a link to <b>${esc(email)}</b>. Open it to confirm your account, then log in.</p><a class="btn" href="#login">Go to log in</a></div>`;
   } catch (x) { err.textContent = 'Couldn’t reach Caravan. Check your internet connection and try again.'; }
@@ -3227,9 +3241,9 @@ async function ssoBack(sso, ses) {   // back from Google/Apple/Facebook. Returns
     if (!S.photo && /^https:\/\//.test(meta.avatar_url || meta.picture || '')) S.photo = meta.avatar_url || meta.picture;
     S.account.via = sso.p; if (!S.account.pledged) S.account.tourDue = true; save();
     if (!(await sbPushNow())) { toast('Your ' + n + ' sign-in worked, but Caravan couldn’t save your new account. Please try again in a minute.'); history.replaceState(null, '', location.pathname + '#start'); return true; }
-    store.set('joined', { email: u.email, p: sso.p, at: Date.now() });
-    try { await SITE().auth.signOut(); } catch (x) {} S.loggedIn = false; store.set('loggedIn', false);
-    history.replaceState(null, '', location.pathname + '#login'); toast('Your Caravan account is ready. Log in to continue.'); return true;
+    store.set('joined', null);   // Pass 211: stay signed in and go straight into the app
+    toast('Welcome to Caravan, ' + S.account.name + '.');
+    history.replaceState(null, '', location.pathname + (!setupDone() ? '#start' : (S.after || '#home'))); S.after = null; return true;
   }
   await sbSignedIn(u); store.set('joined', null);
   toast('Welcome back, ' + S.account.name + '.');
@@ -12170,7 +12184,7 @@ document.addEventListener('click', async e => {
   e.preventDefault(); const a = t.dataset.tfg; if (TFG.busy) return;
   if (a === 'rc') { TFG.rc = true; TFG.err = ''; tfgPaint(); return; }
   if (a === 'back') { TFG.rc = false; TFG.err = ''; tfgPaint(); return; }
-  if (a === 'signout') { try { memberReset(); } catch (x) {} S.loggedIn = false; save(); try { await SITE().auth.signOut(); } catch (x) {} location.hash = '#login'; location.reload(); return; }
+  if (a === 'signout') { await caravanSignOut(); return; }   // Pass 211
   TFG.busy = true; t.disabled = true;
   try {
     if (a === 'send') { await tfgSend(); return; }
@@ -13764,9 +13778,7 @@ document.addEventListener('pointerdown', e => {   // runs before any click handl
 document.addEventListener('click', e => {   // the header account menu's Log out (its clicks never reached the page's logout handler)
   const t = e.target.closest && e.target.closest('.sp-menu [data-logout]'); if (!t) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  memberReset(); SP.menu = false; S.loggedIn = false; save();
-  try { if (SITE()) SITE().auth.signOut().catch(() => {}); } catch (x) {}
-  toast('Logged out.'); location.hash = '#login';
+  caravanSignOut('Logged out.');   // Pass 211: waits for the session to end, then reloads on Log in
 }, true);
 
 // ===== Event registrations follow the member (Dec 1, 2026, Raj) =====
@@ -21242,7 +21254,7 @@ function bindApp() {
     if (t.dataset.reg) { regOpen(t.dataset.reg, t); return; }
     if (t.dataset.checkin) { checkIn(t.dataset.checkin); const y = scrollY; appPage(location.hash.replace('#', '') || 'events'); scrollTo(0, y); }
     if (t.dataset.look) { const L = S.account.looking = S.account.looking || [], k = L.indexOf(t.dataset.look); if (k >= 0) L.splice(k, 1); else L.push(t.dataset.look); save(); t.setAttribute('aria-pressed', String(k < 0)); }
-    if (t.hasAttribute('data-logout')) { memberReset(); S.loggedIn = false; save(); if (SITE()) SITE().auth.signOut().catch(() => {}); toast('Logged out.'); location.hash = '#login'; }
+    if (t.hasAttribute('data-logout')) { caravanSignOut('Logged out.'); }   // Pass 211
     if (t.hasAttribute('data-rmphoto')) { S.photo = null; save(); appPage('profile'); }
     if (t.hasAttribute('data-verify')) { const sv = document.getElementById('schoolv'); if (sv) { sv.scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' }); const i = sv.querySelector('input'); if (i) i.focus({ preventScroll: true }); } else location.hash = '#profile'; }
     if (t.hasAttribute('data-resetpp')) { S.stamps = []; save(); appPage('events'); }

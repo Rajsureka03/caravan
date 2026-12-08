@@ -23,7 +23,7 @@ inject = tag + '''
 (function () {
   window.CARAVAN_RECOVERY = /type=recovery/.test(location.hash + location.search);   // back from a reset-password email (read before supabase-js clears the link)
   var sb = null;
-  try { sb = window.supabase.createClient('https://javznbuiujiywzavssiw.supabase.co', 'sb_publishable_DSOfwJHKa3wuzWqID9OA8g_7U5fsH1l'); } catch (e) {}
+  try { sb = window.supabase.createClient('https://javznbuiujiywzavssiw.supabase.co', 'sb_publishable_DSOfwJHKa3wuzWqID9OA8g_7U5fsH1l', { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });   /* Pass 211: returning members stay signed in (explicit; these are supabase-js's defaults) */ } catch (e) {}
   if (sb) sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') window.CARAVAN_RECOVERY = true; });   // either link format
   window.CARAVAN_SITE = { sb: sb };
   window.CARAVAN_CAMERA = location.origin + '/camera.html';

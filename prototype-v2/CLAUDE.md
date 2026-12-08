@@ -451,3 +451,9 @@
 - /api/place-media?dish=<dish|cuisine|category> (placeMedia.ts handleDish/fromDish, commonsPhoto factored out): Wikipedia article lead image, Commons free licence, food check, credit "Representative photo · author", cached 7 d.
 - foodDishTiers(order, cuisine, kind): must-order dish → category map (FOOD_CAT_DISH) / "<cuisine>" + "<cuisine> cuisine" → Cocktail / Fast food. Used after the place photo in fcFoodMedia (data-fbs + fcFoodNext) and dfdMedia. Load listener sets alt "Representative photo of X, not from <place>". Typographic card only if every photo fails.
 - Market .mkv: inline-grid 1fr 1fr, width max-content; pills inline-flex centred, height 36, line-height 1 → both 166 px, labels centred (tpill.py).
+
+## Pass 211 (Dec 7) — auth: white button text, straight-in after sign-up, one clean sign-out
+- redesign/(79 z)-auth-buttons.css: .sj-go / #ac-go (Create account, Sign in) text #FFF in all states (was #111 on #212529), white spinner. Text links "Sign in"/"Sign up" (no fill) unchanged.
+- siteJoin with a session and new SSO members now STAY signed in and go to #start/#home (reverses Dec 2 "new accounts go to Log in").
+- caravanSignOut(msg): memberReset, loggedIn false, await signOut (scope local fallback), remove sb-*-auth-token keys, reload on #login, toast after reload. Used by the account action 'signout', [data-logout], and the header menu.
+- caravan-site/build.sh createClient passes auth { persistSession, autoRefreshToken, detectSessionInUrl } explicitly. Test ~/t/t211.py.
