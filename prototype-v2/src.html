@@ -9830,6 +9830,125 @@ document.addEventListener('visibilitychange', () => {
 // stages set by employers (Caravan-posted roles) or on another device show up without a reload
 setInterval(() => { if (!document.hidden && document.getElementById('jb3')) { try { cvJobsSync(); } catch (x) {} } }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('jb3')) { try { CV.jtAt = 0; cvJobsSync(true); } catch (x) {} } });
+// ===== Pass 231 (Dec 8, 2026, Raj): Profile › Settings › Communication and Invitations =====
+// Communication: Email, Mobile number and WhatsApp are separate channels. The dropdown only picks which one you're
+// editing; each has its own switch, number/address and Save, and saving one never changes the others (comm_channels,
+// sql/231; on this device until that's run). Invitations: Share link (copy / share sheet), Text message (Edge Function
+// invite-sms; while Caravan's texting is off it opens your Messages app with the invite) and Email (Edge Function
+// event-mail "app_invite", the same sender as before).
+const CM_CH = [['email', 'Email'], ['sms', 'Mobile number'], ['wa', 'WhatsApp']];
+const CM = { sel: 'email', d: null, srv: null, busy: false, err: {}, ok: '' };
+const IV = { mode: 'link', busy: false, err: '', ok: '' };
+const cmNorm = v => { let n = String(v || '').replace(/[\s().-]/g, ''); if (/^\d{10}$/.test(n)) n = '+1' + n; if (/^1\d{10}$/.test(n)) n = '+' + n; return n; };
+const cmPhoneOk = n => /^\+[1-9]\d{7,14}$/.test(n);
+function cmData() {
+  if (!CM.d) { const L = store.get('commCh', null) || {}, A = S.account || {}; let ph = ''; try { ph = msgiSavedPhone() || ''; } catch (x) {}
+    CM.d = { email_on: !!L.email_on, email: L.email || A.email || '', sms_on: !!L.sms_on, sms_phone: L.sms_phone || ph || '', wa_on: !!L.wa_on, wa_phone: L.wa_phone || '' }; }
+  return CM.d;
+}
+const cmState = k => { const d = cmData(), on = d[k + '_on'], v = k === 'email' ? d.email : d[k + '_phone']; return on && v ? 'on' : 'off'; };
+function cmSec() {
+  const d = cmData(), k = CM.sel, on = !!d[k + '_on'], val = k === 'email' ? d.email : d[k + '_phone'], st = c => cmState(c);
+  const field = k === 'email'
+    ? `<label class="cm-f" for="cm-val">Email address<input id="cm-val" type="email" inputmode="email" autocomplete="email" maxlength="254" value="${esc(val || '')}" placeholder="you@school.edu" aria-describedby="cm-err"></label>`
+    : `<label class="cm-f" for="cm-val">${k === 'sms' ? 'Mobile number' : 'WhatsApp number'}<input id="cm-val" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="${esc(val || '')}" placeholder="+1 404 555 1234" aria-describedby="cm-err"></label>
+       ${k === 'wa' && d.sms_phone && d.sms_phone !== d.wa_phone ? `<button type="button" class="cm-link" data-cmcopy>Use my mobile number (${esc(d.sms_phone)})</button>` : ''}`;
+  return `<section class="sheet cm-sec" id="cm-sec" aria-labelledby="cm-h"><div class="cm-head"><h2 id="cm-h">Communication</h2><p>Where Caravan sends your updates. Turn on as many as you like.</p></div>
+    <ul class="cm-status" aria-label="Your update channels">${CM_CH.map(([c, n]) => `<li><span class="cm-badge ${st(c)}"><i aria-hidden="true"></i>${esc(n)} · ${st(c) === 'on' ? 'On' : 'Off'}</span></li>`).join('')}</ul>
+    <label class="cm-f" for="cm-ch">Channel<select id="cm-ch" data-cmsel>${CM_CH.map(([c, n]) => `<option value="${c}"${c === k ? ' selected' : ''}>${esc(n)}${st(c) === 'on' ? ' (on)' : ''}</option>`).join('')}</select></label>
+    <div class="cm-panel" role="group" aria-label="${esc(CM_CH.find(x => x[0] === k)[1])} settings">
+      <label class="cm-sw"><input type="checkbox" id="cm-on" role="switch"${on ? ' checked' : ''}><span class="cm-track" aria-hidden="true"></span><span>Send me updates by ${k === 'email' ? 'email' : k === 'sms' ? 'text message' : 'WhatsApp'}</span></label>
+      ${field}
+      ${k !== 'email' ? `<p class="cm-note">${k === 'sms' ? 'Caravan will text this number once text updates launch.' : 'Caravan will message this number on WhatsApp once WhatsApp updates launch.'}</p>` : ''}
+      <p class="cm-err" id="cm-err" role="alert">${esc(CM.err[k] || '')}</p>
+      <div class="cm-acts"><button type="button" class="cm-save" data-cmsave${CM.busy ? ' disabled aria-busy="true"' : ''}>${CM.busy ? 'Saving…' : 'Save'}</button><span class="cm-ok" role="status">${esc(CM.ok)}</span></div>
+    </div></section>`;
+}
+function cmPaint(focusSel) { const el = document.getElementById('cm-sec'); if (!el) return; el.outerHTML = cmSec(); const f = focusSel && document.querySelector(focusSel); if (f) f.focus({ preventScroll: true }); }
+async function cmLoad() {
+  const sb = SITE(); if (!sb || !memberUid() || CM.srv !== null) return;
+  try { const r = await sb.from('comm_channels').select('email_on,email,sms_on,sms_phone,wa_on,wa_phone').eq('user_id', memberUid()).maybeSingle();
+    if (r.error) { CM.srv = false; return; } CM.srv = true;
+    if (r.data) { const d = cmData(); Object.keys(r.data).forEach(x => { if (r.data[x] != null) d[x] = r.data[x]; }); store.set('commCh', d); cmPaint(); }
+  } catch (x) { CM.srv = false; }
+}
+async function cmSave() {
+  const k = CM.sel, d = cmData(), on = !!(document.getElementById('cm-on') || {}).checked, raw = ((document.getElementById('cm-val') || {}).value || '').trim();
+  CM.err[k] = ''; CM.ok = '';
+  let v = raw;
+  if (k === 'email') { v = raw.toLowerCase(); if ((on || v) && !emailOk(v)) { CM.err[k] = 'Enter a full email address, like you@school.edu.'; cmPaint('#cm-val'); return; } }
+  else { v = cmNorm(raw); if ((on || raw) && !cmPhoneOk(v)) { CM.err[k] = 'Enter the full number with country code, like +1 404 555 1234.'; cmPaint('#cm-val'); return; } }
+  const patch = k === 'email' ? { email_on: on, email: v || null } : k === 'sms' ? { sms_on: on, sms_phone: v || null } : { wa_on: on, wa_phone: v || null };
+  const prev = Object.assign({}, d); Object.assign(d, patch); store.set('commCh', d);
+  const sb = SITE(); let local = !sb || !memberUid() || CM.srv === false;
+  if (!local) { CM.busy = true; cmPaint();
+    try { const r = await sb.from('comm_channels').upsert(Object.assign({ user_id: memberUid() }, patch), { onConflict: 'user_id' });
+      if (r.error) { if (/comm_channels|relation|does not exist|PGRST205/i.test(r.error.message || r.error.code || '')) { CM.srv = false; local = true; } else throw r.error; } else CM.srv = true;
+    } catch (x) { Object.assign(d, prev); store.set('commCh', d); CM.busy = false; CM.err[k] = 'Couldn’t save. Check your connection and try again. Nothing was changed.'; cmPaint('#cm-val'); return; }
+    CM.busy = false; }
+  const n = CM_CH.find(x => x[0] === k)[1];
+  CM.ok = (on ? n + ' is on' : n + ' is off') + (local ? ' · saved on this device' : ' · saved'); cmPaint('[data-cmsave]');
+  setTimeout(() => { if (CM.ok) { CM.ok = ''; const o = document.querySelector('#cm-sec .cm-ok'); if (o) o.textContent = ''; } }, 4000);
+}
+function ivSec() {
+  const m = IV.mode, url = inviteUrl();
+  const body = m === 'link'
+    ? `<div class="iv-row"><input id="iv-url" readonly value="${esc(url)}" aria-label="Your invite link"><button type="button" class="iv-btn" data-ivcopy>Copy link</button></div>
+       ${navigator.share ? '<button type="button" class="cm-link" data-ivshare>Share with another app</button>' : ''}`
+    : m === 'sms'
+    ? `<label class="cm-f" for="iv-to">Their mobile number<input id="iv-to" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="+1 404 555 1234" aria-describedby="iv-err"></label>
+       <label class="cm-f" for="iv-msg">Message <span class="cm-opt">(optional)</span><textarea id="iv-msg" rows="2" maxlength="300" placeholder="Join me on Caravan, the community for international students."></textarea></label>
+       <div class="cm-acts"><button type="button" class="iv-btn" data-ivsend${IV.busy ? ' disabled aria-busy="true"' : ''}>${IV.busy ? 'Sending…' : 'Send text invite'}</button></div>`
+    : `<label class="cm-f" for="iv-to">Their email address<input id="iv-to" type="email" inputmode="email" autocomplete="off" maxlength="254" placeholder="friend@school.edu" aria-describedby="iv-err"></label>
+       <div class="cm-acts"><button type="button" class="iv-btn" data-ivsend${IV.busy ? ' disabled aria-busy="true"' : ''}>${IV.busy ? 'Sending…' : 'Send email invite'}</button></div>`;
+  return `<section class="sheet cm-sec iv-sec" id="iv-sec" aria-labelledby="iv-h"><div class="cm-head"><h2 id="iv-h">Invitations</h2><p>Caravan is invite-only. Invite people you trust.</p></div>
+    <label class="cm-f" for="iv-mode">Invite by<select id="iv-mode" data-ivmode>${[['link', 'Share link'], ['sms', 'Text message'], ['email', 'Email address']].map(([v, n]) => `<option value="${v}"${v === m ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+    <div class="cm-panel">${body}<p class="cm-err" id="iv-err" role="alert">${esc(IV.err)}</p><p class="cm-ok iv-ok" role="status">${esc(IV.ok)}</p></div></section>`;
+}
+function ivPaint(focusSel) { const el = document.getElementById('iv-sec'); if (!el) return; el.outerHTML = ivSec(); const f = focusSel && document.querySelector(focusSel); if (f) f.focus({ preventScroll: true }); }
+async function ivSend() {
+  const m = IV.mode, i = document.getElementById('iv-to'), raw = (i && i.value || '').trim(); IV.err = ''; IV.ok = '';
+  const sb = SITE(), keep = v => setTimeout(() => { const x = document.getElementById('iv-to'); if (x && v != null) x.value = v; }, 0);
+  if (m === 'email') {
+    const v = raw.toLowerCase(); if (!emailOk(v)) { IV.err = 'Enter their full email address, like friend@school.edu.'; ivPaint('#iv-to'); keep(raw); return; }
+    if (S.account && v === String(S.account.email || '').toLowerCase()) { IV.err = 'That’s your own email. Use a different address.'; ivPaint('#iv-to'); keep(raw); return; }
+    if (!sb || !memberUid()) { invOpen('mailto:' + v + '?subject=' + encodeURIComponent('Join me on Caravan') + '&body=' + encodeURIComponent(invMsg())); IV.ok = 'Opened in your email app. Tap Send.'; ivPaint(); return; }
+    IV.busy = true; ivPaint(); keep(raw);
+    let j = {}; try { const r = await sb.functions.invoke('event-mail', { body: { action: 'app_invite', to: v, link: inviteUrl() } }); j = r.data || {}; if (r.error && r.error.context && r.error.context.json) j = await r.error.context.json().catch(() => ({})); } catch (x) {}
+    IV.busy = false;
+    const M = { own_email: 'That’s your own email. Use a different address.', already_invited: 'You already invited ' + v + ' this week.', daily_limit: 'That’s 10 email invites today. Share your link to invite more.', opted_out: v + ' has asked not to get Caravan emails.', bad_email: 'Enter their full email address, like friend@school.edu.' };
+    if (j.ok) { IV.ok = 'Invite sent to ' + v + '.'; ivPaint('[data-ivsend]'); toast('Invite sent.'); return; }
+    if (M[j.code]) { IV.err = M[j.code]; ivPaint('#iv-to'); keep(raw); return; }
+    IV.err = 'Couldn’t send it right now. Try again, or share your link.'; ivPaint('#iv-to'); keep(raw); return;
+  }
+  const n = cmNorm(raw); if (!cmPhoneOk(n)) { IV.err = 'Enter the full number with country code, like +1 404 555 1234.'; ivPaint('#iv-to'); keep(raw); return; }
+  const msg = ((document.getElementById('iv-msg') || {}).value || '').trim().slice(0, 300);
+  let j = {};
+  if (sb && memberUid()) { IV.busy = true; ivPaint(); keep(raw);
+    try { const r = await sb.functions.invoke('invite-sms', { body: { to: n, link: inviteUrl(), message: msg } }); j = r.data || {}; if (r.error && r.error.context && r.error.context.json) j = await r.error.context.json().catch(() => ({})); } catch (x) {}
+    IV.busy = false; }
+  if (j.ok) { IV.ok = 'Invite texted to ' + n + '.'; ivPaint('[data-ivsend]'); toast('Invite texted.'); return; }
+  if (j.code === 'daily_limit') { IV.err = 'You’ve sent today’s 20 text invites. Share your link to invite more.'; ivPaint('#iv-to'); keep(raw); return; }
+  if (j.code === 'bad_number') { IV.err = 'Check the number and include the country code.'; ivPaint('#iv-to'); keep(raw); return; }
+  // Caravan's texting is off (or unreachable): your own Messages app sends it
+  invOpen('sms:' + encodeURIComponent(n) + (/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent((msg || 'Join me on Caravan, the community for international students.') + ' ' + inviteUrl()));
+  IV.ok = 'Your Messages app has the invite ready. Tap Send.'; ivPaint('[data-ivsend]');
+}
+document.addEventListener('change', e => {
+  const t = e.target; if (!t || !t.closest) return;
+  if (t.matches('[data-cmsel]')) { CM.sel = t.value; CM.ok = ''; cmPaint('#cm-ch'); return; }
+  if (t.matches('[data-ivmode]')) { IV.mode = t.value; IV.err = ''; IV.ok = ''; ivPaint('#iv-mode'); }
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-cmsave],[data-cmcopy],[data-ivcopy],[data-ivshare],[data-ivsend]'); if (!t) return; e.preventDefault();
+  if (t.hasAttribute('data-cmsave')) { cmSave(); return; }
+  if (t.hasAttribute('data-cmcopy')) { const i = document.getElementById('cm-val'); if (i) { i.value = cmData().sms_phone; i.focus(); } return; }
+  if (t.hasAttribute('data-ivcopy')) { const u = inviteUrl(), ok = () => { t.textContent = 'Copied'; t.classList.add('done'); setTimeout(() => { if (t.isConnected) { t.textContent = 'Copy link'; t.classList.remove('done'); } }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, () => { const i = document.getElementById('iv-url'); if (i) { i.select(); try { document.execCommand('copy'); ok(); } catch (x) {} } });
+    else { const i = document.getElementById('iv-url'); if (i) { i.select(); try { document.execCommand('copy'); ok(); } catch (x) {} } } return; }
+  if (t.hasAttribute('data-ivshare')) { try { navigator.share({ title: 'Join me on Caravan', text: invMsg(), url: inviteUrl() }).catch(() => {}); } catch (x) {} return; }
+  if (t.hasAttribute('data-ivsend')) ivSend();
+}, true);
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
   return `<div class="wlbar"><label class="wl"><span>Write in</span><select data-wlsel="${ctx}" aria-label="Language to write in">${wlOptions(c, sugg)}</select></label>${ctx === 'msg' ? `<label class="wl"><span>Read in</span><select data-rdsel aria-label="Language you read messages in">${wlOptions(readLang(), sugg)}</select></label>` : ''}
     ${wlLatin(c) || ctx === 'msg' ? '' : `<button type="button" class="btn small ghost wlconv" data-wlconv="${ctx}">Convert to ${esc(wlNative(c))}</button>`}</div>
@@ -15034,8 +15153,9 @@ function pfLayout() {
   pProf.appendChild(rows);
   if (form) { form.hidden = true; form.classList.add('pf-editform'); const acts = form.querySelector('.prof-acts'); if (acts && !acts.querySelector('[data-pfeditx]')) acts.insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost" data-pfeditx>Cancel</button>'); pProf.appendChild(form); }
   const reach = document.createElement('div'); reach.className = 'pf-reach'; reach.setAttribute('aria-label', 'Phone and invites'); reach.setAttribute('role', 'group');
-  [$('#nt-pf'), $('#msgi-sec'), $('#invite')].forEach(n => { if (n) reach.appendChild(n); }); pProf.appendChild(reach);
+  [$('#nt-pf'), $('#msgi-sec')].forEach(n => { if (n) reach.appendChild(n); }); pProf.appendChild(reach); { const iv = $('#invite'); if (iv) iv.classList.add('pf-gone'); }   // Pass 231: invites moved to Settings › Invitations
   // Settings: appearance, feed, alerts, event accounts (Eventbrite, campus feeds, Meetup & Campus Labs), account
+  pSet.insertAdjacentHTML('beforeend', cmSec() + ivSec()); setTimeout(cmLoad, 0);   // Pass 231: Communication + Invitations first
   [$('.prof-theme'), $('.cf-prof'), $('#al-card'), $('#er-sec'), $('#pk-sec'), $('.sp-prof-acct')].forEach(n => { if (n) pSet.appendChild(n); });   // Pass 221: Face ID sign-in lives in Settings only
   // University (last)
   Object.assign(PFU, { editing: false, q: '', hits: [], act: -1, pick: null }); pUni.insertAdjacentHTML('beforeend', pfUniSec());

@@ -866,3 +866,8 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - Caravan-posted roles: student sees the same pills (`ejStage` maps submitted/viewed/shortlisted→Applied, not_selected→Not Selected); employers can now mark Hired.
 - Ask Caravan: tool `update_job_stage` (company, title?, stage, note?, interview_date?) proposes first (Yes/No chips via CB.pending), saves only on the confirmed second call.
 - sql/230: job_tracked_applications status adds interviewing/offer/hired/rejected + note, interview_at; job_track_apply never regresses a later stage; job_track_stage RPC; job_applications status + application_set_status allow 'hired'.
+
+## Pass 231 (Dec 8, 2026, Raj): Profile › Settings — Communication + Invitations
+- Settings tab opens with two cards. Communication (`cmSec`): status badges for Email / Mobile number / WhatsApp, a Channel dropdown that only picks which one you edit, then that channel's switch + address/number + Save. Saving upserts only that channel's columns into `comm_channels` (sql/231), so others never change; before sql/231 (or signed out) it saves on the device. WhatsApp has "Use my mobile number". SMS/WhatsApp say updates start when those launch (Twilio stays off).
+- Invitations (`ivSec`): "Invite by" dropdown — Share link (Copy link → "Copied", share sheet), Text message (Edge Function `invite-sms`, supabase/functions/invite-sms, NOT deployed; returns sms_off without Twilio secrets → opens the member's Messages app), Email address (Edge Function `event-mail` app_invite, as before). The old Invite card in the Profile tab is hidden (pf-gone) to avoid two copies.
+- CSS: redesign/99 + 92 z's -settings-comm.css.
