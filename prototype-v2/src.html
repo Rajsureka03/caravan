@@ -3155,7 +3155,7 @@ async function siteLogin(email, p, err) {
   try {
     const { data, error } = await sb.auth.signInWithPassword({ email, password: p });
     if (error) { err.innerHTML = /confirm/i.test(error.message) ? 'Confirm your email first: open the link we sent to ' + esc(email) + ', then log in.' : 'That email and password don’t match a Caravan account. If you signed up with Google or Apple, use that button below. New here? <a href="#start">Create an account</a>.'; $('#ac-pw').select(); return; }
-    await sbSignedIn(data.user); store.set('joined', null); acRemember(email, p); store.set('pkOfferDue', true); toast('Welcome back, ' + S.account.name + '.');
+    await sbSignedIn(data.user); store.set('joined', null); acRemember(email, p); store.set('pkOfferDue', Date.now()); toast('Welcome back, ' + S.account.name + '.');
     location.hash = !setupDone() ? '#start' : (S.after || '#home'); S.after = null;
   } catch (x) { err.textContent = 'Couldn’t reach Caravan. Check your internet connection and try again.'; }
   finally { if (document.body.contains(go)) { go.disabled = false; go.textContent = 'Sign in'; } }
@@ -3287,7 +3287,7 @@ function pkShowForm(focus) {
 }
 // ---------- add / list / remove ----------
 async function pkAdd(fromOffer) {
-  if (PK.busy) return false; PK.busy = true; PK.err = ''; PK.note = ''; pkPaintSec();
+  if (PK.busy) return false; PK.busy = true; PK.err = ''; PK.note = ''; PK.lastK = ''; pkPaintSec();
   try {
     const opts = await pkCall('register_options');
     const cred = await navigator.credentials.create({ publicKey: pkCreate(opts) });
@@ -3296,7 +3296,7 @@ async function pkAdd(fromOffer) {
     store.set('pkCred', cred.id); store.set('pkHere', d.id || 1); store.set('pkNo', null); PK.list = null; PK.note = pkTitle() + ' sign-in is on. Next time Caravan opens ' + pkWord() + ' for you, no password needed.';
     toast(PK.note); return true;
   } catch (e) {
-    const k = pkErr(e);
+    const k = pkErr(e); PK.lastK = k;
     PK.err = k === 'NotAllowedError' ? 'Cancelled. You can turn on ' + pkWord() + ' any time in Settings.' : k === 'InvalidStateError' || k === 'already_added' ? pkTitle() + ' sign-in is already on for this device.' : k === 'mfa_required' ? 'Finish two-step sign-in first, then turn on ' + pkWord() + '.' : k === 'too_many' ? 'You already have 10 devices set up. Remove one first.' : 'Couldn’t turn on ' + pkWord() + ' on this device. Try again later.';
     if (k === 'InvalidStateError' || k === 'already_added') store.set('pkHere', 1);
     if (fromOffer) toast(PK.err); return false;
@@ -3319,22 +3319,60 @@ document.addEventListener('click', async e => {
   if (t.dataset.pkrm) { if (!t.dataset.sure) { t.dataset.sure = '1'; t.textContent = 'Tap again to remove'; setTimeout(() => { if (document.body.contains(t)) { delete t.dataset.sure; t.textContent = 'Remove'; } }, 4000); return; }
     const r = await SITE().from('passkeys').delete().eq('id', t.dataset.pkrm); PK.err = r.error ? 'Couldn’t remove it. Try again.' : ''; PK.note = r.error ? '' : 'Removed. That device signs in with your password again. (You can also delete “Caravan” from its Passwords settings.)';
     if (!r.error && String(store.get('pkHere', '')) === t.dataset.pkrm) { store.set('pkHere', null); store.set('pkCred', null); } PK.list = null; pkPaintSec(); return; }
-  const k = t.dataset.pkoffer, bar = document.getElementById('pk-offer');
-  if (k === 'no') { store.set('pkNo', Date.now()); if (bar) bar.remove(); return; }
-  if (k === 'yes') { t.disabled = true; t.textContent = 'Waiting…'; const ok = await pkAdd(true); if (bar) bar.remove(); if (!ok) store.set('pkNo', Date.now()); }
+  if (t.dataset.pkoffer) pkOfferAct(t.dataset.pkoffer);
 }, true);
-// one-time offer after a password / Google / Facebook sign-in on a device that has Face ID / Touch ID / fingerprint
+// ===== Pass 222 (Dec 8, 2026, Raj): after-sign-in invitation to turn on Face ID / Touch ID / fingerprint / Windows Hello =====
+// Shown once, after a real email / Google / Facebook sign-in (not a Face ID sign-in), only when: this device has a
+// platform authenticator, this device has no Caravan Face ID yet, the member is on Home (not in sign-up steps, two-step
+// check or a return to an RSVP / deep link) and they haven't snoozed it. Phones: bottom sheet above the tab bar. Computers:
+// card in the bottom-right corner. Never modal, never blocks the page. "Not now": 14 days, then 60 days, then never on
+// this device. Settings (Profile › Settings) always works. Enrolment goes through the live `passkey` function (pkAdd).
+const PK_SNOOZE = [14, 60];   // days after the 1st and 2nd "Not now"; the 3rd ends the invitation on this device
+const pkDeviceNoun = () => { const u = navigator.userAgent || ''; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(u) ? 'phone' : /Macintosh/.test(u) ? 'Mac' : /Windows/.test(u) ? 'PC' : 'device'; };
+function pkSnoozed() { const z = store.get('pkSnooze', null); return !!(z && (z.n >= 3 || (z.until && Date.now() < z.until))); }
+function pkSnooze() { const z = store.get('pkSnooze', null) || { n: 0 }, n = (z.n || 0) + 1; store.set('pkSnooze', { n, until: n >= 3 ? 0 : Date.now() + PK_SNOOZE[n - 1] * 864e5 }); }
+function pkOfferClose(snooze) { const el = document.getElementById('pk-offer'); if (snooze) pkSnooze(); if (el) el.remove(); }
 async function pkOfferMaybe() {
-  if (true) { store.set('pkOfferDue', false); return; }   // Pass 221 (Dec 8, 2026, Raj): Face ID is set up only in Profile › Settings
-  if (!store.get('pkOfferDue', false) || !S.loggedIn || document.getElementById('pk-offer')) return;
-  const pg = location.hash.replace(/^#\/?/, '').split('/')[0]; if (/^(login|start|join|reset|welcome|city|school)?$/.test(pg)) return;
-  store.set('pkOfferDue', false);
-  if (store.get('pkHere', null) || store.get('pkNo', null) || !(await pkPlatform())) return;
-  const bar = document.createElement('div'); bar.id = 'pk-offer'; bar.className = 'pk-offer'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Faster sign-in');
-  bar.innerHTML = `${pkIcon()}<p><b>Use ${esc(pkWord())} next time?</b><span>Skip the password: Caravan opens ${esc(pkWord())} when you sign in.</span></p><div class="pk-oacts"><button type="button" class="pk-ono" data-pkoffer="no">Not now</button><button type="button" class="pk-oyes" data-pkoffer="yes">Set up</button></div>`;
-  document.body.appendChild(bar);
+  const due = store.get('pkOfferDue', null); if (!due || document.getElementById('pk-offer')) return;
+  if (typeof due === 'number' && Date.now() - due > 12 * 3600e3) { store.set('pkOfferDue', null); return; }   // only right after that sign-in
+  if (!S.loggedIn || !S.account || !setupDone()) return;                                       // sign-up steps first
+  try { if (TFG.open) return; } catch (x) {}                                                  // two-step check still open
+  const pg = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]; if (pg && pg !== 'home') return;   // wait for Home (no mid-task interruptions)
+  store.set('pkOfferDue', null);
+  if (store.get('pkCred', null) || store.get('pkHere', null) || pkSnoozed() || !(await pkPlatform())) return;
+  let other = false; try { const r = await SITE().from('passkeys').select('id', { count: 'exact', head: true }); other = (r.count || 0) > 0; } catch (x) {}
+  const T = pkTitle(), dev = pkDeviceNoun(), phone = matchMedia('(max-width: 899px)').matches;
+  const el = document.createElement('section'); el.id = 'pk-offer'; el.className = 'pk-offer ' + (phone ? 'pk-sheet' : 'pk-card');
+  el.setAttribute('role', 'region'); el.setAttribute('aria-labelledby', 'pk-offer-h');
+  el.innerHTML = `<div class="pk-o-ic" aria-hidden="true">${pkIcon()}</div>
+    <div class="pk-o-tx"><h2 id="pk-offer-h">${other ? 'Add ' + esc(T) + ' on this ' + esc(dev) + ' too' : 'Sign in faster with ' + esc(T)}</h2>
+      <p id="pk-offer-p">Your face or fingerprint never leaves your ${esc(dev)}. Next time, Caravan opens ${esc(T)} instead of asking for your password.</p>
+      <p class="pk-o-st" id="pk-offer-st" role="status" aria-live="polite"></p></div>
+    <div class="pk-o-acts"><button type="button" class="pk-o-no" data-pkoffer="no">Not now</button><button type="button" class="pk-o-yes" data-pkoffer="yes">Enable ${esc(T)}</button></div>`;
+  document.body.appendChild(el);
 }
-addEventListener('hashchange', () => setTimeout(pkOfferMaybe, 900));
+async function pkOfferAct(k) {
+  const el = document.getElementById('pk-offer'); if (!el) return;
+  if (k === 'no') return pkOfferClose(true);
+  if (k === 'close') return pkOfferClose(false);
+  if (k !== 'yes' || PK.busy) return;
+  const T = pkTitle(), yes = el.querySelector('.pk-o-yes'), no = el.querySelector('.pk-o-no'), st = el.querySelector('#pk-offer-st');
+  yes.disabled = no.disabled = true; yes.setAttribute('aria-busy', 'true'); yes.textContent = 'Waiting for ' + T + '…'; st.textContent = ''; el.classList.remove('err');
+  const ok = await pkAdd(false), kind = PK.lastK || '';
+  if (!document.body.contains(el)) return;
+  if (ok || kind === 'InvalidStateError' || kind === 'already_added') {
+    el.classList.add('done');
+    el.innerHTML = `<div class="pk-o-ic ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <div class="pk-o-tx"><h2 id="pk-offer-h">${esc(T)} is on</h2><p role="status">${ok ? 'Next time you sign in, Caravan opens ' + esc(T) + ' for you.' : 'It was already on for this ' + esc(pkDeviceNoun()) + '.'}</p></div>`;
+    setTimeout(() => pkOfferClose(false), 2800); return;
+  }
+  yes.disabled = no.disabled = false; yes.removeAttribute('aria-busy'); yes.textContent = 'Try again';
+  if (kind === 'NotAllowedError') { st.textContent = 'No problem. You can turn it on any time in Settings.'; no.textContent = 'Close'; no.dataset.pkoffer = 'no'; }
+  else { el.classList.add('err'); st.textContent = PK.err || 'Couldn’t turn it on right now. You can try again, or later in Settings.'; }
+  yes.focus();
+}
+addEventListener('hashchange', () => { const el = document.getElementById('pk-offer'); if (el && !el.querySelector('[aria-busy]') && !/^#?\/?(home)?$/.test(location.hash)) el.remove(); setTimeout(pkOfferMaybe, 900); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('pk-offer') && !document.querySelector('#pk-offer [aria-busy]')) { const a = document.activeElement; if (a && a.closest && a.closest('#pk-offer')) pkOfferClose(true); } });
 function socialAuthRow() {
   return `<div class="ac-or sar-or" role="separator"><span>or continue with</span></div>
   <div class="sar" role="group" aria-label="Continue with another account">${['google', 'facebook'].map(p => `<button type="button" class="sar-btn sar-${p}" data-sso="${p}" aria-label="Continue with ${SSO_N[p]}" title="Continue with ${SSO_N[p]}">${SAR_IC[p]}</button>`).join('')}</div>`;
@@ -3391,7 +3429,7 @@ async function ssoBack(sso, ses) {   // back from Google/Apple/Facebook. Returns
   // Caravan creates the account, then sends them to Log in. Before, Log in signed them straight out again.
   const n = SSO_N[sso.p] || 'that';
   if (!ses || !ses.user) { history.replaceState(null, '', location.pathname + (sso.mode === 'join' ? '#start' : '#login')); toast('Signing in with ' + n + ' didn’t finish. Try again, or use your email.'); return true; }
-  const u = ses.user, meta = u.user_metadata || {}; store.set('pkOfferDue', true);   // Pass 218: offer a passkey after Google / Facebook
+  const u = ses.user, meta = u.user_metadata || {}; store.set('pkOfferDue', Date.now());   // Pass 218/222: invite to turn on Face ID after Google / Facebook
   if (S.account && ((S.account.uid && S.account.uid !== u.id) || (S.account.email && u.email && S.account.email !== u.email))) {   // someone else used this device: put their things away first
     const keep = sso.mode === 'join' ? ['origin', 'home', 'city', 'here', 'uni', 'moving'].map(k => ['caravan2.' + k, localStorage.getItem('caravan2.' + k)]) : [];
     try { memberReset(); } catch (x) {} avStash(); avClear();
@@ -19050,8 +19088,7 @@ function spEventsView3() {
         <label class="jb3-tog"><input type="checkbox" data-ev3intl${SP.intl ? ' checked' : ''}><span>International &amp; H-1B</span></label></div></div>
     </header>
     <div class="jb3-split"><div class="jb3-list" id="ev3-list" role="listbox" aria-label="Events">${ev3ListHtml()}</div>
-      <section class="jb3-pane" id="ev3-pane" aria-labelledby="ev3-h">${ev3Pane()}</section></div>
-    <p class="jb3-foot">Running something for international students? <button type="button" data-spmpost="newev">Post it on Caravan →</button></p></div>`;
+      <section class="jb3-pane" id="ev3-pane" aria-labelledby="ev3-h">${ev3Pane()}</section></div></div>`;   // Pass 222: no "Post it on Caravan" link at the bottom of Events (the header's "Post an event" stays)
 }
 // Pass 135 (Dec 4, 2026, Raj): Eventbrite sync status on the Events page. "Synced" only when the member's Eventbrite account is
 // connected (OAuth, checked by the event-sync function) and the last sync succeeded; otherwise it says what's wrong and offers the fix.

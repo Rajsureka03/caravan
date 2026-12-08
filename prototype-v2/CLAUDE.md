@@ -493,3 +493,11 @@
 
 ## Pass 220 (Dec 8, 2026, Raj): Face ID, not a passkey / passcode sheet
 - The Face ID button + automatic prompt only show when this device turned Face ID on for Caravan (store pkCred = the credential ID saved at set-up). pkMine() asks for exactly that credential (allowCredentials, transport internal), so iOS / macOS go straight to Face ID / Touch ID instead of "use a passkey from another device" or the passcode. A missing key (unknown_passkey, or an instant refusal on a tap) clears pkCred / pkHere and shows the email form. Removing this device in Settings clears them too.
+
+## Pass 221 (Dec 8, 2026, Raj): Face ID set-up only in Profile › Settings
+- #pk-sec is moved into the Settings tab panel (pfLayout pSet list, before Account). The one-time "Use Face ID next time?" bar after sign-in is off (pkOfferMaybe returns early). Login behaviour unchanged.
+
+## Pass 222 (Dec 8, 2026, Raj): after-sign-in invitation to turn on Face ID
+- pkOfferMaybe: after an email / Google / Facebook sign-in (pkOfferDue = timestamp, 12 h), only on Home, not during sign-up steps or the two-step check, only with a platform authenticator, no pkCred / pkHere on this device, not snoozed. Phones: .pk-sheet above the tab bar; computers: .pk-card bottom-right. Non-modal region; Esc = Not now.
+- "Not now" snooze (store pkSnooze): 14 days, then 60 days, then never on this device. Account already has Face ID elsewhere -> "Add … on this <device> too".
+- States: Waiting for …, "… is on" (closes after 2.8 s), cancel -> "No problem. You can turn it on any time in Settings." + Try again / Close, other errors inline. Enrolment via pkAdd (PK.lastK = error kind). Settings section unchanged.
