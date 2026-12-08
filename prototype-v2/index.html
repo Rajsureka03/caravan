@@ -18025,6 +18025,7 @@ document.addEventListener('click', async e => {
 }, true);
 // one-time offer after a password / Google / Facebook sign-in on a device that has Face ID / Touch ID / fingerprint
 async function pkOfferMaybe() {
+  if (true) { store.set('pkOfferDue', false); return; }   // Pass 221 (Dec 8, 2026, Raj): Face ID is set up only in Profile › Settings
   if (!store.get('pkOfferDue', false) || !S.loggedIn || document.getElementById('pk-offer')) return;
   const pg = location.hash.replace(/^#\/?/, '').split('/')[0]; if (/^(login|start|join|reset|welcome|city|school)?$/.test(pg)) return;
   store.set('pkOfferDue', false);
@@ -29308,7 +29309,7 @@ function pfLayout() {
   const reach = document.createElement('div'); reach.className = 'pf-reach'; reach.setAttribute('aria-label', 'Phone and invites'); reach.setAttribute('role', 'group');
   [$('#nt-pf'), $('#msgi-sec'), $('#invite')].forEach(n => { if (n) reach.appendChild(n); }); pProf.appendChild(reach);
   // Settings: appearance, feed, alerts, event accounts (Eventbrite, campus feeds, Meetup & Campus Labs), account
-  [$('.prof-theme'), $('.cf-prof'), $('#al-card'), $('#er-sec'), $('.sp-prof-acct')].forEach(n => { if (n) pSet.appendChild(n); });
+  [$('.prof-theme'), $('.cf-prof'), $('#al-card'), $('#er-sec'), $('#pk-sec'), $('.sp-prof-acct')].forEach(n => { if (n) pSet.appendChild(n); });   // Pass 221: Face ID sign-in lives in Settings only
   // University (last)
   Object.assign(PFU, { editing: false, q: '', hits: [], act: -1, pick: null }); pUni.insertAdjacentHTML('beforeend', pfUniSec());
   // leftovers hidden (kept in the DOM): the old card (incl. "Change where you're from or live"), page head, duplicate buttons
