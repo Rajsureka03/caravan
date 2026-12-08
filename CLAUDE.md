@@ -857,3 +857,12 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 
 ## Pass 229 (Dec 8, 2026, Raj): Feed YouTube videos autoplay like Reels
 - Discover (`#dfd`) and Food & nightlife (`#fnf`) video cards carry `data-yt`. `dfaWatch` observes them; the card that is at least 60% on screen mounts a muted, looping youtube-nocookie player (enablejsapi) and plays; others pause (postMessage). Players more than 1.5 screens away are taken down (thumbnail restored). Sound button `.dfa-snd` (bottom right) unmutes, and the choice carries to the next videos. Reduced motion / Data Saver keep tap-to-play. CSS: redesign/99 + 90 z's -feed-autoplay.css.
+
+## Pass 230 (Dec 8, 2026, Raj): Jobs — visa + stage pills, stage tracking (client built; needs sql/230_job_stages.sql)
+- Cards: the sponsorship prose under the title is gone; pills are location · workplace, type, "Visa Sponsorship Available" (`jvPill`, from `spjEv(j).ok`; "No Visa Sponsorship" otherwise), then the stage pill (or the H-1B filings pill when there's no stage). My applications / Saved show "Not Applied" / "In progress".
+- Role pane: `jstBar` = visa pill + "N H-1B filings · 2 yrs" + a stage button that opens `jstPop` (Not applied, Applied, Interviewing, Offer Extended, Hired, Not Selected; note; interview date). The "Visa proof" section (employer's quoted sponsorship sentence) is removed.
+- `updateApplicationStatus(j, stage, {note, iat})`: optimistic, saves via RPC `job_track_stage` (sql/230), reverts + toasts on failure; before sql/230 it falls back to job_track_apply for applied/none and keeps other stages on the device. `cvJobsSync` now keeps stage/note/interview_at; resyncs every 60 s on Jobs and on tab return.
+- Return prompt: after Apply / form window and ≥8 s away, a dark bar asks "Did you complete your application for <title>?" (Yes → applied).
+- Caravan-posted roles: student sees the same pills (`ejStage` maps submitted/viewed/shortlisted→Applied, not_selected→Not Selected); employers can now mark Hired.
+- Ask Caravan: tool `update_job_stage` (company, title?, stage, note?, interview_date?) proposes first (Yes/No chips via CB.pending), saves only on the confirmed second call.
+- sql/230: job_tracked_applications status adds interviewing/offer/hired/rejected + note, interview_at; job_track_apply never regresses a later stage; job_track_stage RPC; job_applications status + application_set_status allow 'hired'.

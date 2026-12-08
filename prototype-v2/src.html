@@ -9750,6 +9750,86 @@ document.addEventListener('click', e => { const s = e.target.closest && e.target
   DFA.sound = !DFA.sound; document.querySelectorAll('.dfa-snd').forEach(b => { b.setAttribute('aria-pressed', String(DFA.sound)); b.setAttribute('aria-label', DFA.sound ? 'Turn sound off' : 'Turn sound on'); b.innerHTML = DFA_SND(DFA.sound); });
   const f = s.closest('.dfd-m').querySelector('iframe.dfa-auto'); if (f) { dfaSay(f, DFA.sound ? 'unMute' : 'mute'); if (DFA.sound) dfaSay(f, 'playVideo'); }
   document.querySelectorAll('iframe.dfa-auto').forEach(x => { if (x !== f && !DFA.sound) dfaSay(x, 'mute'); }); }, true);
+// ===== Pass 230 (Dec 8, 2026, Raj): visa sponsorship + application stage pills on Jobs =====
+// Cards and the role pane show "Visa Sponsorship Available" (Caravan only lists roles with sponsorship evidence) with the
+// H-1B filing count as a quiet second pill, instead of the posting's sponsorship prose. The application pill shows the
+// stage: Applied · Interviewing · Offer Extended · Hired · Not Selected. On the role pane it's a button: pick the stage,
+// add a note or interview date. Saved to job_tracked_applications (job_track_stage, sql/230) and synced back on load.
+const JST_L = { applied: ['Applied', 'slate'], interviewing: ['Interviewing', 'blue'], offer: ['Offer Extended', 'amber'], hired: ['Hired', 'green'], rejected: ['Not Selected', 'gray'] };
+const JST = { open: null, busy: {} };
+function jvOk(j) { try { return !!spjEv(j).ok; } catch (x) { return j.ev === 'says' || (j.filings || 0) > 0; } }
+const jvPill = j => jvOk(j) ? { t: 'Visa Sponsorship Available', k: 'jv jv-ok' } : { t: 'No Visa Sponsorship', k: 'jv jv-no' };
+const jvEvPill = j => (j.filings || 0) > 0 ? { t: `${j.filings.toLocaleString('en-US')} H-1B filings · 2 yrs`, k: 'jv jv-ev' } : '';
+function jstBar(j) {
+  const st = jb3Status(j), k = jobKey(j), A = axApps()[k] || {}, ev = jvEvPill(j), vp = jvPill(j), open = JST.open === k;
+  const lab = st.stage ? st.t : 'Track status';
+  return `<div class="jb3-pills" id="jb3-pills" role="group" aria-label="Visa and application status">
+    <span class="jpl ${vp.k}">${vp.k.indexOf('jv-ok') >= 0 ? spSvg('check', 13) : ''}${esc(vp.t)}</span>${ev ? `<span class="jpl ${ev.k} mono">${esc(ev.t)}</span>` : ''}
+    <span class="jst-wrap"><button type="button" class="jpl jst ${st.stage ? 'jst-' + st.stage : 'jst-add'}" data-jstopen aria-haspopup="dialog" aria-expanded="${open}" aria-label="Application status: ${esc(st.stage ? st.t : 'not applied')}. Change it">${esc(lab)}${spSvg('chevron-down', 13)}</button>
+    ${open ? jstPop(j, st.stage, A) : ''}</span></div>`;
+}
+function jstPop(j, cur, A) {
+  const iat = A.iat ? new Date(A.iat) : null, pad = n => String(n).padStart(2, '0'), dv = iat && !isNaN(iat) ? `${iat.getFullYear()}-${pad(iat.getMonth() + 1)}-${pad(iat.getDate())}` : '';
+  return `<div class="jst-pop" role="dialog" aria-label="Application status for ${esc(j.title)}"><fieldset><legend>Where are you with ${esc(j.company)}?</legend>
+    ${[['none', 'Not applied']].concat(Object.keys(JST_L).map(s => [s, JST_L[s][0]])).map(([s, t]) => `<label class="jst-opt"><input type="radio" name="jst" value="${s}"${(cur || 'none') === s ? ' checked' : ''}><span class="jst-dot jst-${s}" aria-hidden="true"></span>${esc(t)}</label>`).join('')}</fieldset>
+    <label class="jst-f jst-date"${cur === 'interviewing' ? '' : ' hidden'}>Interview date <span class="jst-opt2">(optional)</span><input type="date" id="jst-iat" value="${dv}"></label>
+    <label class="jst-f">Note <span class="jst-opt2">(optional)</span><textarea id="jst-note" rows="2" maxlength="1000" placeholder="Recruiter name, next step…">${esc(A.note || '')}</textarea></label>
+    <div class="jst-acts"><button type="button" class="jst-save" data-jstsave>Save</button><button type="button" class="jst-cancel" data-jstclose>Cancel</button></div></div>`;
+}
+function jstPaint(j) {   // just the pill bar and the list row: never reloads an open application form
+  const bar = document.getElementById('jb3-pills'); if (bar && j && (DATA.jobs || [])[JB3.sel] === j) { const t = document.createElement('div'); t.innerHTML = jstBar(j); bar.replaceWith(t.firstElementChild); }
+  try { jb3PaintRow((DATA.jobs || []).indexOf(j)); jb3Counts(); } catch (x) {}
+  const f = document.querySelector('.jst-pop input[name="jst"]:checked'); if (f && JST.open) f.focus({ preventScroll: true });
+}
+// the one function that moves a stage (pill, return prompt, Ask Caravan). Optimistic; reverts if the server says no.
+async function updateApplicationStatus(j, stage, o) {
+  o = o || {}; const k = jobKey(j), A = axApps(), prev = A[k] ? Object.assign({}, A[k]) : null;
+  if (JST.busy[k]) return false; JST.busy[k] = true;
+  if (stage === 'none') A[k] = Object.assign({}, A[k], { st: 'draft', stage: null, ref: null });
+  else A[k] = Object.assign({}, A[k], { st: 'submitted', stage, at: (A[k] && A[k].st === 'submitted' && A[k].at) || new Date().toISOString(), title: j.title, company: j.company, ext: (A[k] && A[k].ext) || 'portal',
+    note: o.note != null ? o.note : (A[k] && A[k].note) || '', iat: stage === 'interviewing' ? (o.iat != null ? o.iat : (A[k] && A[k].iat) || null) : (A[k] && A[k].iat) || null });
+  try { save(); } catch (x) {} jstPaint(j);
+  const sb = typeof SITE === 'function' ? SITE() : null; let ok = true, local = !sb || !memberUid() || CV.jt === false;
+  if (!local) { try {
+      const r = await sb.rpc('job_track_stage', { p_key: k, p_status: stage === 'none' ? 'withdrawn' : stage, p_title: String(j.title || 'Role'), p_company: j.company || '', p_url: j.apply_url || j.url || '', p_note: o.note != null ? o.note : null, p_interview_at: o.iat || null });
+      if (r.error) { if (cvMissing(r.error) || /job_track_stage/.test(r.error.message || '')) { if (stage === 'applied' || stage === 'none') { await cvJobTrack(j, stage === 'applied'); } else local = true; } else throw r.error; }
+      else { const d = Array.isArray(r.data) ? r.data[0] : r.data; if (d) { A[k].ref = d.confirmation_code || A[k].ref; A[k].srv = true; } CV.jtAt = 0; }
+    } catch (x) { ok = false; if (prev) A[k] = prev; else delete A[k]; try { save(); } catch (y) {} jstPaint(j); toast('Couldn’t update the status. Check your connection and try again. Nothing was changed.'); } }
+  delete JST.busy[k];
+  if (ok) { toast(stage === 'none' ? 'Marked as not applied.' : (JST_L[stage][0] + ' · ' + j.title + (local ? '. Saved on this device.' : '.'))); try { cvNotesLoad(true); } catch (x) {} }
+  return ok;
+}
+document.addEventListener('click', e => {
+  const o = e.target.closest && e.target.closest('[data-jstopen]');
+  if (o) { e.preventDefault(); e.stopPropagation(); const j = (DATA.jobs || [])[JB3.sel]; if (!j) return; JST.open = JST.open === jobKey(j) ? null : jobKey(j); jstPaint(j); return; }
+  const c = e.target.closest && e.target.closest('[data-jstclose]');
+  if (c) { e.preventDefault(); e.stopPropagation(); const j = (DATA.jobs || [])[JB3.sel]; JST.open = null; if (j) jstPaint(j); const b = document.querySelector('[data-jstopen]'); if (b) b.focus(); return; }
+  const sv = e.target.closest && e.target.closest('[data-jstsave]');
+  if (sv) { e.preventDefault(); e.stopPropagation(); const j = (DATA.jobs || [])[JB3.sel]; if (!j) return; const p = sv.closest('.jst-pop'), r = p.querySelector('input[name="jst"]:checked'), stg = r ? r.value : 'none';
+    const note = p.querySelector('#jst-note').value.trim(), d = p.querySelector('#jst-iat').value; JST.open = null;
+    updateApplicationStatus(j, stg, { note, iat: stg === 'interviewing' && d ? new Date(d + 'T12:00:00').toISOString() : null }).then(() => { const b = document.querySelector('[data-jstopen]'); if (b) b.focus(); }); return; }
+  if (JST.open && !(e.target.closest && e.target.closest('.jst-wrap'))) { const j = (DATA.jobs || [])[JB3.sel]; JST.open = null; if (j) jstPaint(j); }
+}, true);
+document.addEventListener('change', e => { if (e.target.name !== 'jst') return; const d = e.target.closest('.jst-pop').querySelector('.jst-date'); if (d) d.hidden = e.target.value !== 'interviewing'; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && JST.open) { const j = (DATA.jobs || [])[JB3.sel]; JST.open = null; if (j) jstPaint(j); const b = document.querySelector('[data-jstopen]'); if (b) b.focus(); e.stopPropagation(); } }, true);
+// came back from an outside application: "Did you complete your application for …?"
+const JRT = { k: null, at: 0 };
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-jb3win],[data-jb3forcewin],[data-jb3apply],.jb3-portal a[target="_blank"]'); if (!t || !t.closest('#jb3')) return;
+  const j = (DATA.jobs || [])[JB3.sel]; if (j && !jb3Status(j).stage) { JRT.k = jobKey(j); JRT.at = 0; } }, true);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (JRT.k) JRT.at = Date.now(); return; }
+  if (!JRT.k || !JRT.at || Date.now() - JRT.at < 8000) return;
+  const j = (DATA.jobs || []).find(x => jobKey(x) === JRT.k); JRT.k = null; if (!j || jb3Status(j).stage) return;
+  const old = document.querySelector('.jrt-bar'); if (old) old.remove();
+  const el = document.createElement('div'); el.className = 'jrt-bar'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-label', 'Did you apply?');
+  el.innerHTML = `<span>Did you complete your application for <b>${esc(j.title)}</b>?</span><button type="button" class="jrt-yes">Yes, I applied</button><button type="button" class="jrt-no" aria-label="Not now">Not yet</button>`;
+  document.body.appendChild(el); el.querySelector('.jrt-yes').focus({ preventScroll: true });
+  el.addEventListener('click', ev => { if (ev.target.closest('.jrt-yes')) { el.remove(); updateApplicationStatus(j, 'applied'); } else if (ev.target.closest('.jrt-no')) el.remove(); });
+  setTimeout(() => { if (el.isConnected) el.remove(); }, 30000);
+});
+// stages set by employers (Caravan-posted roles) or on another device show up without a reload
+setInterval(() => { if (!document.hidden && document.getElementById('jb3')) { try { cvJobsSync(); } catch (x) {} } }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('jb3')) { try { CV.jtAt = 0; cvJobsSync(true); } catch (x) {} } });
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
   return `<div class="wlbar"><label class="wl"><span>Write in</span><select data-wlsel="${ctx}" aria-label="Language to write in">${wlOptions(c, sugg)}</select></label>${ctx === 'msg' ? `<label class="wl"><span>Read in</span><select data-rdsel aria-label="Language you read messages in">${wlOptions(readLang(), sugg)}</select></label>` : ''}
     ${wlLatin(c) || ctx === 'msg' ? '' : `<button type="button" class="btn small ghost wlconv" data-wlconv="${ctx}">Convert to ${esc(wlNative(c))}</button>`}</div>
@@ -10495,6 +10575,22 @@ function cbActionTools() {
       execute(i) { const ref = String(i.ref || ''), n = +ref.replace(/^j:/, ''), j = (DATA.jobs || [])[n]; if (!j || !CB.refs[ref]) throw new Error('Unknown job ref; search with find_jobs or find_strong_jobs first.');
         if (!resumeOf()) { CB.acts.push({ k: 'rs', j: n }); return { needs_resume: true, note: 'Ask the member to upload their resume with the card shown in this chat.' }; }
         RS.autoTailor = true; CB.after = () => jkitOpen(j); CB.acts.push({ k: 'a', t: 'Tailored resume: ' + j.title, sub: j.company + ' · opening now', href: '#jobs', tag: 'Resume' }); return { opened: true, job: j.title, company: j.company }; } },
+    { name: 'update_job_stage', description: 'Move one of the member\'s job applications to a new stage when they tell you about it (e.g. "I got an interview at Stripe", "I got the offer", "they rejected me", "I start at Google in May"). Stages: applied, interviewing, offer, hired, rejected. The first call shows the member Yes / No buttons and changes nothing; only after they say yes does a second call with the same inputs save it. Never say it changed before that.',
+      inputSchema: { type: 'object', properties: { company: { type: 'string' }, title: { type: 'string', description: 'role title if the member said it' }, stage: { type: 'string', enum: ['applied', 'interviewing', 'offer', 'hired', 'rejected'] }, note: { type: 'string' }, interview_date: { type: 'string', description: 'YYYY-MM-DD if they gave one' } }, required: ['company', 'stage'] },
+      async execute(i) {
+        const stage = String(i.stage || ''); if (!JST_L[stage]) return { ok: false, error: 'Unknown stage.' };
+        const co = String(i.company || '').toLowerCase().trim(), ti = String(i.title || '').toLowerCase().trim(), A = axApps(), J = DATA.jobs || [];
+        const hit = j => j && String(j.company || '').toLowerCase().indexOf(co) >= 0 && (!ti || String(j.title || '').toLowerCase().indexOf(ti) >= 0);
+        let L = J.filter(j => hit(j) && A[jobKey(j)]); if (!L.length) L = J.filter(hit);
+        if (!L.length) return { ok: false, error: 'No role at that company in Caravan Jobs or My applications. Ask which role, or suggest marking it on the Jobs page.' };
+        if (L.length > 1 && !ti) return { ok: false, choices: L.slice(0, 5).map(j => j.title + ' · ' + j.company), note: 'Ask which of these roles they mean.' };
+        const j = L[0], k = jobKey(j), P = CB.pendingGo, go = P && P.toolName === 'update_job_stage' && String((P.parameters || {}).stage) === stage && String((P.parameters || {}).company || '').toLowerCase().trim() === co;
+        if (!go) { CB.pending = { toolName: 'update_job_stage', parameters: { company: i.company, title: i.title || j.title, stage, note: i.note || '', interview_date: i.interview_date || '' }, summary: 'Move ' + j.company + ' · ' + j.title + ' to ' + JST_L[stage][0], at: Date.now() };
+          return { needs_confirmation: true, note: 'Ask: "Move ' + j.company + ' · ' + j.title + ' to ' + JST_L[stage][0] + '?" The member sees Yes / No buttons. Do not say it changed.' }; }
+        const d = /^\d{4}-\d{2}-\d{2}$/.test(String(i.interview_date || '')) ? new Date(i.interview_date + 'T12:00:00').toISOString() : null;
+        const ok = await updateApplicationStatus(j, stage, { note: i.note ? String(i.note).slice(0, 1000) : null, iat: d });
+        if (ok) CB.acts.push({ k: 'a', t: JST_L[stage][0] + ': ' + j.title, sub: j.company, href: '#jobs', tag: 'Jobs' });
+        return ok ? { done: true, job: j.title, company: j.company, stage: JST_L[stage][0] } : { ok: false, error: 'Saving failed; ask them to try again.' }; } },
     { name: 'mark_job_applied', description: 'Mark a job as "I applied" in My jobs, when the member says they applied. Needs a ref from find_jobs.',
       inputSchema: { type: 'object', properties: { ref: { type: 'string' } }, required: ['ref'] },
       execute(i) { const ref = String(i.ref || ''), j = (DATA.jobs || [])[+ref.replace(/^j:/, '')]; if (!j) throw new Error('Unknown job ref; search with find_jobs first.'); const A = JACT()[jobKey(j)]; if (!A || A.st !== 'applied') jobMark(j, 'applied'); CB.acts.push({ k: 'a', t: 'Marked applied: ' + j.title, sub: j.company, href: '#jobs', tag: 'My jobs' }); return { marked: 'applied', job: j.title }; } },
@@ -10660,7 +10756,7 @@ async function cbAsk(userText) {
   const msgs = [{ role: 'user', content: cbIntro() }].concat(hist.length && hist[0].role === 'assistant' ? hist.slice(1) : hist);
   const label = { propose_task: 'Thinking…', list_checklist: 'Checking your checklist…', add_checklist_item: 'Adding it to your checklist…', complete_checklist_item: 'Updating your checklist…', save_place: 'Saving the place…', list_saved_places: 'Checking your saved places…', get_directions: 'Getting directions…', find_events: 'Looking through events…', find_jobs: 'Checking sponsored jobs…', find_listings: 'Searching the marketplace…', find_places: 'Finding places to eat…', find_people: 'Looking for people…',
     find_services: 'Looking for help nearby…', find_recommended_service_provider: 'Finding who your circle recommends…', request_service: 'Sending your request…', send_message: 'Sending your message…', request_meetup: 'Sending the meetup request…', connect_with: 'Sending a connection request…', rsvp_event: 'Adding it to your plans…', open_page: 'Opening it…',
-    register_event: 'Opening the sign-up form…', create_listing: 'Creating your listing…', ask_team: 'Sending it to the Caravan team…', invite_to_event: 'Sending the invite…', apply_job: 'Starting your application…', add_resume: 'Getting the upload ready…', find_strong_jobs: 'Matching your resume to jobs…', tailor_resume: 'Tailoring your resume…', mark_job_applied: 'Updating My jobs…', find_posts: 'Looking through your feed…', save_post: 'Saving it…', send_photo: 'Sending the photo…', share_post: 'Opening Share…' };
+    register_event: 'Opening the sign-up form…', create_listing: 'Creating your listing…', ask_team: 'Sending it to the Caravan team…', invite_to_event: 'Sending the invite…', apply_job: 'Starting your application…', add_resume: 'Getting the upload ready…', find_strong_jobs: 'Matching your resume to jobs…', tailor_resume: 'Tailoring your resume…', mark_job_applied: 'Updating My jobs…', update_job_stage: 'Updating your application…', find_posts: 'Looking through your feed…', save_post: 'Saving it…', send_photo: 'Sending the photo…', share_post: 'Opening Share…' };
   const tools = cbFzWrap(cbDirTools(cbTools().concat(cbActionTools(), [cbProposeTool()], p55Tools()))).map(t => Object.assign({}, t, { execute(i) { CB.status = label[t.name]; cbRender(); return t.execute(i || {}); } }));
   CB.ctl = new AbortController();
   try { if (sample) await cbRun(sample, msgs, tools, userText); else if (AG() && !CB.agOff) await cbRunAgent(hist, tools, userText); else if (ckCfg() && !CK.off) await cbRunCopilotOrServer(hist, tools); else await cbRunServer(hist, tools); }
@@ -10678,7 +10774,7 @@ const AG = () => { if (!AGW || !window.CaravanAgentClient) return null; if (!AGC
 const AG_TOOL = { propose_task: 'Suggested a next step', list_checklist: 'Checked your checklist', add_checklist_item: 'Added to your checklist', complete_checklist_item: 'Updated your checklist', save_place: 'Saved a place', list_saved_places: 'Checked your saved places', get_directions: 'Opened directions', find_events: 'Searched events', find_jobs: 'Checked sponsored jobs', find_listings: 'Searched the marketplace', find_places: 'Found places to eat', find_people: 'Looked for people', find_posts: 'Searched posts',
   find_services: 'Looked for help nearby', find_recommended_service_provider: 'Checked who your circle recommends', find_strong_jobs: 'Matched your resume to jobs', open_page: 'Opened a page', ask_school_advisor: 'Asked your school’s pages',
   send_message: 'Sent a message', request_meetup: 'Requested a meetup', connect_with: 'Sent a connection request', rsvp_event: 'Added it to your plans', register_event: 'Opened the sign-up form', invite_to_event: 'Sent an invite',
-  apply_job: 'Started your application', mark_job_applied: 'Updated My jobs', save_post: 'Saved the post', send_photo: 'Sent a photo', share_post: 'Opened Share', request_service: 'Sent your request', ask_team: 'Asked the Caravan team',
+  apply_job: 'Started your application', mark_job_applied: 'Updated My jobs', update_job_stage: 'Updated a job stage', save_post: 'Saved the post', send_photo: 'Sent a photo', share_post: 'Opened Share', request_service: 'Sent your request', ask_team: 'Asked the Caravan team',
   create_listing: 'Created your listing', add_resume: 'Got the resume upload ready', tailor_resume: 'Tailored your resume' };
 const agPlatform = () => (isMob() ? 'mobile' : 'web');
 function cbRunCard() {   // the live run, inside the chat: header with timer + Stop, the steps so far, the reply as it streams
@@ -17756,11 +17852,11 @@ function cvEvConfirmHtml(e, v, local) {
 async function cvJobsSync(force) {
   const sb = typeof SITE === 'function' ? SITE() : null; if (!sb || !memberUid() || CV.jt === false) return;
   if (!force && Date.now() - CV.jtAt < 60e3) return; CV.jtAt = Date.now();
-  try { const r = await sb.from('job_tracked_applications').select('job_key,title,company,status,confirmation_code,applied_at,updated_at').limit(500);
-    if (r.error) { if (cvMissing(r.error)) CV.jt = false; return; }
+  try { const r = await sb.from('job_tracked_applications').select(CV.jtCols || 'job_key,title,company,status,confirmation_code,applied_at,updated_at,note,interview_at').limit(500);
+    if (r.error) { if (!CV.jtCols && /note|interview_at/.test(r.error.message || '')) { CV.jtCols = 'job_key,title,company,status,confirmation_code,applied_at,updated_at'; CV.jtAt = 0; return cvJobsSync(true); } if (cvMissing(r.error)) CV.jt = false; return; }
     CV.jt = r.data || []; const A = axApps(); let ch = false;
     CV.jt.forEach(x => { const cur = A[x.job_key];
-      if (x.status === 'applied') { if (!cur || cur.st !== 'submitted' || cur.ref !== x.confirmation_code) { A[x.job_key] = Object.assign({}, cur, { st: 'submitted', at: x.applied_at, ref: x.confirmation_code, srv: true, title: x.title, company: x.company, ext: (cur && cur.ext) || 'portal' }); ch = true; } }
+      if (x.status !== 'withdrawn') { if (!cur || cur.st !== 'submitted' || cur.ref !== x.confirmation_code || (cur.stage || 'applied') !== x.status || (cur.note || '') !== (x.note || '') || (cur.iat || null) !== (x.interview_at || null)) { A[x.job_key] = Object.assign({}, cur, { st: 'submitted', stage: x.status, note: x.note || '', iat: x.interview_at || null, at: x.applied_at, ref: x.confirmation_code, srv: true, title: x.title, company: x.company, ext: (cur && cur.ext) || 'portal' }); ch = true; } }
       else if (cur && cur.srv && cur.st === 'submitted') { A[x.job_key] = Object.assign({}, cur, { st: 'draft', ref: null }); ch = true; } });
     if (ch) { try { save(); } catch (x) {} try { jb3PaintList(); jb3Counts(); if (JB3.sel >= 0) jb3PaintPane(); } catch (x) {} }
   } catch (x) {}
@@ -18889,7 +18985,7 @@ const jb3Saved = () => { const a = jb3Acc(); return (a.jbsaved = a.jbsaved || {}
 const jb3Notes = () => { const a = jb3Acc(); return (a.jbnotes = a.jbnotes || {}); };
 function jb3Status(j) {   // Not applied · In progress · Applied <date>
   const A = axApps()[jobKey(j)]; if (!A) return { k: 'none', t: 'Not applied' };
-  if (A.st === 'submitted') return { k: 'done', t: 'Applied ' + new Date(A.at || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) };
+  if (A.st === 'submitted') { const sg = A.stage || 'applied'; return { k: 'done', t: JST_L[sg] ? JST_L[sg][0] : 'Applied', stage: sg }; }
   return { k: 'prog', t: 'In progress' };
 }
 const jb3Pay = j => j.wage ? '$' + Math.round(j.wage / 1000) + 'k/yr' : '—';
@@ -18908,11 +19004,12 @@ function jb3List() {
 }
 function jb3Row(j) {   // Pass 158: Feed card shell
   const i = (DATA.jobs || []).indexOf(j), st = jb3Status(j), on = i === JB3.sel;
-  let note = ''; try { note = j.ev === 'says' ? 'The posting says it sponsors visas' : (j.filings || 0) > 0 ? `Filed ${j.filings.toLocaleString('en-US')} H-1B petitions in the last 2 years` : spjEv(j).t; } catch (x) {}
+  const track = JB3.view === 'mine' || JB3.view === 'saved';
   return `<li>${fcCard({ el: 'button', cls: 'fc-row jb3-fc' + (on ? ' on' : ''), attrs: `type="button" data-jb3sel="${i}" role="option" aria-selected="${on}"`,
     av: gAv(j.company), title: esc(j.title), sub: esc(j.company) + (jbNew(j) ? '<i class="g-dot" aria-label="New, not opened"></i>' : ''), side: jb3Pay(j) === '—' ? '' : esc(jb3Pay(j)),
-    body: note ? esc(note) : '',
-    pills: [esc(j.workplace === 'Remote' ? 'Remote' : (j.loc || 'Location in posting')), j.workplace && j.workplace !== 'Remote' ? esc(j.workplace) : '', j.type ? esc(j.type) : '', { t: esc(st.t), k: 'st' }],
+    body: '',
+    pills: [esc(j.workplace === 'Remote' ? 'Remote' : [j.loc || 'Location in posting', j.workplace].filter(Boolean).join(' · ')), j.type ? esc(j.type) : '', jvPill(j),
+      st.stage ? { t: esc(st.t), k: 'jst jst-' + st.stage } : track ? { t: st.k === 'prog' ? 'In progress' : 'Not Applied', k: 'jst jst-none' } : jvEvPill(j)],
     acts: `<span class="fc-btn sec" aria-hidden="true">View role</span>` })}</li>`;
 }
 function jb3ListHtml() {
@@ -18930,7 +19027,6 @@ function jb3Pane() {
   const j = (DATA.jobs || [])[JB3.sel];
   if (!j) return `<div class="jb3-blank"><h2>Pick a role</h2><p>Choose one from the list to read the brief and apply without leaving Caravan.</p><p class="jb3-keys"><kbd>j</kbd><kbd>k</kbd> move · <kbd>Enter</kbd> apply · <kbd>/</kbd> search</p></div>`;
   const k = jobKey(j), st = jb3Status(j), sv = !!jb3Saved()[k], u = j.apply_url || j.url || '', ev = spjEv(j);
-  const note = j.ev === 'says' ? 'The posting says it sponsors visas' : (j.filings || 0) > 0 ? `Filed ${j.filings.toLocaleString('en-US')} H-1B petitions in the last 2 years` : ev.t;
   const head = `<header class="jb3-ph">
     <div class="jb3-tblock"><p class="jb3-co"><span class="jb3-mono sm" style="--h:${jbHue(j.company)}" aria-hidden="true">${esc(jbInit(j.company))}</span>${esc(j.company)} · ${esc([j.loc, j.workplace].filter(Boolean).join(' · '))}</p>
     <div class="jb3-trow"><h2 id="jb3-h">${esc(j.title)}</h2><button type="button" class="jb3-close" data-jb3close aria-label="Close job listing" aria-keyshortcuts="Escape" title="Close (Esc)">${spSvg('x', 16)}<span>Close</span></button></div>
@@ -18941,7 +19037,7 @@ function jb3Pane() {
   // Pass 196 (Dec 7, 2026, Raj): the sponsorship pill and the application status sit together in one slim bar pinned to the
   // top of the role pane. Only this bar is sticky (the header now scrolls), it takes its own space in the layout, and the
   // pane's scroll-padding-top follows its measured height, so it never covers the role brief.
-  const pills = `<div class="jb3-pills" id="jb3-pills" role="group" aria-label="Visa and application status"><span class="jb3-conn">${spSvg('check', 13)}${esc(note)}</span><span class="jb3-st ${st.k}" data-jb3stline>${esc(st.t)}</span></div>`;
+  const pills = jstBar(j);
   return pills + head + `<div class="jb3-body" id="jb3-body">${JB3.mode === 'portal' ? jb3Portal(j) : jb3Brief(j)}</div>`;
 }
 function jb3Brief(j) {
@@ -18951,8 +19047,7 @@ function jb3Brief(j) {
       ${(JB3.jd[jobKey(j)] || {}).comp ? `<dt>Posted pay</dt><dd class="mono">${esc(JB3.jd[jobKey(j)].comp)}</dd>` : ''}<dt>Pay</dt><dd class="mono">${j.wage ? '$' + Math.round(j.wage).toLocaleString('en-US') + ' / year <span class="jb3-dim">typical H-1B pay at this employer</span>' : '<span class="jb3-dim">Not published</span>'}</dd>
       <dt>Type</dt><dd>${esc(j.type || '—')}</dd><dt>Field</dt><dd>${esc(j.cat || '—')}</dd><dt>Where</dt><dd>${esc([j.loc, j.workplace].filter(Boolean).join(' · ') || '—')}</dd>
       <dt>Listed</dt><dd class="mono">${esc(j.source || '')}${j.posted ? ' · ' + esc(j.posted) : ''}</dd></dl></section>
-    <section class="jb3-sec"><h3>Visa proof</h3>${j.ev === 'says' && j.quote ? `<blockquote class="jb3-q">“${esc(String(j.quote).slice(0, 500))}”<cite>From the posting</cite></blockquote>` : ''}
-      <ul class="jb3-tags">${j.ev === 'says' ? '<li class="ok">Sponsors visas</li>' : ''}${(j.filings || 0) > 0 ? `<li class="ok mono">${j.filings.toLocaleString('en-US')} H-1B filings · 2 yrs</li>` : ''}${(j.ef || 0) > 0 ? `<li class="ok mono">${j.ef.toLocaleString('en-US')} entry-level</li>` : ''}${j.f1 ? '<li class="ok">OPT / CPT eligible</li>' : ''}</ul></section>
+   
     <section class="jb3-sec"><h3>Application checklist &amp; notes</h3><ul class="jb3-cl">${C.map(c => `<li><label><input type="checkbox" data-jb3chk="${c[0]}" ${N.c && N.c[c[0]] ? 'checked' : ''}> ${esc(c[1])}</label></li>`).join('')}</ul>
       <label class="jb3-nl" for="jb3-notes">Notes</label><textarea id="jb3-notes" rows="4" maxlength="2000" placeholder="Who you talked to, deadlines, what to mention…">${esc(N.t || '')}</textarea><p class="jb3-dim jb3-saved" aria-live="polite"></p></section>`;
 }
@@ -19109,7 +19204,7 @@ async function jb3Mark(j) {   // Pass 223: saved to the member's account first; 
   else { A[k] = Object.assign({}, A[k], { st: 'draft', ref: null }); toast('Unmarked. It’s no longer in My applications as applied.'); }
   try { save(); } catch (e) {} jb3PaintRow(JB3.sel); jb3Counts();
   const keep = jb3$('#jb3-if');   // never reload the form: patch only the status bits
-  if (keep) { const b = jb3$('[data-jb3mark]'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.innerHTML = spSvg('check', 14) + (on ? 'Applied' : 'Mark as applied'); } const s = jb3$('[data-jb3stline]'); if (s) { const st = jb3Status(j); s.className = 'jb3-st ' + st.k; s.textContent = st.t; } }
+  if (keep) { const b = jb3$('[data-jb3mark]'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.innerHTML = spSvg('check', 14) + (on ? 'Applied' : 'Mark as applied'); } jstPaint(j); }
   else jb3PaintPane();
 }
 
@@ -21249,7 +21344,8 @@ document.addEventListener('click', async e => {
 // Students share only what the apply sheet shows them, after ticking the consent box; no gender / race / veteran /
 // disability questions exist. Employers see applicants to their own roles only. Nothing here works signed out.
 const EJ = { live: null, liveAt: 0, mine: null, emps: null, team: null, view: 'roles', emp: null, roles: null, apps: null, notes: {}, pend: null, edit: null, app: null, busy: false };
-const EJ_STATUS = { submitted: 'Submitted', viewed: 'Viewed', shortlisted: 'Shortlisted', interviewing: 'Interviewing', offer: 'Offer', not_selected: 'Not selected', withdrawn: 'Withdrawn' };
+const EJ_STATUS = { submitted: 'Submitted', viewed: 'Viewed', shortlisted: 'Shortlisted', interviewing: 'Interviewing', offer: 'Offer', hired: 'Hired', not_selected: 'Not selected', withdrawn: 'Withdrawn' };
+const ejStage = s => ({ submitted: 'applied', viewed: 'applied', shortlisted: 'applied', interviewing: 'interviewing', offer: 'offer', hired: 'hired', not_selected: 'rejected' })[s] || 'applied';   // Pass 230: what the student sees
 const EJ_SP = { h1b: 'Sponsors H-1B', opt_cpt: 'Hires on OPT / CPT', h1b_and_opt: 'H-1B sponsor · OPT / CPT welcome' };
 const ejPay = j => j.pay_min || j.pay_max ? '$' + [j.pay_min, j.pay_max].filter(x => x != null).map(x => Number(x).toLocaleString('en-US')).join('–') + (j.pay_unit === 'hour' ? '/hr' : j.pay_unit === 'year' ? '/yr' : '') : '';
 const ejErr = x => { const m = String(x && x.message || x || ''); return /answer_required/.test(m) ? 'Answer the required questions first.' : /not_open/.test(m) ? 'This role isn’t taking applications any more.' : /own_job/.test(m) ? 'You can’t apply to your own company’s role.' : /too_many_today/.test(m) ? 'That’s a lot of applications today. Try again tomorrow.'
@@ -21278,7 +21374,7 @@ function ejJobsSection() {
     ${L.length ? `<div class="sp-rows">${L.map(j => { const s = st(j.id);
       return `<article class="sp-row sp-jb ej-row"><div class="sp-row-m"><h3>${esc(j.title)}</h3><p class="sp-meta">${esc(j.employer.name)}${j.location ? ' · ' + esc(j.location) : ''}${j.workplace !== 'On-site' ? ' · ' + esc(j.workplace) : ''} · ${esc(j.job_type)}${ejPay(j) ? ' · ' + esc(ejPay(j)) : ''}</p>
         <p class="spj-ev"><i class="cv-dot ok" aria-hidden="true"></i>${esc(EJ_SP[j.sponsorship] || '')} · posted on Caravan by a verified employer</p></div>
-        <div class="spj-acts">${s && s !== 'withdrawn' ? `<button type="button" class="ej-st" data-ejmine>${esc(EJ_STATUS[s])}</button>` : `<button type="button" class="spj-apply" data-ejapply="${esc(j.id)}">Apply in one tap</button>`}</div></article>`; }).join('')}</div>`
+        <div class="spj-acts">${s && s !== 'withdrawn' ? `<button type="button" class="ej-st jpl jst jst-${ejStage(s)}" data-ejmine>${esc(JST_L[ejStage(s)][0])}</button>` : `<button type="button" class="spj-apply" data-ejapply="${esc(j.id)}">Apply in one tap</button>`}</div></article>`; }).join('')}</div>`
       : ''}
 </section>`;
 }
@@ -21376,7 +21472,7 @@ async function ejMineOpen(opener) {
   if (!lvOn()) { rsvLogin(); return; }
   const el = ejDrawer('ejmine', 'My applications', 'Roles you applied to on Caravan', '<p class="kit-msg">Loading…</p>', opener), box = el.querySelector('.ax-body');
   const paint = () => { const L = EJ.mine || []; box.innerHTML = L.length ? `<ul class="ej-list">${L.map(a => `<li><span><b>${esc(a.title)}</b><small>${esc(a.employer)} · applied ${esc(new Date(a.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</small></span>
-      <i class="ej-pill s-${esc(a.status)}">${esc(EJ_STATUS[a.status] || a.status)}</i>${a.status !== 'withdrawn' && a.status !== 'offer' ? `<button type="button" class="sp-link" data-ejwd="${esc(a.id)}">Withdraw</button>` : ''}</li>`).join('')}</ul>
+      ${a.status === 'withdrawn' ? `<i class="ej-pill s-withdrawn">Withdrawn</i>` : `<i class="jpl jst jst-${ejStage(a.status)}">${esc(JST_L[ejStage(a.status)][0])}</i>`}${a.status !== 'withdrawn' && a.status !== 'offer' && a.status !== 'hired' ? `<button type="button" class="sp-link" data-ejwd="${esc(a.id)}">Withdraw</button>` : ''}</li>`).join('')}</ul>
       <p class="ax-desc">Withdrawing removes your details and resume from the employer’s view.</p>` : '<p class="ej-empty">You haven’t applied to any Caravan roles yet.</p>'; };
   await ejLoadMine(); paint();
   box.addEventListener('click', async e => { const b = e.target.closest('[data-ejwd]'); if (!b) return;
@@ -21460,7 +21556,7 @@ function empAppHTML(a) {
     ${(a.answers || []).length ? `<h3 class="ax-h3">Answers</h3><ul class="ej-ans">${a.answers.map(x => `<li><b>${esc(x.q)}</b><p>${esc(x.a)}</p></li>`).join('')}</ul>` : ''}
     ${a.cover_note ? `<h3 class="ax-h3">Note from ${esc(String(p.name || '').split(' ')[0] || 'the applicant')}</h3><p class="ej-note">${esc(a.cover_note).replace(/\n/g, '<br>')}</p>` : ''}
     ${a.resume_path ? `<button type="button" class="btn ghost" data-empcv="${esc(a.id)}">${spSvg('download', 15)}Open resume</button>` : '<p class="ax-desc">No resume attached.</p>'}
-    <h3 class="ax-h3">Status</h3><div class="fx-seg ej-stat">${['viewed', 'shortlisted', 'interviewing', 'offer', 'not_selected'].map(s => `<button type="button" data-empst="${s}" aria-pressed="${a.status === s}">${EJ_STATUS[s]}</button>`).join('')}</div>
+    <h3 class="ax-h3">Status</h3><div class="fx-seg ej-stat">${['viewed', 'shortlisted', 'interviewing', 'offer', 'hired', 'not_selected'].map(s => `<button type="button" data-empst="${s}" aria-pressed="${a.status === s}">${EJ_STATUS[s]}</button>`).join('')}</div>
     ${ejF('emp-note', 'Private note (only your team sees this)', `<textarea id="emp-note" rows="3" maxlength="2000">${esc(EJ.notes[a.id] || '')}</textarea>`)}<div class="ax-foot"><button type="button" class="btn ghost" data-empnote>Save note</button></div>
     <p class="ax-desc">The candidate sees their status (Viewed, Shortlisted, …), never your note. Contact them by email to schedule interviews.</p>`;
 }
