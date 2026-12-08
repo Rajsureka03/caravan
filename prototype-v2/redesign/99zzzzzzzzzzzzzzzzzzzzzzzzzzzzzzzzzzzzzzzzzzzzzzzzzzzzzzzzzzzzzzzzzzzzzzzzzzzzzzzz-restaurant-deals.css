@@ -1,0 +1,33 @@
+/* Pass 213: restaurant deals badge, Deals & coupon codes section, QR panel */
+.rp-badge{position:absolute;left:8px;top:8px;z-index:3;padding:4px 9px;border-radius:999px;background:#111827;color:#FFFFFF!important;font:700 11.5px/1 "Figtree",system-ui,sans-serif;letter-spacing:.01em;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.fc .fc-media{position:relative}
+.rp-sec{margin:16px 0 4px;display:flex;flex-direction:column;gap:10px}
+.rp-sec[hidden]{display:none}
+.rp-h{margin:0;font:700 15px/1.2 "Figtree",system-ui,sans-serif;color:inherit}
+.rp-h .num{font-weight:600;opacity:.6;margin-left:4px}
+.rp-deal{padding:12px 14px;border-radius:12px;border:1px solid rgba(127,127,127,.28);display:flex;flex-direction:column;gap:6px}
+.rp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rp-src{padding:2px 8px;border-radius:999px;font:700 11px/1.4 "Figtree",system-ui,sans-serif;background:#E5E7EB;color:#111827!important}
+.rp-src.s-instagram{background:#FCE7F3;color:#831843!important}.rp-src.s-tiktok{background:#E0F2FE;color:#0C4A6E!important}
+.rp-end{font-size:12px;opacity:.75}
+.rp-title{font-size:15px;line-height:1.35}
+.rp-code{display:flex;align-items:center;gap:12px}
+.rp-code code,.rp-qrcode code{font:700 17px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;padding:6px 10px;border-radius:8px;border:1.5px dashed currentColor}
+.rp-terms{margin:0;font-size:13px;line-height:1.45;opacity:.85}
+.rp-meta{margin:0;font-size:12px;opacity:.7}
+.rp-meta a{color:inherit;text-decoration:underline}
+.rp-qrbtn{align-self:flex-start}
+.rp-qr{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;border-radius:12px;background:#FFFFFF;color:#000000!important}
+.rp-qr[hidden]{display:none}
+.rp-qrimg{width:min(240px,70vw);background:#FFFFFF}
+.rp-qrimg svg{display:block;width:100%;height:auto}
+.rp-qr .rp-qrcode{margin:0}.rp-qr .rp-qrcode code{color:#000!important;font-size:22px}
+.rp-qrurl{margin:0;max-width:100%;font-size:12.5px;word-break:break-all;text-align:center}.rp-qrurl a{color:#000!important}
+.rp-qr .rp-meta{color:#374151!important;opacity:1;text-align:center}
+.rp-team{margin-top:6px;padding:10px 12px;border-radius:12px;border:1px dashed rgba(127,127,127,.45);font-size:13px}
+.rp-team summary{cursor:pointer;font-weight:700}
+.rp-form{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.rp-form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.rp-form input,.rp-form select{min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font:inherit}
+.rp-row{display:flex;gap:8px;flex-wrap:wrap}
+.rp-msg{margin:0;font-size:12.5px;min-height:1em}

@@ -16171,6 +16171,41 @@ html body :is(.sj-go, #ac-go, [data-authcta]) *:not(#_x):not(#_y){color:#FFFFFF!
 html body :is(.sj-go, #ac-go, [data-authcta]):focus-visible:not(#_x):not(#_y){outline:2px solid #212529!important;outline-offset:3px!important}
 html body :is(.sj-go, #ac-go, [data-authcta]) .sj-spin:not(#_x):not(#_y){border-color:rgba(255,255,255,.35)!important;border-top-color:#FFFFFF!important}
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-restaurant-deals.css */
+/* Pass 213: restaurant deals badge, Deals & coupon codes section, QR panel */
+.rp-badge{position:absolute;left:8px;top:8px;z-index:3;padding:4px 9px;border-radius:999px;background:#111827;color:#FFFFFF!important;font:700 11.5px/1 "Figtree",system-ui,sans-serif;letter-spacing:.01em;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.fc .fc-media{position:relative}
+.rp-sec{margin:16px 0 4px;display:flex;flex-direction:column;gap:10px}
+.rp-sec[hidden]{display:none}
+.rp-h{margin:0;font:700 15px/1.2 "Figtree",system-ui,sans-serif;color:inherit}
+.rp-h .num{font-weight:600;opacity:.6;margin-left:4px}
+.rp-deal{padding:12px 14px;border-radius:12px;border:1px solid rgba(127,127,127,.28);display:flex;flex-direction:column;gap:6px}
+.rp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rp-src{padding:2px 8px;border-radius:999px;font:700 11px/1.4 "Figtree",system-ui,sans-serif;background:#E5E7EB;color:#111827!important}
+.rp-src.s-instagram{background:#FCE7F3;color:#831843!important}.rp-src.s-tiktok{background:#E0F2FE;color:#0C4A6E!important}
+.rp-end{font-size:12px;opacity:.75}
+.rp-title{font-size:15px;line-height:1.35}
+.rp-code{display:flex;align-items:center;gap:12px}
+.rp-code code,.rp-qrcode code{font:700 17px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;padding:6px 10px;border-radius:8px;border:1.5px dashed currentColor}
+.rp-terms{margin:0;font-size:13px;line-height:1.45;opacity:.85}
+.rp-meta{margin:0;font-size:12px;opacity:.7}
+.rp-meta a{color:inherit;text-decoration:underline}
+.rp-qrbtn{align-self:flex-start}
+.rp-qr{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;border-radius:12px;background:#FFFFFF;color:#000000!important}
+.rp-qr[hidden]{display:none}
+.rp-qrimg{width:min(240px,70vw);background:#FFFFFF}
+.rp-qrimg svg{display:block;width:100%;height:auto}
+.rp-qr .rp-qrcode{margin:0}.rp-qr .rp-qrcode code{color:#000!important;font-size:22px}
+.rp-qrurl{margin:0;max-width:100%;font-size:12.5px;word-break:break-all;text-align:center}.rp-qrurl a{color:#000!important}
+.rp-qr .rp-meta{color:#374151!important;opacity:1;text-align:center}
+.rp-team{margin-top:6px;padding:10px 12px;border-radius:12px;border:1px dashed rgba(127,127,127,.45);font-size:13px}
+.rp-team summary{cursor:pointer;font-weight:700}
+.rp-form{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.rp-form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.rp-form input,.rp-form select{min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font:inherit}
+.rp-row{display:flex;gap:8px;flex-wrap:wrap}
+.rp-msg{margin:0;font-size:12.5px;min-height:1em}
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -27160,6 +27195,140 @@ window.fcFoodNext = img => {   // next tier, each tried once; no tiers left -> t
   const n = L.shift(); if (L.length) img.setAttribute('data-fbs', JSON.stringify(L)); else img.removeAttribute('data-fbs');
   if (n) img.src = n; else img.remove();
 };
+// ===== Pass 213 (Dec 7, 2026, Raj): live restaurant deals + redeemable QR codes (restaurant cards only) =====
+// Server side (Supabase): sql/213_restaurant_promos.sql (restaurants, restaurant_sources, restaurant_promos + RLS) and the
+// Edge Function restaurant-promos, which reads only sources the Caravan team added: the restaurant's own website,
+// its Instagram through Meta's official Business Discovery API, and TikTok deals the team submits with the post link.
+// Here: a "N deals" badge on restaurant cards, and in the opened card a Deals & coupon codes section: source tag,
+// offer, code + Copy, terms, end date, when it was last checked, and Show QR code. The QR holds plain text:
+//   CODE: BITE20
+//   URL: https://restaurant.example/deals
+// (code only, or URL only, when the deal has just one). Any phone camera reads it as text, and the URL is tappable.
+// Caravan team members also see tools to add the restaurant's website / Instagram / TikTok, scan now, and add a deal
+// from a post. Deals are never invented: no source, no deals; nothing shows until the SQL is run.
+const RP = { map: {}, at: {}, busy: false, off: false, team: null, qrLib: null, open: {} };
+const rpKey = (name, city) => (String(name || '').trim() + '|' + String(city || '').trim()).toLowerCase();
+const RP_SRC = { website: 'Website', instagram: 'Instagram', tiktok: 'TikTok' };
+function rpSlot(name, city, lat, lng) {
+  const key = rpKey(name, city);
+  return `<section class="rp-sec" data-rpdrawer="${esc(key)}" data-rpname="${esc(name)}" data-rpcity="${esc(city || '')}" data-rplat="${lat == null ? '' : +lat}" data-rplng="${lng == null ? '' : +lng}" aria-live="polite"></section>`;
+}
+async function rpLoad(keys) {
+  const sb = typeof SITE === 'function' ? SITE() : null; if (!sb || RP.off) return;
+  const want = [...new Set(keys)].filter(k => k && !(RP.at[k] && Date.now() - RP.at[k] < 10 * 60e3)).slice(0, 200); if (!want.length) return;
+  want.forEach(k => { RP.at[k] = Date.now(); });
+  try { const r = await sb.rpc('restaurant_live_promos', { p_keys: want });
+    if (r.error) { if (/PGRST202|42883|does not exist|Could not find/i.test(r.error.code + ' ' + r.error.message)) RP.off = true; return; }
+    want.forEach(k => { RP.map[k] = []; }); (r.data || []).forEach(p => { (RP.map[p.key] = RP.map[p.key] || []).push(p); });
+  } catch (x) { want.forEach(k => { delete RP.at[k]; }); }
+  rpDecorate(true);
+}
+async function rpIsTeam() {
+  if (RP.team !== null) return RP.team; RP.team = false;
+  try { const sb = SITE(); if (sb && lvOn()) { const t = await sb.rpc('is_caravan_team'); RP.team = !!(t && t.data); } } catch (x) {}
+  return RP.team;
+}
+const rpWhen = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+const rpAgo = s => { const m = (Date.now() - Date.parse(s)) / 6e4; return !isFinite(m) ? '' : m < 60 ? 'just now' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+function rpPayload(p) {   // plain text: both lines when the deal has both
+  const url = p.source_url && /^https:\/\//.test(p.source_url) ? (p.source_url.length > 240 ? new URL(p.source_url).origin + '/' : p.source_url) : '';
+  return [p.code ? 'CODE: ' + p.code : '', url ? 'URL: ' + url : ''].filter(Boolean).join('\n');
+}
+function rpDealHtml(p, i, key) {
+  const id = esc(p.id), pay = rpPayload(p);
+  return `<article class="rp-deal"><div class="rp-top"><span class="rp-src s-${esc(p.source_kind)}">${esc(RP_SRC[p.source_kind] || 'Website')}</span>${p.expires_at ? `<span class="rp-end">Ends ${esc(rpWhen(p.expires_at))}</span>` : ''}</div>
+    <b class="rp-title">${esc(p.title)}</b>
+    ${p.code ? `<div class="rp-code"><code>${esc(p.code)}</code><button type="button" class="sp-link" data-rpcopy="${esc(p.code)}">Copy code</button></div>` : p.media_only ? '<p class="rp-terms">The deal is in the post’s picture or video: show it at the counter.</p>' : ''}
+    ${p.terms ? `<p class="rp-terms">${esc(p.terms)}</p>` : ''}
+    <p class="rp-meta">Checked ${esc(rpAgo(p.last_checked_at))}${p.source_url ? ` · <a href="${esc(p.source_url)}" target="_blank" rel="noopener noreferrer">See it on ${esc(RP_SRC[p.source_kind] || 'the site')} ↗</a>` : ''} · Confirm with the restaurant</p>
+    ${pay ? `<button type="button" class="sp-sec rp-qrbtn" data-rpqr="${id}" aria-expanded="false" aria-controls="rp-qr-${id}">Show QR code</button><div class="rp-qr" id="rp-qr-${id}" hidden></div>` : ''}</article>`;
+}
+async function rpPaintDrawer(sec) {
+  const key = sec.dataset.rpdrawer; if (!key) return; sec.dataset.rpdone = '1';
+  if (!RP.map[key] && !RP.off) await rpLoad([key]);
+  const L = RP.map[key] || [], team = await rpIsTeam();
+  if (!document.body.contains(sec)) return;
+  const deals = L.length ? `<h3 class="rp-h">Deals &amp; coupon codes <span class="num">${L.length}</span></h3>${L.map((p, i) => rpDealHtml(p, i, key)).join('')}` : '';
+  const tools = team ? rpTeamHtml(sec) : '';
+  sec.innerHTML = deals + tools; sec.hidden = !deals && !tools;
+}
+function rpTeamHtml(sec) {
+  return `<details class="rp-team"><summary>Caravan team: deal sources</summary>${RP.off ? '<p class="rp-terms">Run sql/213_restaurant_promos.sql in Supabase first.</p>' : `
+    <form class="rp-form" data-rpsrc><label>Website <input name="website" type="url" inputmode="url" placeholder="https://restaurant.com" autocomplete="off"></label>
+      <label>Instagram handle <input name="instagram" placeholder="@restaurant" autocomplete="off"></label>
+      <label>TikTok handle <input name="tiktok" placeholder="@restaurant" autocomplete="off"></label>
+      <div class="rp-row"><button type="submit" class="sp-cta">Save sources</button><button type="button" class="sp-sec" data-rpscan>Scan now</button></div><p class="rp-msg" role="status"></p></form>
+    <form class="rp-form" data-rpadd><b>Add a deal from a post</b>
+      <label>Where <select name="kind"><option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="website">Website</option></select></label>
+      <label>Post or page link <input name="url" type="url" required placeholder="https://www.tiktok.com/@restaurant/video/…"></label>
+      <label>Offer <input name="title" required maxlength="140" placeholder="20% off with student ID"></label>
+      <label>Code (if any) <input name="code" maxlength="24" pattern="[A-Za-z0-9_-]{3,24}" placeholder="BITE20"></label>
+      <label>Terms <input name="terms" maxlength="380" placeholder="Dine-in only, Mon–Thu"></label>
+      <label>Ends <input name="ends" type="date"></label>
+      <button type="submit" class="sp-cta">Add deal</button><p class="rp-msg" role="status"></p></form>`}</details>`;
+}
+function rpDecorate(force) {   // the "N deals" badge on restaurant cards
+  const need = [];
+  document.querySelectorAll('[data-rpkey]').forEach(el => {
+    const k = el.getAttribute('data-rpkey'), L = RP.map[k];
+    if (L === undefined) { need.push(k); return; }
+    let b = el.querySelector(':scope .rp-badge');
+    if (!L.length) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('span'); b.className = 'rp-badge'; (el.querySelector('.fc-media, .dfd-m') || el).appendChild(b); }
+    b.textContent = L.length === 1 ? '1 deal' : L.length + ' deals'; b.setAttribute('aria-label', L.length + (L.length === 1 ? ' active deal' : ' active deals'));
+  });
+  document.querySelectorAll('[data-rpdrawer]:not([data-rpdone])').forEach(sec => rpPaintDrawer(sec));
+  if (need.length && !RP.off) { clearTimeout(rpDecorate.t); rpDecorate.t = setTimeout(() => rpLoad(need), 120); }
+}
+new MutationObserver(() => { cancelAnimationFrame(rpDecorate.r); rpDecorate.r = requestAnimationFrame(() => { if (document.querySelector('[data-rpkey], [data-rpdrawer]:not([data-rpdone])')) rpDecorate(); }); }).observe(document.body, { childList: true, subtree: true });
+function rpQrLib() {   // qrcode-generator 1.4.4 (MIT), loaded only when a QR is shown
+  if (window.qrcode) return Promise.resolve(window.qrcode);
+  return RP.qrLib || (RP.qrLib = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; sc.async = true; sc.crossOrigin = 'anonymous';
+    sc.onload = () => window.qrcode ? ok(window.qrcode) : no(new Error('qr')); sc.onerror = () => { RP.qrLib = null; no(new Error('qr')); }; document.head.appendChild(sc); }));
+}
+async function rpShowQr(btn) {
+  const id = btn.dataset.rpqr, box = document.getElementById('rp-qr-' + id); if (!box) return;
+  const open = box.hidden; box.hidden = !open; btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? 'Hide QR code' : 'Show QR code'; if (!open || box.dataset.done) return;
+  let p = null; Object.values(RP.map).some(L => (p = L.find(x => String(x.id) === id)));
+  if (!p) return; const pay = rpPayload(p), url = (pay.match(/URL: (.+)$/m) || [])[1] || '';
+  let svg = '';
+  try { const qr = (await rpQrLib())(0, 'M'); qr.addData(pay); qr.make(); svg = qr.createSvgTag({ cellSize: 6, margin: 4, scalable: true, alt: 'QR code: ' + pay.replace(/\n/g, ', ') }); } catch (x) {}
+  box.innerHTML = `${svg ? `<div class="rp-qrimg" role="img" aria-label="${esc('QR code for ' + pay.replace(/\n/g, ', '))}">${svg}</div>` : '<p class="rp-terms">The QR code couldn’t load. Show the code below instead.</p>'}
+    ${p.code ? `<p class="rp-qrcode"><code>${esc(p.code)}</code></p>` : ''}${url ? `<p class="rp-qrurl"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a></p>` : ''}
+    <p class="rp-meta">Show this at the counter. The restaurant decides whether the deal applies.</p>`;
+  box.dataset.done = '1';
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest && e.target.closest('[data-rpqr],[data-rpcopy],[data-rpscan]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+  if (t.dataset.rpqr) return rpShowQr(t);
+  if (t.dataset.rpcopy) { try { await navigator.clipboard.writeText(t.dataset.rpcopy); toast('Code copied: ' + t.dataset.rpcopy); } catch (x) { toast('Copy didn’t work. The code is ' + t.dataset.rpcopy); } return; }
+  if (t.hasAttribute('data-rpscan')) { const sec = t.closest('[data-rpdrawer]'), msg = sec.querySelector('.rp-msg'); const sb = SITE();
+    const r0 = await sb.from('restaurants').select('id').eq('key', sec.dataset.rpdrawer).maybeSingle(); if (!r0.data) { msg.textContent = 'Save a source first.'; return; }
+    msg.textContent = 'Scanning…'; t.disabled = true;
+    const r = await sb.functions.invoke('restaurant-promos', { body: { action: 'scan', restaurant_id: r0.data.id } }).catch(x => ({ error: x }));
+    t.disabled = false; if (r.error) { msg.textContent = 'Scan didn’t run (' + ((r.error && r.error.message) || 'error') + ').'; return; }
+    const res = (r.data && r.data.results) || []; msg.textContent = res.map(x => (RP_SRC[x.kind] || x.kind) + ': ' + (x.found != null ? x.found + ' found' : x.status || x.skipped)).join(' · ') || 'Done.';
+    delete RP.at[sec.dataset.rpdrawer]; delete RP.map[sec.dataset.rpdrawer]; await rpLoad([sec.dataset.rpdrawer]); }
+}, true);
+document.addEventListener('submit', async e => {
+  const f = e.target; if (!f || !f.matches || !f.matches('form[data-rpsrc], form[data-rpadd]')) return; e.preventDefault();
+  const sec = f.closest('[data-rpdrawer]'), msg = f.querySelector('.rp-msg'), sb = SITE(), key = sec.dataset.rpdrawer, fd = new FormData(f);
+  const lat = sec.dataset.rplat ? +sec.dataset.rplat : null, lng = sec.dataset.rplng ? +sec.dataset.rplng : null;
+  if (f.hasAttribute('data-rpsrc')) {
+    for (const kind of ['website', 'instagram', 'tiktok']) { const v = String(fd.get(kind) || '').trim(); if (!v) continue;
+      const r = await sb.rpc('restaurant_set_source', { p_key: key, p_name: sec.dataset.rpname, p_city: sec.dataset.rpcity, p_lat: lat, p_lng: lng, p_kind: kind, p_value: v });
+      if (r.error) { msg.textContent = RP_SRC[kind] + ': ' + r.error.message; return; } }
+    msg.textContent = 'Saved. Press Scan now, or it is scanned within 12 hours.'; return;
+  }
+  const url = String(fd.get('url') || '').trim(), code = String(fd.get('code') || '').trim().toUpperCase(), ends = String(fd.get('ends') || '');
+  if (!/^https:\/\//.test(url)) { msg.textContent = 'Add the https link to the post or page.'; return; }
+  const rid = await sb.from('restaurants').upsert({ key, name: sec.dataset.rpname, city: sec.dataset.rpcity || '', lat, lng }, { onConflict: 'key' }).select('id').single().then(r => r.data && r.data.id).catch(() => null);
+  if (!rid) { msg.textContent = 'Couldn’t save (team only).'; return; }
+  const r = await sb.from('restaurant_promos').insert({ restaurant_id: rid, source_kind: String(fd.get('kind')), source_url: url, title: String(fd.get('title') || '').trim(), code: code || null,
+    terms: String(fd.get('terms') || '').trim() || null, expires_at: ends ? new Date(ends + 'T23:59:00').toISOString() : null, fingerprint: 'team-' + Date.now().toString(36), origin: 'team', submitted_by: memberUid() });
+  if (r.error) { msg.textContent = r.error.message; return; }
+  msg.textContent = 'Deal added.'; f.reset(); delete RP.at[key]; delete RP.map[key]; await rpLoad([key]); sec.removeAttribute('data-rpdone'); rpPaintDrawer(sec);
+}, true);
 function fcFoodMedia(o) {
   const it = { source: 'place', title: o.name, tags: [], extra: { order: o.order || '', cuisine: o.cuisine || '', kind: o.kind || 'r', city: o.city || '' } };
   const type = dfdFoodType(it).replace('class="dfd-ni dfd-type', 'class="dfd-ni dfd-type fc-type');
@@ -27176,7 +27345,7 @@ function fcFoodMedia(o) {
 }
 function spSpotCard(r, i) {   // Pass 158: Feed card shell
   const v = spDeal(r.n), vibe = npLabel(r.cu), near = r.mi <= 2.5, deal = v && v.deal;
-  return fcCard({ cls: 'fc-spot fc-food-card', attrs: `data-spopen="spot:${i}" tabindex="0" aria-label="${esc(r.n)}, ${esc(spWalk(r.mi))}"`,
+  return fcCard({ cls: 'fc-spot fc-food-card', attrs: `data-spopen="spot:${i}" data-rpkey="${esc(rpKey(r.n, String(r.id || '').split('#')[0]))}" tabindex="0" aria-label="${esc(r.n)}, ${esc(spWalk(r.mi))}"`,
     mediaHtml: fcFoodMedia({ name: r.n, city: (String(r.id || '').split('#')[0]) || '', lat: r.ll && r.ll[1], lng: r.ll && r.ll[0], near: true, cuisine: npLabel(r.cu), kind: r.k }),   // Pass 209: a food photo, not a letter badge
     title: esc(r.n), sub: esc(vibe || spKind(r)), side: esc(near ? Math.max(1, Math.round(r.mi * 20)) + ' min' : spMi(r.mi)),
     body: esc(spRowDesc(r)), extra: nfWhy(r),
@@ -27334,7 +27503,7 @@ function spRowDesc(r) {   // map spots carry only a name, a cuisine/type and a d
 const spcDir = (x, c) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(x.n + ' ' + x.area + ' ' + (c.name || '') + (c.st ? ', ' + c.st : ''));
 function spcCard(x, c) {   // Pass 158: Feed card shell
   const cll = c && c.key && DATA.cities[c.key] && DATA.cities[c.key].ll;
-  return fcCard({ cls: 'fc-cs fc-food-card sec-' + x.sec, attrs: `data-spopen="cs:${x.i}" tabindex="0" aria-label="${esc(x.n)}, ${esc(x.cat)}, ${esc(x.area)}, ${x.price}"`,
+  return fcCard({ cls: 'fc-cs fc-food-card sec-' + x.sec, attrs: `data-spopen="cs:${x.i}" data-rpkey="${esc(rpKey(x.n, c && c.key))}" tabindex="0" aria-label="${esc(x.n)}, ${esc(x.cat)}, ${esc(x.area)}, ${x.price}"`,
     mediaHtml: fcFoodMedia({ name: x.n, city: (c && c.key) || '', lat: cll && cll[0], lng: cll && cll[1], near: false, order: x.order, cuisine: x.cat, kind: x.sec === 'night' ? 'n' : 'r' }),   // Pass 209
     title: esc(x.n), sub: esc(x.area + ' · ' + x.cat), side: `<span aria-label="Price ${x.price.length} of 3">${x.price}<s>${'$$$'.slice(x.price.length)}</s></span>`,
     body: esc(x.desc), extra: nfWhy(x),
@@ -27698,7 +27867,8 @@ function fnfCard(it, rail) {
     : `<button type="button" class="fnf-cta" data-fnfopen="${id}">View spot</button>${save}`;
   let media = dfdMedia(it, rail).replace(/data-dfdplay=/g, 'data-fnfplay=').replace(/<span class="dfd-pl"[^>]*>[\s\S]*?<\/span>/, `<span class="dfd-pl" aria-hidden="true">${fi('play', 22)}</span>`);
   media = media.replace(/<svg class="lucide[\s\S]*?<\/svg>/g, m => fi(src === 'event' ? 'cal' : src === 'market' ? 'tag' : src === 'video' ? 'play' : k === 'n' || k === 'm' ? 'glass' : 'fork', 30));
-  return `<article class="dfd-card fnf-card s-${esc(src)}${rail ? ' rail' : ''}" aria-labelledby="fnf-t-${id}${rail ? '-r' : ''}">${media}${col ? `<span class="fnf-colw">${fnfBadge(col, x.school || '')}</span>` : ''}
+  const rpk = src === 'place' && k !== 'm' ? rpKey(it.title, x.city || ((() => { try { return spcCity().key; } catch (e) { return ''; } })())) : '';   // Pass 213: restaurant cards only
+  return `<article class="dfd-card fnf-card s-${esc(src)}${rail ? ' rail' : ''}"${rpk ? ` data-rpkey="${esc(rpk)}"` : ''} aria-labelledby="fnf-t-${id}${rail ? '-r' : ''}">${media}${col ? `<span class="fnf-colw">${fnfBadge(col, x.school || '')}</span>` : ''}
     <div class="dfd-b"><span class="dfd-src">${src === 'video' ? fi('check', 12, 'fi-src') : ''}${esc(label)}</span><h4 id="fnf-t-${id}${rail ? '-r' : ''}">${t}</h4>${sub ? `<p class="dfd-sub">${esc(sub)}</p>` : ''}
       <div class="fnf-acts">${acts}</div></div></article>`;
 }
@@ -35629,6 +35799,7 @@ function spDrw() {
     h = `<p class="sp-kicker"><span class="sp-vibe">${esc(spKind(r))}</span><span class="num sp-dim">${spWalk(r.mi)}</span></p><h2 id="sp-drw-h">${esc(r.n)}</h2>
       <p class="sp-meta"><span>${esc(npLabel(r.cu) || spKind(r))}</span></p><p class="sp-desc">${esc(spRowDesc(r))}</p>${r.addr ? `<p class="sp-meta"><span>${esc(r.addr)}</span></p>` : ''}
       ${v && v.deal ? `<div class="sp-deal"><b>${esc(v.deal.h)}</b><span>${esc(v.deal.t || '')}</span></div>` : ''}${v && v.hours ? `<p class="sp-meta"><span>${esc(v.hours)}</span></p>` : ''}
+      ${r.k !== 'm' ? rpSlot(r.n, String(r.id || '').split('#')[0], r.ll && r.ll[1], r.ll && r.ll[0]) : ''}
       <div class="sp-drw-acts"><a class="sp-cta big" href="${esc(spDir(r))}" target="_blank" rel="noopener">Directions${spSvg('arrow-up-right', 16)}</a>${spSaveBtn(r, d.id)}</div>
       <p class="sp-fine">Place data: OpenStreetMap contributors.</p>`; }
   else if (d.k === 'mkrev') { title = 'Review listings'; h = mkReviewHtml(); }
@@ -35648,6 +35819,7 @@ function spDrw() {
       <p class="sp-desc">${esc(x.desc)}</p>
       <dl class="sp-facts"><div><dt>${x.sec === 'food' ? 'Must-order' : 'Cover'}</dt><dd>${esc(x.sec === 'food' ? x.order : x.cover)}</dd></div><div><dt>${x.sec === 'food' ? 'Best time' : 'Peak time'}</dt><dd>${esc(x.best)}</dd></div></dl>
       <p class="sp-vibes big">${x.tags.map(t => `<i>${esc(t)}</i>`).join('')}</p>
+      ${x.cat !== 'Live Music' ? rpSlot(x.n, c.key, (DATA.cities[c.key] || {}).ll && DATA.cities[c.key].ll[0], (DATA.cities[c.key] || {}).ll && DATA.cities[c.key].ll[1]) : ''}
       <div class="sp-drw-acts"><a class="sp-cta big" href="${esc(spcDir(x, c))}" target="_blank" rel="noopener">Directions${spSvg('arrow-up-right', 16)}</a></div>
       <p class="sp-fine">${x.sec === 'night' ? 'Most bars are 21+: bring your passport or another accepted ID. ' : ''}Hours and prices change, so check before you go.</p>`; }
   else if (d.k === 'st') { const x = spStudentItems().find(z => z.id === d.id); if (!x) { SP.drw = null; host.innerHTML = ''; return; } title = x.t;
