@@ -490,3 +490,6 @@
 ## Pass 219 (Dec 8, 2026, Raj): Face ID is the default way back in
 - Once Face ID / Touch ID is on for a device (store pkHere), #login adds .pk-default to the card: the email form, social buttons and divider hide behind "Use email and password instead" (#pk-alt), and pkSignIn(true) opens Face ID by itself. An instant refusal (browser wants a tap) just leaves the big button ready; a real cancel / unknown key shows the message and the form. Unknown key clears pkHere.
 - Member-facing words say Face ID / Touch ID / Fingerprint / Windows Hello (pkWord / pkTitle), not "passkey". Settings section: "<pkTitle> sign-in".
+
+## Pass 220 (Dec 8, 2026, Raj): Face ID, not a passkey / passcode sheet
+- The Face ID button + automatic prompt only show when this device turned Face ID on for Caravan (store pkCred = the credential ID saved at set-up). pkMine() asks for exactly that credential (allowCredentials, transport internal), so iOS / macOS go straight to Face ID / Touch ID instead of "use a passkey from another device" or the passcode. A missing key (unknown_passkey, or an instant refusal on a tap) clears pkCred / pkHere and shows the email form. Removing this device in Settings clears them too.

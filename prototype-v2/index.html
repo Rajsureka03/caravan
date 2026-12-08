@@ -17901,6 +17901,10 @@ function pkWord() {   // what the device calls its own check
 }
 const pkTitle = () => { const w = pkWord().replace(/^(your|a) /, ''); return w.charAt(0).toUpperCase() + w.slice(1); };   // 'Face ID or Touch ID' | 'Touch ID' | 'Fingerprint' | 'Windows Hello' | 'Passkey'
 const pkIcon = () => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9v4h-1M9.5 16c1.4 1 3.6 1 5 0"/></svg>`;
+function pkMine(o) {   // Pass 220: ask for this device's own key only, so the phone goes straight to Face ID / Touch ID
+  const id = store.get('pkCred', null); if (!id) return o;   // (no "use a passkey from another device" / passcode sheet)
+  return Object.assign({}, o, { allowCredentials: [{ type: 'public-key', id, transports: ['internal'] }] });
+}
 function pkReq(o) {   // server JSON -> PublicKeyCredentialRequestOptions
   if (PublicKeyCredential.parseRequestOptionsFromJSON) try { return PublicKeyCredential.parseRequestOptionsFromJSON(o); } catch (x) {}
   return Object.assign({}, o, { challenge: pkB64.dec(o.challenge), allowCredentials: (o.allowCredentials || []).map(c => Object.assign({}, c, { id: pkB64.dec(c.id) })) });
@@ -17938,7 +17942,7 @@ async function pkSignIn(auto) {   // the button, or by itself on a device that h
   PK.busy = true; go.disabled = true; go.setAttribute('aria-busy', 'true'); const lab = go.querySelector('span'), was = lab.textContent; lab.textContent = 'Waiting for ' + pkWord() + '…'; pkSay('');
   let t0 = 0;
   try {
-    const opts = await pkCall('login_options'); t0 = Date.now();
+    const opts = pkMine(await pkCall('login_options')); t0 = Date.now();
     const cred = await navigator.credentials.get({ publicKey: pkReq(opts) });
     if (!cred) throw Object.assign(new Error('cancel'), { name: 'NotAllowedError' });
     lab.textContent = 'Signing in…'; await pkFinish(cred);
@@ -17948,7 +17952,7 @@ async function pkSignIn(auto) {   // the button, or by itself on a device that h
     if (auto && k === 'NotAllowedError' && t0 && Date.now() - t0 < 1500) { pkSay(''); }
     else {
       pkSay(PK_MSG[k] || pkTitle() + ' sign-in didn’t work here. Use your email and password.');
-      if (k === 'unknown_passkey') store.set('pkHere', null);
+      if (k === 'unknown_passkey' || (k === 'NotAllowedError' && !auto && t0 && Date.now() - t0 < 800)) { store.set('pkHere', null); store.set('pkCred', null); pkHideBtn(); }
       pkShowForm(false); const em = document.getElementById('ac-email'); if (em && !auto) em.focus({ preventScroll: true });
       pkConditional();
     }
@@ -17967,15 +17971,16 @@ async function pkConditional() {   // passkeys offered in the email field's sugg
 }
 async function pkLoginInit() {   // called by account('login') after it renders
   const row = document.getElementById('pk-row'); if (!row) return;
-  if (!(await pkPlatform())) { pkConditional(); return; }   // no Face ID / Touch ID here: maybe a phone passkey via the field
+  // Pass 220 (Dec 8, 2026, Raj): the Face ID button only shows on a device where the member turned Face ID on for Caravan.
+  // Before that, tapping it made the phone offer "a passkey from another device" or the passcode instead of Face ID.
+  if (!store.get('pkCred', null) || !(await pkPlatform())) { pkConditional(); return; }
   row.hidden = false; const lab = row.querySelector('#pk-go span'); if (lab) lab.textContent = 'Sign in with ' + pkWord();
   document.getElementById('pk-go').onclick = () => pkSignIn(false);
   const alt = document.getElementById('pk-alt'); if (alt) alt.onclick = () => pkShowForm(true);
-  // Pass 219 (Dec 8, 2026, Raj): once a member has turned Face ID on for this device, it is the default way back in:
-  // the Face ID prompt opens by itself, the email form waits behind "Use email and password instead".
-  if (store.get('pkHere', null)) { const card = row.closest('.sj-card'); if (card) card.classList.add('pk-default'); pkSignIn(true); return; }
-  pkConditional();
+  // Pass 219: Face ID is then the default way back in: it opens by itself, the email form waits behind one link.
+  const card = row.closest('.sj-card'); if (card) card.classList.add('pk-default'); pkSignIn(true);
 }
+function pkHideBtn() { const row = document.getElementById('pk-row'); if (row) row.hidden = true; pkShowForm(false); }
 function pkShowForm(focus) {
   const card = document.querySelector('.sj-card.pk-default'); if (card) card.classList.remove('pk-default');
   if (focus) { const em = document.getElementById('ac-email'); if (em) em.focus(); }
@@ -17988,7 +17993,7 @@ async function pkAdd(fromOffer) {
     const cred = await navigator.credentials.create({ publicKey: pkCreate(opts) });
     if (!cred) throw Object.assign(new Error('cancel'), { name: 'NotAllowedError' });
     const d = await pkCall('register_verify', { response: pkJSON(cred) });
-    store.set('pkHere', d.id || 1); store.set('pkNo', null); PK.list = null; PK.note = pkTitle() + ' sign-in is on. Next time Caravan opens ' + pkWord() + ' for you, no password needed.';
+    store.set('pkCred', cred.id); store.set('pkHere', d.id || 1); store.set('pkNo', null); PK.list = null; PK.note = pkTitle() + ' sign-in is on. Next time Caravan opens ' + pkWord() + ' for you, no password needed.';
     toast(PK.note); return true;
   } catch (e) {
     const k = pkErr(e);
@@ -18013,7 +18018,7 @@ document.addEventListener('click', async e => {
   if (t.hasAttribute('data-pkadd')) { const ok = await pkAdd(false); if (ok) { PK.list = null; pkPaintSec(); } return; }
   if (t.dataset.pkrm) { if (!t.dataset.sure) { t.dataset.sure = '1'; t.textContent = 'Tap again to remove'; setTimeout(() => { if (document.body.contains(t)) { delete t.dataset.sure; t.textContent = 'Remove'; } }, 4000); return; }
     const r = await SITE().from('passkeys').delete().eq('id', t.dataset.pkrm); PK.err = r.error ? 'Couldn’t remove it. Try again.' : ''; PK.note = r.error ? '' : 'Removed. That device signs in with your password again. (You can also delete “Caravan” from its Passwords settings.)';
-    if (!r.error && String(store.get('pkHere', '')) === t.dataset.pkrm) store.set('pkHere', null); PK.list = null; pkPaintSec(); return; }
+    if (!r.error && String(store.get('pkHere', '')) === t.dataset.pkrm) { store.set('pkHere', null); store.set('pkCred', null); } PK.list = null; pkPaintSec(); return; }
   const k = t.dataset.pkoffer, bar = document.getElementById('pk-offer');
   if (k === 'no') { store.set('pkNo', Date.now()); if (bar) bar.remove(); return; }
   if (k === 'yes') { t.disabled = true; t.textContent = 'Waiting…'; const ok = await pkAdd(true); if (bar) bar.remove(); if (!ok) store.set('pkNo', Date.now()); }
