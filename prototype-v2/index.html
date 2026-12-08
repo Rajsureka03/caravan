@@ -16309,6 +16309,33 @@ html body .dfd-credit:not(#_x):not(#_y):not(#_z):is(:hover,:focus-visible,:activ
 .sj-card.pk-default .pk-alt{display:block}
 .sj-card.pk-default .pk-or,.sj-card.pk-default #acct,.sj-card.pk-default .sar-or,.sj-card.pk-default .sar,.sj-card.pk-default .sar-or + .sar{display:none!important}
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-confirmations.css */
+/* Pass 223 (Dec 8, 2026, Raj): confirmations: in-place success panel (events, Caravan applications), event-page
+   confirmation line, "Applied" strip on the role brief, Confirmations in the bell. */
+.cvc{display:flex;flex-direction:column;gap:12px;padding:4px 2px 2px}
+.cvc-ic{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;background:#DCFCE7;color:#166534}
+.cvc-h{margin:0;font:800 20px/1.25 "Plus Jakarta Sans","Inter","Figtree",system-ui,sans-serif}
+.cvc-dl{margin:0;display:grid;gap:8px}
+.cvc-dl div{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:baseline}
+.cvc-dl dt{font-size:12.5px;font-weight:700;opacity:.65;text-transform:uppercase;letter-spacing:.04em}
+.cvc-dl dd{margin:0;font-size:15px;line-height:1.4;word-break:break-word}
+.cvc-dl .mono,.cv-line .mono,.cvj .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em}
+.cvc-note{margin:0;font-size:13.5px;line-height:1.5;opacity:.8}
+.cvc-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.cvc-acts button{min-height:44px}
+.cv-line{display:inline;font-size:13px;opacity:.85}
+.cvj{display:flex!important;align-items:center;gap:12px;padding:12px 14px!important;border-radius:12px;background:#F0FDF4;border:1px solid #BBF7D0;color:#14532D}
+.cvj-ic{width:30px;height:30px;border-radius:999px;display:grid;place-items:center;background:#16A34A;color:#FFFFFF;flex:0 0 auto}
+.cvj div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cvj div span{font-size:13px}
+.cvj .sp-link{flex:0 0 auto;color:#14532D!important;font-weight:700}
+.cvb{padding:8px 14px 10px;border-bottom:1px solid rgba(127,127,127,.2)}
+.cvb h3{margin:4px 0 8px;font:700 12px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;opacity:.65}
+.cvb ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cvb li{display:flex;align-items:center;gap:10px}
+.cvb li.new b::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:999px;background:#DC2626;vertical-align:middle}
+.cvb-ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(127,127,127,.14);flex:0 0 auto}
+.cvb li div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.cvb li b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cvb li span{font-size:12px;opacity:.7}
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -22277,16 +22304,16 @@ function netItems() {
 // Nov 18, 2026: network activity lives only under the bell in the top bar (not as a section on People or Jobs).
 // The red count is activity from connections you haven't seen yet; opening the bell marks it seen.
 const netKey = x => (x.who || 'me') + '|' + x.t;
-function bellNew() { try { const seen = new Set(store.get('netSeen', [])); return netItems().items.filter(x => !x.me && !seen.has(netKey(x))).length + remItems().filter(x => !REM_SEEN()[x.key]).length; } catch (x) { return 0; } }
+function bellNew() { try { const seen = new Set(store.get('netSeen', [])); return (typeof cvUnread === 'function' ? cvUnread() : 0) + netItems().items.filter(x => !x.me && !seen.has(netKey(x))).length + remItems().filter(x => !REM_SEEN()[x.key]).length; } catch (x) { return 0; } }
 function bellBtn() { const n = bellNew(); return `<button type="button" class="hbell" data-bell aria-haspopup="dialog" aria-expanded="false" aria-label="Notifications${n ? ', ' + n + ' new' : ''}"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>${n ? `<span class="badge">${n > 9 ? '9+' : n}</span>` : ''}</button>`; }
 function bellClose() { const el = document.getElementById('bellp'); if (!el) return; el.remove(); const b = document.querySelector('[data-bell]'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); } }
 function bellOpen(btn) {
   if (document.getElementById('bellp')) { bellClose(); return; }
   const el = document.createElement('div'); el.id = 'bellp'; el.className = 'bellp'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Notifications');
-  const draw = () => { el.innerHTML = `<div class="bellp-h"><b>Notifications</b><button type="button" class="bellp-x" data-bellx aria-label="Close"><svg class="lucide" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>${remBlock()}${upBlock()}${netPanel(null, 60)}`; };
-  draw(); document.body.appendChild(el); btn.setAttribute('aria-expanded', 'true');
+  const draw = () => { el.innerHTML = `<div class="bellp-h"><b>Notifications</b><button type="button" class="bellp-x" data-bellx aria-label="Close"><svg class="lucide" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>${cvBellBlock()}${remBlock()}${upBlock()}${netPanel(null, 60)}`; };
+  draw(); document.body.appendChild(el); btn.setAttribute('aria-expanded', 'true'); try { cvBellOpened(); } catch (x) {}
   store.set('netSeen', netItems().items.filter(x => !x.me).map(netKey)); { const sn = REM_SEEN(); remItems().forEach(x => { sn[x.key] = sn[x.key] || Date.now(); }); store.set('remSeen', sn); }   // everything shown is now seen
-  const bd = btn.querySelector('.badge'); if (bd) bd.remove(); btn.setAttribute('aria-label', 'Notifications');
+  const bd = btn.querySelector('.badge, .sp-badge'); if (bd) bd.remove(); btn.setAttribute('aria-label', 'Notifications');
   el.addEventListener('change', e => { const sh = e.target.closest('[data-jshare]'); if (!sh) return; S.jshare = sh.checked; store.set('jshare', S.jshare); draw(); const n = el.querySelector('[data-jshare]'); if (n) n.focus(); toast(S.jshare ? 'Your connections can see the events you register for.' : 'Your activity is now only visible to you.'); });
   el.addEventListener('click', e => { const t = e.target.closest('button, a'); if (!t) return;
     if (t.hasAttribute('data-bellx')) { bellClose(); return; }
@@ -32142,6 +32169,87 @@ function rsvCardBtn(e) {
   const aria = s === 'going' ? 'Going. Tap to see your registration' : s === 'interested' ? 'Interested. Tap to register as going' : 'RSVP: register as going';
   return `<button type="button" class="sp-go${s === 'interested' ? ' rsv-int' : ''}" data-rsv="going" data-rsvid="${esc(e.id)}" aria-pressed="${s === 'going'}" aria-label="${aria}: ${esc(e.title)}">${lab}</button>`;
 }
+// ===== Pass 223 (Dec 8, 2026, Raj): confirmations you can trust (event registration + job applications) =====
+// Success is only shown after the server write succeeds. Each confirmation has a reference (events CV-XXXXXX, applications
+// marked on an employer's site JT-XXXXXX, applications sent through Caravan JA-XXXXXX), a timestamp, and shows up on the
+// event / job page, in My registered events / My applications, in the bell (Confirmations) and as a receipt email
+// (sql/223_confirmations.sql + supabase/functions/send-receipts). If the 223 SQL isn't run yet, Caravan still works and
+// says honestly that the record is only on this device.
+const CV = { ev: {}, evAt: {}, jt: null, jtAt: 0, notes: null, notesAt: 0, busyJob: {} };
+const cvWhen = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+const cvMissing = x => /PGRST20[0-9]|42703|42883|42P01|does not exist|Could not find/i.test(String((x && (x.code + ' ' + x.message)) || x));
+// ---- events ----
+async function cvEvLoad(id, force) {
+  const sb = typeof SITE === 'function' ? SITE() : null, uid = memberUid(); if (!sb || !uid) return null;
+  if (!force && CV.evAt[id] && Date.now() - CV.evAt[id] < 60e3) return CV.ev[id] || null; CV.evAt[id] = Date.now();
+  try { const r = await sb.from('event_attendees').select('status,confirmation_code,created_at,updated_at').eq('event_id', String(id)).eq('user_id', uid).maybeSingle();
+    CV.ev[id] = r.error ? null : r.data; } catch (x) { CV.ev[id] = null; }
+  return CV.ev[id];
+}
+function cvEvLine(id) {   // after "You're registered." on the event page
+  const v = CV.ev[id]; if (!v) { if (!CV.evAt[id]) cvEvLoad(id).then(x => { if (x) rsvPaint(); }); return ''; }
+  if (v.status !== 'going') return '';
+  return `<span class="cv-line">${v.confirmation_code ? `Confirmation <b class="mono">${esc(v.confirmation_code)}</b> · ` : ''}registered ${esc(cvWhen(v.created_at))}</span>`;
+}
+function cvEvConfirmHtml(e, v, local) {
+  const s = new Date(e.start), when = isNaN(s) ? '' : s.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return `<div class="cvc" role="status" aria-live="polite"><div class="cvc-ic" aria-hidden="true">${spSvg(SPI.check, 22)}</div>
+    <h2 class="cvc-h">You’re registered</h2>
+    <dl class="cvc-dl"><div><dt>Event</dt><dd>${esc(e.title)}</dd></div>${when ? `<div><dt>When</dt><dd>${esc(when)}</dd></div>` : ''}${e.venue ? `<div><dt>Where</dt><dd>${esc(e.venue)}</dd></div>` : ''}
+      ${v && v.confirmation_code ? `<div><dt>Confirmation</dt><dd class="mono">${esc(v.confirmation_code)}</dd></div>` : ''}<div><dt>Registered</dt><dd>${esc(cvWhen((v && v.created_at) || new Date()))}</dd></div></dl>
+    <p class="cvc-note">${local ? 'Saved on this device only for now. It will reach your account when Caravan’s registration service is back.' : 'It’s in My registered events and your notifications. A receipt is on its way to your email.'}</p>
+    <div class="cvc-acts"><button type="button" class="sp-sec" data-cvmine="events">My registered events</button><button type="button" class="sp-cta" data-rsvx>Done</button></div></div>`;
+}
+// ---- jobs applied to on the employer's site (Mark as applied) ----
+async function cvJobsSync(force) {
+  const sb = typeof SITE === 'function' ? SITE() : null; if (!sb || !memberUid() || CV.jt === false) return;
+  if (!force && Date.now() - CV.jtAt < 60e3) return; CV.jtAt = Date.now();
+  try { const r = await sb.from('job_tracked_applications').select('job_key,title,company,status,confirmation_code,applied_at,updated_at').limit(500);
+    if (r.error) { if (cvMissing(r.error)) CV.jt = false; return; }
+    CV.jt = r.data || []; const A = axApps(); let ch = false;
+    CV.jt.forEach(x => { const cur = A[x.job_key];
+      if (x.status === 'applied') { if (!cur || cur.st !== 'submitted' || cur.ref !== x.confirmation_code) { A[x.job_key] = Object.assign({}, cur, { st: 'submitted', at: x.applied_at, ref: x.confirmation_code, srv: true, title: x.title, company: x.company, ext: (cur && cur.ext) || 'portal' }); ch = true; } }
+      else if (cur && cur.srv && cur.st === 'submitted') { A[x.job_key] = Object.assign({}, cur, { st: 'draft', ref: null }); ch = true; } });
+    if (ch) { try { save(); } catch (x) {} try { jb3PaintList(); jb3Counts(); if (JB3.sel >= 0) jb3PaintPane(); } catch (x) {} }
+  } catch (x) {}
+}
+async function cvJobTrack(j, applied) {   // -> { ok, ref, at, local } ; throws on a real failure
+  const sb = SITE(); if (!sb || !memberUid()) return { ok: true, local: true };
+  if (CV.jt === false) return { ok: true, local: true };
+  const r = await sb.rpc('job_track_apply', { p_key: jobKey(j), p_title: String(j.title || 'Role'), p_company: j.company || '', p_url: j.apply_url || j.url || '', p_status: applied ? 'applied' : 'withdrawn' });
+  if (r.error) { if (cvMissing(r.error)) { CV.jt = false; return { ok: true, local: true }; } throw r.error; }
+  const d = Array.isArray(r.data) ? r.data[0] : r.data; CV.jtAt = 0; return { ok: true, ref: d && d.confirmation_code, at: d && d.applied_at };
+}
+function cvJobStrip(j) {   // top of the role brief once applied
+  const A = axApps()[jobKey(j)]; if (!A || A.st !== 'submitted') return '';
+  return `<section class="jb3-sec cvj" role="status"><span class="cvj-ic" aria-hidden="true">${spSvg('check', 16)}</span><div><b>Applied</b><span>${esc(cvWhen(A.at))}${A.ref ? ` · Reference <b class="mono">${esc(A.ref)}</b>` : ''}${A.srv ? '' : ' · saved on this device'}</span></div><button type="button" class="sp-link" data-jb3view="mine">My applications</button></section>`;
+}
+// ---- the bell: Confirmations ----
+async function cvNotesLoad(force) {
+  const sb = typeof SITE === 'function' ? SITE() : null; if (!sb || !memberUid()) return;
+  if (!force && Date.now() - CV.notesAt < 90e3) return; CV.notesAt = Date.now();
+  try { const r = await sb.from('system_notifications').select('id,type,payload,read,created_at').in('type', ['event_registered', 'job_applied']).order('created_at', { ascending: false }).limit(20);
+    if (!r.error) { CV.notes = r.data || []; const b = document.querySelector('[data-bell]'); if (b && !document.getElementById('bellp')) { const n = bellNew(), sp = b.classList.contains('sp-ib'); let bd = b.querySelector('.badge, .sp-badge'); if (n && !bd) { bd = document.createElement('span'); bd.className = sp ? 'sp-badge num' : 'badge'; b.appendChild(bd); } if (bd) { if (n) bd.textContent = n; else bd.remove(); } b.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' new' : '')); } } } catch (x) {}
+}
+const cvUnread = () => (CV.notes || []).filter(n => !n.read).length;
+function cvBellBtn() {   // the notification center in the app bar (reminders, confirmations, your network)
+  let n = 0; try { n = bellNew(); } catch (x) {}
+  return `<button type="button" class="sp-ib sp-bell" data-bell aria-haspopup="dialog" aria-expanded="false" aria-label="Notifications${n ? ', ' + n + ' new' : ''}"><svg class="lucide" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${n ? `<span class="sp-badge num">${n}</span>` : ''}</button>`;
+}
+function cvBellBlock() {
+  const L = CV.notes || []; if (!L.length) return '';
+  return `<section class="cvb" aria-labelledby="cvb-h"><h3 id="cvb-h">Confirmations</h3><ul>${L.slice(0, 8).map(n => { const p = n.payload || {}, ev = n.type === 'event_registered';
+    return `<li class="${n.read ? '' : 'new'}"><span class="cvb-ic" aria-hidden="true">${spSvg(ev ? 'calendar' : 'briefcase', 15)}</span><div><b>${ev ? 'Registered' : 'Applied'}: ${esc(p.title || '')}</b><span>${p.code ? esc(p.code) + ' · ' : ''}${esc(cvWhen(n.created_at))}</span></div>
+      <button type="button" class="sp-link" data-cvmine="${ev ? 'events' : 'jobs'}"${ev && p.event_id ? ` data-cvev="${esc(p.event_id)}"` : ''}>View</button></li>`; }).join('')}</ul></section>`;
+}
+function cvBellOpened() { const ids = (CV.notes || []).filter(n => !n.read).map(n => n.id); if (!ids.length) return; (CV.notes || []).forEach(n => { n.read = true; }); try { SITE().rpc('mark_notifications_read', { p_ids: ids }).then(() => {}, () => {}); } catch (x) {} }
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-cvmine]'); if (!t) return; e.preventDefault();
+  try { bellClose(); } catch (x) {} document.querySelectorAll('.rsv-sheet').forEach(n => n.remove());
+  if (t.dataset.cvmine === 'events') { EV3.view = 'mine'; if (t.dataset.cvev) { EV3.sel = t.dataset.cvev; EV3.closed = false; } location.hash = '#events'; setTimeout(() => { try { appPage('events'); } catch (x) {} }, 0); }
+  else { JB3.view = 'mine'; JB3.n = 80; location.hash = '#jobs'; setTimeout(() => { try { appPage('jobs'); } catch (x) {} }, 0); }
+}, true);
+setInterval(() => { if (S.loggedIn) cvNotesLoad(); }, 120e3); setTimeout(() => { if (S.loggedIn) cvNotesLoad(true); }, 3500);
 function rsvDetail(e, fr) {
   rsvWant(e.id); const id = e.id, s = rsvStatus(id), v = rsvInfo(id), full = rsvFull(id) && s !== 'going', busy = RSV.busy[id];
   const going = v ? v.going : fr.length + (s === 'going' ? 1 : 0), left = v && v.capacity ? Math.max(0, v.capacity - v.going) : null;
@@ -32149,7 +32257,7 @@ function rsvDetail(e, fr) {
   return `<p class="sp-going-line">${spCount(going)} going${left != null ? ` · <b>${left ? left + (left === 1 ? ' spot' : ' spots') + ' left' : 'Full'}</b>` : ''}${fr.length ? ' · ' + esc(listNames(fr.map(firstName))) + ' from your network' : ''}</p>
     <div class="rsv-pills" role="group" aria-label="Your RSVP for ${esc(e.title)}">${pill('going', full ? 'Full' : 'Going', full ? null : SPI.check, s === 'going', full)}${pill('interested', 'Interested', 'star', s === 'interested', false)}${pill('not_going', 'Not going', 'x', false, false)}</div>
     ${full ? '<p class="rsv-note">This event is full. Tap Interested to keep it in your plans.</p>' : ''}
-    ${s === 'going' ? `<p class="rsv-note">${spSvg(SPI.check, 13)}You’re registered. <button type="button" class="sp-link" data-rsv="going" data-rsvid="${esc(id)}">View or edit your answers</button></p>${xrCalBtns(e)}` : ''}
+    ${s === 'going' ? `<p class="rsv-note">${spSvg(SPI.check, 13)}You’re registered. ${cvEvLine(id)} <button type="button" class="sp-link" data-rsv="going" data-rsvid="${esc(id)}">View or edit your answers</button></p>${xrCalBtns(e)}` : ''}
     ${rsvIsHostable(e) ? `<div class="rsv-host"><button type="button" class="sp-sec" data-rsvhost="${esc(id)}">${spSvg('sliders-horizontal', 15)}Registration settings</button><button type="button" class="sp-sec" data-rsvlist="${esc(id)}">${spSvg('users', 15)}Registrations${v ? ` <span class="num">${v.going}</span>` : ''}</button></div>` : ''}`;
 }
 
@@ -32273,8 +32381,12 @@ async function rsvModal(e, opener) {
       if (RSV.srv !== false) { try { res = await rsvRpc('event_rsvp', { p_event: id, p_status: 'going', p_responses: r, p_meta: rsvMeta(e) }); RSV.srv = true; } catch (x) { if (rsvMissing(x)) RSV.srv = false; else throw x; } }
       RSV.mine[id] = { status: 'going', responses: r, srv: RSV.srv === true };
       if (res) RSV.ev[id] = { going: res.going_count, capacity: res.capacity, fields: fields.length };
-      rsvSave(); rsvSync(id, 'going'); M.close(); rsvPaint();
-      toast(editing ? 'Your answers were updated.' : 'You’re going! You’re registered and it’s in your plans.');
+      rsvSave(); rsvSync(id, 'going'); rsvPaint();
+      if (editing) { M.close(); toast('Your answers were updated.'); }
+      else {   // Pass 223: confirmation in place, only after the server saved it (or honestly "this device only")
+        const v = res ? await cvEvLoad(id, true) : null; form.outerHTML = cvEvConfirmHtml(e, v, !res);
+        try { cvNotesLoad(true); } catch (x) {} const d = M.el.querySelector('.cvc-acts .sp-cta'); if (d) d.focus({ preventScroll: true });
+      }
     } catch (x) {
       const m = String((x && x.message) || x), k = (m.match(/field_(?:required|invalid):([\w-]+)/) || [])[1];
       btn.disabled = false; btn.textContent = editing ? 'Save changes' : 'Confirm · I’m going';
@@ -33280,7 +33392,7 @@ function jb3Pane() {
 }
 function jb3Brief(j) {
   const k = jobKey(j), N = jb3Notes()[k] || { c: {}, t: '' }, C = [['resume', 'Tailor resume to this role'], ['cover', 'Write a short cover note'], ['ref', 'Ask a Caravan member for a referral'], ['visa', 'Confirm visa timing (OPT / H-1B)']];
-  return `<section class="jb3-sec"><div class="jb3-sh"><h3>About the role</h3>${jb3QbToggle(j)}</div><div id="jb3-jd" class="jb3-jd">${jb3JdHtml(j)}</div></section>
+  return `${cvJobStrip(j)}<section class="jb3-sec"><div class="jb3-sh"><h3>About the role</h3>${jb3QbToggle(j)}</div><div id="jb3-jd" class="jb3-jd">${jb3JdHtml(j)}</div></section>
     <section class="jb3-sec"><h3>Compensation &amp; terms</h3><dl class="jb3-dl">
       ${(JB3.jd[jobKey(j)] || {}).comp ? `<dt>Posted pay</dt><dd class="mono">${esc(JB3.jd[jobKey(j)].comp)}</dd>` : ''}<dt>Pay</dt><dd class="mono">${j.wage ? '$' + Math.round(j.wage).toLocaleString('en-US') + ' / year <span class="jb3-dim">typical H-1B pay at this employer</span>' : '<span class="jb3-dim">Not published</span>'}</dd>
       <dt>Type</dt><dd>${esc(j.type || '—')}</dd><dt>Field</dt><dd>${esc(j.cat || '—')}</dd><dt>Where</dt><dd>${esc([j.loc, j.workplace].filter(Boolean).join(' · ') || '—')}</dd>
@@ -33428,13 +33540,19 @@ async function jb3OpenWin(j) {   // Companion mode: a sized window beside Carava
   clearInterval(JB3.wt); JB3.wt = setInterval(() => { if (!JB3.win || JB3.win.closed) { clearInterval(JB3.wt); JB3.win = null; JB3.winClosed = true; if (JB3.mode === 'portal') jb3PaintPane(); } }, 1200);
 }
 function jb3Progress(j) { const A = axApps(), k = jobKey(j); if (!A[k]) { A[k] = { st: 'draft', ext: 'portal', at: new Date().toISOString(), title: j.title, company: j.company }; try { save(); } catch (e) {} jb3PaintRow(JB3.sel); jb3Counts(); } }
-async function jb3Mark(j) {
+async function jb3Mark(j) {   // Pass 223: saved to the member's account first; "Applied" only after that succeeds
   const A = axApps(), k = jobKey(j), on = !(A[k] && A[k].st === 'submitted');
-  if (on) { A[k] = Object.assign({}, A[k], { st: 'submitted', ext: A[k] && A[k].ext || 'portal', at: new Date().toISOString(), title: j.title, company: j.company });
+  if (CV.busyJob[k]) return; CV.busyJob[k] = true;   // double taps, retries
+  document.querySelectorAll('[data-jb3mark]').forEach(b => { b.disabled = true; b.setAttribute('aria-busy', 'true'); });
+  let res = null;
+  try { res = await cvJobTrack(j, on); }
+  catch (x) { toast(on ? 'Couldn’t save that you applied. Check your connection and try again. Nothing was changed.' : 'Couldn’t update it right now. Try again.'); return; }
+  finally { delete CV.busyJob[k]; document.querySelectorAll('[data-jb3mark]').forEach(b => { b.disabled = false; b.removeAttribute('aria-busy'); }); }
+  if (on) { A[k] = Object.assign({}, A[k], { st: 'submitted', ext: A[k] && A[k].ext || 'portal', at: res.at || new Date().toISOString(), title: j.title, company: j.company, ref: res.ref || null, srv: !res.local });
     const t = JB3.tok[k]; if (t && typeof xaRpc === 'function') xaRpc('apply_session_mark', { p_token: t, p_event: 'check_in' }).catch(() => {});
     else if (typeof XA !== 'undefined' && XA.open[k] && typeof xaRpc === 'function') xaRpc('apply_session_mark_id', { p_id: XA.open[k].id, p_event: 'check_in' }).catch(() => {});
-    toast('Marked as applied · ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })); }
-  else { A[k] = Object.assign({}, A[k], { st: 'draft' }); }
+    toast(res.local ? 'Marked as applied on this device.' : 'Applied · ' + j.title + (res.ref ? ' · Reference ' + res.ref : '') + '. It’s in My applications.'); try { cvNotesLoad(true); } catch (x) {} }
+  else { A[k] = Object.assign({}, A[k], { st: 'draft', ref: null }); toast('Unmarked. It’s no longer in My applications as applied.'); }
   try { save(); } catch (e) {} jb3PaintRow(JB3.sel); jb3Counts();
   const keep = jb3$('#jb3-if');   // never reload the form: patch only the status bits
   if (keep) { const b = jb3$('[data-jb3mark]'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.innerHTML = spSvg('check', 14) + (on ? 'Applied' : 'Mark as applied'); } const s = jb3$('[data-jb3stline]'); if (s) { const st = jb3Status(j); s.className = 'jb3-st ' + st.k; s.textContent = st.t; } }
@@ -33442,7 +33560,7 @@ async function jb3Mark(j) {
 }
 
 function spJobsView3() {
-  jb3Fonts(); if (typeof xaLoadOpen === 'function') xaLoadOpen();
+  jb3Fonts(); if (typeof xaLoadOpen === 'function') xaLoadOpen(); setTimeout(() => { try { cvJobsSync(); } catch (x) {} }, 0);   // Pass 223: server records win
   const L = jb3List(); if (JB3.sel < 0 && !JB3.closed && L.length && !matchMedia('(max-width: 899px)').matches) JB3.sel = (DATA.jobs || []).indexOf(L[0]);
   const vc = { mine: Object.keys(axApps()).length, saved: Object.keys(jb3Saved()).length };
   return `<div class="sp-view jb3" id="jb3">
@@ -35579,7 +35697,7 @@ const EJ = { live: null, liveAt: 0, mine: null, emps: null, team: null, view: 'r
 const EJ_STATUS = { submitted: 'Submitted', viewed: 'Viewed', shortlisted: 'Shortlisted', interviewing: 'Interviewing', offer: 'Offer', not_selected: 'Not selected', withdrawn: 'Withdrawn' };
 const EJ_SP = { h1b: 'Sponsors H-1B', opt_cpt: 'Hires on OPT / CPT', h1b_and_opt: 'H-1B sponsor · OPT / CPT welcome' };
 const ejPay = j => j.pay_min || j.pay_max ? '$' + [j.pay_min, j.pay_max].filter(x => x != null).map(x => Number(x).toLocaleString('en-US')).join('–') + (j.pay_unit === 'hour' ? '/hr' : j.pay_unit === 'year' ? '/yr' : '') : '';
-const ejErr = x => { const m = String(x && x.message || x || ''); return /not_open/.test(m) ? 'This role isn’t taking applications any more.' : /own_job/.test(m) ? 'You can’t apply to your own company’s role.' : /too_many_today/.test(m) ? 'That’s a lot of applications today. Try again tomorrow.'
+const ejErr = x => { const m = String(x && x.message || x || ''); return /answer_required/.test(m) ? 'Answer the required questions first.' : /not_open/.test(m) ? 'This role isn’t taking applications any more.' : /own_job/.test(m) ? 'You can’t apply to your own company’s role.' : /too_many_today/.test(m) ? 'That’s a lot of applications today. Try again tomorrow.'
   : /too_many/.test(m) ? 'You already have the most employer accounts allowed.' : /employer_not_verified/.test(m) ? 'Your company needs to be verified before roles can go live.' : /bad_profile/.test(m) ? 'Add your name and a valid email first.' : /not_allowed/.test(m) ? 'You don’t have access to that.'
   : /check constraint|violates/.test(m) ? 'Something in the form isn’t valid. Check the fields and try again.' : /not_signed_in|JWT/.test(m) ? 'Log in again to continue.' : 'That didn’t go through. Try again.'; };
 
@@ -35688,8 +35806,15 @@ async function ejApplyOpen(jobId, opener) {
         linkedin: val('#ej-link'), website: val('#ej-web'), skills: P.skills, recent_role: P.recent_role, gpa: P.gpa,
         visa: { status: val('#ej-vs'), authorized: val('#ej-au'), sponsorNow: val('#ej-sn'), sponsorFuture: val('#ej-sf'), optEnd: V.optEnd, start: V.start } };
       const answers = qs.map((q, i) => ({ q: q.label, a: val('#ej-q' + i) })).filter(x => x.a);
-      const r = await SITE().rpc('job_apply', { p_job: j.id, p_profile: profile, p_answers: answers, p_cover: val('#ej-cover') || null, p_resume: path }); if (r.error) throw r.error;
-      await ejLoadMine(); ejClose(el); toast('Application sent to ' + j.employer.name + '. Track it in My applications.'); if (SP.tab === 'jobs') spRefresh();
+      const r = await SITE().rpc('job_apply', { p_job: j.id, p_profile: profile, p_answers: answers, p_cover: val('#ej-cover') || null, p_resume: path });
+      if (r.error) { if (path) { try { await SITE().storage.from('resumes').remove([path]); } catch (y) {} } throw r.error; }   // Pass 223: no orphaned upload
+      await ejLoadMine(); if (SP.tab === 'jobs') spRefresh(); try { cvNotesLoad(true); } catch (y) {}
+      const ref = 'JA-' + String(r.data || '').replace(/-/g, '').slice(0, 6).toUpperCase(), box = el.querySelector('.ax-body') || $('#ej-form').parentElement;
+      box.innerHTML = `<div class="cvc" role="status" aria-live="polite"><div class="cvc-ic" aria-hidden="true">${spSvg(SPI.check, 22)}</div><h2 class="cvc-h">Application sent</h2>
+        <dl class="cvc-dl"><div><dt>Role</dt><dd>${esc(j.title)}</dd></div><div><dt>Employer</dt><dd>${esc(j.employer.name)}</dd></div><div><dt>Reference</dt><dd class="mono">${esc(ref)}</dd></div><div><dt>Sent</dt><dd>${esc(cvWhen(new Date()))}</dd></div><div><dt>Status</dt><dd>Submitted</dd></div></dl>
+        <p class="cvc-note">It’s in My applications and your notifications. A receipt is on its way to your email.</p>
+        <div class="cvc-acts"><button type="button" class="sp-sec" data-ejmine>My applications</button></div></div>`;
+      const mb = box.querySelector('[data-ejmine]'); if (mb) { mb.onclick = () => { ejClose(el); ejMineOpen(); }; mb.focus({ preventScroll: true }); }
     } catch (x) { fail(ejErr(x)); } });
 }
 async function ejMineOpen(opener) {
@@ -35932,7 +36057,7 @@ function spShell() {
   return `<div class="sp${SP.wide ? ' sp-wide' : ''}" data-tab="${SP.tab}"><div class="sp-glow" aria-hidden="true"></div>
   <header class="sp-top"><a class="sp-word" href="#home" aria-label="Caravan, home">${SP_MARK}Caravan</a>
     <nav class="sp-dock" aria-label="Sections"><span class="sp-ind" aria-hidden="true"></span><a href="#ask" class="sp-dock-ask" data-askfab role="button" aria-label="Ask Caravan AI">${gIc('ask')}<span class="sp-l-long">Ask</span><span class="sp-l-short">Ask</span></a>${SP_TABS.map(t => `<a href="#${t[1]}" class="sp-tab-${t[0]}" data-sptab="${t[0]}" aria-label="${esc(t[2])}"${SP.tab === t[0] ? ' aria-current="page"' : ''}>${gIc(t[0])}<span class="sp-l-long">${t[2]}</span><span class="sp-l-short">${t[3]}</span></a>`).join('')}</nav>
-    <div class="sp-acts">${fsBtn2()}${cwIcon()}<button type="button" class="sp-ib" data-msgtoggle aria-expanded="false" aria-label="Messages${u ? ', ' + u + ' unread' : ''}">${spSvg(SPI.msg, 18)}${u ? `<span class="sp-badge num">${u}</span>` : ''}</button>
+    <div class="sp-acts">${fsBtn2()}${cwIcon()}${cvBellBtn()}<button type="button" class="sp-ib" data-msgtoggle aria-expanded="false" aria-label="Messages${u ? ', ' + u + ' unread' : ''}">${spSvg(SPI.msg, 18)}${u ? `<span class="sp-badge num">${u}</span>` : ''}</button>
       <button type="button" class="sp-ib sp-me" data-spmenu aria-expanded="${SP.menu}" aria-haspopup="menu" aria-label="Account">${esc(initials(nm))}</button>
       ${SP.menu ? `<div class="sp-menu" role="menu"><button type="button" class="sp-menu-x" data-spmenux aria-label="Close menu">${spSvg('x', 16)}</button><p><b>${esc(nm)}</b><span>${esc(S.account && S.account.email || '')}</span></p><a role="menuitem" class="sp-menu-a" href="#profile" aria-label="Profile">${gIc('profile', 20)}Profile &amp; settings</a><button type="button" role="menuitem" class="sp-menu-a" data-empopen>For employers</button><a role="menuitem" class="sp-menu-a" href="#messages">Messages${typeof unread === 'function' && unread() ? ` <span class="sp-badge-in num">${unread()}</span>` : ''}</a>${instItem()}<button type="button" role="menuitem" data-logout>Log out</button></div>` : ''}</div></header>
   <main class="sp-main has-dock${S.msgOpen ? ' dock-open' : ''}" id="main"><div id="sp-view">${spView()}</div>${msgDock()}</main>
