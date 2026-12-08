@@ -440,3 +440,14 @@
 - New Worker route preview-site/src/routes/placeMedia.ts (wired in caravan-site/src/index.ts): Google Places (New) only if GOOGLE_PLACES_KEY secret is set (302 to photoUri, no-store, same-site only, photographer credit) else Wikimedia: REST title search → page summary (coords within 600 m exact / 40 km city, Commons image only, no SVG) → Commons extmetadata licence must be free (CC0/PD/CC BY/BY-SA) → bytes served, edge cache 7 d (miss 1 d, 429 → 10 min). caravan-site/.dev.vars.example documents GOOGLE_PLACES_KEY.
 - Local items now carry extra.venue / city / cityLL. Tests: /tmp/pmtest.mjs (+pmtest3 with canned Commons), ~/t/t208.py.
 - Note: Wikimedia's action API 429s from the VM's shared IP; logic verified with canned Commons replies.
+
+## Pass 209 (Dec 7) — food section: real food photos, no icons / letter badges
+- Standards doc (Claude Docs): "Caravan Food Feed — Image Standards" https://claude.ai/artifact/QfXndH1bz5mbxQAUVXgBYq
+- placeMedia.ts food=1: Workers AI resnet-50 food check (top-3 label in FOOD_LABELS ≥0.08). Google: first food photo of first 6, photo index cached per place ID 30 d (gfood key), photo never stored; Wikimedia: refuse non-food. Unit test /tmp/pmfood.mjs.
+- Client: dfdFoodType() typographic fallback (must-order dish / cuisine) replaces the fork/glass icon for source 'place'; places skip the website og:image tier; place media keeps the 16:9 box. Food & Nightlife list cards (spcCard, spSpotCard) lose the gAv letter badge for fcFoodMedia() (4:3 photo over the type card, onerror removes img, credit overlay). Tests ~/t/t209.py, ~/t/tfood.py.
+- Needs Raj: GOOGLE_PLACES_KEY secret in Cloudflare for broad photo coverage.
+
+## Pass 210 (Dec 7) — food photo-first fallback + Market pills equal & centred
+- /api/place-media?dish=<dish|cuisine|category> (placeMedia.ts handleDish/fromDish, commonsPhoto factored out): Wikipedia article lead image, Commons free licence, food check, credit "Representative photo · author", cached 7 d.
+- foodDishTiers(order, cuisine, kind): must-order dish → category map (FOOD_CAT_DISH) / "<cuisine>" + "<cuisine> cuisine" → Cocktail / Fast food. Used after the place photo in fcFoodMedia (data-fbs + fcFoodNext) and dfdMedia. Load listener sets alt "Representative photo of X, not from <place>". Typographic card only if every photo fails.
+- Market .mkv: inline-grid 1fr 1fr, width max-content; pills inline-flex centred, height 36, line-height 1 → both 166 px, labels centred (tpill.py).

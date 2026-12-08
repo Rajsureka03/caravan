@@ -18,9 +18,21 @@
  *      Image bytes are served from Caravan and edge-cached 7 days (misses 1 day): Wikimedia is asked once per place.
  * No scraping of stock sites, no watermarked images, no hotlinking: if nothing qualifies, 404 and the card keeps its
  * designed placeholder tile.
+ *
+ * food=1 (Pass 209, food cards): the photo must SHOW FOOD OR DRINK. Each candidate is checked once with Workers AI image
+ * classification (@cf/microsoft/resnet-50, binding "AI"): one of its top 3 labels must be a food / drink / dish label.
+ * Google: up to the first 6 photos of the place are checked in order and the first food photo is used; only the photo's
+ * position (a number) is remembered, per Google place ID, for 30 days (place IDs may be stored; the photo itself never is).
+ * Wikimedia: a lead image that is a building or a room is refused for food cards. No food photo -> 404 -> the card's
+ * typographic fallback.
+ *
+ *  GET /api/place-media?dish=<dish or cuisine>[&meta=1]   (Pass 210) -> a REPRESENTATIVE food photo of that dish or cuisine
+ * The English Wikipedia article for the dish ("Chili dog", "Espresso", "Mexican cuisine"), its lead image, only from
+ * Commons under a free licence, and only if it shows food (same checks as above). Credited, and labelled
+ * "Representative photo" on the card: it is a real photo of the dish, not of that restaurant's plate. Cached 7 days.
  */
 type FetchFn = (u: string, init?: RequestInit) => Promise<Response>;
-export type PlaceMediaEnv = { GOOGLE_PLACES_KEY?: string };
+export type PlaceMediaEnv = { GOOGLE_PLACES_KEY?: string; AI?: { run(model: string, input: Record<string, unknown>): Promise<any> } };
 type Found = { kind: 'bytes'; body: ArrayBuffer; type: string; credit: string; license: string; link: string; source: string }
   | { kind: 'redirect'; url: string; credit: string; license: string; link: string; source: string };
 
@@ -42,13 +54,24 @@ const km = (a: number, b: number, c: number, d: number) => { const R = 6371, r =
 const FREE = /^(cc0|cc[- ]by(-sa)?( \d(\.\d)?)?|cc[- ]by(-sa)? \d\.\d [a-z]+|public domain|pd|pdm|attribution|cc-by|cc-by-sa)/i;
 const strip = (h: string) => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim();
 
+// ImageNet labels that mean "food or drink is the subject" (resnet-50's label set)
+const FOOD_LABELS = new Set(['pizza', 'cheeseburger', 'hotdog', 'hot dog', 'burrito', 'bagel', 'pretzel', 'french loaf', 'ice cream', 'ice lolly', 'chocolate sauce', 'trifle', 'carbonara', 'meat loaf', 'potpie', 'guacamole', 'consomme', 'hot pot', 'mashed potato', 'plate', 'soup bowl', 'espresso', 'cup', 'coffee mug', 'eggnog', 'red wine', 'wine bottle', 'beer glass', 'beer bottle', 'cocktail shaker', 'goblet', 'dough', 'bakery', 'broccoli', 'cauliflower', 'head cabbage', 'zucchini', 'cucumber', 'bell pepper', 'mushroom', 'artichoke', 'corn', 'ear', 'lemon', 'orange', 'banana', 'pineapple', 'strawberry', 'pomegranate', 'fig', 'custard apple', 'jackfruit', 'granny smith', 'acorn squash', 'butternut squash', 'spaghetti squash', 'cardoon', 'wok', 'frying pan', 'caldron', 'dutch oven', 'tray', 'waffle iron', 'teapot', 'pop bottle', 'water bottle', 'confectionery', 'measuring cup', 'mixing bowl', 'ladle', 'spatula']);
+const isFoodLabel = (l: string) => String(l || '').toLowerCase().split(/,\s*/).some(x => FOOD_LABELS.has(x.trim()));
+/** true = food, false = not food, null = could not check (no AI binding / AI error) */
+async function looksLikeFood(env: PlaceMediaEnv, body: ArrayBuffer): Promise<boolean | null> {
+  if (!env.AI) return null;
+  try { const out: any = await env.AI.run('@cf/microsoft/resnet-50', { image: [...new Uint8Array(body)] });
+    const L: any[] = Array.isArray(out) ? out : (out && out.result) || []; if (!L.length) return null;
+    return L.slice(0, 3).some(x => isFoodLabel(x.label) && Number(x.score || 0) >= 0.08);
+  } catch { return null; }
+}
 async function getJson(f: FetchFn, u: string): Promise<any> {
   const r = await f(u, { headers: { 'user-agent': UA, accept: 'application/json' }, signal: AbortSignal.timeout(6000) });
   if (r.status === 429) throw new Error('rate_limited');
   if (!r.ok) return null; return r.json().catch(() => null);
 }
 
-async function fromWikimedia(f: FetchFn, name: string, lat: number, lng: number, near: boolean): Promise<Found | null> {
+async function fromWikimedia(f: FetchFn, name: string, lat: number, lng: number, near: boolean, env: PlaceMediaEnv = {}, food = false): Promise<Found | null> {
   // Wikipedia's REST endpoints (CDN-cached, friendlier to rate limits than the action API) find the article and its lead image
   const s = await getJson(f, `https://en.wikipedia.org/w/rest.php/v1/search/title?limit=6&q=${encodeURIComponent(name)}`);
   const keys: string[] = ((s && s.pages) || []).filter((p: any) => titleMatches(name, p.title || '')).map((p: any) => p.key).slice(0, 3);
@@ -62,6 +85,24 @@ async function fromWikimedia(f: FetchFn, name: string, lat: number, lng: number,
     file = decodeURIComponent(src.split('/').pop() || ''); if (file) break;
   }
   if (!file) return null;
+  return commonsPhoto(f, env, file, food);
+}
+
+async function fromDish(f: FetchFn, env: PlaceMediaEnv, dish: string): Promise<Found | null> {
+  const s = await getJson(f, `https://en.wikipedia.org/w/rest.php/v1/search/title?limit=5&q=${encodeURIComponent(dish)}`);
+  const keys: string[] = ((s && s.pages) || []).filter((p: any) => titleMatches(dish, p.title || '')).map((p: any) => p.key).slice(0, 2);
+  for (const k of keys) {
+    const sm = await getJson(f, `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(k)}`);
+    if (!sm || sm.type !== 'standard' || !sm.originalimage) continue;
+    const src = String(sm.originalimage.source || '').split(/[?#]/)[0];
+    if (!/\/wikipedia\/commons\//.test(src) || /\.svg$/i.test(src)) continue;
+    const file = decodeURIComponent(src.split('/').pop() || ''); if (!file) continue;
+    const found = await commonsPhoto(f, env, file, true);
+    if (found) return Object.assign(found, { credit: 'Representative photo · ' + found.credit.replace(/^Photo: /, '') });
+  }
+  return null;
+}
+async function commonsPhoto(f: FetchFn, env: PlaceMediaEnv, file: string, food: boolean): Promise<Found | null> {
   // Commons: confirm the licence and get the author for attribution, plus a 960 px rendition
   const C = 'https://commons.wikimedia.org/w/api.php?format=json&formatversion=2&';
   const ii = await getJson(f, C + `action=query&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=960&titles=${encodeURIComponent('File:' + file)}`);
@@ -74,45 +115,72 @@ async function fromWikimedia(f: FetchFn, name: string, lat: number, lng: number,
   const type = (r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
   if (!r.ok || !IMG.test(type)) return null;
   const body = await r.arrayBuffer(); if (body.byteLength < 500 || body.byteLength > 4_000_000) return null;
+  if (food && (await looksLikeFood(env, body)) !== true) return null;   // food cards: a building / room / logo photo is not used
   const artist = strip((md.Artist || {}).value).slice(0, 80) || 'Wikimedia Commons contributor';
   return { kind: 'bytes', body, type, credit: `Photo: ${artist}`, license: lic, link: String(info.descriptionurl || ''), source: 'wikimedia' };
 }
 
-async function fromGoogle(f: FetchFn, key: string, name: string, city: string, lat: number, lng: number): Promise<Found | null> {
+async function googlePhotoUri(f: FetchFn, key: string, photoName: string): Promise<string> {
+  const m = await f(`https://places.googleapis.com/v1/${photoName}/media?maxWidthPx=960&skipHttpRedirect=true`, { headers: { 'x-goog-api-key': key }, signal: AbortSignal.timeout(6000) });
+  if (m.status === 429) throw new Error('rate_limited'); if (!m.ok) return '';
+  const md: any = await m.json().catch(() => null); return md && /^https:\/\//.test(md.photoUri || '') ? md.photoUri : '';
+}
+async function fromGoogle(f: FetchFn, env: PlaceMediaEnv, name: string, city: string, lat: number, lng: number, food: boolean, cache: Cache | null): Promise<Found | null> {
+  const key = env.GOOGLE_PLACES_KEY || '';
   const r = await f('https://places.googleapis.com/v1/places:searchText', { method: 'POST', signal: AbortSignal.timeout(6000),
     headers: { 'content-type': 'application/json', 'x-goog-api-key': key, 'x-goog-fieldmask': 'places.id,places.displayName,places.photos,places.googleMapsUri' },
     body: JSON.stringify({ textQuery: name + (city ? ', ' + city : ''), maxResultCount: 1, locationBias: { circle: { center: { latitude: lat, longitude: lng }, radius: 20000 } } }) });
   if (r.status === 429) throw new Error('rate_limited'); if (!r.ok) return null;
   const d: any = await r.json().catch(() => null), p = d && d.places && d.places[0];
   if (!p || !p.photos || !p.photos.length || !titleMatches(name, (p.displayName && p.displayName.text) || '')) return null;
-  const ph = p.photos[0];
-  const m = await f(`https://places.googleapis.com/v1/${ph.name}/media?maxWidthPx=960&skipHttpRedirect=true`, { headers: { 'x-goog-api-key': key }, signal: AbortSignal.timeout(6000) });
-  if (!m.ok) return null; const md: any = await m.json().catch(() => null);
-  if (!md || !/^https:\/\//.test(md.photoUri || '')) return null;
+  let pick = 0;
+  if (food) {
+    // which of this place's photos shows food: decided once, remembered by place ID (a number, not the photo) for 30 days
+    const k = new Request('https://cache.caravan/place-media/v1/gfood?id=' + encodeURIComponent(p.id));
+    const hit = cache ? await cache.match(k).catch(() => null) : null;
+    if (hit) pick = Number(await hit.text());
+    else {
+      pick = -1; let unknown = false;
+      for (let i = 0; i < Math.min(6, p.photos.length); i++) {
+        const uri = await googlePhotoUri(f, key, p.photos[i].name); if (!uri) continue;
+        const b = await f(uri, { signal: AbortSignal.timeout(6000) }).then(x => x.ok ? x.arrayBuffer() : null).catch(() => null);   // looked at, not kept
+        if (!b) continue;
+        const ok = await looksLikeFood(env, b);
+        if (ok === null) { unknown = true; break; }
+        if (ok) { pick = i; break; }
+      }
+      if (unknown) pick = 0;   // no classifier available: first photo, not remembered
+      else if (cache) await cache.put(k, new Response(String(pick), { headers: { 'cache-control': `public, max-age=${30 * 86400}` } })).catch(() => {});
+    }
+    if (pick < 0 || pick >= p.photos.length) return null;
+  }
+  const ph = p.photos[pick], uri = await googlePhotoUri(f, key, ph.name); if (!uri) return null;
   const by = ((ph.authorAttributions || [])[0] || {}).displayName || '';
-  return { kind: 'redirect', url: md.photoUri, credit: by ? `Photo: ${by} · Google` : 'Photo: Google', license: 'Google Maps', link: p.googleMapsUri || '', source: 'google' };
+  return { kind: 'redirect', url: uri, credit: by ? `Photo: ${by} · Google` : 'Photo: Google', license: 'Google Maps', link: p.googleMapsUri || '', source: 'google' };
 }
 
 export async function handlePlaceMedia(req: Request, env: PlaceMediaEnv, url: URL, fetchFn?: FetchFn, ctx?: { waitUntil(p: Promise<unknown>): void }): Promise<Response> {
   if (req.method !== 'GET' && req.method !== 'HEAD') return json({ error: 'method' }, 405, 0);
   const q = url.searchParams, name = String(q.get('n') || '').trim().slice(0, 120), city = String(q.get('c') || '').trim().slice(0, 80);
-  const lat = Number(q.get('lat')), lng = Number(q.get('lng')), near = q.get('near') === '1', meta = q.get('meta') === '1';
+  const dish = String(q.get('dish') || '').trim().slice(0, 60);
+  if (dish) return handleDish(req, env, dish, q.get('meta') === '1', fetchFn, ctx);
+  const lat = Number(q.get('lat')), lng = Number(q.get('lng')), near = q.get('near') === '1', meta = q.get('meta') === '1', food = q.get('food') === '1';
   if (toks(name).length === 0 || !isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return json({ error: 'bad_request' }, 400, 0);
   const f: FetchFn = fetchFn || ((u, i) => fetch(u, i));
-  const id = [toks(name).join('-'), toks(city).join('-'), lat.toFixed(near ? 4 : 1), lng.toFixed(near ? 4 : 1), near ? 1 : 0].join('|');
+  const id = [toks(name).join('-'), toks(city).join('-'), lat.toFixed(near ? 4 : 1), lng.toFixed(near ? 4 : 1), near ? 1 : 0, food ? 'f' : ''].join('|');
+  const cache = (globalThis as any).caches ? (caches as any).default as Cache : null;
   // Google tier (live, never cached; same-site only so others can't spend the key)
   if (env.GOOGLE_PLACES_KEY) {
     const site = req.headers.get('sec-fetch-site'), same = !site || site === 'same-origin' || site === 'same-site';
-    if (same) { try { const g = await fromGoogle(f, env.GOOGLE_PLACES_KEY, name, city, lat, lng);
+    if (same) { try { const g = await fromGoogle(f, env, name, city, lat, lng, food, cache);
       if (g && g.kind === 'redirect') return meta ? json({ ok: true, source: g.source, credit: g.credit, license: g.license, link: g.link }, 200, 0)
         : new Response(null, { status: 302, headers: { location: g.url, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } }); } catch { /* fall through to Wikimedia */ } }
   }
   // Wikimedia tier (edge-cached)
-  const cache = (globalThis as any).caches ? (caches as any).default as Cache : null;
   const kImg = new Request('https://cache.caravan/place-media/v1/img?' + encodeURIComponent(id)), kMeta = new Request('https://cache.caravan/place-media/v1/meta?' + encodeURIComponent(id));
   if (cache) { const c = await cache.match(meta ? kMeta : kImg).catch(() => null); if (c) return c; }
   let found: Found | null = null, limited = false;
-  try { found = await fromWikimedia(f, name, lat, lng, near); } catch (e) { limited = /rate_limited/.test(String(e)); }
+  try { found = await fromWikimedia(f, name, lat, lng, near, env, food); } catch (e) { limited = /rate_limited/.test(String(e)); }
   let img: Response, mt: Response;
   if (found && found.kind === 'bytes') {
     img = new Response(found.body, { status: 200, headers: { 'content-type': found.type, 'cache-control': `public, max-age=${HIT_S}`, 'x-content-type-options': 'nosniff',
@@ -122,6 +190,24 @@ export async function handlePlaceMedia(req: Request, env: PlaceMediaEnv, url: UR
     const miss = limited ? 600 : MISS_S;   // rate-limited: try again in 10 minutes, not tomorrow
     img = json({ error: 'no_image' }, 404, miss); mt = json({ ok: false }, 404, miss);
   }
+  if (cache) { const put = Promise.all([cache.put(kImg, img.clone()), cache.put(kMeta, mt.clone())]).catch(() => {}); if (ctx) ctx.waitUntil(put); else await put; }
+  return meta ? mt : img;
+}
+
+async function handleDish(_req: Request, env: PlaceMediaEnv, dish: string, meta: boolean, fetchFn?: FetchFn, ctx?: { waitUntil(p: Promise<unknown>): void }): Promise<Response> {
+  if (toks(dish).length === 0) return json({ error: 'bad_request' }, 400, 0);
+  const f: FetchFn = fetchFn || ((u, i) => fetch(u, i));
+  const cache = (globalThis as any).caches ? (caches as any).default as Cache : null, id = toks(dish).join('-');
+  const kImg = new Request('https://cache.caravan/place-media/v1/dish-img?' + encodeURIComponent(id)), kMeta = new Request('https://cache.caravan/place-media/v1/dish-meta?' + encodeURIComponent(id));
+  if (cache) { const c = await cache.match(meta ? kMeta : kImg).catch(() => null); if (c) return c; }
+  let found: Found | null = null, limited = false;
+  try { found = await fromDish(f, env, dish); } catch (e) { limited = /rate_limited/.test(String(e)); }
+  let img: Response, mt: Response;
+  if (found && found.kind === 'bytes') {
+    img = new Response(found.body, { status: 200, headers: { 'content-type': found.type, 'cache-control': `public, max-age=${HIT_S}`, 'x-content-type-options': 'nosniff',
+      'content-security-policy': "default-src 'none'; sandbox", 'cross-origin-resource-policy': 'same-origin' } });
+    mt = json({ ok: true, source: 'wikimedia', credit: found.credit, license: found.license, link: found.link, representative: true }, 200, HIT_S);
+  } else { const miss = limited ? 600 : MISS_S; img = json({ error: 'no_image' }, 404, miss); mt = json({ ok: false }, 404, miss); }
   if (cache) { const put = Promise.all([cache.put(kImg, img.clone()), cache.put(kMeta, mt.clone())]).catch(() => {}); if (ctx) ctx.waitUntil(put); else await put; }
   return meta ? mt : img;
 }

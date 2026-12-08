@@ -20,3 +20,7 @@ html.sp-on body .sp .mkv-skel i{display:block;height:220px;border-radius:12px;ba
 @keyframes mkv-sh{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){html.sp-on body .sp .mkv-skel i{animation:none}}
 html.sp-on body .sp .mkv-mine #uls-sec{margin-top:4px}
+/* Pass 210: both pills the same width, label + count centred on both axes (My listings matches All active listings) */
+html.sp-on body .sp .mkv:not(#_x):not(#_y){display:inline-grid;grid-template-columns:1fr 1fr;align-items:stretch;width:max-content;max-width:100%;align-self:flex-start;justify-self:start}
+html.sp-on body .sp .mkv .mkv-pill:not(#_x):not(#_y){display:inline-flex;align-items:center;justify-content:center;text-align:center;height:36px;min-height:0;padding:0 16px;line-height:1}
+html.sp-on body .sp .mkv .mkv-pill .num{line-height:1}
