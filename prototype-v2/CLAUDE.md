@@ -434,3 +434,9 @@
 - spMarketView: SP.mkView 'all' (default on every entry) | 'mine' (?mk=mine via replaceState; dropped when leaving Market; ev/evf dropped when leaving Events). Pills .mkv (aria-pressed, ←/→ keys). Search/count apply to the active view.
 - My listings: "Live on the Market" (spItemCard, spMineItem) + ulsSec({hideEmpty, marketOnlyNotLive, items}) → "Not live yet" (ULS.items not approved/live + local-only) and Events / Roles groups — any group with 0 items is not rendered; 0 overall → one prompt (Sell something / Back to all listings). ulsSec no longer on the All view. ulsPaint repaints the whole Market when .mkv is present.
 - CSS (78 z)-market-views.css. Test ~/t/t207.py. Deployed together with Pass 206.
+
+## Pass 208 (Dec 7) — restaurant & event picture fallbacks on the Feed (Discover + Food & Nightlife)
+- dfdMedia builds tiers: own poster/image → it.fallback → /api/feed-media (page og:image) → /api/place-media (restaurant / venue photo) → designed tile. data-fbs JSON list, each tier once; 0-px image = error; credit overlay (.dfd-credit) from &meta=1.
+- New Worker route preview-site/src/routes/placeMedia.ts (wired in caravan-site/src/index.ts): Google Places (New) only if GOOGLE_PLACES_KEY secret is set (302 to photoUri, no-store, same-site only, photographer credit) else Wikimedia: REST title search → page summary (coords within 600 m exact / 40 km city, Commons image only, no SVG) → Commons extmetadata licence must be free (CC0/PD/CC BY/BY-SA) → bytes served, edge cache 7 d (miss 1 d, 429 → 10 min). caravan-site/.dev.vars.example documents GOOGLE_PLACES_KEY.
+- Local items now carry extra.venue / city / cityLL. Tests: /tmp/pmtest.mjs (+pmtest3 with canned Commons), ~/t/t208.py.
+- Note: Wikimedia's action API 429s from the VM's shared IP; logic verified with canned Commons replies.

@@ -7,3 +7,8 @@ APIFY_API_TOKEN=            # apify.com > Settings > API & Integrations > Person
 CURATED_IG_HASHTAGS=        # optional: e.g. internationalstudents,f1visa,nycfood
 CURATED_IG_HANDLES=         # optional: creator handles, e.g. queensnightmarket,studyintheusa
 INSTAGRAM_SEED_POSTS=       # optional: team-picked post/reel URLs, ";"-separated, each "url|City, ST|topic"
+
+# Pass 208: Feed restaurant / event fallback photos (/api/place-media). Optional. Without it, photos come only from
+# free-licence Wikimedia Commons (no key). With it, Google Places photos are tried first (billed per photo; never cached,
+# shown with the author's attribution). Restrict the key to "Places API (New)" and set a daily quota.
+GOOGLE_PLACES_KEY=

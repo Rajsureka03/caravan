@@ -19111,19 +19111,55 @@ function dfdNoImg(it) {   // designed fallback: no stock pictures
     return `<div class="dfd-ni ev" aria-hidden="true"><span class="dfd-cal"><b>${d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase()}</b><i>${d.getDate()}</i></span></div>`; }
   return `<div class="dfd-ni ${esc(it.source)}" aria-hidden="true">${spSvg(dfdIc(it), 30)}</div>`;
 }
+// ===== Pass 208 (Dec 7, 2026, Raj): restaurant & event picture fallbacks =====
+// Order for a restaurant (source 'place') or event card, each tier tried only if the one before is missing or fails:
+//   1. the item's own poster / image (it.thumb, or its media when it is an image)
+//   2. it.fallback (a second picture the server sent)
+//   3. /api/feed-media?u=<its link>: the event page's or restaurant site's own og:image (Pass 206)
+//   4. /api/place-media: an authorized photo of the restaurant or the event's venue: Google Places (only if Caravan's
+//      GOOGLE_PLACES_KEY is set; shown with the photographer's credit) else a free-licence Wikimedia Commons photo of that
+//      exact place (credited with author + licence). Server-side and cached; see preview-site/src/routes/placeMedia.ts.
+//   5. the designed tile for the category (dfdNoImg), drawn in the page: it can't fail to load.
+// The list travels on the <img> as data-fbs; each error moves to the next tier exactly once (no loops), and a 0-pixel
+// image counts as an error. Cards keep the same aspect box whichever tier wins.
+function dfdPlaceSrc(it) {
+  if (!(it.source === 'place' || it.source === 'event') || typeof SRV !== 'function' || !SRV()) return '';
+  const x = it.extra || {};
+  const name = (it.source === 'place' ? String(it.title || '') : String(x.venue || '').split(',')[0]).trim();
+  if (name.length < 3 || /^(online|virtual|zoom|tba|tbd|location|see host)/i.test(name)) return '';
+  let lat = null, lng = null, near = 0;
+  if (it.source === 'place' && it.lat != null && isFinite(it.lat)) { lat = it.lat; lng = it.lng; near = 1; }
+  else { const c = (x.cityLL && x.cityLL.length === 2) ? { lat: x.cityLL[0], lng: x.cityLL[1] } : dfdCenter(); if (c) { lat = c.lat; lng = c.lng; } }
+  if (lat == null) return '';
+  return '/api/place-media?n=' + encodeURIComponent(name) + '&c=' + encodeURIComponent(x.city || '') + '&lat=' + (+lat).toFixed(near ? 5 : 2) + '&lng=' + (+lng).toFixed(near ? 5 : 2) + (near ? '&near=1' : '');
+}
+const dfdAlt = it => it.source === 'place' ? 'Photo of ' + it.title : it.source === 'event' ? 'Picture for the event ' + it.title : it.title;
 function dfdMedia(it, rail) {
   const ar = it.source === 'video' && it.platform === 'youtube' ? 'a169' : it.aspect === '9:16' ? 'a916' : it.aspect === '16:9' ? 'a169' : 'a45';
-  let thumb = it.thumb || (it.kind === 'image' ? it.media : '') || '', fb = it.fallback || '';
-  // Pass 206: meetup / event and food cards with no picture get the live one from the page they link to (Meetup,
-  // Eventbrite, Luma, a restaurant site's og:image; YouTube / Instagram links resolve to the post's own image). A miss
-  // falls through to the designed tile via the error handler below, never a broken image.
-  if (!thumb && (it.source === 'event' || it.source === 'place') && /^https:\/\//.test(it.url || '') && typeof SRV === 'function' && SRV()) thumb = fmSrc(it.url);
+  const tiers = [it.thumb || (it.kind === 'image' ? it.media : '') || '', it.fallback || ''];
+  if ((it.source === 'event' || it.source === 'place') && typeof SRV === 'function' && SRV()) {
+    if (/^https:\/\//.test(it.url || '')) tiers.push(fmSrc(it.url));   // Pass 206: the page's own picture
+    tiers.push(dfdPlaceSrc(it));                                         // Pass 208: authorized photo of the place / venue
+  }
+  const L = [...new Set(tiers.filter(u => u && (/^https:\/\//.test(u) || /^\/api\//.test(u) || /^data:image\//.test(u))))];
+  const thumb = L[0] || '', rest = L.length > 1 ? esc(JSON.stringify(L.slice(1))) : '';
+  const img = alt => `<img class="dfd-img" data-src="${esc(thumb)}"${rest ? ` data-fbs="${rest}"` : ''} alt="${esc(alt)}" decoding="async">`;
   if (it.kind === 'embed' && it.embed) return `<div class="dfd-m ${ar}"><button type="button" class="dfd-play" data-dfdplay="${esc(it.id)}" aria-label="Play video: ${esc(it.title)}">
-      ${thumb ? `<img class="dfd-img" data-src="${esc(thumb)}" data-fb="${esc(fb)}" alt="" decoding="async">` : dfdNoImg(it)}<span class="dfd-pl" aria-hidden="true">${spSvg('play', 22)}</span></button></div>`;
+      ${thumb ? img('') : dfdNoImg(it)}<span class="dfd-pl" aria-hidden="true">${spSvg('play', 22)}</span></button></div>`;
   if (it.kind === 'video' && it.media) return `<div class="dfd-m ${ar}"><video class="dfd-vid" data-src="${esc(it.media)}" ${thumb ? `poster="${esc(thumb)}"` : ''} muted playsinline loop preload="none" aria-label="${esc(it.title)}"></video></div>`;
-  if (thumb) return `<div class="dfd-m ${ar}"><img class="dfd-img" data-src="${esc(thumb)}" data-fb="${esc(fb)}" alt="${esc(it.title)}" decoding="async"></div>`;
+  if (thumb) return `<div class="dfd-m ${ar}">${img(dfdAlt(it))}</div>`;
   return `<div class="dfd-m ${rail ? 'a45' : 'aflat'}">${dfdNoImg(it)}</div>`;
 }
+// a place-media photo that loaded: show its credit (author · licence, or Google's photographer) on the picture
+document.addEventListener('load', e => {
+  const el = e.target; if (!el || !el.classList || !el.classList.contains('dfd-img')) return;
+  if (!el.naturalWidth) { el.dispatchEvent(new Event('error')); return; }
+  const src = el.getAttribute('src') || ''; if (src.indexOf('/api/place-media') !== 0) return;
+  const box = el.closest('.dfd-m'); if (!box || box.querySelector('.dfd-credit')) return;
+  fetch(src + '&meta=1').then(r => r.ok ? r.json() : null).then(m => { if (!m || !m.ok || !document.body.contains(el)) return;
+    const c = document.createElement(m.link ? 'a' : 'span'); c.className = 'dfd-credit'; if (m.link) { c.href = m.link; c.target = '_blank'; c.rel = 'noopener noreferrer'; }
+    c.textContent = m.credit + (m.license && m.source !== 'google' ? ' · ' + m.license : ''); box.appendChild(c); }).catch(() => {});
+}, true);
 function dfdCard(it, rail) {
   const mi = it.dist_m != null ? (it.dist_m < 160 ? 'Here' : (it.dist_m / 1609.34 < 10 ? (it.dist_m / 1609.34).toFixed(1) : Math.round(it.dist_m / 1609.34)) + ' mi') : '';
   const sub = [it.source === 'event' ? dfdWhen(it) : '', it.subtitle || '', it.price_cents != null ? (it.price_cents ? '$' + Math.round(it.price_cents / 100) : 'Free') : '', mi].filter(Boolean).join(' · ');
@@ -19191,7 +19227,7 @@ function dfdLocalAll() {
     evs.push({ id: 'e:' + e.id, source: 'event', platform: 'caravan', kind: vd ? 'embed' : 'none', thumb: vd ? ytThumb(vd.v) : '', embed: vd ? ytEmbed(vd.v) : '', aspect: '16:9',
       title: e.title, subtitle: e.online ? 'Online' : (e.venue || e.school || ''), starts_at: e.start, url: e.url || '',
       tags: [/free/.test(t) || e.free ? 'free' : '', /music|concert|dj|jazz/.test(t) ? 'music' : '', /food|dinner|lunch|potluck/.test(t) ? 'food' : '', /study|workshop|career/.test(t) ? 'study' : '', /culture|diwali|lunar|festival|heritage/.test(t) ? 'culture' : ''].filter(Boolean),
-      dist_m: e._mi != null ? Math.round(e._mi * 1609.34) : null, extra: { event_id: e.id } }); }); } catch (x) {}
+      dist_m: e._mi != null ? Math.round(e._mi * 1609.34) : null, extra: { event_id: e.id, venue: e.online ? '' : (e.venue || ''), city: a && a.key || '', cityLL: a && a.data && a.data.ll || null } }); }); } catch (x) {}
   const pls = [];
   try { const c = spcCity(); if (c.key) {
     const byPlace = {}; Object.keys(CUR_PLACE).forEach(id => { byPlace[CUR_PLACE[id].n.toLowerCase()] = id; });
@@ -19199,7 +19235,7 @@ function dfdLocalAll() {
       pls.push({ id: 'p:' + x.i, source: 'place', platform: 'caravan', kind: vid ? 'embed' : 'none', thumb: vid ? ytThumb(vid) : '', embed: vid ? ytEmbed(vid) : '', aspect: '16:9',
         title: x.n, subtitle: [x.cat, x.area, x.price].filter(Boolean).join(' · '),
         tags: ['food', x.sec === 'night' ? 'nightlife' : '', late ? 'late-night' : '', x.cat === 'Coffee & Bakery' ? 'coffee' : '', x.cat === 'Live Music' ? 'music' : ''].filter(Boolean).concat(x.tags.slice(0, 2).map(t => t.toLowerCase())),
-        extra: { kind: x.sec === 'night' ? (x.cat === 'Live Music' ? 'm' : 'n') : 'r', late } }); }); } } catch (x) {}
+        extra: { kind: x.sec === 'night' ? (x.cat === 'Live Music' ? 'm' : 'n') : 'r', late, city: c.key, cityLL: DATA.cities[c.key] && DATA.cities[c.key].ll || null } }); }); } } catch (x) {}
   const mkt = [];
   try { spItems().forEach((it, i) => { const ph = spPhoto(it); if (!ph || spMineItem(it)) return;
     mkt.push({ id: 'k:' + i, source: 'market', platform: 'caravan', kind: 'image', thumb: ph, aspect: '4:5', title: it.t, subtitle: [spCatName(it), it.cond || ''].filter(Boolean).join(' · '),
@@ -19246,6 +19282,8 @@ function dfdHydrate(el) { const s = el.getAttribute('data-src'); if (!s) return;
 document.addEventListener('error', e => {
   const el = e.target; if (!el || !el.classList) return;
   if (el.classList.contains('dfd-img')) {
+    const fbs = el.getAttribute('data-fbs');   // Pass 208: next tier, each tried once
+    if (fbs) { let L = []; try { L = JSON.parse(fbs); } catch (x) {} const n = L.shift(); if (L.length) el.setAttribute('data-fbs', JSON.stringify(L)); else el.removeAttribute('data-fbs'); if (n) { el.src = n; return; } }
     const fb = el.getAttribute('data-fb'); if (fb && el.src !== fb) { el.removeAttribute('data-fb'); el.src = fb; return; }
     const card = el.closest('.dfd-card'), id = card && card.querySelector('[data-dfdopen]') && card.querySelector('[data-dfdopen]').dataset.dfdopen, it = dfdFind(id);
     const box = document.createElement('div'); box.innerHTML = it ? dfdNoImg(it) : '<div class="dfd-ni" aria-hidden="true"></div>'; el.replaceWith(box.firstElementChild);
