@@ -1,0 +1,37 @@
+/* Pass 206 (Dec 7, 2026, Raj): Events pills -> Event Detail spotlight. The block a pill (or an active filter) points to
+   gets a dark gray surface (#1F2937) with white / light gray text. */
+.ev3 .jb3-dl .ev3-kv{grid-column:1/-1;display:grid;grid-template-columns:92px 1fr;grid-template-columns:subgrid;gap:inherit;column-gap:16px;align-items:start}
+.ev3 .jb3-dl .ev3-kv dt,.ev3 .jb3-dl .ev3-kv dd{margin:0}
+/* the pills on event cards read as tappable */
+.ev3 .fc-pill.evp{cursor:pointer;transition:background-color .15s,border-color .15s}
+.ev3 .fc-pill.evp:hover{border-color:#1F2937!important;background:#F3F4F6!important;color:#111827!important}
+/* the spotlight */
+:not(#_x):not(#_y) .ev3 .ev3-spot{background:#1F2937!important;color:#FFFFFF!important;border-radius:10px;box-shadow:0 0 0 1px #111827;transition:background-color .2s}
+:not(#_x):not(#_y) .ev3 .jb3-sec.ev3-spot{margin:10px 16px;padding:18px 20px!important;border-bottom:0!important}
+:not(#_x):not(#_y) .ev3 .ev3-kv.ev3-spot{margin:0 -12px;padding:10px 12px}
+:not(#_x):not(#_y) .ev3 .ev3-spot :is(h3, dt, small, .jb3-dim, .xr-help, .ev3-help, .mono, .xr-banner small){color:#D1D5DB!important}
+:not(#_x):not(#_y) .ev3 .ev3-spot :is(dd, p, b, span, li, .jb3-jd p, .xr-banner b, label){color:#FFFFFF!important}
+:not(#_x):not(#_y) .ev3 .ev3-spot :is(a, .ev3-link, .sp-link){color:#E5E7EB!important;text-decoration:underline;text-underline-offset:2px}
+:not(#_x):not(#_y) .ev3 .ev3-spot a:hover{color:#FFFFFF!important}
+:not(#_x):not(#_y) .ev3 .ev3-spot .xr-box{background:#111827!important;border-color:#374151!important;color:#FFFFFF!important}
+:not(#_x):not(#_y) .ev3 .ev3-spot .xr-note{background:#374151!important;color:#F9FAFB!important}
+/* buttons inside a spotlight: light fill, dark text (clearly a control on the dark surface) */
+:not(#_x):not(#_y) .ev3 .ev3-spot :is(.sp-cta, .jb3-cta, .sp-sec, button.jb3-bm){background:#FFFFFF!important;color:#111827!important;border:1px solid #FFFFFF!important}
+:not(#_x):not(#_y) .ev3 .ev3-spot :is(.sp-cta, .jb3-cta, .sp-sec) *{color:#111827!important}
+:not(#_x):not(#_y) .ev3 .ev3-spot :is(.sp-cta, .jb3-cta, .sp-sec):hover{background:#E5E7EB!important}
+/* badges keep their own light chips; they read fine on the dark surface */
+:not(#_x):not(#_y) .ev3 .ev3-spot .xr-badge span{color:inherit!important}
+:not(#_x):not(#_y) .ev3 .ev3-spot :focus-visible{outline:2px solid #FFFFFF!important;outline-offset:2px}
+/* "Showing: …" line at the top of the detail */
+.ev3 .ev3-spotbar{display:flex;align-items:center;gap:12px;margin:0;padding:10px 28px;background:#1F2937;color:#E5E7EB;font:500 13px/1.3 "Plus Jakarta Sans",system-ui,sans-serif}
+.ev3 .ev3-spotbar[hidden]{display:none}
+.ev3 .ev3-spotbar b{color:#FFFFFF;font-weight:700}
+.ev3 .ev3-spotbar .ev3-link{margin-left:auto;background:none;border:0;padding:4px 0;color:#E5E7EB!important;text-decoration:underline;cursor:pointer;font:inherit}
+@media (max-width:899px){.ev3 .ev3-spotbar{padding:10px 18px}}
+@media (prefers-reduced-motion:reduce){:not(#_x):not(#_y) .ev3 .ev3-spot{transition:none}}
+/* Pass 206: live Feed pictures (meetup / food cards). The picture sits under the date badge and the card's text; once it
+   loads the designed cover text steps back. */
+.rl-art .fm-img{z-index:0}
+.rl-art.fm-ok .rl-lm,.rl-art.fm-ok .fd-cov{display:none}
+.rl-art.fm-ok.fd-igc{background:#111827}
+.evc .rl-art.fm-ok .evc-date{z-index:1}

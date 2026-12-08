@@ -1,0 +1,22 @@
+/* Pass 207 (Dec 7, 2026, Raj): Market pill toggle (All active listings | My listings) + My listings sections */
+html.sp-on body .sp .mkv:not(#_x):not(#_y){display:inline-flex;gap:4px;padding:4px;margin:2px 0 12px;border-radius:999px;background:#F1F3F5;border:1px solid #E5E7EB;max-width:100%;overflow-x:auto;scrollbar-width:none}
+html.sp-on body .sp .mkv::-webkit-scrollbar{display:none}
+html.sp-on body .sp .mkv .mkv-pill:not(#_x):not(#_y){display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 16px;border-radius:999px;border:0;background:transparent;color:#4B5563;font:600 13.5px/1 "Figtree",system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background-color .15s,color .15s}
+html.sp-on body .sp .mkv .mkv-pill .num{font-size:12px;color:#6B7280;font-weight:600}
+html.sp-on body .sp .mkv .mkv-pill:hover:not(#_x):not(#_y){color:#111827;background:#E5E7EB}
+html.sp-on body .sp .mkv .mkv-pill[aria-pressed="true"]:not(#_x):not(#_y){background:#18191B;color:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+html.sp-on body .sp .mkv .mkv-pill[aria-pressed="true"] .num{color:#D1D5DB}
+html.sp-on body .sp .mkv .mkv-pill:focus-visible{outline:2px solid #18191B;outline-offset:2px}
+html.sp-on body .sp .mkv-sec{margin:0 0 18px}
+html.sp-on body .sp .mkv-h:not(#_x):not(#_y){margin:6px 0 10px;font:600 12px/1 "Figtree",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6B7280}
+html.sp-on body .sp .mkv-h .num{margin-left:4px;color:#9CA3AF}
+html.sp-on body .sp .mkv-none{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:28px 4px}
+html.sp-on body .sp .mkv-none b{font-size:16px;color:#18191B}
+html.sp-on body .sp .mkv-none p{margin:0;color:#4B5563;font-size:14px}
+html.sp-on body .sp .mkv-none-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+html.sp-on body .sp .mkv-none-a .sp-cta{display:inline-flex;align-items:center;gap:6px}
+html.sp-on body .sp .mkv-skel{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+html.sp-on body .sp .mkv-skel i{display:block;height:220px;border-radius:12px;background:linear-gradient(100deg,#EEF0F2 40%,#F6F7F8 50%,#EEF0F2 60%) 0 0/200% 100%;animation:mkv-sh 1.2s linear infinite}
+@keyframes mkv-sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){html.sp-on body .sp .mkv-skel i{animation:none}}
+html.sp-on body .sp .mkv-mine #uls-sec{margin-top:4px}

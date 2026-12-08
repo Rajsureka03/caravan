@@ -423,3 +423,14 @@
 - Return detection (visibilitychange/focus/pageshow) auto-checks pending events; if unconfirmed, xr-bar offers Check RSVP status / I already registered / Not yet.
 - UI: xrBadge, xrCardBtn, xrBlock rewritten; Events board CTA = "Register on <P>" link (target _blank, rel noopener noreferrer) — the old "Save my spot" form for outside events is gone; row pill shows Pending / Verifying… / Verified / Self-reported. CSS redesign/(75 z)-rsvp-verify.css.
 - Test ~/t/t205.py (serves ~/site205 copy with a __X test hook): Meetup flow + campus verified flow + rate limit, no errors.
+
+## Pass 206 (Dec 7) — Connect monochrome · live Feed pictures · Events pills spotlight (NOT deployed)
+- Connect: redesign/(76 z)-connect-mono.css — .cwc-page + its .cw-mod-host: text #000, muted #4B5563, borders #E5E7EB/#9CA3AF, avatars/pills gray, buttons black/white invert, black focus rings. 3-id specificity (beats html.sp-on body .sp :is(h1…)).
+- Feed pictures: new Worker route /api/feed-media?u= (preview-site/src/routes/feedMedia.ts, wired in caravan-site/src/index.ts). YouTube id -> i.ytimg maxres/hq; Instagram post -> og:image (Meta dropped oEmbed thumbnail_url Nov 3 2025); websites -> og:image/twitter:image. Serves the image bytes, edge cache 24 h hit / 6 h miss, https-only, private hosts refused, 6 s timeouts, ≤3 MB images, no SVG. No env vars. Unit test /tmp/fmtest.mjs (esbuild of the route).
+- Client: dfdMedia uses fmSrc(it.url) for event/place cards with no picture (Discover + Food & Nightlife); misses fall to the designed tile. Old reel cards (curCard / evFeedCard0, feedPage) also get fmImg/fmRetry for food/meetup.
+- Events: row pills carry evp-when/where/host/reg; window-capture click sets EV3.focus; detail blocks have data-ev3k (dl pairs wrapped in .ev3-kv subgrid); ev3Spot() applies .ev3-spot (#1F2937, white/#D1D5DB text) + "Showing: …" bar; filters spotlight too (Date->When, Format->Where+Format, Free->Price, Category->About, Source->Organizer). URL ?ev=&evf= mirrors it (hash untouched). CSS (77 z)-events-spotlight.css. Test ~/t/t206.py, ~/t/tcn.py.
+
+## Pass 207 (Dec 7) — Market: All active listings | My listings pill toggle
+- spMarketView: SP.mkView 'all' (default on every entry) | 'mine' (?mk=mine via replaceState; dropped when leaving Market; ev/evf dropped when leaving Events). Pills .mkv (aria-pressed, ←/→ keys). Search/count apply to the active view.
+- My listings: "Live on the Market" (spItemCard, spMineItem) + ulsSec({hideEmpty, marketOnlyNotLive, items}) → "Not live yet" (ULS.items not approved/live + local-only) and Events / Roles groups — any group with 0 items is not rendered; 0 overall → one prompt (Sell something / Back to all listings). ulsSec no longer on the All view. ulsPaint repaints the whole Market when .mkv is present.
+- CSS (78 z)-market-views.css. Test ~/t/t207.py. Deployed together with Pass 206.
