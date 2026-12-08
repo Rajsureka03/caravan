@@ -13024,6 +13024,8 @@ function fqrHtml(name, url, viaMaps) {
   return `<a class="fqr" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-spstop data-fqr="${esc(url)}" aria-label="QR code for ${esc(name)}: ${viaMaps ? 'opens it in Google Maps' : 'opens its website'} (new tab)" title="${viaMaps ? 'Scan for location & menu' : 'Scan for menu'}">
     <span class="fqr-box" aria-hidden="true"></span><span class="fqr-l" aria-hidden="true">${viaMaps ? 'Scan to visit' : 'Scan for menu'}</span></a>`;
 }
+// Pass 225 (Dec 8, 2026, Raj): the QR is inside the opened restaurant (tap the card first), not on the list cards
+const fqrSec = (name, qr) => qr ? `<section class="fqr-sec" aria-label="${esc('Scan to visit ' + name)}">${qr}<p><b>Scan to visit</b><span>Point your phone’s camera here to open ${esc(name)} in Google Maps: directions, hours and menu photos. On this device, tap the code instead.</span></p></section>` : '';
 const fqrWeb = u => /^https:\/\//.test(u || '') && !/google\.[a-z.]+\/maps|maps\.app\.goo\.gl/.test(u) ? u : '';
 function fqrCurated(x, c) { const w = fqrWeb(x.web); return fqrHtml(x.n, w || spcDir(x, c), !w); }
 function fqrSpot(r) { const w = fqrWeb(r.web), city = String(r.id || '').split('#')[0]; return fqrHtml(r.n, w || fqrMaps([r.n, r.addr || '', city].join(' ')), !w); }
@@ -13057,7 +13059,7 @@ function spSpotCard(r, i) {   // Pass 158: Feed card shell
     title: esc(r.n), sub: esc(vibe || spKind(r)), side: esc(near ? Math.max(1, Math.round(r.mi * 20)) + ' min' : spMi(r.mi)),
     body: esc(spRowDesc(r)), extra: nfWhy(r),
     pills: [deal ? { t: esc(deal.h), k: 'acc' } : '', esc(spKind(r)), r.addr ? esc(r.addr) : '', v && v.hours ? esc(v.hours) : ''],
-    acts: `<span class="fc-btn sec" aria-hidden="true">Details</span>${fqrSpot(r)}` });   // Pass 224: QR
+    acts: `<span class="fc-btn sec" aria-hidden="true">Details</span>` });
 }
 function spPulse() {
   const ev = spEvents(), next = ev.slice(0, 8), wk = ev.filter(e => Date.parse(e.start) < Date.now() + 7 * 864e5).length, going = ev.filter(e => S.going[e.id]).length;
@@ -13215,7 +13217,7 @@ function spcCard(x, c) {   // Pass 158: Feed card shell
     title: esc(x.n), sub: esc(x.area + ' · ' + x.cat), side: `<span aria-label="Price ${x.price.length} of 3">${x.price}<s>${'$$$'.slice(x.price.length)}</s></span>`,
     body: esc(x.desc), extra: nfWhy(x),
     pills: [x.sec === 'food' ? (x.order ? esc('Must-order: ' + x.order) : '') : (x.cover ? esc('Cover: ' + x.cover) : ''), x.best ? esc(x.best) : ''].concat(x.tags.slice(0, 2).map(esc)),
-    acts: `<a class="fc-btn pri" href="${esc(spcDir(x, c))}" target="_blank" rel="noopener" data-spstop aria-label="Directions to ${esc(x.n)}">Directions ↗</a>${fqrCurated(x, c)}` });   // Pass 224: QR
+    acts: `<a class="fc-btn pri" href="${esc(spcDir(x, c))}" target="_blank" rel="noopener" data-spstop aria-label="Directions to ${esc(x.n)}">Directions ↗</a>` });
 }
 // ===== Pass 111 (Dec 4, 2026, Raj): live location on Food & Nightlife =====
 // Members change where "near" is measured from by searching an address or by moving the "You" pin on the map. It lasts
@@ -13577,7 +13579,7 @@ function fnfCard(it, rail) {
   const rpk = src === 'place' && k !== 'm' ? rpKey(it.title, x.city || ((() => { try { return spcCity().key; } catch (e) { return ''; } })())) : '';   // Pass 213: restaurant cards only
   return `<article class="dfd-card fnf-card s-${esc(src)}${rail ? ' rail' : ''}"${rpk ? ` data-rpkey="${esc(rpk)}"` : ''} aria-labelledby="fnf-t-${id}${rail ? '-r' : ''}">${media}${col ? `<span class="fnf-colw">${fnfBadge(col, x.school || '')}</span>` : ''}
     <div class="dfd-b"><span class="dfd-src">${src === 'video' ? fi('check', 12, 'fi-src') : ''}${esc(label)}</span><h4 id="fnf-t-${id}${rail ? '-r' : ''}">${t}</h4>${sub ? `<p class="dfd-sub">${esc(sub)}</p>` : ''}
-      <div class="fnf-acts">${acts}${src === 'place' && k !== 'm' ? fqrFeed(it) : ''}</div></div></article>`;   // Pass 224: QR on restaurant cards
+      <div class="fnf-acts">${acts}</div></div></article>`;
 }
 async function fnfLoad(more) {
   const sb = typeof SITE === 'function' ? SITE() : null; if (!sb) { FNF.ok = false; return fnfFallback(); }
@@ -21608,7 +21610,7 @@ function spDrw() {
     h = `<p class="sp-kicker"><span class="sp-vibe">${esc(spKind(r))}</span><span class="num sp-dim">${spWalk(r.mi)}</span></p><h2 id="sp-drw-h">${esc(r.n)}</h2>
       <p class="sp-meta"><span>${esc(npLabel(r.cu) || spKind(r))}</span></p><p class="sp-desc">${esc(spRowDesc(r))}</p>${r.addr ? `<p class="sp-meta"><span>${esc(r.addr)}</span></p>` : ''}
       ${v && v.deal ? `<div class="sp-deal"><b>${esc(v.deal.h)}</b><span>${esc(v.deal.t || '')}</span></div>` : ''}${v && v.hours ? `<p class="sp-meta"><span>${esc(v.hours)}</span></p>` : ''}
-      ${r.k !== 'm' ? rpSlot(r.n, String(r.id || '').split('#')[0], r.ll && r.ll[1], r.ll && r.ll[0]) : ''}
+      ${r.k !== 'm' ? rpSlot(r.n, String(r.id || '').split('#')[0], r.ll && r.ll[1], r.ll && r.ll[0]) : ''}${fqrSec(r.n, fqrSpot(r))}
       <div class="sp-drw-acts"><a class="sp-cta big" href="${esc(spDir(r))}" target="_blank" rel="noopener">Directions${spSvg('arrow-up-right', 16)}</a>${spSaveBtn(r, d.id)}</div>
       <p class="sp-fine">Place data: OpenStreetMap contributors.</p>`; }
   else if (d.k === 'mkrev') { title = 'Review listings'; h = mkReviewHtml(); }
@@ -21628,7 +21630,7 @@ function spDrw() {
       <p class="sp-desc">${esc(x.desc)}</p>
       <dl class="sp-facts"><div><dt>${x.sec === 'food' ? 'Must-order' : 'Cover'}</dt><dd>${esc(x.sec === 'food' ? x.order : x.cover)}</dd></div><div><dt>${x.sec === 'food' ? 'Best time' : 'Peak time'}</dt><dd>${esc(x.best)}</dd></div></dl>
       <p class="sp-vibes big">${x.tags.map(t => `<i>${esc(t)}</i>`).join('')}</p>
-      ${x.cat !== 'Live Music' ? rpSlot(x.n, c.key, (DATA.cities[c.key] || {}).ll && DATA.cities[c.key].ll[0], (DATA.cities[c.key] || {}).ll && DATA.cities[c.key].ll[1]) : ''}
+      ${x.cat !== 'Live Music' ? rpSlot(x.n, c.key, (DATA.cities[c.key] || {}).ll && DATA.cities[c.key].ll[0], (DATA.cities[c.key] || {}).ll && DATA.cities[c.key].ll[1]) : ''}${fqrSec(x.n, fqrCurated(x, c))}
       <div class="sp-drw-acts"><a class="sp-cta big" href="${esc(spcDir(x, c))}" target="_blank" rel="noopener">Directions${spSvg('arrow-up-right', 16)}</a></div>
       <p class="sp-fine">${x.sec === 'night' ? 'Most bars are 21+: bring your passport or another accepted ID. ' : ''}Hours and prices change, so check before you go.</p>`; }
   else if (d.k === 'st') { const x = spStudentItems().find(z => z.id === d.id); if (!x) { SP.drw = null; host.innerHTML = ''; return; } title = x.t;

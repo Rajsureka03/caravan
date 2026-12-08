@@ -511,3 +511,6 @@
 - fqrHtml/fqrCurated/fqrSpot/fqrFeed: every restaurant card (curated spcCard, nearby spSpotCard, Food feed fnfCard places) gets an <a class="fqr"> (data-spstop, new tab, aria-label "QR code for <name>…") with a 96px (88px on phones) SVG QR, error correction M, 4-module white quiet zone, label "Scan to visit". No restaurant in Caravan's data has a website/menu URL yet, so all use the Google Maps search fallback (name + area/address + city); an https x.web / r.web / extra.website wins when present.
 - QR library: qrcode-generator 1.4.4 (MIT) vendored at prototype-v2/vendor/qrcode-generator-1.4.4.js, copied to site/vendor by build.sh; fqrQrLib loads it same-origin first, jsDelivr only as fallback; rpQrLib (deal QR codes) now uses it too. Drawn lazily (IntersectionObserver), found by a THROTTLED MutationObserver (a debounced one never fires: the page mutates every frame).
 - Verified: 50 cards → 50 unique QR URLs; 3 decoded with jsQR at desktop and phone sizes = exact card URLs.
+
+## Pass 225 (Dec 8, 2026, Raj): QR only inside the opened restaurant
+- The QR is no longer on list cards (spcCard, spSpotCard, fnfCard). Tapping a restaurant card opens its drawer (cs / spot), which now has a .fqr-sec block above Directions: 112px QR (104px on phones) + "Scan to visit" + a line on what it opens. Food-feed (fnf) places have no in-app detail view, so they show no QR.
