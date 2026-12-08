@@ -16461,6 +16461,15 @@ html body .sp-rows-mk:not(#_x):not(#_y):not(#_z) > * { width:100% !important; ma
 html body .sp-view.mkv-all .sp-scroll, html body .sp-view .sp-scroll:has(.sp-rows-mk) { overflow-x:hidden !important; }
 html body [data-ntfdark] .ntf-sec:is([aria-label="Close" i],[aria-label="Dismiss" i],[aria-label="Later" i],[aria-label="Not now" i],[aria-label="Hide" i]):not(#_x):not(#_y) { background:transparent !important; border-color:transparent !important; }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-feed-autoplay.css */
+/* Pass 229 (Dec 8, 2026, Raj): Feed YouTube videos play by themselves (muted, looping) like Reels. */
+.dfd-m.dfa-on iframe.dfa-auto { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; background:#000; }
+.dfa-snd { position:absolute; right:10px; bottom:10px; z-index:3; width:40px; height:40px; border-radius:999px; border:1px solid rgba(255,255,255,.35);
+  background:rgba(11,11,13,.72); color:#FFFFFF; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(6px); }
+.dfa-snd:hover { background:rgba(11,11,13,.9); }
+.dfa-snd:focus-visible { outline:2px solid #FFFFFF; outline-offset:2px; }
+.dfa-snd[aria-pressed="true"] { background:#FFFFFF; color:#0B0B0D; border-color:#FFFFFF; }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -24571,6 +24580,51 @@ function ntfDecorate() {
   });
 }
 new MutationObserver(() => { if (NTF.t) return; NTF.t = setTimeout(() => { NTF.t = 0; ntfDecorate(); }, 150); }).observe(document.documentElement, { childList: true, subtree: true });
+// Pass 229 (Dec 8, 2026, Raj): Feed videos from YouTube play by themselves, like Reels. The one mostly on screen plays
+// muted and loops; scrolling away pauses it, and players far off screen are taken down to keep the page light.
+// A sound button turns sound on (and keeps it on for the next videos). Reduced-motion and Data Saver keep tap-to-play.
+const DFA = { sound: false, cur: null, vis: new Map(), t: 0, seen: new WeakSet() };
+const dfaOff = () => RM || (navigator.connection && navigator.connection.saveData);
+const dfaSay = (f, func) => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*'); } catch (_) {} };
+const DFA_SND = on => spSvg(on ? 'volume-2' : 'volume-x', 18);
+function dfaMount(btn) {
+  const id = btn.dataset.yt, box = btn.closest('.dfd-m'); if (!id || !box) return null;
+  const f = document.createElement('iframe'); f.className = 'dfd-embed dfa-auto'; f.title = (btn.getAttribute('aria-label') || 'Video').replace(/^Play video: /, '');
+  f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&playsinline=1&loop=1&playlist=' + id + '&rel=0&modestbranding=1&controls=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+  f.addEventListener('load', () => { let n = 0; const t = setInterval(() => { if (!f.isConnected || ++n > 12) { clearInterval(t); return; }
+    try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id }), '*'); } catch (_) {}
+    if (DFA.cur === box) { dfaSay(f, 'playVideo'); if (DFA.sound) dfaSay(f, 'unMute'); } else dfaSay(f, 'pauseVideo'); }, 300); });
+  box.dataset.dfaBtn = btn.outerHTML; btn.replaceWith(f); box.classList.add('dfa-on');
+  const s = document.createElement('button'); s.type = 'button'; s.className = 'dfa-snd'; s.setAttribute('aria-pressed', String(DFA.sound)); s.setAttribute('aria-label', DFA.sound ? 'Turn sound off' : 'Turn sound on'); s.innerHTML = DFA_SND(DFA.sound); box.appendChild(s);
+  return f;
+}
+function dfaUnmount(box) {
+  const f = box.querySelector('iframe.dfa-auto'); if (!f || !box.dataset.dfaBtn) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = box.dataset.dfaBtn; const b = tmp.firstElementChild; f.replaceWith(b);
+  const s = box.querySelector('.dfa-snd'); if (s) s.remove(); box.classList.remove('dfa-on'); delete box.dataset.dfaBtn; DFA.seen.delete(b); dfaWatch();
+}
+function dfaPick() {   // play the most visible video, pause the rest
+  let best = null, br = 0; DFA.vis.forEach((r, box) => { if (box.isConnected && r > br) { br = r; best = box; } });
+  if (br < .6) best = null;
+  document.querySelectorAll('.dfd-m.dfa-on').forEach(box => { if (box !== best) { const f = box.querySelector('iframe.dfa-auto'); if (f) dfaSay(f, 'pauseVideo'); } });
+  DFA.cur = best; if (!best) return;
+  let f = best.querySelector('iframe.dfa-auto');
+  if (!f) { const b = best.querySelector('[data-yt][data-dfdplay], [data-yt][data-fnfplay]'); if (b) f = dfaMount(b); }
+  else { dfaSay(f, 'playVideo'); if (DFA.sound) dfaSay(f, 'unMute'); }
+}
+const DFA_IO = 'IntersectionObserver' in window ? new IntersectionObserver(es => { es.forEach(e => DFA.vis.set(e.target, e.isIntersecting ? e.intersectionRatio : 0)); clearTimeout(DFA.pk); DFA.pk = setTimeout(dfaPick, 350); }, { threshold: [0, .3, .6, .8, 1] }) : null;
+const DFA_FAR = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) dfaUnmount(e.target); }), { rootMargin: '150% 150%' }) : null;
+function dfaWatch() {
+  if (!DFA_IO || dfaOff()) return;
+  document.querySelectorAll('#dfd [data-yt][data-dfdplay], #fnf [data-yt][data-fnfplay]').forEach(b => { const box = b.closest('.dfd-m'); if (!box || DFA.seen.has(b)) return; DFA.seen.add(b); DFA_IO.observe(box); DFA_FAR.observe(box); });
+  DFA.vis.forEach((r, box) => { if (!box.isConnected) DFA.vis.delete(box); });
+}
+new MutationObserver(() => { if (DFA.t) return; DFA.t = setTimeout(() => { DFA.t = 0; dfaWatch(); }, 200); }).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('click', e => { const s = e.target.closest && e.target.closest('.dfa-snd'); if (!s) return; e.preventDefault(); e.stopPropagation();
+  DFA.sound = !DFA.sound; document.querySelectorAll('.dfa-snd').forEach(b => { b.setAttribute('aria-pressed', String(DFA.sound)); b.setAttribute('aria-label', DFA.sound ? 'Turn sound off' : 'Turn sound on'); b.innerHTML = DFA_SND(DFA.sound); });
+  const f = s.closest('.dfd-m').querySelector('iframe.dfa-auto'); if (f) { dfaSay(f, DFA.sound ? 'unMute' : 'mute'); if (DFA.sound) dfaSay(f, 'playVideo'); }
+  document.querySelectorAll('iframe.dfa-auto').forEach(x => { if (x !== f && !DFA.sound) dfaSay(x, 'mute'); }); }, true);
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
   return `<div class="wlbar"><label class="wl"><span>Write in</span><select data-wlsel="${ctx}" aria-label="Language to write in">${wlOptions(c, sugg)}</select></label>${ctx === 'msg' ? `<label class="wl"><span>Read in</span><select data-rdsel aria-label="Language you read messages in">${wlOptions(readLang(), sugg)}</select></label>` : ''}
     ${wlLatin(c) || ctx === 'msg' ? '' : `<button type="button" class="btn small ghost wlconv" data-wlconv="${ctx}">Convert to ${esc(wlNative(c))}</button>`}</div>
@@ -34955,7 +35009,7 @@ function dfdMedia(it, rail) {
   const L = [...new Set(tiers.filter(u => u && (/^https:\/\//.test(u) || /^\/api\//.test(u) || /^data:image\//.test(u))))];
   const thumb = L[0] || '', rest = L.length > 1 ? esc(JSON.stringify(L.slice(1))) : '';
   const img = alt => `<img class="dfd-img" data-src="${esc(thumb)}"${rest ? ` data-fbs="${rest}"` : ''} alt="${esc(alt)}" decoding="async">`;
-  if (it.kind === 'embed' && it.embed) return `<div class="dfd-m ${ar}"><button type="button" class="dfd-play" data-dfdplay="${esc(it.id)}" aria-label="Play video: ${esc(it.title)}">
+  if (it.kind === 'embed' && it.embed) return `<div class="dfd-m ${ar}"><button type="button" class="dfd-play" data-dfdplay="${esc(it.id)}"${(/embed\/([A-Za-z0-9_-]{11})/.exec(it.embed) || [])[1] ? ` data-yt="${(/embed\/([A-Za-z0-9_-]{11})/.exec(it.embed) || [])[1]}"` : ''} aria-label="Play video: ${esc(it.title)}">
       ${thumb ? img('') : dfdNoImg(it)}<span class="dfd-pl" aria-hidden="true">${spSvg('play', 22)}</span></button></div>`;
   if (it.kind === 'video' && it.media) return `<div class="dfd-m ${ar}"><video class="dfd-vid" data-src="${esc(it.media)}" ${thumb ? `poster="${esc(thumb)}"` : ''} muted playsinline loop preload="none" aria-label="${esc(it.title)}"></video></div>`;
   if (thumb) return `<div class="dfd-m ${ar}">${img(dfdAlt(it))}</div>`;
