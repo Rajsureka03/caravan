@@ -16336,6 +16336,20 @@ html body .dfd-credit:not(#_x):not(#_y):not(#_z):is(:hover,:focus-visible,:activ
 .cvb-ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(127,127,127,.14);flex:0 0 auto}
 .cvb li div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.cvb li b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cvb li span{font-size:12px;opacity:.7}
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-restaurant-qr.css */
+/* Pass 224 (Dec 8, 2026, Raj): scannable QR on restaurant cards. Black on white, 4-module quiet zone, 96 px, tap = link. */
+.fc-food-card .fc-f,.fnf-card .fnf-acts{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.fqr{margin-left:auto;display:inline-flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none!important;color:inherit!important;border-radius:10px;flex:0 0 auto}
+.fqr-box{display:block;width:96px;height:96px;padding:0;background:#FFFFFF;border-radius:8px;border:1px solid #E5E7EB;overflow:hidden;line-height:0}
+.fqr-box:empty{background:#F3F4F6}
+.fqr-box svg{display:block;width:100%;height:100%}
+.fqr-box svg rect,.fqr-box svg path{shape-rendering:crispEdges}
+.fqr-l{font:600 11px/1.2 "Plus Jakarta Sans","Inter","Figtree",system-ui,sans-serif;letter-spacing:.02em;opacity:.75;white-space:nowrap}
+.fqr:hover .fqr-box{border-color:#9CA3AF}
+.fqr:focus-visible{outline:3px solid #2563EB;outline-offset:3px}
+.fqr.fqr-off .fqr-box{display:none}
+@media (max-width:480px){.fqr-box{width:88px;height:88px}}
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -27616,11 +27630,7 @@ function rpDecorate(force) {   // the "N deals" badge on restaurant cards
   if (need.length && !RP.off) { clearTimeout(rpDecorate.t); rpDecorate.t = setTimeout(() => rpLoad(need), 120); }
 }
 new MutationObserver(() => { cancelAnimationFrame(rpDecorate.r); rpDecorate.r = requestAnimationFrame(() => { if (document.querySelector('[data-rpkey], [data-rpdrawer]:not([data-rpdone]), [data-rptop]:not([data-rpdone])')) rpDecorate(); }); }).observe(document.body, { childList: true, subtree: true });
-function rpQrLib() {   // qrcode-generator 1.4.4 (MIT), loaded only when a QR is shown
-  if (window.qrcode) return Promise.resolve(window.qrcode);
-  return RP.qrLib || (RP.qrLib = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; sc.async = true; sc.crossOrigin = 'anonymous';
-    sc.onload = () => window.qrcode ? ok(window.qrcode) : no(new Error('qr')); sc.onerror = () => { RP.qrLib = null; no(new Error('qr')); }; document.head.appendChild(sc); }));
-}
+function rpQrLib() { return fqrQrLib(); }   // Pass 224: same-origin copy first (/vendor), CDN only as a fallback
 async function rpShowQr(btn) {
   const id = btn.dataset.rpqr, box = document.getElementById('rp-qr-' + id); if (!box) return;
   const open = box.hidden; box.hidden = !open; btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? 'Hide QR code' : 'Show QR code'; if (!open || box.dataset.done) return;
@@ -27757,6 +27767,44 @@ function fcFoodMedia(o) {
   }
   return `<span class="fc-media fc-food">${type}${img}</span>`;
 }
+// ===== Pass 224 (Dec 8, 2026, Raj): a scannable QR code on every restaurant card (Food & Nightlife) =====
+// Each card gets its own QR for that restaurant's page. Caravan's restaurant data has no website / menu links yet, so
+// every code opens the restaurant in Google Maps (name + address/area + city): a real, working place page with hours,
+// menu photos and directions. When a card gets a website (it / x.web, https only), the QR uses that instead.
+// Drawn as SVG by qrcode-generator 1.4.4 (MIT), served from Caravan itself (/vendor), error correction M, 4-module white
+// quiet zone, black on white, 96 px. The code is also a link (tap instead of scan). Drawn only when the card is on screen.
+const fqrMaps = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q.replace(/\s+/g, ' ').trim());
+function fqrHtml(name, url, viaMaps) {
+  if (!/^https:\/\//.test(url || '')) return '';
+  return `<a class="fqr" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-spstop data-fqr="${esc(url)}" aria-label="QR code for ${esc(name)}: ${viaMaps ? 'opens it in Google Maps' : 'opens its website'} (new tab)" title="${viaMaps ? 'Scan for location & menu' : 'Scan for menu'}">
+    <span class="fqr-box" aria-hidden="true"></span><span class="fqr-l" aria-hidden="true">${viaMaps ? 'Scan to visit' : 'Scan for menu'}</span></a>`;
+}
+const fqrWeb = u => /^https:\/\//.test(u || '') && !/google\.[a-z.]+\/maps|maps\.app\.goo\.gl/.test(u) ? u : '';
+function fqrCurated(x, c) { const w = fqrWeb(x.web); return fqrHtml(x.n, w || spcDir(x, c), !w); }
+function fqrSpot(r) { const w = fqrWeb(r.web), city = String(r.id || '').split('#')[0]; return fqrHtml(r.n, w || fqrMaps([r.n, r.addr || '', city].join(' ')), !w); }
+function fqrFeed(it) { const x = it.extra || {}, w = fqrWeb(x.website || x.web); return fqrHtml(it.title, w || fqrMaps([it.title, x.address || x.area || '', x.city || ''].join(' ')), !w); }
+function fqrQrLib() {   // same-origin copy first (no third-party dependency), the CDN only as a fallback
+  if (window.qrcode) return Promise.resolve(window.qrcode);
+  return FQR.lib || (FQR.lib = new Promise((ok, no) => {
+    const load = (src, next) => { const sc = document.createElement('script'); sc.src = src; sc.async = true; sc.onload = () => window.qrcode ? ok(window.qrcode) : next(); sc.onerror = next; document.head.appendChild(sc); };
+    load('/vendor/qrcode-generator-1.4.4.js', () => load('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js', () => { FQR.lib = null; no(new Error('qr')); }));
+  }));
+}
+const FQR = { lib: null, io: null };
+async function fqrDraw(a) {
+  if (a.dataset.done) return; a.dataset.done = '1';
+  try { const qr = (await fqrQrLib())(0, 'M'); qr.addData(a.dataset.fqr); qr.make();
+    const box = a.querySelector('.fqr-box'); box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true });
+    const s = box.querySelector('svg'); if (s) { s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false'); s.setAttribute('shape-rendering', 'crispEdges'); } }
+  catch (x) { a.classList.add('fqr-off'); }   // no QR library: the link still works
+}
+function fqrScan() {
+  const L = document.querySelectorAll('.fqr[data-fqr]:not([data-done]):not([data-watch])'); if (!L.length) return;
+  if (!('IntersectionObserver' in window)) { L.forEach(fqrDraw); return; }
+  FQR.io = FQR.io || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { FQR.io.unobserve(e.target); fqrDraw(e.target); } }), { rootMargin: '300px' });
+  L.forEach(a => { a.dataset.watch = '1'; FQR.io.observe(a); });
+}
+new MutationObserver(() => { if (fqrScan.p) return; fqrScan.p = true; setTimeout(() => { fqrScan.p = false; fqrScan(); }, 120); }).observe(document.documentElement, { childList: true, subtree: true });   // throttled, not debounced: the page never stops changing (tickers)
 function spSpotCard(r, i) {   // Pass 158: Feed card shell
   const v = spDeal(r.n), vibe = npLabel(r.cu), near = r.mi <= 2.5, deal = v && v.deal;
   return fcCard({ cls: 'fc-spot fc-food-card', attrs: `data-spopen="spot:${i}" data-rpkey="${esc(rpKey(r.n, String(r.id || '').split('#')[0]))}" tabindex="0" aria-label="${esc(r.n)}, ${esc(spWalk(r.mi))}"`,
@@ -27764,7 +27812,7 @@ function spSpotCard(r, i) {   // Pass 158: Feed card shell
     title: esc(r.n), sub: esc(vibe || spKind(r)), side: esc(near ? Math.max(1, Math.round(r.mi * 20)) + ' min' : spMi(r.mi)),
     body: esc(spRowDesc(r)), extra: nfWhy(r),
     pills: [deal ? { t: esc(deal.h), k: 'acc' } : '', esc(spKind(r)), r.addr ? esc(r.addr) : '', v && v.hours ? esc(v.hours) : ''],
-    acts: `<span class="fc-btn sec" aria-hidden="true">Details</span>` });
+    acts: `<span class="fc-btn sec" aria-hidden="true">Details</span>${fqrSpot(r)}` });   // Pass 224: QR
 }
 function spPulse() {
   const ev = spEvents(), next = ev.slice(0, 8), wk = ev.filter(e => Date.parse(e.start) < Date.now() + 7 * 864e5).length, going = ev.filter(e => S.going[e.id]).length;
@@ -27922,7 +27970,7 @@ function spcCard(x, c) {   // Pass 158: Feed card shell
     title: esc(x.n), sub: esc(x.area + ' · ' + x.cat), side: `<span aria-label="Price ${x.price.length} of 3">${x.price}<s>${'$$$'.slice(x.price.length)}</s></span>`,
     body: esc(x.desc), extra: nfWhy(x),
     pills: [x.sec === 'food' ? (x.order ? esc('Must-order: ' + x.order) : '') : (x.cover ? esc('Cover: ' + x.cover) : ''), x.best ? esc(x.best) : ''].concat(x.tags.slice(0, 2).map(esc)),
-    acts: `<a class="fc-btn pri" href="${esc(spcDir(x, c))}" target="_blank" rel="noopener" data-spstop aria-label="Directions to ${esc(x.n)}">Directions ↗</a>` });
+    acts: `<a class="fc-btn pri" href="${esc(spcDir(x, c))}" target="_blank" rel="noopener" data-spstop aria-label="Directions to ${esc(x.n)}">Directions ↗</a>${fqrCurated(x, c)}` });   // Pass 224: QR
 }
 // ===== Pass 111 (Dec 4, 2026, Raj): live location on Food & Nightlife =====
 // Members change where "near" is measured from by searching an address or by moving the "You" pin on the map. It lasts
@@ -28284,7 +28332,7 @@ function fnfCard(it, rail) {
   const rpk = src === 'place' && k !== 'm' ? rpKey(it.title, x.city || ((() => { try { return spcCity().key; } catch (e) { return ''; } })())) : '';   // Pass 213: restaurant cards only
   return `<article class="dfd-card fnf-card s-${esc(src)}${rail ? ' rail' : ''}"${rpk ? ` data-rpkey="${esc(rpk)}"` : ''} aria-labelledby="fnf-t-${id}${rail ? '-r' : ''}">${media}${col ? `<span class="fnf-colw">${fnfBadge(col, x.school || '')}</span>` : ''}
     <div class="dfd-b"><span class="dfd-src">${src === 'video' ? fi('check', 12, 'fi-src') : ''}${esc(label)}</span><h4 id="fnf-t-${id}${rail ? '-r' : ''}">${t}</h4>${sub ? `<p class="dfd-sub">${esc(sub)}</p>` : ''}
-      <div class="fnf-acts">${acts}</div></div></article>`;
+      <div class="fnf-acts">${acts}${src === 'place' && k !== 'm' ? fqrFeed(it) : ''}</div></div></article>`;   // Pass 224: QR on restaurant cards
 }
 async function fnfLoad(more) {
   const sb = typeof SITE === 'function' ? SITE() : null; if (!sb) { FNF.ok = false; return fnfFallback(); }

@@ -1,0 +1,12 @@
+/* Pass 224 (Dec 8, 2026, Raj): scannable QR on restaurant cards. Black on white, 4-module quiet zone, 96 px, tap = link. */
+.fc-food-card .fc-f,.fnf-card .fnf-acts{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.fqr{margin-left:auto;display:inline-flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none!important;color:inherit!important;border-radius:10px;flex:0 0 auto}
+.fqr-box{display:block;width:96px;height:96px;padding:0;background:#FFFFFF;border-radius:8px;border:1px solid #E5E7EB;overflow:hidden;line-height:0}
+.fqr-box:empty{background:#F3F4F6}
+.fqr-box svg{display:block;width:100%;height:100%}
+.fqr-box svg rect,.fqr-box svg path{shape-rendering:crispEdges}
+.fqr-l{font:600 11px/1.2 "Plus Jakarta Sans","Inter","Figtree",system-ui,sans-serif;letter-spacing:.02em;opacity:.75;white-space:nowrap}
+.fqr:hover .fqr-box{border-color:#9CA3AF}
+.fqr:focus-visible{outline:3px solid #2563EB;outline-offset:3px}
+.fqr.fqr-off .fqr-box{display:none}
+@media (max-width:480px){.fqr-box{width:88px;height:88px}}
