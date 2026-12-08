@@ -3035,7 +3035,8 @@ function joinNew() {
     <p class="sj-sub">Find events, jobs, deals and people from home near you.</p>
     <form id="acct" method="post" novalidate autocomplete="on">
       <div class="sj-f"><label for="ac-name">Full name</label><input id="ac-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="80" required placeholder="Your name"></div>
-      <div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="you@school.edu"></div>
+      <fieldset class="sj-f sj-role"><legend>I’m a…</legend><div class="sj-roles">${[['current', 'Current student'], ['incoming', 'Incoming student'], ['alum', 'Alum'], ['other', 'Not a student']].map(r => `<label class="sj-rl"><input type="radio" name="role" value="${r[0]}"${r[0] === 'current' ? ' checked' : ''}><span>${r[1]}</span></label>`).join('')}</div></fieldset>
+      <div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="you@school.edu" aria-describedby="ac-emh"><p class="sj-hint" id="ac-emh">Current students: use your school email (it ends in .edu).</p></div>
       <div class="sj-f"><label for="ac-pw">Password</label><div class="sj-pw"><input id="ac-pw" name="new-password" type="password" autocomplete="new-password" minlength="8" required placeholder="8+ characters with a number" aria-describedby="ac-pwh"><button type="button" class="sj-eye" id="ac-show" aria-pressed="false" aria-label="Show password">${spSvg('eye', 18)}</button></div>
         <p class="sj-hint" id="ac-pwh"><span data-r="len">8+ characters</span> · <span data-r="let">a letter</span> · <span data-r="num">a number</span></p></div>
       <p class="sj-err" id="ac-err" role="alert"></p>
@@ -3049,12 +3050,20 @@ function joinNew() {
   sh.onclick = () => { const on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; sh.innerHTML = spSvg(on ? 'eye-off' : 'eye', 18); sh.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); sh.setAttribute('aria-pressed', String(on)); };
   pw.addEventListener('input', () => { const v = pw.value, ok = { len: v.length >= 8, let: /[a-z]/i.test(v), num: /\d/.test(v) }; document.querySelectorAll('#ac-pwh [data-r]').forEach(x => x.classList.toggle('ok', ok[x.dataset.r])); err.textContent = ''; });
   ['#ac-name', '#ac-email'].forEach(q => $(q).addEventListener('input', () => { err.textContent = ''; }));
+  // Pass 227 (Dec 8, 2026, Raj): current students sign up with their school (.edu) email; anyone else can use any email
+  const roleOf = () => ((document.querySelector('#acct input[name="role"]:checked') || {}).value || 'current');
+  const roleHint = () => { const r = roleOf(), cur = r === 'current'; $('#ac-email').placeholder = cur ? 'you@school.edu' : 'you@example.com';
+    $('#ac-emh').textContent = cur ? 'Current students: use your school email (it ends in .edu).' : r === 'incoming' ? 'Any email works. You can add your school email later.' : 'Any email works.'; err.textContent = ''; };
+  document.querySelectorAll('#acct input[name="role"]').forEach(x => x.addEventListener('change', roleHint));
   $('#acct').onsubmit = async ev => {
     ev.preventDefault(); err.textContent = '';
     const name = $('#ac-name').value.replace(/\s+/g, ' ').trim().slice(0, 80), email = $('#ac-email').value.trim().toLowerCase(), p = pw.value;
     if (name.length < 2) { err.textContent = 'Add your name.'; $('#ac-name').focus(); return; }
-    if (!emailOk(email)) { err.textContent = 'Enter a valid email, like name@school.edu.'; $('#ac-email').focus(); return; }
+    const role = roleOf();
+    if (!emailOk(email)) { err.textContent = role === 'current' ? 'Enter your school email, like name@school.edu.' : 'Enter a valid email, like name@example.com.'; $('#ac-email').focus(); return; }
+    if (role === 'current' && !/\.edu$/.test(email.split('@')[1] || '')) { err.textContent = 'Current students sign up with their school email (it ends in .edu). Not enrolled yet? Choose Incoming student.'; $('#ac-email').focus(); return; }
     if (p.length < 8 || !/[a-z]/i.test(p) || !/\d/.test(p)) { err.textContent = 'Use 8+ characters with a letter and a number.'; pw.focus(); return; }
+    store.set('joinRole', role);
     if (SITE()) { await siteJoin(email, p, err, name); return; }
     go.disabled = true;
     try {
@@ -3136,11 +3145,11 @@ async function siteJoin(email, p, err, fullName) {
   const nm = String(fullName || '').replace(/\s+/g, ' ').trim().slice(0, 80) || nameFrom(email), nmParts = nm.split(' ');
   const sb = SITE(), go = $('#ac-go'); go.disabled = true; go.textContent = 'Creating your account…';
   try {
-    const o = origin(), { data, error } = await sb.auth.signUp({ email, password: p, options: { emailRedirectTo: location.origin + location.pathname + '#home', data: { first_name: nmParts[0], last_name: nmParts.slice(1).join(' ') || null, full_name: nm, country: o ? o.n : '', caravan_profile: S.origin ? acProfile() : null, caravan_new: true } } });
+    const o = origin(), { data, error } = await sb.auth.signUp({ email, password: p, options: { emailRedirectTo: location.origin + location.pathname + '#home', data: { first_name: nmParts[0], last_name: nmParts.slice(1).join(' ') || null, full_name: nm, country: o ? o.n : '', caravan_profile: S.origin ? acProfile() : null, caravan_new: true, caravan_role: store.get('joinRole', null) } } });
     if (error) { err.innerHTML = /already|registered|exists/i.test(error.message) ? 'There’s already a Caravan account for this email. <a href="#login">Log in</a> with your password, or with the Google button if you signed up with Google.' : /password/i.test(error.message) ? esc(error.message) : 'Couldn’t create your account: ' + esc(error.message); return; }
     if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { err.innerHTML = 'There’s already a Caravan account for this email. <a href="#login">Log in</a> with your password, or with the Google button if you signed up with Google.'; return; }
     const prof = S.origin ? acProfile() : null;
-    S.account = { email, name: nm, created: new Date().toISOString(), langs: [], about: '', looking: [], profile: prof, uid: data.user ? data.user.id : null, tourDue: true };
+    S.account = { email, name: nm, role: store.get('joinRole', null), created: new Date().toISOString(), langs: [], about: '', looking: [], profile: prof, uid: data.user ? data.user.id : null, tourDue: true };
     if (data.session) { acRemember(email, p); await sbSignedIn(data.user); await sbPushNow(); store.set('joined', null); save(); toast('Welcome to Caravan, ' + (S.account.name || 'friend') + '.'); location.hash = !setupDone() ? '#start' : (S.after || '#home'); S.after = null; return; }   // Pass 211 (Dec 7, 2026, Raj): new accounts go straight into the app; the session is kept (was: signed out to Log in, Dec 2)
     S.loggedIn = false; save();   // email confirmation is on: they confirm, then log in on any device
     const box = $('#acct'); box.innerHTML = `<div class="sheet" role="status" style="display:flex;flex-direction:column;gap:10px"><b style="font-size:1.25rem">Check your email</b><p style="margin:0">We sent a link to <b>${esc(email)}</b>. Open it to confirm your account, then log in.</p><a class="btn" href="#login">Go to log in</a></div>`;
@@ -6185,6 +6194,7 @@ function feedPage() {
     <div class="feedside">
       ${mob ? mStories() : ''}
       <div class="pagehead" style="margin:0"><div><h1>Feed</h1></div></div>
+      ${feedLangBar()}
       <div class="rd-ftabs" role="tablist" aria-label="Which posts"${mob ? '' : ' aria-orientation="vertical"'}>${[['community', 'Community'], ['all', 'Videos & events'], ['saved', 'Saved'], ['tagged', 'Tagged'], ['mine', 'My journal']].map(t => `<button type="button" role="tab" data-ftab="${t[0]}" aria-selected="${tab === t[0]}"><span>${esc(t[1])}</span>${t[0] === 'tagged' && nT ? `<span class="rd-ft-n" aria-label="${nT} posts">${nT}</span>` : ''}</button>`).join('')}</div>
       ${mine ? `<button type="button" class="btn jcapbtn" data-jnew>${cvIco('camera', 16)} Capture a moment</button>${myJournal().length ? `<button type="button" class="rd-link rd-fexp" data-jexport>${JSHARE_IC} Share or export my journal</button>` : ''}<p class="rd-note feedfine jpriv-n">Only you can see your journal.</p>` : ''}
       
@@ -9609,6 +9619,75 @@ async function wlConvert(inp, c, btn) {
   } catch (e) { toast('Couldn’t convert that right now. Try again in a moment.'); }
   finally { btn.disabled = false; btn.textContent = old; }
 }
+// ===== Feed language (Pass 227, Dec 8, 2026, Raj) =====
+// The Feed opens in the language the member speaks: the first language on their profile, else their device's
+// language. A "Language" picker sits at the top of the Feed; posts and captions show in that language (translated
+// on the fly, original one tap away). It's the same setting as "Read in" for messages.
+const FXL = { q: [], run: 0, t: 0 };
+function feedLangBar() {
+  const c = readLang(), nl = String(navigator.language || '').toLowerCase().split('-')[0];
+  const prof = ((S.account || {}).langs || []).map(wlByName).filter(Boolean);
+  return `<div class="flang-bar"><label class="flang"><svg class="lucide" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span>Language</span><select data-flang aria-label="Language the Feed is shown in">${wlOptions(c, prof.concat(WL_NAMES[nl] ? [nl] : [], ['en']))}</select></label></div>`;
+}
+const fxlSkip = (t, to) => !t || t.length < 2 || (to === 'en' && !/[^\u0000-ɏḀ-ỿ\s\d\p{P}\p{S}]/u.test(t));
+function fxlPump() {
+  while (FXL.run < 3 && FXL.q.length) {
+    const [t, to] = FXL.q.shift(), k = xlKey(t, to); if (XLR.cache[k] != null || XLR.busy[k]) continue;
+    XLR.busy[k] = true; FXL.run++;
+    xlText(t, to).then(out => { XLR.cache[k] = out == null ? '' : String(out).trim().slice(0, 1500); store.set('xlRead', XLR.cache); })
+      .finally(() => { XLR.busy[k] = false; FXL.run--; fxlPaint(); fxlPump(); });
+  }
+}
+function fxlPaint() {
+  const to = readLang(), roots = document.querySelectorAll('#cf .cf-card:not(.cf-skel), #reels .reel, .fx-card:not(.prev), .disc-card[data-fxl]');
+  roots.forEach(card => {
+    const els = card.querySelectorAll('.cf-open, .cf-body, .rl-cap > b, .fx-body, .dfc-c > h3, .dfc-c > p'); let did = false, wait = false;
+    const show = card.dataset.fxorig === '1';
+    els.forEach(el => {
+      if (el.dataset.fxo == null) el.dataset.fxo = el.textContent;
+      const o = el.dataset.fxo; if (fxlSkip(o, to)) { if (el.textContent !== o) el.textContent = o; return; }
+      const tr = XLR.cache[xlKey(o, to)];
+      if (tr == null) { wait = true; if (!XLR.busy[xlKey(o, to)] && !FXL.q.some(x => x[0] === o && x[1] === to)) FXL.q.push([o, to]); return; }
+      const same = !tr || tr.replace(/\s+/g, ' ').toLowerCase() === o.replace(/\s+/g, ' ').toLowerCase();
+      const want = show || same ? o : tr; if (el.textContent !== want) el.textContent = want;
+      if (!same) did = true;
+    });
+    let n = card.querySelector(':scope .fxl-note');
+    if (did || show) {
+      const h = `${show ? 'Original' : 'Translated into ' + esc(wlName(to))} · <button type="button" class="linkbtn" data-fxlorig>${show ? 'Show in ' + esc(wlName(to)) : 'See original'}</button>`;
+      if (!n) { n = document.createElement('small'); n.className = 'fxl-note'; const at = card.querySelector('.cf-foot, .rl-cap, .fx-cap, .dfc-c'); if (!at) card.appendChild(n); else if (at.classList.contains('dfc-c')) at.appendChild(n); else at.insertAdjacentElement(at.classList.contains('cf-foot') ? 'beforebegin' : 'afterend', n); }
+      if (n.innerHTML !== h) n.innerHTML = h;
+    } else if (n) n.remove();
+    if (wait && !card.querySelector('.fxl-wait') && !n) { /* quiet: the original stays readable while it translates */ }
+  });
+  fxlPump();
+}
+new MutationObserver(() => { if (FXL.t) return; FXL.t = setTimeout(() => { FXL.t = 0; if (document.querySelector('#cf, #reels, .fx')) fxlPaint(); }, 150); }).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('change', e => { const s = e.target.closest && e.target.closest('[data-flang]'); if (!s) return;
+  S.readLang = s.value; store.set('readLang', s.value); document.querySelectorAll('[data-flang]').forEach(x => { if (x !== s) x.value = s.value; });
+  document.querySelectorAll('[data-fxorig]').forEach(c => delete c.dataset.fxorig); fxlPaint();
+  toast('Your Feed and the messages you receive are now shown in ' + wlName(s.value) + '.'); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fxlorig]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const card = b.closest('.cf-card, .reel, .fx-card, .disc-card'); if (!card) return; card.dataset.fxorig = card.dataset.fxorig === '1' ? '' : '1'; fxlPaint(); }, true);
+// Pass 227 (Dec 8, 2026, Raj): Market listings sit in a left-to-right rail; computers get arrow buttons.
+const MKRL = { t: 0 };
+const MKR_IC = d => `<svg class="lucide" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+function mkrSync(r) { const p = r.parentElement; if (!p) return; const a = p.querySelector(':scope > .mk-rail-btn.prev'), b = p.querySelector(':scope > .mk-rail-btn.next'), max = r.scrollWidth - r.clientWidth - 2;
+  if (a) a.hidden = r.scrollLeft <= 2; if (b) b.hidden = r.scrollLeft >= max || max <= 0; }
+function mkrDecorate() {
+  document.querySelectorAll('.sp-rows-mk:not(.mkv-skel)').forEach(r => {
+    if (r.dataset.mkr) { mkrSync(r); return; } r.dataset.mkr = '1'; r.setAttribute('role', 'list'); r.setAttribute('aria-label', 'Listings, scroll sideways for more'); r.tabIndex = 0;
+    const p = document.createElement('div'); p.className = 'mk-rail'; r.parentElement.insertBefore(p, r); p.appendChild(r);
+    p.insertAdjacentHTML('afterbegin', `<button type="button" class="mk-rail-btn prev" data-mkr="-1" aria-label="Previous listings">${MKR_IC('m15 18-6-6 6-6')}</button><button type="button" class="mk-rail-btn next" data-mkr="1" aria-label="More listings">${MKR_IC('m9 18 6-6-6-6')}</button>`);
+    r.addEventListener('scroll', () => mkrSync(r), { passive: true });
+    r.addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); r.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * r.clientWidth * .9, behavior: RM ? 'auto' : 'smooth' }); });
+    mkrSync(r);
+  });
+}
+new MutationObserver(() => { if (MKRL.t) return; MKRL.t = setTimeout(() => { MKRL.t = 0; mkrDecorate(); }, 120); }).observe(document.documentElement, { childList: true, subtree: true });
+addEventListener('resize', () => document.querySelectorAll('.sp-rows-mk[data-mkr]').forEach(mkrSync));
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.mk-rail-btn'); if (!b) return; e.preventDefault();
+  const r = b.parentElement.querySelector('.sp-rows-mk'); if (r) r.scrollBy({ left: +b.dataset.mkr * r.clientWidth * .9, behavior: RM ? 'auto' : 'smooth' }); });
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
   return `<div class="wlbar"><label class="wl"><span>Write in</span><select data-wlsel="${ctx}" aria-label="Language to write in">${wlOptions(c, sugg)}</select></label>${ctx === 'msg' ? `<label class="wl"><span>Read in</span><select data-rdsel aria-label="Language you read messages in">${wlOptions(readLang(), sugg)}</select></label>` : ''}
     ${wlLatin(c) || ctx === 'msg' ? '' : `<button type="button" class="btn small ghost wlconv" data-wlconv="${ctx}">Convert to ${esc(wlNative(c))}</button>`}</div>
@@ -11086,6 +11165,7 @@ function cfPage() {
   const mob = isMob();
   return `<div class="cf" id="cf">
     <div class="cf-head"><h1>Feed</h1><button type="button" class="btn ghost small cf-prefsbtn" data-cfprefs>${CF_IC.gear}<span>Feed preferences</span></button></div>
+    ${feedLangBar()}
     ${mob ? mStories() : ''}
     <div class="cf-tabs" role="tablist" aria-label="Which posts">${[['community', 'Community'], ['all', 'Videos & events'], ['saved', 'Saved'], ['tagged', 'Tagged'], ['mine', 'My journal']].map(t => `<button type="button" role="tab" data-ftab="${t[0]}" aria-selected="${t[0] === 'community'}"><span>${esc(t[1])}</span></button>`).join('')}</div>
     <div class="cf-where">${cfPlaceHTML()}<p class="cf-sub" id="cf-sub">${cfSubHTML()}</p></div>
@@ -12707,9 +12787,65 @@ function spPostItem(d) {
   S.mine = S.mine || []; S.mine.unshift(rec); if (!saveMine()) { S.mine.shift(); return 'This browser is out of storage for photos. Try without the photo.'; }
   SP.photo = null; return null;
 }
+// ===== Pass 227 (Dec 8, 2026, Raj): "Post an event" is a real form =====
+// Title, category, date, start / end time, format (in person / online / hybrid), venue + address and/or online link,
+// free or price, capacity, registration link, host (club or organization), description. Checked here, then on the
+// server (community_event_publish, sql/227_event_fields.sql) before the Caravan team reviews it.
+const EVF_CATS = [['social', 'Social & meetups'], ['culture', 'Cultural celebration'], ['career', 'Career & networking'], ['study', 'Study & workshops'], ['sports', 'Sports & fitness'], ['arts', 'Music & arts'], ['food', 'Food & drink'], ['night', 'Nightlife (21+)'], ['faith', 'Faith & community'], ['other', 'Other']];
+function evFormHtml(p) {
+  const d = new Date(p.start || Date.now() + 864e5), pad = n => String(n).padStart(2, '0');
+  const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, tm = `${pad(d.getHours())}:${pad(d.getMinutes())}`, min = new Date().toISOString().slice(0, 10);
+  const f = (id, label, input, req, hint) => `<div class="evf-f"><label for="${id}">${label}${req ? ' <span class="evf-req" aria-hidden="true">*</span>' : ' <span class="evf-opt">(optional)</span>'}</label>${input}${hint ? `<p class="evf-hint" id="${id}-h">${hint}</p>` : ''}<p class="evf-err" id="${id}-e" hidden></p></div>`;
+  return `<h2 id="sp-drw-h">Post an event</h2><p class="sp-meta"><span>Everyone on Caravan can see it after a quick review by the Caravan team.</span></p>
+  <form id="sp-evform" class="evf" novalidate>
+    ${f('evf-title', 'Event name', `<input id="evf-title" maxlength="90" required value="${esc(p.title && p.title !== 'Meetup' ? p.title : '')}" placeholder="e.g. Diwali mixer at the student center">`, true)}
+    ${f('evf-cat', 'Category', `<select id="evf-cat" required><option value="">Choose one</option>${EVF_CATS.map(c => `<option value="${c[0]}">${c[1]}</option>`).join('')}</select>`, true)}
+    <div class="evf-row">${f('evf-date', 'Date', `<input id="evf-date" type="date" required min="${min}" value="${day}">`, true)}${f('evf-start', 'Starts', `<input id="evf-start" type="time" required value="${tm}">`, true)}${f('evf-end', 'Ends', `<input id="evf-end" type="time">`, false)}</div>
+    <fieldset class="evf-f evf-fmt"><legend>Format <span class="evf-req" aria-hidden="true">*</span></legend><div class="evf-seg">${[['in', 'In person'], ['virtual', 'Online'], ['hybrid', 'Hybrid']].map((x, i) => `<label><input type="radio" name="evf-fmt" value="${x[0]}"${i ? '' : ' checked'}><span>${x[1]}</span></label>`).join('')}</div></fieldset>
+    <div class="evf-where">${f('evf-venue', 'Venue', `<input id="evf-venue" maxlength="120" value="${esc(p.venue && p.venue !== 'Near campus' ? p.venue : '')}" placeholder="e.g. Student Center, Room 320">`, true)}${f('evf-addr', 'Address', `<input id="evf-addr" maxlength="160" autocomplete="street-address" placeholder="Street, city">`, false)}</div>
+    <div class="evf-online" hidden>${f('evf-link', 'Online link', `<input id="evf-link" type="url" inputmode="url" maxlength="400" placeholder="https://zoom.us/j/…">`, true, 'Shown to people who RSVP.')}</div>
+    <fieldset class="evf-f"><legend>Cost <span class="evf-req" aria-hidden="true">*</span></legend><div class="evf-seg"><label><input type="radio" name="evf-cost" value="free" checked><span>Free</span></label><label><input type="radio" name="evf-cost" value="paid"><span>Paid</span></label></div></fieldset>
+    <div class="evf-paid" hidden>${f('evf-price', 'Price (USD)', `<input id="evf-price" type="number" inputmode="decimal" min="1" max="500" step="0.01" placeholder="10">`, true)}</div>
+    <div class="evf-row">${f('evf-cap', 'Capacity', `<input id="evf-cap" type="number" inputmode="numeric" min="1" max="5000" placeholder="No limit">`, false, 'Caravan stops RSVPs when it’s full.')}${f('evf-host', 'Hosted by', `<input id="evf-host" maxlength="100" placeholder="${esc((S.account && S.account.name) || 'Your club or organization')}">`, false)}</div>
+    ${f('evf-reg', 'Registration link', `<input id="evf-reg" type="url" inputmode="url" maxlength="500" placeholder="https://… (Eventbrite, Meetup, Luma…)">`, false, 'Free events can take RSVPs right on Caravan. Paid events need a link where people buy tickets.')}
+    ${f('evf-desc', 'Description', `<textarea id="evf-desc" rows="5" maxlength="1500" required placeholder="What’s happening, who it’s for, what to bring."></textarea>`, true)}
+  </form>
+  <div class="sp-drw-acts"><button type="button" class="sp-cta big" data-sppost="newev">Post event</button><button type="button" class="sp-sec" data-spclose>Cancel</button></div><p class="sp-err" id="sp-drw-err" role="alert"></p>`;
+}
+function evFormSync(f) {
+  const fmt = (f.querySelector('[name="evf-fmt"]:checked') || {}).value, paid = (f.querySelector('[name="evf-cost"]:checked') || {}).value === 'paid';
+  f.querySelector('.evf-where').hidden = fmt === 'virtual'; f.querySelector('.evf-online').hidden = fmt === 'in'; f.querySelector('.evf-paid').hidden = !paid;
+  const reg = f.querySelector('#evf-reg').closest('.evf-f').querySelector('.evf-opt, .evf-req'); if (reg) { reg.className = paid ? 'evf-req' : 'evf-opt'; reg.textContent = paid ? '*' : '(optional)'; }
+}
+document.addEventListener('change', e => { const f = e.target && e.target.closest && e.target.closest('#sp-evform'); if (f && /evf-(fmt|cost)/.test(e.target.name || '')) evFormSync(f); });
+function evFormRead(f) {
+  const v = id => (f.querySelector('#' + id).value || '').trim(), bad = {}, https = u => /^https:\/\/[^\s]+\.[^\s]+/.test(u);
+  f.querySelectorAll('.evf-err').forEach(x => { x.hidden = true; x.textContent = ''; }); f.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
+  const fmt = (f.querySelector('[name="evf-fmt"]:checked') || {}).value || 'in', paid = (f.querySelector('[name="evf-cost"]:checked') || {}).value === 'paid';
+  const title = v('evf-title'), cat = v('evf-cat'), date = v('evf-date'), st = v('evf-start'), en = v('evf-end'), venue = v('evf-venue'), addr = v('evf-addr'), link = v('evf-link'), price = v('evf-price'), cap = v('evf-cap'), host = v('evf-host'), reg = v('evf-reg'), desc = v('evf-desc');
+  if (title.length < 3) bad['evf-title'] = 'Give it a name of at least 3 letters.';
+  if (!cat) bad['evf-cat'] = 'Choose a category.';
+  const start = date && st ? new Date(date + 'T' + st) : null;
+  if (!start || isNaN(start)) bad['evf-date'] = 'Pick a date and start time.'; else if (start < Date.now() - 36e5) bad['evf-date'] = 'Pick a date in the future.'; else if (start > Date.now() + 400 * 864e5) bad['evf-date'] = 'Events can be posted up to about a year ahead.';
+  let end = null; if (en && start && !isNaN(start)) { end = new Date(date + 'T' + en); if (end <= start) end = new Date(end.getTime() + 864e5); if (end - start > 24 * 36e5) bad['evf-end'] = 'Ends more than a day later? Post it as separate events.'; }
+  if (fmt !== 'virtual' && venue.length < 2) bad['evf-venue'] = 'Add where it is.';
+  if (fmt !== 'in' && !https(link)) bad['evf-link'] = 'Add the meeting link, starting with https://';
+  const pr = paid ? Math.round(+price * 100) / 100 : 0; if (paid && !(pr >= 1 && pr <= 500)) bad['evf-price'] = 'Enter a price from $1 to $500.';
+  const cp = cap ? Math.round(+cap) : null; if (cap && !(cp >= 1 && cp <= 5000)) bad['evf-cap'] = 'Capacity is 1 to 5,000 people.';
+  if (reg && !https(reg)) bad['evf-reg'] = 'Use a full link starting with https://'; else if (paid && !reg) bad['evf-reg'] = 'Paid events need a link where people buy tickets.';
+  if (desc.length < 20) bad['evf-desc'] = 'Add a few sentences (at least 20 characters).';
+  const ks = Object.keys(bad);
+  ks.forEach(k => { const e = f.querySelector('#' + k + '-e'), i = f.querySelector('#' + k); if (e) { e.textContent = bad[k]; e.hidden = false; } if (i) { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', [i.getAttribute('aria-describedby'), k + '-e'].filter(Boolean).join(' ')); } });
+  if (ks.length) { const i = f.querySelector('#' + ks[0]); if (i) i.focus(); return { err: ks.length === 1 ? bad[ks[0]] : 'Check the ' + ks.length + ' highlighted fields.' }; }
+  return { d: { title, cat, start: start.toISOString(), end: end ? end.toISOString() : null, fmt, venue: fmt === 'virtual' ? 'Online' : venue, address: fmt === 'virtual' ? '' : addr, online_url: fmt === 'in' ? '' : link,
+    free: !paid, price: paid ? pr : 0, capacity: cp, host_org: host, reg_url: reg, desc } };
+}
 function spPostEvent(d) {
+  const f = document.getElementById('sp-evform'); if (f) { const r = evFormRead(f); if (r.err) return r.err; d = r.d; }   // Pass 227: the form
   if (!d.title || d.title.length < 2) return 'Add a title, like “Diwali mixer Fri 7pm”.';
-  const rec = { id: 'sp' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: d.title.slice(0, 90), start: d.start, venue: d.venue, host: S.account ? S.account.name : 'You' };
+  const rec = { id: 'sp' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: d.title.slice(0, 90), start: d.start, end: d.end || null, venue: d.venue, desc: d.desc || '',
+    host: d.host_org || (S.account ? S.account.name : 'You'), host_org: d.host_org || '', cat: d.cat || '', fmt: d.fmt || '', address: d.address || '', online: d.fmt === 'virtual', online_url: d.online_url || '',
+    free: d.free !== false, price: d.price || 0, capacity: d.capacity || null, url: d.reg_url || '' };
   store.set('spEvents', [rec].concat(store.get('spEvents', [])).slice(0, 50)); S.going[rec.id] = true; save(); setTimeout(() => cevPublish(rec, 'post'), 0); return null;
 }
 // ---------- views ----------
@@ -12785,7 +12921,12 @@ function foodDishTiers(order, cuisine, kind) {
 window.fcFoodNext = img => {   // next tier, each tried once; no tiers left -> the typographic card underneath shows
   let L = []; try { L = JSON.parse(img.getAttribute('data-fbs') || '[]'); } catch (x) {}
   const n = L.shift(); if (L.length) img.setAttribute('data-fbs', JSON.stringify(L)); else img.removeAttribute('data-fbs');
-  if (n) img.src = n; else img.remove();
+  if (!n) { img.remove(); return; }
+  img.src = n;
+  if (/^\/vendor\/food\//.test(n)) {   // Pass 226: Caravan's own representative photo: say so, and credit it
+    const k = img.getAttribute('data-fpk') || ''; img.alt = 'Representative photo of ' + k.replace(/-/g, ' ') + ', not from ' + (img.getAttribute('data-place') || 'this restaurant');
+    const box = img.parentElement; if (box && !box.querySelector('.fp-credit')) box.insertAdjacentHTML('beforeend', foodPhotoCredit(k));
+  }
 };
 // ===== Pass 213 (Dec 7, 2026, Raj): live restaurant deals + redeemable QR codes (restaurant cards only) =====
 // Server side (Supabase): sql/213_restaurant_promos.sql (restaurants, restaurant_sources, restaurant_promos + RLS) and the
@@ -12998,27 +13139,81 @@ async function rpPaintTop(sec) {
   sec.innerHTML = `<h2 class="rp-toph">Deals near you <span class="num">${best.length}</span></h2><ul class="rp-toprail" role="list">${best.slice(0, 12).map(b => `<li>${rpCouponHtml(b.p, b.n - 1, b.p.name)}</li>`).join('')}</ul>`;
   sec.hidden = false; sec.querySelectorAll('.rp-cqr').forEach(rpPaintCouponQr);
 }
-function fcFoodMedia(o) {
+// ===== Pass 226 (Dec 8, 2026, Raj): a photo on every restaurant card + real student deals on the card face =====
+// Photos: the restaurant's own photo when Caravan's photo service finds one (Google Places when keyed, else free-licence
+// Commons); otherwise a REPRESENTATIVE photo of what the place serves, from Caravan's own library (47 free-licence
+// Wikimedia Commons photos in /vendor/food, credited on the card's "i"). Never a stock photo, never a blank card.
+const FOOD_PHOTO_CRED = {"fried-chicken":["Evan-Amos","CC0","https://commons.wikimedia.org/wiki/File:Fried-Chicken-Set.jpg"],"burger":["Hongreddotbrewhouse","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:RedDot_Burger.jpg"],"pizza":["igorovsyannykov","CC0","https://commons.wikimedia.org/wiki/File:Pizza-3007395.jpg"],"tacos":["Larry Miller","CC BY-SA 2.0","https://commons.wikimedia.org/wiki/File:001_Tacos_de_carnitas%2C_carne_asada_y_al_pastor.jpg"],"burrito":["samuelfernandezrivera","CC0","https://commons.wikimedia.org/wiki/File:Burrito.JPG"],"sushi":["chidorian from Japan","CC BY-SA 2.0","https://commons.wikimedia.org/wiki/File:Sushi_platter.jpg"],"ramen":["Quercus acuta","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Shoyu_Ramen%EF%BC%88Tokyo_Ramen%EF%BC%89_-_01.jpg"],"pho":["SerraKnightz","CC BY 4.0","https://commons.wikimedia.org/wiki/File:Bowl_of_Meatball_pho.jpg"],"dumplings":["Honmustak Chooica","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:HK_SYP_%E8%A5%BF%E7%87%9F%E7%9B%A4_Sai_Ying_Pun_Kwan_Yick_Building_%E5%90%8D%E6%98%9F%E6%B5%B7%E9%AE%AE%E9%85%92%E5%AE%B6_Star_Seafood_Restaurant_food_%E5%90%9E%E9%BA%B5_Wonton_dim_sum_October_2020_SS2_01.jpg"],"dim-sum":["LeonardKong","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Chinese_DimSum_%289023590541%29.jpg"],"biryani":["Mahi Tatavarty","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:%22Hyderabadi_Dum_Biryani%22.jpg"],"curry":["Francesc Fort","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Taj_Mahal_-_Lamb_Curry_Madras.jpg"],"korean-bbq":["kallerna","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Korean_BBQ_Seoul.jpg"],"bibimbap":["Sous Chef","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Dolsot-bibimbap.jpg"],"bbq":["Gatorfan252525","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Pulled_pork%2C_brisket%2C_baked_beans_and_mac_%26_cheese_from_Martin%27s_BBQ_in_Nashville%2C_TN.jpg"],"hot-dog":["Czar, original photographed by Renee Comet","Public domain","https://commons.wikimedia.org/wiki/File:Hot_dog_with_mustard.png"],"coffee":["B adger1","CC0","https://commons.wikimedia.org/wiki/File:Caffe_Latte_at_Pulse_Cafe.jpg"],"croissant":["Petr Kratochvil","CC0","https://commons.wikimedia.org/wiki/File:Croissant-Petr_Kratochvil.jpg"],"donut":["Evan-Amos","Public domain","https://commons.wikimedia.org/wiki/File:Glazed-Donut.jpg"],"ice-cream":["Steven Depolo","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Vanilla_Ice_Cream_Cone_at_Camp_Manitoulin.jpg"],"bubble-tea":["Howief","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Bubble_Tea.png"],"falafel":["Popo le Chien","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Falafels_2.jpg"],"shawarma":["Vis M","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Shawarma_2.jpg"],"kebab":["Preacher lad","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Kebab_khashkhash.jpg"],"pad-thai":["Takeaway","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Phat_Thai_kung_Chang_Khien_street_stall.jpg"],"salad":["fir0002  flagstaffotos [at] gmail.com\n\t\tCanon 20D + Canon 17-40mm f/4 L","GFDL 1.2","https://commons.wikimedia.org/wiki/File:Salad_platter.jpg"],"sandwich":["Jami430","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Bacon%2C_lettuce%2C_tomato%2C_and_avocado.jpg"],"bagel":["Shisma","CC BY 4.0","https://commons.wikimedia.org/wiki/File:Bagel_with_sesame_3.jpg"],"steak":["Jon Sullivan","Public domain","https://commons.wikimedia.org/wiki/File:Steak_with_shitaki_mushrooms.jpg"],"oysters":["David Monniaux","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Crassostrea_gigas_p1040848.jpg"],"seafood-boil":["Matthew Ginger","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Mid_City_Yacht_Club_Crawfish.jpg"],"pancakes":["Mae Mu","CC0","https://commons.wikimedia.org/wiki/File:Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg"],"waffles":["Parkerman & Christie from San Diego, USA","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Waffles_with_Strawberries.jpg"],"cocktail":["Ralf Roletschek","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:15-09-26-RalfR-WLC-0084.jpg"],"beer":["KOREA.NET - Official page of the Republic of Korea","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Jeju_beer_09_%28cropped%29.jpg"],"wine":["André Karwath","CC BY-SA 2.5","https://commons.wikimedia.org/wiki/File:Red_and_white_wine_in_glass.jpg"],"injera":["Artem.G","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Injera_with_eight_kinds_of_stew.jpg"],"jollof":["Noahalorwu","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Jollof_Rice_with_Stew.jpg"],"arepa":["Steven Depolo from Grand Rapids, MI, USA","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Arepitas_Food_Macro.jpg"],"jerk-chicken":["OUTography.com from Gilbert, AZ, USA","CC BY 2.0","https://commons.wikimedia.org/wiki/File:BBQJerk_Chicken.jpg"],"gyro":["Antonio Fajardo i López","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Pita_giros.JPG"],"pasta":["David Adam Kess","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:%28Pasta%29_by_David_Adam_Kess_%28pic.2%29.jpg"],"market":["No machine-readable author provided. Sstevenson24 assumed (based on copyright cl","CC BY-SA 2.5","https://commons.wikimedia.org/wiki/File:Farmers_and_Artisans_Market_at_Farmington_-_Michigan.jpg"],"mac-and-cheese":["Texasfoodgawker","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Original_Mac_n_Cheese_.jpg"],"fish-and-chips":["Matthias Meckel","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Fish_and_chips_blackpool.jpg"],"noodles":["CEphoto, Uwe Aranas","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Dalian_Liaoning_China_Noodlemaker-01.jpg"],"tea":["Difference engine","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Longjing_tea_steeping_in_gaiwan.jpg"]};
+const FOOD_PHOTO_RULES = [
+  [/hot ?dogs?|chili dog|frank/, 'hot-dog'], [/fish (and|&) chips/, 'fish-and-chips'], [/chicken (and|&) waffles|fried chicken|wings|soul food|southern|meat-and-three/, 'fried-chicken'],
+  [/mac (and|&) cheese/, 'mac-and-cheese'], [/burger/, 'burger'], [/pizza/, 'pizza'], [/burrito/, 'burrito'], [/tacos?\b|tex-?mex|mexican|al pastor|taqueria/, 'tacos'],
+  [/sushi|omakase|japanese|izakaya/, 'sushi'], [/ramen/, 'ramen'], [/\bph[oở]\b|vietnam|banh mi/, 'pho'], [/dim sum|har gow|siu mai|cantonese/, 'dim-sum'],
+  [/dumpling|\bbao\b|xiao long|momo|chinese|szechuan|sichuan|hot pot/, 'dumplings'], [/biryani/, 'biryani'], [/curry|indian|masala|tikka|south asian|pakistani|bangladeshi|nepal|dosa/, 'curry'],
+  [/korean bbq|kbbq|galbi|bulgogi/, 'korean-bbq'], [/korean|bibimbap|tteok/, 'bibimbap'], [/bbq|barbecue|brisket|\bribs\b|smokehouse/, 'bbq'],
+  [/boba|bubble tea|milk tea/, 'bubble-tea'], [/coffee|café|cafe\b|espresso|latte|roaster/, 'coffee'], [/donut|doughnut/, 'donut'], [/bagel/, 'bagel'],
+  [/bakery|croissant|pastr|bread|patisserie|boulangerie/, 'croissant'], [/ice cream|gelato|frozen custard|dessert|sweets|creamery/, 'ice-cream'], [/\btea\b|teahouse|tea house/, 'tea'],
+  [/falafel|lebanese|mediterranean|hummus|mezze/, 'falafel'], [/shawarma|halal|persian|turkish|afghan/, 'shawarma'], [/kebab|kabob/, 'kebab'], [/greek|gyros?\b|souvlaki/, 'gyro'],
+  [/thai/, 'pad-thai'], [/noodle|lo mein|udon/, 'noodles'], [/ethiopian|eritrean|injera/, 'injera'], [/nigerian|ghanaian|west african|jollof|african/, 'jollof'],
+  [/arepa|venezuelan|colombian|latin|salvadoran|pupusa|empanada/, 'arepa'], [/jamaican|caribbean|jerk|haitian|trinidad/, 'jerk-chicken'], [/italian|pasta|spaghetti|trattoria/, 'pasta'],
+  [/steak/, 'steak'], [/oyster|raw bar/, 'oysters'], [/seafood|crab|shrimp|crawfish|lobster|fish\b/, 'seafood-boil'], [/sandwich|deli\b|\bsubs?\b|hoagie|po'? ?boy|cheesesteak/, 'sandwich'],
+  [/brunch|breakfast|pancake|diner/, 'pancakes'], [/waffle/, 'waffles'], [/salad|vegan|vegetarian|healthy|plant-based|\bbowls?\b|toast/, 'salad'],
+  [/wine/, 'wine'], [/beer|brewery|brewpub|\bpub\b|tavern|taproom|dive bar|live music|jazz/, 'beer'], [/cocktail|lounge|speakeasy|rooftop|\bbar\b|nightclub|dance club|club\b/, 'cocktail'],
+  [/market|grocer|groceries|food hall/, 'market'],
+];
+const FOOD_PHOTO_GENERIC = [[/fast food|late-night|casual eats/, 'burger'], [/sit-down|restaurant/, 'pasta']];   // only when nothing specific matched
+function foodPhotoKey(o) {   // the order first (the dish they're known for), then cuisine / category, then name and description
+  const parts = [o.order, o.cuisine, o.name, o.desc].map(x => String(x || '').toLowerCase());
+  for (const t of parts) { if (!t) continue; for (const [re, k] of FOOD_PHOTO_RULES) if (re.test(t) && FOOD_PHOTO_CRED[k]) return k; }
+  for (const t of parts) { if (!t) continue; for (const [re, k] of FOOD_PHOTO_GENERIC) if (re.test(t)) return k; }
+  return o.kind === 'n' ? 'cocktail' : o.kind === 'm' ? 'beer' : 'pasta';
+}
+const foodPhotoUrl = k => '/vendor/food/' + k + '.jpg';
+function foodPhotoCredit(k) { const c = FOOD_PHOTO_CRED[k]; return c ? `<a class="dfd-credit fp-credit" href="${esc(c[2])}" target="_blank" rel="noopener noreferrer" data-spstop title="Representative photo · ${esc(c[0])} · ${esc(c[1])}" aria-label="Photo credit: representative photo by ${esc(c[0])}, ${esc(c[1])} (Wikimedia Commons)">Representative photo · ${esc(c[0])} · ${esc(c[1])}</a>` : ''; }
+// ---- real student deals on the card face (public.deals: schools' student-discount pages + restaurants' own posts) ----
+const FDL = { city: null, rows: null, busy: false, at: 0 };
+const fdNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9 ]+/g, ' ')
+  .replace(/\b(the|restaurant|kitchen|bar and grill|cafe|atl|atlanta|midtown|downtown|location|on spring|ga|co|llc)\b/g, ' ').replace(/\s+/g, ' ').trim();
+async function fdLoad(cityKey) {
+  const sb = typeof SITE === 'function' ? SITE() : null, ll = cityKey && DATA.cities[cityKey] && DATA.cities[cityKey].ll; if (!sb || !ll) return;
+  if (FDL.busy || (FDL.city === cityKey && Date.now() - FDL.at < 10 * 60e3)) return; FDL.busy = true;
+  try { const [lat, lng] = ll, r = await sb.from('deals').select('id,restaurant,title,how,terms,valid_until,school_key,kind,source_url,source_name,lat,lon,partner_code')
+      .eq('active', true).gte('lat', lat - 0.35).lte('lat', lat + 0.35).gte('lon', lng - 0.45).lte('lon', lng + 0.45).limit(400);
+    if (!r.error) { const today = new Date().toISOString().slice(0, 10); FDL.rows = (r.data || []).filter(d => !d.valid_until || d.valid_until >= today).map(d => Object.assign(d, { k: fdNorm(d.restaurant) })).filter(d => d.k.length >= 3); FDL.city = cityKey; FDL.at = Date.now(); }
+  } catch (x) {} finally { FDL.busy = false; }
+  fdDecorate();
+}
+function fdFind(name, lat, lng) {
+  const k = fdNorm(name); if (!FDL.rows || k.length < 3) return [];
+  return FDL.rows.filter(d => (d.k === k || (k.length >= 5 && (d.k.startsWith(k + ' ') || k.startsWith(d.k + ' ')))) && (lat == null || d.lat == null || Math.abs(d.lat - lat) + Math.abs(d.lon - lng) < 0.02));
+}
+function fdSchool(k) { try { const s = SCH.byKey && SCH.byKey[k]; return s ? (s.s || s.n || '') : ''; } catch (x) { return ''; } }
+function fdHtml(L) {
+  const d = L[0], sch = fdSchool(d.school_key), more = L.length - 1;
+  return `<span class="fdl" role="note" aria-label="${esc('Student deal: ' + d.title)}"><span class="fdl-tag">${spSvg('tag', 13)}Student deal${sch ? ' · ' + esc(sch) : ''}</span>
+    <b class="fdl-t">${esc(d.title)}</b>${d.how ? `<span class="fdl-how">${esc(d.how)}</span>` : ''}${more ? `<span class="fdl-more">+${more} more</span>` : ''}</span>`;
+}
+function fdDecorate() {
+  if (!FDL.rows) return;
+  document.querySelectorAll('.fc-food-card[data-fdname]:not([data-fddone])').forEach(el => {
+    el.setAttribute('data-fddone', '1'); if (el.querySelector('.rp-cpn, .fdl')) return;
+    const lat = el.dataset.fdlat ? +el.dataset.fdlat : null, lng = el.dataset.fdlng ? +el.dataset.fdlng : null, L = fdFind(el.dataset.fdname, lat, lng); if (!L.length) return;
+    const at = el.querySelector(':scope .fc-pills, :scope .fc-f'); const h = fdHtml(L);
+    if (at) at.insertAdjacentHTML('beforebegin', h); else el.insertAdjacentHTML('beforeend', h);
+  });
+}
+new MutationObserver(() => { if (fdDecorate.p) return; fdDecorate.p = true; setTimeout(() => { fdDecorate.p = false; fdDecorate();
+  const c = document.querySelector('.fc-food-card[data-fdcity]'); if (c && (!FDL.rows || FDL.city !== c.dataset.fdcity)) fdLoad(c.dataset.fdcity); }, 150); }).observe(document.documentElement, { childList: true, subtree: true });
+function fcFoodMedia(o) {   // Pass 226: the restaurant's own photo when found, else a representative photo from Caravan's library
   const it = { source: 'place', title: o.name, tags: [], extra: { order: o.order || '', cuisine: o.cuisine || '', kind: o.kind || 'r', city: o.city || '' } };
   const type = dfdFoodType(it).replace('class="dfd-ni dfd-type', 'class="dfd-ni dfd-type fc-type');
-  let img = '';
+  const pk = foodPhotoKey({ order: o.order, cuisine: o.cuisine, name: o.name, desc: o.desc, kind: o.kind }), rep = foodPhotoUrl(pk);
+  let img;
   if (typeof SRV === 'function' && SRV() && o.lat != null && isFinite(o.lat) && String(o.name || '').length >= 3) {
     const u = '/api/place-media?n=' + encodeURIComponent(o.name) + '&c=' + encodeURIComponent(o.city || '') + '&lat=' + (+o.lat).toFixed(o.near ? 5 : 2) + '&lng=' + (+o.lng).toFixed(o.near ? 5 : 2) + (o.near ? '&near=1' : '') + '&food=1';
-    const rest = foodDishTiers(o.order, o.cuisine, o.kind);
-    img = `<img class="fc-food-img" src="${esc(u)}" data-fbs="${esc(JSON.stringify(rest))}" data-place="${esc(o.name)}" alt="${esc('Photo of food at ' + o.name)}" loading="lazy" decoding="async" onerror="fcFoodNext(this)">`;
-  } else if (typeof SRV === 'function' && SRV()) {   // no location for the place itself: start at the dish photo
-    const L = foodDishTiers(o.order, o.cuisine, o.kind);
-    if (L.length) img = `<img class="fc-food-img" src="${esc(L[0])}" data-fbs="${esc(JSON.stringify(L.slice(1)))}" data-place="${esc(o.name)}" alt="" loading="lazy" decoding="async" onerror="fcFoodNext(this)">`;
-  }
+    img = `<img class="fc-food-img" src="${esc(u)}" data-fbs="${esc(JSON.stringify([rep]))}" data-fpk="${esc(pk)}" data-place="${esc(o.name)}" alt="${esc('Photo of food at ' + o.name)}" loading="lazy" decoding="async" onerror="fcFoodNext(this)">`;
+  } else img = `<img class="fc-food-img" src="${esc(rep)}" data-fpk="${esc(pk)}" data-place="${esc(o.name)}" alt="${esc('Representative photo of ' + pk.replace(/-/g, ' ') + ', not from ' + o.name)}" loading="lazy" decoding="async" onerror="this.remove()">${foodPhotoCredit(pk)}`;
   return `<span class="fc-media fc-food">${type}${img}</span>`;
 }
-// ===== Pass 224 (Dec 8, 2026, Raj): a scannable QR code on every restaurant card (Food & Nightlife) =====
-// Each card gets its own QR for that restaurant's page. Caravan's restaurant data has no website / menu links yet, so
-// every code opens the restaurant in Google Maps (name + address/area + city): a real, working place page with hours,
-// menu photos and directions. When a card gets a website (it / x.web, https only), the QR uses that instead.
-// Drawn as SVG by qrcode-generator 1.4.4 (MIT), served from Caravan itself (/vendor), error correction M, 4-module white
-// quiet zone, black on white, 96 px. The code is also a link (tap instead of scan). Drawn only when the card is on screen.
-const fqrMaps = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q.replace(/\s+/g, ' ').trim());
 function fqrHtml(name, url, viaMaps) {
   if (!/^https:\/\//.test(url || '')) return '';
   return `<a class="fqr" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-spstop data-fqr="${esc(url)}" aria-label="QR code for ${esc(name)}: ${viaMaps ? 'opens it in Google Maps' : 'opens its website'} (new tab)" title="${viaMaps ? 'Scan for location & menu' : 'Scan for menu'}">
@@ -13054,7 +13249,7 @@ function fqrScan() {
 new MutationObserver(() => { if (fqrScan.p) return; fqrScan.p = true; setTimeout(() => { fqrScan.p = false; fqrScan(); }, 120); }).observe(document.documentElement, { childList: true, subtree: true });   // throttled, not debounced: the page never stops changing (tickers)
 function spSpotCard(r, i) {   // Pass 158: Feed card shell
   const v = spDeal(r.n), vibe = npLabel(r.cu), near = r.mi <= 2.5, deal = v && v.deal;
-  return fcCard({ cls: 'fc-spot fc-food-card', attrs: `data-spopen="spot:${i}" data-rpkey="${esc(rpKey(r.n, String(r.id || '').split('#')[0]))}" tabindex="0" aria-label="${esc(r.n)}, ${esc(spWalk(r.mi))}"`,
+  return fcCard({ cls: 'fc-spot fc-food-card', attrs: `data-spopen="spot:${i}" data-rpkey="${esc(rpKey(r.n, String(r.id || '').split('#')[0]))}" data-fdname="${esc(r.n)}" data-fdcity="${esc(String(r.id || '').split('#')[0])}"${r.ll ? ` data-fdlat="${+r.ll[1]}" data-fdlng="${+r.ll[0]}"` : ''} tabindex="0" aria-label="${esc(r.n)}, ${esc(spWalk(r.mi))}"`,
     mediaHtml: fcFoodMedia({ name: r.n, city: (String(r.id || '').split('#')[0]) || '', lat: r.ll && r.ll[1], lng: r.ll && r.ll[0], near: true, cuisine: npLabel(r.cu), kind: r.k }),   // Pass 209: a food photo, not a letter badge
     title: esc(r.n), sub: esc(vibe || spKind(r)), side: esc(near ? Math.max(1, Math.round(r.mi * 20)) + ' min' : spMi(r.mi)),
     body: esc(spRowDesc(r)), extra: nfWhy(r),
@@ -13212,8 +13407,8 @@ function spRowDesc(r) {   // map spots carry only a name, a cuisine/type and a d
 const spcDir = (x, c) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(x.n + ' ' + x.area + ' ' + (c.name || '') + (c.st ? ', ' + c.st : ''));
 function spcCard(x, c) {   // Pass 158: Feed card shell
   const cll = c && c.key && DATA.cities[c.key] && DATA.cities[c.key].ll;
-  return fcCard({ cls: 'fc-cs fc-food-card sec-' + x.sec, attrs: `data-spopen="cs:${x.i}" data-rpkey="${esc(rpKey(x.n, c && c.key))}" tabindex="0" aria-label="${esc(x.n)}, ${esc(x.cat)}, ${esc(x.area)}, ${x.price}"`,
-    mediaHtml: fcFoodMedia({ name: x.n, city: (c && c.key) || '', lat: cll && cll[0], lng: cll && cll[1], near: false, order: x.order, cuisine: x.cat, kind: x.sec === 'night' ? 'n' : 'r' }),   // Pass 209
+  return fcCard({ cls: 'fc-cs fc-food-card sec-' + x.sec, attrs: `data-spopen="cs:${x.i}" data-rpkey="${esc(rpKey(x.n, c && c.key))}" data-fdname="${esc(x.n)}" data-fdcity="${esc((c && c.key) || '')}" tabindex="0" aria-label="${esc(x.n)}, ${esc(x.cat)}, ${esc(x.area)}, ${x.price}"`,
+    mediaHtml: fcFoodMedia({ name: x.n, city: (c && c.key) || '', lat: cll && cll[0], lng: cll && cll[1], near: false, order: x.order, cuisine: x.cat, desc: x.desc + ' ' + x.tags.join(' '), kind: x.sec === 'night' ? (x.cat === 'Live Music' ? 'm' : 'n') : 'r' }),   // Pass 209/226
     title: esc(x.n), sub: esc(x.area + ' · ' + x.cat), side: `<span aria-label="Price ${x.price.length} of 3">${x.price}<s>${'$$$'.slice(x.price.length)}</s></span>`,
     body: esc(x.desc), extra: nfWhy(x),
     pills: [x.sec === 'food' ? (x.order ? esc('Must-order: ' + x.order) : '') : (x.cover ? esc('Cover: ' + x.cover) : ''), x.best ? esc(x.best) : ''].concat(x.tags.slice(0, 2).map(esc)),
@@ -17793,8 +17988,9 @@ function cevOthers() {
   const local = new Set(store.get('spEvents', []).map(e => e.id));
   return (CEV.rows || []).filter(r => r.event && r.event.id && !local.has(r.event.id) && (r.status === 'approved' || r.mine)).map(r => {
     const e = r.event;
-    return { id: e.id, title: e.title, start: e.start, end: e.end || null, venue: e.venue || '', desc: e.desc || '', school: r.school || '', host: r.host || 'A Caravan member',
-      free: true, community: true, _r: 'all', mine: !!r.mine, cev: r.mine ? { status: r.status, reason: r.reason, sid: r.sid } : null };
+    return { id: e.id, title: e.title, start: e.start, end: e.end || null, venue: e.venue || '', desc: e.desc || '', school: r.school || '', host: e.host_org || r.host || 'A Caravan member',
+      free: e.free !== false, price: +e.price || 0, capacity: e.capacity || null, cat: e.cat || '', fmt: e.fmt || '', address: e.address || '', online: e.fmt === 'virtual', online_url: e.online_url || '', url: e.reg_url || '', host_org: e.host_org || '',
+      community: true, _r: 'all', mine: !!r.mine, cev: r.mine ? { status: r.status, reason: r.reason, sid: r.sid } : null };
   });
 }
 function cevStatus(e) {   // for the host's own events: local | pending | approved | rejected
@@ -17821,7 +18017,8 @@ async function cevPublish(rec, quiet) {
   if (!rsvSigned()) { if (quiet === 'post') toast('Event saved on this device only. Log in with your school email to publish it to Caravan.', 6000); else if (!quiet) rsvLogin(); return; }   // Pass 163
   CEV.pub[rec.id] = Object.assign({}, CEV.pub[rec.id], { busy: true }); rsvPaint();
   try {
-    const r = await rsvRpc('community_event_publish', { p_event: { id: rec.id, title: rec.title, start: rec.start, end: rec.end || null, venue: rec.venue || '', desc: rec.desc || '' } });
+    const r = await rsvRpc('community_event_publish', { p_event: { id: rec.id, title: rec.title, start: rec.start, end: rec.end || null, venue: rec.venue || '', desc: rec.desc || '',
+      cat: rec.cat || '', fmt: rec.fmt || '', address: rec.address || '', online_url: rec.online_url || '', free: rec.free !== false, price: rec.price || 0, capacity: rec.capacity || null, reg_url: rec.url || '', host_org: rec.host_org || '' } });   // Pass 227
     CEV.pub[rec.id] = { status: 'pending', sid: r && r.sid };
     try { const sb = SITE(); if (sb && sb.functions && r && r.sid) sb.functions.invoke('event-review', { body: { action: 'notify', sid: r.sid } }).catch(() => {}); } catch (x) {}
     toast('Sent for review. It goes live on Caravan once the team approves it, usually within a day.');
@@ -19109,10 +19306,11 @@ function ev3Src(e) {   // 'caravan' | 'Eventbrite' | 'Meetup' | 'Luma' | 'campus
   return 'campus';
 }
 const ev3SrcName = e => { const s = ev3Src(e); return s === 'caravan' ? 'Caravan' : s === 'campus' ? (e.source && e.source !== 'iCal' ? e.source : 'Campus calendar') : s; };
-function ev3Fmt(e) { const t = (e.title + ' ' + (e.venue || '') + ' ' + String(e.desc || '').slice(0, 600)).toLowerCase();
+function ev3Fmt(e) { if (e.fmt && EV3_FMTN[e.fmt]) return e.fmt;   // Pass 227: set by the host's form
+  const t = (e.title + ' ' + (e.venue || '') + ' ' + String(e.desc || '').slice(0, 600)).toLowerCase();
   return /\bhybrid\b|in[- ]person (and|&|or) (online|virtual|zoom)|(online|virtual|zoom) (and|&|or) in[- ]person/.test(t) ? 'hybrid' : e.online || /^(online|virtual|zoom)/.test(String(e.venue || '').toLowerCase()) ? 'virtual' : 'in'; }
 const EV3_FMTN = { in: 'In person', virtual: 'Virtual', hybrid: 'Hybrid' };
-const ev3Price = e => e.free === true || spEvFree(e) ? 'Free' : e.free === false ? 'Ticketed' : (e.mine || e.community) ? 'Free' : 'See host';
+const ev3Price = e => e.price > 0 ? '$' + (+e.price).toFixed(+e.price % 1 ? 2 : 0) : e.free === true || spEvFree(e) ? 'Free' : e.free === false ? 'Ticketed' : (e.mine || e.community) ? 'Free' : 'See host';
 function ev3Reg(e) {   // my registration state for this event: { k, t } (k: '' | 'ok' | 'need' | 'int')
   if (rsvFree(e)) { const s = rsvStatus(e.id); return s === 'going' ? { k: 'ok', t: 'Going' } : s === 'interested' ? { k: 'int', t: 'Interested' } : { k: '', t: '' }; }
   if (xrExt(e)) { const st = xrStatus(e), P = xrPlatform(e);   // Pass 205
@@ -19753,7 +19951,7 @@ function discCard(c) {   // Pass 159: every Discover card is a full-bleed pictur
     : c.k === 'food' ? `<span class="disc-m">${esc(c.area)}${c.tags.length ? ' · ' + c.tags.slice(0, 2).map(esc).join(' · ') : ''}</span>${c.order ? `<span class="disc-m">Must-order: ${esc(c.order)}</span>` : ''}<span class="dfc-acts"><a class="disc-pri" href="${esc(c.dir)}" target="_blank" rel="noopener">Directions ↗</a></span>`
     : c.kind === 'home' ? `<b class="disc-price sm">${esc(c.price)}</b><span class="disc-m">${esc(c.meta)}</span>`
     : `${c.price ? `<b class="disc-price sm">${esc(c.price)}</b>` : ''}<span class="disc-m">${esc(c.meta)}</span><span class="dfc-acts"><a class="disc-sec" href="#jobs">See the role</a></span>`;
-  return `<article class="disc-card dfc"${open} aria-label="${esc(c.title)}"><span class="stk-media dfc-media" aria-hidden="${open ? 'true' : 'false'}">${im.html}</span><span class="dfc-scrim" aria-hidden="true"></span>
+  return `<article class="disc-card dfc"${open}${c.k === 'news' || c.k === 'events' ? ' data-fxl' : ''} aria-label="${esc(c.title)}"><span class="stk-media dfc-media" aria-hidden="${open ? 'true' : 'false'}">${im.html}</span><span class="dfc-scrim" aria-hidden="true"></span>
     <span class="dfc-top">${top}${stkTag(im.stock)}</span><div class="dfc-c"><h3>${esc(c.title)}</h3>${body}</div></article>`;
 }
 function discGrid() {
@@ -20122,9 +20320,9 @@ function fxView() {
   const me = S.account && S.account.name || 'You';
   const tabs = `<div class="fx-tabs" role="tablist" aria-label="Feed">${[['discover', 'Discover'], ['foryou', 'For You'], ['following', 'Following'], ['live', 'Live']].map(t => `<button type="button" role="tab" data-fxtab="${t[0]}" aria-selected="${FX.tab === t[0]}">${t[1]}</button>`).join('')}</div>`
     + `<button type="button" class="fx-newpost" data-fxnew="photo" aria-label="Create a post" title="Create a post">${spSvg('plus', 18)}<span>Post</span></button>`;   // Pass 180
-  if (FX.tab === 'discover') { setTimeout(dfdMount, 0); return `<div class="sp-view spf fx fx-disc"><div class="sp-scroll spf-scroll"><div class="disc-wrap"><div class="fx-tabrow">${tabs}</div>${discView()}</div></div></div>`; }   // Pass 157 → Pass 200
+  if (FX.tab === 'discover') { setTimeout(dfdMount, 0); return `<div class="sp-view spf fx fx-disc"><div class="sp-scroll spf-scroll"><div class="disc-wrap">${feedLangBar()}<div class="fx-tabrow">${tabs}</div>${discView()}</div></div></div>`; }   // Pass 157 → Pass 200
   return `<div class="sp-view spf fx"><div class="sp-scroll spf-scroll"><div class="fx-col">
-    <div class="fx-tabrow">${tabs}</div>
+    ${feedLangBar()}<div class="fx-tabrow">${tabs}</div>
     <div id="fx-pulse">${fxPulse()}</div>
     <div id="fx-strip">${fxStrip()}</div>
     <div class="fx-compose"><span class="spf-av tme" aria-hidden="true">${esc(initials(me))}</span>
@@ -20278,7 +20476,7 @@ function fxCard(p, preview) {
       <button type="button" class="fx-a sv" data-fxsave="${id}" aria-pressed="${!!fxStore('saves', {})[p.id]}" aria-label="Save">${gIc('save')}</button></div>`}
     ${p.prompt_tag ? `<p class="fx-story">${spSvg('message-circle', 13)}<span>${esc(p.prompt_tag)}</span></p>` : ''}
     ${pills ? `<p class="fx-pills2">${pills}</p>` : ''}
-    ${p.body ? `<p class="fx-cap${open ? ' open' : ''}" dir="auto"><b>${esc(firstName(name))}</b> ${esc(p.body)}</p>${long && !open && !preview ? `<button type="button" class="fx-more" data-fxmore="${id}">more</button>` : ''}` : ''}
+    ${p.body ? `<p class="fx-cap${open ? ' open' : ''}" dir="auto"><b>${esc(firstName(name))}</b> <span class="fx-body">${esc(p.body)}</span></p>${long && !open && !preview ? `<button type="button" class="fx-more" data-fxmore="${id}">more</button>` : ''}` : ''}
   </article>`;
 }
 const fxFind = id => fxAll().find(p => String(p.id) === String(id)) || null;
@@ -21615,9 +21813,7 @@ function spDrw() {
       <p class="sp-fine">Place data: OpenStreetMap contributors.</p>`; }
   else if (d.k === 'mkrev') { title = 'Review listings'; h = mkReviewHtml(); }
   else if (d.k === 'sell') { const p = d.p || {}; title = 'Sell'; h = mkFormHtml(p); }
-  else if (d.k === 'newev') { const p = d.p, w = spWhen(p.start); title = 'New event';
-    h = `<p class="sp-kicker">Ready to post</p><h2 id="sp-drw-h">${esc(p.title)}</h2><p class="sp-meta"><span class="sp-pill"><b>${esc(w.day)}</b><span class="num">${esc(w.time)}</span></span><span>${esc(p.venue)}</span></p>
-      <div class="sp-drw-acts"><button type="button" class="sp-cta big" data-sppost="newev">Post event</button><button type="button" class="sp-sec" data-spclose>Cancel</button></div><p class="sp-err" id="sp-drw-err" role="alert"></p>`; }
+  else if (d.k === 'newev') { title = 'Post an event'; h = evFormHtml(d.p || {}); }   // Pass 227: the full form
   else if (d.k === 'newmsg') { title = 'New message';
     const F = lvOn() ? LV.friends : [], seen = new Set(F.map(f => f.n)), C = (typeof conns === 'function' ? conns() : []).filter(x => !seen.has(x)).slice(0, 30);
     const row = (n, sub, live) => `<li><button type="button" class="lv-pick" data-lvto="${esc(n)}"><span class="spf-av t${spTone(n)}" aria-hidden="true">${esc(initials(n))}</span><span class="lv-pick-t"><b>${esc(n)}</b><span>${esc(sub)}</span></span>${live ? '<span class="sp-tag">Caravan friend</span>' : ''}</button></li>`;

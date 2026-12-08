@@ -841,3 +841,12 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 
 ## Pass 120 (Dec 4, 2026) — Feed: "Share today’s moment" section removed
 - fxView no longer renders fxLurker() (the "Real moments… Share today’s moment" block). The compose row (Share a moment · Check in) stays. Backup backups/src-pre120.html.
+
+## Pass 227 (Dec 8, 2026, Raj): sign-up, events, Feed language, Market rail (built, not published)
+- Sign-up asks who you are (Current student / Incoming / Alum / Not a student). Current students need an .edu email; everyone else can use any email. Role saved as `caravan_role` in signUp metadata.
+- "Post an event" is a full form (`evFormHtml`, `evFormSync`, `evFormRead`): name, category, date/start/end, format (in person / online / hybrid), venue, address, online link, free or paid + price, capacity, hosted by, registration link, description; inline errors with aria-invalid. Needs `sql/227_event_fields.sql` (community_event_publish keeps the new fields; paid events need an https registration link; sets events.is_free / capacity).
+- Feed language: a "Language" picker at the top of the Feed (`feedLangBar`), defaulting to the member's own language (profile's first language, else the device language). Posts, Discover moments/event titles and community posts are translated on the fly via `xlText` (/api/translate), with "See original". Same setting as "Read in" for messages (`readLang`). Restaurant/market/job names are not translated.
+- Lighter buttons: sign-up/sign-in submit, tour Next/Back (redesign/99 + 88 z's -signup-events.css).
+- Market listings scroll left to right (`.sp-rows-mk` rail, `mkrDecorate`, arrow buttons on computers, arrow keys).
+- Events pipeline: collect.py keeps up to 60 open-to-all events per city (12 community) and 20 per culture (was 14 / 10). Takes effect on the next "Refresh Caravan Events" run.
+- Already done earlier (no change): staying signed in + Face ID (Passes 215–222), external RSVP verification (Pass 205).

@@ -231,12 +231,12 @@ def write_prototype(events, report):
         # "all" = events not tied to one culture ("Open to all" in the app)
         open_all = [e for e in evs if not e['regions']]
         n = {'all': len(open_all)}
-        ev = {'all': [slim(e) for e in _pick(open_all, 14, 8)]}
+        ev = {'all': [slim(e) for e in _pick(open_all, 60, 12)]}
         for r in N.TARGET_REGIONS:
             rs = [e for e in evs if r in e['regions']]
             if rs:
                 n[r] = len(rs)
-                ev[r] = [slim(e) for e in _pick(rs, 10, 5)]
+                ev[r] = [slim(e) for e in _pick(rs, 20, 8)]
         cities[city] = {'ll': ll, 'n': n, 'ev': ev}
     out = {
         'generated': report['generated'],
