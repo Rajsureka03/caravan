@@ -140,14 +140,16 @@ async function scanInstagram(handle: string): Promise<Deal[]> {
   if (!IG_USER || !IG_TOKEN) throw new Error('blocked:not_configured');
   const u = `https://graph.facebook.com/v21.0/${IG_USER}?fields=business_discovery.username(${encodeURIComponent(handle)}){media.limit(12){caption,permalink,timestamp,media_type}}&access_token=${encodeURIComponent(IG_TOKEN)}`;
   const r = await fetch(u, { signal: AbortSignal.timeout(10000) });
-  if (r.status === 429) throw new Error('blocked:rate_limited'); if (!r.ok) throw new Error('blocked:' + r.status);   // private or personal accounts aren't readable
+  if (r.status === 429) throw new Error('blocked:rate_limited');
+  if (!r.ok) { let m = ''; try { const e = (await r.json()).error || {}; m = [e.code, e.error_subcode, e.type, String(e.message || '').replace(/access_token=\S+/g, '').slice(0, 140)].filter(Boolean).join(' '); } catch { /* not json */ }
+    throw new Error('blocked:' + r.status + (m ? ' ' + m : '')); }   // private / personal accounts, bad token or missing permission: Meta's reason is kept (never the token)
   const d = await r.json(), media = (d.business_discovery && d.business_discovery.media && d.business_discovery.media.data) || [];
   let deals: Deal[] = [];
   for (const m of media) {
     if (!m.timestamp || Date.now() - Date.parse(m.timestamp) > 30 * 864e5) continue;   // last 30 days only
     const cap = String(m.caption || ''); const found = await extract(cap, m.permalink || null);
     if (found.length) deals = deals.concat(found);
-    else if (/(deal|special|promo|offer|discount|happy hour|% off)/i.test(cap)) deals.push({ title: cap.split('\n')[0].slice(0, 120) || 'Special in a recent post', code: null, terms: 'Details are in the post’s picture or video.', expires_at: null, media_only: true, source_url: m.permalink || null });
+    else if (OFFER.test(cap) || /\b(promo(?:tion)? code|coupon|discount|limited[- ]time (?:offer|deal)|deal of the (?:day|week)|\d+ ?% off)\b/i.test(cap)) deals.push({ title: cap.split('\n')[0].slice(0, 120) || 'Special in a recent post', code: null, terms: 'Details are in the post’s picture or video.', expires_at: null, media_only: true, source_url: m.permalink || null });
   }
   return deals;
 }
