@@ -457,3 +457,9 @@
 - siteJoin with a session and new SSO members now STAY signed in and go to #start/#home (reverses Dec 2 "new accounts go to Log in").
 - caravanSignOut(msg): memberReset, loggedIn false, await signOut (scope local fallback), remove sb-*-auth-token keys, reload on #login, toast after reload. Used by the account action 'signout', [data-logout], and the header menu.
 - caravan-site/build.sh createClient passes auth { persistSession, autoRefreshToken, detectSessionInUrl } explicitly. Test ~/t/t211.py.
+
+## Pass 212 (Dec 7) — interest affinity from 12 s dwell on Event / Job detail (NOT deployed)
+- AFF module (before memberReset): affOpen on ev3Select / jb3Select / evdOpen(event) — user-opened details only (desktop auto-select doesn't count). 1 s ticker: counts only while visible + focused + same detail on screen; fires affLearn once at AFF_DWELL_MS=12000.
+- Tokens shared across surfaces: t:<title/cat/tag words>, cat:<social|study|night|sports|arts>, jcat:, jtype:, org:<host|company>, mode:<remote|hybrid|onsite>, loc:<city>, free. Profile localStorage caravan2.aff.<uid>, weights ≤8, top 80, half-life 14 d.
+- affBlend(list, kind, idOf, {exclude}): top 10 matches (score ≥1.2) alternate with the original order near the top; viewed/last 5 viewed never promoted. Used in ev3List (discover, no search), jb3List (discover, no search), dfdBody (no search).
+- affReset() in memberReset (sign-out / account switch). localStorage only (no Supabase table). Test ~/t/t212.py (Playwright clock).
