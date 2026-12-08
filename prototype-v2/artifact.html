@@ -16834,8 +16834,10 @@ async function caravanSignOut(msg) {
   try { memberReset(); } catch (x) {} try { SP.menu = false; } catch (x) {}
   S.loggedIn = false; try { store.set('loggedIn', false); save(); } catch (x) {}
   const sb = typeof SITE === 'function' ? SITE() : null;
-  if (sb) { let ok = false; try { const r = await sb.auth.signOut(); ok = !(r && r.error); } catch (x) {}
-    if (!ok) { try { await sb.auth.signOut({ scope: 'local' }); } catch (x) {} } }
+  // Pass 217: Log out signs out THIS device only (it used to end every session, so logging out on one device signed the
+  // member out on their phone and every other browser too), and forgets this device's kept sign-in copy.
+  try { if (window.CARAVAN_KEEP) await window.CARAVAN_KEEP.forget(); } catch (x) {}
+  if (sb) { try { await sb.auth.signOut({ scope: 'local' }); } catch (x) {} }
   try { Object.keys(localStorage).forEach(k => { if (/^sb-.*-auth-token(-code-verifier)?$/.test(k)) localStorage.removeItem(k); }); } catch (x) {}
   try { sessionStorage.setItem('caravan2.bye', msg || 'Signed out.'); } catch (x) {}
   location.replace(location.pathname + '#login'); setTimeout(() => location.reload(), 30);
@@ -36315,7 +36317,15 @@ const CF_OAUTH_ERR = (() => {   // Nov 27, 2026: a sign-in provider sent back an
 const CF_OAUTH_P = CF_OAUTH_ERR ? ((SSO_N[(store.get('sso', null) || {}).p]) || 'That') : ''; if (CF_OAUTH_ERR) store.set('sso', null);
 if (CF_OAUTH_ERR) setTimeout(() => toast(/exchange external code|invalid_client/i.test(CF_OAUTH_ERR) ? CF_OAUTH_P + ' sign-in didn’t finish on our side. Please try again, or log in with your email.' : /access_denied|cancel/i.test(CF_OAUTH_ERR) ? 'Sign-in was cancelled. You can try again or log in with your email.' : 'Sign-in didn’t finish. Please try again, or log in with your email.'), 400);
 if (SITE()) {   // the site: a saved session signs the member in on this device; no session means logged out here
-  SITE().auth.getSession().then(async r => { const ses = r && r.data && r.data.session;
+  // Pass 217 (Dec 8, 2026, Raj): stay signed in. (1) A network hiccup while the saved session refreshes no longer counts as
+  // "signed out": the member keeps their place and it retries when back online. (2) If this browser lost its saved session
+  // (Safari / low-storage phones clear site storage), the kept HttpOnly copy (/api/session-keep) signs them straight back in.
+  SITE().auth.getSession().then(async r => { let ses = r && r.data && r.data.session; const er = r && r.error;
+    if (!ses && er && (/fetch|network|timeout|retryable/i.test((er.name || '') + ' ' + (er.message || '')) || er.status === 0 || er.status >= 500)) {
+      addEventListener('online', () => location.reload(), { once: true }); return;   // keep S.loggedIn as it is
+    }
+    if (!ses && !window.CARAVAN_RECOVERY && window.CARAVAN_KEEP) { const kp = await window.CARAVAN_KEEP.restore();
+      if (kp && kp.access_token) { try { const r2 = await SITE().auth.setSession({ access_token: kp.access_token, refresh_token: kp.refresh_token }); ses = r2 && r2.data && r2.data.session; } catch (x) {} } }
     if (window.CARAVAN_RECOVERY && ses && ses.user) { S.recovery = true; history.replaceState(null, '', location.pathname + '#reset'); return; }   // back from a reset email
     if (window.CARAVAN_RECOVERY && !ses) { history.replaceState(null, '', location.pathname + '#reset'); toast('That reset link has expired or was already used. Ask for a new one.'); return; }
     const sso = store.get('sso', null); if (sso) { store.set('sso', null); if (Date.now() - (sso.at || 0) < 15 * 60 * 1000 && await ssoBack(sso, ses)) return; }

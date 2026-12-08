@@ -25,6 +25,16 @@ inject = tag + '''
   var sb = null;
   try { sb = window.supabase.createClient('https://javznbuiujiywzavssiw.supabase.co', 'sb_publishable_DSOfwJHKa3wuzWqID9OA8g_7U5fsH1l', { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });   /* Pass 211: returning members stay signed in (explicit; these are supabase-js's defaults) */ } catch (e) {}
   if (sb) sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') window.CARAVAN_RECOVERY = true; });   // either link format
+  /* Pass 217 (Dec 8, 2026, Raj): keep an HttpOnly copy of the refresh token (/api/session-keep), so a member whose browser
+     clears site storage (Safari, low-storage phones) is signed straight back in. Updated after every sign-in and refresh. */
+  window.CARAVAN_KEEP = { last: '', f: window.fetch && window.fetch.bind(window),
+    save: function (s) { var k = window.CARAVAN_KEEP; if (!k.f || !s || !s.refresh_token || s.refresh_token === k.last) return; k.last = s.refresh_token;
+      k.f('/api/session-keep', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'content-type': 'application/json', 'x-caravan-keep': '1' }, body: JSON.stringify({ refresh_token: s.refresh_token }) }).catch(function () { k.last = ''; }); },
+    restore: function () { var k = window.CARAVAN_KEEP; if (!k.f) return Promise.resolve(null);
+      return k.f('/api/session-keep', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', 'x-caravan-keep': '1' }, body: '{"restore":true}' })
+        .then(function (r) { return r.status === 200 ? r.json() : null; }).catch(function () { return null; }); },
+    forget: function () { var k = window.CARAVAN_KEEP; k.last = ''; if (!k.f) return Promise.resolve(); return k.f('/api/session-keep', { method: 'DELETE', credentials: 'same-origin', headers: { 'x-caravan-keep': '1' } }).catch(function () {}); } };
+  if (sb) sb.auth.onAuthStateChange(function (ev, s) { if (s && (ev === 'SIGNED_IN' || ev === 'TOKEN_REFRESHED' || ev === 'INITIAL_SESSION')) window.CARAVAN_KEEP.save(s); });
   window.CARAVAN_SITE = { sb: sb };
   window.CARAVAN_CAMERA = location.origin + '/camera.html';
   window.CARAVAN_RELAY = location.origin + '/share.html';
