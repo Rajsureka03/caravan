@@ -475,3 +475,14 @@
 - .dfd-credit is a 22px "i" badge (full credit on hover/focus/tap); a site-wide a[href] rule had made the old bar white-on-white. Credit kept: Wikimedia / Google terms require it.
 - Login: plain email/password fields (autocomplete username / current-password / new-password), the Nov 24 anti-autofill code removed; acRemember stores a PasswordCredential after sign-in/sign-up; #login tries navigator.credentials.get (mediation optional) and submits; caravanSignOut calls preventSilentAccess. Caravan never stores passwords.
 - CSS: redesign/99z×83-restaurant-coupons.css.
+
+## Pass 216–217 (Dec 8, 2026, Raj): installed app + stay signed in
+- 216: navigator.storage.persist() when running as the installed app; sign-in/sign-up forms method="post", email autocomplete="username".
+- 217: caravanSignOut signs out this device only (signOut scope 'local'; the default 'global' ended every device's session) and calls CARAVAN_KEEP.forget(). Boot: a network/5xx error from getSession keeps S.loggedIn and reloads on 'online'; no session -> CARAVAN_KEEP.restore() -> setSession.
+- caravan-site/src/sessionKeep.ts: /api/session-keep keeps a copy of the refresh token in an HttpOnly Secure SameSite=Strict cookie (Path=/api/session-keep, 400 days). build.sh saves it on SIGNED_IN / TOKEN_REFRESHED / INITIAL_SESSION. Requires header x-caravan-keep: 1 and same Origin.
+
+## Pass 218 (Dec 8, 2026, Raj): passkeys (WebAuthn)
+- sql/218_passkeys.sql (run): public.passkeys (public key, counter, label; members read/delete own), public.passkey_challenges (service role only, 5 min, single use, hourly cron clean-up), mfa_sessions.method += 'passkey'.
+- supabase/functions/passkey (verify_jwt false; @simplewebauthn/server 13.1.1): register_options / register_verify (signed in; two-step must be passed if on) and login_options / login_verify (discoverable, no email). Verifies origin, RP ID (caravan.rajsureka03.workers.dev; PASSKEY_ORIGINS / PASSKEY_RP_ID override), challenge, UV, signature, counter; then issues a real Supabase session (admin generateLink magiclink -> verifyOtp token_hash) and marks mfa_sessions passed. 30 challenges / 10 min / IP.
+- src.html PK module: login "Sign in with <Face ID or Touch ID | Touch ID | your fingerprint | Windows Hello | a passkey>" (big white on phones, outline on desktop), email field autocomplete "username webauthn" + conditional mediation (started after the PasswordCredential attempt), clear inline messages + focus on email on cancel / unknown passkey. One-time "Use Face ID next time?" bar after password / SSO sign-in (pkOfferDue). Profile › Settings › Passkeys: list, add, remove (tap twice).
+- CSS: redesign/99z×84-passkeys.css. Tested with Chromium's virtual authenticator against a local copy of the server logic (register, sign in twice with counter, UV failure, unknown passkey, replayed challenge).

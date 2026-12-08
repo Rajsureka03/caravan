@@ -3155,7 +3155,7 @@ async function siteLogin(email, p, err) {
   try {
     const { data, error } = await sb.auth.signInWithPassword({ email, password: p });
     if (error) { err.innerHTML = /confirm/i.test(error.message) ? 'Confirm your email first: open the link we sent to ' + esc(email) + ', then log in.' : 'That email and password don’t match a Caravan account. If you signed up with Google or Apple, use that button below. New here? <a href="#start">Create an account</a>.'; $('#ac-pw').select(); return; }
-    await sbSignedIn(data.user); store.set('joined', null); acRemember(email, p); toast('Welcome back, ' + S.account.name + '.');
+    await sbSignedIn(data.user); store.set('joined', null); acRemember(email, p); store.set('pkOfferDue', true); toast('Welcome back, ' + S.account.name + '.');
     location.hash = !setupDone() ? '#start' : (S.after || '#home'); S.after = null;
   } catch (x) { err.textContent = 'Couldn’t reach Caravan. Check your internet connection and try again.'; }
   finally { if (document.body.contains(go)) { go.disabled = false; go.textContent = 'Sign in'; } }
@@ -3176,6 +3176,143 @@ const ssoList = () => ['google'].concat(SSO_ON.apple ? ['apple'] : [], ['faceboo
 // Google + Facebook buttons on matching dark surfaces, under the form and an 'or continue with' divider. Same data-sso
 // click handler for sign-in and sign-up (ssoGo); aria-label + title carry the words the buttons no longer show.
 const SAR_IC = { google: '<svg class="sar-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>', facebook: '<svg class="sar-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="#FFFFFF" d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.33-.04-1.56-.14-2.86-.14C11.93 2 10 3.66 10 6.7v2.8H7v4h3V22h4z"/></svg>' };
+// ===== Pass 218 (Dec 8, 2026, Raj): sign in with a passkey (Face ID / Touch ID / fingerprint / Windows Hello) =====
+// Standard WebAuthn. The server function `passkey` makes every challenge and verifies every answer, then issues a normal
+// Supabase session (sql/218_passkeys.sql, supabase/functions/passkey). Caravan never sees a face or fingerprint and never
+// uses the camera: the device checks the person, then signs the challenge with a key that never leaves it.
+// Login: a big "Sign in with Face ID" button on phones (smaller on desktop) plus passkey suggestions in the email field
+// where the browser supports them; email + password stay right below as the fallback. Add a passkey: a one-time offer
+// after an email / Google / Facebook sign-in, or Profile › Settings › Passkeys (list, add, remove).
+const PK = { busy: false, ac: null, list: null, err: '', note: '' };
+const pkErr = e => !e ? '' : (typeof DOMException !== 'undefined' && e instanceof DOMException) ? e.name : (e.code || e.name || '');   // DOMException.code is a number
+const pkB64 = {
+  enc: buf => { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+  dec: s => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); s += '='.repeat((4 - s.length % 4) % 4); const r = atob(s), b = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) b[i] = r.charCodeAt(i); return b.buffer; },
+};
+const pkHas = () => !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.get && typeof SITE === 'function' && SITE() && window.isSecureContext);
+async function pkPlatform() { try { return !!(pkHas() && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (x) { return false; } }
+function pkWord() {   // what the device calls its own check
+  const u = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'Face ID or Touch ID';   // iPhone SE / older iPads use Touch ID
+  if (/Macintosh/.test(u)) return 'Touch ID';
+  if (/Android/.test(u)) return 'your fingerprint';
+  if (/Windows/.test(u)) return 'Windows Hello';
+  return 'a passkey';
+}
+const pkIcon = () => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9v4h-1M9.5 16c1.4 1 3.6 1 5 0"/></svg>`;
+function pkReq(o) {   // server JSON -> PublicKeyCredentialRequestOptions
+  if (PublicKeyCredential.parseRequestOptionsFromJSON) try { return PublicKeyCredential.parseRequestOptionsFromJSON(o); } catch (x) {}
+  return Object.assign({}, o, { challenge: pkB64.dec(o.challenge), allowCredentials: (o.allowCredentials || []).map(c => Object.assign({}, c, { id: pkB64.dec(c.id) })) });
+}
+function pkCreate(o) {
+  if (PublicKeyCredential.parseCreationOptionsFromJSON) try { return PublicKeyCredential.parseCreationOptionsFromJSON(o); } catch (x) {}
+  return Object.assign({}, o, { challenge: pkB64.dec(o.challenge), user: Object.assign({}, o.user, { id: pkB64.dec(o.user.id) }), excludeCredentials: (o.excludeCredentials || []).map(c => Object.assign({}, c, { id: pkB64.dec(c.id) })) });
+}
+function pkJSON(c) {   // PublicKeyCredential -> JSON the server verifies
+  if (c && typeof c.toJSON === 'function') try { return c.toJSON(); } catch (x) {}
+  const r = c.response, o = { id: c.id, rawId: pkB64.enc(c.rawId), type: c.type, clientExtensionResults: c.getClientExtensionResults ? c.getClientExtensionResults() : {}, authenticatorAttachment: c.authenticatorAttachment || undefined, response: { clientDataJSON: pkB64.enc(r.clientDataJSON) } };
+  if (r.attestationObject) { o.response.attestationObject = pkB64.enc(r.attestationObject); o.response.transports = r.getTransports ? r.getTransports() : []; }
+  else { o.response.authenticatorData = pkB64.enc(r.authenticatorData); o.response.signature = pkB64.enc(r.signature); o.response.userHandle = r.userHandle ? pkB64.enc(r.userHandle) : undefined; }
+  return o;
+}
+async function pkCall(action, extra) {
+  const r = await SITE().functions.invoke('passkey', { body: Object.assign({ action }, extra || {}) });
+  if (r.error) { let code = 'error'; try { const j = await r.error.context.json(); code = j.error || code; } catch (x) {} const e = new Error(code); e.code = code; throw e; }
+  return r.data;
+}
+const PK_MSG = { NotAllowedError: 'Sign-in was cancelled or timed out. Use your email and password, or try again.', unknown_passkey: 'That passkey isn’t linked to a Caravan account any more. Sign in with your email, then add a new passkey in Settings.',
+  not_verified: 'Caravan couldn’t confirm that passkey. Use your email and password.', rate_limited: 'Too many tries. Wait a few minutes, or use your email and password.', challenge: 'That took too long. Try again, or use your email and password.' };
+function pkSay(msg, ok) { const m = document.getElementById('pk-msg'); if (m) { m.textContent = msg || ''; m.classList.toggle('ok', !!ok); } }
+async function pkFinish(cred) {
+  const d = await pkCall('login_verify', { response: pkJSON(cred) });
+  const sb = SITE(), s = await sb.auth.setSession({ access_token: d.access_token, refresh_token: d.refresh_token });
+  if (s.error || !s.data || !s.data.user) throw Object.assign(new Error('session'), { code: 'session' });
+  store.set('pkUsed', Date.now()); await sbSignedIn(s.data.user); store.set('joined', null);
+  toast('Welcome back' + (S.account && S.account.name ? ', ' + S.account.name : '') + '.');
+  location.hash = !setupDone() ? '#start' : (S.after || '#home'); S.after = null;
+}
+async function pkSignIn() {   // the button
+  if (PK.busy) return; const go = document.getElementById('pk-go'); if (!go) return;
+  if (PK.ac) { try { PK.ac.abort(); } catch (x) {} PK.ac = null; }   // stop the email-field suggestion request first
+  PK.busy = true; go.disabled = true; go.setAttribute('aria-busy', 'true'); const lab = go.querySelector('span'), was = lab.textContent; lab.textContent = 'Waiting for ' + pkWord() + '…'; pkSay('');
+  try {
+    const opts = await pkCall('login_options');
+    const cred = await navigator.credentials.get({ publicKey: pkReq(opts) });
+    if (!cred) throw Object.assign(new Error('cancel'), { name: 'NotAllowedError' });
+    lab.textContent = 'Signing in…'; await pkFinish(cred);
+  } catch (e) {
+    const k = pkErr(e); pkSay(PK_MSG[k] || 'Passkey sign-in didn’t work here. Use your email and password.');
+    const em = document.getElementById('ac-email'); if (em) em.focus({ preventScroll: true });
+    pkConditional();
+  } finally { PK.busy = false; if (document.body.contains(go)) { go.disabled = false; go.removeAttribute('aria-busy'); lab.textContent = was; } }
+}
+async function pkConditional() {   // passkeys offered in the email field's suggestions (Safari, Chrome, Edge)
+  try {
+    if (!pkHas() || PK.busy || !document.getElementById('ac-email') || !(PublicKeyCredential.isConditionalMediationAvailable && await PublicKeyCredential.isConditionalMediationAvailable())) return;
+    if (PK.ac) return; PK.ac = new AbortController(); const ac = PK.ac;
+    const opts = await pkCall('login_options'); if (ac.signal.aborted) return;
+    const cred = await navigator.credentials.get({ publicKey: pkReq(opts), mediation: 'conditional', signal: ac.signal });
+    PK.ac = null; if (!cred) return;
+    PK.busy = true; pkSay('Signing in…', true); await pkFinish(cred);
+  } catch (e) { PK.ac = null; if (e && e.name !== 'AbortError' && e.name !== 'NotAllowedError') pkSay(PK_MSG[e.code] || ''); }
+  finally { PK.busy = false; }
+}
+async function pkLoginInit() {   // called by account('login') after it renders
+  const row = document.getElementById('pk-row'); if (!row) return;
+  if (!(await pkPlatform())) { pkConditional(); return; }   // no Face ID / Touch ID here: maybe a phone passkey via the field
+  row.hidden = false; const lab = row.querySelector('#pk-go span'); if (lab) lab.textContent = 'Sign in with ' + pkWord();
+  document.getElementById('pk-go').onclick = pkSignIn;
+  pkConditional();
+}
+// ---------- add / list / remove ----------
+async function pkAdd(fromOffer) {
+  if (PK.busy) return false; PK.busy = true; PK.err = ''; PK.note = ''; pkPaintSec();
+  try {
+    const opts = await pkCall('register_options');
+    const cred = await navigator.credentials.create({ publicKey: pkCreate(opts) });
+    if (!cred) throw Object.assign(new Error('cancel'), { name: 'NotAllowedError' });
+    const d = await pkCall('register_verify', { response: pkJSON(cred) });
+    store.set('pkHere', d.id || 1); store.set('pkNo', null); PK.list = null; PK.note = 'Passkey added. Next time, sign in with ' + pkWord() + '.';
+    toast(PK.note); return true;
+  } catch (e) {
+    const k = pkErr(e);
+    PK.err = k === 'NotAllowedError' ? 'Cancelled. You can add a passkey any time in Settings.' : k === 'InvalidStateError' || k === 'already_added' ? 'This device already has a Caravan passkey.' : k === 'mfa_required' ? 'Finish two-step sign-in first, then add a passkey.' : k === 'too_many' ? 'You already have 10 passkeys. Remove one first.' : 'Couldn’t add a passkey on this device. Try again later.';
+    if (k === 'InvalidStateError' || k === 'already_added') store.set('pkHere', 1);
+    if (fromOffer) toast(PK.err); return false;
+  } finally { PK.busy = false; pkPaintSec(); }
+}
+async function pkLoad() { try { const r = await SITE().from('passkeys').select('id,label,created_at,last_used_at,device_type').order('created_at', { ascending: false }); PK.list = r.error ? [] : r.data || []; } catch (x) { PK.list = []; } pkPaintSec(); }
+const pkDate = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+function pkSecInner() {
+  if (!pkHas()) return `<p class="pk-dim">This browser can’t use passkeys. Try Safari, Chrome or Edge on a recent phone or computer.</p>`;
+  if (PK.list === null) { setTimeout(pkLoad, 0); return `<p class="pk-dim">Loading…</p>`; }
+  return `${PK.list.length ? `<ul class="pk-list">${PK.list.map(p => `<li><div><b>${esc(p.label || 'Passkey')}</b><span>Added ${esc(pkDate(p.created_at))}${p.last_used_at ? ' · last used ' + esc(pkDate(p.last_used_at)) : ' · not used yet'}</span></div><button type="button" class="sp-sec pk-rm" data-pkrm="${esc(p.id)}" aria-label="Remove passkey ${esc(p.label || '')}">Remove</button></li>`).join('')}</ul>` : `<p class="pk-dim">No passkeys yet. Add one to sign in with ${esc(pkWord())} instead of typing your password.</p>`}
+    <button type="button" class="sp-cta pk-add" data-pkadd${PK.busy ? ' disabled aria-busy="true"' : ''}>${PK.busy ? 'Waiting for ' + esc(pkWord()) + '…' : 'Add a passkey on this device'}</button>
+    ${PK.err ? `<p class="pk-msg" role="alert">${esc(PK.err)}</p>` : PK.note ? `<p class="pk-msg ok" role="status">${esc(PK.note)}</p>` : ''}`;
+}
+const pkSec = () => (typeof SITE === 'function' && SITE()) ? `<section class="sheet pk-sec" id="pk-sec" aria-labelledby="pk-sec-h"><div class="pk-head"><h2 id="pk-sec-h">Passkeys</h2><p>Sign in with ${esc(pkWord())}. Your face or fingerprint never leaves your device.</p></div><div id="pk-sec-b">${pkSecInner()}</div></section>` : '';
+function pkPaintSec() { const b = document.getElementById('pk-sec-b'); if (b) b.innerHTML = pkSecInner(); }
+document.addEventListener('click', async e => {
+  const t = e.target.closest && e.target.closest('[data-pkadd],[data-pkrm],[data-pkoffer]'); if (!t) return; e.preventDefault();
+  if (t.hasAttribute('data-pkadd')) { const ok = await pkAdd(false); if (ok) { PK.list = null; pkPaintSec(); } return; }
+  if (t.dataset.pkrm) { if (!t.dataset.sure) { t.dataset.sure = '1'; t.textContent = 'Tap again to remove'; setTimeout(() => { if (document.body.contains(t)) { delete t.dataset.sure; t.textContent = 'Remove'; } }, 4000); return; }
+    const r = await SITE().from('passkeys').delete().eq('id', t.dataset.pkrm); PK.err = r.error ? 'Couldn’t remove it. Try again.' : ''; PK.note = r.error ? '' : 'Passkey removed. Also delete it from your device’s password settings if you like.';
+    if (!r.error && String(store.get('pkHere', '')) === t.dataset.pkrm) store.set('pkHere', null); PK.list = null; pkPaintSec(); return; }
+  const k = t.dataset.pkoffer, bar = document.getElementById('pk-offer');
+  if (k === 'no') { store.set('pkNo', Date.now()); if (bar) bar.remove(); return; }
+  if (k === 'yes') { t.disabled = true; t.textContent = 'Waiting…'; const ok = await pkAdd(true); if (bar) bar.remove(); if (!ok) store.set('pkNo', Date.now()); }
+}, true);
+// one-time offer after a password / Google / Facebook sign-in on a device that has Face ID / Touch ID / fingerprint
+async function pkOfferMaybe() {
+  if (!store.get('pkOfferDue', false) || !S.loggedIn || document.getElementById('pk-offer')) return;
+  const pg = location.hash.replace(/^#\/?/, '').split('/')[0]; if (/^(login|start|join|reset|welcome|city|school)?$/.test(pg)) return;
+  store.set('pkOfferDue', false);
+  if (store.get('pkHere', null) || store.get('pkNo', null) || !(await pkPlatform())) return;
+  const bar = document.createElement('div'); bar.id = 'pk-offer'; bar.className = 'pk-offer'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Faster sign-in');
+  bar.innerHTML = `${pkIcon()}<p><b>Use ${esc(pkWord())} next time?</b><span>Sign in with a passkey instead of your password.</span></p><div class="pk-oacts"><button type="button" class="pk-ono" data-pkoffer="no">Not now</button><button type="button" class="pk-oyes" data-pkoffer="yes">Set up</button></div>`;
+  document.body.appendChild(bar);
+}
+addEventListener('hashchange', () => setTimeout(pkOfferMaybe, 900));
 function socialAuthRow() {
   return `<div class="ac-or sar-or" role="separator"><span>or continue with</span></div>
   <div class="sar" role="group" aria-label="Continue with another account">${['google', 'facebook'].map(p => `<button type="button" class="sar-btn sar-${p}" data-sso="${p}" aria-label="Continue with ${SSO_N[p]}" title="Continue with ${SSO_N[p]}">${SAR_IC[p]}</button>`).join('')}</div>`;
@@ -3232,7 +3369,7 @@ async function ssoBack(sso, ses) {   // back from Google/Apple/Facebook. Returns
   // Caravan creates the account, then sends them to Log in. Before, Log in signed them straight out again.
   const n = SSO_N[sso.p] || 'that';
   if (!ses || !ses.user) { history.replaceState(null, '', location.pathname + (sso.mode === 'join' ? '#start' : '#login')); toast('Signing in with ' + n + ' didn’t finish. Try again, or use your email.'); return true; }
-  const u = ses.user, meta = u.user_metadata || {};
+  const u = ses.user, meta = u.user_metadata || {}; store.set('pkOfferDue', true);   // Pass 218: offer a passkey after Google / Facebook
   if (S.account && ((S.account.uid && S.account.uid !== u.id) || (S.account.email && u.email && S.account.email !== u.email))) {   // someone else used this device: put their things away first
     const keep = sso.mode === 'join' ? ['origin', 'home', 'city', 'here', 'uni', 'moving'].map(k => ['caravan2.' + k, localStorage.getItem('caravan2.' + k)]) : [];
     try { memberReset(); } catch (x) {} avStash(); avClear();
@@ -3267,8 +3404,9 @@ function account(mode) {
     <div class="sj-top"><a class="sj-back" href="#welcome" aria-label="Back">${spSvg('chevron-left', 20)}</a><a class="sp-word" href="#welcome">Caravan<span>.</span></a></div>
     <h1 id="sj-h">Welcome back</h1>
     <p class="sj-sub">Sign in to pick up where you left off.</p>${acJoinedNote()}
+    <div class="pk-row" id="pk-row" hidden><button type="button" class="pk-btn" id="pk-go">${pkIcon()}<span>Sign in with a passkey</span></button><div class="ac-or pk-or" role="separator"><span>or use your email</span></div></div><p class="pk-msg" id="pk-msg" role="status" aria-live="polite"></p>
     <form id="acct" method="post" novalidate autocomplete="on">
-      <div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="you@school.edu"></div>
+      <div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" name="email" type="email" autocomplete="username webauthn" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="you@school.edu"></div>
       <div class="sj-f"><div class="sj-lrow"><label for="ac-pw">Password</label><a class="sj-link sj-forgot" href="#reset">Forgot password?</a></div>
         <div class="sj-pw"><input id="ac-pw" name="password" type="password" autocomplete="current-password" required placeholder="Your password"><button type="button" class="sj-eye" id="ac-show" aria-pressed="false" aria-label="Show password">${spSvg('eye', 18)}</button></div></div>
       <p class="sj-err" id="ac-err" role="alert"></p>
@@ -3342,9 +3480,10 @@ function account(mode) {
   // own password manager (Chrome, Safari / iCloud Keychain, Edge, Firefox, 1Password…) offers to save them and fills them next
   // time. Caravan itself never stores a password: the browser keeps it, and the Supabase session keeps members signed in.
   AF.forEach(q => { const i = $(q); if (i) i.removeAttribute('readonly'); });
-  if (!join && window.PasswordCredential && navigator.credentials) navigator.credentials.get({ password: true, mediation: 'optional' }).then(cr => {
-    if (!cr || cr.type !== 'password' || !document.body.contains(pw) || $('#ac-email').value || pw.value) return;
-    $('#ac-email').value = cr.id; pw.value = cr.password; const f = $('#acct'); if (f && f.requestSubmit) f.requestSubmit(); }).catch(() => {});
+  const pwGet = !join && window.PasswordCredential && navigator.credentials ? navigator.credentials.get({ password: true, mediation: 'optional' }).then(cr => {
+    if (!cr || cr.type !== 'password' || !document.body.contains(pw) || $('#ac-email').value || pw.value) return false;
+    $('#ac-email').value = cr.id; pw.value = cr.password; const f = $('#acct'); if (f && f.requestSubmit) f.requestSubmit(); return true; }).catch(() => false) : Promise.resolve(false);
+  if (!join) pwGet.then(used => { if (!used) pkLoginInit(); });   // Pass 218: passkey button + passkey suggestions in the email field
   if (matchMedia('(pointer: fine)').matches) $('#ac-email').focus();
 }
 const LOOKING = ['Language exchange', 'New friends', 'Job advice', 'Cooking together', 'Sports', 'Mentoring', 'Faith community', 'Nightlife'];
@@ -13449,7 +13588,7 @@ function spProfileView() {   // the earlier profile page (edit details, language
   let body = ''; try { body = profile(); } catch (x) { console.error('profile() failed', x); body = '<div class="pagehead"><h1>Your profile</h1></div>'; }
   const A = S.account || {};
   return `<div class="sp-view sp-prof"><div class="sp-scroll"><div class="sp-prof-in">${body}
-    ${erProfileSec()}${msgiSec()}${alCard()}<section class="sheet sp-prof-acct" aria-label="Account"><div><h2>Account</h2><p>${esc(A.email || '')}</p></div><button type="button" class="sp-sec" data-logout>Log out</button></section></div></div></div>`;
+    ${erProfileSec()}${msgiSec()}${alCard()}${pkSec()}<section class="sheet sp-prof-acct" aria-label="Account"><div><h2>Account</h2><p>${esc(A.email || '')}</p></div><button type="button" class="sp-sec" data-logout>Log out</button></section></div></div></div>`;
 }
 function spMessagesView() {   // desktop: list + thread side by side; phones: the list, then the thread full screen
   const n = S.panelThread && S.threads[S.openThread] ? S.openThread : null;
@@ -21680,7 +21819,7 @@ if (SITE()) {   // the site: a saved session signs the member in on this device;
     if (window.CARAVAN_RECOVERY && !ses) { history.replaceState(null, '', location.pathname + '#reset'); toast('That reset link has expired or was already used. Ask for a new one.'); return; }
     const sso = store.get('sso', null); if (sso) { store.set('sso', null); if (Date.now() - (sso.at || 0) < 15 * 60 * 1000 && await ssoBack(sso, ses)) return; }
     if (ses && ses.user) await sbSignedIn(ses.user); else if (S.loggedIn) { S.loggedIn = false; store.set('loggedIn', false); }
-  }).catch(() => {}).then(route);
+  }).catch(() => {}).then(route).then(() => setTimeout(() => { try { pkOfferMaybe(); } catch (x) {} }, 1500));
 } else route();
 })();
 </script>
