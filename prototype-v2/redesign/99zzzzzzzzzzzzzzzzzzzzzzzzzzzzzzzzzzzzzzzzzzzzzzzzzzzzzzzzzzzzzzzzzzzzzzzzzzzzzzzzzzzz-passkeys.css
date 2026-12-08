@@ -34,3 +34,8 @@
 .pk-list li div{display:flex;flex-direction:column;gap:2px;min-width:0}.pk-list li span{font-size:12.5px;opacity:.7}
 .pk-rm{min-height:40px}.pk-add{min-height:48px}
 .pk-sec .pk-msg{color:#B91C1C}.pk-sec .pk-msg.ok{color:#15803D}
+/* Pass 219: Face ID is the default once it's on for this device: the email form waits behind one link */
+.pk-alt{display:none;align-self:center;min-height:44px;padding:0 12px;border:0;background:none;cursor:pointer;color:inherit;opacity:.8;font:600 14.5px/1 "Plus Jakarta Sans","Inter","Figtree",system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.pk-alt:focus-visible{outline:3px solid #60A5FA;outline-offset:2px}
+.sj-card.pk-default .pk-alt{display:block}
+.sj-card.pk-default .pk-or,.sj-card.pk-default #acct,.sj-card.pk-default .sar-or,.sj-card.pk-default .sar,.sj-card.pk-default .sar-or + .sar{display:none!important}

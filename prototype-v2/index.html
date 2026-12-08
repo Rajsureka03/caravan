@@ -16289,6 +16289,11 @@ html body .dfd-credit:not(#_x):not(#_y):not(#_z):is(:hover,:focus-visible,:activ
 .pk-list li div{display:flex;flex-direction:column;gap:2px;min-width:0}.pk-list li span{font-size:12.5px;opacity:.7}
 .pk-rm{min-height:40px}.pk-add{min-height:48px}
 .pk-sec .pk-msg{color:#B91C1C}.pk-sec .pk-msg.ok{color:#15803D}
+/* Pass 219: Face ID is the default once it's on for this device: the email form waits behind one link */
+.pk-alt{display:none;align-self:center;min-height:44px;padding:0 12px;border:0;background:none;cursor:pointer;color:inherit;opacity:.8;font:600 14.5px/1 "Plus Jakarta Sans","Inter","Figtree",system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.pk-alt:focus-visible{outline:3px solid #60A5FA;outline-offset:2px}
+.sj-card.pk-default .pk-alt{display:block}
+.sj-card.pk-default .pk-or,.sj-card.pk-default #acct,.sj-card.pk-default .sar-or,.sj-card.pk-default .sar,.sj-card.pk-default .sar-or + .sar{display:none!important}
 
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
@@ -17894,6 +17899,7 @@ function pkWord() {   // what the device calls its own check
   if (/Windows/.test(u)) return 'Windows Hello';
   return 'a passkey';
 }
+const pkTitle = () => { const w = pkWord().replace(/^(your|a) /, ''); return w.charAt(0).toUpperCase() + w.slice(1); };   // 'Face ID or Touch ID' | 'Touch ID' | 'Fingerprint' | 'Windows Hello' | 'Passkey'
 const pkIcon = () => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9v4h-1M9.5 16c1.4 1 3.6 1 5 0"/></svg>`;
 function pkReq(o) {   // server JSON -> PublicKeyCredentialRequestOptions
   if (PublicKeyCredential.parseRequestOptionsFromJSON) try { return PublicKeyCredential.parseRequestOptionsFromJSON(o); } catch (x) {}
@@ -17915,8 +17921,8 @@ async function pkCall(action, extra) {
   if (r.error) { let code = 'error'; try { const j = await r.error.context.json(); code = j.error || code; } catch (x) {} const e = new Error(code); e.code = code; throw e; }
   return r.data;
 }
-const PK_MSG = { NotAllowedError: 'Sign-in was cancelled or timed out. Use your email and password, or try again.', unknown_passkey: 'That passkey isn’t linked to a Caravan account any more. Sign in with your email, then add a new passkey in Settings.',
-  not_verified: 'Caravan couldn’t confirm that passkey. Use your email and password.', rate_limited: 'Too many tries. Wait a few minutes, or use your email and password.', challenge: 'That took too long. Try again, or use your email and password.' };
+const PK_MSG = { NotAllowedError: 'Sign-in was cancelled or timed out. Use your email and password, or try again.', unknown_passkey: 'Face ID sign-in isn’t set up for your account on this device any more. Sign in with your email, then turn it on again in Settings.',
+  not_verified: 'Caravan couldn’t confirm it was you. Use your email and password.', rate_limited: 'Too many tries. Wait a few minutes, or use your email and password.', challenge: 'That took too long. Try again, or use your email and password.' };
 function pkSay(msg, ok) { const m = document.getElementById('pk-msg'); if (m) { m.textContent = msg || ''; m.classList.toggle('ok', !!ok); } }
 async function pkFinish(cred) {
   const d = await pkCall('login_verify', { response: pkJSON(cred) });
@@ -17926,19 +17932,26 @@ async function pkFinish(cred) {
   toast('Welcome back' + (S.account && S.account.name ? ', ' + S.account.name : '') + '.');
   location.hash = !setupDone() ? '#start' : (S.after || '#home'); S.after = null;
 }
-async function pkSignIn() {   // the button
+async function pkSignIn(auto) {   // the button, or by itself on a device that has Face ID turned on (auto)
   if (PK.busy) return; const go = document.getElementById('pk-go'); if (!go) return;
   if (PK.ac) { try { PK.ac.abort(); } catch (x) {} PK.ac = null; }   // stop the email-field suggestion request first
   PK.busy = true; go.disabled = true; go.setAttribute('aria-busy', 'true'); const lab = go.querySelector('span'), was = lab.textContent; lab.textContent = 'Waiting for ' + pkWord() + '…'; pkSay('');
+  let t0 = 0;
   try {
-    const opts = await pkCall('login_options');
+    const opts = await pkCall('login_options'); t0 = Date.now();
     const cred = await navigator.credentials.get({ publicKey: pkReq(opts) });
     if (!cred) throw Object.assign(new Error('cancel'), { name: 'NotAllowedError' });
     lab.textContent = 'Signing in…'; await pkFinish(cred);
   } catch (e) {
-    const k = pkErr(e); pkSay(PK_MSG[k] || 'Passkey sign-in didn’t work here. Use your email and password.');
-    const em = document.getElementById('ac-email'); if (em) em.focus({ preventScroll: true });
-    pkConditional();
+    const k = pkErr(e);
+    // Some browsers only open Face ID after a tap: an instant refusal on the automatic try just leaves the button ready.
+    if (auto && k === 'NotAllowedError' && t0 && Date.now() - t0 < 1500) { pkSay(''); }
+    else {
+      pkSay(PK_MSG[k] || pkTitle() + ' sign-in didn’t work here. Use your email and password.');
+      if (k === 'unknown_passkey') store.set('pkHere', null);
+      pkShowForm(false); const em = document.getElementById('ac-email'); if (em && !auto) em.focus({ preventScroll: true });
+      pkConditional();
+    }
   } finally { PK.busy = false; if (document.body.contains(go)) { go.disabled = false; go.removeAttribute('aria-busy'); lab.textContent = was; } }
 }
 async function pkConditional() {   // passkeys offered in the email field's suggestions (Safari, Chrome, Edge)
@@ -17956,8 +17969,16 @@ async function pkLoginInit() {   // called by account('login') after it renders
   const row = document.getElementById('pk-row'); if (!row) return;
   if (!(await pkPlatform())) { pkConditional(); return; }   // no Face ID / Touch ID here: maybe a phone passkey via the field
   row.hidden = false; const lab = row.querySelector('#pk-go span'); if (lab) lab.textContent = 'Sign in with ' + pkWord();
-  document.getElementById('pk-go').onclick = pkSignIn;
+  document.getElementById('pk-go').onclick = () => pkSignIn(false);
+  const alt = document.getElementById('pk-alt'); if (alt) alt.onclick = () => pkShowForm(true);
+  // Pass 219 (Dec 8, 2026, Raj): once a member has turned Face ID on for this device, it is the default way back in:
+  // the Face ID prompt opens by itself, the email form waits behind "Use email and password instead".
+  if (store.get('pkHere', null)) { const card = row.closest('.sj-card'); if (card) card.classList.add('pk-default'); pkSignIn(true); return; }
   pkConditional();
+}
+function pkShowForm(focus) {
+  const card = document.querySelector('.sj-card.pk-default'); if (card) card.classList.remove('pk-default');
+  if (focus) { const em = document.getElementById('ac-email'); if (em) em.focus(); }
 }
 // ---------- add / list / remove ----------
 async function pkAdd(fromOffer) {
@@ -17967,11 +17988,11 @@ async function pkAdd(fromOffer) {
     const cred = await navigator.credentials.create({ publicKey: pkCreate(opts) });
     if (!cred) throw Object.assign(new Error('cancel'), { name: 'NotAllowedError' });
     const d = await pkCall('register_verify', { response: pkJSON(cred) });
-    store.set('pkHere', d.id || 1); store.set('pkNo', null); PK.list = null; PK.note = 'Passkey added. Next time, sign in with ' + pkWord() + '.';
+    store.set('pkHere', d.id || 1); store.set('pkNo', null); PK.list = null; PK.note = pkTitle() + ' sign-in is on. Next time Caravan opens ' + pkWord() + ' for you, no password needed.';
     toast(PK.note); return true;
   } catch (e) {
     const k = pkErr(e);
-    PK.err = k === 'NotAllowedError' ? 'Cancelled. You can add a passkey any time in Settings.' : k === 'InvalidStateError' || k === 'already_added' ? 'This device already has a Caravan passkey.' : k === 'mfa_required' ? 'Finish two-step sign-in first, then add a passkey.' : k === 'too_many' ? 'You already have 10 passkeys. Remove one first.' : 'Couldn’t add a passkey on this device. Try again later.';
+    PK.err = k === 'NotAllowedError' ? 'Cancelled. You can turn on ' + pkWord() + ' any time in Settings.' : k === 'InvalidStateError' || k === 'already_added' ? pkTitle() + ' sign-in is already on for this device.' : k === 'mfa_required' ? 'Finish two-step sign-in first, then turn on ' + pkWord() + '.' : k === 'too_many' ? 'You already have 10 devices set up. Remove one first.' : 'Couldn’t turn on ' + pkWord() + ' on this device. Try again later.';
     if (k === 'InvalidStateError' || k === 'already_added') store.set('pkHere', 1);
     if (fromOffer) toast(PK.err); return false;
   } finally { PK.busy = false; pkPaintSec(); }
@@ -17979,19 +18000,19 @@ async function pkAdd(fromOffer) {
 async function pkLoad() { try { const r = await SITE().from('passkeys').select('id,label,created_at,last_used_at,device_type').order('created_at', { ascending: false }); PK.list = r.error ? [] : r.data || []; } catch (x) { PK.list = []; } pkPaintSec(); }
 const pkDate = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
 function pkSecInner() {
-  if (!pkHas()) return `<p class="pk-dim">This browser can’t use passkeys. Try Safari, Chrome or Edge on a recent phone or computer.</p>`;
+  if (!pkHas()) return `<p class="pk-dim">This browser can’t use Face ID or Touch ID sign-in. Try Safari, Chrome or Edge on a recent phone or computer.</p>`;
   if (PK.list === null) { setTimeout(pkLoad, 0); return `<p class="pk-dim">Loading…</p>`; }
-  return `${PK.list.length ? `<ul class="pk-list">${PK.list.map(p => `<li><div><b>${esc(p.label || 'Passkey')}</b><span>Added ${esc(pkDate(p.created_at))}${p.last_used_at ? ' · last used ' + esc(pkDate(p.last_used_at)) : ' · not used yet'}</span></div><button type="button" class="sp-sec pk-rm" data-pkrm="${esc(p.id)}" aria-label="Remove passkey ${esc(p.label || '')}">Remove</button></li>`).join('')}</ul>` : `<p class="pk-dim">No passkeys yet. Add one to sign in with ${esc(pkWord())} instead of typing your password.</p>`}
-    <button type="button" class="sp-cta pk-add" data-pkadd${PK.busy ? ' disabled aria-busy="true"' : ''}>${PK.busy ? 'Waiting for ' + esc(pkWord()) + '…' : 'Add a passkey on this device'}</button>
+  return `${PK.list.length ? `<ul class="pk-list">${PK.list.map(p => `<li><div><b>${esc(p.label || 'Device')}</b><span>Added ${esc(pkDate(p.created_at))}${p.last_used_at ? ' · last used ' + esc(pkDate(p.last_used_at)) : ' · not used yet'}</span></div><button type="button" class="sp-sec pk-rm" data-pkrm="${esc(p.id)}" aria-label="Remove ${esc(p.label || 'this device')}">Remove</button></li>`).join('')}</ul>` : `<p class="pk-dim">Not on for any device yet. Turn it on to sign in with ${esc(pkWord())} instead of typing your password.</p>`}
+    <button type="button" class="sp-cta pk-add" data-pkadd${PK.busy ? ' disabled aria-busy="true"' : ''}>${PK.busy ? 'Waiting for ' + esc(pkWord()) + '…' : 'Turn on ' + esc(pkWord()) + ' for this device'}</button>
     ${PK.err ? `<p class="pk-msg" role="alert">${esc(PK.err)}</p>` : PK.note ? `<p class="pk-msg ok" role="status">${esc(PK.note)}</p>` : ''}`;
 }
-const pkSec = () => (typeof SITE === 'function' && SITE()) ? `<section class="sheet pk-sec" id="pk-sec" aria-labelledby="pk-sec-h"><div class="pk-head"><h2 id="pk-sec-h">Passkeys</h2><p>Sign in with ${esc(pkWord())}. Your face or fingerprint never leaves your device.</p></div><div id="pk-sec-b">${pkSecInner()}</div></section>` : '';
+const pkSec = () => (typeof SITE === 'function' && SITE()) ? `<section class="sheet pk-sec" id="pk-sec" aria-labelledby="pk-sec-h"><div class="pk-head"><h2 id="pk-sec-h">${esc(pkTitle())} sign-in</h2><p>Sign in with ${esc(pkWord())} instead of your password. Your face or fingerprint never leaves your device.</p></div><div id="pk-sec-b">${pkSecInner()}</div></section>` : '';
 function pkPaintSec() { const b = document.getElementById('pk-sec-b'); if (b) b.innerHTML = pkSecInner(); }
 document.addEventListener('click', async e => {
   const t = e.target.closest && e.target.closest('[data-pkadd],[data-pkrm],[data-pkoffer]'); if (!t) return; e.preventDefault();
   if (t.hasAttribute('data-pkadd')) { const ok = await pkAdd(false); if (ok) { PK.list = null; pkPaintSec(); } return; }
   if (t.dataset.pkrm) { if (!t.dataset.sure) { t.dataset.sure = '1'; t.textContent = 'Tap again to remove'; setTimeout(() => { if (document.body.contains(t)) { delete t.dataset.sure; t.textContent = 'Remove'; } }, 4000); return; }
-    const r = await SITE().from('passkeys').delete().eq('id', t.dataset.pkrm); PK.err = r.error ? 'Couldn’t remove it. Try again.' : ''; PK.note = r.error ? '' : 'Passkey removed. Also delete it from your device’s password settings if you like.';
+    const r = await SITE().from('passkeys').delete().eq('id', t.dataset.pkrm); PK.err = r.error ? 'Couldn’t remove it. Try again.' : ''; PK.note = r.error ? '' : 'Removed. That device signs in with your password again. (You can also delete “Caravan” from its Passwords settings.)';
     if (!r.error && String(store.get('pkHere', '')) === t.dataset.pkrm) store.set('pkHere', null); PK.list = null; pkPaintSec(); return; }
   const k = t.dataset.pkoffer, bar = document.getElementById('pk-offer');
   if (k === 'no') { store.set('pkNo', Date.now()); if (bar) bar.remove(); return; }
@@ -18004,7 +18025,7 @@ async function pkOfferMaybe() {
   store.set('pkOfferDue', false);
   if (store.get('pkHere', null) || store.get('pkNo', null) || !(await pkPlatform())) return;
   const bar = document.createElement('div'); bar.id = 'pk-offer'; bar.className = 'pk-offer'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Faster sign-in');
-  bar.innerHTML = `${pkIcon()}<p><b>Use ${esc(pkWord())} next time?</b><span>Sign in with a passkey instead of your password.</span></p><div class="pk-oacts"><button type="button" class="pk-ono" data-pkoffer="no">Not now</button><button type="button" class="pk-oyes" data-pkoffer="yes">Set up</button></div>`;
+  bar.innerHTML = `${pkIcon()}<p><b>Use ${esc(pkWord())} next time?</b><span>Skip the password: Caravan opens ${esc(pkWord())} when you sign in.</span></p><div class="pk-oacts"><button type="button" class="pk-ono" data-pkoffer="no">Not now</button><button type="button" class="pk-oyes" data-pkoffer="yes">Set up</button></div>`;
   document.body.appendChild(bar);
 }
 addEventListener('hashchange', () => setTimeout(pkOfferMaybe, 900));
@@ -18099,7 +18120,7 @@ function account(mode) {
     <div class="sj-top"><a class="sj-back" href="#welcome" aria-label="Back">${spSvg('chevron-left', 20)}</a><a class="sp-word" href="#welcome">Caravan<span>.</span></a></div>
     <h1 id="sj-h">Welcome back</h1>
     <p class="sj-sub">Sign in to pick up where you left off.</p>${acJoinedNote()}
-    <div class="pk-row" id="pk-row" hidden><button type="button" class="pk-btn" id="pk-go">${pkIcon()}<span>Sign in with a passkey</span></button><div class="ac-or pk-or" role="separator"><span>or use your email</span></div></div><p class="pk-msg" id="pk-msg" role="status" aria-live="polite"></p>
+    <div class="pk-row" id="pk-row" hidden><button type="button" class="pk-btn" id="pk-go">${pkIcon()}<span>Sign in with Face ID</span></button><div class="ac-or pk-or" role="separator"><span>or use your email</span></div><button type="button" class="pk-alt" id="pk-alt">Use email and password instead</button></div><p class="pk-msg" id="pk-msg" role="status" aria-live="polite"></p>
     <form id="acct" method="post" novalidate autocomplete="on">
       <div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" name="email" type="email" autocomplete="username webauthn" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="you@school.edu"></div>
       <div class="sj-f"><div class="sj-lrow"><label for="ac-pw">Password</label><a class="sj-link sj-forgot" href="#reset">Forgot password?</a></div>
