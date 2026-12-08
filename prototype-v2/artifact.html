@@ -16201,6 +16201,52 @@ html body :is(.sj-go, #ac-go, [data-authcta]) .sj-spin:not(#_x):not(#_y){border-
 .rp-row{display:flex;gap:8px;flex-wrap:wrap}
 .rp-msg{margin:0;font-size:12.5px;min-height:1em}
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-restaurant-coupons.css */
+/* Pass 215 (Dec 8, 2026, Raj): the restaurant's live deal inside its card + "Deals near you" at the top of Food.
+   Neutral system: #FFFFFF surface, #F8FAFC wash, #0F172A text, #475569 secondary, 1px #E2E8F0 borders. */
+:root{--rc-ink:#0F172A;--rc-mute:#475569;--rc-line:#E2E8F0;--rc-wash:#F8FAFC}
+.rp-cpn{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px;padding:10px;border-radius:12px;border:1px solid var(--rc-line);background:#FFFFFF;color:var(--rc-ink)!important;text-align:left;min-width:0}
+.rp-cpn *{color:inherit}
+.rp-cname{font:800 13px/1.2 "Plus Jakarta Sans","Inter","Figtree",system-ui,sans-serif;color:var(--rc-ink)!important}
+.rp-cmain{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.rp-cimg{position:relative;flex:0 0 72px;width:72px;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:var(--rc-wash)}
+.rp-cimg img{width:100%;height:100%;object-fit:cover;display:block}
+.rp-cimgtag{position:absolute;left:0;right:0;bottom:0;padding:2px 4px;font:600 8.5px/1.2 system-ui,sans-serif;background:rgba(15,23,42,.72);color:#FFFFFF!important;text-align:center}
+.rp-ctext{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-width:0}
+.rp-ctitle{font:700 14px/1.3 "Plus Jakarta Sans","Inter","Figtree",system-ui,sans-serif;color:var(--rc-ink)!important}
+.rp-pills{display:flex;flex-wrap:wrap;gap:6px}
+.rp-pill{display:inline-flex;align-items:center;min-height:22px;padding:2px 9px;border-radius:999px;font:600 11.5px/1.2 "Plus Jakarta Sans","Inter","Figtree",system-ui,sans-serif;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--rc-line);background:var(--rc-wash);color:var(--rc-ink)!important}
+.rp-pill.save{background:var(--rc-ink);border-color:var(--rc-ink);color:#FFFFFF!important;font-weight:800;letter-spacing:.02em}
+.rp-pill.item{background:#FFFFFF}
+.rp-pill.total{background:#FFFFFF;border-color:var(--rc-ink);font-weight:800;font-variant-numeric:tabular-nums}
+.rp-ccode{display:inline-flex;align-items:center;gap:6px}
+.rp-clab{font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--rc-mute)!important}
+.rp-ccode code{font:800 14px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;padding:4px 8px;border-radius:6px;border:1.5px dashed var(--rc-ink)}
+.rp-cexp{font-size:12px;color:var(--rc-mute)!important}
+.rp-cqr{flex:0 0 96px;width:96px;background:#FFFFFF;border-radius:6px;line-height:0}
+.rp-cqr:empty{min-height:96px;background:var(--rc-wash)}
+.rp-cqr svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
+.rp-cterms{display:block;padding-top:8px;border-top:1px solid var(--rc-line);font-size:11.5px;line-height:1.45;color:var(--rc-mute)!important}
+.rp-cmore,.rp-csrc{font-weight:700;color:var(--rc-ink)!important}
+/* Deals near you */
+.rp-top{margin:4px 0 18px}
+.rp-top[hidden]{display:none}
+.rp-toph{margin:0 0 10px;font:800 18px/1.2 "Plus Jakarta Sans","Inter","Figtree",system-ui,sans-serif}
+.rp-toph .num{font-weight:600;opacity:.6;margin-left:4px;font-size:14px}
+.rp-toprail{list-style:none;margin:0;padding:0 0 6px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(300px,360px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+.rp-toprail>li{scroll-snap-align:start;display:flex}
+.rp-toprail .rp-cpn{margin:0;flex:1}
+@media (max-width:480px){.rp-toprail{grid-auto-columns:86%}.rp-cqr{flex-basis:84px;width:84px}.rp-cimg{flex-basis:60px;width:60px}}
+/* Pass 215: no white bar across the bottom of photos. The photo credit (Wikimedia licence / Google photographer, required
+   by their terms) is now a small round "i" in the corner; hover, focus or tap shows the full credit in a dark label. */
+html body .dfd-credit:not(#_x):not(#_y):not(#_z){position:absolute!important;right:8px!important;bottom:8px!important;left:auto!important;z-index:3!important;
+  width:22px!important;height:22px!important;max-width:22px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:999px!important;
+  background:rgba(17,24,39,.6)!important;color:transparent!important;font-size:0!important;line-height:0!important;overflow:hidden!important;white-space:nowrap!important;box-shadow:none!important;text-decoration:none!important}
+html body .dfd-credit:not(#_x):not(#_y):not(#_z)::before{content:"i";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font:700 12px/1 Georgia,"Times New Roman",serif}
+html body .dfd-credit:not(#_x):not(#_y):not(#_z):is(:hover,:focus-visible,:active){width:auto!important;max-width:calc(100% - 16px)!important;height:auto!important;padding:4px 8px!important;border-radius:6px!important;
+  background:rgba(17,24,39,.88)!important;color:#F9FAFB!important;font:500 10.5px/1.35 "Figtree",system-ui,sans-serif!important;text-overflow:ellipsis!important}
+html body .dfd-credit:not(#_x):not(#_y):not(#_z):is(:hover,:focus-visible,:active)::before{content:none}
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -16784,6 +16830,7 @@ const darkOnSignIn = () => { try { if (window.caravanTheme) caravanTheme.set('da
 // server, and on this device even when offline), removes the saved session from storage, clears this member's data on
 // the device, and reloads on the log-in screen, so a reload or a new tab never signs them back in by itself.
 async function caravanSignOut(msg) {
+  try { if (navigator.credentials && navigator.credentials.preventSilentAccess) navigator.credentials.preventSilentAccess(); } catch (x) {}   // Pass 215: no silent sign-in right after Log out
   try { memberReset(); } catch (x) {} try { SP.menu = false; } catch (x) {}
   S.loggedIn = false; try { store.set('loggedIn', false); save(); } catch (x) {}
   const sb = typeof SITE === 'function' ? SITE() : null;
@@ -17742,18 +17789,21 @@ async function siteJoin(email, p, err, fullName) {
     if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { err.innerHTML = 'There’s already a Caravan account for this email. <a href="#login">Log in</a> with your password, or with the Google button if you signed up with Google.'; return; }
     const prof = S.origin ? acProfile() : null;
     S.account = { email, name: nm, created: new Date().toISOString(), langs: [], about: '', looking: [], profile: prof, uid: data.user ? data.user.id : null, tourDue: true };
-    if (data.session) { await sbSignedIn(data.user); await sbPushNow(); store.set('joined', null); save(); toast('Welcome to Caravan, ' + (S.account.name || 'friend') + '.'); location.hash = !setupDone() ? '#start' : (S.after || '#home'); S.after = null; return; }   // Pass 211 (Dec 7, 2026, Raj): new accounts go straight into the app; the session is kept (was: signed out to Log in, Dec 2)
+    if (data.session) { acRemember(email, p); await sbSignedIn(data.user); await sbPushNow(); store.set('joined', null); save(); toast('Welcome to Caravan, ' + (S.account.name || 'friend') + '.'); location.hash = !setupDone() ? '#start' : (S.after || '#home'); S.after = null; return; }   // Pass 211 (Dec 7, 2026, Raj): new accounts go straight into the app; the session is kept (was: signed out to Log in, Dec 2)
     S.loggedIn = false; save();   // email confirmation is on: they confirm, then log in on any device
     const box = $('#acct'); box.innerHTML = `<div class="sheet" role="status" style="display:flex;flex-direction:column;gap:10px"><b style="font-size:1.25rem">Check your email</b><p style="margin:0">We sent a link to <b>${esc(email)}</b>. Open it to confirm your account, then log in.</p><a class="btn" href="#login">Go to log in</a></div>`;
   } catch (x) { err.textContent = 'Couldn’t reach Caravan. Check your internet connection and try again.'; }
   finally { if (document.body.contains(go)) { go.disabled = false; go.textContent = 'Create account'; } }
+}
+function acRemember(email, p) {   // Pass 215: ask the browser's password manager to save the sign-in (Caravan keeps no password)
+  try { if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) navigator.credentials.store(new PasswordCredential({ id: email, password: p, name: email })).catch(() => {}); } catch (x) {}
 }
 async function siteLogin(email, p, err) {
   const sb = SITE(), go = $('#ac-go'); go.disabled = true; go.innerHTML = '<span class="sj-spin" aria-hidden="true"></span>Signing in…';
   try {
     const { data, error } = await sb.auth.signInWithPassword({ email, password: p });
     if (error) { err.innerHTML = /confirm/i.test(error.message) ? 'Confirm your email first: open the link we sent to ' + esc(email) + ', then log in.' : 'That email and password don’t match a Caravan account. If you signed up with Google or Apple, use that button below. New here? <a href="#start">Create an account</a>.'; $('#ac-pw').select(); return; }
-    await sbSignedIn(data.user); store.set('joined', null); toast('Welcome back, ' + S.account.name + '.');
+    await sbSignedIn(data.user); store.set('joined', null); acRemember(email, p); toast('Welcome back, ' + S.account.name + '.');
     location.hash = !setupDone() ? '#start' : (S.after || '#home'); S.after = null;
   } catch (x) { err.textContent = 'Couldn’t reach Caravan. Check your internet connection and try again.'; }
   finally { if (document.body.contains(go)) { go.disabled = false; go.textContent = 'Sign in'; } }
@@ -17866,9 +17916,9 @@ function account(mode) {
     <h1 id="sj-h">Welcome back</h1>
     <p class="sj-sub">Sign in to pick up where you left off.</p>${acJoinedNote()}
     <form id="acct" novalidate autocomplete="on">
-      <div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" readonly required placeholder="you@school.edu"></div>
+      <div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="you@school.edu"></div>
       <div class="sj-f"><div class="sj-lrow"><label for="ac-pw">Password</label><a class="sj-link sj-forgot" href="#reset">Forgot password?</a></div>
-        <div class="sj-pw"><input id="ac-pw" name="password" type="password" autocomplete="current-password" readonly required placeholder="Your password"><button type="button" class="sj-eye" id="ac-show" aria-pressed="false" aria-label="Show password">${spSvg('eye', 18)}</button></div></div>
+        <div class="sj-pw"><input id="ac-pw" name="password" type="password" autocomplete="current-password" required placeholder="Your password"><button type="button" class="sj-eye" id="ac-show" aria-pressed="false" aria-label="Show password">${spSvg('eye', 18)}</button></div></div>
       <p class="sj-err" id="ac-err" role="alert"></p>
       <button class="sp-cta big sj-go" type="submit" id="ac-go">Sign in</button>
     </form>
@@ -17883,11 +17933,11 @@ function account(mode) {
       <h2>${join ? 'Create your account' : 'Welcome back'}</h2>${join ? '' : acJoinedNote()}
       
       ${join ? acTrip(o, c, a) : ''}
-      <form id="acct" novalidate autocomplete="off" style="display:flex;flex-direction:column;gap:16px">
-        <label class="field" for="ac-email">Email<input id="ac-email" name="cv-e-${Date.now().toString(36)}" type="email" autocomplete="off" readonly data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" autocapitalize="off" spellcheck="false" inputmode="email" required placeholder="you@example.com" value=""></label>
-        <div class="field"><label for="ac-pw">Password</label><div class="pw"><input id="ac-pw" name="cv-p-${Date.now().toString(36)}" type="password" autocomplete="${join ? 'new-password' : 'off'}" readonly data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" required minlength="8" placeholder="${join ? 'At least 8 characters' : 'Your password'}"><button type="button" id="ac-show" aria-controls="ac-pw" aria-pressed="false">Show</button></div>
+      <form id="acct" novalidate autocomplete="on" style="display:flex;flex-direction:column;gap:16px">
+        <label class="field" for="ac-email">Email<input id="ac-email" name="email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="email" required placeholder="you@example.com" value=""></label>
+        <div class="field"><label for="ac-pw">Password</label><div class="pw"><input id="ac-pw" name="password" type="password" autocomplete="${join ? 'new-password' : 'current-password'}" required minlength="8" placeholder="${join ? 'At least 8 characters' : 'Your password'}"><button type="button" id="ac-show" aria-controls="ac-pw" aria-pressed="false">Show</button></div>
           ${join ? '<ul class="ac-rules" id="ac-rules" aria-live="polite"><li data-r="len">8 or more characters</li><li data-r="let">A letter</li><li data-r="num">A number</li></ul>' : '<a class="ac-forgot" href="#reset">Forgot password?</a>'}</div>
-        ${join ? `<label class="field" for="ac-pw2">Confirm password<input id="ac-pw2" name="cv-q-${Date.now().toString(36)}" type="password" autocomplete="new-password" readonly data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" required placeholder="Type it again"><span class="hint" id="ac-match"></span></label>` : ''}
+        ${join ? `<label class="field" for="ac-pw2">Confirm password<input id="ac-pw2" name="password-confirm" type="password" autocomplete="new-password" required placeholder="Type it again"><span class="hint" id="ac-match"></span></label>` : ''}
         <p class="field"><span class="err" id="ac-err" role="alert"></span></p>
         <button class="btn" type="submit" id="ac-go">${join ? 'Create account' : 'Log in'}</button>
       </form>
@@ -17936,16 +17986,14 @@ function account(mode) {
       document.querySelectorAll('#ac-rules li').forEach(li => li.classList.toggle('ok', ok[li.dataset.r]));
       const m = $('#ac-match'); m.textContent = !v2 ? '' : v2 === v ? 'Passwords match.' : 'Doesn’t match yet.'; m.className = 'hint' + (v2 ? (v2 === v ? ' ok' : ' no') : ''); err.textContent = ''; };
     pw.addEventListener('input', rules); $('#ac-pw2').addEventListener('input', rules); }
-  const typed = new Set(); AF.forEach(q => { const i = $(q); i.value = ''; i.addEventListener('keydown', () => typed.add(q)); i.addEventListener('paste', () => typed.add(q)); });
-  // Nov 24, 2026: never show saved credentials pre-filled. Fields start readonly (browsers and password managers don't autofill
-  // those) and unlock the moment the member taps, clicks or tabs in. Anything filled in before that is cleared.
-  let progFocus = false; const touched = new Set(), wipe = () => AF.forEach(q => { const i = document.querySelector(q); if (i && !typed.has(q) && !touched.has(q)) i.value = ''; });
-  AF.forEach(q => { const i = $(q), open = () => { if (!progFocus) touched.add(q); i.removeAttribute('readonly'); };
-    i.addEventListener('pointerdown', open); i.addEventListener('touchstart', open, { passive: true }); i.addEventListener('focus', open);
-    i.addEventListener('animationstart', e => { if (e.animationName === 'cv-autofill' && !typed.has(q) && !touched.has(q)) setTimeout(() => { i.value = ''; }, 0); }); });
-  [120, 600, 1500, 3000].forEach(ms => setTimeout(wipe, ms));   // clear anything a password manager drops in
-  window.addEventListener('pageshow', e => { if (e.persisted) { typed.clear(); touched.clear(); AF.forEach(q => { const i = document.querySelector(q); if (i) { i.value = ''; i.setAttribute('readonly', ''); } }); } }, { once: true });
-  if (matchMedia('(pointer: fine)').matches) { progFocus = true; $('#ac-email').focus(); progFocus = false; }   // desktop: ready to type (focus unlocks it); phones: no keyboard pop-up, no autofill sheet
+  // Pass 215 (Dec 8, 2026, Raj): remember members' sign-in. The fields are plain email / password fields again, so the browser's
+  // own password manager (Chrome, Safari / iCloud Keychain, Edge, Firefox, 1Password…) offers to save them and fills them next
+  // time. Caravan itself never stores a password: the browser keeps it, and the Supabase session keeps members signed in.
+  AF.forEach(q => { const i = $(q); if (i) i.removeAttribute('readonly'); });
+  if (!join && window.PasswordCredential && navigator.credentials) navigator.credentials.get({ password: true, mediation: 'optional' }).then(cr => {
+    if (!cr || cr.type !== 'password' || !document.body.contains(pw) || $('#ac-email').value || pw.value) return;
+    $('#ac-email').value = cr.id; pw.value = cr.password; const f = $('#acct'); if (f && f.requestSubmit) f.requestSubmit(); }).catch(() => {});
+  if (matchMedia('(pointer: fine)').matches) $('#ac-email').focus();
 }
 const LOOKING = ['Language exchange', 'New friends', 'Job advice', 'Cooking together', 'Sports', 'Mentoring', 'Faith community', 'Nightlife'];
 function profile() {
@@ -27266,14 +27314,16 @@ function rpDecorate(force) {   // the "N deals" badge on restaurant cards
     const k = el.getAttribute('data-rpkey'), L = RP.map[k];
     if (L === undefined) { need.push(k); return; }
     let b = el.querySelector(':scope .rp-badge');
-    if (!L.length) { if (b) b.remove(); return; }
+    if (!L.length) { if (b) b.remove(); rpCouponFor(el, L); return; }
     if (!b) { b = document.createElement('span'); b.className = 'rp-badge'; (el.querySelector('.fc-media, .dfd-m') || el).appendChild(b); }
     b.textContent = L.length === 1 ? '1 deal' : L.length + ' deals'; b.setAttribute('aria-label', L.length + (L.length === 1 ? ' active deal' : ' active deals'));
+    rpCouponFor(el, L);   // Pass 215: the deal itself, inside the card
   });
   document.querySelectorAll('[data-rpdrawer]:not([data-rpdone])').forEach(sec => rpPaintDrawer(sec));
+  document.querySelectorAll('[data-rptop]:not([data-rpdone])').forEach(sec => rpPaintTop(sec));   // Pass 215
   if (need.length && !RP.off) { clearTimeout(rpDecorate.t); rpDecorate.t = setTimeout(() => rpLoad(need), 120); }
 }
-new MutationObserver(() => { cancelAnimationFrame(rpDecorate.r); rpDecorate.r = requestAnimationFrame(() => { if (document.querySelector('[data-rpkey], [data-rpdrawer]:not([data-rpdone])')) rpDecorate(); }); }).observe(document.body, { childList: true, subtree: true });
+new MutationObserver(() => { cancelAnimationFrame(rpDecorate.r); rpDecorate.r = requestAnimationFrame(() => { if (document.querySelector('[data-rpkey], [data-rpdrawer]:not([data-rpdone]), [data-rptop]:not([data-rpdone])')) rpDecorate(); }); }).observe(document.body, { childList: true, subtree: true });
 function rpQrLib() {   // qrcode-generator 1.4.4 (MIT), loaded only when a QR is shown
   if (window.qrcode) return Promise.resolve(window.qrcode);
   return RP.qrLib || (RP.qrLib = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; sc.async = true; sc.crossOrigin = 'anonymous';
@@ -27322,6 +27372,85 @@ document.addEventListener('submit', async e => {
   if (r.error) { msg.textContent = r.error.message; return; }
   msg.textContent = 'Deal added.'; f.reset(); delete RP.at[key]; delete RP.map[key]; await rpLoad([key]); sec.removeAttribute('data-rpdone'); rpPaintDrawer(sec);
 }, true);
+// ===== Pass 215 (Dec 8, 2026, Raj): restaurant deals inside the card + "Deals near you" at the top of Food =====
+// Only real deals from restaurant_promos (scanned from a restaurant's own site / Instagram, or added by the Caravan team).
+// No deal -> no block and no row. Deal value pills come from the deal's own words: % off / $ off / BOGO / free, the item,
+// and a total only when the deal states it (or states the regular price, so it can be worked out).
+function rpClean(s) { return String(s || '').replace(/https?:\/\/\S+/g, ' ').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, ' ').replace(/\s+/g, ' ').trim(); }
+function rpDeal(text) {
+  const t = rpClean(text), o = {};
+  let m = /\b(\d{1,2})\s?%\s?(?:off|discount|savings?)\b|\bsave\s(\d{1,2})\s?%/i.exec(t); if (m) o.pct = +(m[1] || m[2]);
+  m = /\$\s?(\d{1,3}(?:\.\d\d)?)\s?off\b/i.exec(t); if (m) o.off = +m[1];
+  if (/\b(?:bogo|buy one,? get one)\b/i.test(t)) o.bogo = true;
+  const BAD = /^(everything|entire|order|orders|purchase|purchases|total|bill|check|menu|item|items|students?|you|it|them|food|all|any|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|today|tonight|weekdays?|weekends?|dine[- ]in|takeout|pickup|delivery)$/i;
+  const STOP = '(?=\\s+(?:with|when|for|until|through|thru|at|on|every|this|today|tonight|before|after|if|and|valid|using|all|during)\\b|[.,!;:)]|$)', W = "[a-z][a-z'&-]*", P = W + '(?:\\s+' + W + '){0,3}?';
+  const C = [
+    o.bogo && new RegExp('\\b(?:bogo|buy one,? get one(?: free)?)\\s+(?:on\\s+)?(?:(?:any|all|a|an|our|select)\\s+)?(' + P + ')' + STOP, 'i'),
+    new RegExp('\\boff\\s+(?:(?:any|all|a|an|your|one|the|our|every|each|select|regular|large|small|medium)\\s+)*(' + P + ')' + STOP, 'i'),
+    new RegExp("(?:^|[.!]\\s+)(?:(?:get|save|enjoy|take|students? get)\\s+)?([A-Za-z][a-z'&-]*(?:\\s+[A-Za-z][a-z'&-]*){0,3})\\s*(?:[:–—-]\\s*)?(?:\\d{1,2}\\s?%|\\$\\s?\\d{1,3}(?:\\.\\d\\d)?)\\s?off\\b", 'i'),
+    new RegExp('\\bfree\\s+((?!(?:with|for|when|delivery|shipping|wifi|parking|entry|admission)\\b)' + W + '(?:\\s+' + W + '){0,2}?)' + STOP, 'i'),
+  ].filter(Boolean);
+  for (const re of C) { const x = re.exec(t); if (x && x[1] && !BAD.test(x[1].trim()) && !/^(get|save|enjoy|take|use|code|students?|up to)\b/i.test(x[1].trim())) { o.item = x[1].trim().replace(/\b\w/g, c => c.toUpperCase()); break; } }
+  m = /\b(?:for|only|just|now|total(?: of)?|all for)\s+\$\s?(\d{1,3}(?:\.\d\d)?)\b(?!\s?off)/i.exec(t); if (m) o.total = +m[1];
+  if (o.total == null) { m = /\b(?:reg(?:ular(?:ly)?)?\.?|was|normally|usually|originally)\s+(?:priced\s+(?:at\s+)?)?\$\s?(\d{1,3}(?:\.\d\d)?)/i.exec(t);
+    if (m) { const was = +m[1]; if (o.pct) o.total = Math.round(was * (100 - o.pct)) / 100; else if (o.off && o.off < was) o.total = Math.round((was - o.off) * 100) / 100; } }
+  if (o.item && !o.pct && !o.off && !o.bogo && o.total == null && /\bfree\s/i.test(t)) o.free = true;
+  return o;
+}
+function rpPills(p) {
+  const txt = [p.title, p.terms].filter(Boolean).join('. '), o = rpDeal(txt), P = [];
+  if (o.pct) P.push(['save', o.pct + '% OFF']); else if (o.off) P.push(['save', '$' + o.off + ' OFF']); else if (o.bogo) P.push(['save', 'BOGO']); else if (o.free) P.push(['save', 'FREE']);
+  if (o.item) P.push(['item', 'Item: ' + o.item]);
+  if (o.total != null) P.push(['total', 'Total: $' + o.total.toFixed(2)]);
+  if (/\b(?:student id|valid (?:school |student |college )?id|buzzcard|\.edu|students?)\b/i.test(txt)) P.push(['demo', 'Valid Student ID']);
+  return { o, html: P.length ? `<span class="rp-pills" role="list">${P.map(x => `<span class="rp-pill ${x[0]}" role="listitem">${esc(x[1])}</span>`).join('')}</span>` : '' };
+}
+function rpBest(L) { const sc = p => (p.code ? 4 : 0) + ((rpDeal(p.title).pct || 0) / 100); return (L || []).slice().sort((a, b) => sc(b) - sc(a) || (Date.parse(b.last_seen_at || b.last_checked_at || 0) - Date.parse(a.last_seen_at || a.last_checked_at || 0)))[0]; }
+function rpCouponHtml(p, more, name) {
+  const pl = rpPills(p), pay = rpPayload(p);
+  const img = pl.o.item && typeof SRV === 'function' && SRV() ? `<span class="rp-cimg"><img src="/api/place-media?dish=${encodeURIComponent(pl.o.item)}" alt="${esc('Representative photo of ' + pl.o.item + ', not from this restaurant')}" loading="lazy" decoding="async" onerror="this.parentNode.remove()"><span class="rp-cimgtag">Representative photo</span></span>` : '';
+  const terms = [p.terms || '', p.expires_at ? 'Ends ' + rpWhen(p.expires_at) + '.' : '', p.media_only ? 'The deal is in the post’s picture or video.' : '', 'Confirm with the restaurant.'].filter(Boolean).join(' ');
+  return `<span class="rp-cpn" data-rpcpn="${esc(p.id)}" role="group" aria-label="${esc('Deal' + (name ? ' at ' + name : '') + ': ' + p.title)}">${name ? `<b class="rp-cname">${esc(name)}</b>` : ''}
+    <span class="rp-cmain">${img}<span class="rp-ctext"><b class="rp-ctitle">${esc(p.title)}</b>${pl.html}
+      ${p.code ? `<span class="rp-ccode"><span class="rp-clab">Code</span><code>${esc(p.code)}</code></span>` : ''}${p.expires_at ? `<span class="rp-cexp">Expires ${esc(rpWhen(p.expires_at))}</span>` : ''}</span>
+      ${pay ? `<span class="rp-cqr" data-rpcqr="${esc(p.id)}" role="img" aria-label="${esc('QR code: ' + pay.replace(/\n/g, ', '))}"></span>` : ''}</span>
+    <span class="rp-cterms">${esc(terms)}${more ? ` <span class="rp-cmore">+${more} more ${more === 1 ? 'deal' : 'deals'}: open the restaurant</span>` : ''}${p.source_url ? ` <span class="rp-csrc">Source: ${esc(RP_SRC[p.source_kind] || 'Website')}</span>` : ''}</span></span>`;
+}
+async function rpPaintCouponQr(box) {
+  if (box.dataset.done) return; box.dataset.done = '1';
+  let p = null; Object.values(RP.map).concat([RP.top || []]).some(L => (p = (L || []).find(x => String(x.id) === box.dataset.rpcqr)));
+  if (!p) return; const pay = rpPayload(p); if (!pay) return;
+  try { const qr = (await rpQrLib())(0, 'M'); qr.addData(pay); qr.make(); box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true }); const s = box.querySelector('svg'); if (s) { s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false'); } }
+  catch (x) { box.remove(); }
+}
+function rpCouponFor(el, L) {
+  const best = rpBest(L), cur = el.querySelector(':scope .rp-cpn');
+  if (!best) { if (cur) cur.remove(); return; }
+  if (cur && cur.dataset.rpcpn === String(best.id)) return;
+  const h = rpCouponHtml(best, L.length - 1); if (cur) cur.outerHTML = h;
+  else { const at = el.querySelector(':scope .fc-f, :scope .fnf-acts'); if (at) at.insertAdjacentHTML('beforebegin', h); else (el.querySelector(':scope .dfd-b') || el).insertAdjacentHTML('beforeend', h); }
+  const q = el.querySelector(':scope .rp-cqr'); if (q) rpPaintCouponQr(q);
+}
+// "Deals near you": every live deal for restaurants in this city, best first, at the top of the Food page
+const rpTopHtml = c => c && c.key ? `<section class="rp-top" data-rptop="${esc(String(c.key).toLowerCase())}" aria-label="Deals near you" hidden></section>` : '';
+async function rpPaintTop(sec) {
+  sec.dataset.rpdone = '1'; const city = sec.dataset.rptop, sb = typeof SITE === 'function' ? SITE() : null; if (!sb || RP.off || !city) return;
+  let rows = (RP.topAt && RP.topCity === city && Date.now() - RP.topAt < 10 * 60e3) ? RP.top : null;
+  if (!rows) {
+    const r = await sb.from('restaurant_promos').select('id,title,code,terms,expires_at,media_only,source_kind,source_url,status,last_checked_at,last_seen_at,restaurants!inner(key,name)')
+      .eq('status', 'active').like('restaurants.key', '%|' + city).order('last_seen_at', { ascending: false }).limit(40).then(x => x, e => ({ error: e }));
+    if (r.error) return;
+    const now = Date.now(); rows = (r.data || []).filter(p => !p.expires_at || Date.parse(p.expires_at) > now).map(p => Object.assign({}, p, { key: p.restaurants.key, name: p.restaurants.name }));
+    RP.top = rows; RP.topAt = Date.now(); RP.topCity = city;
+    const by = {}; rows.forEach(p => { (by[p.key] = by[p.key] || []).push(p); }); Object.keys(by).forEach(k => { if (!RP.map[k]) { RP.map[k] = by[k]; RP.at[k] = Date.now(); } });
+  }
+  if (!document.body.contains(sec)) return;
+  const by = {}; rows.forEach(p => { (by[p.key] = by[p.key] || []).push(p); });
+  const best = Object.keys(by).map(k => ({ p: rpBest(by[k]), n: by[k].length })).sort((a, b) => (!!b.p.code - !!a.p.code) || ((rpDeal(b.p.title).pct || 0) - (rpDeal(a.p.title).pct || 0)));
+  if (!best.length) { sec.hidden = true; sec.innerHTML = ''; return; }
+  sec.innerHTML = `<h2 class="rp-toph">Deals near you <span class="num">${best.length}</span></h2><ul class="rp-toprail" role="list">${best.slice(0, 12).map(b => `<li>${rpCouponHtml(b.p, b.n - 1, b.p.name)}</li>`).join('')}</ul>`;
+  sec.hidden = false; sec.querySelectorAll('.rp-cqr').forEach(rpPaintCouponQr);
+}
 function fcFoodMedia(o) {
   const it = { source: 'place', title: o.name, tags: [], extra: { order: o.order || '', cuisine: o.cuisine || '', kind: o.kind || 'r', city: o.city || '' } };
   const type = dfdFoodType(it).replace('class="dfd-ni dfd-type', 'class="dfd-ni dfd-type fc-type');
@@ -27785,7 +27914,7 @@ function spFoodView() {
     ${FNF.ok !== false && !SP.fpkPerks ? '' : (() => { const CB = cbParts('food', B.concat(B2)), act = (SP.fdp !== 'all' ? [[SP.fdp === 'food' ? 'Food' : 'Nightlife', 'data-spfdp="all"']] : []).concat(Object.keys(SP_FDX).filter(on).map(k => [SP_FDX[k], `data-spfd2="${k}"`]), SP.fpkPerks ? [] : CB.act);   // Pass 109: compact bar
       return cbBar({ p: 'food', k: SP.fpkPerks ? '' : 'fq', pills: `<span class="sp-seg cb-seg" role="group" aria-label="Food or nightlife">${seg}</span>` + fpkPerksPill() + (SP.fpkPerks ? '' : CB.pills), panel: SP.fpkPerks ? '' : CB.panel, act, n: CB.n, menu: true, count: SP.fpkPerks ? null : total, wide: spWideCtl() }); })()}
     ${SP.fpkPerks || FNF.ok !== false ? '' : spCountLine(total, 'spot', active ? label : '', 'fd')}
-    <div class="sp-scroll"><div class="sp-rows">${SP.fpkPerks ? fpkPerksView(c) : FNF.ok !== false ? fnfView(c) : spSavedRail() + none + curated + nearH}${SP.fpkPerks || FNF.ok !== false ? '' : !L.length && !near.length ? nfEmpty('food') || spEmpty(active ? 'No spots match these filters' : 'No spots yet', active ? 'Turn a filter off or reset to see everything.' : 'Pick a city in your profile to see curated picks.', 'fd') : ''}</div></div></div>`;
+    <div class="sp-scroll"><div class="sp-rows">${SP.fpkPerks ? '' : rpTopHtml(c)}${SP.fpkPerks ? fpkPerksView(c) : FNF.ok !== false ? fnfView(c) : spSavedRail() + none + curated + nearH}${SP.fpkPerks || FNF.ok !== false ? '' : !L.length && !near.length ? nfEmpty('food') || spEmpty(active ? 'No spots match these filters' : 'No spots yet', active ? 'Turn a filter off or reset to see everything.' : 'Pick a city in your profile to see curated picks.', 'fd') : ''}</div></div></div>`;
 }
 // ===== Pass 201 (Dec 7, 2026, Raj): Food & Nightlife Discovery Feed (the Food page) =====
 // Same engine as Discover (feed_items + discover_feed with p_scope 'food'). No "Picked for you". Icons for this page are
