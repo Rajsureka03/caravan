@@ -17681,9 +17681,9 @@ function joinNew() {
     <div class="sj-top"><a class="sj-back" href="#welcome" aria-label="Back">${spSvg('chevron-left', 20)}</a><a class="sp-word" href="#welcome">Caravan<span>.</span></a></div>
     <h1 id="sj-h">Create your account</h1>
     <p class="sj-sub">Find events, jobs, deals and people from home near you.</p>
-    <form id="acct" novalidate autocomplete="on">
+    <form id="acct" method="post" novalidate autocomplete="on">
       <div class="sj-f"><label for="ac-name">Full name</label><input id="ac-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="80" required placeholder="Your name"></div>
-      <div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="you@school.edu"></div>
+      <div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="you@school.edu"></div>
       <div class="sj-f"><label for="ac-pw">Password</label><div class="sj-pw"><input id="ac-pw" name="new-password" type="password" autocomplete="new-password" minlength="8" required placeholder="8+ characters with a number" aria-describedby="ac-pwh"><button type="button" class="sj-eye" id="ac-show" aria-pressed="false" aria-label="Show password">${spSvg('eye', 18)}</button></div>
         <p class="sj-hint" id="ac-pwh"><span data-r="len">8+ characters</span> · <span data-r="let">a letter</span> · <span data-r="num">a number</span></p></div>
       <p class="sj-err" id="ac-err" role="alert"></p>
@@ -17915,7 +17915,7 @@ function account(mode) {
     <div class="sj-top"><a class="sj-back" href="#welcome" aria-label="Back">${spSvg('chevron-left', 20)}</a><a class="sp-word" href="#welcome">Caravan<span>.</span></a></div>
     <h1 id="sj-h">Welcome back</h1>
     <p class="sj-sub">Sign in to pick up where you left off.</p>${acJoinedNote()}
-    <form id="acct" novalidate autocomplete="on">
+    <form id="acct" method="post" novalidate autocomplete="on">
       <div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="you@school.edu"></div>
       <div class="sj-f"><div class="sj-lrow"><label for="ac-pw">Password</label><a class="sj-link sj-forgot" href="#reset">Forgot password?</a></div>
         <div class="sj-pw"><input id="ac-pw" name="password" type="password" autocomplete="current-password" required placeholder="Your password"><button type="button" class="sj-eye" id="ac-show" aria-pressed="false" aria-label="Show password">${spSvg('eye', 18)}</button></div></div>
@@ -17933,7 +17933,7 @@ function account(mode) {
       <h2>${join ? 'Create your account' : 'Welcome back'}</h2>${join ? '' : acJoinedNote()}
       
       ${join ? acTrip(o, c, a) : ''}
-      <form id="acct" novalidate autocomplete="on" style="display:flex;flex-direction:column;gap:16px">
+      <form id="acct" method="post" novalidate autocomplete="on" style="display:flex;flex-direction:column;gap:16px">
         <label class="field" for="ac-email">Email<input id="ac-email" name="email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="email" required placeholder="you@example.com" value=""></label>
         <div class="field"><label for="ac-pw">Password</label><div class="pw"><input id="ac-pw" name="password" type="password" autocomplete="${join ? 'new-password' : 'current-password'}" required minlength="8" placeholder="${join ? 'At least 8 characters' : 'Your password'}"><button type="button" id="ac-show" aria-controls="ac-pw" aria-pressed="false">Show</button></div>
           ${join ? '<ul class="ac-rules" id="ac-rules" aria-live="polite"><li data-r="len">8 or more characters</li><li data-r="let">A letter</li><li data-r="num">A number</li></ul>' : '<a class="ac-forgot" href="#reset">Forgot password?</a>'}</div>
@@ -29998,6 +29998,11 @@ addEventListener('hashchange', () => {
 
 // ===== Dec 1, 2026 (Raj): Ask Caravan bottom-left; full screen on phones =====
 const fsStandalone = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches));
+// Pass 216 (Dec 8, 2026, Raj): the installed app (home-screen / installed PWA on iPhone, iPad and Android) keeps members signed in.
+// Ask the browser to keep this app's storage (where the Supabase sign-in lives) instead of clearing it when the phone is low on
+// space. The password itself is never stored by Caravan: iCloud Keychain (iPhone / iPad) and Google Password Manager (Android)
+// save and fill it on the sign-in form, the same as on the web.
+(() => { try { if (fsStandalone() && navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(on => on || navigator.storage.persist()).catch(() => {}); } catch (x) {} })();
 const fsIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const fsBtn2 = () => fsStandalone() ? '' : fsOk() ? fsBtn() : false ? `<button type="button" class="sp-ib sp-fs" data-fshint aria-label="Full screen" title="Full screen">${spSvg(FS_IN, 18)}</button>` : '';
 function fsHint() {
