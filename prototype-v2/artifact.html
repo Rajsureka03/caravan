@@ -16201,54 +16201,6 @@ html body :is(.sj-go, #ac-go, [data-authcta]) .sj-spin:not(#_x):not(#_y){border-
 .rp-row{display:flex;gap:8px;flex-wrap:wrap}
 .rp-msg{margin:0;font-size:12.5px;min-height:1em}
 
-/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-card-digest.css */
-/* Pass 214 (Dec 8, 2026, Raj): card digests (Events, Jobs, Feed) + the restaurant coupon block.
-   Order inside a card: header → pills → Summary & Key takeaways → coupon (restaurants) → campus notices footer.
-   Neutral system: #FFFFFF surface, #F8FAFC wash, #0F172A text, #475569 secondary, 1px #E2E8F0 borders. No gradients. */
-:root{--cd-ink:#0F172A;--cd-mute:#475569;--cd-line:#E2E8F0;--cd-wash:#F8FAFC;--cd-surf:#FFFFFF}
-.cd{display:flex;flex-direction:column;gap:10px;min-width:0}
-.cd-sec:empty{display:none}
-.cd-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0}
-.fc .cd-pills{margin-top:6px}
-.cd-pill,.pill.cd-pill{display:inline-flex;align-items:center;min-height:24px;padding:3px 10px;border-radius:999px;font:600 12px/1.2 "Plus Jakarta Sans","Inter","Figtree",system-ui,sans-serif;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--cd-line);background:var(--cd-wash);color:var(--cd-ink)!important}
-.cd-pill.save{background:var(--cd-ink);border-color:var(--cd-ink);color:#FFFFFF!important;font-weight:800;letter-spacing:.02em}
-.cd-pill.item{background:var(--cd-surf);color:var(--cd-ink)!important}
-.cd-pill.total{background:var(--cd-surf);border-color:var(--cd-ink);font-variant-numeric:tabular-nums;font-weight:800}
-.cd-pill.warn{background:#FEF2F2;border-color:#FECACA;color:#991B1B!important}
-.cd-lab{display:block;margin:0 0 2px;font:700 11px/1.3 "Plus Jakarta Sans","Inter","Figtree",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
-.cd-sum{margin:0;font-size:14.5px;line-height:1.5}
-.cd-takes{margin:0}
-.cd-take{margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.45}
-.cd-take li::marker{color:currentColor}
-.cd-legal{margin:2px 0 0;padding:8px 10px;border-radius:8px;border:1px solid var(--cd-line);background:var(--cd-wash);color:var(--cd-mute)!important;display:flex;flex-direction:column;gap:3px}
-.cd-legal p,.cd-legal span{margin:0;font-size:12px;line-height:1.45;color:var(--cd-mute)!important;display:block}
-.cd-full{margin-top:6px;font-size:13.5px}
-.cd-full summary{cursor:pointer;font-weight:700;opacity:.8}
-.cd-full .spf-body{margin-top:6px}
-.cd-post{margin:4px 0 6px}
-.dfd-cd{margin:4px 0 6px;font-size:13.5px;line-height:1.45;opacity:.9}
-.dfd-b .cd-pills{margin:0 0 8px}
-/* restaurant coupon block (inside the card) */
-.rp-cpn{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px;padding:10px;border-radius:12px;border:1px solid var(--cd-line);background:var(--cd-surf);color:var(--cd-ink)!important;text-align:left}
-.rp-cpn *{color:inherit}
-.rp-cmain{display:flex;gap:10px;align-items:flex-start;min-width:0}
-.rp-cimg{position:relative;flex:0 0 72px;width:72px;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:var(--cd-wash)}
-.rp-cimg img{width:100%;height:100%;object-fit:cover;display:block}
-.rp-cimgtag{position:absolute;left:0;right:0;bottom:0;padding:2px 4px;font:600 8.5px/1.2 system-ui,sans-serif;background:rgba(15,23,42,.72);color:#FFFFFF!important;text-align:center}
-.rp-ctext{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-width:0}
-.rp-ctitle{font:700 14px/1.3 "Plus Jakarta Sans","Inter","Figtree",system-ui,sans-serif;color:var(--cd-ink)!important}
-.rp-ccode{display:inline-flex;align-items:center;gap:6px}
-.rp-clab{font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--cd-mute)!important}
-.rp-ccode code{font:800 14px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;padding:4px 8px;border-radius:6px;border:1.5px dashed var(--cd-ink)}
-.rp-cexp{font-size:12px;color:var(--cd-mute)!important}
-.rp-cqr{flex:0 0 96px;width:96px;padding:0;background:#FFFFFF;border-radius:6px;line-height:0}
-.rp-cqr:empty{min-height:96px;background:var(--cd-wash)}
-.rp-cqr svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
-.rp-cqr svg rect[fill="#ffffff"],.rp-cqr svg rect[fill="white"]{fill:#FFFFFF}
-.rp-cterms{display:block;padding-top:8px;border-top:1px solid var(--cd-line);font-size:11.5px;line-height:1.45;color:var(--cd-mute)!important}
-.rp-cmore{font-weight:700;color:var(--cd-ink)!important}
-@media (max-width:420px){.rp-cqr{flex-basis:84px;width:84px}.rp-cimg{flex-basis:60px;width:60px}}
-
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -27314,10 +27266,9 @@ function rpDecorate(force) {   // the "N deals" badge on restaurant cards
     const k = el.getAttribute('data-rpkey'), L = RP.map[k];
     if (L === undefined) { need.push(k); return; }
     let b = el.querySelector(':scope .rp-badge');
-    if (!L.length) { if (b) b.remove(); rpCouponFor(el, L); return; }
+    if (!L.length) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('span'); b.className = 'rp-badge'; (el.querySelector('.fc-media, .dfd-m') || el).appendChild(b); }
     b.textContent = L.length === 1 ? '1 deal' : L.length + ' deals'; b.setAttribute('aria-label', L.length + (L.length === 1 ? ' active deal' : ' active deals'));
-    rpCouponFor(el, L);   // Pass 214: the coupon block inside the card
   });
   document.querySelectorAll('[data-rpdrawer]:not([data-rpdone])').forEach(sec => rpPaintDrawer(sec));
   if (need.length && !RP.off) { clearTimeout(rpDecorate.t); rpDecorate.t = setTimeout(() => rpLoad(need), 120); }
@@ -27371,176 +27322,6 @@ document.addEventListener('submit', async e => {
   if (r.error) { msg.textContent = r.error.message; return; }
   msg.textContent = 'Deal added.'; f.reset(); delete RP.at[key]; delete RP.map[key]; await rpLoad([key]); sec.removeAttribute('data-rpdone'); rpPaintDrawer(sec);
 }, true);
-// ===== Pass 214 (Dec 8, 2026, Raj): card digests for Events, Jobs, Feed + the restaurant coupon block =====
-// Every event, job and long feed post is read in full (description, fine print, eligibility, pay, schedule, terms) and
-// distilled on the device into: pills (who it's for + deal value), a 1–2 sentence Summary, 2–3 Key takeaways (deadline,
-// pay / stipend, time commitment, prerequisites, cost, food, capacity), and a footer strip that keeps ONLY campus /
-// student disclosures (F-1 / J-1 / CPT / OPT, enrollment & credit hours, 21+ / ID checks, waivers, ADA access, RSO
-// sponsorship, meal plans, promo expiry & student-ID rules). Corporate boilerplate (EEO, E-Verify, cookie / privacy
-// text) and marketing filler are dropped. Nothing is invented: every pill, takeaway and notice is found in the listing's
-// own text or structured fields; when nothing is found the slot is left out.
-const CD = { memo: new Map() };
-function cdClean(s) {
-  return String(s || '').replace(/\r/g, '').replace(/\\([*_~#\[\]()])/g, '$1').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/https?:\/\/\S+/g, ' ')
-    .replace(/[*_~#>`|]+/g, ' ').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, ' ').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').trim();
-}
-const CD_FLUFF = /\b(founded in|since (?:19|20)\d\d|our mission|our vision|we are (?:a|an|the|proud|excited|thrilled|passionate)|we'?re (?:so |very |really |super )?(?:excited|thrilled|proud|passionate|happy)|we are (?:so |very |really )(?:excited|thrilled|proud|happy)|don'?t miss|follow us|like and share|tag (?:a|your) friends?|link in (?:our )?bio|award[- ]winning|world[- ]class|industry[- ]leading|fast[- ]paced|dynamic team|rockstar|ninja|leading provider|cookies?|privacy policy|terms of (?:use|service)|all rights reserved|click here|learn more at|see you there|stay tuned)\b/i;
-const CD_CORP = /(equal (?:employment )?opportunity|\beoe\b|without regard to|protected (?:veteran|status|class)|e-?verify|affirmative action|applicants? with disabilities|reasonable accommodations? (?:during|in|for) (?:the )?(?:application|hiring|recruit|interview)|background check|drug[- ]free workplace|at[- ]will)/i;
-const CD_CAMPUS = /\b(f-?1|j-?1|cpt|opt|stem opt|work authori[sz]ation|i-20|ds-2019|(?:full|part)[- ]time (?:enrollment|student)|enrolled|enrollment|credit hours?|20 hours (?:per|a|\/|each) week|21 ?\+|21 (?:and|or) (?:over|older|up)|must be 21|ages? 21|(?:valid|student|school|college) (?:photo )?id|buzzcard|\.edu email|waivers?|liability|release form|photo release|disability (?:resource|service)s?|accessib\w+|\bada\b|request (?:an )?accommodations?|wheelchair|registered student organi[sz]ations?|\brso\b|student (?:activity|government) (?:fee|association)|sponsored by [^.\n]{0,50}(?:student|association|club|council|union|department)|meal plans?|dining dollars|meal swipes?|expires?|valid (?:through|until|thru)|while supplies last|alcohol|non[- ]refundable)\b/i;
-const CD_MON = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
-const CD_TAKE = [   // [kind filter, regex, formatter] in priority order
-  ['', new RegExp('\\b(?:apply|register|rsvp|sign up|applications?(?: are)? due|deadline(?: to apply)?|submit (?:your )?(?:application|materials))\\b[^.\\n]{0,24}?\\b(?:by|before|due|until|no later than|:)\\s*(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\\s*)?(' + CD_MON + '\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s*20\\d\\d)?|\\d{1,2}\\/\\d{1,2}(?:\\/\\d{2,4})?)', 'i'), m => 'Deadline: ' + m[1]],
-  ['', /(\$\s?\d[\d,]*(?:\.\d{2})?(?:\s?(?:-|–|to)\s?\$?\s?\d[\d,]*(?:\.\d{2})?)?\s?(?:\/|per|an?|each)\s?(?:hour|hr|year|yr|month|mo|week|wk|semester))\b/i, m => 'Pay: ' + m[1].replace(/\s+/g, ' ')],
-  ['', /(?:(\$\s?\d[\d,]*(?:\.\d{2})?)\s+stipend|stipend of\s+(\$\s?\d[\d,]*(?:\.\d{2})?))/i, m => 'Stipend: ' + (m[1] || m[2])],
-  ['', /\b(unpaid|volunteer (?:role|position|opportunity))\b/i, m => m[1][0].toUpperCase() + m[1].slice(1)],
-  ['', /\b(\d{1,2}(?:\s?(?:-|–|to)\s?\d{1,2})?)\s?(?:hours?|hrs?)\s?(?:\/|per|a|each)\s?week\b/i, m => 'Time: ' + m[1].replace(/\s+/g, '') + ' hrs/week'],
-  ['', /\b(\d{1,2}(?:\s?(?:-|–|to)\s?\d{1,2})?)[- ](week|month)s?[- ](?:long )?(program|internship|position|commitment|course|series|fellowship)\b/i, m => 'Length: ' + m[1] + ' ' + m[2] + 's'],
-  ['', /\b(?:must (?:be|have)|requires?|required:|prerequisites?:?|minimum (?:gpa|cumulative gpa) of|gpa of|open only to|only open to)\s+([^.\n;]{6,80})/i, m => 'Requires: ' + cdCut(m[1], 70)],
-  ['ev', /(\$\s?\d+(?:\.\d\d)?)\s?(?:per person|admission|tickets?|entry|cover|to attend)\b/i, m => 'Cost: ' + m[1]],
-  ['', /\b(free (?:food|pizza|lunch|dinner|breakfast|snacks|refreshments|drinks|boba|coffee|t-?shirts?|swag)|(?:food|refreshments|snacks|lunch|dinner|pizza) (?:will be |is |are )?(?:provided|served))\b/i, m => m[1][0].toUpperCase() + m[1].slice(1)],
-  ['', /\b(limited (?:spots|seats|space|capacity)|first \d{1,4} (?:students|people|attendees|guests|registrants)|only \d{1,4} (?:spots|seats))\b/i, m => m[1][0].toUpperCase() + m[1].slice(1)],
-  ['', /\bbring (?:your |a |an )?([a-z][^.\n,;]{2,40})/i, m => 'Bring ' + cdCut(m[1], 40)],
-];
-const CD_PILL = [
-  ['Undergrad', /\bundergrad(?:uate)?s?\b/i], ['Grad Students', /\b(?:grad(?:uate)? students?|master'?s (?:students?|candidates?)|ph\.?d\.? (?:students?|candidates?)|doctoral)\b/i],
-  ['All Majors', /\b(?:all|any) majors?\b|\bno major required\b/i], ['All Students', /\bopen to all (?:[A-Za-z]{2,6} )?students\b|\ball students (?:are )?welcome\b/i], ['On-Campus', /\bon[- ]campus\b/i],
-  ['First-Year', /\b(?:first[- ]years?|freshm[ae]n|incoming students?)\b/i], ['International Students', /\binternational students?\b/i],
-  ['F-1 Eligible', /\b(?:f-?1|cpt|opt)\b[^.\n]{0,40}\b(?:eligible|welcome|accepted|may apply|can apply)\b|\b(?:eligible|open) (?:for|to) (?:f-?1|international|cpt|opt)\b|\bsponsors? (?:h-?1b|visas?)\b|\bvisa sponsorship (?:is )?(?:available|provided)\b/i],
-  ['No visa sponsorship', /\b(?:no|not able to|unable to|will not|won'?t|does not|do not|cannot|can'?t) (?:provide |offer )?(?:visa |immigration )?sponsor|without (?:the need for )?(?:current or future )?(?:visa |employment )?sponsorship|u\.?s\.? citizens? only|must be a u\.?s\.? citizen|security clearance/i],
-  ['21+', /\b21 ?\+|\b(?:21 (?:and|or) (?:over|older|up)|must be 21|ages? 21)\b/i], ['18+', /\b18 ?\+|\bmust be 18\b|\b18 (?:and|or) (?:over|older|up)\b/i],
-  ['Student ID required', /\b(?:(?:valid|student|school|college) (?:photo )?id (?:required|needed|card)|(?:show|bring|present) (?:your |a )?(?:valid )?(?:student |school )?id|buzzcard|with (?:a |your )?(?:valid )?student id|\.edu email)\b/i],
-  ['Free', /\b(?:free (?:admission|entry|event|to attend|for (?:all )?students|and open)|no cost|free of charge|admission is free|no charge)\b/i],
-];
-function cdCut(s, n) { s = String(s || '').replace(/\s+/g, ' ').trim(); if (s.length <= n) return s.replace(/[,;:–—-]+$/, ''); return s.slice(0, n).replace(/\s+\S*$/, '').replace(/[,;:–—-]+$/, '') + '…'; }
-function cdSentences(t) {
-  return cdClean(t).split(/\n+|(?<=[.!?])\s+(?=[A-Z0-9"“(])/).map(s => s.replace(/^[-•*·\d.)\s]+/, '').trim()).filter(s => s.length >= 12 && s.length <= 420);
-}
-// Deal value from text: % off, $ off, the discounted item, and a total only when the text states it (or states the
-// regular price, so the total can be worked out). Never guessed.
-function cdDeal(text) {
-  const t = cdClean(text).replace(/\n/g, ' '), o = {};
-  let m = /\b(\d{1,2})\s?%\s?(?:off|discount|savings?)\b|\bsave\s(\d{1,2})\s?%/i.exec(t); if (m) o.pct = +(m[1] || m[2]);
-  m = /\$\s?(\d{1,3}(?:\.\d\d)?)\s?off\b/i.exec(t); if (m) o.off = +m[1];
-  if (/\b(?:bogo|buy one,? get one)\b/i.test(t)) o.bogo = true;
-  const BAD = /^(everything|entire|order|orders|purchase|purchases|total|bill|check|menu|item|items|students?|you|it|them|food|all|any|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|today|tonight|weekdays?|weekends?|dine[- ]in|takeout|pickup|delivery)$/i;
-  const STOP = '(?=\\s+(?:with|when|for|until|through|thru|at|on|every|this|today|tonight|before|after|if|and|valid|using|all|during)\\b|[.,!;:)]|$)', W = "[a-z][a-z'&-]*", P = W + '(?:\\s+' + W + '){0,3}?';
-  const C = [
-    o.bogo && new RegExp('\\b(?:bogo|buy one,? get one(?: free)?)\\s+(?:on\\s+)?(?:(?:any|all|a|an|our|select)\\s+)?(' + P + ')' + STOP, 'i'),
-    new RegExp('\\boff\\s+(?:(?:any|all|a|an|your|one|the|our|every|each|select|regular|large|small|medium)\\s+)*(' + P + ')' + STOP, 'i'),
-    new RegExp('(?:^|[.!]\\s+)(?:(?:get|save|enjoy|take|students? get)\\s+)?([A-Za-z][a-z\'&-]*(?:\\s+[A-Za-z][a-z\'&-]*){0,3})\\s*(?:[:–—-]\\s*)?(?:\\d{1,2}\\s?%|\\$\\s?\\d{1,3}(?:\\.\\d\\d)?)\\s?off\\b', 'i'),
-    new RegExp('\\bfree\\s+((?!(?:with|for|when|delivery|shipping|wifi|parking|entry|admission)\\b)' + W + '(?:\\s+' + W + '){0,2}?)' + STOP, 'i'),
-  ].filter(Boolean);
-  for (const re of C) { const x = re.exec(t); if (x && x[1] && !BAD.test(x[1].trim()) && !/^(get|save|enjoy|take|use|code|students?|up to)\b/i.test(x[1].trim())) { o.item = x[1].trim().replace(/\b\w/g, c => c.toUpperCase()); break; } }
-  m = /\b(?:for|only|just|now|total(?: of)?|all for)\s+\$\s?(\d{1,3}(?:\.\d\d)?)\b(?!\s?off)/i.exec(t); if (m) o.total = +m[1];
-  if (o.total == null) { m = /\b(?:reg(?:ular(?:ly)?)?\.?|was|normally|usually|originally)\s+(?:priced\s+(?:at\s+)?)?\$\s?(\d{1,3}(?:\.\d\d)?)/i.exec(t);
-    if (m) { const was = +m[1]; if (o.pct) o.total = Math.round(was * (100 - o.pct)) / 100; else if (o.off && o.off < was) o.total = Math.round((was - o.off) * 100) / 100; } }
-  if (/\bfree\b/i.test(t) && o.item && o.total == null && !o.pct && !o.off && !o.bogo && /\bfree\s/i.test(t)) o.free = true;
-  return o;
-}
-function cdDealPills(o, opt) {
-  opt = opt || {}; const P = [];
-  if (o.pct) P.push({ t: o.pct + '% OFF', k: 'save' }); else if (o.off) P.push({ t: '$' + o.off + ' OFF', k: 'save' }); else if (o.bogo) P.push({ t: 'BOGO', k: 'save' }); else if (o.free) P.push({ t: 'FREE', k: 'save' });
-  if (o.item) P.push({ t: 'Item: ' + o.item, k: 'item' });
-  if (o.total != null) P.push({ t: 'Total: $' + o.total.toFixed(2) + (o.total === 0 && opt.freeNote ? ' (' + opt.freeNote + ')' : ''), k: 'total' });
-  return P;
-}
-// kind: 'ev' | 'job' | 'post'. o: { id, text, sumFallback, takes: [structured takeaways], pills: [structured pills], skipPills: [labels already on the card] }
-function cdDigest(kind, o) {
-  const text = cdClean(o.text || ''), key = kind + '|' + (o.id || '') + '|' + text.length + '|' + (o.takes || []).join('/');
-  if (CD.memo.has(key)) return CD.memo.get(key);
-  const S = cdSentences(text), legal = [], body = [];
-  const lg = [];
-  S.forEach((s, i) => { if (CD_CORP.test(s)) return; if (CD_CAMPUS.test(s)) { if (!lg.some(l => l.s === s)) lg.push({ s, i, w: /\b(while supplies last|expires?|valid (?:through|until|thru))\b/i.test(s) && !/\b(f-?1|j-?1|cpt|opt|21|id|waiver|liability|accessib|disabilit|ada|rso|registered student|enroll|credit|meal)/i.test(s) ? 1 : 2 }); return; } if (!CD_FLUFF.test(s)) body.push(s); });
-  lg.sort((a, b) => b.w - a.w || a.i - b.i).slice(0, 3).sort((a, b) => a.i - b.i).forEach(l => legal.push(cdCut(l.s, 170)));
-  let sum = body[0] || '';
-  if (sum && body[1] && sum.length < 110 && sum.length + body[1].length < 230) sum += ' ' + body[1];
-  sum = sum ? cdCut(sum, 230) : (o.sumFallback || '');
-  const flat = text.replace(/\n/g, ' '), takes = [], seenK = new Set();
-  for (const [k, re, f] of CD_TAKE) { if (k && k !== kind) continue; const m = re.exec(flat); if (!m) continue; const v = f(m), lab = v.split(':')[0];
-    if (seenK.has(lab) || takes.includes(v)) continue; if (lab === 'Requires' && legal.some(l => l.indexOf(m[1].slice(0, 30)) >= 0)) continue; if (sum.indexOf(v.replace(/^[A-Za-z]+: /, '')) >= 0 && lab !== 'Deadline') continue; seenK.add(lab); takes.push(v); if (takes.length >= 3) break; }
-  (o.takes || []).forEach(v => { if (v && takes.length < 3 && !seenK.has(v.split(':')[0])) { seenK.add(v.split(':')[0]); takes.push(v); } });
-  const skip = new Set((o.skipPills || []).map(x => String(x).toLowerCase())), pills = [];
-  const add = (t, k) => { if (!t || skip.has(t.toLowerCase()) || pills.some(p => p.t === t)) return; pills.push({ t, k: k || 'demo' }); };
-  (o.pills || []).forEach(p => add(p.t || p, p.k));
-  const neg = CD_PILL.find(p => p[0] === 'No visa sponsorship')[1].test(flat);
-  CD_PILL.forEach(([t, re]) => { if (t === 'F-1 Eligible' && neg) return; if (t === '18+' && pills.some(p => p.t === '21+')) return; if (re.test(flat)) add(t, t === 'No visa sponsorship' ? 'warn' : 'demo'); });
-  const deal = cdDeal(flat); if (deal.pct || deal.off || deal.bogo) cdDealPills(deal).forEach(p => add(p.t, p.k));
-  const d = { sum, takes: takes.slice(0, 3), pills: pills.slice(0, 6), legal };
-  if (CD.memo.size > 600) CD.memo.clear(); CD.memo.set(key, d); return d;
-}
-const cdPillsHtml = (P, n) => (P || []).length ? `<span class="cd-pills" role="list">${P.slice(0, n || 6).map(p => `<span class="pill cd-pill ${esc(p.k || 'demo')}" role="listitem">${esc(p.t)}</span>`).join('')}</span>` : '';
-function cdBlock(d, o) {   // Header (the card's own) → pills → Summary & Key takeaways → campus compliance footer
-  o = o || {}; if (!d || (!d.sum && !d.takes.length && !d.pills.length && !d.legal.length)) return '';
-  const tag = o.inline ? 'span' : 'div', p = o.inline ? 'span' : 'p';
-  return `<${tag} class="cd${o.cls ? ' ' + o.cls : ''}">${cdPillsHtml(d.pills)}
-    ${d.sum ? `<${p} class="cd-sum"><b class="cd-lab">Summary</b> ${esc(d.sum)}</${p}>` : ''}
-    ${d.takes.length ? (o.inline ? `<span class="cd-take">${d.takes.map(t => `<span class="cd-ti">${esc(t)}</span>`).join('')}</span>` : `<div class="cd-takes"><b class="cd-lab">Key takeaways</b><ul class="cd-take">${d.takes.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`) : ''}
-    ${d.legal.length ? `<${o.inline ? 'span' : 'footer'} class="cd-legal" aria-label="Campus and student notices">${d.legal.map(l => `<${p}>${esc(l)}</${p}>`).join('')}</${o.inline ? 'span' : 'footer'}>` : ''}</${tag}>`;
-}
-// ---- per section ----
-function cdEv(e) {
-  const s = new Date(e.start), en = e.end ? new Date(e.end) : null, hrs = en && !isNaN(s) && !isNaN(en) ? (en - s) / 36e5 : 0, takes = [];
-  if (hrs > 0 && hrs <= 12) takes.push('Time: about ' + (hrs < 1 ? Math.round(hrs * 60) + ' min' : (Math.round(hrs * 2) / 2) + (hrs <= 1.25 ? ' hr' : ' hrs')));
-  let price = ''; try { price = ev3Price(e); } catch (x) {}
-  const pills = /^free$/i.test(price) ? [{ t: 'Free', k: 'demo' }] : [];
-  return cdDigest('ev', { id: e.id, text: [e.desc || '', e.tags ? (e.tags || []).join(' ') : ''].join('\n'), takes, pills, sumFallback: e.host ? 'Hosted by ' + e.host + '.' : '' });
-}
-function cdJobText(j) {
-  const d = JB3.jd[jobKey(j)]; let t = '';
-  if (d && d.ok && d.blocks) t = d.blocks.map(b => b.x).join('\n');
-  return [t || j.desc || j.summary || '', j.quote || ''].filter(Boolean).join('\n');
-}
-function cdJob(j) {
-  const d = JB3.jd[jobKey(j)], takes = [];
-  if (d && d.comp) takes.push('Pay: ' + d.comp);
-  const pills = []; if (j.f1) pills.push({ t: 'F-1 Eligible', k: 'demo' });
-  const full = !!((d && d.ok && d.blocks && d.blocks.length) || j.desc || j.summary), r = cdDigest('job', { id: jobKey(j), text: cdJobText(j), takes, pills, skipPills: [j.workplace, j.type] });
-  return full ? r : Object.assign({}, r, { sum: '' });   // only the visa quote: it feeds pills / notices, never the summary
-}
-function jb3CdHtml(j) {
-  const d = JB3.jd[jobKey(j)];
-  if (!d) return `<h3>At a glance</h3><p class="jb3-dim">Reading the full posting…</p>`;
-  const b = cdBlock(cdJob(j)); return b ? `<h3>At a glance</h3>${b}` : '';
-}
-function cdPost(q) {
-  return cdDigest('post', { id: q.id, text: [q.title || '', q.body || ''].join('\n') });
-}
-// ---- restaurant coupon block (inside the restaurant card, only when the restaurant has a live deal) ----
-function rpBest(L) { return (L || []).slice().sort((a, b) => (!!b.code - !!a.code) || ((cdDeal(b.title).pct || 0) - (cdDeal(a.title).pct || 0)) || (Date.parse(b.last_seen_at || b.last_checked_at || 0) - Date.parse(a.last_seen_at || a.last_checked_at || 0)))[0]; }
-function rpCouponHtml(p, more) {
-  const txt = [p.title, p.terms].filter(Boolean).join('. '), deal = cdDeal(txt), pills = cdDealPills(deal);
-  if (/\b(?:student id|valid (?:school |student |college )?id|buzzcard|\.edu|students?)\b/i.test(txt)) pills.push({ t: 'Valid Student ID', k: 'demo' });
-  const pay = rpPayload(p), img = deal.item && typeof SRV === 'function' && SRV() ? `<span class="rp-cimg"><img src="/api/place-media?dish=${encodeURIComponent(deal.item)}" alt="${esc('Representative photo of ' + deal.item + ', not from this restaurant')}" loading="lazy" decoding="async" onerror="this.parentNode.remove()"><span class="rp-cimgtag">Representative photo</span></span>` : '';
-  const terms = [p.terms || '', p.expires_at ? 'Ends ' + rpWhen(p.expires_at) + '.' : '', p.media_only ? 'The deal is in the post’s picture or video.' : '', 'Confirm with the restaurant.'].filter(Boolean).join(' ');
-  return `<span class="rp-cpn" data-rpcpn="${esc(p.id)}" role="group" aria-label="${esc('Deal: ' + p.title)}">
-    <span class="rp-cmain">${img}<span class="rp-ctext"><b class="rp-ctitle">${esc(p.title)}</b>${cdPillsHtml(pills)}
-      ${p.code ? `<span class="rp-ccode"><span class="rp-clab">Code</span><code>${esc(p.code)}</code></span>` : ''}${p.expires_at ? `<span class="rp-cexp">Expires ${esc(rpWhen(p.expires_at))}</span>` : ''}</span>
-      ${pay ? `<span class="rp-cqr" data-rpcqr="${esc(p.id)}" role="img" aria-label="${esc('QR code: ' + pay.replace(/\n/g, ', '))}"></span>` : ''}</span>
-    <span class="rp-cterms">${esc(terms)}${more ? ` <span class="rp-cmore">+${more} more ${more === 1 ? 'deal' : 'deals'} inside</span>` : ''}</span></span>`;
-}
-async function rpPaintCouponQr(box) {
-  if (box.dataset.done) return; box.dataset.done = '1';
-  let p = null; Object.values(RP.map).some(L => (p = (L || []).find(x => String(x.id) === box.dataset.rpcqr)));
-  if (!p) return; const pay = rpPayload(p); if (!pay) return;
-  try { const qr = (await rpQrLib())(0, 'M'); qr.addData(pay); qr.make(); box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true }); const s = box.querySelector('svg'); if (s) { s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false'); } }
-  catch (x) { box.remove(); }
-}
-function rpCouponFor(el, L) {
-  const best = rpBest(L), cur = el.querySelector(':scope .rp-cpn');
-  if (!best) { if (cur) cur.remove(); return; }
-  if (cur && cur.dataset.rpcpn === String(best.id)) return;
-  const h = rpCouponHtml(best, L.length - 1); if (cur) cur.outerHTML = h;
-  else { const at = el.querySelector(':scope .fc-f, :scope .fnf-acts'); if (at) at.insertAdjacentHTML('beforebegin', h); else (el.querySelector(':scope .dfd-b') || el).insertAdjacentHTML('beforeend', h); }
-  const q = el.querySelector(':scope .rp-cqr'); if (q) rpPaintCouponQr(q);
-}
-function cdPostHtml(q) {
-  const b = cdBlock(cdPost(q), { cls: 'cd-post' }); if (!b) return `<p class="spf-body" dir="auto">${esc(q.body)}</p>`;
-  return b + `<details class="cd-full"><summary>Read the full post</summary><p class="spf-body" dir="auto">${esc(q.body)}</p></details>`;
-}
-function cdDfdEv(it) {
-  let e = null; try { e = ev3Ev(String(it.id).replace(/^e:/, '')); } catch (x) {} if (!e) return '';
-  const d = cdEv(e); return (d.sum ? `<p class="cd-sum dfd-cd">${esc(cdCut(d.sum, 140))}</p>` : '') + cdPillsHtml(d.pills, 3);
-}
 function fcFoodMedia(o) {
   const it = { source: 'place', title: o.name, tags: [], extra: { order: o.order || '', cuisine: o.cuisine || '', kind: o.kind || 'r', city: o.city || '' } };
   const type = dfdFoodType(it).replace('class="dfd-ni dfd-type', 'class="dfd-ni dfd-type fc-type');
@@ -33065,7 +32846,7 @@ function jb3Row(j) {   // Pass 158: Feed card shell
   let note = ''; try { note = j.ev === 'says' ? 'The posting says it sponsors visas' : (j.filings || 0) > 0 ? `Filed ${j.filings.toLocaleString('en-US')} H-1B petitions in the last 2 years` : spjEv(j).t; } catch (x) {}
   return `<li>${fcCard({ el: 'button', cls: 'fc-row jb3-fc' + (on ? ' on' : ''), attrs: `type="button" data-jb3sel="${i}" role="option" aria-selected="${on}"`,
     av: gAv(j.company), title: esc(j.title), sub: esc(j.company) + (jbNew(j) ? '<i class="g-dot" aria-label="New, not opened"></i>' : ''), side: jb3Pay(j) === '—' ? '' : esc(jb3Pay(j)),
-    body: note ? esc(note) : '', extra: JB3.jd[jobKey(j)] ? cdPillsHtml(cdJob(j).pills, 3) : '',   // Pass 214
+    body: note ? esc(note) : '',
     pills: [esc(j.workplace === 'Remote' ? 'Remote' : (j.loc || 'Location in posting')), j.workplace && j.workplace !== 'Remote' ? esc(j.workplace) : '', j.type ? esc(j.type) : '', { t: esc(st.t), k: 'st' }],
     acts: `<span class="fc-btn sec" aria-hidden="true">View role</span>` })}</li>`;
 }
@@ -33100,7 +32881,7 @@ function jb3Pane() {
 }
 function jb3Brief(j) {
   const k = jobKey(j), N = jb3Notes()[k] || { c: {}, t: '' }, C = [['resume', 'Tailor resume to this role'], ['cover', 'Write a short cover note'], ['ref', 'Ask a Caravan member for a referral'], ['visa', 'Confirm visa timing (OPT / H-1B)']];
-  return `<section class="jb3-sec cd-sec" id="jb3-cd">${jb3CdHtml(j)}</section><section class="jb3-sec"><div class="jb3-sh"><h3>About the role</h3>${jb3QbToggle(j)}</div><div id="jb3-jd" class="jb3-jd">${jb3JdHtml(j)}</div></section>
+  return `<section class="jb3-sec"><div class="jb3-sh"><h3>About the role</h3>${jb3QbToggle(j)}</div><div id="jb3-jd" class="jb3-jd">${jb3JdHtml(j)}</div></section>
     <section class="jb3-sec"><h3>Compensation &amp; terms</h3><dl class="jb3-dl">
       ${(JB3.jd[jobKey(j)] || {}).comp ? `<dt>Posted pay</dt><dd class="mono">${esc(JB3.jd[jobKey(j)].comp)}</dd>` : ''}<dt>Pay</dt><dd class="mono">${j.wage ? '$' + Math.round(j.wage).toLocaleString('en-US') + ' / year <span class="jb3-dim">typical H-1B pay at this employer</span>' : '<span class="jb3-dim">Not published</span>'}</dd>
       <dt>Type</dt><dd>${esc(j.type || '—')}</dd><dt>Field</dt><dd>${esc(j.cat || '—')}</dd><dt>Where</dt><dd>${esc([j.loc, j.workplace].filter(Boolean).join(' · ') || '—')}</dd>
@@ -33187,7 +32968,7 @@ function jb3QbHtml(j, q, d) {
     ${sec('How to apply', steps)}
     ${sec('Legal &amp; compliance notices', `<p class="jb3-dim">Word for word from the posting.</p>${notices}`)}`;
 }
-function jb3PaintJd(j) { const sel = (DATA.jobs || [])[JB3.sel]; if (!sel || jobKey(sel) !== jobKey(j)) return; const el = jb3$('#jb3-jd'); if (el) el.innerHTML = jb3JdHtml(j); const cd = jb3$('#jb3-cd'); if (cd) cd.innerHTML = jb3CdHtml(j);
+function jb3PaintJd(j) { const sel = (DATA.jobs || [])[JB3.sel]; if (!sel || jobKey(sel) !== jobKey(j)) return; const el = jb3$('#jb3-jd'); if (el) el.innerHTML = jb3JdHtml(j);
   const d = JB3.jd[jobKey(j)]; if (d && d.comp && !jb3$('#jb3-jdcomp')) { const dl = jb3$('.jb3-dl'); if (dl) dl.insertAdjacentHTML('afterbegin', `<dt id="jb3-jdcomp">Posted pay</dt><dd class="mono">${esc(d.comp)}</dd>`); } }
 // Pass 117 (Dec 4, 2026, Raj): close the open role (the ✕ in its header, or Esc): the pane goes back to "Pick a role"
 function jb3ClosePane() {
@@ -33555,7 +33336,7 @@ function ev3Row(e) {   // Pass 158: Feed card shell
   const desc = String(e.desc || '').replace(/\s+/g, ' ').trim();
   return `<li>${fcCard({ el: 'button', cls: 'fc-row ev3-fc' + (on ? ' on' : ''), attrs: `type="button" data-ev3sel="${esc(e.id)}" role="option" aria-selected="${on}"`,
     av: fcDate(e.start), title: esc(e.title), sub: esc(host), side: esc(ev3Price(e)),
-    body: desc ? esc(cdCut(cdEv(e).sum || evShort(e, 120), 140)) : '', extra: cdPillsHtml(cdEv(e).pills.filter(p => p.t !== 'Free'), 3),   // Pass 214
+    body: desc ? esc(evShort(e, 120)) : '',
     pills: [{ t: esc((w.dd === 0 ? 'Today' : w.dd === 1 ? 'Tomorrow' : w.day) + ' · ' + w.time), k: 'evp evp-when' }, { t: f === 'in' ? esc(e.venue || e.school || 'In person') : esc(EV3_FMTN[f]), k: 'evp evp-where' }, { t: esc(ev3SrcName(e)), k: 'evp evp-host' }, r.k ? { t: esc(r.s || (r.k === 'need' ? 'Unfinished' : r.t)), k: 'st evp evp-reg' } : ''],
     acts: `<span class="fc-btn sec" aria-hidden="true">Details</span>` })}</li>`;
 }
@@ -33598,7 +33379,6 @@ function ev3Pane() {
     <p class="ev3-meta mono">${esc(date)}${tm ? ' · ' + esc(tm) : ''} · ${esc(EV3_FMTN[f])} · ${esc(ev3Price(e))}${e._mi != null ? ' · ' + esc(spMi(e._mi)) + ' away' : ''}</p>
     <div class="jb3-acts">${ev3Cta(e)}${xrExt(e) && !rsvFree(e) ? xrBadge(e) : r.k ? `<span class="jb3-st ev3-st ${r.k}">${esc(r.t)}</span>` : ''}</div></div></header>
   ${ev3SpotBar()}<div class="jb3-body" id="ev3-body">
-    ${(b => b ? `<section class="jb3-sec cd-sec" data-ev3k="about"><h3>At a glance</h3>${b}</section>` : '')(cdBlock(cdEv(e)))}
     ${ev3RegCard(e).replace('<section class="jb3-sec ev3-reg"', '<section data-ev3k="reg" class="jb3-sec ev3-reg"')}
     <section class="jb3-sec" data-ev3k="about"><h3>About the event</h3><div class="jb3-jd">${desc.length ? desc.map(p => `<p>${esc(p)}</p>`).join('') : `<p class="jb3-dim">The host hasn’t added a description.</p>`}</div></section>
     <section class="jb3-sec"><h3>Details</h3><dl class="jb3-dl">
@@ -34309,7 +34089,7 @@ function dfdCard(it, rail) {
     ${dfdMedia(it, rail)}
     <div class="dfd-b"><span class="dfd-src">${spSvg(dfdIc(it), 12)}${esc(dfdPill(it))}</span>
       <h4 id="dfd-t-${esc(it.id)}${rail ? '-r' : ''}">${esc(it.title)}</h4>
-      ${sub ? `<p class="dfd-sub">${esc(sub)}</p>` : ''}${it.source === 'event' && !rail ? cdDfdEv(it) : ''}
+      ${sub ? `<p class="dfd-sub">${esc(sub)}</p>` : ''}
       ${!rail && (it.tags || []).length ? `<p class="dfd-chips">${it.tags.slice(0, 3).map(t => `<span>#${esc(t)}</span>`).join('')}</p>` : ''}
       <div class="dfd-acts">${it.lat != null ? `<a class="dfd-act" href="https://www.google.com/maps/search/?api=1&amp;query=${it.lat},${it.lng}" target="_blank" rel="noopener" aria-label="Map: ${esc(it.title)}">${spSvg('map-pin', 14)}<span>Map</span></a>` : ''}
         <button type="button" class="dfd-act" data-dfdopen="${esc(it.id)}" aria-label="Details: ${esc(it.title)}">${spSvg('info', 14)}<span>Details</span></button>
@@ -35857,7 +35637,7 @@ function spPostCard(q, full) {
     <div class="spf-main">
       <header class="spf-h"><b>${esc(q.mine ? (S.account && S.account.name) || 'You' : q.who)}</b><span class="spf-handle">${esc(q.curated ? '@caravan' : spHandle(q.mine ? (S.account && S.account.name) : q.who))}</span>${q.at ? `<span class="spf-dot" aria-hidden="true">·</span><time class="num" datetime="${new Date(q.at).toISOString()}">${spAgo(q.at)}</time>` : ''}${q.sample ? '<span class="spf-sample">Sample</span>' : ''}</header>
       <p class="spf-badges"><span class="spf-type ty-${q.type || 'updates'}">${SPF_TYPEN[q.type] || 'Update'}</span>${tname ? `<span class="spf-tpb">${esc(tname)}</span>` : ''}${q.local ? '<span class="spf-tpb">Curated by Caravan</span>' : ''}</p>
-      ${q.title ? `<p class="spf-title" dir="auto">${esc(q.title)}</p>` : ''}${!full && String(q.body || '').length > 260 ? cdPostHtml(q) : `<p class="spf-body" dir="auto">${esc(q.body)}</p>`}
+      ${q.title ? `<p class="spf-title" dir="auto">${esc(q.title)}</p>` : ''}<p class="spf-body" dir="auto">${esc(q.body)}</p>
       ${media}
       <div class="spf-acts" role="group" aria-label="Actions">
         <button type="button" class="spf-a" data-spfrep="${esc(q.id)}" aria-label="Reply${q.nrep ? ', ' + q.nrep + ' replies' : ''}">${spSvg(SPI.reply, 18)}${spCountTxt(q.nrep)}</button>
