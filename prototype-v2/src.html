@@ -17135,7 +17135,7 @@ function xrStart(e) {   // the member is on their way to the host: Action needed
 }
 async function xrConfirm(e, quiet) {
   if (!e) return;
-  XR.local[e.id] = { st: 'confirmed', at: Date.now() }; xrSave(); store.set('xrPend', null);
+  XR.local[e.id] = { st: 'confirmed', at: Date.now() }; xrSave(); store.set('xrPend', null); delete XRS.note[e.id];
   try { regs()[e.id] = { at: new Date().toISOString() }; store.set('reg', S.reg); } catch (x) {}
   if (!S.going[e.id]) { try { goingToggle(e.id); } catch (x) {} }   // in Your plans, and your connections hear about it
   try { checkIn(e.id); } catch (x) {} try { addRegBadge(e); } catch (x) {} save();
@@ -17159,7 +17159,111 @@ async function xrUndo(e) {
   try { await erUnmark(e); } catch (x) {} try { const R = regs(); if (R[e.id]) { delete R[e.id]; store.set('reg', S.reg); } } catch (x) {}
   if (S.going[e.id]) { try { goingToggle(e.id); } catch (x) {} } save(); xrPaint();
 }
-function xrPaint() { try { if (S.page === 'events' || (SP.drw && SP.drw.k === 'ev')) { spRefresh(); if (SP.drw && SP.drw.k === 'ev') spDrw(); } } catch (x) {} }
+// ===== Pass 205 (Dec 7, 2026, Raj): external RSVP verification — one state machine for outside events =====
+// States per member per event (xrStatus):
+//   not_registered           nothing yet: "Register on <Platform> ↗"
+//   pending_external         sent to the host (Meetup, Eventbrite…), not confirmed: banner + Check RSVP status + I already registered
+//   checking                 verifyExternalRsvp() is running (spinner "Verifying RSVP…")
+//   registered_verified      the host confirmed it: a synced row (event-sync: Eventbrite orders, campus calendar feed,
+//                            later Meetup) or Eventbrite's in-Caravan checkout finished
+//   registered_self_reported the member said so; can be verified later or undone
+// Stored where it already lived: XR.local (this device) + event_registrations (external_registration_status 'pending_external' |
+// 'confirmed'; origin 'sync' = verified, 'manual' = self-reported). No schema change. `checking` is only in memory.
+const XRS = { checking: {}, last: {}, note: {}, syncAt: 0 };
+function xrStatus(e) {
+  if (!e) return 'not_registered';
+  if (XRS.checking[e.id]) return 'checking';
+  const x = xrState(e), L = XR.local[e.id] || {};
+  if (x.st === 'confirmed') return x.sync || L.by === 'eventbrite' || L.verified ? 'registered_verified' : 'registered_self_reported';
+  return x.st === 'action' ? 'pending_external' : 'not_registered';
+}
+// Can Caravan check this host for this member? 'yes' | 'link' (connect the account first) | 'no' (host has no API for it)
+function xrCanVerify(e) {
+  const src = erSource((e && e.url) || '');
+  if (src === 'eventbrite') return (ER.links || []).some(l => l.provider === 'eventbrite') ? 'yes' : 'link';
+  if (src === 'campus') return (ER.links || []).some(l => l.provider === 'campus') ? 'yes' : 'link';
+  if (src === 'meetup') return XRV_MEETUP_READY ? 'yes' : 'no';
+  return 'no';
+}
+// ---------- verification service ----------
+// verifyExternalRsvp(eventId, userId) -> { status, via?, reason?, retryAfter? }
+//   status: 'verified' | 'not_found' | 'unsupported' | 'rate_limited' | 'error'. Never throws, so the UI never breaks on it.
+// Order: 1) the webhook / sync cache (event_registrations rows the server already wrote), 2) a fresh pull from the
+// member's linked account through the event-sync Edge Function (Eventbrite OAuth, campus calendar feed), 3) Meetup (below).
+// Host tokens stay on the server (Supabase secrets + event_links); the browser never sees them. Never reports a fake "verified".
+const XRV_MIN_GAP = 15e3;            // the same event is checked at most every 15 s
+const XRV_SYNC_GAP = 60e3;           // a full pull from linked accounts at most once a minute (hosts rate-limit)
+// MEETUP — where to plug it in (server side, never in this file):
+//   1. Register an OAuth client at https://www.meetup.com/api/oauth/list/ (Meetup Pro is needed for API access).
+//      Put its client id/secret in Supabase secrets MEETUP_CLIENT_ID / MEETUP_CLIENT_SECRET (pasted in the dashboard,
+//      never in chat or in this repo). Redirect URI: <SUPABASE_URL>/functions/v1/event-sync?cb=meetup
+//   2. In supabase/functions/event-sync: add provider 'meetup' to action 'connect' (OAuth code flow), keep the refresh
+//      token in event_links, and in action 'sync' query the GraphQL API at https://api.meetup.com/gql, e.g.
+//        query { self { upcomingEvents(input:{first:50}) { edges { node { id title dateTime eventUrl } } } } }
+//      then upsert event_registrations (event_key 'mu:<id>', origin 'sync', external_registration_status 'confirmed').
+//      For groups Caravan organizes, Meetup's RSVP webhook can write the same row instead.
+//   3. Flip XRV_MEETUP_READY to true; step 2 of verifyExternalRsvp then covers Meetup like Eventbrite.
+const XRV_MEETUP_READY = false;
+const xrvTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+async function verifyExternalRsvp(eventId, userId) {
+  const e = xrEv(eventId); if (!e || !xrExt(e)) return { status: 'error', reason: 'unknown_event' };
+  if (!userId || !SITE() || !lvOn()) return { status: 'unsupported', reason: 'signed_out' };
+  const wait = XRV_MIN_GAP - (Date.now() - (XRS.last[eventId] || 0));
+  if (wait > 0) return { status: 'rate_limited', retryAfter: wait };
+  XRS.last[eventId] = Date.now();
+  const P = xrPlatform(e), synced = () => { const r = erRowFor(e); return !!r && r.origin === 'sync' && (!r.external_registration_status || r.external_registration_status === 'confirmed'); };
+  try {
+    await xrvTimeout(erLoad(true), 8000);                                  // 1) webhook / sync cache
+    if (synced()) return { status: 'verified', via: P };
+    const can = xrCanVerify(e);
+    if (can === 'link') return { status: 'unsupported', reason: 'not_linked', provider: erSource(e.url || '') };
+    if (can === 'no') return { status: 'unsupported', reason: 'no_api', provider: erSource(e.url || '') };
+    const since = Date.now() - XRS.syncAt;
+    if (since < XRV_SYNC_GAP) return { status: 'not_found', retryAfter: XRV_SYNC_GAP - since };
+    XRS.syncAt = Date.now();
+    await xrvTimeout(erCall({ action: 'sync' }), 20000);                    // 2) fresh pull (Eventbrite / campus feed; Meetup once added)
+    await xrvTimeout(erLoad(true), 8000);
+    return synced() ? { status: 'verified', via: P } : { status: 'not_found', retryAfter: XRV_SYNC_GAP };
+  } catch (x) {
+    const m = String((x && x.message) || x);
+    if (/429|rate|too many/i.test(m)) return { status: 'rate_limited', retryAfter: XRV_SYNC_GAP };
+    return { status: 'error', reason: /timeout/.test(m) ? 'timeout' : 'unavailable' };
+  }
+}
+// ---------- running a check (automatically on return, or from the button) ----------
+const xrSecs = ms => Math.max(1, Math.ceil(ms / 1000));
+function xrNoteFor(e, r) {
+  const P = xrPlatform(e);
+  if (r.status === 'not_found') return `We don’t see your RSVP on ${P} yet. It can take a minute to show up, so check again shortly.`;
+  if (r.status === 'rate_limited') return `Checked a moment ago. You can check again in ${xrSecs(r.retryAfter || XRV_MIN_GAP)} seconds.`;
+  if (r.status === 'error') return `Couldn’t reach ${P} right now. Your spot isn’t affected. Try again in a minute.`;
+  if (r.reason === 'signed_out') return 'Sign in to Caravan to verify RSVPs automatically.';
+  if (r.reason === 'not_linked') return `Connect your ${P} account in Profile › Event accounts and Caravan can verify this for you.`;
+  return `${P} doesn’t let other apps check RSVPs, so Caravan can’t verify this one. If you finished on ${P}, tap I already registered.`;
+}
+function xrVerified(e) {   // the host confirmed it: same effects as confirming, but no manual row is written over the synced one
+  XR.local[e.id] = { st: 'confirmed', verified: true, at: Date.now() }; xrSave(); store.set('xrPend', null); delete XRS.note[e.id];
+  try { regs()[e.id] = { at: new Date().toISOString() }; store.set('reg', S.reg); } catch (x) {}
+  if (!S.going[e.id]) { try { goingToggle(e.id); } catch (x) {} }
+  try { checkIn(e.id); } catch (x) {} try { addRegBadge(e); } catch (x) {} save();
+}
+async function xrCheck(e, auto) {
+  if (!e || XRS.checking[e.id]) return null;
+  const before = xrStatus(e); XRS.checking[e.id] = true; delete XRS.note[e.id]; xrPaint();
+  const t0 = Date.now(); let r;
+  try { r = await verifyExternalRsvp(e.id, memberUid()); } catch (x) { r = { status: 'error' }; }
+  const left = 700 - (Date.now() - t0); if (left > 0) await new Promise(ok => setTimeout(ok, left));   // long enough to read "Verifying RSVP…"
+  delete XRS.checking[e.id];
+  if (r.status === 'verified') { xrVerified(e); xrPaint(); toast('Registered · verified via ' + (r.via || xrPlatform(e)) + '.'); return r; }
+  XRS.note[e.id] = { t: xrNoteFor(e, r), k: r.status }; xrPaint();
+  if (!auto) toast(r.status === 'not_found' ? 'No RSVP found yet.' : r.status === 'rate_limited' ? 'Checked a moment ago.' : r.status === 'error' ? 'Couldn’t check right now.' : 'Can’t verify this one automatically.');
+  return r;
+}
+function ev3Repaint() {   // the Events board: list rows + open pane, keeping the pane's scroll
+  if (typeof ev3$ !== 'function' || !document.getElementById('ev3-pane')) return;
+  try { ev3PaintList(); const p = ev3$('#ev3-pane'); if (p && EV3.sel) { const y = p.scrollTop; p.innerHTML = ev3Pane(); p.scrollTop = y; } } catch (x) {}
+}
+function xrPaint() { try { if (S.page === 'events' || (SP.drw && SP.drw.k === 'ev')) { spRefresh(); if (SP.drw && SP.drw.k === 'ev') spDrw(); } } catch (x) {} ev3Repaint(); }
 
 // ---- calendar export -------------------------------------------------------------------------------------------------
 const xrIcsT = d => new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -17190,25 +17294,43 @@ function xrCalBtns(e) {
 }
 
 // ---- card button + detail block ---------------------------------------------------------------------------------------
+const XR_OUT = '<svg class="lucide xr-out" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
+const xrOutLink = (e, cls, label) => `<a class="${cls}" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer" data-xrgo="${esc(e.id)}" aria-label="${label.replace(/<[^>]+>/g, '')} (opens ${esc(xrPlatform(e))} in a new tab)">${label}${XR_OUT}</a>`;
+function xrBadge(e, st) {   // the scannable status badge (event detail + drawer)
+  const P = xrPlatform(e); st = st || xrStatus(e);
+  if (st === 'registered_verified') return `<span class="xr-badge ok">${spSvg(SPI.check, 13)}Registered • Verified via ${esc(P)}</span>`;
+  if (st === 'registered_self_reported') return `<span class="xr-badge self">${spSvg('info', 13)}Registered • Self-reported</span>`;
+  if (st === 'checking') return `<span class="xr-badge chk" role="status"><span class="xr-spin" aria-hidden="true"></span>Verifying RSVP…</span>`;
+  if (st === 'pending_external') return `<span class="xr-badge pend"><i class="cv-dot" aria-hidden="true"></i>Pending on ${esc(P)}</span>`;
+  return '';
+}
 function xrCardBtn(e) {
-  const s = xrState(e).st, P = xrPlatform(e);
-  if (s === 'confirmed') return `<span class="sp-go xr-done" aria-label="Registered on ${esc(P)}">${spSvg(SPI.check, 14)}Registered</span>`;
-  if (s === 'action') return `<span class="sp-go xr-need" aria-label="Unfinished: complete your RSVP on ${esc(P)}"><i class="cv-dot" aria-hidden="true"></i>Unfinished</span>`;
+  const st = xrStatus(e), P = xrPlatform(e);
+  if (st === 'registered_verified') return `<span class="sp-go xr-done ok" aria-label="Registered, verified via ${esc(P)}">${spSvg(SPI.check, 14)}Verified</span>`;
+  if (st === 'registered_self_reported') return `<span class="sp-go xr-done self" aria-label="Registered, self-reported">${spSvg(SPI.check, 14)}Registered</span>`;
+  if (st === 'checking') return `<span class="sp-go xr-chk" aria-label="Verifying your RSVP"><span class="xr-spin" aria-hidden="true"></span>Verifying…</span>`;
+  if (st === 'pending_external') return `<span class="sp-go xr-need" aria-label="Pending: complete your RSVP on ${esc(P)}"><i class="cv-dot" aria-hidden="true"></i>Pending</span>`;
   if (ebxOk(e)) return `<button type="button" class="sp-go xr-go" data-ebco="${esc(e.id)}" aria-label="Register for ${esc(e.title)} with Eventbrite checkout, inside Caravan">Register</button>`;
-  return `<a class="sp-go xr-go" href="${esc(e.url)}" target="_blank" rel="noopener" data-xrgo="${esc(e.id)}" aria-label="Register on ${esc(P)} for ${esc(e.title)} (opens ${esc(P)})">Register ↗</a>`;
+  return xrOutLink(e, 'sp-go xr-go', 'Register');
 }
 function xrBlock(e) {
-  const x = xrState(e), P = xrPlatform(e), id = esc(e.id), link = (cls, label) => `<a class="${cls}" href="${esc(e.url)}" target="_blank" rel="noopener" data-xrgo="${id}">${label}</a>`;
-  if (x.st === 'confirmed') return `<div class="xr-box xr-confirmed" role="status"><p class="xr-st"><i class="cv-dot ok" aria-hidden="true"></i><span><b>Registered</b><small>${x.sync ? 'Synced with ' + esc(P) : (XR.local[e.id] && XR.local[e.id].by === 'eventbrite') ? 'Confirmed by Eventbrite' : 'You confirmed this · not verified by ' + esc(P)}</small></span>${x.sync ? '' : `<button type="button" class="sp-link" data-xrundo="${id}">Undo</button>`}</p>${xrCalBtns(e)}<button type="button" class="sp-link sub" data-fxshareev="${id}">Share that you’re going</button></div>`;
-  if (x.st === 'action') return `<div class="xr-box xr-action" role="status"><p class="xr-st"><i class="cv-dot" aria-hidden="true"></i><span><b>Not registered yet</b><small>Finish your RSVP on ${esc(P)}</small></span></p>
-    <div class="xr-acts"><button type="button" class="sp-cta" data-xrok="${id}">Mark as registered</button>${ebxOk(e) ? `<button type="button" class="sp-link" data-ebco="${id}">Finish here</button>` : link('sp-link', 'Open ' + esc(P) + ' ↗')}</div>
-    <p class="xr-more"><button type="button" class="sp-link sub" data-earun="${id}">Copy my details</button><button type="button" class="sp-link sub xr-drop" data-xrdrop="${id}">Dismiss</button></p></div>`;
-  if (ebxOk(e)) return `<div class="xr-box xr-none"><button type="button" class="sp-cta big xr-cta" data-ebco="${id}">${spSvg(SPI.check, 16)}Register in Caravan</button><p class="xr-help">Eventbrite’s checkout opens here. We mark you registered when you finish.</p>
-    <p class="xr-more">${link('sp-link sub', 'Open Eventbrite ↗')}<button type="button" class="sp-link sub xr-already" data-xrok="${id}">I’m already registered</button></p></div>`;
-  return `<div class="xr-box xr-none">${link('sp-cta big xr-cta', 'Register on ' + esc(P) + ' ↗')}<p class="xr-help">Registration happens on ${esc(P)}. Come back and confirm when you’re done.</p>
-    <p class="xr-more"><button type="button" class="sp-link sub" data-earun="${id}">Copy my details</button><button type="button" class="sp-link sub xr-already" data-xrok="${id}">I’m already registered</button></p></div>`;
-  return `<div class="xr-box xr-none"><button type="button" class="sp-cta big xr-cta" data-earun="${id}">${spSvg(SPI.check, 16)}Register in Caravan</button><p class="xr-help">Caravan checks whether you’re already registered, then gets your details ready so you finish your official RSVP on ${esc(P)} in seconds. ${link('xr-open', 'Open ' + esc(P) + ' ↗')}</p>
-    <button type="button" class="sp-link xr-already" data-xrok="${id}">Already registered? Mark as registered</button></div>`;
+  const st = xrStatus(e), P = xrPlatform(e), id = esc(e.id), n = XRS.note[e.id], can = xrCanVerify(e);
+  const note = n ? `<p class="xr-note ${esc(n.k)}" role="status">${esc(n.t)}${n.k === 'unsupported' && can === 'link' ? ' <a class="sp-link" href="#profile">Open Event accounts</a>' : ''}</p>` : '';
+  const already = `<button type="button" class="sp-link xr-already" data-xrok="${id}">I already registered</button>`;
+  if (st === 'registered_verified') return `<div class="xr-box xr-confirmed" data-xrst="${st}">${xrBadge(e, st)}<p class="xr-help">${esc(P)} confirmed your RSVP. It’s in your plans.</p>
+    ${xrCalBtns(e)}<button type="button" class="sp-link sub" data-fxshareev="${id}">Share that you’re going</button></div>`;
+  if (st === 'registered_self_reported') return `<div class="xr-box xr-confirmed self" data-xrst="${st}">${xrBadge(e, st)}<p class="xr-help">You marked this as registered. ${can === 'yes' ? 'Caravan can check it with ' + esc(P) + '.' : can === 'link' ? 'Connect ' + esc(P) + ' in Profile to verify it later.' : esc(P) + ' doesn’t share RSVPs, so it stays self-reported.'}</p>${note}
+    <div class="xr-acts">${can === 'yes' ? `<button type="button" class="sp-sec" data-xrcheck="${id}">${spSvg('rotate-cw', 14)}Verify now</button>` : ''}<button type="button" class="sp-link" data-xrundo="${id}">Undo</button></div>
+    ${xrCalBtns(e)}<button type="button" class="sp-link sub" data-fxshareev="${id}">Share that you’re going</button></div>`;
+  if (st === 'checking') return `<div class="xr-box xr-checking" data-xrst="${st}" aria-busy="true">${xrBadge(e, st)}<p class="xr-help">Checking with ${esc(P)}. This takes a few seconds.</p>
+    <p class="xr-more">${already}</p></div>`;
+  if (st === 'pending_external') return `<div class="xr-box xr-action" data-xrst="${st}"><div class="xr-banner" role="status"><i class="cv-dot" aria-hidden="true"></i><span><b>Complete your RSVP on ${esc(P)}, then return here</b><small>${can === 'yes' ? 'Caravan checks it when you come back.' : 'Then tap I already registered.'}</small></span></div>${note}
+    <div class="xr-acts"><button type="button" class="sp-cta" data-xrcheck="${id}">${spSvg('rotate-cw', 15)}Check RSVP status</button>${already}</div>
+    <p class="xr-more">${ebxOk(e) ? `<button type="button" class="sp-link sub" data-ebco="${id}">Finish here</button>` : xrOutLink(e, 'sp-link sub', 'Open ' + esc(P))}<button type="button" class="sp-link sub" data-earun="${id}">Copy my details</button><button type="button" class="sp-link sub xr-drop" data-xrdrop="${id}">I didn’t register</button></p></div>`;
+  if (ebxOk(e)) return `<div class="xr-box xr-none" data-xrst="${st}"><button type="button" class="sp-cta big xr-cta" data-ebco="${id}">${spSvg(SPI.check, 16)}Register in Caravan</button><p class="xr-help">Eventbrite’s checkout opens here. We mark you registered when you finish.</p>
+    <p class="xr-more">${xrOutLink(e, 'sp-link sub', 'Open Eventbrite')}<button type="button" class="sp-link sub xr-already" data-xrok="${id}">I already registered</button></p></div>`;
+  return `<div class="xr-box xr-none" data-xrst="${st}">${xrOutLink(e, 'sp-cta big xr-cta', 'Register on ' + esc(P))}<p class="xr-help">Registration happens on ${esc(P)} in a new tab. Come back here when you’re done${can === 'yes' ? ' and Caravan verifies it' : ''}.</p>
+    <p class="xr-more"><button type="button" class="sp-link sub" data-earun="${id}">Copy my details</button><button type="button" class="sp-link sub xr-already" data-xrok="${id}">I already registered</button></p></div>`;
 }
 
 // ---- "Action needed" at the top of Events ----------------------------------------------------------------------------
@@ -17224,36 +17346,45 @@ function xrActionBar() {
   const L = xrPending(); if (!L.length) return '';
   return `<section class="xr-need-list" aria-labelledby="xr-nh"><h2 class="xr-nh" id="xr-nh"><i class="cv-dot" aria-hidden="true"></i>Finish registering <span class="num">${L.length}</span></h2>
     ${L.map(e => { const P = xrPlatform(e), w = spWhen(e.start); return `<article class="xr-need-row"><div class="xr-need-m"><b>${esc(e.title)}</b><span>${esc(w.day + ' · ' + w.time)} · ${esc(P)}</span></div>
-      <div class="xr-acts"><button type="button" class="sp-cta" data-xrok="${esc(e.id)}">Mark as registered</button><a class="sp-link" href="${esc(e.url)}" target="_blank" rel="noopener" data-xrgo="${esc(e.id)}" aria-label="Open ${esc(P)} for ${esc(e.title)}">Open ↗</a>
+      <div class="xr-acts"><button type="button" class="sp-cta" data-xrcheck="${esc(e.id)}">Check status</button><button type="button" class="sp-link" data-xrok="${esc(e.id)}">I already registered</button><a class="sp-link" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer" data-xrgo="${esc(e.id)}" aria-label="Open ${esc(P)} for ${esc(e.title)} (new tab)">Open${XR_OUT}</a>
       <button type="button" class="ib xr-x" data-xrdrop="${esc(e.id)}" aria-label="Dismiss ${esc(e.title)}">${spSvg('x', 14)}</button></div></article>`; }).join('')}</section>`;
 }
 const xrEv = id => (XR.byKey && XR.byKey[id]) || (() => { try { return findEvent(id) || spEvById(id); } catch (x) { return null; } })();
 
 // ---- coming back: "Did you finish registering on <Platform>?" ---------------------------------------------------------
-function xrAsk() {
+function xrAsk() {   // Pass 205: back on Caravan after the host tab: pending_external -> checking -> verified, or a prompt
   const P = store.get('xrPend', null); if (!P || !P.id) return;
-  if (document.visibilityState !== 'visible' || document.querySelector('.xr-bar')) return;
+  if (document.visibilityState !== 'visible' || document.querySelector('.xr-bar') || XRS.checking[P.id]) return;
   if (Date.now() - P.at > 12 * 3600e3) { store.set('xrPend', null); return; }
   if (Date.now() - P.at < 1500) return;   // the tap that opened the host, not a return
-  const e = xrEv(P.id); if (!e || xrState(e).st !== 'action') { store.set('xrPend', null); return; }
+  const e = xrEv(P.id); if (!e || xrStatus(e) !== 'pending_external') { store.set('xrPend', null); return; }
+  store.set('xrPend', null);
+  xrCheck(e, true).then(r => { if (!r || r.status === 'verified' || xrStatus(e) !== 'pending_external') return; xrBar(e, r); });
+}
+function xrBar(e, r) {
+  document.querySelectorAll('.xr-bar').forEach(b => b.remove());
   const Pn = xrPlatform(e), bar = document.createElement('div'); bar.className = 'xr-bar'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-labelledby', 'xr-bq'); bar.setAttribute('aria-modal', 'false');
-  bar.innerHTML = `<p id="xr-bq"><b>Did you finish registering on ${esc(Pn)}?</b><span>${esc(e.title)}</span></p><div class="xr-bar-a"><button type="button" class="xr-no">Not yet</button><button type="button" class="xr-yes">Yes, I’m registered</button></div>`;
-  document.body.appendChild(bar); store.set('xrPend', null);
+  const again = r.status === 'not_found' || r.status === 'rate_limited' || r.status === 'error';
+  bar.innerHTML = `<p id="xr-bq"><b>${again ? 'We couldn’t confirm your RSVP on ' + esc(Pn) + ' yet' : 'Did you finish registering on ' + esc(Pn) + '?'}</b><span>${esc(e.title)}</span><small class="xr-bar-n">${esc(xrNoteFor(e, r))}</small></p>
+    <div class="xr-bar-a"><button type="button" class="xr-no">Not yet</button>${again ? '<button type="button" class="xr-chk2">Check RSVP status</button>' : ''}<button type="button" class="xr-yes">I already registered</button></div>`;
+  document.body.appendChild(bar);
   const done = () => { bar.classList.add('out'); setTimeout(() => bar.remove(), 220); };
   bar.querySelector('.xr-yes').addEventListener('click', () => { done(); xrConfirm(e); });
+  const c = bar.querySelector('.xr-chk2'); if (c) c.addEventListener('click', () => { done(); xrCheck(e, false).then(r2 => { if (r2 && r2.status !== 'verified' && xrStatus(e) === 'pending_external') xrBar(e, r2); }); });
   bar.querySelector('.xr-no').addEventListener('click', () => { done(); toast('Okay. It stays under Finish registering on Events.'); });
   bar.addEventListener('keydown', ev => { if (ev.key === 'Escape') bar.querySelector('.xr-no').click(); });
-  setTimeout(() => { const b = bar.querySelector('.xr-yes'); if (b) b.focus({ preventScroll: true }); }, 60);
+  setTimeout(() => { const b = bar.querySelector(again ? '.xr-chk2' : '.xr-yes'); if (b) b.focus({ preventScroll: true }); }, 60);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(xrAsk, 350); });
 addEventListener('focus', () => setTimeout(xrAsk, 350));
 addEventListener('pageshow', () => setTimeout(xrAsk, 1200));
 
 document.addEventListener('click', ev => {
-  const t = ev.target.closest && ev.target.closest('[data-xrgo],[data-xrok],[data-xrdrop],[data-xrundo],[data-xrics]'); if (!t) return;
+  const t = ev.target.closest && ev.target.closest('[data-xrgo],[data-xrok],[data-xrdrop],[data-xrundo],[data-xrics],[data-xrcheck]'); if (!t) return;
   ev.stopImmediatePropagation();
-  if (t.dataset.xrgo) { const e = xrEv(t.dataset.xrgo); if (e) xrStart(e); return; }   // the link itself opens the host
+  if (t.dataset.xrgo) { const e = xrEv(t.dataset.xrgo); if (e) xrStart(e); return; }   // the link itself opens the host in a new tab
   ev.preventDefault();
+  if (t.dataset.xrcheck) { const e = xrEv(t.dataset.xrcheck); if (e) xrCheck(e, false); return; }
   const e = xrEv(t.dataset.xrok || t.dataset.xrdrop || t.dataset.xrundo || t.dataset.xrics); if (!e) return;
   if (t.dataset.xrok && !t.closest('.xr-bar,.rsv-sheet') && t.dataset.armed !== '1') {   // Pass 86: ask before trusting a manual confirmation
     const was = t.innerHTML; t.dataset.armed = '1'; t.classList.add('xr-armed'); t.textContent = 'Registered on ' + xrPlatform(e) + '? Tap to confirm';
@@ -18189,7 +18320,9 @@ const EV3_FMTN = { in: 'In person', virtual: 'Virtual', hybrid: 'Hybrid' };
 const ev3Price = e => e.free === true || spEvFree(e) ? 'Free' : e.free === false ? 'Ticketed' : (e.mine || e.community) ? 'Free' : 'See host';
 function ev3Reg(e) {   // my registration state for this event: { k, t } (k: '' | 'ok' | 'need' | 'int')
   if (rsvFree(e)) { const s = rsvStatus(e.id); return s === 'going' ? { k: 'ok', t: 'Going' } : s === 'interested' ? { k: 'int', t: 'Interested' } : { k: '', t: '' }; }
-  if (xrExt(e)) { const x = xrState(e); return x.st === 'confirmed' ? { k: 'ok', t: 'Registered' } : x.st === 'action' ? { k: 'need', t: 'Saved · confirm on ' + xrPlatform(e) } : { k: '', t: '' }; }
+  if (xrExt(e)) { const st = xrStatus(e), P = xrPlatform(e);   // Pass 205
+    return st === 'registered_verified' ? { k: 'ok', t: 'Registered • Verified via ' + P, s: 'Verified' } : st === 'registered_self_reported' ? { k: 'ok self', t: 'Registered • Self-reported', s: 'Self-reported' }
+      : st === 'checking' ? { k: 'need chk', t: 'Verifying RSVP…', s: 'Verifying…' } : st === 'pending_external' ? { k: 'need', t: 'Pending · finish on ' + P, s: 'Pending' } : { k: '', t: '' }; }
   return S.going[e.id] || isReg(e.id) ? { k: 'ok', t: 'Going' } : { k: '', t: '' };
 }
 function ev3When(e, k) {
@@ -18220,7 +18353,7 @@ function ev3Row(e) {   // Pass 158: Feed card shell
   return `<li>${fcCard({ el: 'button', cls: 'fc-row ev3-fc' + (on ? ' on' : ''), attrs: `type="button" data-ev3sel="${esc(e.id)}" role="option" aria-selected="${on}"`,
     av: fcDate(e.start), title: esc(e.title), sub: esc(host), side: esc(ev3Price(e)),
     body: desc ? esc(evShort(e, 120)) : '',
-    pills: [esc((w.dd === 0 ? 'Today' : w.dd === 1 ? 'Tomorrow' : w.day) + ' · ' + w.time), f === 'in' ? esc(e.venue || e.school || 'In person') : esc(EV3_FMTN[f]), esc(ev3SrcName(e)), r.k ? { t: esc(r.k === 'need' ? 'Unfinished' : r.t), k: 'st' } : ''],
+    pills: [esc((w.dd === 0 ? 'Today' : w.dd === 1 ? 'Tomorrow' : w.day) + ' · ' + w.time), f === 'in' ? esc(e.venue || e.school || 'In person') : esc(EV3_FMTN[f]), esc(ev3SrcName(e)), r.k ? { t: esc(r.s || (r.k === 'need' ? 'Unfinished' : r.t)), k: 'st' } : ''],
     acts: `<span class="fc-btn sec" aria-hidden="true">Details</span>` })}</li>`;
 }
 function ev3ListHtml() {
@@ -18237,29 +18370,17 @@ function ev3RegCard(e) {
     return `<section class="jb3-sec ev3-reg" id="ev3-reg"><h3>Register on Caravan</h3><p class="ev3-help">Hosted on Caravan, so your RSVP happens right here.</p>${rsvDetail(e, fr)}</section>`; }
   if (!xrExt(e)) { const g = !!S.going[e.id];
     return `<section class="jb3-sec ev3-reg" id="ev3-reg"><h3>Your plans</h3><button type="button" class="jb3-cta" data-spgo="${id}" aria-pressed="${g}">${g ? 'Going ✓' : 'I’m going'}</button>${g ? xrCalBtns(e) : ''}</section>`; }
-  const x = xrState(e);
-  if (ebxOk(e) || x.st === 'confirmed') return `<section class="jb3-sec ev3-reg" id="ev3-reg"><h3>Registration</h3>${xrBlock(e)}</section>`;
-  if (x.st === 'action') return `<section class="jb3-sec ev3-reg" id="ev3-reg"><h3>Registration</h3>
-    <ol class="jb3-steps ev3-steps"><li class="done">Saved in Caravan</li><li class="now">Confirm your spot on ${esc(P)}</li><li>Mark it registered here</li></ol>
-    <p class="ev3-help">${esc(P)} takes the actual RSVP, so Caravan can’t confirm it for you. Once you’ve finished there, mark it registered.</p>
-    <div class="ev3-acts"><a class="jb3-cta" href="${esc(e.url)}" target="_blank" rel="noopener" data-xrgo="${id}">Open ${esc(P)} ↗</a><button type="button" class="jb3-bm" data-xrok="${id}">Mark as registered</button><button type="button" class="ev3-link" data-xrdrop="${id}">Remove</button></div></section>`;
-  const d = EV3.form[e.id] || (EV3.form[e.id] = ev3Defaults());
-  return `<section class="jb3-sec ev3-reg" id="ev3-reg"><h3>Save my spot</h3>
-    <p class="ev3-help">Registration for this event happens on ${esc(P)}. Save it here first: it goes into My registered events, your details are copied, and ${esc(P)} opens so you can finish there.</p>
-    <form class="ev3-form" data-ev3form="${id}" novalidate>
-      <div class="jbm-f"><label for="ev3-name">Full name</label><input id="ev3-name" name="name" type="text" autocomplete="name" value="${esc(d.name)}" required aria-describedby="ev3-name-e"><p class="jbm-e" id="ev3-name-e" aria-live="polite"></p></div>
-      <div class="jbm-f"><label for="ev3-email">Email</label><input id="ev3-email" name="email" type="email" autocomplete="email" value="${esc(d.email)}" required aria-describedby="ev3-email-e"><p class="jbm-e" id="ev3-email-e" aria-live="polite"></p></div>
-      <div class="ev3-acts"><button type="submit" class="jb3-cta">Save &amp; continue on ${esc(P)} ↗</button><button type="button" class="ev3-link" data-xrok="${id}">I’m already registered</button></div>
-    </form></section>`;
+  return `<section class="jb3-sec ev3-reg" id="ev3-reg"><h3>Registration</h3>${xrBlock(e)}</section>`;   // Pass 205: one state machine for every outside event
 }
 function ev3Cta(e) {
   const r = ev3Reg(e), id = esc(e.id);
   if (rsvFree(e)) return r.k === 'ok' ? `<button type="button" class="jb3-cta" data-ev3go="reg">Going ✓ · view RSVP</button>` : `<button type="button" class="jb3-cta" data-rsv="going" data-rsvid="${id}">RSVP in Caravan</button>`;
   if (!xrExt(e)) return `<button type="button" class="jb3-cta" data-ev3go="reg">${S.going[e.id] ? 'Going ✓' : 'Add to my plans'}</button>`;
-  if (r.k === 'ok') return `<button type="button" class="jb3-cta" data-ev3go="reg">Registered ✓</button>`;
-  if (r.k === 'need') return `<button type="button" class="jb3-cta" data-ev3go="reg">Finish on ${esc(xrPlatform(e))}</button>`;
+  const st = xrStatus(e);   // Pass 205
+  if (st === 'pending_external') return `<button type="button" class="jb3-cta" data-xrcheck="${id}">Check RSVP status</button>`;
+  if (st !== 'not_registered') return `<button type="button" class="jb3-cta sec" data-ev3go="reg">View registration</button>`;
   if (ebxOk(e)) return `<button type="button" class="jb3-cta" data-ebco="${id}">Register in Caravan</button>`;
-  return `<button type="button" class="jb3-cta" data-ev3go="form">Save my spot</button>`;
+  return xrOutLink(e, 'jb3-cta', 'Register on ' + esc(xrPlatform(e)));
 }
 function ev3Pane() {
   const e = EV3.sel && ev3Ev(EV3.sel);
@@ -18272,7 +18393,7 @@ function ev3Pane() {
     <div class="jb3-tblock"><p class="jb3-co"><span class="ev3-src s-${ev3Src(e)}">${esc(ev3SrcName(e))}</span>${esc(e.host || e.school || '')}</p>
     <div class="jb3-trow"><h2 id="ev3-h">${esc(e.title)}</h2><button type="button" class="jb3-close" data-ev3close aria-label="Close event" aria-keyshortcuts="Escape" title="Close (Esc)">${spSvg('x', 16)}<span>Close</span></button></div>
     <p class="ev3-meta mono">${esc(date)}${tm ? ' · ' + esc(tm) : ''} · ${esc(EV3_FMTN[f])} · ${esc(ev3Price(e))}${e._mi != null ? ' · ' + esc(spMi(e._mi)) + ' away' : ''}</p>
-    <div class="jb3-acts">${ev3Cta(e)}${r.k ? `<span class="jb3-st ev3-st ${r.k}">${esc(r.t)}</span>` : ''}</div></div></header>
+    <div class="jb3-acts">${ev3Cta(e)}${xrExt(e) && !rsvFree(e) ? xrBadge(e) : r.k ? `<span class="jb3-st ev3-st ${r.k}">${esc(r.t)}</span>` : ''}</div></div></header>
   <div class="jb3-body" id="ev3-body">
     ${ev3RegCard(e)}
     <section class="jb3-sec"><h3>About the event</h3><div class="jb3-jd">${desc.length ? desc.map(p => `<p>${esc(p)}</p>`).join('') : `<p class="jb3-dim">The host hasn’t added a description.</p>`}</div></section>
@@ -18812,7 +18933,7 @@ function discGrid() {
 const DFD = { src: 'all', tags: [], q: '', asOf: null, next: null, lastV: null, items: [], shelves: null, busy: false, ok: null, err: '', seq: 0, saved: null };
 const DFD_SRC = [['all', 'All'], ['event', 'Events'], ['place', 'Food & nightlife'], ['video', 'Videos'], ['market', 'Marketplace'], ['member', 'Members']];
 const DFD_TAGS = [['free', 'Free'], ['music', 'Music'], ['food', 'Food'], ['nightlife', 'Nightlife'], ['late-night', 'Late night'], ['coffee', 'Coffee'], ['sports', 'Sports'], ['culture', 'Culture'], ['study', 'Study']];
-const DFD_SHELF = [['tonight', 'Happening tonight near you', 'calendar'], ['videos', 'Trending videos', 'play'], ['late', 'Late-night eats & drinks', 'wine']];
+const DFD_SHELF = [['videos', 'Trending videos', 'play'], ['tonight', 'Happening tonight near you', 'calendar'], ['late', 'Late-night eats & drinks', 'wine']];   // Pass 204: videos first
 function dfdSaved() { if (!DFD.saved) { try { DFD.saved = new Set(JSON.parse(localStorage.getItem('caravan2.discsave') || '[]')); } catch (x) { DFD.saved = new Set(); } } return DFD.saved; }
 function dfdCenter() {   // the place Discover ranks around: the picked place, else live location, else the saved city
   try { if (SLOC) return { lat: SLOC.lat, lng: SLOC.lon }; } catch (x) {}
@@ -18832,7 +18953,7 @@ function discView() {
     </div><div id="dfd-body" aria-live="polite" aria-busy="${DFD.busy}">${dfdBody()}</div></div>`;
 }
 function dfdBody() {
-  if (DFD.ok === false) return `<div class="disc">${discGrid()}</div>`;   // database side not installed yet
+  if (DFD.ok === false && !DFD.local) return `<div class="disc">${discGrid()}</div>`;   // database side not installed yet
   if (DFD.ok === null && DFD.busy) return dfdSkel();
   const sh = DFD.shelves && DFD.src === 'all' && !DFD.q ? DFD_SHELF.map(s => dfdShelf(s, DFD.shelves[s[0]] || [])).join('') : '';
   const grid = DFD.items.length ? `<ul class="dfd-grid" role="list">${DFD.items.map(it => `<li>${dfdCard(it)}</li>`).join('')}</ul>`
@@ -18894,7 +19015,8 @@ function dfdCard(it, rail) {
 // ---------- loading ----------
 async function dfdLoad(more) {
   const sb = typeof SITE === 'function' ? SITE() : null;
-  if (!sb) { DFD.ok = false; return dfdPaint(); }
+  if (!sb) { DFD.ok = false; return dfdLocal(); }
+  if (DFD.ok === false) return dfdLocal();
   if (DFD.busy) return; if (more && !DFD.next) return;
   const seq = ++DFD.seq; DFD.busy = true; DFD.err = ''; if (!more) { DFD.items = []; DFD.next = null; DFD.lastV = null; DFD.asOf = null; DFD.shelves = null; } dfdPaint();
   const c = dfdCenter(), args = { p_lat: c ? c.lat : null, p_lng: c ? c.lng : null, p_radius_m: Math.round(dfdMiles() * 1609.34),
@@ -18905,13 +19027,70 @@ async function dfdLoad(more) {
   DFD.busy = false;
   if (r.error) {
     const m = String((r.error && (r.error.code || '') + ' ' + (r.error.message || '')) || '');
-    if (/PGRST202|42883|could not find the function|discover_feed/i.test(m) && DFD.ok !== true) DFD.ok = false; else DFD.err = 'load';
+    if (/PGRST202|42883|could not find the function|discover_feed/i.test(m) && DFD.ok !== true) { DFD.ok = false; return dfdLocal(); } else DFD.err = 'load';
     return dfdPaint();
   }
   const d = r.data || {}; DFD.ok = true; DFD.asOf = d.as_of || DFD.asOf; DFD.next = d.next || null; DFD.lastV = d.last_venue || null;
   if (!more) DFD.shelves = d.shelves || null;
   const seen = new Set(DFD.items.map(x => x.id)); (d.items || []).forEach(x => { if (!seen.has(x.id)) DFD.items.push(x); });
   dfdPaint(); if (!more) dfdSyncMaybe();
+}
+// ===== Pass 204 (Dec 7, 2026, Raj): Discover curated on the device until sql/200 + 200b are run =====
+// Same cards and shelves as the server feed, built from what Caravan already has for this city: the Feed's checked
+// YouTube videos (tagged topic / culture / restaurant), members' real photo and video posts, events (with their
+// YouTube clip when Caravan found one), food & nightlife picks, and marketplace listings with photos. No stock pictures.
+function dfdLocalAll() {
+  const out = [], c0 = dfdCenter(), now = Date.now();
+  const dist = (lat, lng) => c0 && lat != null ? Math.round(miles([c0.lng, c0.lat], [lng, lat]) * 1609.34) : null;
+  const ytThumb = id => (typeof CUR_THUMBS !== 'undefined' && CUR_THUMBS[id]) || 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+  const ytEmbed = id => 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0&modestbranding=1';
+  let a = null; try { const pc = typeof cfPlace === 'function' ? cfPlaceCity(cfPlace()) : null; a = pc ? Object.assign({}, area(), pc, { key: pc.n + ', ' + pc.s, data: DATA.cities[pc.n + ', ' + pc.s] }) : area(); } catch (x) { try { a = area(); } catch (y) {} }
+  const vids = [];
+  try { (store.get('curated', []) || []).concat(CURATED).forEach(v => {
+    if (!v || v.src !== 'yt' || !v.id || v.ne || (typeof curLinkOnly === 'function' && curLinkOnly(v)) || !curHere(v, a)) return;
+    const m = CUR_METRO[v.city] || v.city, ll = DATA.cities[m] && DATA.cities[m].ll, pl = CUR_PLACE[v.id];
+    vids.push({ id: 'v:' + v.id, source: 'video', platform: 'youtube', kind: 'embed', title: v.t, subtitle: pl ? pl.n + (pl.cuisine ? ' · ' + pl.cuisine : '') : (v.city || ''),
+      thumb: ytThumb(v.id), embed: ytEmbed(v.id), url: 'https://www.youtube.com/watch?v=' + v.id, aspect: '16:9',
+      tags: [v.cat, v.r && v.r !== 'all' ? v.r : '', v.r && v.r !== 'all' ? 'culture' : '', v.cat === 'food' || pl ? 'food' : '', pl && pl.cuisine ? pl.cuisine.toLowerCase() : ''].filter(Boolean),
+      lat: ll ? ll[0] : null, lng: ll ? ll[1] : null, dist_m: null, extra: pl ? { place: pl.n } : {} }); }); } catch (x) {}
+  const mem = [];
+  try { fxAll().filter(p => !p.sample && (p.media || []).some(m => m.url && m.role !== 'selfie')).forEach(p => {
+    const m = p.media.find(x => x.url && x.role !== 'selfie'), isV = typeof fxIsVid === 'function' && fxIsVid(m);
+    mem.push({ id: 'm:' + p.id, source: 'member', platform: 'caravan', kind: isV ? 'video' : 'image', media: m.url, thumb: isV ? (m.poster || '') : m.url, aspect: '4:5',
+      title: discClip(p.body || ('A moment' + (p.place_name ? ' at ' + p.place_name : '')), 90), subtitle: [p.mine ? 'You' : p.who, p.place_name || ''].filter(Boolean).join(' · '),
+      tags: (typeof fxTagsOf !== 'undefined' ? fxTagsOf(p) : []).concat(p.activity ? [p.activity] : []), lat: p.lat, lng: p.lng, dist_m: dist(p.lat, p.lng), extra: {} }); }); } catch (x) {}
+  const evs = [];
+  try { spEvents().filter(e => e && e.start && Date.parse(e.start) > now - 3 * 3600e3 && Date.parse(e.start) < now + 21 * 864e5).slice(0, 40).forEach(e => {
+    const vd = typeof evVid === 'function' ? evVid(e) : null, t = (e.title + ' ' + (e.desc || '')).toLowerCase();
+    evs.push({ id: 'e:' + e.id, source: 'event', platform: 'caravan', kind: vd ? 'embed' : 'none', thumb: vd ? ytThumb(vd.v) : '', embed: vd ? ytEmbed(vd.v) : '', aspect: '16:9',
+      title: e.title, subtitle: e.online ? 'Online' : (e.venue || e.school || ''), starts_at: e.start, url: e.url || '',
+      tags: [/free/.test(t) || e.free ? 'free' : '', /music|concert|dj|jazz/.test(t) ? 'music' : '', /food|dinner|lunch|potluck/.test(t) ? 'food' : '', /study|workshop|career/.test(t) ? 'study' : '', /culture|diwali|lunar|festival|heritage/.test(t) ? 'culture' : ''].filter(Boolean),
+      dist_m: e._mi != null ? Math.round(e._mi * 1609.34) : null, extra: { event_id: e.id } }); }); } catch (x) {}
+  const pls = [];
+  try { const c = spcCity(); if (c.key) {
+    const byPlace = {}; Object.keys(CUR_PLACE).forEach(id => { byPlace[CUR_PLACE[id].n.toLowerCase()] = id; });
+    spcList(c.key).forEach(x => { const vid = byPlace[x.n.toLowerCase()], late = x.cat === 'Late-Night Bites' || /late|24 hours|midnight/i.test(x.tags.join(' ') + ' ' + x.best);
+      pls.push({ id: 'p:' + x.i, source: 'place', platform: 'caravan', kind: vid ? 'embed' : 'none', thumb: vid ? ytThumb(vid) : '', embed: vid ? ytEmbed(vid) : '', aspect: '16:9',
+        title: x.n, subtitle: [x.cat, x.area, x.price].filter(Boolean).join(' · '),
+        tags: ['food', x.sec === 'night' ? 'nightlife' : '', late ? 'late-night' : '', x.cat === 'Coffee & Bakery' ? 'coffee' : '', x.cat === 'Live Music' ? 'music' : ''].filter(Boolean).concat(x.tags.slice(0, 2).map(t => t.toLowerCase())),
+        extra: { kind: x.sec === 'night' ? (x.cat === 'Live Music' ? 'm' : 'n') : 'r', late } }); }); } } catch (x) {}
+  const mkt = [];
+  try { spItems().forEach((it, i) => { const ph = spPhoto(it); if (!ph || spMineItem(it)) return;
+    mkt.push({ id: 'k:' + i, source: 'market', platform: 'caravan', kind: 'image', thumb: ph, aspect: '4:5', title: it.t, subtitle: [spCatName(it), it.cond || ''].filter(Boolean).join(' · '),
+      price_cents: it.free ? 0 : Math.round(+it.p * 100) || null, tags: [it.free ? 'free' : ''].filter(Boolean), extra: { i } }); }); } catch (x) {}
+  return { vids, mem, evs, pls, mkt };
+}
+function dfdLocal() {
+  DFD.local = true; DFD.busy = false; DFD.err = ''; DFD.next = null;
+  const L = dfdLocalAll(), q = (DFD.q || '').toLowerCase(), tg = DFD.tags;
+  const ok = it => (DFD.src === 'all' || it.source === DFD.src) && (!tg.length || tg.some(t => (it.tags || []).indexOf(t) >= 0))
+    && (!q || [it.title, it.subtitle, (it.tags || []).join(' ')].join(' ').toLowerCase().indexOf(q) >= 0);
+  const now = Date.now();
+  DFD.shelves = { tonight: L.evs.filter(e => Date.parse(e.starts_at) < now + 36 * 3600e3).slice(0, 10), videos: L.vids.slice(0, 12),
+    late: L.pls.filter(p => p.extra.late || p.extra.kind !== 'r').sort((p, q2) => (q2.kind === 'embed') - (p.kind === 'embed')).slice(0, 10) };
+  const lists = [L.vids, L.mem, L.evs, L.pls.slice().sort((p, q2) => (q2.kind === 'embed') - (p.kind === 'embed')), L.mkt].map(x => x.filter(ok)), mixed = [], seen = new Set();
+  for (let r = 0; mixed.length < 160 && lists.some(x => x[r]); r++) lists.forEach(x => { const it = x[r]; if (it && !seen.has(it.id)) { seen.add(it.id); mixed.push(it); } });
+  DFD.items = mixed; dfdPaint();
 }
 function dfdPaint() {
   const b = document.getElementById('dfd-body'); if (!b) return;
@@ -18929,10 +19108,13 @@ function dfdObserve(root) {
   DFD_VIO = DFD_VIO || new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (!v.src) return;
     if (e.isIntersecting && e.intersectionRatio >= 0.6 && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); }), { threshold: [0, 0.6, 1] });
   DFD_MIO = DFD_MIO || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) dfdLoad(true); }), { rootMargin: '600px 0px' });
-  root.querySelectorAll('[data-src]').forEach(el => DFD_IO.observe(el));
+  root.querySelectorAll('[data-src]').forEach(el => { el.setAttribute('data-io', ''); DFD_IO.observe(el); });
   root.querySelectorAll('video.dfd-vid').forEach(v => DFD_VIO.observe(v));
   DFD_MIO.disconnect(); const m = root.querySelector('#dfd-more'); if (m) DFD_MIO.observe(m);
 }
+// Pass 204: when the page re-renders Discover (theme, city, tab), pick up the new cards' lazy media too
+new MutationObserver(() => { cancelAnimationFrame(dfdObserve.r); dfdObserve.r = requestAnimationFrame(() => { const b = document.getElementById('dfd-body');
+  if (b && b.dataset.obs !== '1' || b && b.querySelector('[data-src]:not([data-io])')) { b.dataset.obs = '1'; dfdObserve(b); } }); }).observe(document.body, { childList: true, subtree: true });
 function dfdHydrate(el) { const s = el.getAttribute('data-src'); if (!s) return; el.removeAttribute('data-src'); el.src = s; if (el.tagName === 'VIDEO') { try { el.load(); } catch (x) {} if (DFD_VIO) DFD_VIO.observe(el); } }
 // media that fails (expired social CDN URL, 404): try the fallback picture, then the designed fallback tile
 document.addEventListener('error', e => {

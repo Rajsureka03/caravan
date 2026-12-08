@@ -410,3 +410,16 @@
 - The Discover fallback grid (discGrid, shown until sql/200+200b run) used Unsplash stock for events/food/jobs and the Pexels sample moments. discCard now uses a real photo only; otherwise a designed tile (.dfc-ni, dark gradient + topic icon; redesign/(…zzz)-discover-nostock.css). Sample moments are left out of Discover.
 - Marketplace cards keep Raj's own example photos (RAJ_PHOTOS, labelled "Example photo").
 - The Moments feed's fxCard still uses stkImg for posts without photos (not changed). Test: ~/t/t203.py.
+
+## Pass 204 (Dec 7) — Discover curated on the device until the SQL is run (NOT deployed)
+- Pass 203 deployed + pushed (0a0f84d).
+- dfdLocal()/dfdLocalAll(): when discover_feed is missing, Discover builds the same shelves + cards locally: CURATED YouTube videos for the city (thumbs from CUR_THUMBS/ytimg, click-to-play embed), members' real photo/video posts (no samples), events (with evVid YouTube clip when known), food & nightlife (spcList; restaurant gets its CUR_PLACE video), marketplace items with photos. Source pills, #tags and search filter locally. discGrid no longer shown.
+- Shelf order now Trending videos → Tonight → Late-night. MutationObserver re-observes lazy media after re-renders.
+- Test ~/t/t203.py: 81 cards, 12 videos shelf, embeds play, no stock, no errors.
+
+## Pass 205 (Dec 7) — external RSVP verification state machine (NOT deployed; Pass 204 also not deployed)
+- xrStatus(e): not_registered | pending_external | checking | registered_verified | registered_self_reported. Built on Pass 82 (XR.local + event_registrations; origin 'sync' or Eventbrite checkout = verified, manual = self-reported). No schema change.
+- verifyExternalRsvp(eventId, userId): sync cache (erLoad) -> event-sync 'sync' pull for linked Eventbrite / campus feed -> Meetup stub (XRV_MEETUP_READY=false; plug-in steps in comments, server-side OAuth + GraphQL). Never throws; 15 s per-event / 60 s sync rate limits, timeouts, not_found handled.
+- Return detection (visibilitychange/focus/pageshow) auto-checks pending events; if unconfirmed, xr-bar offers Check RSVP status / I already registered / Not yet.
+- UI: xrBadge, xrCardBtn, xrBlock rewritten; Events board CTA = "Register on <P>" link (target _blank, rel noopener noreferrer) — the old "Save my spot" form for outside events is gone; row pill shows Pending / Verifying… / Verified / Self-reported. CSS redesign/(75 z)-rsvp-verify.css.
+- Test ~/t/t205.py (serves ~/site205 copy with a __X test hook): Meetup flow + campus verified flow + rate limit, no errors.
