@@ -16902,6 +16902,19 @@ html body #pk-sec .pk-rm { flex:none; white-space:nowrap; }
 .fxn-nudge b { display:block; font-size:.9375rem; margin-bottom:2px; }
 .fxn-nudge p { margin:0 0 8px; font-size:.8125rem; opacity:.8; }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-mateo-top.css */
+/* Pass 246 (Dec 9, 2026, Raj): new Mateo episode pinned at the top of the Feed */
+.og-feat { margin:4px 0 14px; }
+.og-feat-b { display:flex; gap:14px; align-items:stretch; width:100%; padding:10px; border-radius:18px; border:1px solid rgba(100,116,139,.3); background:linear-gradient(135deg, rgba(22,101,52,.12), rgba(22,101,52,.02)); color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.og-feat-cv { position:relative; flex:none; width:110px; aspect-ratio:9/16; border-radius:12px; overflow:hidden; background:#111827; }
+.og-feat-cv img, .og-feat-cv video { width:100%; height:100%; object-fit:cover; display:block; }
+.og-feat-t { display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:0; }
+.og-feat-t small { font-size:.6875rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#166534; }
+.og-feat-t b { font-size:1.0625rem; line-height:1.25; overflow-wrap:anywhere; }
+.og-feat-t > span { font-size:.75rem; opacity:.7; }
+.og-feat-go { display:inline-flex !important; align-items:center; gap:6px; align-self:flex-start; margin-top:6px; min-height:36px; padding:0 14px; border-radius:999px; background:var(--acc, #212529); color:var(--on-acc, #FFFFFF); opacity:1 !important; font-weight:700; font-size:.8125rem !important; }
+.og-feat-b:focus-visible { outline:3px solid #2563EB; outline-offset:2px; }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -25823,8 +25836,8 @@ function origShelf() {
   if (!ORIG) return '';   // runs before this module's line → nothing yet
   if (!ORIG.ready || !ORIG.rows.length) return ORIG.team ? `<section class="og-shelf og-empty" aria-label="Caravan Originals"><p><b>Caravan Originals</b> · No episodes yet. Post a video, then use “Make it an Original” on it.</p></section>` : '';
   const sn = origSeen(), groups = Object.keys(ORIG_SERIES).map(s => origBySeries(s)).filter(L => L.length)
-    .sort((a, b) => Math.max(...b.map(o => o.at)) - Math.max(...a.map(o => o.at)));
-  return `<section class="og-shelf" aria-labelledby="og-h"><div class="og-hd"><h2 id="og-h">Caravan Originals</h2><small>Animated · made with AI</small>${ORIG.team ? `<button type="button" class="og-stats-b" data-ogstats>Stats</button>` : ''}</div>
+    .sort((a, b) => (b[0].series === 'mateo') - (a[0].series === 'mateo') || Math.max(...b.map(o => o.at)) - Math.max(...a.map(o => o.at)));   // Pass 246: Mateo first
+  return origFeature(sn) + `<section class="og-shelf" aria-labelledby="og-h"><div class="og-hd"><h2 id="og-h">Caravan Originals</h2><small>Animated · made with AI</small>${ORIG.team ? `<button type="button" class="og-stats-b" data-ogstats>Stats</button>` : ''}</div>
     <div class="og-row" role="list">${groups.map(L => { const nu = L.filter(o => !sn[o.id]).length, last = L[L.length - 1], cover = L.find(o => o.poster) || last, start = L.find(o => !sn[o.id]) || L[0];
       return `<div role="listitem"><button type="button" class="og-card" data-ogplay="${esc(start.id)}" aria-label="${esc(ORIG_SERIES[last.series])}, ${L.length} ${L.length === 1 ? 'episode' : 'episodes'}${nu ? ', ' + nu + ' new' : ''}. Play">
         <span class="og-cv">${cover.poster ? `<img src="${esc(cover.poster)}" alt="" loading="lazy">` : `<video src="${esc(cover.url)}#t=0.5" muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>`}${nu ? `<span class="og-new">${nu} new</span>` : ''}<span class="og-pl" aria-hidden="true">${spSvg('play', 18)}</span></span>
@@ -26016,6 +26029,16 @@ function fxnOrder(L) {
 const FXN_SEC = { net: ['From your connections', 'users'], new: ['Latest on Caravan', 'clock'], more: ['More to explore', 'sparkles'] };
 function fxnDivider(k) { const d = FXN_SEC[k]; return d ? `<h3 class="fxn-div" data-fxnsec="${k}">${spSvg(d[1], 15)}<span>${esc(d[0])}</span></h3>` : ''; }
 function fxnConnectNudge() { return `<div class="fxn-nudge"><b>See your friends’ posts first</b><p>Posts from your connections and people you follow show at the top of For You.</p><a class="sp-link" href="#connect">Find people to connect with</a></div>`; }
+// ===== Pass 246 (Dec 9, 2026, Raj): a new Mateo episode goes to the very top of the Feed =====
+// The newest Mateo episode posted in the last 7 days that you haven't opened yet shows as one big card above everything
+// else in the Feed (Discover and For You). Opening it marks it seen, so the card steps aside and the next new one takes its place.
+function origFeature(sn) {
+  const now = Date.now(), o = ORIG.rows.filter(x => x.series === 'mateo' && now - x.at < 7 * 864e5 && !sn[x.id]).sort((a, b) => b.at - a.at)[0];
+  if (!o) return '';
+  return `<section class="og-feat" aria-label="New Mateo episode"><button type="button" class="og-feat-b" data-ogplay="${esc(o.id)}">
+    <span class="og-feat-cv">${o.poster ? `<img src="${esc(o.poster)}" alt="" loading="eager">` : `<video src="${esc(o.url)}#t=0.5" muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>`}<span class="og-pl" aria-hidden="true">${spSvg('play', 22)}</span></span>
+    <span class="og-feat-t"><small>New episode · Mateo</small><b>Ep ${o.ep}: ${esc(o.title)}</b><span>Caravan Originals · animated, made with AI</span><span class="og-feat-go">${spSvg('play', 14)}Watch now</span></span></button></section>`;
+}
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
   return `<div class="wlbar"><label class="wl"><span>Write in</span><select data-wlsel="${ctx}" aria-label="Language to write in">${wlOptions(c, sugg)}</select></label>${ctx === 'msg' ? `<label class="wl"><span>Read in</span><select data-rdsel aria-label="Language you read messages in">${wlOptions(readLang(), sugg)}</select></label>` : ''}
     ${wlLatin(c) || ctx === 'msg' ? '' : `<button type="button" class="btn small ghost wlconv" data-wlconv="${ctx}">Convert to ${esc(wlNative(c))}</button>`}</div>
@@ -36668,7 +36691,7 @@ function fxView() {
   if (FX.tab === 'discover') { setTimeout(dfdMount, 0); return `<div class="sp-view spf fx fx-disc"><div class="sp-scroll spf-scroll"><div class="disc-wrap">${feedLangBar()}<div class="fx-tabrow">${tabs}</div><div id="og-shelf">${typeof origShelf === 'function' ? origShelf() : ''}</div>${discView()}</div></div></div>`; }   // Pass 157 → Pass 200
   return `<div class="sp-view spf fx"><div class="sp-scroll spf-scroll"><div class="fx-col">
     ${feedLangBar()}<div class="fx-tabrow">${tabs}</div>
-    <div id="fx-pulse">${fxPulse()}</div>
+    ${FX.tab === 'foryou' ? `<div id="og-shelf">${typeof origShelf === 'function' ? origShelf() : ''}</div>` : ''}<div id="fx-pulse">${fxPulse()}</div>
     <div id="fx-strip">${fxStrip()}</div>
     <div class="fx-compose"><span class="spf-av tme" aria-hidden="true">${esc(initials(me))}</span>
       <button type="button" class="fx-cbtn main" data-fxnew="photo" aria-label="Share a moment">${gIc('camera', 20)}Share a moment</button></div>
@@ -36677,7 +36700,7 @@ function fxView() {
       ${FX_INT.map(t => `<button type="button" data-fxint="${t[0]}" aria-pressed="${FX.interest === t[0]}">${t[1]}</button>`).join('')}
       <span class="fx-sep" aria-hidden="true"></span>
       ${[['nearby', 'Nearby'], ['city', 'My city'], ['all', 'Everywhere']].map(s => `<button type="button" class="fx-sc" data-fxscope="${s[0]}" aria-pressed="${FX.scope === s[0]}">${s[1]}</button>`).join('')}</div>
-    ${FX.tab === 'foryou' ? `<div id="og-shelf">${typeof origShelf === 'function' ? origShelf() : ''}</div>` : ''}<div class="fx-list" id="fx-list">${fxListHtml()}</div></div>
+<div class="fx-list" id="fx-list">${fxListHtml()}</div></div>
     <aside class="fx-rail" id="fx-rail" aria-label="Faces of Caravan">${fxRail()}</aside></div></div>`;
 }
 function fxListHtml() {

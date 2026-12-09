@@ -952,3 +952,8 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - fxnRank (mode default 'balanced', old 'strong' maps to it) → fxnOrder(L): 1) "From your connections": self / mutual / follow posts from the last 14 days not already seen twice (fxSeen), newest first; 2) "Latest on Caravan": everyone else's real posts from the last 7 days, newest first; 3) "More to explore": the rest, real before samples, by netScore. Never 3 in a row from one author when another is available. Section headings (.fxn-div) in fxListHtml; a "See your friends' posts first" nudge when a signed-in member has no network posts.
 - Settings › Feed › Order: "Connections first, then latest" (balanced) · "Mixed: connections woven in" (mix = the Pass 233 interleave) · "Newest first" (off).
 - FX.tab default 'foryou' (was 'discover'; Discover is still a tab). CSS: 103 z's -feed-order.css. Test: ~/t/t245.py.
+
+## Pass 246 (Dec 9, 2026, Raj): new Mateo episodes at the very top of the Feed
+- origFeature(sn): the newest Mateo episode from the last 7 days that this member hasn't opened → one big "New episode · Mateo" card (.og-feat) above the Originals shelf; opening it marks it seen and it steps aside. Mateo is always the first series on the shelf.
+- For You: #og-shelf moved up to sit right under the tab row (above Pulse, the live strip, compose and filters); Discover already had it there.
+- CSS: 104 z's -mateo-top.css. Test: ~/t/t246.py.
