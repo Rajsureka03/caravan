@@ -520,3 +520,10 @@
 - Deals: FDL loads active rows from public.deals (schools' student-discount pages + restaurants' own posts) around the city and fdDecorate puts a green "Student deal · <school>" strip (title, how to redeem, +N more) on matching cards (fdNorm name match; spots also within ~2 km). A restaurant_promos coupon (.rp-cpn) wins if present. Curated Atlanta picks currently match none; several nearby spots do (Dos Caminos, Oishokudo, Queen Tea, Toastique, Aveline…).
 - CSS: redesign/99z×87-food-cards.css.
 
+
+## Pass 248 — Reach out (outreach assistant)
+- Jobs: "Reach out" button on swipe cards + Browse pane → roOpen(j) sheet: who to message (name/title saved in store 'roNotes', LinkedIn people-search link), fill-in slots, starter draft w/ [FILL IN] placeholders + Copy; warm leads (Caravan members at that company) with Quick team read / Warm intro note.
+- Send: connected → cwMessage DM; else send_connection_request (blocked over 250 chars; non-connected draft is a short ≤250 version; live counter).
+- Profile › "Where you work" (woSec): work_company, work_title, referrals_open opt-in (default off).
+- No hiring-manager data exists in DATA.jobs; the name field + LinkedIn lookup stand in.
+- SQL: sql/248_warm_leads.sql (profiles cols, company_key(), job_warm_leads RPC). CSS: redesign/99 + 106 z's -reach-out.css. Test ~/t/t248.py.

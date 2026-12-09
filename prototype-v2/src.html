@@ -10760,7 +10760,7 @@ function jbsCard(j, depth) {
     <div class="jbs-pills"><span class="jpl">${esc(j.workplace || 'On-site / hybrid')}</span><span class="jpl mono">${esc(pay)}</span><span class="jpl ${esc(vp.k)}">${esc(vp.t)}</span>${j.type ? `<span class="jpl">${esc(j.type)}</span>` : ''}</div>
     <div class="jbs-body"><h3>Highlights</h3><ul data-jbshi="${esc(k)}">${jbsHi(j).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       <div class="jbs-full" id="jbs-full-${esc(k)}" ${open ? '' : 'hidden'}><h3>Full posting</h3><div class="jb3-jd">${open ? jb3JdHtml(j) : ''}</div></div></div>
-    <div class="jbs-foot"><button type="button" class="jbs-more" data-jbsmore="${esc(k)}" aria-expanded="${open}" aria-controls="jbs-full-${esc(k)}">${open ? 'Hide details' : 'View full details'}</button><small>Swipe right and Caravan tailors your resume</small></div></article>`;
+    <div class="jbs-foot"><button type="button" class="jbs-more" data-jbsmore="${esc(k)}" aria-expanded="${open}" aria-controls="jbs-full-${esc(k)}">${open ? 'Hide details' : 'View full details'}</button><button type="button" class="jbs-more jbs-ro" data-roopen="${esc(k)}">Reach out</button></div></article>`;
 }
 function jbsQueue() {   // tray rows: swipe-made applications with their live status
   const sv = jbsStore(), A = axApps(), out = [];
@@ -10874,6 +10874,133 @@ document.addEventListener('keydown', e => { if (!document.getElementById('jbs') 
 setInterval(() => { const c = document.querySelector('.jbs-card[data-depth="0"]'); if (!c) return; const k = c.dataset.jbsk, ul = c.querySelector('[data-jbshi]'); if (!ul || ul.dataset.full) return;
   const d = JB3.jd[k]; if (!d) return; const j = (DATA.jobs || []).find(x => jobKey(x) === k); if (!j) return; ul.dataset.full = '1'; ul.innerHTML = jbsHi(j).map(x => `<li>${esc(x)}</li>`).join(''); }, 900);
 setTimeout(() => { try { jbsPump(); } catch (x) {} }, 4000);   // finish anything left queued from last time
+// ===== Pass 248 (Dec 9, 2026, Raj): Jobs › Reach out — message the decision-maker or a warm lead, from a starter draft =====
+// Not auto-send: Caravan builds a short skeleton from facts in your resume (1–2 matches to the role) and leaves clear
+// [FILL IN: …] slots for your voice, proof and question. Warm leads = Caravan members at the company who opted in
+// ("open to questions about my team", sql/248), tagged Alumni (your school) or Connection / Caravan member.
+// Caravan has no hiring-manager data: you type their name (kept per role on this device) and can look them up on LinkedIn.
+const RO = { k: null, j: null, leads: null, lead: null, ask: 'read', dirty: { hm: false, lead: false }, ok: null };
+const RO_PH = { name: '[FILL IN: their first name]', why: '[FILL IN: Why this team/problem resonates with you]', link: '[FILL IN: Link to relevant artifact/work]', q: '[FILL IN: One specific question about the team or role]', proof: '[FILL IN: One result from your resume that matches what this role needs]', me: '[FILL IN: one line on your background that matters for this role]' };
+const roNotes = () => store.get('roNotes', {});
+const RO_STOP = new Set('the and for with you your our are this that from will have has into about team role work able using use strong experience years year plus including across within other more such who what when where they their them all any can may must should join help build'.split(' '));
+function roMatch(j) {   // 1–2 grounded matches: skills named in the role, and one resume highlight that shares its words
+  const p = axP() || {}, d = JB3.jd[jobKey(j)], text = (j.title + ' ' + (j.cat || '') + ' ' + (d && d.ok ? (d.blocks || []).map(b => b.x).join(' ') : '')).toLowerCase();
+  const skills = (p.skills || []).filter(s => s && s.length > 1 && text.indexOf(String(s).toLowerCase()) >= 0).slice(0, 2);
+  const words = new Set(text.match(/[a-z][a-z+#.]{2,}/g) || []); RO_STOP.forEach(w => words.delete(w));
+  let best = null, bestN = 0;
+  (p.experience || []).forEach(e => (e.highlights || e.bullets || []).forEach(h => { const n = (String(h).toLowerCase().match(/[a-z][a-z+#.]{2,}/g) || []).filter(w => words.has(w)).length + skills.filter(s => String(h).toLowerCase().indexOf(String(s).toLowerCase()) >= 0).length * 2;
+    if (n > bestN) { bestN = n; best = { company: e.company, title: e.title, h: String(h).replace(/\.\s*$/, '') }; } }));
+  return { exp: bestN >= 2 ? best : null, skills, name: String(p.name || (S.account && S.account.name) || '').trim().split(/\s+/)[0] };
+}
+const roLow = s => s ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+function roDraftHM(j, a) {
+  const m = roMatch(j), n = (roNotes()[jobKey(j)] || {}).hm || '', hi = n ? n.trim().split(/\s+/)[0] : RO_PH.name, L = RO.lead;
+  const lines = [`Hi ${hi},`, '', `I’m applying for the ${j.title} role at ${j.company} and wanted to reach out to you directly.`];
+  if (m.exp) lines.push(`At ${m.exp.company}${m.exp.title ? ', as ' + m.exp.title : ''}, I ${roLow(m.exp.h)}, which is close to what this role needs.`);
+  if (m.skills.length) lines.push(`I also work with ${m.skills.join(' and ')}, which the role asks for.`);
+  if (!m.exp && !m.skills.length) lines.push(RO_PH.proof);
+  lines.push('', a.why || RO_PH.why, '', `Something I made that shows this: ${a.link || RO_PH.link}. ${a.q || RO_PH.q}`);
+  if (L) lines.push('', `[OPTIONAL: ${L.first_name} ${L.last_initial ? L.last_initial + '. ' : ''}is on your team${L.alumni ? ' (we went to the same school)' : L.connected ? ' (we’re connected on Caravan)' : ''}. Mention them only if they agreed to.]`);
+  lines.push('', 'Thanks for reading,', m.name || '[FILL IN: your name]');
+  return lines.join('\n');
+}
+function roDraftLead(j, L, a) {
+  if (!L) return '';
+  const m = roMatch(j), why = L.alumni ? `fellow ${L.school || 'alum'} alum here` : L.connected ? 'good to be connected here on Caravan' : 'I found you on Caravan';
+  const ask = RO.ask === 'intro' ? `If you think I’d be a fit, would you be open to introducing me to the hiring manager?` : `Could you spare 2 minutes to tell me what the team is like and what they look for?`;
+  if (!L.connected) {   // connection requests cap at 250 characters, so keep this one tight
+    const ask2 = RO.ask === 'intro' ? 'Open to introducing me to the hiring manager if I seem a fit?' : 'Could you share 2 minutes on what the team looks for?';
+    return `Hi ${L.first_name}, ${L.alumni ? 'fellow ' + (L.school || '') + ' alum here. ' : ''}I’m applying for ${j.title} at ${j.company}. ${ask2} ${a.me ? 'About me: ' + a.me + '. ' : ''}Thanks! ${m.name || '[FILL IN: your name]'}`.replace(/\s+/g, ' ').trim();
+  }
+  return [`Hi ${L.first_name},`, '', `I saw you’re ${L.work_title ? (/^[aeiou]/i.test(L.work_title) ? 'an ' : 'a ') + L.work_title : 'on the team'} at ${j.company} (${why}). I’m applying for the ${j.title} role.`, '', ask, '', `A bit about me: ${a.me || RO_PH.me}.`, '', 'Thanks either way!', m.name || '[FILL IN: your name]'].join('\n');
+}
+const roAns = () => { const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; }; return { why: g('ro-why'), link: g('ro-link'), q: g('ro-q'), me: g('ro-me') }; };
+function roFill(el, a, which) {   // regenerate while untouched; once edited, only swap in answers for the matching slots
+  if (!el) return; if (!RO.dirty[which]) { el.value = which === 'hm' ? roDraftHM(RO.j, a) : roDraftLead(RO.j, RO.lead, a); }
+  else { let v = el.value; [['why', 'why'], ['link', 'link'], ['q', 'q'], ['me', 'me']].forEach(([k, ph]) => { if (a[k]) v = v.split(RO_PH[ph]).join(a[k]); }); const n = (roNotes()[RO.k] || {}).hm; if (n) v = v.split(RO_PH.name).join(n.split(/\s+/)[0]); el.value = v; }
+  const w = el.value.replace(/\[[^\]]*\]/g, ' x ').split(/\s+/).filter(Boolean).length, c = document.getElementById(el.id + '-n'); if (c) c.textContent = w + ' words' + (which === 'lead' && RO.lead && !RO.lead.connected ? ' · ' + el.value.trim().length + '/250 characters (connection-request limit)' : '');
+}
+function roLeadsHtml() {
+  if (RO.ok === false) return `<p class="ro-dim">Warm leads switch on soon.</p>`;
+  if (RO.leads === null) return `<p class="ro-dim">Looking for Caravan members at ${esc(RO.j.company)}…</p>`;
+  if (!RO.leads.length) return `<p class="ro-dim">No Caravan members at ${esc(RO.j.company)} have said they’re open to questions yet. You can still message the hiring manager directly.</p>`;
+  return `<ul class="ro-leads">${RO.leads.map(L => `<li><label><input type="radio" name="ro-lead" value="${esc(L.id)}"${RO.lead && RO.lead.id === L.id ? ' checked' : ''}><span class="ro-ln"><b>${esc(L.first_name)} ${esc(L.last_initial ? L.last_initial + '.' : '')}</b><small>${esc(L.work_title || 'Works at ' + RO.j.company)}${L.school ? ' · ' + esc(L.school) : ''}</small></span>
+      <span class="ro-tag ${L.alumni ? 'al' : L.connected ? 'cn' : 'mu'}">${L.alumni ? 'Alumni' : L.connected ? 'Connection' : 'Caravan member'}</span></label></li>`).join('')}</ul>`;
+}
+async function roLoadLeads() {
+  try { const r = await SITE().rpc('job_warm_leads', { p_company: RO.j.company }); if (r.error) throw r.error; RO.ok = true; RO.leads = r.data || []; }
+  catch (e) { RO.ok = /PGRST202|could not find the function|job_warm_leads/i.test(String(e && (e.message || e.code))) ? false : true; RO.leads = RO.ok ? [] : []; }
+  if (!RO.lead && RO.leads && RO.leads.length) RO.lead = RO.leads[0];
+  const box = document.getElementById('ro-leads'); if (box) box.innerHTML = roLeadsHtml(); roLeadPaint();
+}
+function roLeadPaint() { const w = document.getElementById('ro-leadw'); if (!w) return; w.hidden = !RO.lead; if (RO.lead) { const h = document.getElementById('ro-leadh'); if (h) h.textContent = 'Note to ' + RO.lead.first_name + ' first'; roFill(document.getElementById('ro-lead-t'), roAns(), 'lead');
+  const b = document.querySelector('[data-rosendlead]'); if (b) b.textContent = RO.lead.connected ? 'Message ' + RO.lead.first_name + ' on Caravan' : 'Send as a connection request'; } roFill(document.getElementById('ro-hm-t'), roAns(), 'hm'); }
+function roOpen(j, opener) {
+  if (!(S.account && S.loggedIn)) { toast('Sign in to reach out. We’ll bring you back to this role.'); S.after = '#jobs'; location.hash = '#login'; return; }
+  const k = jobKey(j); Object.assign(RO, { k, j, leads: null, lead: null, ask: 'read', dirty: { hm: false, lead: false }, ok: null }); try { jb3LoadJd(j); } catch (x) {}
+  const n = roNotes()[k] || {}, yc = j.source === 'YC' || /startup/i.test(j.type || ''), who = yc ? 'founder' : 'hiring manager';
+  const li = 'https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(j.company + ' ' + (yc ? 'founder' : (j.cat || j.title).split(/[·,(]/)[0].trim() + ' manager'));
+  const M = rsvShell('fx-sheet ro-sheet', 'ro-h', `<h2 id="ro-h" class="fx-h2">Reach out about ${esc(j.title)}</h2><button type="button" class="fx-x" data-rsvx aria-label="Close">${spSvg('x', 18)}</button>
+    <div class="rsv-body ro-b">
+      <section aria-labelledby="ro-s1"><h3 id="ro-s1">1 · Who to message</h3>
+        <div class="ro-dm"><span class="ro-tag dm">Decision-maker</span><p>Messaging the ${who} directly is the fastest path at ${esc(j.company)}; a short, specific note gets read.</p>
+          <div class="ro-row"><label>Their name<input id="ro-hmn" maxlength="60" value="${esc(n.hm || '')}" placeholder="e.g. Priya Shah" autocomplete="off"></label><label>Their title<input id="ro-hmt" maxlength="60" value="${esc(n.hmt || '')}" placeholder="e.g. Head of Data" autocomplete="off"></label></div>
+          <a class="ro-link" href="${esc(li)}" target="_blank" rel="noopener noreferrer">${spSvg('search', 14)}Find the ${who} on LinkedIn</a></div>
+        <h4>Warm leads at ${esc(j.company)}</h4><div id="ro-leads">${roLeadsHtml()}</div></section>
+      <section aria-labelledby="ro-s4"><h3 id="ro-s4">2 · Fill in the blanks <small>(your words go into the drafts)</small></h3>
+        <label>What about this team or problem caught your eye?<input id="ro-why" maxlength="240" autocomplete="off" placeholder="One honest sentence"></label>
+        <label>Which link or project best proves you can do this work?<input id="ro-link" maxlength="240" autocomplete="off" placeholder="https://…"></label>
+        <label>One specific question you want to ask<input id="ro-q" maxlength="240" autocomplete="off" placeholder="e.g. How does the team decide what to test first?"></label>
+        <label>One line on your background (for the warm-lead note)<input id="ro-me" maxlength="200" autocomplete="off" placeholder="e.g. MS-HCI student who ran 40 user interviews this year"></label></section>
+      <section aria-labelledby="ro-s2"><h3 id="ro-s2">3 · Starter draft to the ${who} <small id="ro-hm-t-n"></small></h3>
+        <textarea id="ro-hm-t" rows="12" aria-describedby="ro-tip"></textarea>
+        <p class="ro-dim" id="ro-tip">Anything in [brackets] still needs you. Caravan only used facts from your resume.</p>
+        <div class="ro-acts"><button type="button" class="fs-hint-ok" data-rocopy="ro-hm-t">Copy draft</button><a class="ro-link" href="${esc(li)}" target="_blank" rel="noopener noreferrer">Open LinkedIn</a></div></section>
+      <section id="ro-leadw" aria-labelledby="ro-leadh" hidden><h3 id="ro-leadh">4 · Note to a warm lead first</h3>
+        <div class="ro-seg" role="group" aria-label="What to ask for"><button type="button" data-roask="read" aria-pressed="true">Quick team read</button><button type="button" data-roask="intro" aria-pressed="false">Warm intro</button></div>
+        <textarea id="ro-lead-t" rows="9"></textarea><small id="ro-lead-t-n" class="ro-dim"></small>
+        <div class="ro-acts"><button type="button" class="fs-hint-ok" data-rosendlead>Send</button><button type="button" class="rsv-cancel" data-rocopy="ro-lead-t">Copy</button></div></section>
+      ${axP() ? '' : '<p class="ro-warn">Add your resume (Jobs › Apply Kit) and the draft will use your real experience instead of blanks.</p>'}
+    </div>`, opener);
+  const b = M.el.querySelector('.ro-b');
+  b.addEventListener('input', e => { const id = e.target.id;
+    if (id === 'ro-hm-t') { RO.dirty.hm = true; roFill(e.target, roAns(), 'hm'); return; } if (id === 'ro-lead-t') { RO.dirty.lead = true; roFill(e.target, roAns(), 'lead'); return; }
+    if (id === 'ro-hmn' || id === 'ro-hmt') { const N = roNotes(); N[k] = Object.assign({}, N[k], { hm: M.el.querySelector('#ro-hmn').value.trim(), hmt: M.el.querySelector('#ro-hmt').value.trim() }); store.set('roNotes', N); }
+    roLeadPaint(); });
+  b.addEventListener('change', e => { if (e.target.name === 'ro-lead') { RO.lead = (RO.leads || []).find(L => L.id === e.target.value) || null; RO.dirty.lead = false; roLeadPaint(); } });
+  b.addEventListener('click', async e => { const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.rocopy) { const el = document.getElementById(t.dataset.rocopy); if (/\[FILL IN/.test(el.value)) toast('Copied. There are still [FILL IN] blanks to finish.'); try { await navigator.clipboard.writeText(el.value); if (!/\[FILL IN/.test(el.value)) toast('Copied.'); } catch (x) { el.select(); toast('Select all and copy it from the box.'); } return; }
+    if (t.dataset.roask) { RO.ask = t.dataset.roask; b.querySelectorAll('[data-roask]').forEach(x => x.setAttribute('aria-pressed', String(x === t))); RO.dirty.lead = false; roLeadPaint(); return; }
+    if (t.hasAttribute('data-rosendlead')) { const L = RO.lead, v = document.getElementById('ro-lead-t').value.trim(); if (!L) return;
+      if (/\[FILL IN|\[OPTIONAL/.test(v)) { toast('Finish the [FILL IN] blanks first.'); document.getElementById('ro-lead-t').focus(); return; }
+      if (L.connected) { M.close(); cwMessage(L.id, v); return; }
+      if (v.length > 250) { toast('Connection requests allow 250 characters. Trim the note a little, or copy it and send it another way.'); document.getElementById('ro-lead-t').focus(); return; }
+      t.disabled = true; try { const x = await SITE().rpc('send_connection_request', { p_to: L.id, p_note: v }); if (x.error) throw x.error; toast('Sent to ' + L.first_name + ' as a connection request with your note.'); t.textContent = 'Sent ✓'; }
+      catch (x) { t.disabled = false; const m = String(x && x.message || ''); toast(/too_many/.test(m) ? 'That’s a lot of requests today. Try tomorrow.' : /not_visible/.test(m) ? L.first_name + ' isn’t taking requests right now.' : 'Couldn’t send that. Copy it instead.'); } } });
+  roFill(M.el.querySelector('#ro-hm-t'), roAns(), 'hm'); roLoadLeads();
+  setTimeout(() => { const f = M.el.querySelector('#ro-hmn'); if (f) f.focus(); }, 30);
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-roopen]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+  const j = (DATA.jobs || []).find(x => jobKey(x) === t.dataset.roopen); if (j) roOpen(j, t); }, true);
+// Profile: where you work (so students can find you as a warm lead)
+function woSec() {
+  if (!(typeof SITE === 'function' && SITE() && S.account && S.loggedIn)) return '';
+  const w = store.get('woMine', {}); setTimeout(woLoad, 0);
+  return `<section class="sheet cm-sec" id="wo-sec" aria-labelledby="wo-h"><div class="cm-head"><h2 id="wo-h">Where you work</h2><p>Optional. If you switch this on, students applying to your company can find you as a warm lead and ask a quick question. Only your first name, last initial, title and school show.</p></div>
+    <div class="ro-row"><label class="cm-f">Company<input id="wo-co" maxlength="80" value="${esc(w.co || '')}" autocomplete="organization" placeholder="e.g. Acme Health"></label><label class="cm-f">Title<input id="wo-ti" maxlength="80" value="${esc(w.ti || '')}" autocomplete="organization-title" placeholder="e.g. Data Analyst"></label></div>
+    <label class="cm-sw"><input type="checkbox" id="wo-open" role="switch"${w.open ? ' checked' : ''}><span class="cm-track" aria-hidden="true"></span><span>Open to questions about my team</span></label>
+    <div class="ro-acts"><button type="button" class="cm-save" data-wosave>Save</button><span class="ro-dim" id="wo-msg" role="status"></span></div></section>`;
+}
+document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-wosave]'); if (!t) return; e.preventDefault();
+  const co = (document.getElementById('wo-co') || {}).value.trim(), ti = (document.getElementById('wo-ti') || {}).value.trim(), open = !!(document.getElementById('wo-open') || {}).checked, msg = document.getElementById('wo-msg');
+  if (open && !co) { if (msg) msg.textContent = 'Add your company first.'; return; }
+  t.disabled = true; try { const r = await SITE().from('profiles').update({ work_company: co || null, work_title: ti || null, referrals_open: open }).eq('id', memberUid()); if (r.error) throw r.error; store.set('woMine', { co, ti, open }); if (msg) msg.textContent = open ? 'Saved. Students applying to ' + co + ' can find you.' : 'Saved.'; }
+  catch (x) { if (msg) msg.textContent = /work_company|referrals_open|column/i.test(String(x && x.message)) ? 'This switches on once Caravan’s update is live.' : 'Couldn’t save. Try again.'; } finally { t.disabled = false; } }, true);
+async function woLoad() { if (WO_AT && Date.now() - WO_AT < 60e3) return; WO_AT = Date.now();
+  try { const r = await SITE().from('profiles').select('work_company,work_title,referrals_open').eq('id', memberUid()).maybeSingle(); if (r.error || !r.data) return;
+    const w = { co: r.data.work_company || '', ti: r.data.work_title || '', open: !!r.data.referrals_open }; store.set('woMine', w);
+    const a = document.getElementById('wo-co'), b = document.getElementById('wo-ti'), c = document.getElementById('wo-open'); if (a && !a.value) a.value = w.co; if (b && !b.value) b.value = w.ti; if (c) c.checked = w.open; } catch (x) {} }
+var WO_AT = 0;
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
   return `<div class="wlbar"><label class="wl"><span>Write in</span><select data-wlsel="${ctx}" aria-label="Language to write in">${wlOptions(c, sugg)}</select></label>${ctx === 'msg' ? `<label class="wl"><span>Read in</span><select data-rdsel aria-label="Language you read messages in">${wlOptions(readLang(), sugg)}</select></label>` : ''}
     ${wlLatin(c) || ctx === 'msg' ? '' : `<button type="button" class="btn small ghost wlconv" data-wlconv="${ctx}">Convert to ${esc(wlNative(c))}</button>`}</div>
@@ -15081,7 +15208,7 @@ function spProfileView() {   // the earlier profile page (edit details, language
   let body = ''; try { body = profile(); } catch (x) { console.error('profile() failed', x); body = '<div class="pagehead"><h1>Your profile</h1></div>'; }
   const A = S.account || {};
   return `<div class="sp-view sp-prof"><div class="sp-scroll"><div class="sp-prof-in">${body}
-    ${erProfileSec()}${msgiSec()}${alCard()}${pkSec()}<section class="sheet sp-prof-acct" aria-label="Account"><div><h2>Account</h2><p>${esc(A.email || '')}</p></div><button type="button" class="sp-sec" data-logout>Log out</button></section></div></div></div>`;
+    ${erProfileSec()}${msgiSec()}${typeof woSec === 'function' ? woSec() : ''}${alCard()}${pkSec()}<section class="sheet sp-prof-acct" aria-label="Account"><div><h2>Account</h2><p>${esc(A.email || '')}</p></div><button type="button" class="sp-sec" data-logout>Log out</button></section></div></div></div>`;
 }
 function spMessagesView() {   // desktop: list + thread side by side; phones: the list, then the thread full screen
   const n = S.panelThread && S.threads[S.openThread] ? S.openThread : null;
@@ -20077,6 +20204,7 @@ function jb3Pane() {
     <div class="jb3-trow"><h2 id="jb3-h">${esc(j.title)}</h2><button type="button" class="jb3-close" data-jb3close aria-label="Close job listing" aria-keyshortcuts="Escape" title="Close (Esc)">${spSvg('x', 16)}<span>Close</span></button></div>
     <div class="jb3-acts"><button type="button" class="jb3-cta" data-jb3apply ${/^https:/.test(u) ? '' : 'disabled'}>Apply Inside Caravan</button>
       <button type="button" class="jb3-bm" data-jb3save aria-pressed="${sv}" aria-label="${sv ? 'Remove bookmark' : 'Bookmark this role'}">${sv ? 'Saved' : 'Save'}</button>
+      <button type="button" class="jb3-bm" data-roopen="${esc(k)}">Reach out</button>
 </div></div>
     <div class="jb3-tabs" role="tablist"><button type="button" role="tab" aria-selected="${JB3.mode === 'brief'}" data-jb3mode="brief">Role brief</button><button type="button" role="tab" aria-selected="${JB3.mode === 'portal'}" data-jb3mode="portal">Application portal</button></div></header>`;
   // Pass 196 (Dec 7, 2026, Raj): the sponsorship pill and the application status sit together in one slim bar pinned to the
