@@ -10047,6 +10047,95 @@ new MutationObserver(() => { if (MKS.t) return; MKS.t = setTimeout(() => { MKS.t
   let k = ''; try { k = new URLSearchParams(location.search).get('mki') || ''; } catch (x) {}
   if (k && !MKS.opened) { const it = spItems().find(x => mksKey(x) === k), card = it && document.querySelector(`[data-mkslike="${CSS.escape(k)}"]`); const c = card && card.closest('[data-spopen]');
     if (c) { MKS.opened = true; c.scrollIntoView({ block: 'center' }); c.click(); } } }, 200); }).observe(document.documentElement, { childList: true, subtree: true });
+// ===== Pass 233 (Dec 8, 2026, Raj): Feed › For You ranks your network first =====
+// Design: "Caravan Feed: Network-Tier Ranking" (Claude Doc). score = relevance × decay × (1 + boost·closeness) × quality × seen.
+// Tiers come from feed_network_graph (sql/233): mutual connection (boost 1.0), follow (0.45), 2nd-degree (0.35) and
+// 3rd-degree (0.15, only when a connection engaged with the post or you share a school / home country + city).
+// A slot planner fills each 20: about 9 mutual, 6 follow, 4 discovery, at most 2 from 2nd/3rd degree (never in
+// slots 1-3), at most 2 per author (never back to back) and 3 in a row per tier. Posts you have already seen sink.
+// Each card says why it's there ("Connection", "Following", "3rd-degree via Ravi S.").
+const FXN = { g: {}, eng: new Set(), at: 0, busy: false, ok: null, seenNow: new Set() };
+const FXN_B = { mutual: 1.0, follow: 0.45, second: 0.35, third: 0.15, self: 0.5, none: 0 };
+const FXN_H = { mutual: 18, follow: 12, second: 10, third: 8, self: 12, none: 12 };
+const fxnPrefs = () => Object.assign({ mode: 'balanced', far: true }, store.get('fxNet', {}));
+async function fxnLoad(force) {
+  const sb = SITE(); if (!sb || !lvOn() || FXN.busy || FXN.ok === false || (!force && Date.now() - FXN.at < 60e3)) return;
+  const ids = [...new Set(FX.rows.map(p => p.uid).filter(Boolean))]; if (!ids.length) return;
+  FXN.busy = true;
+  try { const r = await sb.rpc('feed_network_graph', { p_authors: ids.slice(0, 500) });
+    if (r.error) { if (/feed_network_graph|PGRST202|42883/.test((r.error.message || '') + (r.error.code || ''))) FXN.ok = false; }
+    else { FXN.ok = true; const d = r.data || {}; FXN.g = {}; (d.authors || []).forEach(a => { FXN.g[a.author] = a; }); FXN.eng = new Set((d.engaged || []).map(String)); FXN.at = Date.now();
+      if (SP.tab === 'feed' && FX.tab === 'foryou') fxPaint(); }
+  } catch (x) {} finally { FXN.busy = false; }
+}
+function fxnTier(p) {
+  if (p.mine) return 'self';
+  const g = p.uid && FXN.g[p.uid];
+  if (g && g.tier && g.tier !== 'none') return g.tier;
+  return p.following ? 'follow' : 'none';
+}
+function fxnGate(p, me) {   // 2nd/3rd degree: a connection engaged, or a shared community
+  if (FXN.eng.has(String(p.id))) return 'eng';
+  if (me.school && p.school && me.school === p.school) return 'school';
+  if (me.cid && p.home_country && me.cid === p.home_country && p.current_city && p.city && p.current_city === p.city) return 'home';
+  return '';
+}
+function fxnScore(p, tier, me, gate) {
+  let R = 0.5; if (me.school && p.school === me.school) R += 0.3; if (me.cid && p.home_country === me.cid) R += 0.2; if (p.mi != null && p.mi <= 25) R += 0.1; R = Math.min(1, R);
+  const ageH = Math.max(0, (Date.now() - (p.at || Date.now())) / 36e5), D = Math.pow(2, -ageH / (FXN_H[tier] || 12));
+  const pr = fxnPrefs(); let B = pr.mode === 'off' ? 0 : FXN_B[tier] || 0; if ((tier === 'second' || tier === 'third') && !gate) B = 0;
+  const g = p.uid && FXN.g[p.uid], C = tier === 'mutual' && g ? +g.closeness || 1 : 1;
+  const nR = Object.values(p.reacts || {}).reduce((a, b) => a + b, 0) + (p.comments || 0), Q = 1 + Math.min(0.2, nR / 50);
+  const seen = (store.get('fxSeen', {})[p.id] || 0), S = seen >= 2 ? 0.1 : seen === 1 ? 0.3 : 1;
+  return R * D * (1 + B * C) * Q * S;
+}
+function fxnRank(L) {
+  const me = fxMe(), pr = fxnPrefs(), g = FXN.g;
+  L = L.filter(p => !(p.uid && g[p.uid] && g[p.uid].blocked));
+  const Q = { net: [], follow: [], far: [], disc: [] };
+  L.forEach(p => { const t = fxnTier(p), gate = (t === 'second' || t === 'third') ? fxnGate(p, me) : '';
+    p.netScore = fxnScore(p, t, me, gate); p.netTier = t;
+    const gb = p.uid && g[p.uid], via = gb && gb.bridge;
+    p.netCue = t === 'mutual' ? 'Connection' : t === 'follow' ? 'Following' : (t === 'second' || t === 'third') && gate && pr.far ? (t === 'second' ? '2nd' : '3rd') + '-degree' + (via ? ' via ' + via : gate === 'school' ? ' · same school' : gate === 'home' ? ' · from home, same city' : '') : '';
+    const q = t === 'mutual' || t === 'self' ? 'net' : t === 'follow' ? 'follow' : (t === 'second' || t === 'third') && gate && pr.far ? 'far' : 'disc';
+    if (q === 'disc' && (t === 'second' || t === 'third')) p.netCue = '';
+    Q[q].push(p); });
+  Object.values(Q).forEach(a => a.sort((x, y) => y.netScore - x.netScore));
+  const T = pr.mode === 'strong' ? { net: 12, follow: 5, far: 1, disc: 2 } : pr.mode === 'off' ? null : { net: 9, follow: 6, far: 1, disc: 4 };
+  if (!T) return L.slice().sort((a, b) => b.netScore - a.netScore);
+  const out = [], total = L.length;
+  while (out.length < total) {
+    const page = [], cnt = { net: 0, follow: 0, far: 0, disc: 0 }, per = {}, via = {};
+    const ok = (p, q) => { if (q === 'far') { if (page.length < 3 || cnt.far >= 2 || (page.at(-1) && page.at(-1)._q === 'far')) return false; const br = p.uid && g[p.uid] && g[p.uid].bridge; if (br && via[br]) return false; }
+      const a = p.uid || p.who; if ((per[a] || 0) >= 2) return false; if (page.at(-1) && (page.at(-1).uid || page.at(-1).who) === a) return false;
+      if (page.length >= 3 && page.slice(-3).every(x => x._q === q)) return false; return true; };
+    while (page.length < 20 && Object.values(Q).some(a => a.length)) {
+      const order = ['net', 'follow', 'disc', 'far'].sort((a, b) => (cnt[a] / (T[a] || 0.01)) - (cnt[b] / (T[b] || 0.01)));
+      let put = false;
+      for (const q of order) { const i = Q[q].findIndex(p => ok(p, q)); if (i < 0) continue; const [p] = Q[q].splice(i, 1); p._q = q; page.push(p); cnt[q]++; const a = p.uid || p.who; per[a] = (per[a] || 0) + 1; const br = q === 'far' && p.uid && g[p.uid] && g[p.uid].bridge; if (br) via[br] = 1; put = true; break; }
+      if (!put) { if (page.length) break;   // nothing fits this page's rules: start the next page
+        const q = ['net', 'follow', 'disc', 'far'].find(k => Q[k].length); const [p] = Q[q].splice(0, 1); p._q = q; page.push(p); cnt[q]++; }
+    }
+    out.push(...page); if (!page.length) break;
+  }
+  return out;
+}
+// seen: a card counts as seen after it is mostly on screen for a second, once per visit
+const FXN_IO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { const id = e.target.dataset.fxid; if (!id) return;
+  if (e.isIntersecting && e.intersectionRatio >= 0.6) { e.target._fxnT = setTimeout(() => { if (FXN.seenNow.has(id)) return; FXN.seenNow.add(id); const m = store.get('fxSeen', {}); m[id] = Math.min(9, (m[id] || 0) + 1);
+    const k = Object.keys(m); if (k.length > 800) k.slice(0, k.length - 800).forEach(x => delete m[x]); store.set('fxSeen', m); }, 1000); }
+  else clearTimeout(e.target._fxnT); }), { threshold: [0, 0.6] }) : null;
+new MutationObserver(() => { if (FXN.t) return; FXN.t = setTimeout(() => { FXN.t = 0; if (!FXN_IO) return; document.querySelectorAll('.fx-card[data-fxid]:not([data-fxnio])').forEach(c => { c.dataset.fxnio = '1'; FXN_IO.observe(c); }); }, 300); }).observe(document.documentElement, { childList: true, subtree: true });
+// Profile › Settings › Feed: how strongly your network leads
+function fxnSec() {
+  const pr = fxnPrefs();
+  return `<section class="sheet cm-sec" id="fxn-sec" aria-labelledby="fxn-h"><div class="cm-head"><h2 id="fxn-h">Feed</h2><p>How strongly your connections lead For You.</p></div>
+    <label class="cm-f" for="fxn-mode">Connections first<select id="fxn-mode" data-fxnmode>${[['balanced', 'Balanced'], ['strong', 'Strong'], ['off', 'Off (newest and most relevant first)']].map(([v, n]) => `<option value="${v}"${pr.mode === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="cm-sw"><input type="checkbox" id="fxn-far" role="switch" data-fxnfar${pr.far ? ' checked' : ''}><span class="cm-track" aria-hidden="true"></span><span>Show people 2 or 3 connections away</span></label></section>`;
+}
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.matches) return;
+  if (t.matches('[data-fxnmode]')) { const pr = fxnPrefs(); pr.mode = t.value; store.set('fxNet', pr); toast('For You: ' + (t.value === 'off' ? 'connections no longer boosted.' : t.value === 'strong' ? 'connections lead strongly.' : 'balanced.')); }
+  if (t.matches('[data-fxnfar]')) { const pr = fxnPrefs(); pr.far = t.checked; store.set('fxNet', pr); toast(t.checked ? 'People 2 or 3 connections away can appear in For You.' : 'People 2 or 3 connections away won’t appear in For You.'); } });
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
   return `<div class="wlbar"><label class="wl"><span>Write in</span><select data-wlsel="${ctx}" aria-label="Language to write in">${wlOptions(c, sugg)}</select></label>${ctx === 'msg' ? `<label class="wl"><span>Read in</span><select data-rdsel aria-label="Language you read messages in">${wlOptions(readLang(), sugg)}</select></label>` : ''}
     ${wlLatin(c) || ctx === 'msg' ? '' : `<button type="button" class="btn small ghost wlconv" data-wlconv="${ctx}">Convert to ${esc(wlNative(c))}</button>`}</div>
@@ -15253,7 +15342,7 @@ function pfLayout() {
   const reach = document.createElement('div'); reach.className = 'pf-reach'; reach.setAttribute('aria-label', 'Phone and invites'); reach.setAttribute('role', 'group');
   [$('#nt-pf'), $('#msgi-sec')].forEach(n => { if (n) reach.appendChild(n); }); pProf.appendChild(reach); { const iv = $('#invite'); if (iv) iv.classList.add('pf-gone'); }   // Pass 231: invites moved to Settings › Invitations
   // Settings: appearance, feed, alerts, event accounts (Eventbrite, campus feeds, Meetup & Campus Labs), account
-  pSet.insertAdjacentHTML('beforeend', cmSec() + ivSec()); setTimeout(cmLoad, 0);   // Pass 231: Communication + Invitations first
+  pSet.insertAdjacentHTML('beforeend', cmSec() + ivSec() + fxnSec()); setTimeout(cmLoad, 0);   // Pass 231: Communication + Invitations first
   [$('.prof-theme'), $('.cf-prof'), $('#al-card'), $('#er-sec'), $('#pk-sec'), $('.sp-prof-acct')].forEach(n => { if (n) pSet.appendChild(n); });   // Pass 221: Face ID sign-in lives in Settings only
   // University (last)
   Object.assign(PFU, { editing: false, q: '', hits: [], act: -1, pick: null }); pUni.insertAdjacentHTML('beforeend', pfUniSec());
@@ -20179,7 +20268,7 @@ function fxMapRow(r) {
 }
 async function fxLoad(force) {
   if (!lvOn() || FX.busy || (!force && Date.now() - FX.at < 45e3)) return; FX.busy = true;
-  try { const r = await SITE().rpc('feed_checkins', { p_scope: FX.tab === 'following' ? 'following' : 'all', p_limit: 150 }); if (r.error) throw r.error; FX.rows = (r.data || []).map(fxMapRow); FX.err = null; }
+  try { const r = await SITE().rpc('feed_checkins', { p_scope: FX.tab === 'following' ? 'following' : 'all', p_limit: 150 }); if (r.error) throw r.error; FX.rows = (r.data || []).map(fxMapRow); FX.err = null; fxnLoad(); }
   catch (x) { FX.err = String(x && x.message || x); }
   FX.at = Date.now(); FX.busy = false; if (SP.tab === 'feed') fxPaint();
 }
@@ -20200,6 +20289,7 @@ function fxList() {
   if (FX.scope === 'nearby') L = L.filter(p => p.mine || (p.mi != null && p.mi <= 25));
   else if (FX.scope === 'city') L = L.filter(p => p.mine || (ck && p.city === ck) || (p.mi != null && p.mi <= 40));
   if (FX.interest !== 'all') L = L.filter(p => fxCats(p).indexOf(FX.interest) >= 0);
+  if (FX.tab === 'foryou') return fxnRank(L);   // Pass 233: your network first
   return L.sort((a, b) => (b.at || 0) - (a.at || 0));
 }
 
@@ -20840,7 +20930,7 @@ function fxCard(p, preview) {
       legacy.map(k => `<span class="fx-pill fx-tag">${spSvg(FX_TAG_IC[k] || 'tag', 13)}${esc(FX_TAGS[k])}</span>`)).filter(Boolean).join('');
   const canF = !preview && !p.mine && (p.live ? !!p.uid : p.sample), long = String(p.body || '').length > 90, open = FX.open[p.id];
   return `<article class="fx-card${preview ? ' prev' : ''}" data-fxid="${id}" aria-label="${esc(p.kind === 'checkin' ? 'Check-in' : 'Post')} by ${esc(name)}">
-    <header class="fx-h">${fxAvatar(p)}<span class="fx-who"><b>${esc(name)}${p.sample ? '<span class="fx-sample">Sample</span>' : ''}</b><small class="fx-idl">${fxIdLine(p)}</small><small class="num">${esc([preview === true ? 'now' : spAgo(p.at), dist].filter(Boolean).join(' · '))}</small></span>${canF ? `<button type="button" class="fx-follow" data-fxfollow="${id}" aria-pressed="${!!p.following}">${p.following ? 'Following' : 'Follow'}</button>` : ''}</header>
+    <header class="fx-h">${fxAvatar(p)}<span class="fx-who"><b>${esc(name)}${p.sample ? '<span class="fx-sample">Sample</span>' : ''}</b>${p.netCue ? `<small class="fx-why">${esc(p.netCue)}</small>` : ''}<small class="fx-idl">${fxIdLine(p)}</small><small class="num">${esc([preview === true ? 'now' : spAgo(p.at), dist].filter(Boolean).join(' · '))}</small></span>${canF ? `<button type="button" class="fx-follow" data-fxfollow="${id}" aria-pressed="${!!p.following}">${p.following ? 'Following' : 'Follow'}</button>` : ''}</header>
     ${hero}
     ${preview ? '' : `<div class="fx-rxs" role="group" aria-label="React">${FX_RX.map(r => { const n = (p.reacts || {})[r[0]] || 0, on = (p.my || []).indexOf(r[0]) >= 0;
         return `<button type="button" class="fx-rx" data-fxrx="${id}" data-k="${r[0]}" aria-pressed="${on}" aria-label="${r[1]}${n ? ', ' + n : ''}">${gIc(FX_GIC[r[0]] || 'spark', 20)}<span>${r[1]}</span>${n ? `<b class="num">${n}</b>` : ''}</button>`; }).join('')}</div>

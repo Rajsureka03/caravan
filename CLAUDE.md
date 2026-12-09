@@ -878,3 +878,10 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - Create: the existing "Sell" button opens the New listing drawer (photo, title, price/free, category, condition, description; validated; reviewed by the team). Unchanged.
 - Declined again: invented listings shown as real. The Market shows only real listings.
 - CSS: redesign/99 + 93 z's -market-social.css.
+
+## Pass 233 (Dec 8, 2026, Raj): Feed › For You ranks your network first (design: Claude Doc "Caravan Feed: Network-Tier Ranking")
+- `fxList` → `fxnRank` on the For You tab only (Discover, Following, Live unchanged). score = relevance × 2^(−age/half-life) × (1 + boost·closeness) × quality × seen. Boosts: mutual 1.0, follow 0.45, 2nd-degree 0.35, 3rd-degree 0.15 (only with a gate: a connection reacted to it, same school, or same home country + city), self 0.5.
+- Slot planner per 20: targets mutual 9 / follow 6 / discovery 4 / far 1 (Strong: 12/5/2/1); far (2nd/3rd) max 2, never slots 1–3, never adjacent, one per bridge; max 2 per author, never back to back; max 3 in a row per tier; a page ends early rather than break a rule.
+- Seen factor from 'fxSeen' (card ≥60% visible for 1 s, once per visit). Blocked/hidden authors dropped. Cue line `.fx-why`: Connection · Following · 3rd-degree via <bridge> / · same school.
+- Server: `feed_network_graph(uuid[])` (sql/233) from friendships (graph distance), user_follows, user_blocks, connection_hidden, feed_post_reacts (closeness + bridge engagement). Computed per request, ≤300 connections per hop (the doc's nightly table can come later at scale). Before sql/233: follows only.
+- Settings › Feed card (`fxnSec`): Connections first Balanced/Strong/Off; "Show people 2 or 3 connections away". Store 'fxNet'.
