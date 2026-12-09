@@ -7579,16 +7579,15 @@ function netItems() {
 // Nov 18, 2026: network activity lives only under the bell in the top bar (not as a section on People or Jobs).
 // The red count is activity from connections you haven't seen yet; opening the bell marks it seen.
 const netKey = x => (x.who || 'me') + '|' + x.t;
-function bellNew() { try { if (typeof bnItems === 'function') { const sn = bnSeen(); return Math.min(99, bnItems().filter(x => x.kind !== 'message' && !sn[x.id] && x.state === 'open').length); } const seen = new Set(store.get('netSeen', [])); return (typeof cvUnread === 'function' ? cvUnread() : 0) + netItems().items.filter(x => !x.me && !seen.has(netKey(x))).length + remItems().filter(x => !REM_SEEN()[x.key]).length; } catch (x) { return 0; } }
-function bellBtn() { const n = bellNew(); return `<button type="button" class="hbell" data-bell aria-haspopup="dialog" aria-expanded="false" aria-label="Notifications${n ? ', ' + n + ' new' : ''}"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>${n ? `<span class="badge">${n > 9 ? '9+' : n}</span>` : ''}</button>`; }
-function bellClose() { const el = document.getElementById('bellp'); if (!el) return; try { bnMarkRead([...el.querySelectorAll('[data-bnid]')].map(r => r.dataset.bnid).filter(i => i.indexOf('msg:') !== 0)); cvBellOpened(); } catch (x) {} el.remove(); const b = document.querySelector('[data-bell]'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); } }
+function bellNew() { try { if (typeof bnItems === 'function') { const sn = bnSeen(); return bnItems().filter(x => x.kind !== 'message' && !sn[x.id] && !x.srvRead && x.state === 'open').length; } const seen = new Set(store.get('netSeen', [])); return (typeof cvUnread === 'function' ? cvUnread() : 0) + netItems().items.filter(x => !x.me && !seen.has(netKey(x))).length + remItems().filter(x => !REM_SEEN()[x.key]).length; } catch (x) { return 0; } }
+function bellBtn() { const n = bellNew(); return `<button type="button" class="hbell" data-bell aria-haspopup="dialog" aria-expanded="false" aria-label="Notifications${n ? ', ' + n + ' unread' : ''}"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>${n ? `<span class="badge" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : ''}</button>`; }
+function bellClose() { const el = document.getElementById('bellp'); if (!el) return; try { bnMarkRead([...el.querySelectorAll('[data-bnid]')].map(r => r.dataset.bnid).filter(i => i.indexOf('msg:') !== 0)); cvBellOpened(); } catch (x) {} el.remove(); bnBadge(); const b = document.querySelector('[data-bell]'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); } }
 function bellOpen(btn) {
   if (document.getElementById('bellp')) { bellClose(); return; }
   const el = document.createElement('div'); el.id = 'bellp'; el.className = 'bellp'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Notifications');
   const draw = () => { el.innerHTML = `<div class="bellp-h"><b>Notifications</b><button type="button" class="bellp-x" data-bellx aria-label="Close"><svg class="lucide" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div id="bn-body">${bnPanel()}</div>`; BN.draw = draw; };
   draw(); document.body.appendChild(el); btn.setAttribute('aria-expanded', 'true'); BN.openedAt = Date.now(); bnLoad();
   store.set('netSeen', netItems().items.filter(x => !x.me).map(netKey)); { const sn = REM_SEEN(); remItems().forEach(x => { sn[x.key] = sn[x.key] || Date.now(); }); store.set('remSeen', sn); }   // everything shown is now seen
-  const bd = btn.querySelector('.badge, .sp-badge'); if (bd) bd.remove(); btn.setAttribute('aria-label', 'Notifications');
   el.addEventListener('change', e => { const sh = e.target.closest('[data-jshare]'); if (!sh) return; S.jshare = sh.checked; store.set('jshare', S.jshare); draw(); const n = el.querySelector('[data-jshare]'); if (n) n.focus(); toast(S.jshare ? 'Your connections can see the events you register for.' : 'Your activity is now only visible to you.'); });
   el.addEventListener('click', e => { const t = e.target.closest('button, a'); if (!t) return;
     if (t.hasAttribute('data-bellx')) { bellClose(); return; }
@@ -9970,15 +9969,15 @@ function mksBar(it) {
   return `<span class="mks" role="group" aria-label="Like, comment or share">
     <button type="button" class="mks-b mks-like" data-mkslike="${esc(k)}" aria-pressed="${on}" aria-label="${on ? 'Unlike' : 'Like'}, ${L.length} ${L.length === 1 ? 'like' : 'likes'}">${spSvg('heart', 17)}<span class="num">${L.length}</span></button>
     <button type="button" class="mks-b" data-mkscmt="${esc(k)}" aria-expanded="${op}" aria-controls="mks-t-${esc(k)}" aria-label="Comments, ${C.length}">${spSvg('message-circle', 17)}<span class="num">${C.length}</span></button>
-    <button type="button" class="mks-b${cp ? ' done' : ''}" data-mksshare="${esc(k)}" aria-label="Share this listing">${spSvg(cp ? 'check' : 'share', 17)}<span>${cp ? 'Link copied' : 'Share'}</span></button></span>`;
+    <button type="button" class="mks-b${cp ? ' done' : ''}" data-mksshare="${esc(k)}" aria-label="Share this listing">${spSvg(cp ? 'check' : 'share', 17)}<span>${cp ? 'Link copied' : 'Share'}</span></button>${typeof mkOfferBtn === 'function' ? mkOfferBtn(it) : ''}</span>`;
 }
 function mksThread(it) {
-  const k = mksKey(it); if (!k || !MKS.open[k]) return ''; const C = MKS.cmts[k] || [], me = mksMe();
+  const k = mksKey(it); const ofr = typeof mkOfferForm === 'function' ? mkOfferForm(it) : ''; if (!k || !MKS.open[k]) return ofr; const C = MKS.cmts[k] || [], me = mksMe();
   return `<div class="mks-t" id="mks-t-${esc(k)}" data-mksin>
     ${C.length ? `<ul class="mks-ul">${C.map(c => `<li><span class="mks-av" aria-hidden="true">${esc(initials(c.n || 'M'))}</span><div><p><b>${esc(c.n || 'A member')}</b> ${esc(c.b)}</p><small><time datetime="${esc(c.at)}">${esc(spAgo(Date.parse(c.at)))}</time>${c.u === me ? ` · <button type="button" class="mks-del" data-mksdel="${esc(k)}|${esc(c.id)}">Delete</button>` : ''}</small></div></li>`).join('')}</ul>` : '<p class="mks-none">No comments yet. Ask the seller a question or say what you think.</p>'}
     <form class="mks-f" data-mksform="${esc(k)}"><label class="sr" for="mks-i-${esc(k)}">Add a comment</label><input id="mks-i-${esc(k)}" maxlength="1000" autocomplete="off" placeholder="Add a comment…" value="${esc(MKS.draft[k] || '')}">
       <button type="submit" class="mks-post"${MKS.busy[k] ? ' disabled aria-busy="true"' : ''}>${MKS.busy[k] ? 'Posting…' : 'Post'}</button></form>
-    ${MKS.err[k] ? `<p class="mks-err" role="alert">${esc(MKS.err[k])}</p>` : ''}</div>`;
+    ${MKS.err[k] ? `<p class="mks-err" role="alert">${esc(MKS.err[k])}</p>` : ''}</div>` + ofr;
 }
 function mksPaint(k, focusSel) {   // just this card's bar and thread
   document.querySelectorAll(`[data-mkslike="${CSS.escape(k)}"]`).forEach(b => { const card = b.closest('.fc'), it = spItems().find(x => mksKey(x) === k); if (!card || !it) return;
@@ -10050,7 +10049,7 @@ document.addEventListener('submit', e => { const f = e.target.closest && e.targe
 document.addEventListener('keydown', e => { const f = e.target.closest && e.target.closest('[data-mksin]'); if (!f) return; e.stopPropagation();
   if (e.key === 'Enter' && e.target.matches('input') && !e.isComposing) { e.preventDefault(); const fm = e.target.closest('[data-mksform]'); if (fm) { MKS.draft[fm.dataset.mksform] = e.target.value; mksComment(fm.dataset.mksform); } } }, true);
 // load counts when the Market shows; open a shared listing (?mki=…)
-new MutationObserver(() => { if (MKS.t) return; MKS.t = setTimeout(() => { MKS.t = 0; if (!document.querySelector('.sp-rows-mk [data-mkslike]')) return; mksLoad();
+new MutationObserver(() => { if (MKS.t) return; MKS.t = setTimeout(() => { MKS.t = 0; if (!document.querySelector('.sp-rows-mk [data-mkslike]')) return; mksLoad(); try { mkOffersLoad(); } catch (x) {}
   let k = ''; try { k = new URLSearchParams(location.search).get('mki') || ''; } catch (x) {}
   if (k && !MKS.opened) { const it = spItems().find(x => mksKey(x) === k), card = it && document.querySelector(`[data-mkslike="${CSS.escape(k)}"]`); const c = card && card.closest('[data-spopen]');
     if (c) { MKS.opened = true; c.scrollIntoView({ block: 'center' }); c.click(); } } }, 200); }).observe(document.documentElement, { childList: true, subtree: true });
@@ -10163,8 +10162,9 @@ async function bnLoad(force) {
   try { const r = await sb.from('connection_requests').select('id,from_id,created_at,status').eq('to_id', uid).eq('status', 'pending').order('created_at', { ascending: false }).limit(20);
     if (r.error) return; const ids = (r.data || []).map(x => x.from_id); let P = {};
     if (ids.length) { const q = await sb.from('profiles').select('id,first_name,last_name,school').in('id', ids); (q.data || []).forEach(x => { P[x.id] = x; }); }
-    BN.reqs = (r.data || []).map(x => Object.assign({}, x, { p: P[x.from_id] || {} }));
+    BN.reqs = (r.data || []).map(x => Object.assign({}, x, { p: P[x.from_id] || {} })); await bnOffersLoad();
     if (document.getElementById('bn-body') && BN.draw) bnPaint();
+    bnBadge();
     const b = document.querySelector('[data-bell]'); if (b && !document.getElementById('bellp')) { const n = bellNew(); let bd = b.querySelector('.badge, .sp-badge'); if (n && !bd) { b.insertAdjacentHTML('beforeend', `<span class="${b.classList.contains('sp-ib') ? 'sp-badge' : 'badge'}">${n > 9 ? '9+' : n}</span>`); } else if (bd) bd.textContent = n > 9 ? '9+' : n; }
   } catch (x) {}
 }
@@ -10195,20 +10195,21 @@ function bnItems() {
   // requests you sent that are still waiting a day later
   try { const cn = conns(); Object.keys(S.sent || {}).filter(n => cn.indexOf(n) < 0).forEach(n => { const at = typeof S.sent[n] === 'string' ? Date.parse(S.sent[n]) : 0; if (!at || now - at < 24 * H) return;
     out.push({ id: 'sr:' + n + ':' + at, kind: 'connect', title: bnName(n) + ' · no reply yet', cue: bnAgo(at), at, now: false, actions: [{ id: 'hi', label: 'Say hi', attr: `data-dm="${esc(n)}"` }] }); }); } catch (x) {}
+  bnMarketItems(out);   // Pass 238: offers, counters, price drops
   // confirmations (registered, applied)
-  (CV.notes || []).slice(0, 10).forEach(n => { const p = n.payload || {}, ev = n.type === 'event_registered';
-    out.push({ id: 'cv:' + n.id, kind: 'confirmation', srvRead: !!n.read, title: (ev ? 'Registered · ' : 'Applied · ') + bnShort(p.title || '', 28), cue: bnAgo(Date.parse(n.created_at)), at: Date.parse(n.created_at), now: false,
+  (CV.notes || []).filter(n => n.type === 'event_registered' || n.type === 'job_applied').slice(0, 10).forEach(n => { const p = n.payload || {}, ev = n.type === 'event_registered';
+    out.push({ id: 'cv:' + n.id, kind: 'confirmation', srvRead: !!n.read, nid: n.id, title: (ev ? 'Registered · ' : 'Applied · ') + bnShort(p.title || '', 28), cue: bnAgo(Date.parse(n.created_at)), at: Date.parse(n.created_at), now: false,
       actions: [{ id: 'view', label: 'View', attr: `data-cvmine="${ev ? 'events' : 'jobs'}"${ev && p.event_id ? ` data-cvev="${esc(p.event_id)}"` : ''}` }] }); });
-  return out.filter(x => !(snz[x.id] && snz[x.id] > now)).map(x => Object.assign(x, { state: BN.done[x.id] ? 'done' : 'open' }));
+  const gone = bnGone(); return out.filter(x => !(snz[x.id] && snz[x.id] > now) && !gone[bnGk(x)]).map(x => Object.assign(x, { state: BN.done[x.id] ? 'done' : 'open' }));
 }
 function bnRow(x, sn) {
   const unread = !sn[x.id] && !x.srvRead, d = BN.done[x.id], err = BN.err[x.id], arm = Date.now() - BN.openedAt > 300;
   const btns = d ? `<span class="bn-done">${esc(d.label)}</span>${d.undo ? `<button type="button" class="bn-undo" data-bnundo="${esc(x.id)}">Undo</button>` : ''}`
     : x.actions.slice(0, 2).map(a => a.href ? `<a class="bn-b${a.primary ? ' pri' : ''}" href="${a.href}">${esc(a.label)}</a>`
       : `<button type="button" class="bn-b${a.primary ? ' pri' : ''}" data-bnact="${esc(x.id)}|${a.id}" ${a.attr || ''}${a.guarded && !arm ? ' data-bnarm' : ''}>${esc(a.label)}</button>`).join('');
-  return `<li class="bn-r${unread ? ' unread' : ''}${d ? ' done' : ''}${x.cue === 'Started' ? '' : ''}" data-bnid="${esc(x.id)}">${unread ? '<span class="bn-dot" aria-label="Unread"></span>' : '<span class="bn-dot off" aria-hidden="true"></span>'}
+  return `<li class="bn-r${unread ? ' unread' : ''}${BN.ctr && BN.ctr[x.id] ? ' has-ctr' : ''}${d ? ' done' : ''}${x.cue === 'Started' ? '' : ''}" data-bnid="${esc(x.id)}">${unread ? '<span class="bn-dot" aria-label="Unread"></span>' : '<span class="bn-dot off" aria-hidden="true"></span>'}
     <div class="bn-m"><b>${esc(x.title)}</b><small class="${x.urgent ? 'hot' : ''}">${esc(x.cue)}</small>${err ? `<small class="bn-err" role="alert">${esc(err)}</small>` : ''}</div>
-    <div class="bn-acts">${btns}</div></li>`;
+    <div class="bn-acts">${btns}</div>${d ? '' : `<button type="button" class="bn-x" data-bnx="${esc(x.id)}" aria-label="Dismiss notification: ${esc(x.title)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>`}${BN.ctr && BN.ctr[x.id] && !d ? `<div class="bn-ctr"><label class="sr" for="bn-ctr-${esc(x.id)}">Counter amount in dollars</label><span aria-hidden="true">$</span><input id="bn-ctr-${esc(x.id)}" type="number" inputmode="numeric" min="1" step="1" value="${Math.ceil((x.offer.amount_cents || 0) / 100) + 5}"><button type="button" class="bn-b pri" data-bnact="${esc(x.id)}|osend">Send</button></div>` : ''}</li>`;
 }
 function bnPanel() {
   if (!(S.account && S.loggedIn)) return '<div class="bn-empty"><b>Sign in to see notifications</b><a class="bn-b pri" href="#login">Sign in</a></div>';
@@ -10223,7 +10224,7 @@ function bnPanel() {
   return head + (now.length ? `<p class="bn-g">Now</p><ul class="bn-l">${now.slice(0, 6).map(x => bnRow(x, sn)).join('')}</ul>${more ? `<p class="bn-more">+${more} more now</p>` : ''}` : '')
     + (earlier.length ? `<p class="bn-g">Earlier</p><ul class="bn-l">${earlier.slice(0, 20).map(x => bnRow(x, sn)).join('')}</ul>` : '') + share;
 }
-function bnPaint(focusSel) { const b = document.getElementById('bn-body'); if (!b) return; b.innerHTML = bnPanel(); const f = focusSel && b.querySelector(focusSel); if (f) f.focus({ preventScroll: true }); }
+function bnPaint(focusSel) { bnBadge(); const b = document.getElementById('bn-body'); if (!b) return; b.innerHTML = bnPanel(); const f = focusSel && b.querySelector(focusSel); if (f) f.focus({ preventScroll: true }); }
 function bnMarkRead(ids) { const sn = bnSeen(); ids.forEach(i => { sn[i] = Date.now(); }); const k = Object.keys(sn); if (k.length > 600) k.slice(0, k.length - 600).forEach(x => delete sn[x]); store.set('bnSeen', sn); }
 async function bnAct(id, act, btn) {
   const x = bnItems().find(i => i.id === id); if (!x) return; delete BN.err[id];
@@ -10238,16 +10239,17 @@ async function bnAct(id, act, btn) {
     BN.done[id] = { label: 'Declined', undo: true }; bnPaint(`[data-bnundo="${CSS.escape(id)}"]`);
     BN.timers[id] = setTimeout(async () => { try { const r = await SITE().rpc('respond_connection_request', { p_id: x.req.id, p_accept: false }); if (r.error) throw r.error; BN.reqs = BN.reqs.filter(q => q.id !== x.req.id); delete BN.done[id]; bnMarkRead([id]); }
       catch (e) { delete BN.done[id]; BN.err[id] = 'Didn’t save. Try again.'; } bnPaint(); }, 5000); return; }
+  if (x.offer && ['oaccept', 'ocounter', 'opass', 'osend'].indexOf(act) >= 0) return bnOfferAct(x, act, btn);
   if (act === 'going') { BN.done[id] = { label: 'Going ✓' }; bnMarkRead([id]); setTimeout(() => bnPaint(), 0); return; }   // data-netgo's own handler saves it
   bnMarkRead([id]);   // reply / details / register / view / say hi: their own handlers open the thing
 }
 document.addEventListener('click', e => {
   const p = document.getElementById('bellp'); if (!p || !p.contains(e.target)) return;
   const f = e.target.closest('[data-bnf]'); if (f) { e.preventDefault(); e.stopPropagation(); BN.filter = f.dataset.bnf; bnPaint(`[data-bnf="${f.dataset.bnf}"]`); return; }
-  if (e.target.closest('[data-bnmark]')) { e.preventDefault(); e.stopPropagation(); bnMarkRead(bnItems().map(x => x.id)); try { cvBellOpened(); } catch (x) {} bnPaint(); const b = document.querySelector('[data-bell]'); if (b) { const bd = b.querySelector('.badge, .sp-badge'); if (bd) bd.remove(); } return; }
+  if (e.target.closest('[data-bnmark]')) { e.preventDefault(); e.stopPropagation(); bnMarkRead(bnItems().map(x => x.id)); try { cvBellOpened(); } catch (x) {} bnPaint(); return; }
   const u = e.target.closest('[data-bnundo]'); if (u) { e.preventDefault(); e.stopPropagation(); const id = u.dataset.bnundo; clearTimeout(BN.timers[id]); delete BN.done[id]; bnPaint(`[data-bnid="${CSS.escape(id)}"] .bn-b`); return; }
   const a = e.target.closest('[data-bnact]'); if (a) { const [id, act] = a.dataset.bnact.split('|');
-    if (['snooze', 'accept', 'decline'].indexOf(act) >= 0) { e.preventDefault(); e.stopPropagation(); }
+    if (['snooze', 'accept', 'decline', 'oaccept', 'ocounter', 'opass', 'osend'].indexOf(act) >= 0) { e.preventDefault(); e.stopPropagation(); }
     bnAct(id, act, a); }
 }, true);
 // ===== Pass 235 (Dec 8, 2026, Raj): Settings and Profile as compact rows (design: Claude Doc "Caravan Settings & Profile:
@@ -10350,6 +10352,119 @@ function jtLadder(j) {
   if (JB_SEEN[k]) return { k: 'viewed', t: 'Viewed', how: 'You opened this role' };
   return { k: 'none', t: '', how: '' };
 }
+// ===== Pass 238 (Dec 8, 2026, Raj): offers (bids) and price drops — Market + bell (sql/238_market_offers.sql) =====
+BN.offers = BN.offers || {}; BN.ctr = BN.ctr || {};
+const isUuid = v => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || ''));
+const usd = c => '$' + (Math.round((+c || 0) / 100)).toLocaleString('en-US');
+async function bnOffersLoad() {
+  const sb = SITE(); if (!sb || !memberUid()) return; const ids = [...new Set((CV.notes || []).map(n => (n.payload || {}).offer_id).filter(isUuid))]; if (!ids.length) return;
+  try { const r = await sb.from('market_offers').select('id,listing_id,status,amount_cents,counter_cents,expires_at,buyer_id,seller_id').in('id', ids); if (!r.error) (r.data || []).forEach(o => { BN.offers[o.id] = o; }); } catch (x) {}
+}
+function bnMarketItems(out) {
+  const now = Date.now(), H = 36e5, seen = new Set();
+  (CV.notes || []).forEach(n => { const p = n.payload || {}, at = Date.parse(n.created_at), t3 = bnShort(p.title || 'your listing', 22);
+    if (n.type === 'price_drop') { const k = 'pd:' + p.listing_id; if (seen.has(k)) return; seen.add(k);
+      out.push({ id: k, kind: 'price_drop', srvRead: !!n.read, nid: n.id, title: bnShort(p.title || 'Item', 24) + ' −' + usd((p.old_cents || 0) - (p.new_cents || 0)), cue: usd(p.old_cents) + ' → ' + usd(p.new_cents) + ' · ' + bnAgo(at), at, deadline: at + 48 * H, now: now - at < 48 * H,
+        actions: [{ id: 'view', label: 'View', primary: true, href: '?mki=' + encodeURIComponent(p.listing_id) + '#market' }] }); return; }
+    if (['bid', 'counter', 'offer_accepted', 'offer_declined'].indexOf(n.type) < 0 || !p.offer_id) return;
+    const k = 'of:' + p.offer_id + ':' + n.type; if (seen.has(k)) return; seen.add(k);
+    const o = BN.offers[p.offer_id] || { status: n.type === 'bid' ? 'pending' : n.type === 'counter' ? 'countered' : '', amount_cents: p.amount_cents, counter_cents: p.counter_cents, expires_at: p.expires_at };
+    const exp = Date.parse(o.expires_at || p.expires_at || 0), live = exp > now, mine = n.type === 'bid' ? o.status === 'pending' : n.type === 'counter' ? o.status === 'countered' : false;
+    const closed = o.status === 'accepted' ? 'Accepted' : o.status === 'declined' ? 'Passed' : o.status === 'withdrawn' ? 'Withdrawn' : o.status === 'countered' && n.type === 'bid' ? 'Countered ' + usd(o.counter_cents) : '';
+    const left = Math.max(0, Math.round((exp - now) / H)), cue = mine && live ? 'Ends ' + (left < 1 ? 'soon' : left + 'h') : !live && mine ? 'Expired' : closed || bnAgo(at);
+    if (n.type === 'bid') out.push({ id: k, kind: 'bid', offer: Object.assign({ id: p.offer_id }, o), srvRead: !!n.read, nid: n.id, title: usd(o.amount_cents || p.amount_cents) + ' on ' + t3, cue: cue + (p.from ? ' · ' + p.from : ''), at, deadline: exp, now: mine && live,
+      actions: mine && live ? [{ id: 'oaccept', label: 'Accept', primary: true }, { id: 'ocounter', label: 'Counter' }] : [{ id: 'view', label: 'View', href: '?mki=' + encodeURIComponent(p.listing_id) + '#market' }] });
+    else if (n.type === 'counter') out.push({ id: k, kind: 'counter', offer: Object.assign({ id: p.offer_id }, o), srvRead: !!n.read, nid: n.id, title: 'Counter: ' + usd(o.counter_cents || p.counter_cents) + ' · ' + t3, cue, at, deadline: exp, now: mine && live,
+      actions: mine && live ? [{ id: 'oaccept', label: 'Accept', primary: true }, { id: 'opass', label: 'Pass', guarded: true }] : [{ id: 'view', label: 'View', href: '?mki=' + encodeURIComponent(p.listing_id) + '#market' }] });
+    else out.push({ id: k, kind: 'bid', srvRead: !!n.read, nid: n.id, title: (n.type === 'offer_accepted' ? 'Offer accepted · ' : 'Offer passed · ') + t3, cue: usd(p.counter_cents && n.type === 'offer_accepted' ? p.amount_cents : p.amount_cents) + ' · ' + bnAgo(at), at, now: false,
+      actions: [{ id: 'view', label: 'View', href: '?mki=' + encodeURIComponent(p.listing_id) + '#market' }] });
+  });
+}
+async function bnOfferAct(x, act, btn) {
+  const id = x.id, oid = x.offer.id;
+  if (act === 'ocounter') { BN.ctr[id] = !BN.ctr[id]; return bnPaint(`#bn-ctr-${CSS.escape(id)}`); }
+  let action = act === 'oaccept' ? 'accept' : act === 'opass' ? 'decline' : 'counter', cents = null;
+  if (act === 'osend') { const v = Math.round(parseFloat((document.getElementById('bn-ctr-' + id) || {}).value || '0') * 100); if (!(v > (x.offer.amount_cents || 0))) { BN.err[id] = 'Counter above ' + usd(x.offer.amount_cents) + '.'; return bnPaint(`#bn-ctr-${CSS.escape(id)}`); } cents = v; }
+  if (act === 'opass' && btn && btn.hasAttribute('data-bnarm') && Date.now() - BN.openedAt < 300) return;
+  const label = action === 'accept' ? 'Accepted ✓' : action === 'decline' ? 'Passed' : 'Countered ' + usd(cents);
+  BN.done[id] = { label, undo: action === 'decline' }; delete BN.ctr[id]; bnPaint();
+  const send = async () => { try { const r = await SITE().rpc('offer_respond', { p_offer: oid, p_action: action, p_counter_cents: cents }); if (r.error) throw r.error; BN.offers[oid] = Object.assign({}, BN.offers[oid], r.data || {}); bnMarkRead([id]); setTimeout(() => { delete BN.done[id]; bnPaint(); }, 2500); }
+    catch (e) { delete BN.done[id]; BN.err[id] = /expired/.test(String(e && e.message)) ? 'This offer expired.' : 'Didn’t save. Try again.'; bnPaint(); } };
+  if (action === 'decline') BN.timers[id] = setTimeout(send, 5000); else send();
+}
+// Market: "Offer" on listings posted on Caravan (not your own)
+MKS.offers = MKS.offers || {}; MKS.ofOpen = MKS.ofOpen || {};
+async function mkOffersLoad() { const sb = SITE(); if (!sb || !memberUid() || MKS.ofAt && Date.now() - MKS.ofAt < 60e3) return; MKS.ofAt = Date.now();
+  try { const r = await sb.from('market_offers').select('id,listing_id,status,amount_cents,counter_cents,expires_at').eq('buyer_id', memberUid()).in('status', ['pending', 'countered', 'accepted']).limit(200);
+    MKS.ofReady = !r.error; if (!r.error) { MKS.offers = {}; (r.data || []).forEach(o => { MKS.offers[o.listing_id] = o; }); Object.keys(MKS.offers).forEach(k => { if (document.querySelector(`[data-mkslike="${CSS.escape(k)}"]`)) mksPaint(k); }); } } catch (x) {} }
+const mkCanOffer = it => !!MKS.ofReady && isUuid(it.id) && !spMineItem(it) && !it.free && +it.p > 0 && !!memberUid();
+function mkOfferBtn(it) { if (!mkCanOffer(it)) return ''; const o = MKS.offers[it.id], k = mksKey(it);
+  const t = o ? (o.status === 'accepted' ? 'Accepted ' + usd(o.amount_cents) : o.status === 'countered' ? 'Counter ' + usd(o.counter_cents) : 'Offered ' + usd(o.amount_cents)) : 'Offer';
+  return `<button type="button" class="mks-b mko" data-mkoffer="${esc(k)}" aria-expanded="${!!MKS.ofOpen[k]}">${spSvg('tag', 17)}<span>${esc(t)}</span></button>`; }
+function mkOfferForm(it) { const k = mksKey(it); if (!MKS.ofOpen[k] || !mkCanOffer(it)) return ''; const o = MKS.offers[it.id];
+  return `<div class="mks-t mko-f" data-mksin><form class="mks-f" data-mkoform="${esc(k)}"><label class="sr" for="mko-${esc(k)}">Your offer in dollars, up to $${esc(String(it.p))}</label><span class="mko-d" aria-hidden="true">$</span><input id="mko-${esc(k)}" type="number" inputmode="numeric" min="1" max="${esc(String(it.p))}" step="1" value="${o ? Math.round(o.amount_cents / 100) : Math.max(1, Math.round(it.p * 0.85))}">
+    <button type="submit" class="mks-post">${o ? 'Update offer' : 'Send offer'}</button></form><p class="mks-none">Up to $${esc(String(it.p))}. The seller can accept, counter or pass within 48 hours.</p>${MKS.err['o' + k] ? `<p class="mks-err" role="alert">${esc(MKS.err['o' + k])}</p>` : ''}</div>`; }
+async function mkOfferSend(k) {
+  const it = spItems().find(x => mksKey(x) === k), i = document.getElementById('mko-' + k); if (!it || !i) return; const v = Math.round(parseFloat(i.value || '0') * 100); MKS.err['o' + k] = '';
+  if (!(v >= 100) || v > it.p * 100) { MKS.err['o' + k] = 'Offer between $1 and $' + it.p + '.'; return mksPaint(k, `#mko-${CSS.escape(k)}`); }
+  try { const r = await SITE().rpc('offer_make', { p_listing: it.id, p_amount_cents: v }); if (r.error) throw r.error; MKS.offers[it.id] = r.data; MKS.ofOpen[k] = false; mksPaint(k, `[data-mkoffer="${CSS.escape(k)}"]`); toast('Offer sent: ' + usd(v) + '. You’ll see the reply in the bell.'); }
+  catch (e) { const m = String(e && e.message || ''); MKS.err['o' + k] = /not_open/.test(m) ? 'This listing isn’t taking offers.' : /over_price/.test(m) ? 'Offer at or below the asking price.' : /too_many/.test(m) ? 'That’s a lot of offers today. Try tomorrow.' : /function|PGRST202|offer_make/.test(m) ? 'Offers open soon.' : 'Didn’t send. Try again.'; mksPaint(k, `#mko-${CSS.escape(k)}`); }
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mkoffer]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const k = b.dataset.mkoffer; MKS.ofOpen[k] = !MKS.ofOpen[k]; mksPaint(k, MKS.ofOpen[k] ? `#mko-${CSS.escape(k)}` : `[data-mkoffer="${CSS.escape(k)}"]`); }, true);
+document.addEventListener('submit', e => { const f = e.target.closest && e.target.closest('[data-mkoform]'); if (!f) return; e.preventDefault(); e.stopPropagation(); mkOfferSend(f.dataset.mkoform); }, true);
+document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const f = e.target.closest && e.target.closest('[data-mkoform]'); if (!f) return; e.preventDefault(); e.stopPropagation(); mkOfferSend(f.dataset.mkoform); }, true);
+// ===== Pass 239 (Dec 8, 2026, Raj): notifications — white dismiss (×) per row, swipe right-to-left to clear, live count on the bell =====
+// Clearing hides the row on this device ('bnGone', 30 days) and marks it read; it never declines a request or cancels anything.
+const bnGone = () => store.get('bnGone', {});
+const bnGk = x => x.id + (x.nid ? '@' + x.nid : '');   // a newer note for the same thing comes back
+const bnReduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (x) { return false; } };
+function bnBadge() {   // every bell button: count pill (hidden at 0, 99+ above 99) and an aria-label that says the count
+  let n = 0; try { n = bellNew(); } catch (x) {}
+  document.querySelectorAll('[data-bell]').forEach(b => { const sp = b.classList.contains('sp-ib'); let bd = b.querySelector('.badge, .sp-badge');
+    if (n && !bd) { bd = document.createElement('span'); bd.className = sp ? 'sp-badge num' : 'badge'; b.appendChild(bd); }
+    if (bd) { if (n) { bd.textContent = n > 99 ? '99+' : String(n); bd.setAttribute('aria-hidden', 'true'); bd.classList.toggle('wide', n > 9); } else bd.remove(); }
+    b.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' unread' : '')); });
+}
+function bnClear(id) {   // the same path for the × button and the swipe
+  const x = bnItems().find(i => i.id === id), g = bnGone(), now = Date.now();
+  if (x && x.kind === 'message') { const n = id.slice(4); if (S.threads[n]) { S.seen[n] = S.threads[n].length; save(); } }   // a chat clears by being read; the next message shows again
+  else g[x ? bnGk(x) : id] = now;
+  Object.keys(g).forEach(k => { if (now - g[k] > 30 * 864e5) delete g[k]; }); store.set('bnGone', g); bnMarkRead([id]);
+  clearTimeout(BN.timers[id]); delete BN.done[id]; delete BN.err[id]; if (BN.ctr) delete BN.ctr[id];
+  const nid = x && (x.nid || (id.indexOf('cv:') === 0 ? id.slice(3) : null));
+  if (nid) { (CV.notes || []).forEach(n => { if (n.id === nid) n.read = true; }); try { SITE().rpc('mark_notifications_read', { p_ids: [nid] }).then(() => {}, () => {}); } catch (y) {} }
+  bnBadge();
+}
+function bnOut(row, id) {   // animate a row away, then repaint once every leaving row is gone
+  const next = row.nextElementSibling || row.previousElementSibling, nextId = next && next.dataset.bnid, hadFocus = row.contains(document.activeElement); bnClear(id);
+  const done = () => { row.classList.add('bn-fin'); if (document.querySelector('#bellp .bn-out:not(.bn-fin)')) return;
+    bnPaint(); if (hadFocus) { const f = (nextId && document.querySelector(`#bellp [data-bnid="${CSS.escape(nextId)}"] .bn-x`)) || document.querySelector('#bellp [data-bellx]'); if (f) f.focus({ preventScroll: true }); } };
+  row.classList.add('bn-out'); if (bnReduced()) return done();
+  const h = row.offsetHeight; row.style.transition = 'transform .2s ease-out, opacity .2s ease-out'; row.style.transform = 'translateX(-110%)'; row.style.opacity = '0';
+  setTimeout(() => { row.style.transition = 'height .18s ease, padding .18s ease, border-width .18s ease'; row.style.height = h + 'px'; row.style.overflow = 'hidden'; void row.offsetHeight;
+    row.style.height = '0px'; row.style.paddingTop = row.style.paddingBottom = '0px'; row.style.borderBottomWidth = '0px'; setTimeout(done, 190); }, 200);
+}
+window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#bellp [data-bnx]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+  const row = t.closest('.bn-r'); if (row && !row.classList.contains('bn-out')) bnOut(row, t.dataset.bnx); }, true);
+// swipe right-to-left: direction locks after 8px; mostly-vertical moves are left to the list's own scroll (rows use touch-action: pan-y)
+const BSW = { r: null, dragged: 0 };
+function bswReset(r, anim) { if (!r) return; r.classList.remove('bn-drag'); r.style.setProperty('--bn-p', 0);
+  if (anim && !bnReduced()) { r.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; setTimeout(() => { if (!r.classList.contains('bn-out')) r.style.transition = ''; }, 240); } r.style.transform = ''; }
+window.addEventListener('pointerdown', e => { const r = e.target.closest && e.target.closest('#bellp .bn-r'); if (!r || (e.pointerType === 'mouse' && e.button !== 0) || r.classList.contains('bn-out') || e.target.closest('input, textarea, select, .bn-ctr')) return;
+  BSW.r = r; BSW.pid = e.pointerId; BSW.x0 = e.clientX; BSW.y0 = e.clientY; BSW.dx = 0; BSW.mode = 0; BSW.s = [[e.timeStamp, e.clientX]]; }, true);
+window.addEventListener('pointermove', e => { const r = BSW.r; if (!r || e.pointerId !== BSW.pid || BSW.mode < 0) return; const dx = e.clientX - BSW.x0, dy = e.clientY - BSW.y0;
+  if (BSW.mode === 0) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    if (dx < 0 && Math.abs(dx) > Math.abs(dy) * 1.3) { BSW.mode = 1; r.classList.add('bn-drag'); r.style.transition = ''; try { r.setPointerCapture(e.pointerId); } catch (x) {} } else { BSW.mode = -1; BSW.r = null; return; } }
+  e.preventDefault(); const w = r.offsetWidth || 300, d = Math.min(0, dx); BSW.dx = d;
+  r.style.transform = `translateX(${d}px)`; r.style.setProperty('--bn-p', Math.min(1, -d / (w * 0.35)).toFixed(3)); BSW.s.push([e.timeStamp, e.clientX]); if (BSW.s.length > 6) BSW.s.shift(); }, { capture: true, passive: false });
+function bswEnd(e, cancel) { const r = BSW.r; if (!r || e.pointerId !== BSW.pid) return; BSW.r = null; if (BSW.mode !== 1) return; BSW.dragged = Date.now();
+  const w = r.offsetWidth || 300, a = BSW.s[0], b = BSW.s[BSW.s.length - 1], v = b && a && b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0;   // px/ms, negative = leftward
+  if (!cancel && (-BSW.dx > w * 0.35 || (v < -0.5 && -BSW.dx > 32))) { r.classList.remove('bn-drag'); bnOut(r, r.dataset.bnid); } else bswReset(r, true); }
+window.addEventListener('pointerup', e => bswEnd(e, false), true);
+window.addEventListener('pointercancel', e => bswEnd(e, true), true);
+window.addEventListener('click', e => { if (Date.now() - BSW.dragged < 400 && e.target.closest && e.target.closest('#bellp .bn-r')) { e.preventDefault(); e.stopPropagation(); } }, true);   // a drag is not a tap
+window.addEventListener('keydown', e => { if (e.key === 'Delete' && e.target.closest && e.target.closest('#bellp .bn-r') && !e.target.closest('input')) { const r = e.target.closest('.bn-r'); if (r && !r.classList.contains('bn-out')) { e.preventDefault(); bnOut(r, r.dataset.bnid); } } }, true);
+setTimeout(() => { try { bnBadge(); } catch (x) {} }, 1500);
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
   return `<div class="wlbar"><label class="wl"><span>Write in</span><select data-wlsel="${ctx}" aria-label="Language to write in">${wlOptions(c, sugg)}</select></label>${ctx === 'msg' ? `<label class="wl"><span>Read in</span><select data-rdsel aria-label="Language you read messages in">${wlOptions(readLang(), sugg)}</select></label>` : ''}
     ${wlLatin(c) || ctx === 'msg' ? '' : `<button type="button" class="btn small ghost wlconv" data-wlconv="${ctx}">Convert to ${esc(wlNative(c))}</button>`}</div>
@@ -18397,13 +18512,13 @@ function cvJobStrip(j) {   // top of the role brief once applied
 async function cvNotesLoad(force) {
   const sb = typeof SITE === 'function' ? SITE() : null; if (!sb || !memberUid()) return;
   if (!force && Date.now() - CV.notesAt < 90e3) return; CV.notesAt = Date.now();
-  try { const r = await sb.from('system_notifications').select('id,type,payload,read,created_at').in('type', ['event_registered', 'job_applied']).order('created_at', { ascending: false }).limit(20);
-    if (!r.error) { CV.notes = r.data || []; const b = document.querySelector('[data-bell]'); if (b && !document.getElementById('bellp')) { const n = bellNew(), sp = b.classList.contains('sp-ib'); let bd = b.querySelector('.badge, .sp-badge'); if (n && !bd) { bd = document.createElement('span'); bd.className = sp ? 'sp-badge num' : 'badge'; b.appendChild(bd); } if (bd) { if (n) bd.textContent = n; else bd.remove(); } b.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' new' : '')); } } } catch (x) {}
+  try { const r = await sb.from('system_notifications').select('id,type,payload,read,created_at').in('type', ['event_registered', 'job_applied', 'price_drop', 'bid', 'counter', 'offer_accepted', 'offer_declined']).order('created_at', { ascending: false }).limit(20);
+    if (!r.error) { CV.notes = r.data || []; const b = document.querySelector('[data-bell]'); if (b && !document.getElementById('bellp')) { const n = bellNew(), sp = b.classList.contains('sp-ib'); let bd = b.querySelector('.badge, .sp-badge'); if (n && !bd) { bd = document.createElement('span'); bd.className = sp ? 'sp-badge num' : 'badge'; b.appendChild(bd); } if (bd) { if (n) bd.textContent = n; else bd.remove(); } b.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' new' : '')); } bnBadge(); } } catch (x) {}
 }
 const cvUnread = () => (CV.notes || []).filter(n => !n.read).length;
 function cvBellBtn() {   // the notification center in the app bar (reminders, confirmations, your network)
   let n = 0; try { n = bellNew(); } catch (x) {}
-  return `<button type="button" class="sp-ib sp-bell" data-bell aria-haspopup="dialog" aria-expanded="false" aria-label="Notifications${n ? ', ' + n + ' new' : ''}"><svg class="lucide" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${n ? `<span class="sp-badge num">${n}</span>` : ''}</button>`;
+  return `<button type="button" class="sp-ib sp-bell" data-bell aria-haspopup="dialog" aria-expanded="false" aria-label="Notifications${n ? ', ' + n + ' unread' : ''}"><svg class="lucide" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${n ? `<span class="sp-badge num" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : ''}</button>`;
 }
 function cvBellBlock() {
   const L = CV.notes || []; if (!L.length) return '';

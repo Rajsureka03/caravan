@@ -1,0 +1,31 @@
+/* Pass 238–239 (Dec 8, 2026, Raj): offers in Market + the bell; white dismiss (×), swipe-to-clear, bell count */
+/* white × on each row — 32px target (44px on touch), same row layout as before */
+#bellp .bn-x { flex:none; display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; margin:-4px -4px -4px 0; padding:0; border:0; border-radius:999px; background:transparent; color:#FFFFFF !important; cursor:pointer; opacity:.92; transition:background-color .15s ease, opacity .15s ease, transform .1s ease; }
+#bellp .bn-x svg { color:#FFFFFF !important; stroke:#FFFFFF; }
+#bellp .bn-x:hover { opacity:1; background:rgba(255,255,255,.14); }
+#bellp .bn-x:active { transform:scale(.92); background:rgba(255,255,255,.22); }
+#bellp .bn-x:focus-visible { outline:2px solid #FFFFFF; outline-offset:1px; opacity:1; }
+#bellp .bellp-x, #bellp .bellp-x svg { color:#FFFFFF !important; }
+@media (pointer:coarse) { #bellp .bn-x { width:44px; height:44px; margin:-10px -10px -10px -6px; } }
+/* swipe right-to-left: the row slides; a "Clear" strip comes in from the right */
+#bellp .bn-l { overflow-x:clip; }
+#bellp .bn-r { position:relative; touch-action:pan-y; -webkit-user-select:none; user-select:none; }
+#bellp .bn-r input { -webkit-user-select:text; user-select:text; }
+#bellp .bn-r::after { content:"Clear"; position:absolute; top:0; bottom:0; left:100%; width:140px; display:flex; align-items:center; padding-left:18px; background:#B91C1C; color:#FFFFFF; font-size:.8125rem; font-weight:700; opacity:0; pointer-events:none; }
+#bellp .bn-r.bn-drag::after { opacity:calc(.35 + var(--bn-p, 0) * .65); }
+#bellp .bn-r.bn-out::after { opacity:1; }
+#bellp .bn-r.bn-drag { cursor:grabbing; will-change:transform; }
+#bellp .bn-r.has-ctr { flex-wrap:wrap; }
+/* counter amount (offers) inside a bell row */
+#bellp .bn-ctr { flex:1 0 100%; display:flex; align-items:center; gap:8px; padding:6px 0 2px 18px; }
+#bellp .bn-ctr input { width:96px; min-height:32px; padding:0 10px; border-radius:10px; border:1px solid rgba(148,163,184,.55); background:rgba(255,255,255,.06); color:inherit; font:inherit; font-variant-numeric:tabular-nums; }
+#bellp .bn-ctr input:focus-visible { outline:2px solid #60A5FA; outline-offset:1px; }
+/* bell count: tidy pill for 10+ and 99+ */
+[data-bell] .badge, [data-bell] .sp-badge { font-variant-numeric:tabular-nums; white-space:nowrap; pointer-events:none; }
+[data-bell] .badge.wide, [data-bell] .sp-badge.wide { min-width:22px; padding:0 5px; border-radius:999px; }
+/* Market: Offer */
+.mks .mko[aria-expanded="true"] { font-weight:700; }
+.mko-f .mks-f { display:flex; align-items:center; gap:8px; }
+.mko-f .mko-d { font-weight:700; opacity:.7; }
+.mko-f input { width:110px; font-variant-numeric:tabular-nums; }
+@media (prefers-reduced-motion: reduce) { #bellp .bn-r, #bellp .bn-x { transition:none !important; } }

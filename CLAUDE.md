@@ -909,3 +909,14 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - Claude Doc "Caravan Platform Architecture: Feed, Bell, Settings, Tracking" ties the four areas together (system map, live vs design per section, shared edge cases).
 - `jtLadder(j)`: none < viewed (JB_SEEN) < outbound_clicked (axApps draft or open apply session) < self_reported < api_verified (only ext 'callback' = employer ATS callback). Badge `.jtl` beside the stage button in `jstBar`; My applications / Saved cards show Viewed / Opened application / Not Applied when there is no stage. Events already had the same ladder (Pass 205: xrStatus).
 - CSS: redesign/99 + 98 z's -tracking.css.
+
+## Pass 238 (Dec 8, 2026) — offers (bids) and price drops
+- sql/238_market_offers.sql (NOT yet run by Raj): market_offers table, offer_make / offer_respond RPCs, mk_price_drop trigger, and it widens system_notifications_type_check (also fixes cv_confirm inserts for event_registered / job_applied, which the old check rejected).
+- Client: cvNotesLoad loads price_drop/bid/counter/offer_accepted/offer_declined; bnOffersLoad + bnMarketItems + bnOfferAct (Accept · Counter with inline amount · Pass with Undo); Market "Offer" button + form (mkOfferBtn/mkOfferForm/mkOfferSend) only on DB (uuid) listings you don't own, and only once market_offers answers (MKS.ofReady) — hidden until the SQL runs.
+
+## Pass 239 (Dec 8, 2026) — bell: white ×, swipe-to-clear, live count
+- Each bell row has a white × (.bn-x, 32px; 44px on touch; aria-label "Dismiss notification: <title>"). Delete key on a focused row also clears.
+- Swipe right-to-left (pointer events, window capture): locks horizontal after 8px when |dx| > 1.3|dy|, else leaves vertical scroll alone (rows touch-action: pan-y). Clears past 35% width or a leftward flick > 0.5 px/ms over 32px; otherwise snaps back. Red "Clear" strip comes in from the right (::after, --bn-p). A drag swallows the following click. Reduced motion: no slide/collapse.
+- bnClear(id) is the one path: 'bnGone' (key id@noteId, 30 days) + bnMarkRead + mark_notifications_read for server notes; chats clear by marking the thread read (S.seen) so the next message shows. Never declines a request.
+- bnBadge(): every [data-bell] gets the unread count (hidden at 0, 99+), aria-label "Notifications, N unread"; called from bnPaint, bnLoad, cvNotesLoad, bellClose. The badge now stays visible while the panel is open and updates live; closing marks shown rows read.
+- CSS: 99 z's -notif-swipe.css. Test: ~/t/t239.py.
