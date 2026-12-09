@@ -16559,6 +16559,34 @@ button.jpl.jst:focus-visible { outline:2px solid #2563EB; outline-offset:2px; }
 .iv-row input { flex:1; min-width:0; min-height:44px; padding:8px 12px; border-radius:10px; border:1.5px solid #94A3B8; background:transparent; color:inherit; font:inherit; font-size:.875rem; }
 .cm-sec + .cm-sec { margin-top:4px; }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-market-social.css */
+/* Pass 232 (Dec 8, 2026, Raj): Market listings — Like, Comment, Share and an inline comment thread */
+.fc-mk .fc-f { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.mks { display:inline-flex; align-items:center; gap:2px; }
+.mks-b { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 10px; border:0; border-radius:999px; background:transparent; color:inherit; font:inherit; font-size:.8125rem; font-weight:700; cursor:pointer; }
+.mks-b:hover { background:rgba(148,163,184,.16); }
+.mks-b:focus-visible { outline:2px solid #60A5FA; outline-offset:2px; }
+.mks-like[aria-pressed="true"] { color:#F43F5E; }
+.mks-like[aria-pressed="true"] svg { fill:currentColor; }
+.mks-like.pop svg { animation:mksPop .35s ease; }
+@keyframes mksPop { 40% { transform:scale(1.3); } 100% { transform:scale(1); } }
+.mks-b.done { color:#4ADE80; }
+.mks-t { display:flex; flex-direction:column; gap:10px; margin-top:10px; padding-top:10px; border-top:1px solid rgba(148,163,184,.3); cursor:default; }
+.mks-ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.mks-ul li { display:flex; gap:10px; align-items:flex-start; }
+.mks-av { flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:#334155; color:#F8FAFC; font-size:.6875rem; font-weight:700; }
+.mks-ul p { margin:0; font-size:.875rem; line-height:1.45; word-wrap:break-word; }
+.mks-ul small { font-size:.75rem; opacity:.7; }
+.mks-del { border:0; background:none; padding:0; color:inherit; font:inherit; text-decoration:underline; cursor:pointer; }
+.mks-none { margin:0; font-size:.8125rem; opacity:.75; }
+.mks-f { display:flex; gap:8px; }
+.mks-f input { flex:1; min-width:0; min-height:40px; padding:8px 14px; border-radius:999px; border:1.5px solid #94A3B8; background:transparent; color:inherit; font:inherit; font-size:.875rem; }
+.mks-f input:focus-visible { outline:2px solid #60A5FA; outline-offset:1px; }
+.mks-post { min-height:40px; padding:0 16px; border-radius:999px; border:1px solid #F8FAFC; background:#F8FAFC; color:#0B0B0D; font-weight:700; cursor:pointer; }
+.mks-post:disabled { opacity:.6; }
+.mks-err { margin:0; color:#F87171; font-size:.8125rem; }
+@media (prefers-reduced-motion:reduce) { .mks-like.pop svg { animation:none; } }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -24911,6 +24939,104 @@ document.addEventListener('click', e => {
   if (t.hasAttribute('data-ivshare')) { try { navigator.share({ title: 'Join me on Caravan', text: invMsg(), url: inviteUrl() }).catch(() => {}); } catch (x) {} return; }
   if (t.hasAttribute('data-ivsend')) ivSend();
 }, true);
+// ===== Pass 232 (Dec 8, 2026, Raj): Market listings get Like, Comment and Share =====
+// Like: one per member, live count. Comment: the thread opens inside the card (read + write; delete your own).
+// Share: the phone's share sheet when there is one, else the link is copied ("Link copied"). Links look like
+// /?mki=<listing id>#market and open that listing. Saved in market_likes / market_comments (sql/232); before that runs,
+// or signed out, likes and comments stay on this device. Only real listings are shown.
+const MKS = { likes: {}, cmts: {}, open: {}, draft: {}, busy: {}, at: 0, srv: null, copied: null, err: {} };
+const mksKey = it => String(it.id || '').slice(0, 80);
+const mksMe = () => (S.account && (S.account.uid || S.account.email)) || 'me';
+const mksLocal = () => store.get('mkSocial', { likes: {}, cmts: {} });
+function mksBar(it) {
+  const k = mksKey(it); if (!k) return ''; const L = MKS.likes[k] || [], on = L.indexOf(mksMe()) >= 0, C = MKS.cmts[k] || [], op = !!MKS.open[k], cp = MKS.copied === k;
+  return `<span class="mks" role="group" aria-label="Like, comment or share">
+    <button type="button" class="mks-b mks-like" data-mkslike="${esc(k)}" aria-pressed="${on}" aria-label="${on ? 'Unlike' : 'Like'}, ${L.length} ${L.length === 1 ? 'like' : 'likes'}">${spSvg('heart', 17)}<span class="num">${L.length}</span></button>
+    <button type="button" class="mks-b" data-mkscmt="${esc(k)}" aria-expanded="${op}" aria-controls="mks-t-${esc(k)}" aria-label="Comments, ${C.length}">${spSvg('message-circle', 17)}<span class="num">${C.length}</span></button>
+    <button type="button" class="mks-b${cp ? ' done' : ''}" data-mksshare="${esc(k)}" aria-label="Share this listing">${spSvg(cp ? 'check' : 'share', 17)}<span>${cp ? 'Link copied' : 'Share'}</span></button></span>`;
+}
+function mksThread(it) {
+  const k = mksKey(it); if (!k || !MKS.open[k]) return ''; const C = MKS.cmts[k] || [], me = mksMe();
+  return `<div class="mks-t" id="mks-t-${esc(k)}" data-mksin>
+    ${C.length ? `<ul class="mks-ul">${C.map(c => `<li><span class="mks-av" aria-hidden="true">${esc(initials(c.n || 'M'))}</span><div><p><b>${esc(c.n || 'A member')}</b> ${esc(c.b)}</p><small><time datetime="${esc(c.at)}">${esc(spAgo(Date.parse(c.at)))}</time>${c.u === me ? ` · <button type="button" class="mks-del" data-mksdel="${esc(k)}|${esc(c.id)}">Delete</button>` : ''}</small></div></li>`).join('')}</ul>` : '<p class="mks-none">No comments yet. Ask the seller a question or say what you think.</p>'}
+    <form class="mks-f" data-mksform="${esc(k)}"><label class="sr" for="mks-i-${esc(k)}">Add a comment</label><input id="mks-i-${esc(k)}" maxlength="1000" autocomplete="off" placeholder="Add a comment…" value="${esc(MKS.draft[k] || '')}">
+      <button type="submit" class="mks-post"${MKS.busy[k] ? ' disabled aria-busy="true"' : ''}>${MKS.busy[k] ? 'Posting…' : 'Post'}</button></form>
+    ${MKS.err[k] ? `<p class="mks-err" role="alert">${esc(MKS.err[k])}</p>` : ''}</div>`;
+}
+function mksPaint(k, focusSel) {   // just this card's bar and thread
+  document.querySelectorAll(`[data-mkslike="${CSS.escape(k)}"]`).forEach(b => { const card = b.closest('.fc'), it = spItems().find(x => mksKey(x) === k); if (!card || !it) return;
+    b.closest('.mks').outerHTML = mksBar(it); const old = card.querySelector('.mks-t'); const h = mksThread(it);
+    if (old) { if (h) old.outerHTML = h; else old.remove(); } else if (h) { const f = card.querySelector('.fc-f'); if (f) f.insertAdjacentHTML('beforebegin', h); else card.insertAdjacentHTML('beforeend', h); } });
+  const f = focusSel && document.querySelector(focusSel); if (f) f.focus({ preventScroll: true });
+}
+async function mksLoad(force) {
+  const sb = SITE(), keys = spItems().map(mksKey).filter(Boolean); if (!keys.length) return;
+  const loc = mksLocal(); if (!MKS.at) keys.forEach(k => { MKS.likes[k] = loc.likes[k] || []; MKS.cmts[k] = loc.cmts[k] || []; });
+  if (!sb || !memberUid() || MKS.srv === false || (!force && Date.now() - MKS.at < 60e3)) { MKS.at = MKS.at || 1; return; }
+  MKS.at = Date.now();
+  try { const [a, b] = await Promise.all([sb.from('market_likes').select('listing_key,user_id').in('listing_key', keys).limit(5000),
+      sb.from('market_comments').select('id,listing_key,user_id,author_name,body,created_at').in('listing_key', keys).order('created_at', { ascending: true }).limit(2000)]);
+    if (a.error || b.error) { MKS.srv = false; return; } MKS.srv = true;
+    keys.forEach(k => { MKS.likes[k] = []; MKS.cmts[k] = []; });
+    (a.data || []).forEach(r => (MKS.likes[r.listing_key] = MKS.likes[r.listing_key] || []).push(r.user_id === memberUid() ? mksMe() : r.user_id));
+    (b.data || []).forEach(r => (MKS.cmts[r.listing_key] = MKS.cmts[r.listing_key] || []).push({ id: r.id, u: r.user_id === memberUid() ? mksMe() : r.user_id, n: r.author_name, b: r.body, at: r.created_at }));
+    keys.forEach(k => { if (document.querySelector(`[data-mkslike="${CSS.escape(k)}"]`)) mksPaint(k); });
+  } catch (x) { MKS.srv = false; }
+}
+const mksOnServer = () => !!(SITE() && memberUid() && MKS.srv === true);
+function mksSaveLocal() { if (mksOnServer()) return; const loc = { likes: {}, cmts: {} }; Object.keys(MKS.likes).forEach(k => { if (MKS.likes[k].length) loc.likes[k] = MKS.likes[k]; }); Object.keys(MKS.cmts).forEach(k => { if (MKS.cmts[k].length) loc.cmts[k] = MKS.cmts[k]; }); store.set('mkSocial', loc); }
+async function mksLike(k) {
+  const L = MKS.likes[k] = MKS.likes[k] || [], me = mksMe(), i = L.indexOf(me), on = i < 0;
+  if (on) L.push(me); else L.splice(i, 1); mksPaint(k, `[data-mkslike="${CSS.escape(k)}"]`);
+  const b = document.querySelector(`[data-mkslike="${CSS.escape(k)}"]`); if (b && on && !RM) b.classList.add('pop');
+  if (!mksOnServer()) return mksSaveLocal();
+  const sb = SITE(), r = on ? await sb.from('market_likes').insert({ listing_key: k, user_id: memberUid() }) : await sb.from('market_likes').delete().eq('listing_key', k).eq('user_id', memberUid());
+  if (r.error && !/duplicate/i.test(r.error.message || '')) { const j = L.indexOf(me); if (on && j >= 0) L.splice(j, 1); else if (!on) L.push(me); mksPaint(k); toast('Couldn’t save that like. Try again.'); }
+}
+async function mksComment(k) {
+  const v = String(MKS.draft[k] || '').trim(); MKS.err[k] = ''; if (!v) { MKS.err[k] = 'Write a comment first.'; return mksPaint(k, `#mks-i-${CSS.escape(k)}`); }
+  if (!S.account) { MKS.err[k] = 'Sign in to comment.'; return mksPaint(k); }
+  const n = (S.account.name || 'A member').split(' ').map((w, i) => i ? w.slice(0, 1) + '.' : w).join(' ').slice(0, 80);
+  const C = MKS.cmts[k] = MKS.cmts[k] || [];
+  if (!mksOnServer()) { C.push({ id: 'l' + Date.now().toString(36), u: mksMe(), n, b: v.slice(0, 1000), at: new Date().toISOString() }); MKS.draft[k] = ''; mksSaveLocal(); return mksPaint(k, `#mks-i-${CSS.escape(k)}`); }
+  MKS.busy[k] = true; mksPaint(k);
+  const r = await SITE().from('market_comments').insert({ listing_key: k, user_id: memberUid(), author_name: n, body: v.slice(0, 1000) }).select('id,created_at').single();
+  MKS.busy[k] = false;
+  if (r.error) { MKS.err[k] = 'Couldn’t post your comment. Try again.'; return mksPaint(k, `#mks-i-${CSS.escape(k)}`); }
+  const d = r.data || {}; C.push({ id: d.id || 'c' + Date.now().toString(36), u: mksMe(), n, b: v.slice(0, 1000), at: d.created_at || new Date().toISOString() }); MKS.draft[k] = ''; mksPaint(k, `#mks-i-${CSS.escape(k)}`);
+}
+async function mksDel(k, id) {
+  const C = MKS.cmts[k] || [], i = C.findIndex(c => c.id === id); if (i < 0) return; const [c] = C.splice(i, 1); mksPaint(k, `#mks-i-${CSS.escape(k)}`);
+  if (!mksOnServer()) return mksSaveLocal();
+  const r = await SITE().from('market_comments').delete().eq('id', id); if (r.error) { C.splice(i, 0, c); mksPaint(k); toast('Couldn’t delete it. Try again.'); }
+}
+function mksShare(k) {
+  const it = spItems().find(x => mksKey(x) === k); if (!it) return;
+  const url = location.origin + location.pathname + '?mki=' + encodeURIComponent(k) + '#market', title = it.t + (it.free ? ' · Free' : ' · $' + it.p);
+  const copied = () => { MKS.copied = k; mksPaint(k, `[data-mksshare="${CSS.escape(k)}"]`); setTimeout(() => { if (MKS.copied === k) { MKS.copied = null; mksPaint(k); } }, 2000); };
+  const copy = () => { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(copied, () => toast(url)); else toast(url); };
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title, text: title + ' on Caravan', url }).catch(e => { if (e && e.name !== 'AbortError') copy(); });
+  else copy();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-mkslike],[data-mkscmt],[data-mksshare],[data-mksdel],[data-mksin]'); if (!t) return;
+  e.stopPropagation(); if (t.hasAttribute('data-mksin') && !e.target.closest('button')) return;   // clicks inside the thread never open the listing
+  const b = e.target.closest('button'); if (!b) return; e.preventDefault();
+  if (b.type === 'submit') { const fm = b.closest('[data-mksform]'); if (fm) { const i = fm.querySelector('input'); if (i) MKS.draft[fm.dataset.mksform] = i.value; mksComment(fm.dataset.mksform); } return; }
+  if (b.dataset.mkslike) return mksLike(b.dataset.mkslike);
+  if (b.dataset.mkscmt) { const k = b.dataset.mkscmt; MKS.open[k] = !MKS.open[k]; return mksPaint(k, MKS.open[k] ? `#mks-i-${CSS.escape(k)}` : `[data-mkscmt="${CSS.escape(k)}"]`); }
+  if (b.dataset.mksshare) return mksShare(b.dataset.mksshare);
+  if (b.dataset.mksdel) { const [k, id] = b.dataset.mksdel.split('|'); return mksDel(k, id); }
+}, true);
+document.addEventListener('input', e => { const f = e.target.closest && e.target.closest('[data-mksform]'); if (f) MKS.draft[f.dataset.mksform] = e.target.value; });
+document.addEventListener('submit', e => { const f = e.target.closest && e.target.closest('[data-mksform]'); if (!f) return; e.preventDefault(); e.stopPropagation(); mksComment(f.dataset.mksform); }, true);
+document.addEventListener('keydown', e => { const f = e.target.closest && e.target.closest('[data-mksin]'); if (!f) return; e.stopPropagation();
+  if (e.key === 'Enter' && e.target.matches('input') && !e.isComposing) { e.preventDefault(); const fm = e.target.closest('[data-mksform]'); if (fm) { MKS.draft[fm.dataset.mksform] = e.target.value; mksComment(fm.dataset.mksform); } } }, true);
+// load counts when the Market shows; open a shared listing (?mki=…)
+new MutationObserver(() => { if (MKS.t) return; MKS.t = setTimeout(() => { MKS.t = 0; if (!document.querySelector('.sp-rows-mk [data-mkslike]')) return; mksLoad();
+  let k = ''; try { k = new URLSearchParams(location.search).get('mki') || ''; } catch (x) {}
+  if (k && !MKS.opened) { const it = spItems().find(x => mksKey(x) === k), card = it && document.querySelector(`[data-mkslike="${CSS.escape(k)}"]`); const c = card && card.closest('[data-spopen]');
+    if (c) { MKS.opened = true; c.scrollIntoView({ block: 'center' }); c.click(); } } }, 200); }).observe(document.documentElement, { childList: true, subtree: true });
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
   return `<div class="wlbar"><label class="wl"><span>Write in</span><select data-wlsel="${ctx}" aria-label="Language to write in">${wlOptions(c, sugg)}</select></label>${ctx === 'msg' ? `<label class="wl"><span>Read in</span><select data-rdsel aria-label="Language you read messages in">${wlOptions(readLang(), sugg)}</select></label>` : ''}
     ${wlLatin(c) || ctx === 'msg' ? '' : `<button type="button" class="btn small ghost wlconv" data-wlconv="${ctx}">Convert to ${esc(wlNative(c))}</button>`}</div>
@@ -28135,10 +28261,10 @@ function spItemCard(it, i) {   // Pass 158: Feed card shell
   return fcCard({ cls: 'fc-mk', attrs: `data-spopen="item:${i}" tabindex="0" aria-label="${esc(it.t)}, ${it.free ? 'free' : '$' + it.p}"`,
     av: gAv(mine ? 'You' : it.by || 'Seller'), title: esc(it.t) + (it.sample ? ' <span class="spf-sample">Sample</span>' : ''), sub: esc(mine ? 'Your listing' : (it.by || 'Seller') + ' · Pay in person'),
     side: (it.free ? 'Free' : '$' + esc(String(it.p))) + (it.was ? ` <s>$${esc(String(it.was))}</s>` : ''),
-    body: body ? esc(body) : '', extra: nfWhy(it),
+    body: body ? esc(body) : '',
     media: ph ? { img: esc(ph), label: spPhotoEx(it) ? 'Example photo' : '' } : null,
     pills: [it.cond ? esc(it.cond) : '', esc(cat), it.area ? esc(it.area) : 'Near campus', (() => { const t = Date.parse(it.created || it.created_at || '') || 0, g = t ? spAgo(t) : ''; return g ? 'Listed ' + (g === 'now' ? 'just now' : /\d[mhd]$/.test(g) ? g + ' ago' : g) : ''; })(), mine ? { t: it.status === 'pending' ? 'In review' : it.status === 'changes' ? 'Needs changes' : 'Your listing', k: 'st' } : ''],
-    acts: mine ? '' : `<button type="button" class="fc-btn pri" data-spmsg="${i}">Message</button>` });
+    acts: mksBar(it) + (mine ? '' : `<button type="button" class="fc-btn pri" data-spmsg="${i}">Message</button>`), extra: (nfWhy(it) || '') + mksThread(it) });
 }
 // Pass 209 (Dec 7, 2026, Raj): Food & Nightlife cards lead with a real photo of the spot's food (Google Places when
 // Caravan's key is set, else a free-licence Wikimedia photo of that exact place, each checked to show food on the

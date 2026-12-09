@@ -871,3 +871,10 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - Settings tab opens with two cards. Communication (`cmSec`): status badges for Email / Mobile number / WhatsApp, a Channel dropdown that only picks which one you edit, then that channel's switch + address/number + Save. Saving upserts only that channel's columns into `comm_channels` (sql/231), so others never change; before sql/231 (or signed out) it saves on the device. WhatsApp has "Use my mobile number". SMS/WhatsApp say updates start when those launch (Twilio stays off).
 - Invitations (`ivSec`): "Invite by" dropdown — Share link (Copy link → "Copied", share sheet), Text message (Edge Function `invite-sms`, supabase/functions/invite-sms, NOT deployed; returns sms_off without Twilio secrets → opens the member's Messages app), Email address (Edge Function `event-mail` app_invite, as before). The old Invite card in the Profile tab is hidden (pf-gone) to avoid two copies.
 - CSS: redesign/99 + 92 z's -settings-comm.css.
+
+## Pass 232 (Dec 8, 2026, Raj): Market — Like, Comment, Share on every listing (built; needs sql/232_market_social.sql)
+- `mksBar` in each Market card footer: Like (one per member, live count, pop), Comment (opens `mksThread` inside the card: read, post, delete your own), Share (share sheet on touch devices, else copies /?mki=<id>#market and shows "Link copied"). Clicks/keys inside the thread never open the listing. `?mki=` opens that listing's drawer.
+- Data: market_likes(listing_key, user_id) and market_comments(id, listing_key, user_id, author_name, body, created_at), RLS signed-in read / own write (sql/232). Before that runs or signed out: on this device (store 'mkSocial').
+- Create: the existing "Sell" button opens the New listing drawer (photo, title, price/free, category, condition, description; validated; reviewed by the team). Unchanged.
+- Declined again: invented listings shown as real. The Market shows only real listings.
+- CSS: redesign/99 + 93 z's -market-social.css.
