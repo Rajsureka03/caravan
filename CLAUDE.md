@@ -942,3 +942,13 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - SQL 243: series + 'mateo'; bridge + 'connect'; originals.poll_q / poll_opts (2–4 options ≤40 chars, checked by original_poll_ok); original_reacts.choice + o0..o3; originals_list returns poll_q/poll_opts (dropped + recreated); original_mark gains p_poll_q/p_poll_opts (old 7-arg version dropped; a changed poll clears answers that no longer fit); original_react validates against the episode's poll; original_split returns {choice: count, total}; original_remind accepts 'mateo'.
 - Client: ORIG_SERIES mateo first (default in the team sheet); ORIG_BRIDGE connect → #connect; origPoll(o) picks the custom poll or the default; team sheet has Question + Options 1–4 (needs 2+). Before the SQL runs: default poll everywhere, and saving a Mateo / Say hi / poll Original shows "switch on once sql/243 has run".
 - Test: ~/t/t243.py.
+
+## Pass 244 (Dec 9, 2026, Raj): Settings › Face ID sign-in fits its card
+- The "Turn on Face ID or Touch ID for this device" button (.pk-add) was one nowrap line (~345px) and overflowed the card at 390/320 (clipped by the block's overflow hidden). Now full-width, wraps, centred; headings/text wrap; device rows wrap with Remove kept on one line.
+- CSS: 102 z's -faceid-fit.css. Test: ~/t/tpk.py (no overflow at 1280/390/320).
+- Checked same day: WhatsApp linking works (msg-link deployed, one verified link since Dec 7, no errors; nothing forwarded yet). Sign in with Apple is OFF in Supabase Auth (only Google, Facebook, email enabled), so its button never shows; Apple Messages (iMessage) linking is switched off pending Apple Messages for Business approval.
+
+## Pass 245 (Dec 9, 2026, Raj): For You = connections & friends first → latest posts → everything else; Feed opens on For You
+- fxnRank (mode default 'balanced', old 'strong' maps to it) → fxnOrder(L): 1) "From your connections": self / mutual / follow posts from the last 14 days not already seen twice (fxSeen), newest first; 2) "Latest on Caravan": everyone else's real posts from the last 7 days, newest first; 3) "More to explore": the rest, real before samples, by netScore. Never 3 in a row from one author when another is available. Section headings (.fxn-div) in fxListHtml; a "See your friends' posts first" nudge when a signed-in member has no network posts.
+- Settings › Feed › Order: "Connections first, then latest" (balanced) · "Mixed: connections woven in" (mix = the Pass 233 interleave) · "Newest first" (off).
+- FX.tab default 'foryou' (was 'discover'; Discover is still a tab). CSS: 103 z's -feed-order.css. Test: ~/t/t245.py.

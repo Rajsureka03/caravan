@@ -1,0 +1,8 @@
+/* Pass 244 (Dec 9, 2026, Raj): Settings › Face ID sign-in — everything stays inside its card on phones.
+   The "Turn on Face ID or Touch ID for this device" button was one fixed line (~345px) and ran past the card edge. */
+html body #pk-sec .pk-add:not(#_x) { display:flex; align-items:center; justify-content:center; width:100%; max-width:100%; min-width:0; height:auto; min-height:48px; padding:10px 16px; white-space:normal; text-align:center; line-height:1.3; overflow-wrap:anywhere; box-sizing:border-box; }
+html body #pk-sec:not(#_x), html body #pk-sec :is(.pk-head, #pk-sec-b, .pk-dim, .pk-msg, .pk-list, .pk-list li) { min-width:0; max-width:100%; box-sizing:border-box; }
+html body #pk-sec :is(h2, p, .pk-dim, .pk-msg, .pk-list b, .pk-list span) { overflow-wrap:anywhere; white-space:normal; }
+html body #pk-sec .pk-list li { flex-wrap:wrap; }
+html body #pk-sec .pk-list li > div { flex:1 1 160px; }
+html body #pk-sec .pk-rm { flex:none; white-space:nowrap; }

@@ -1,0 +1,7 @@
+/* Pass 245 (Dec 9, 2026, Raj): For You sections — From your connections → Latest on Caravan → More to explore */
+.fxn-div { display:flex; align-items:center; gap:8px; margin:18px 4px 8px; font-size:.8125rem; font-weight:800; letter-spacing:.02em; text-transform:uppercase; opacity:.75; }
+.fxn-div:first-child { margin-top:4px; }
+.fxn-div svg { flex:none; }
+.fxn-nudge { margin:4px 0 12px; padding:14px 16px; border-radius:14px; border:1px dashed rgba(100,116,139,.45); }
+.fxn-nudge b { display:block; font-size:.9375rem; margin-bottom:2px; }
+.fxn-nudge p { margin:0 0 8px; font-size:.8125rem; opacity:.8; }

@@ -10109,8 +10109,9 @@ function fxnRank(L) {
     if (q === 'disc' && (t === 'second' || t === 'third')) p.netCue = '';
     Q[q].push(p); });
   Object.values(Q).forEach(a => a.sort((x, y) => y.netScore - x.netScore));
-  const T = pr.mode === 'strong' ? { net: 12, follow: 5, far: 1, disc: 2 } : pr.mode === 'off' ? null : { net: 9, follow: 6, far: 1, disc: 4 };
-  if (!T) return L.slice().sort((a, b) => b.netScore - a.netScore);
+  if (pr.mode === 'off') return L.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).map(p => Object.assign(p, { _sec: '' }));   // newest first
+  if (pr.mode !== 'mix') return fxnOrder(L);   // Pass 245 (Raj): your connections & friends first, then the latest from everyone, then the rest
+  const T = { net: 9, follow: 6, far: 1, disc: 4 };
   const out = [], total = L.length;
   while (out.length < total) {
     const page = [], cnt = { net: 0, follow: 0, far: 0, disc: 0 }, per = {}, via = {};
@@ -10137,12 +10138,12 @@ new MutationObserver(() => { if (FXN.t) return; FXN.t = setTimeout(() => { FXN.t
 // Profile › Settings › Feed: how strongly your network leads
 function fxnSec() {
   const pr = fxnPrefs();
-  return `<section class="sheet cm-sec" id="fxn-sec" aria-labelledby="fxn-h"><div class="cm-head"><h2 id="fxn-h">Feed</h2><p>How strongly your connections lead For You.</p></div>
-    <label class="cm-f" for="fxn-mode">Connections first<select id="fxn-mode" data-fxnmode>${[['balanced', 'Balanced'], ['strong', 'Strong'], ['off', 'Off (newest and most relevant first)']].map(([v, n]) => `<option value="${v}"${pr.mode === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+  return `<section class="sheet cm-sec" id="fxn-sec" aria-labelledby="fxn-h"><div class="cm-head"><h2 id="fxn-h">Feed</h2><p>What For You shows first.</p></div>
+    <label class="cm-f" for="fxn-mode">Order<select id="fxn-mode" data-fxnmode>${[['balanced', 'Connections first, then latest'], ['mix', 'Mixed: connections woven in'], ['off', 'Newest first']].map(([v, n]) => `<option value="${v}"${(pr.mode === 'strong' ? 'balanced' : pr.mode) === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     <label class="cm-sw"><input type="checkbox" id="fxn-far" role="switch" data-fxnfar${pr.far ? ' checked' : ''}><span class="cm-track" aria-hidden="true"></span><span>Show people 2 or 3 connections away</span></label></section>`;
 }
 document.addEventListener('change', e => { const t = e.target; if (!t || !t.matches) return;
-  if (t.matches('[data-fxnmode]')) { const pr = fxnPrefs(); pr.mode = t.value; store.set('fxNet', pr); toast('For You: ' + (t.value === 'off' ? 'connections no longer boosted.' : t.value === 'strong' ? 'connections lead strongly.' : 'balanced.')); }
+  if (t.matches('[data-fxnmode]')) { const pr = fxnPrefs(); pr.mode = t.value; store.set('fxNet', pr); toast('For You: ' + (t.value === 'off' ? 'newest first.' : t.value === 'mix' ? 'connections woven in.' : 'connections first, then the latest posts.')); try { if (typeof fxPaint === 'function') fxPaint(); } catch (x) {} }
   if (t.matches('[data-fxnfar]')) { const pr = fxnPrefs(); pr.far = t.checked; store.set('fxNet', pr); toast(t.checked ? 'People 2 or 3 connections away can appear in For You.' : 'People 2 or 3 connections away won’t appear in For You.'); } });
 // ===== Pass 234 (Dec 8, 2026, Raj): the bell, time-first (design: Claude Doc "Caravan Bell: Time-First Notifications Panel") =====
 // Two groups: Now (anything with a clock running: events within 24 h, unread messages) and Earlier (requests,
@@ -10692,6 +10693,28 @@ try { const q = new URLSearchParams(location.search).get('og'); if (q && /^[0-9a
 setTimeout(() => origLoad(true), 2500); setInterval(() => { if (!document.hidden && typeof SP !== 'undefined' && SP.tab === 'feed') origLoad(); }, 150e3);
 window.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="?og="]'); if (!a) return; const id = (a.getAttribute('href').match(/og=([0-9a-f-]{36})/i) || [])[1]; if (!id) return;   // bell "Watch" opens the player in place
   e.preventDefault(); e.stopPropagation(); try { bellClose(); } catch (x) {} if (origFind(id)) origOpen(id, null); else { ORIG.deep = id; origLoad(true); } }, true);
+// ===== Pass 245 (Dec 9, 2026, Raj): For You = connections & friends first → latest posts → everything else =====
+// 1) "From your connections": posts by you, your connections and people you follow from the last 14 days that you
+//    haven't already seen twice, newest first (never 3 in a row from one person).
+// 2) "Latest on Caravan": everyone else's member posts from the last 7 days, newest first.
+// 3) "More to explore": the rest (older posts, sample posts), most relevant first, so the feed keeps going.
+function fxnOrder(L) {
+  const now = Date.now(), D = 864e5, seen = store.get('fxSeen', {}), net = new Set(['self', 'mutual', 'follow']);
+  const a = [], b = [], c = [];
+  L.forEach(p => { const fresh = p.at && now - p.at < 14 * D;
+    if (net.has(p.netTier) && fresh && (seen[p.id] || 0) < 2 && !p.sample) { p._sec = 'net'; a.push(p); }
+    else if (!p.sample && p.at && now - p.at < 7 * D) { p._sec = 'new'; b.push(p); }
+    else { p._sec = 'more'; c.push(p); } });
+  const newest = (x, y) => (y.at || 0) - (x.at || 0);
+  a.sort(newest); b.sort(newest); c.sort((x, y) => (!!x.sample - !!y.sample) || (y.netScore || 0) - (x.netScore || 0) || newest(x, y));   // real posts before sample posts
+  const spread = A => { const out = [], q = A.slice();   // no more than two in a row from the same person
+    while (q.length) { const k = o => o.uid || o.who, i = q.findIndex(p => !(out.length >= 2 && k(out.at(-1)) === k(p) && k(out.at(-2)) === k(p))); out.push(q.splice(i < 0 ? 0 : i, 1)[0]); }
+    return out; };
+  return spread(a).concat(spread(b), c);
+}
+const FXN_SEC = { net: ['From your connections', 'users'], new: ['Latest on Caravan', 'clock'], more: ['More to explore', 'sparkles'] };
+function fxnDivider(k) { const d = FXN_SEC[k]; return d ? `<h3 class="fxn-div" data-fxnsec="${k}">${spSvg(d[1], 15)}<span>${esc(d[0])}</span></h3>` : ''; }
+function fxnConnectNudge() { return `<div class="fxn-nudge"><b>See your friends’ posts first</b><p>Posts from your connections and people you follow show at the top of For You.</p><a class="sp-link" href="#connect">Find people to connect with</a></div>`; }
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
   return `<div class="wlbar"><label class="wl"><span>Write in</span><select data-wlsel="${ctx}" aria-label="Language to write in">${wlOptions(c, sugg)}</select></label>${ctx === 'msg' ? `<label class="wl"><span>Read in</span><select data-rdsel aria-label="Language you read messages in">${wlOptions(readLang(), sugg)}</select></label>` : ''}
     ${wlLatin(c) || ctx === 'msg' ? '' : `<button type="button" class="btn small ghost wlconv" data-wlconv="${ctx}">Convert to ${esc(wlNative(c))}</button>`}</div>
@@ -20666,7 +20689,7 @@ const spIntlChip = n => `<button type="button" class="ev-intl" data-spintl aria-
 // the prototype file) everything works on this device instead. Sample posts are labelled Sample.
 // Privacy: a check-in snaps to a public venue within ~0.25 mi or to the city; typed place names use a city-level point;
 // "City only" stores no venue and a ~7 mi grid point. A home street address is never stored or shown.
-var FX = { media: 'all', tab: 'discover', scope: 'all', interest: 'all', rows: [], at: 0, busy: false, here: null, open: {}, pulse: null, pulseAt: 0 };
+var FX = { media: 'all', tab: 'foryou', scope: 'all', interest: 'all', rows: [], at: 0, busy: false, here: null, open: {}, pulse: null, pulseAt: 0 };
 const FX_INT0 = [['all', 'All'], ['food', 'Food & Cafes'], ['networking', 'Networking'], ['city', 'City Life'], ['outdoors', 'Outdoors'], ['culture', 'Culture'], ['nightlife', 'Nightlife'], ['events', 'Events']];
 const FX_ACT_INT = { food: 'food', networking: 'networking', exploring: 'city', weekend: 'outdoors', fitness: 'outdoors', arts: 'culture' };
 const fxStore = (k, d) => store.get('fx.' + k, d), fxPut = (k, v) => store.set('fx.' + k, v);
@@ -21360,6 +21383,9 @@ function fxListHtml() {
   const L = fxList();
   if (!L.length && FX.media !== 'all') return `<div class="sp-emptyst"><b>No ${FX.media === 'video' ? 'video' : 'photo'} posts here yet</b><p>${FX.media === 'video' ? 'Video posts show up here as soon as members share them.' : 'Try All, or share a photo moment.'}</p><button type="button" class="sp-link" data-fxmedia="all">Show all posts</button></div>`;
   if (!L.length) return `<div class="sp-emptyst"><b>${FX.tab === 'following' ? 'No one you follow has posted yet' : FX.tab === 'live' ? 'No live check-ins right now' : 'Nothing here yet'}</b><p>${FX.scope !== 'all' ? 'Try Nationwide, or be the first to check in.' : 'Be the first to check in.'}</p></div>`;
+  if (FX.tab === 'foryou' && L.some(p => p._sec)) { let last = '', h = '';   // Pass 245: section headings
+    if (!L.some(p => p._sec === 'net') && FX.media === 'all' && memberUid()) h += fxnConnectNudge();
+    L.slice(0, 80).forEach(p => { if (p._sec && p._sec !== last) { last = p._sec; h += fxnDivider(p._sec); } h += fxCard(p); }); return h; }
   return L.slice(0, 80).map(p => fxCard(p)).join('');
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-fxmedia]'); if (!t) return; e.preventDefault(); e.stopPropagation();
