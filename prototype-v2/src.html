@@ -10754,7 +10754,7 @@ function jbsCard(j, depth) {
   const k = jobKey(j), i = (DATA.jobs || []).indexOf(j), vp = jvPill(j), open = !!JBS.open[k], d = JB3.jd[k];
   const pay = (d && d.comp) ? d.comp : j.wage ? '~$' + Math.round(j.wage / 1000) + 'k typical' : 'Pay not listed';
   return `<article class="jbs-card" data-jbsk="${esc(k)}" data-depth="${depth}" ${depth === 0 ? 'tabindex="0"' : 'aria-hidden="true"'} aria-label="${esc(j.title)} at ${esc(j.company)}">
-    <span class="jbs-stamp yes" aria-hidden="true">APPLY</span><span class="jbs-stamp no" aria-hidden="true">SKIP</span>
+    <span class="jbs-stamp yes" aria-hidden="true">APPLY</span><span class="jbs-stamp no" aria-hidden="true">SKIP</span>${depth === 0 ? `<span class="jbs-edge l" aria-hidden="true">${spSvg('x', 18)}</span><span class="jbs-edge r" aria-hidden="true">${spSvg('check', 18)}</span>` : ''}
     <div class="jbs-head"><span class="jb3-mono" style="--h:${jbHue(j.company)}" aria-hidden="true">${esc(jbInit(j.company))}</span>
       <div class="jbs-t"><h2>${esc(j.title)}</h2><p>${esc(j.company)}${j.loc ? ' · ' + esc(j.loc) : ''}</p></div></div>
     <div class="jbs-pills"><span class="jpl">${esc(j.workplace || 'On-site / hybrid')}</span><span class="jpl mono">${esc(pay)}</span><span class="jpl ${esc(vp.k)}">${esc(vp.t)}</span>${j.type ? `<span class="jpl">${esc(j.type)}</span>` : ''}</div>
@@ -10785,7 +10785,7 @@ function jbsView() {
   return `<div class="jbs" id="jbs"><div class="jbs-main">
       <div class="jbs-counts" aria-live="off"><span><b>${D.length.toLocaleString('en-US')}</b> to go</span><span><b>${nR}</b> applied</span><span><b>${nL}</b> skipped</span>
         <button type="button" class="jbs-tray-b" data-jbstray="1" aria-controls="jbs-tray" aria-expanded="${JBS.tray}">Your swipes${att ? ` <span class="jbs-dot">${att}</span>` : ''}</button></div>
-      <div class="jbs-deck" id="jbs-deck" aria-roledescription="job card stack" aria-label="Roles. Swipe right or press the right arrow to apply, swipe left or press the left arrow to skip.">
+      <div class="jbs-deck" id="jbs-deck" aria-roledescription="job card stack" aria-label="Roles. Swipe or tap the right edge to apply, swipe or tap the left edge to skip. Arrow keys work too.">
         ${top.length ? top.map((j, n) => jbsCard(j, n)).reverse().join('') : `<div class="jbs-done"><h2>You’re all caught up</h2><p>${nR} applied · ${nL} skipped</p><div class="row">
           ${nL ? '<button type="button" class="jbs-btn pri" data-jbsrevisit>Revisit skipped roles</button>' : ''}<button type="button" class="jbs-btn" data-jbstray="1">Review your swipes</button><button type="button" class="jbs-btn" data-jb3view="discover">Browse the full list</button></div>
           <p class="jbs-dim">New roles arrive every morning. Change the search or filters above to see others.</p></div>`}</div>
@@ -10805,7 +10805,7 @@ function jbsDecide(dir, how) {
   if (dir === 'R' && !(S.account && S.loggedIn)) { toast('Sign in to apply. Your swipes are saved to your account.'); S.after = '#jobs'; location.hash = '#login'; return; }
   JBS.busy = true; const k = jobKey(j), el = document.querySelector('.jbs-card[data-depth="0"]');
   const finish = () => { const sv = jbsStore(); sv.d[k] = dir; sv.h.push(k); if (dir === 'R') sv.q[k] = { st: 'queued', at: new Date().toISOString() }; jbsPut(sv); JBS.busy = false;
-    if (dir === 'R') { toast('Tailoring your resume for ' + j.company + '. Keep swiping.'); jbsSay('Applying to ' + j.title + ' at ' + j.company + '. Tailoring your resume in the background.'); jbsLog(j, 'job_swiped_right'); jbsPump(); }
+    if (dir === 'R') { setTimeout(() => { try { roOpen(j, document.querySelector('.jbs-c.apply')); } catch (x) {} }, 60); toast('Tailoring your resume for ' + j.company + '.'); jbsSay('Applying to ' + j.title + ' at ' + j.company + '. Tailoring your resume in the background.'); jbsLog(j, 'job_swiped_right'); jbsPump(); }
     else { jbsSay('Skipped ' + j.title + '.'); jbsLog(j, 'job_swiped_left'); }
     jbsPaint(true); };
   if (!el || jbsReduced()) return finish();
@@ -10838,16 +10838,25 @@ const JBD = { el: null };
 document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('.jbs-card[data-depth="0"]'); if (!el || JBS.busy || (e.pointerType === 'mouse' && e.button) || e.target.closest('button, a')) return;
   Object.assign(JBD, { el, id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, mode: 0, s: [[e.timeStamp, e.clientX]] }); });
 document.addEventListener('pointermove', e => { const el = JBD.el; if (!el || e.pointerId !== JBD.id || JBD.mode < 0) return; const dx = e.clientX - JBD.x0, dy = e.clientY - JBD.y0;
-  if (JBD.mode === 0) { if (Math.hypot(dx, dy) < 8) return; if (Math.abs(dx) > Math.abs(dy) * 1.2) { JBD.mode = 1; el.classList.add('dragging'); el.classList.remove('settle'); try { el.setPointerCapture(e.pointerId); } catch (x) {} } else { JBD.mode = -1; JBD.el = null; return; } }
-  e.preventDefault(); JBD.dx = dx; const p = Math.max(-1, Math.min(1, dx / (el.offsetWidth * 0.4)));
+  if (JBD.mode === 0) { if (Math.hypot(dx, dy) < 6) return; if (Math.abs(dx) > Math.abs(dy)) { JBD.mode = 1; el.classList.add('dragging'); el.classList.remove('settle'); try { el.setPointerCapture(e.pointerId); } catch (x) {} } else { JBD.mode = -1; JBD.el = null; return; } }
+  e.preventDefault(); JBD.dx = dx; const p = Math.max(-1, Math.min(1, dx / Math.max(40, el.offsetWidth * 0.12)));
   el.style.transform = `translate(${dx}px, ${dy * 0.15}px) rotate(${dx / 18}deg)`;
   const y = el.querySelector('.jbs-stamp.yes'), n = el.querySelector('.jbs-stamp.no'); if (y) y.style.opacity = String(Math.max(0, p)); if (n) n.style.opacity = String(Math.max(0, -p));
   JBD.s.push([e.timeStamp, e.clientX]); if (JBD.s.length > 6) JBD.s.shift(); }, { passive: false });
-function jbsDragEnd(e, cancel) { const el = JBD.el; if (!el || e.pointerId !== JBD.id) return; JBD.el = null; if (JBD.mode !== 1) return; el.classList.remove('dragging');
+function jbsDragEnd(e, cancel) { const el = JBD.el; if (!el || e.pointerId !== JBD.id) return; JBD.el = null;
+  if (JBD.mode === 0 && !cancel) {   // Pass 249: a tap on the outer fifth of the card = skip (left) / apply (right)
+    const r = el.getBoundingClientRect(), f = (e.clientX - r.left) / r.width, sel = String(window.getSelection && window.getSelection() || '');
+    if (!sel && (f < 0.2 || f > 0.8)) { const R = f > 0.8; JBS.dragged = Date.now(); el.classList.add('settle', R ? 'tap-r' : 'tap-l'); el.style.transform = `rotate(${R ? 4 : -4}deg) translateX(${R ? 10 : -10}px)`;
+      setTimeout(() => { el.classList.remove('tap-r', 'tap-l'); el.style.transform = ''; jbsDecide(R ? 'R' : 'L', 'tap'); }, 110); }
+    return; }
+  if (JBD.mode !== 1) return; el.classList.remove('dragging');
   const w = el.offsetWidth, a = JBD.s[0], b = JBD.s.at(-1), v = a && b && b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0;
-  if (!cancel && (Math.abs(JBD.dx) > w * 0.35 || (Math.abs(v) > 0.6 && Math.abs(JBD.dx) > 40))) { JBS.dragged = Date.now(); if (JBD.dx > 0 && !(S.account && S.loggedIn)) { el.classList.add('settle'); el.style.transform = ''; el.querySelectorAll('.jbs-stamp').forEach(s => { s.style.opacity = '0'; }); } jbsDecide(JBD.dx > 0 ? 'R' : 'L', 'swipe'); return; }
+  if (!cancel && (Math.abs(JBD.dx) > Math.max(36, w * 0.12) || (Math.abs(v) > 0.25 && Math.abs(JBD.dx) > 18))) { JBS.dragged = Date.now(); if (JBD.dx > 0 && !(S.account && S.loggedIn)) { el.classList.add('settle'); el.style.transform = ''; el.querySelectorAll('.jbs-stamp').forEach(s => { s.style.opacity = '0'; }); } jbsDecide(JBD.dx > 0 ? 'R' : 'L', 'swipe'); return; }
   el.classList.add('settle'); el.style.transform = ''; el.querySelectorAll('.jbs-stamp').forEach(s => { s.style.opacity = '0'; }); }
 document.addEventListener('pointerup', e => jbsDragEnd(e, false));
+document.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || JBD.el) return; const el = e.target.closest && e.target.closest('.jbs-card[data-depth="0"]');
+  document.querySelectorAll('.jbs-card.hot-l,.jbs-card.hot-r').forEach(c => { if (c !== el) c.classList.remove('hot-l', 'hot-r'); }); if (!el) return;
+  const r = el.getBoundingClientRect(), f = (e.clientX - r.left) / r.width, on = !(e.target.closest('button, a')); el.classList.toggle('hot-l', on && f < 0.2); el.classList.toggle('hot-r', on && f > 0.8); }, { passive: true });
 document.addEventListener('pointercancel', e => jbsDragEnd(e, true));
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-jbsgo],[data-jbsundo],[data-jbsmore],[data-jbstray],[data-jbsrevisit],[data-jbssend],[data-jbsretry],[data-jbsresume]'); if (!t || !t.closest('#jbs')) return;
   e.preventDefault(); e.stopPropagation(); const d = t.dataset;
@@ -10931,54 +10940,30 @@ async function roLoadLeads() {
   try { const r = await SITE().rpc('job_warm_leads', { p_company: RO.j.company }); if (r.error) throw r.error; RO.ok = true; RO.leads = r.data || []; }
   catch (e) { RO.ok = /PGRST202|could not find the function|job_warm_leads/i.test(String(e && (e.message || e.code))) ? false : true; RO.leads = RO.ok ? [] : []; }
   if (!RO.lead && RO.leads && RO.leads.length) RO.lead = RO.leads[0];
-  const box = document.getElementById('ro-leads'); if (box) box.innerHTML = roLeadsHtml(); roLeadPaint();
+  const ta = document.getElementById('ro-msg'); if (ta && !RO.dirty.lead && RO.lead) ta.value = roMsg(RO.j, RO.lead); roBtnPaint();
 }
 function roLeadPaint() { const w = document.getElementById('ro-leadw'); if (!w) return; w.hidden = !RO.lead; if (RO.lead) { const h = document.getElementById('ro-leadh'); if (h) h.textContent = 'Note to ' + RO.lead.first_name + ' first'; roFill(document.getElementById('ro-lead-t'), roAns(), 'lead');
   const b = document.querySelector('[data-rosendlead]'); if (b) b.textContent = RO.lead.connected ? 'Message ' + RO.lead.first_name + ' on Caravan' : 'Send as a connection request'; } roFill(document.getElementById('ro-hm-t'), roAns(), 'hm'); }
-function roOpen(j, opener) {
-  if (!(S.account && S.loggedIn)) { toast('Sign in to reach out. We’ll bring you back to this role.'); S.after = '#jobs'; location.hash = '#login'; return; }
-  const k = jobKey(j); Object.assign(RO, { k, j, leads: null, lead: null, ask: 'read', dirty: { hm: false, lead: false }, ok: null }); try { jb3LoadJd(j); } catch (x) {}
-  const n = roNotes()[k] || {}, yc = j.source === 'YC' || /startup/i.test(j.type || ''), who = yc ? 'founder' : 'hiring manager';
-  const li = 'https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(j.company + ' ' + (yc ? 'founder' : (j.cat || j.title).split(/[·,(]/)[0].trim() + ' manager'));
-  const M = rsvShell('fx-sheet ro-sheet', 'ro-h', `<h2 id="ro-h" class="fx-h2">Reach out about ${esc(j.title)}</h2><button type="button" class="fx-x" data-rsvx aria-label="Close">${spSvg('x', 18)}</button>
-    <div class="rsv-body ro-b">
-      <section aria-labelledby="ro-s1"><h3 id="ro-s1">1 · Who to message</h3>
-        <div class="ro-dm"><span class="ro-tag dm">Decision-maker</span><p>Messaging the ${who} directly is the fastest path at ${esc(j.company)}; a short, specific note gets read.</p>
-          <div class="ro-row"><label>Their name<input id="ro-hmn" maxlength="60" value="${esc(n.hm || '')}" placeholder="e.g. Priya Shah" autocomplete="off"></label><label>Their title<input id="ro-hmt" maxlength="60" value="${esc(n.hmt || '')}" placeholder="e.g. Head of Data" autocomplete="off"></label></div>
-          <a class="ro-link" href="${esc(li)}" target="_blank" rel="noopener noreferrer">${spSvg('search', 14)}Find the ${who} on LinkedIn</a></div>
-        <h4>Warm leads at ${esc(j.company)}</h4><div id="ro-leads">${roLeadsHtml()}</div></section>
-      <section aria-labelledby="ro-s4"><h3 id="ro-s4">2 · Fill in the blanks <small>(your words go into the drafts)</small></h3>
-        <label>What about this team or problem caught your eye?<input id="ro-why" maxlength="240" autocomplete="off" placeholder="One honest sentence"></label>
-        <label>Which link or project best proves you can do this work?<input id="ro-link" maxlength="240" autocomplete="off" placeholder="https://…"></label>
-        <label>One specific question you want to ask<input id="ro-q" maxlength="240" autocomplete="off" placeholder="e.g. How does the team decide what to test first?"></label>
-        <label>One line on your background (for the warm-lead note)<input id="ro-me" maxlength="200" autocomplete="off" placeholder="e.g. MS-HCI student who ran 40 user interviews this year"></label></section>
-      <section aria-labelledby="ro-s2"><h3 id="ro-s2">3 · Starter draft to the ${who} <small id="ro-hm-t-n"></small></h3>
-        <textarea id="ro-hm-t" rows="12" aria-describedby="ro-tip"></textarea>
-        <p class="ro-dim" id="ro-tip">Anything in [brackets] still needs you. Caravan only used facts from your resume.</p>
-        <div class="ro-acts"><button type="button" class="fs-hint-ok" data-rocopy="ro-hm-t">Copy draft</button><a class="ro-link" href="${esc(li)}" target="_blank" rel="noopener noreferrer">Open LinkedIn</a></div></section>
-      <section id="ro-leadw" aria-labelledby="ro-leadh" hidden><h3 id="ro-leadh">4 · Note to a warm lead first</h3>
-        <div class="ro-seg" role="group" aria-label="What to ask for"><button type="button" data-roask="read" aria-pressed="true">Quick team read</button><button type="button" data-roask="intro" aria-pressed="false">Warm intro</button></div>
-        <textarea id="ro-lead-t" rows="9"></textarea><small id="ro-lead-t-n" class="ro-dim"></small>
-        <div class="ro-acts"><button type="button" class="fs-hint-ok" data-rosendlead>Send</button><button type="button" class="rsv-cancel" data-rocopy="ro-lead-t">Copy</button></div></section>
-      ${axP() ? '' : '<p class="ro-warn">Add your resume (Jobs › Apply Kit) and the draft will use your real experience instead of blanks.</p>'}
-    </div>`, opener);
-  const b = M.el.querySelector('.ro-b');
-  b.addEventListener('input', e => { const id = e.target.id;
-    if (id === 'ro-hm-t') { RO.dirty.hm = true; roFill(e.target, roAns(), 'hm'); return; } if (id === 'ro-lead-t') { RO.dirty.lead = true; roFill(e.target, roAns(), 'lead'); return; }
-    if (id === 'ro-hmn' || id === 'ro-hmt') { const N = roNotes(); N[k] = Object.assign({}, N[k], { hm: M.el.querySelector('#ro-hmn').value.trim(), hmt: M.el.querySelector('#ro-hmt').value.trim() }); store.set('roNotes', N); }
-    roLeadPaint(); });
-  b.addEventListener('change', e => { if (e.target.name === 'ro-lead') { RO.lead = (RO.leads || []).find(L => L.id === e.target.value) || null; RO.dirty.lead = false; roLeadPaint(); } });
-  b.addEventListener('click', async e => { const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.rocopy) { const el = document.getElementById(t.dataset.rocopy); if (/\[FILL IN/.test(el.value)) toast('Copied. There are still [FILL IN] blanks to finish.'); try { await navigator.clipboard.writeText(el.value); if (!/\[FILL IN/.test(el.value)) toast('Copied.'); } catch (x) { el.select(); toast('Select all and copy it from the box.'); } return; }
-    if (t.dataset.roask) { RO.ask = t.dataset.roask; b.querySelectorAll('[data-roask]').forEach(x => x.setAttribute('aria-pressed', String(x === t))); RO.dirty.lead = false; roLeadPaint(); return; }
-    if (t.hasAttribute('data-rosendlead')) { const L = RO.lead, v = document.getElementById('ro-lead-t').value.trim(); if (!L) return;
-      if (/\[FILL IN|\[OPTIONAL/.test(v)) { toast('Finish the [FILL IN] blanks first.'); document.getElementById('ro-lead-t').focus(); return; }
-      if (L.connected) { M.close(); cwMessage(L.id, v); return; }
-      if (v.length > 250) { toast('Connection requests allow 250 characters. Trim the note a little, or copy it and send it another way.'); document.getElementById('ro-lead-t').focus(); return; }
-      t.disabled = true; try { const x = await SITE().rpc('send_connection_request', { p_to: L.id, p_note: v }); if (x.error) throw x.error; toast('Sent to ' + L.first_name + ' as a connection request with your note.'); t.textContent = 'Sent ✓'; }
-      catch (x) { t.disabled = false; const m = String(x && x.message || ''); toast(/too_many/.test(m) ? 'That’s a lot of requests today. Try tomorrow.' : /not_visible/.test(m) ? L.first_name + ' isn’t taking requests right now.' : 'Couldn’t send that. Copy it instead.'); } } });
-  roFill(M.el.querySelector('#ro-hm-t'), roAns(), 'hm'); roLoadLeads();
-  setTimeout(() => { const f = M.el.querySelector('#ro-hmn'); if (f) f.focus(); }, 30);
+function roTitle(t) { t = String(t || 'this'); return /[a-z]/.test(t) ? t : t.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()); }
+function roMsg(j, L) { return `Hi ${L ? L.first_name : 'there'}, I’m interested in applying for the ${roTitle(j.title)} role at ${j.company} and would love to learn a bit more about what the position entails.`; }
+function roBtnPaint() { const b = document.querySelector('[data-rogo]'); if (!b) return; const L = RO.lead; b.textContent = !L ? 'Copy & find them on LinkedIn' : L.connected ? 'Message ' + L.first_name : 'Send to ' + L.first_name; }
+function roOpen(j, opener) {   // Pass 249: just the message and one button
+  const k = jobKey(j), me = !!(S.account && S.loggedIn); Object.assign(RO, { k, j, leads: null, lead: null, dirty: { hm: false, lead: false }, ok: null });
+  const yc = j.source === 'YC' || /startup/i.test(j.type || '');
+  const li = 'https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(j.company + ' ' + (yc ? 'founder' : 'hiring manager'));
+  const M = rsvShell('fx-sheet ro-sheet ro-min', 'ro-h', `<h2 id="ro-h" class="fx-h2">${esc(roTitle(j.title))} · ${esc(j.company)}</h2><button type="button" class="fx-x" data-rsvx aria-label="Close">${spSvg('x', 18)}</button>
+    <div class="rsv-body ro-b"><textarea id="ro-msg" rows="4" aria-label="Your message">${esc(roMsg(j, null))}</textarea>
+      <button type="button" class="ro-go" data-rogo>Copy & find them on LinkedIn</button></div>`, opener);
+  const ta = M.el.querySelector('#ro-msg');
+  ta.addEventListener('input', () => { RO.dirty.lead = true; });
+  M.el.querySelector('[data-rogo]').addEventListener('click', async e => { const t = e.currentTarget, v = ta.value.trim(), L = RO.lead; if (!v) { ta.focus(); return; }
+    if (!L) { let ok = true; try { navigator.clipboard.writeText(v).catch(() => {}); } catch (x) { ok = false; } window.open(li, '_blank', 'noopener'); toast(ok ? 'Message copied. Paste it to the right person on LinkedIn.' : 'LinkedIn opened. Copy the message from the box.'); return; }
+    if (L.connected) { M.close(); cwMessage(L.id, v); return; }
+    if (v.length > 250) { toast('Connection requests allow 250 characters. Trim it a little.'); ta.focus(); return; }
+    t.disabled = true; try { const x = await SITE().rpc('send_connection_request', { p_to: L.id, p_note: v }); if (x.error) throw x.error; t.textContent = 'Sent ✓'; toast('Sent to ' + L.first_name + '.'); setTimeout(() => M.close(), 700); }
+    catch (x) { t.disabled = false; const m = String(x && x.message || ''); toast(/too_many/.test(m) ? 'That’s a lot of requests today. Try tomorrow.' : /not_visible/.test(m) ? L.first_name + ' isn’t taking requests right now.' : 'Couldn’t send that. Try again.'); } });
+  if (me) roLoadLeads();
+  setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 30);
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-roopen]'); if (!t) return; e.preventDefault(); e.stopPropagation();
   const j = (DATA.jobs || []).find(x => jobKey(x) === t.dataset.roopen); if (j) roOpen(j, t); }, true);
@@ -21792,26 +21777,27 @@ function fxCard(p, preview) {
   const name = p.mine ? (S.account && S.account.name) || 'You' : p.who, id = esc(p.id), media = p.media || [], dist = p.mine ? '' : fxMiTxt(p.mi);
   const stkC = p.kind === 'event' ? 'events' : p.activity === 'food' || p.kind === 'tip' ? 'food' : 'news';   // Pass 159
   const stk = media.length ? null : stkImg(stkC, 'p' + p.id, (p.kind === 'event' ? 'Picture for an event post by ' : 'Picture for a post by ') + name, '');
-  const hero = media.length ? (fxMediaType(p) === 'video' ? fxVideo(p, name) : fxGallery(p, name)) : `<div class="stk-media fx-stk">${stk.html}${stkTag(true)}</div>` + (p.kind === 'event' ? fxEventBanner(p, name) : '');
+  const vid = media.length && fxMediaType(p) === 'video', heroM = media.length ? (vid ? fxVideo(p, name) : fxGallery(p, name)) : `<div class="stk-media fx-stk">${stk.html}${stkTag(true)}</div>`, banner = !media.length && p.kind === 'event' ? fxEventBanner(p, name) : '';
   const place = p.place_name ? p.place_name + (p.neighborhood && !p.place_name.includes(p.neighborhood) ? ', ' + p.neighborhood : '') : p.city ? p.city.replace(/, [A-Z]{2}$/, '') : '';
   const tags = fxTagsOf(p), legacy = !tags.length && FX_ACT_INT[p.activity] && FX_TAGS[FX_ACT_INT[p.activity]] ? [FX_ACT_INT[p.activity]] : [], own = p.mine && !preview && !p.sample;   // Pass 186: category pills; × for the author
   const pills = [place ? `<span class="fx-pill">${spSvg('map-pin', 13)}${esc(place)}</span>` : '', p.kind === 'event' ? `<span class="fx-pill on">${spSvg('calendar', 13)}Attending</span>` : '', p.kind === 'tip' ? `<span class="fx-pill">${spSvg('lightbulb', 13)}Local tip</span>` : '']
     .concat(tags.map(k => `<span class="fx-pill fx-tag">${spSvg(FX_TAG_IC[k] || 'tag', 13)}${esc(FX_TAGS[k])}${own ? `<button type="button" class="fx-tagx" data-fxtagx="${id}" data-k="${k}" aria-label="Remove the ${esc(FX_TAGS[k])} tag">${spSvg('x', 12)}</button>` : ''}</span>`),
       legacy.map(k => `<span class="fx-pill fx-tag">${spSvg(FX_TAG_IC[k] || 'tag', 13)}${esc(FX_TAGS[k])}</span>`)).filter(Boolean).join('');
   const canF = !preview && !p.mine && (p.live ? !!p.uid : p.sample), long = String(p.body || '').length > 90, open = FX.open[p.id];
-  return `<article class="fx-card${preview ? ' prev' : ''}" data-fxid="${id}" aria-label="${esc(p.kind === 'checkin' ? 'Check-in' : 'Post')} by ${esc(name)}">
-    <header class="fx-h">${fxAvatar(p)}<span class="fx-who"><b>${esc(name)}${p.sample ? '<span class="fx-sample">Sample</span>' : ''}</b>${p.netCue ? `<small class="fx-why">${esc(p.netCue)}</small>` : ''}<small class="fx-idl">${fxIdLine(p)}</small><small class="num">${esc([preview === true ? 'now' : spAgo(p.at), dist].filter(Boolean).join(' · '))}</small></span>${canF ? `<button type="button" class="fx-follow" data-fxfollow="${id}" aria-pressed="${!!p.following}">${p.following ? 'Following' : 'Follow'}</button>` : ''}</header>
-    ${hero}
-    ${preview ? '' : `<div class="fx-rxs" role="group" aria-label="React">${FX_RX.map(r => { const n = (p.reacts || {})[r[0]] || 0, on = (p.my || []).indexOf(r[0]) >= 0;
-        return `<button type="button" class="fx-rx" data-fxrx="${id}" data-k="${r[0]}" aria-pressed="${on}" aria-label="${r[1]}${n ? ', ' + n : ''}">${gIc(FX_GIC[r[0]] || 'spark', 20)}<span>${r[1]}</span>${n ? `<b class="num">${n}</b>` : ''}</button>`; }).join('')}</div>
+  const cap = String(p.body || '').trim(), role = fxIdLine(p);
+  return `<article class="fx-card fx-img1${preview ? ' prev' : ''}" data-fxid="${id}" aria-label="${esc(p.kind === 'checkin' ? 'Check-in' : 'Post')} by ${esc(name)}">
+    <div class="fx-hero${vid ? ' vid' : ''}">${heroM}
+      <div class="fx-ov">${fxAvatar(p)}<span class="fx-ovt"><b>${esc(name)}${p.sample ? '<span class="fx-sample">Sample</span>' : ''}</b><small class="fx-idl">${role}</small>${cap ? `<small class="fx-ovc" dir="auto">${esc(cap)}</small>` : ''}<small class="num">${esc([p.netCue || '', preview === true ? 'now' : spAgo(p.at), dist].filter(Boolean).join(' · '))}</small></span>
+        ${!preview && !p.mine ? `<button type="button" class="fx-msg" data-fxhi="${id}" aria-label="Message ${esc(firstName(name))}">${gIc('chat', 20)}<span>Message</span></button>` : ''}</div>
+      ${canF ? `<button type="button" class="fx-follow fx-ovf" data-fxfollow="${id}" aria-pressed="${!!p.following}">${p.following ? 'Following' : 'Follow'}</button>` : ''}</div>
+    ${banner}
+    ${preview ? '' : `<div class="fx-bar"><div class="fx-rxs" role="group" aria-label="React">${FX_RX.map(r => { const n = (p.reacts || {})[r[0]] || 0, on = (p.my || []).indexOf(r[0]) >= 0;
+        return `<button type="button" class="fx-rx" data-fxrx="${id}" data-k="${r[0]}" aria-pressed="${on}" aria-label="${r[1]}${n ? ', ' + n : ''}">${gIc(FX_GIC[r[0]] || 'spark', 20)}${n ? `<b class="num">${n}</b>` : ''}</button>`; }).join('')}</div>
       <div class="fx-acts" role="group" aria-label="Actions">
-      ${!p.mine ? `<button type="button" class="fx-hi" data-fxhi="${id}">${gIc('wave', 20)}Say hi</button>` : ''}
       <button type="button" class="fx-a" data-fxcm="${id}" aria-label="Comments${p.comments ? ', ' + p.comments : ''}">${gIc('chat')}${spCountTxt(p.comments)}</button>
       <button type="button" class="fx-a" data-fxshare="${id}" aria-label="Share">${gIc('share')}</button>
-      <button type="button" class="fx-a sv" data-fxsave="${id}" aria-pressed="${!!fxStore('saves', {})[p.id]}" aria-label="Save">${gIc('save')}</button></div>`}
-    ${preview ? '' : origTag(p) + origTeamBtn(p)}${p.prompt_tag ? `<p class="fx-story">${spSvg('message-circle', 13)}<span>${esc(p.prompt_tag)}</span></p>` : ''}
-    ${pills ? `<p class="fx-pills2">${pills}</p>` : ''}
-    ${p.body ? `<p class="fx-cap${open ? ' open' : ''}" dir="auto"><b>${esc(firstName(name))}</b> <span class="fx-body">${esc(p.body)}</span></p>${long && !open && !preview ? `<button type="button" class="fx-more" data-fxmore="${id}">more</button>` : ''}` : ''}
+      <button type="button" class="fx-a sv" data-fxsave="${id}" aria-pressed="${!!fxStore('saves', {})[p.id]}" aria-label="Save">${gIc('save')}</button></div></div>`}
+    ${preview ? '' : origTag(p) + origTeamBtn(p)}
   </article>`;
 }
 const fxFind = id => fxAll().find(p => String(p.id) === String(id)) || null;

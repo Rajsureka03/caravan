@@ -527,3 +527,9 @@
 - Profile › "Where you work" (woSec): work_company, work_title, referrals_open opt-in (default off).
 - No hiring-manager data exists in DATA.jobs; the name field + LinkedIn lookup stand in.
 - SQL: sql/248_warm_leads.sql (profiles cols, company_key(), job_warm_leads RPC). CSS: redesign/99 + 106 z's -reach-out.css. Test ~/t/t248.py.
+
+## Pass 249 — Declutter (Reach out, swipe, feed)
+- Reach out (roOpen) is now one textarea + one button. Message: "Hi {lead|there}, I’m interested in applying for the {Title} role at {company} and would love to learn a bit more about what the position entails." (roMsg; ALL-CAPS titles title-cased via roTitle). Button: best warm lead → "Message X" (connected, DM) / "Send to X" (connection request, ≤250) / none → "Copy & find them on LinkedIn" (copies + opens people search). Old fill-in helpers (roDraftHM etc.) remain but unused.
+- Swipe: drag starts at 6px if mostly horizontal; commits at max(36px, 12% width) or velocity >0.25px/ms past 18px. Tap outer 20% of card: left = skip, right = apply (ignored on buttons/links, text selection, drags). Edge hint chips (.jbs-edge), mouse hover highlights. Apply (any way) queues tailoring and opens the Reach out sheet.
+- Feed fxCard: image-first (.fx-img1): avatar/name/id line/1-line caption/time over a bottom scrim (top scrim on video), white "Message" pill (data-fxhi → fxHiSheet), Follow chip top-right; removed header, tag/place pills, story line and long caption. Reactions + comment/share/save in one compact bar.
+- CSS redesign/99 + 107 z's -declutter.css. Test ~/t/t249.py, t249b.py. Backup src-pre249.html.
