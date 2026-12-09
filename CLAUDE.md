@@ -957,3 +957,12 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - origFeature(sn): the newest Mateo episode from the last 7 days that this member hasn't opened → one big "New episode · Mateo" card (.og-feat) above the Originals shelf; opening it marks it seen and it steps aside. Mateo is always the first series on the shelf.
 - For You: #og-shelf moved up to sit right under the tab row (above Pulse, the live strip, compose and filters); Discover already had it there.
 - CSS: 104 z's -mateo-top.css. Test: ~/t/t246.py.
+
+## Pass 247 (Dec 9, 2026, Raj): Jobs › Swipe — swipe right to apply, left to skip (replaces "Tailor my resume" as the entry point)
+- New first tab "Swipe" (default; choice kept in store 'jb3View'); "Browse roles" is the old list + pane. The deck uses the current search/filters on the Discover list, minus roles already decided or in My applications.
+- Card: title, company, location, workplace, pay (posted comp when loaded, else "~$Xk typical" H-1B pay), visa pill, type, 4 highlights (posting bullets once /api/job-detail loads, else Caravan facts), "View full details" opens the posting inside the card.
+- Right (drag / ✓ / →): card leaves at once; queue (store 'jbSw'.q) tailors one job at a time with rsAI('resume') → RS_TR, then axApps[key] = { st:'ready_for_review', mode:'swipe' } ("Ready to send"). Caravan never submits on its own: "Review & send" opens jbmOpen (the in-app application window); Applied = axApps st 'submitted'. No resume → "Needs attention · Add resume"; AI busy/fail → "Failed · Retry". Queued/tailoring jobs resume after a reload. Signed out: right swipe asks to sign in.
+- Left (drag / ✕ / ←) = skip. Z / Undo: cancels tailoring, removes a swipe-made draft, refuses to undo a sent application. Space = full details. j/k list keys are off in Swipe.
+- Drag: horizontal lock after 8 px (|dx| > 1.2|dy|), threshold 35% width or flick > 0.6 px/ms, tilt dx/18°, APPLY/SKIP stamps; reduced motion skips the fly-out. "Your swipes" tray (side panel ≥1024px, bottom sheet below).
+- Analytics: feed_log_interaction(p_item 'job:<key>', action like/dismiss/view, p_topic job_swiped_right / job_swiped_left / job_swipe_undone).
+- CSS: 105 z's -job-swipe.css. Test: ~/t/t247.py. Standalone prototype first: outputs/caravan-job-swipe.html.

@@ -10725,6 +10725,155 @@ function origFeature(sn) {
     <span class="og-feat-cv">${o.poster ? `<img src="${esc(o.poster)}" alt="" loading="eager">` : `<video src="${esc(o.url)}#t=0.5" muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>`}<span class="og-pl" aria-hidden="true">${spSvg('play', 22)}</span></span>
     <span class="og-feat-t"><small>New episode · Mateo</small><b>Ep ${o.ep}: ${esc(o.title)}</b><span>Caravan Originals · animated, made with AI</span><span class="og-feat-go">${spSvg('play', 14)}Watch now</span></span></button></section>`;
 }
+// ===== Pass 247 (Dec 9, 2026, Raj): Jobs › Swipe — a card deck instead of a "Tailor my resume" button =====
+// Right (→, drag right, ✓) = apply: the card leaves at once and Caravan tailors your resume in the background
+// (rsAI 'resume', one job at a time), then files it in My applications as "Ready to send". Caravan never submits to an
+// employer's site on its own: "Review & send" opens the in-app application window with the tailored resume ready, and
+// the role only counts as Applied once it's submitted there (axApps st 'submitted'). Left (←, drag left, ✕) = skip.
+// Z / Undo reverts the last decision (cancels tailoring; removes a swipe-made draft; a sent application stays sent).
+// Saved per account on this device: store 'jbSw' { d: {jobKey: 'R'|'L'}, h: [jobKey…], q: {jobKey: {st, reason}} }.
+const JBS = { busy: false, run: null, open: {}, tray: false, cancel: {}, page: 0 };
+const jbsStore = () => { const v = store.get('jbSw', null) || {}; return { d: v.d || {}, h: v.h || [], q: v.q || {} }; };
+const jbsPut = v => { v.h = v.h.slice(-50); store.set('jbSw', v); };
+function jbsDeck() {   // the current filters (search, type, visa, pay) on Discover, minus anything decided or already applied
+  const sv = jbsStore(), A = axApps(), v0 = JB3.view; JB3.view = 'discover'; let L; try { L = jb3List(); } finally { JB3.view = v0; }
+  return L.filter(j => { const k = jobKey(j); return !sv.d[k] && !A[k]; });
+}
+function jbsLog(j, ev) { try { if (!memberUid()) return; SITE().rpc('feed_log_interaction', { p_item: 'job:' + jobKey(j), p_action: ev === 'job_swiped_right' ? 'like' : ev === 'job_swiped_left' ? 'dismiss' : 'view', p_dwell: null, p_topic: ev }).then(() => {}, () => {}); } catch (x) {} }
+function jbsHi(j) {   // up to 4 highlights: the posting's own bullets once loaded, otherwise Caravan's facts
+  const d = JB3.jd[jobKey(j)], li = d && d.ok ? (d.blocks || []).filter(b => b.t === 'li' && b.x && b.x.length > 12).map(b => b.x) : [];
+  if (li.length) return li.slice(0, 4).map(x => x.length > 120 ? x.slice(0, 117).replace(/\s+\S*$/, '') + '…' : x);
+  const ev = spjEv(j) || {}, f = [];
+  if (j.cat) f.push(j.cat + (j.type ? ' · ' + j.type : ''));
+  if (ev.ok) f.push('Visa sponsorship evidence: ' + (j.filings ? j.filings.toLocaleString('en-US') + ' H-1B filings in 2 years' : 'stated in the posting'));
+  if (j.wage) f.push('Typical H-1B pay at this employer: $' + Math.round(j.wage).toLocaleString('en-US') + ' a year');
+  if (j.posted) f.push('Listed ' + j.posted + (j.source ? ' on ' + j.source : ''));
+  return f.slice(0, 4);
+}
+function jbsCard(j, depth) {
+  const k = jobKey(j), i = (DATA.jobs || []).indexOf(j), vp = jvPill(j), open = !!JBS.open[k], d = JB3.jd[k];
+  const pay = (d && d.comp) ? d.comp : j.wage ? '~$' + Math.round(j.wage / 1000) + 'k typical' : 'Pay not listed';
+  return `<article class="jbs-card" data-jbsk="${esc(k)}" data-depth="${depth}" ${depth === 0 ? 'tabindex="0"' : 'aria-hidden="true"'} aria-label="${esc(j.title)} at ${esc(j.company)}">
+    <span class="jbs-stamp yes" aria-hidden="true">APPLY</span><span class="jbs-stamp no" aria-hidden="true">SKIP</span>
+    <div class="jbs-head"><span class="jb3-mono" style="--h:${jbHue(j.company)}" aria-hidden="true">${esc(jbInit(j.company))}</span>
+      <div class="jbs-t"><h2>${esc(j.title)}</h2><p>${esc(j.company)}${j.loc ? ' · ' + esc(j.loc) : ''}</p></div></div>
+    <div class="jbs-pills"><span class="jpl">${esc(j.workplace || 'On-site / hybrid')}</span><span class="jpl mono">${esc(pay)}</span><span class="jpl ${esc(vp.k)}">${esc(vp.t)}</span>${j.type ? `<span class="jpl">${esc(j.type)}</span>` : ''}</div>
+    <div class="jbs-body"><h3>Highlights</h3><ul data-jbshi="${esc(k)}">${jbsHi(j).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <div class="jbs-full" id="jbs-full-${esc(k)}" ${open ? '' : 'hidden'}><h3>Full posting</h3><div class="jb3-jd">${open ? jb3JdHtml(j) : ''}</div></div></div>
+    <div class="jbs-foot"><button type="button" class="jbs-more" data-jbsmore="${esc(k)}" aria-expanded="${open}" aria-controls="jbs-full-${esc(k)}">${open ? 'Hide details' : 'View full details'}</button><small>Swipe right and Caravan tailors your resume</small></div></article>`;
+}
+function jbsQueue() {   // tray rows: swipe-made applications with their live status
+  const sv = jbsStore(), A = axApps(), out = [];
+  Object.keys(sv.d).filter(k => sv.d[k] === 'R').forEach(k => { const j = (DATA.jobs || []).find(x => jobKey(x) === k), a = A[k], q = sv.q[k] || {};
+    const st = a && a.st === 'submitted' ? 'applied' : q.st === 'tailoring' || q.st === 'queued' ? q.st : q.st === 'failed' ? 'failed' : a && a.st === 'ready_for_review' ? 'ready' : q.st || 'queued';
+    out.push({ k, j, title: (j && j.title) || (a && a.title) || 'Role', company: (j && j.company) || (a && a.company) || '', st, reason: q.reason || '', at: (a && a.at) || q.at || '' }); });
+  return out.reverse();
+}
+const JBS_ST = { queued: 'Queued', tailoring: 'Tailoring your resume', ready: 'Ready to send', needs: 'Needs attention', failed: 'Failed', applied: 'Applied' };
+function jbsTray() {
+  const Q = jbsQueue(), att = Q.filter(x => x.st === 'ready' || x.st === 'needs' || x.st === 'failed'), prog = Q.filter(x => x.st === 'queued' || x.st === 'tailoring'), ok = Q.filter(x => x.st === 'applied');
+  const row = x => `<li><span class="t"><b>${esc(x.title)}</b><small>${esc(x.company)}${x.reason ? ' · ' + esc(x.reason) : ''}</small></span><span class="jbs-st ${x.st}">${JBS_ST[x.st]}</span>
+    ${x.st === 'ready' ? `<button type="button" class="jbs-act pri" data-jbssend="${esc(x.k)}">Review &amp; send</button>` : x.st === 'failed' ? `<button type="button" class="jbs-act" data-jbsretry="${esc(x.k)}">Retry</button>` : x.st === 'needs' ? `<button type="button" class="jbs-act" data-jbsresume>Add resume</button>` : ''}</li>`;
+  return `<button type="button" class="jbs-tray-x" data-jbstray="0">Close</button><h2 id="jbs-tray-h">Your swipes</h2><p>Tailoring runs in the background. Keep swiping; nothing is sent until you review it.</p>
+    ${!Q.length ? '<p class="jbs-none">Swipe right on a role and it shows up here.</p>' : ''}
+    ${att.length ? `<h3>To review</h3><ul>${att.map(row).join('')}</ul>` : ''}${prog.length ? `<h3>In progress</h3><ul>${prog.map(row).join('')}</ul>` : ''}${ok.length ? `<h3>Applied</h3><ul>${ok.map(row).join('')}</ul>` : ''}`;
+}
+function jbsView() {
+  const D = jbsDeck(), top = D.slice(0, 3), sv = jbsStore(), Q = jbsQueue(), att = Q.filter(x => x.st === 'ready' || x.st === 'needs' || x.st === 'failed').length;
+  const nR = Object.values(sv.d).filter(v => v === 'R').length, nL = Object.values(sv.d).filter(v => v === 'L').length;
+  top.forEach(j => { try { jb3LoadJd(j); } catch (x) {} });
+  return `<div class="jbs" id="jbs"><div class="jbs-main">
+      <div class="jbs-counts" aria-live="off"><span><b>${D.length.toLocaleString('en-US')}</b> to go</span><span><b>${nR}</b> applied</span><span><b>${nL}</b> skipped</span>
+        <button type="button" class="jbs-tray-b" data-jbstray="1" aria-controls="jbs-tray" aria-expanded="${JBS.tray}">Your swipes${att ? ` <span class="jbs-dot">${att}</span>` : ''}</button></div>
+      <div class="jbs-deck" id="jbs-deck" aria-roledescription="job card stack" aria-label="Roles. Swipe right or press the right arrow to apply, swipe left or press the left arrow to skip.">
+        ${top.length ? top.map((j, n) => jbsCard(j, n)).reverse().join('') : `<div class="jbs-done"><h2>You’re all caught up</h2><p>${nR} applied · ${nL} skipped</p><div class="row">
+          ${nL ? '<button type="button" class="jbs-btn pri" data-jbsrevisit>Revisit skipped roles</button>' : ''}<button type="button" class="jbs-btn" data-jbstray="1">Review your swipes</button><button type="button" class="jbs-btn" data-jb3view="discover">Browse the full list</button></div>
+          <p class="jbs-dim">New roles arrive every morning. Change the search or filters above to see others.</p></div>`}</div>
+      <div class="jbs-ctl"><button type="button" class="jbs-c pass" data-jbsgo="L" aria-label="Skip this role (left arrow)" ${top.length ? '' : 'disabled'}>${spSvg('x', 26)}</button>
+        <button type="button" class="jbs-c undo" data-jbsundo aria-label="Undo last swipe (Z)" ${sv.h.length ? '' : 'disabled'}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button type="button" class="jbs-c apply" data-jbsgo="R" aria-label="Apply to this role (right arrow)" ${top.length ? '' : 'disabled'}>${spSvg('check', 26)}</button></div>
+      <p class="jbs-keys"><kbd>←</kbd> skip · <kbd>→</kbd> apply · <kbd>Z</kbd> undo · <kbd>Space</kbd> full details</p></div>
+    <aside class="jbs-tray${JBS.tray ? ' open' : ''}" id="jbs-tray" aria-labelledby="jbs-tray-h">${jbsTray()}</aside></div><p class="sr" id="jbs-live" aria-live="assertive"></p>`;
+}
+function jbsPaint(focusTop) { const el = document.getElementById('jbs'); if (!el) return; const t = document.createElement('div'); t.innerHTML = jbsView(); el.replaceWith(t.firstElementChild); const lv = document.getElementById('jbs-live'); const extra = t.querySelector('#jbs-live'); if (extra && lv) extra.remove();
+  if (focusTop) { const c = document.querySelector('.jbs-card[data-depth="0"]'); if (c) c.focus({ preventScroll: true }); } }
+function jbsTrayPaint() { const t = document.getElementById('jbs-tray'); if (t) t.innerHTML = jbsTray(); const b = document.querySelector('.jbs-tray-b'); if (b) { const n = jbsQueue().filter(x => x.st === 'ready' || x.st === 'needs' || x.st === 'failed').length; b.innerHTML = 'Your swipes' + (n ? ` <span class="jbs-dot">${n}</span>` : ''); } }
+const jbsSay = m => { const l = document.getElementById('jbs-live'); if (!l) return; l.textContent = ''; setTimeout(() => { l.textContent = m; }, 30); };
+const jbsReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function jbsDecide(dir, how) {
+  if (JBS.busy) return; const j = jbsDeck()[0]; if (!j) return;
+  if (dir === 'R' && !(S.account && S.loggedIn)) { toast('Sign in to apply. Your swipes are saved to your account.'); S.after = '#jobs'; location.hash = '#login'; return; }
+  JBS.busy = true; const k = jobKey(j), el = document.querySelector('.jbs-card[data-depth="0"]');
+  const finish = () => { const sv = jbsStore(); sv.d[k] = dir; sv.h.push(k); if (dir === 'R') sv.q[k] = { st: 'queued', at: new Date().toISOString() }; jbsPut(sv); JBS.busy = false;
+    if (dir === 'R') { toast('Tailoring your resume for ' + j.company + '. Keep swiping.'); jbsSay('Applying to ' + j.title + ' at ' + j.company + '. Tailoring your resume in the background.'); jbsLog(j, 'job_swiped_right'); jbsPump(); }
+    else { jbsSay('Skipped ' + j.title + '.'); jbsLog(j, 'job_swiped_left'); }
+    jbsPaint(true); };
+  if (!el || jbsReduced()) return finish();
+  el.classList.add('settle'); el.style.transform = `translate(${dir === 'R' ? 140 : -140}%, -30px) rotate(${dir === 'R' ? 18 : -18}deg)`; el.style.opacity = '0';
+  const s = el.querySelector(dir === 'R' ? '.jbs-stamp.yes' : '.jbs-stamp.no'); if (s) s.style.opacity = '1'; setTimeout(finish, 260);
+}
+async function jbsPump() {   // one tailoring at a time; survives a reload (anything left queued/tailoring restarts)
+  if (JBS.run) return; const sv = jbsStore(), k = Object.keys(sv.q).find(x => sv.q[x].st === 'queued' || sv.q[x].st === 'tailoring'); if (!k) return;
+  const j = (DATA.jobs || []).find(x => jobKey(x) === k), set = (st, reason) => { const v = jbsStore(); if (v.d[k] !== 'R') return false; v.q[k] = Object.assign({}, v.q[k], { st, reason: reason || '' }); jbsPut(v); jbsTrayPaint(); return true; };
+  if (!j) { set('failed', 'This role is no longer listed.'); return jbsPump(); }
+  if (!resumeOf()) { set('needs', 'Add your resume so Caravan can tailor it'); return; }
+  JBS.run = k; const tok = JBS.cancel[k] = Symbol(); set('tailoring');
+  try { const p = resumeOf().profile;
+    const t = RS_TR[k] || await rsAI('resume', { profile: p, job: { title: j.title, company: j.company, field: j.cat, type: j.type, location: j.loc, workplace: j.workplace } });
+    if (JBS.cancel[k] !== tok) return; RS_TR[k] = t;
+    const A = axApps(); if (!(A[k] && A[k].st === 'submitted')) A[k] = Object.assign({}, A[k], { st: 'ready_for_review', mode: 'swipe', at: new Date().toISOString(), title: j.title, company: j.company, tailored: true });
+    try { save(); } catch (x) {} try { jb3Counts(); } catch (x) {}
+    set('ready', 'Tailored resume ready'); }
+  catch (e) { if (JBS.cancel[k] === tok) set('failed', e && (e.code === 'busy' || e.code === 'daily_limit') ? 'Tailoring is busy right now. Retry in a bit.' : 'Couldn’t tailor it this time. Retry.'); }
+  finally { if (JBS.run === k) JBS.run = null; if (JBS.cancel[k] === tok) setTimeout(jbsPump, 400); }
+}
+function jbsUndo() {
+  if (JBS.busy) return; const sv = jbsStore(), k = sv.h.at(-1); if (!k) return; const was = sv.d[k], A = axApps(), j = (DATA.jobs || []).find(x => jobKey(x) === k);
+  if (was === 'R' && A[k] && A[k].st === 'submitted') { toast('That application was already sent, so it can’t be undone here.'); return; }
+  if (was === 'R') { JBS.cancel[k] = null; if (JBS.run === k) JBS.run = null; if (A[k] && A[k].mode === 'swipe') { delete A[k]; try { save(); } catch (x) {} try { jb3Counts(); } catch (x) {} } delete sv.q[k]; }
+  delete sv.d[k]; sv.h.pop(); jbsPut(sv); jbsPaint(true); toast('Undone'); jbsSay('Undid ' + (was === 'R' ? 'apply' : 'skip') + (j ? ' for ' + j.title : '') + '.'); if (j) jbsLog(j, 'job_swipe_undone'); jbsPump();
+}
+// drag: horizontal only; a mostly vertical drag scrolls the card instead
+const JBD = { el: null };
+document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('.jbs-card[data-depth="0"]'); if (!el || JBS.busy || (e.pointerType === 'mouse' && e.button) || e.target.closest('button, a')) return;
+  Object.assign(JBD, { el, id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, mode: 0, s: [[e.timeStamp, e.clientX]] }); });
+document.addEventListener('pointermove', e => { const el = JBD.el; if (!el || e.pointerId !== JBD.id || JBD.mode < 0) return; const dx = e.clientX - JBD.x0, dy = e.clientY - JBD.y0;
+  if (JBD.mode === 0) { if (Math.hypot(dx, dy) < 8) return; if (Math.abs(dx) > Math.abs(dy) * 1.2) { JBD.mode = 1; el.classList.add('dragging'); el.classList.remove('settle'); try { el.setPointerCapture(e.pointerId); } catch (x) {} } else { JBD.mode = -1; JBD.el = null; return; } }
+  e.preventDefault(); JBD.dx = dx; const p = Math.max(-1, Math.min(1, dx / (el.offsetWidth * 0.4)));
+  el.style.transform = `translate(${dx}px, ${dy * 0.15}px) rotate(${dx / 18}deg)`;
+  const y = el.querySelector('.jbs-stamp.yes'), n = el.querySelector('.jbs-stamp.no'); if (y) y.style.opacity = String(Math.max(0, p)); if (n) n.style.opacity = String(Math.max(0, -p));
+  JBD.s.push([e.timeStamp, e.clientX]); if (JBD.s.length > 6) JBD.s.shift(); }, { passive: false });
+function jbsDragEnd(e, cancel) { const el = JBD.el; if (!el || e.pointerId !== JBD.id) return; JBD.el = null; if (JBD.mode !== 1) return; el.classList.remove('dragging');
+  const w = el.offsetWidth, a = JBD.s[0], b = JBD.s.at(-1), v = a && b && b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0;
+  if (!cancel && (Math.abs(JBD.dx) > w * 0.35 || (Math.abs(v) > 0.6 && Math.abs(JBD.dx) > 40))) { JBS.dragged = Date.now(); if (JBD.dx > 0 && !(S.account && S.loggedIn)) { el.classList.add('settle'); el.style.transform = ''; el.querySelectorAll('.jbs-stamp').forEach(s => { s.style.opacity = '0'; }); } jbsDecide(JBD.dx > 0 ? 'R' : 'L', 'swipe'); return; }
+  el.classList.add('settle'); el.style.transform = ''; el.querySelectorAll('.jbs-stamp').forEach(s => { s.style.opacity = '0'; }); }
+document.addEventListener('pointerup', e => jbsDragEnd(e, false));
+document.addEventListener('pointercancel', e => jbsDragEnd(e, true));
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-jbsgo],[data-jbsundo],[data-jbsmore],[data-jbstray],[data-jbsrevisit],[data-jbssend],[data-jbsretry],[data-jbsresume]'); if (!t || !t.closest('#jbs')) return;
+  e.preventDefault(); e.stopPropagation(); const d = t.dataset;
+  if (d.jbsgo) return jbsDecide(d.jbsgo, 'button');
+  if (d.jbsundo !== undefined) return jbsUndo();
+  if (d.jbsmore) { const k = d.jbsmore; JBS.open[k] = !JBS.open[k]; const f = document.getElementById('jbs-full-' + k), j = (DATA.jobs || []).find(x => jobKey(x) === k);
+    if (f) { f.hidden = !JBS.open[k]; if (JBS.open[k] && j) f.querySelector('.jb3-jd').innerHTML = jb3JdHtml(j); } t.setAttribute('aria-expanded', String(!!JBS.open[k])); t.textContent = JBS.open[k] ? 'Hide details' : 'View full details'; return; }
+  if (d.jbstray !== undefined) { JBS.tray = d.jbstray === '1'; const tr = document.getElementById('jbs-tray'); if (tr) tr.classList.toggle('open', JBS.tray); const b = document.querySelector('.jbs-tray-b'); if (b) b.setAttribute('aria-expanded', String(JBS.tray));
+    if (JBS.tray) { const h = document.getElementById('jbs-tray-h'); if (h) { h.tabIndex = -1; h.focus(); } } else if (b) b.focus(); return; }
+  if (d.jbsrevisit !== undefined) { const sv = jbsStore(); Object.keys(sv.d).forEach(k => { if (sv.d[k] === 'L') delete sv.d[k]; }); sv.h = sv.h.filter(k => sv.d[k]); jbsPut(sv); return jbsPaint(true); }
+  if (d.jbssend) { const i = (DATA.jobs || []).findIndex(x => jobKey(x) === d.jbssend); if (i >= 0) { RS.autoTailor = true; JBS.tray = false; jbmOpen(i, t); } return; }
+  if (d.jbsretry) { const sv = jbsStore(); if (sv.q[d.jbsretry]) { sv.q[d.jbsretry].st = 'queued'; sv.q[d.jbsretry].reason = ''; jbsPut(sv); jbsTrayPaint(); jbsPump(); } return; }
+  if (d.jbsresume !== undefined) { rsOpen(t, () => { const sv = jbsStore(); Object.keys(sv.q).forEach(k => { if (sv.q[k].st === 'needs') sv.q[k].st = 'queued'; }); jbsPut(sv); jbsPump(); jbsTrayPaint(); }); return; }
+}, true);
+window.addEventListener('click', e => { if (Date.now() - (JBS.dragged || 0) < 400 && e.target.closest && e.target.closest('.jbs-card')) { e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener('keydown', e => { if (!document.getElementById('jbs') || document.querySelector('#jbm.modal, #ax, #xa, .rsv-sheet, .kit')) return;
+  const tg = e.target; if (tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); jbsDecide('R', 'key'); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); jbsDecide('L', 'key'); }
+  else if (e.key === 'z' || e.key === 'Z') { e.preventDefault(); e.stopPropagation(); jbsUndo(); }
+  else if (e.key === ' ' && tg && tg.closest && tg.closest('.jbs-card[data-depth="0"]')) { e.preventDefault(); const b = document.querySelector('.jbs-card[data-depth="0"] [data-jbsmore]'); if (b) b.click(); }
+  else if (e.key === 'Escape' && JBS.tray) { e.preventDefault(); e.stopPropagation(); const b = document.querySelector('[data-jbstray="0"]'); if (b) b.click(); } }, true);
+// highlights fill in once the top card's posting loads
+setInterval(() => { const c = document.querySelector('.jbs-card[data-depth="0"]'); if (!c) return; const k = c.dataset.jbsk, ul = c.querySelector('[data-jbshi]'); if (!ul || ul.dataset.full) return;
+  const d = JB3.jd[k]; if (!d) return; const j = (DATA.jobs || []).find(x => jobKey(x) === k); if (!j) return; ul.dataset.full = '1'; ul.innerHTML = jbsHi(j).map(x => `<li>${esc(x)}</li>`).join(''); }, 900);
+setTimeout(() => { try { jbsPump(); } catch (x) {} }, 4000);   // finish anything left queued from last time
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
   return `<div class="wlbar"><label class="wl"><span>Write in</span><select data-wlsel="${ctx}" aria-label="Language to write in">${wlOptions(c, sugg)}</select></label>${ctx === 'msg' ? `<label class="wl"><span>Read in</span><select data-rdsel aria-label="Language you read messages in">${wlOptions(readLang(), sugg)}</select></label>` : ''}
     ${wlLatin(c) || ctx === 'msg' ? '' : `<button type="button" class="btn small ghost wlconv" data-wlconv="${ctx}">Convert to ${esc(wlNative(c))}</button>`}</div>
@@ -19872,7 +20021,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.g
 // / searches, Esc leaves theatre mode or closes the phone sheet. Lists and the pane are patched in place, so an open
 // form never reloads when a filter, a note or a status changes.
 Object.assign(LC, { 'maximize-2': '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>', 'minimize-2': '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>' });
-const JB3 = { jd: {}, qb: {}, jdView: 'quick', view: 'discover', ty: 'all', visa: SPJ.visa || 'all', payv: false, q: '', n: 80, sel: -1, mode: 'brief', theatre: false, frame: {}, tok: {}, win: null, sheet: false };
+const JB3 = { jd: {}, qb: {}, jdView: 'quick', view: (v => ['swipe', 'discover', 'mine', 'saved'].indexOf(v) >= 0 ? v : 'swipe')(store.get('jb3View', 'swipe')), ty: 'all', visa: SPJ.visa || 'all', payv: false, q: '', n: 80, sel: -1, mode: 'brief', theatre: false, frame: {}, tok: {}, win: null, sheet: false };
 const JB3_TY = [['all', 'All roles'], ['Internship', 'Internships'], ['Full-time', 'Full-time'], ['startup', 'Startups']];
 function jb3Fonts() { if (document.getElementById('jb3-fonts')) return; const l = document.createElement('link'); l.id = 'jb3-fonts'; l.rel = 'stylesheet';
   l.href = 'https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap'; document.head.appendChild(l); }
@@ -20111,7 +20260,7 @@ function spJobsView3() {
   return `<div class="sp-view jb3" id="jb3">
     <header class="jb3-bar">
       <h1 class="jb3-title">Campus &amp; Local Opportunities <span class="mono"><span data-jb3count>${L.length.toLocaleString('en-US')}</span> OPEN ROLES</span></h1>
-      <div class="jb3-seg" role="tablist" aria-label="View">${[['discover', 'Discover roles'], ['mine', 'My applications'], ['saved', 'Saved']].map(v => `<button type="button" role="tab" aria-selected="${JB3.view === v[0]}" data-jb3view="${v[0]}">${v[1]}${v[0] !== 'discover' ? ` <span class="mono" data-jb3vc="${v[0]}">${vc[v[0]]}</span>` : ''}</button>`).join('')}</div>
+      <div class="jb3-seg" role="tablist" aria-label="View">${[['swipe', 'Swipe'], ['discover', 'Browse roles'], ['mine', 'My applications'], ['saved', 'Saved']].map(v => `<button type="button" role="tab" aria-selected="${JB3.view === v[0]}" data-jb3view="${v[0]}">${v[1]}${v[0] === 'mine' || v[0] === 'saved' ? ` <span class="mono" data-jb3vc="${v[0]}">${vc[v[0]]}</span>` : ''}</button>`).join('')}</div>
       <div class="jb3-f"><label class="jb3-q"><span class="sr">Search roles</span>${spSvg('search', 14)}<input id="jb3-q" type="search" value="${esc(JB3.q)}" placeholder="Search roles, companies" autocomplete="off"><kbd>/</kbd></label><div class="jb3-fx">
         <label class="jb3-sel"><span class="sr">Role type</span><select data-jb3ty>${JB3_TY.map(t => `<option value="${t[0]}"${JB3.ty === t[0] ? ' selected' : ''}>${t[1]}</option>`).join('')}</select></label>
         <label class="jb3-sel"><span class="sr">Visa</span><select data-jb3visa>${SPJ_VISA.map(t => `<option value="${t[0]}"${JB3.visa === t[0] ? ' selected' : ''}>${t[0] === 'all' ? 'Any visa path' : t[1]}</option>`).join('')}</select></label>
@@ -20120,8 +20269,8 @@ function spJobsView3() {
     </header>
     <div class="jb3-hire"><span class="jb3-hire-ic" aria-hidden="true">${spSvg('user-plus', 18)}</span><div class="jb3-hire-t"><b>Hiring an international student?</b><span>Post a role and reach students on F-1, OPT and STEM OPT.</span></div><button type="button" class="jb3-hire-go" data-empopen>Post a role</button></div>
     ${ejJobsSection()}
-    <div class="jb3-split${matchMedia('(min-width:1024px)').matches ? ' dock' : ''}"><div class="jb3-list" id="jb3-list" role="listbox" aria-label="Roles">${jb3ListHtml()}</div>
-      <section class="jb3-pane${JB3.theatre ? ' theatre' : ''}" id="jb3-pane" aria-labelledby="jb3-h">${jb3Pane()}</section>${jbmDockHtml()}</div>
+    ${JB3.view === 'swipe' ? jbsView() : `<div class="jb3-split${matchMedia('(min-width:1024px)').matches ? ' dock' : ''}"><div class="jb3-list" id="jb3-list" role="listbox" aria-label="Roles">${jb3ListHtml()}</div>
+      <section class="jb3-pane${JB3.theatre ? ' theatre' : ''}" id="jb3-pane" aria-labelledby="jb3-h">${jb3Pane()}</section>${jbmDockHtml()}</div>`}
 </div>`;
 }
 
@@ -20130,7 +20279,8 @@ document.addEventListener('click', e => {
   if (!t || !t.closest('#jb3')) return; e.preventDefault();
   const j = (DATA.jobs || [])[JB3.sel];
   if (t.dataset.jb3sel != null) jb3Select(+t.dataset.jb3sel);
-  else if (t.dataset.jb3view) { JB3.view = t.dataset.jb3view; JB3.n = 80; document.querySelectorAll('[data-jb3view]').forEach(b => b.setAttribute('aria-selected', String(b === t))); jb3PaintList(); }
+  else if (t.dataset.jb3view && (t.dataset.jb3view === 'swipe' || JB3.view === 'swipe') && t.dataset.jb3view !== JB3.view) { JB3.view = t.dataset.jb3view; store.set('jb3View', JB3.view); JB3.n = 80; spRefresh(); const b = document.querySelector(`[data-jb3view="${JB3.view}"]`); if (b) b.focus({ preventScroll: true }); }   // Pass 247: the deck and the list are different layouts
+  else if (t.dataset.jb3view) { JB3.view = t.dataset.jb3view; store.set('jb3View', JB3.view); JB3.n = 80; document.querySelectorAll('[data-jb3view]').forEach(b => b.setAttribute('aria-selected', String(b === t))); jb3PaintList(); }
   else if (t.dataset.jb3mode) { JB3.mode = t.dataset.jb3mode; JB3.theatre = false; if (JB3.mode === 'portal' && j) jb3Progress(j); jb3PaintPane(); }
   else if (t.hasAttribute('data-jb3apply')) { if (!j) return; jbmOpen(JB3.sel, t); }   // Pass 119: the application window
   else if (t.hasAttribute('data-jb3save')) { if (!j) return; const sv = jb3Saved(), k = jobKey(j); if (sv[k]) delete sv[k]; else sv[k] = Date.now(); try { save(); } catch (x) {} const on = !!sv[k]; t.setAttribute('aria-pressed', on); t.innerHTML = spSvg('bookmark', 16) + (on ? 'Saved' : 'Save'); jb3Counts(); if (JB3.view === 'saved') jb3PaintList(); }
@@ -20147,12 +20297,12 @@ document.addEventListener('click', e => {
   else if (t.hasAttribute('data-jb3forcewin')) { JB3.forceWin = true; jb3PaintPane(); if (j) jb3OpenWin(j); }
 }, true);
 document.addEventListener('change', e => { const t = e.target; if (!t.closest || !t.closest('#jb3')) return;
-  if (t.matches('[data-jb3ty]')) { JB3.ty = t.value; JB3.n = 80; jb3PaintList(); }
-  else if (t.matches('[data-jb3visa]')) { JB3.visa = t.value; SPJ.visa = t.value; try { spjUrl(); } catch (x) {} JB3.n = 80; jb3PaintList(); }
-  else if (t.matches('[data-jb3payv]')) { JB3.payv = t.checked; JB3.n = 80; jb3PaintList(); }
+  if (t.matches('[data-jb3ty]')) { JB3.ty = t.value; JB3.n = 80; jb3PaintList(); if (JB3.view === 'swipe') jbsPaint(); }
+  else if (t.matches('[data-jb3visa]')) { JB3.visa = t.value; SPJ.visa = t.value; try { spjUrl(); } catch (x) {} JB3.n = 80; jb3PaintList(); if (JB3.view === 'swipe') jbsPaint(); }
+  else if (t.matches('[data-jb3payv]')) { JB3.payv = t.checked; JB3.n = 80; jb3PaintList(); if (JB3.view === 'swipe') jbsPaint(); }
   else if (t.matches('[data-jb3chk]')) { const j = (DATA.jobs || [])[JB3.sel]; if (!j) return; const N = jb3Notes(), k = jobKey(j); N[k] = N[k] || { c: {}, t: '' }; N[k].c[t.dataset.jb3chk] = t.checked; try { save(); } catch (x) {} } });
 document.addEventListener('input', e => { const t = e.target; if (!t.closest || !t.closest('#jb3')) return;
-  if (t.id === 'jb3-q') { clearTimeout(JB3.qt); JB3.qt = setTimeout(() => { JB3.q = t.value.trim(); JB3.n = 80; jb3PaintList(); }, 120); }
+  if (t.id === 'jb3-q') { clearTimeout(JB3.qt); JB3.qt = setTimeout(() => { JB3.q = t.value.trim(); JB3.n = 80; jb3PaintList(); if (JB3.view === 'swipe') jbsPaint(); }, 120); }
   else if (t.id === 'jb3-notes') { const j = (DATA.jobs || [])[JB3.sel]; if (!j) return; const N = jb3Notes(), k = jobKey(j); N[k] = N[k] || { c: {}, t: '' }; N[k].t = t.value.slice(0, 2000);
     clearTimeout(JB3.nt); JB3.nt = setTimeout(() => { try { save(); } catch (x) {} const s = jb3$('.jb3-saved'); if (s) s.textContent = 'Saved to your account'; }, 600); } });
 document.addEventListener('keydown', e => {
@@ -20161,7 +20311,7 @@ document.addEventListener('keydown', e => {
     if (JB3.sheet || (JB3.sel >= 0 && !(tg && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) && !document.getElementById('ax') && !document.getElementById('xa'))) { e.preventDefault(); e.stopPropagation(); jb3ClosePane(); return; } }
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === '/') { e.preventDefault(); const q = jb3$('#jb3-q'); if (q) q.focus(); return; }
-  if (e.key === 'j' || e.key === 'k') { e.preventDefault(); const L = jb3List().slice(0, JB3.n).map(j => (DATA.jobs || []).indexOf(j)); if (!L.length) return; let p = L.indexOf(JB3.sel); p = p < 0 ? 0 : Math.max(0, Math.min(L.length - 1, p + (e.key === 'j' ? 1 : -1))); jb3Select(L.at(p)); const r = jb3$(`[data-jb3sel="${JB3.sel}"]`); if (r && !JB3.sheet) r.focus({ preventScroll: true }); return; }
+  if ((e.key === 'j' || e.key === 'k') && JB3.view !== 'swipe') { e.preventDefault(); const L = jb3List().slice(0, JB3.n).map(j => (DATA.jobs || []).indexOf(j)); if (!L.length) return; let p = L.indexOf(JB3.sel); p = p < 0 ? 0 : Math.max(0, Math.min(L.length - 1, p + (e.key === 'j' ? 1 : -1))); jb3Select(L.at(p)); const r = jb3$(`[data-jb3sel="${JB3.sel}"]`); if (r && !JB3.sheet) r.focus({ preventScroll: true }); return; }
   if (e.key === 'Enter' && tg && tg.matches && tg.matches('[data-jb3sel]')) { e.preventDefault(); const i = +tg.dataset.jb3sel; if (i !== JB3.sel) jb3Select(i); if ((DATA.jobs || [])[JB3.sel]) jbmOpen(JB3.sel, tg); }
 }, true);
 
