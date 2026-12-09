@@ -7573,14 +7573,14 @@ function netItems() {
 // Nov 18, 2026: network activity lives only under the bell in the top bar (not as a section on People or Jobs).
 // The red count is activity from connections you haven't seen yet; opening the bell marks it seen.
 const netKey = x => (x.who || 'me') + '|' + x.t;
-function bellNew() { try { const seen = new Set(store.get('netSeen', [])); return (typeof cvUnread === 'function' ? cvUnread() : 0) + netItems().items.filter(x => !x.me && !seen.has(netKey(x))).length + remItems().filter(x => !REM_SEEN()[x.key]).length; } catch (x) { return 0; } }
+function bellNew() { try { if (typeof bnItems === 'function') { const sn = bnSeen(); return Math.min(99, bnItems().filter(x => x.kind !== 'message' && !sn[x.id] && x.state === 'open').length); } const seen = new Set(store.get('netSeen', [])); return (typeof cvUnread === 'function' ? cvUnread() : 0) + netItems().items.filter(x => !x.me && !seen.has(netKey(x))).length + remItems().filter(x => !REM_SEEN()[x.key]).length; } catch (x) { return 0; } }
 function bellBtn() { const n = bellNew(); return `<button type="button" class="hbell" data-bell aria-haspopup="dialog" aria-expanded="false" aria-label="Notifications${n ? ', ' + n + ' new' : ''}"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>${n ? `<span class="badge">${n > 9 ? '9+' : n}</span>` : ''}</button>`; }
-function bellClose() { const el = document.getElementById('bellp'); if (!el) return; el.remove(); const b = document.querySelector('[data-bell]'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); } }
+function bellClose() { const el = document.getElementById('bellp'); if (!el) return; try { bnMarkRead([...el.querySelectorAll('[data-bnid]')].map(r => r.dataset.bnid).filter(i => i.indexOf('msg:') !== 0)); cvBellOpened(); } catch (x) {} el.remove(); const b = document.querySelector('[data-bell]'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); } }
 function bellOpen(btn) {
   if (document.getElementById('bellp')) { bellClose(); return; }
   const el = document.createElement('div'); el.id = 'bellp'; el.className = 'bellp'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Notifications');
-  const draw = () => { el.innerHTML = `<div class="bellp-h"><b>Notifications</b><button type="button" class="bellp-x" data-bellx aria-label="Close"><svg class="lucide" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>${cvBellBlock()}${remBlock()}${upBlock()}${netPanel(null, 60)}`; };
-  draw(); document.body.appendChild(el); btn.setAttribute('aria-expanded', 'true'); try { cvBellOpened(); } catch (x) {}
+  const draw = () => { el.innerHTML = `<div class="bellp-h"><b>Notifications</b><button type="button" class="bellp-x" data-bellx aria-label="Close"><svg class="lucide" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div id="bn-body">${bnPanel()}</div>`; BN.draw = draw; };
+  draw(); document.body.appendChild(el); btn.setAttribute('aria-expanded', 'true'); BN.openedAt = Date.now(); bnLoad();
   store.set('netSeen', netItems().items.filter(x => !x.me).map(netKey)); { const sn = REM_SEEN(); remItems().forEach(x => { sn[x.key] = sn[x.key] || Date.now(); }); store.set('remSeen', sn); }   // everything shown is now seen
   const bd = btn.querySelector('.badge, .sp-badge'); if (bd) bd.remove(); btn.setAttribute('aria-label', 'Notifications');
   el.addEventListener('change', e => { const sh = e.target.closest('[data-jshare]'); if (!sh) return; S.jshare = sh.checked; store.set('jshare', S.jshare); draw(); const n = el.querySelector('[data-jshare]'); if (n) n.focus(); toast(S.jshare ? 'Your connections can see the events you register for.' : 'Your activity is now only visible to you.'); });
@@ -10136,6 +10136,187 @@ function fxnSec() {
 document.addEventListener('change', e => { const t = e.target; if (!t || !t.matches) return;
   if (t.matches('[data-fxnmode]')) { const pr = fxnPrefs(); pr.mode = t.value; store.set('fxNet', pr); toast('For You: ' + (t.value === 'off' ? 'connections no longer boosted.' : t.value === 'strong' ? 'connections lead strongly.' : 'balanced.')); }
   if (t.matches('[data-fxnfar]')) { const pr = fxnPrefs(); pr.far = t.checked; store.set('fxNet', pr); toast(t.checked ? 'People 2 or 3 connections away can appear in For You.' : 'People 2 or 3 connections away won’t appear in For You.'); } });
+// ===== Pass 234 (Dec 8, 2026, Raj): the bell, time-first (design: Claude Doc "Caravan Bell: Time-First Notifications Panel") =====
+// Two groups: Now (anything with a clock running: events within 24 h, unread messages) and Earlier (requests,
+// confirmations, older items, newest first). One headline of a few words, one cue (In 15m · Today 6p · 2h), at most
+// two one-word buttons that act in place. Decline waits 5 s with Undo before anything is sent and arms 300 ms after the
+// panel opens. Price drops and bids use the same rows once Caravan records them; nothing is shown for them until then.
+const BN = { reqs: [], reqAt: 0, done: {}, err: {}, timers: {}, filter: 'all', openedAt: 0, draw: null };
+const bnSeen = () => store.get('bnSeen', {});
+const bnSnooze = () => store.get('bnSnooze', {});
+function bnCue(ms) { const now = Date.now(), d = ms - now, m = Math.round(d / 6e4);
+  if (d <= 0) return 'Now'; if (m < 60) return 'In ' + m + 'm';
+  const t = new Date(ms), h = t.getHours(), mm = t.getMinutes(), hh = (h % 12 || 12) + (mm ? ':' + String(mm).padStart(2, '0') : '') + (h < 12 ? 'a' : 'p');
+  const day = dayKey(t) === dayKey() ? 'Today' : t.toLocaleDateString('en-US', { weekday: 'short' }); return day + ' ' + hh; }
+function bnAgo(ms) { const m = Math.max(0, Math.round((Date.now() - ms) / 6e4)); return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+const bnShort = (t, n) => { t = String(t || '').trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; };
+const bnName = n => { const w = String(n || '').trim().split(/\s+/); return w.length > 1 ? w[0] + ' ' + w[1].charAt(0) + '.' : (w[0] || 'Someone'); };
+async function bnLoad(force) {
+  const sb = SITE(), uid = S.account && S.account.uid; if (!sb || !uid || (!force && Date.now() - BN.reqAt < 60e3)) return; BN.reqAt = Date.now();
+  try { const r = await sb.from('connection_requests').select('id,from_id,created_at,status').eq('to_id', uid).eq('status', 'pending').order('created_at', { ascending: false }).limit(20);
+    if (r.error) return; const ids = (r.data || []).map(x => x.from_id); let P = {};
+    if (ids.length) { const q = await sb.from('profiles').select('id,first_name,last_name,school').in('id', ids); (q.data || []).forEach(x => { P[x.id] = x; }); }
+    BN.reqs = (r.data || []).map(x => Object.assign({}, x, { p: P[x.from_id] || {} }));
+    if (document.getElementById('bn-body') && BN.draw) bnPaint();
+    const b = document.querySelector('[data-bell]'); if (b && !document.getElementById('bellp')) { const n = bellNew(); let bd = b.querySelector('.badge, .sp-badge'); if (n && !bd) { b.insertAdjacentHTML('beforeend', `<span class="${b.classList.contains('sp-ib') ? 'sp-badge' : 'badge'}">${n > 9 ? '9+' : n}</span>`); } else if (bd) bd.textContent = n > 9 ? '9+' : n; }
+  } catch (x) {}
+}
+setTimeout(() => bnLoad(true), 5000); setInterval(() => bnLoad(), 120e3);
+function bnItems() {
+  const out = [], now = Date.now(), H = 36e5, snz = bnSnooze();
+  // event reminders: going within 24 h
+  (typeof goingEvents === 'function' ? goingEvents() : []).forEach(e => { const t = Date.parse(e.start); if (!(t > now - 2 * H && t < now + 24 * H)) return;
+    const id = 'ev:' + e.id, started = t <= now, reg = isReg(e.id), u = !e.cal && safeUrl(e.url);
+    out.push({ id, kind: 'event', title: bnShort(e.title, 34), cue: started ? 'Started' : bnCue(t), urgent: !started && t - now < H, at: t, deadline: t, now: !started || now - t < H,
+      actions: e.cal ? [] : [!reg && u ? { id: 'register', label: 'Register', primary: true, attr: `data-evopen="event|${esc(e.id)}"` } : { id: 'details', label: started ? 'Directions' : 'Details', primary: true, attr: `data-evopen="event|${esc(e.id)}"` }].concat(started ? [] : [{ id: 'snooze', label: 'Snooze', doneLabel: 'Snoozed 1h' }]) }); });
+  // a friend is going: invite to join
+  try { NETINV.items.filter(x => x.status !== 'going').forEach(x => { const t = Date.parse(x.event.start); if (t < now) return;
+    out.push({ id: 'ni:' + x.id, kind: 'event', title: bnShort(x.event.title, 34), cue: bnCue(t) + ' · ' + bnShort(String(x.note || 'A friend is going').replace(/ (is )?(going|registered).*/, '') || 'A friend', 18) + ' going', at: t, deadline: t, now: t - now < 24 * H,
+      actions: [{ id: 'going', label: 'Going', primary: true, attr: `data-netgo="${esc(x.id)}"`, doneLabel: 'Going ✓' }, { id: 'snooze', label: 'Snooze', doneLabel: 'Snoozed 1h' }] }); }); } catch (x) {}
+  // messages: one row per unread chat
+  Object.keys(S.threads || {}).forEach(n => { const L = S.threads[n] || []; const last = L[L.length - 1]; if (!last || last.f !== 'them' || (S.seen[n] || 0) >= L.length) return;
+    const k = L.length - (S.seen[n] || 0), at = Date.parse(last.at || '') || now;
+    out.push({ id: 'msg:' + n, kind: 'message', title: bnName(n) + ': “' + bnShort(last.t || 'Photo', 30) + '”', cue: bnAgo(at) + (k > 1 ? ' · ' + k : ''), at, deadline: now + 30 * 6e4, now: true,
+      actions: [{ id: 'reply', label: 'Reply', primary: true, attr: `data-dm="${esc(n)}"` }] }); });
+  // connection requests you received
+  BN.reqs.forEach(r => { const nm = [r.p.first_name, r.p.last_name ? r.p.last_name.charAt(0) + '.' : ''].filter(Boolean).join(' ') || 'A member', sc = r.p.school ? ' · ' + bnShort(r.p.school, 18) : '';
+    out.push({ id: 'cr:' + r.id, kind: 'connect', req: r, title: nm + sc, cue: bnAgo(Date.parse(r.created_at)), at: Date.parse(r.created_at), now: false,
+      actions: [{ id: 'accept', label: 'Accept', primary: true, doneLabel: 'Connected ✓' }, { id: 'decline', label: 'Decline', guarded: true, doneLabel: 'Declined' }] }); });
+  // listings waiting for the team's review
+  try { if (typeof MKR !== 'undefined' && MKR.team && (MKR.queue || []).length) { const n = MKR.queue.length;
+    out.push({ id: 'lr:' + n, kind: 'listing_review', title: n + (n === 1 ? ' listing' : ' listings') + ' to review', cue: n + ' waiting', at: now - 1, now: false, actions: [{ id: 'review', label: 'Review', primary: true, href: '#market' }] }); } } catch (x) {}
+  // requests you sent that are still waiting a day later
+  try { const cn = conns(); Object.keys(S.sent || {}).filter(n => cn.indexOf(n) < 0).forEach(n => { const at = typeof S.sent[n] === 'string' ? Date.parse(S.sent[n]) : 0; if (!at || now - at < 24 * H) return;
+    out.push({ id: 'sr:' + n + ':' + at, kind: 'connect', title: bnName(n) + ' · no reply yet', cue: bnAgo(at), at, now: false, actions: [{ id: 'hi', label: 'Say hi', attr: `data-dm="${esc(n)}"` }] }); }); } catch (x) {}
+  // confirmations (registered, applied)
+  (CV.notes || []).slice(0, 10).forEach(n => { const p = n.payload || {}, ev = n.type === 'event_registered';
+    out.push({ id: 'cv:' + n.id, kind: 'confirmation', srvRead: !!n.read, title: (ev ? 'Registered · ' : 'Applied · ') + bnShort(p.title || '', 28), cue: bnAgo(Date.parse(n.created_at)), at: Date.parse(n.created_at), now: false,
+      actions: [{ id: 'view', label: 'View', attr: `data-cvmine="${ev ? 'events' : 'jobs'}"${ev && p.event_id ? ` data-cvev="${esc(p.event_id)}"` : ''}` }] }); });
+  return out.filter(x => !(snz[x.id] && snz[x.id] > now)).map(x => Object.assign(x, { state: BN.done[x.id] ? 'done' : 'open' }));
+}
+function bnRow(x, sn) {
+  const unread = !sn[x.id] && !x.srvRead, d = BN.done[x.id], err = BN.err[x.id], arm = Date.now() - BN.openedAt > 300;
+  const btns = d ? `<span class="bn-done">${esc(d.label)}</span>${d.undo ? `<button type="button" class="bn-undo" data-bnundo="${esc(x.id)}">Undo</button>` : ''}`
+    : x.actions.slice(0, 2).map(a => a.href ? `<a class="bn-b${a.primary ? ' pri' : ''}" href="${a.href}">${esc(a.label)}</a>`
+      : `<button type="button" class="bn-b${a.primary ? ' pri' : ''}" data-bnact="${esc(x.id)}|${a.id}" ${a.attr || ''}${a.guarded && !arm ? ' data-bnarm' : ''}>${esc(a.label)}</button>`).join('');
+  return `<li class="bn-r${unread ? ' unread' : ''}${d ? ' done' : ''}${x.cue === 'Started' ? '' : ''}" data-bnid="${esc(x.id)}">${unread ? '<span class="bn-dot" aria-label="Unread"></span>' : '<span class="bn-dot off" aria-hidden="true"></span>'}
+    <div class="bn-m"><b>${esc(x.title)}</b><small class="${x.urgent ? 'hot' : ''}">${esc(x.cue)}</small>${err ? `<small class="bn-err" role="alert">${esc(err)}</small>` : ''}</div>
+    <div class="bn-acts">${btns}</div></li>`;
+}
+function bnPanel() {
+  if (!(S.account && S.loggedIn)) return '<div class="bn-empty"><b>Sign in to see notifications</b><a class="bn-b pri" href="#login">Sign in</a></div>';
+  let L = bnItems(); const sn = bnSeen(), total = L.length;
+  const F = BN.filter; if (total >= 8 && F !== 'all') L = L.filter(x => F === 'now' ? x.now : F === 'requests' ? x.kind === 'connect' : x.kind === 'listing_review' || x.kind === 'price_drop' || x.kind === 'bid');
+  const now = L.filter(x => x.now).sort((a, b) => (a.deadline || a.at) - (b.deadline || b.at)), earlier = L.filter(x => !x.now).sort((a, b) => b.at - a.at);
+  const anyUnread = L.some(x => !sn[x.id] && !x.srvRead), more = now.length > 6 ? now.length - 6 : 0;
+  const pills = total >= 8 ? `<div class="bn-f" role="group" aria-label="Show">${[['all', 'All'], ['now', 'Now'], ['requests', 'Requests'], ['listings', 'Listings']].map(([k, n]) => `<button type="button" class="bn-pill" data-bnf="${k}" aria-pressed="${F === k}">${n}</button>`).join('')}</div>` : '';
+  const head = `<div class="bn-top">${pills}${anyUnread ? '<button type="button" class="bn-mark" data-bnmark>Mark all read</button>' : ''}</div>`;
+  const share = `<label class="bn-share"><input type="checkbox" data-jshare ${jShare() ? 'checked' : ''}> <span>Connections can see events I register for</span></label>`;
+  if (!L.length) return head + `<div class="bn-empty"><b>You’re all caught up.</b><span>Event reminders, messages and requests show up here.</span></div>` + share;
+  return head + (now.length ? `<p class="bn-g">Now</p><ul class="bn-l">${now.slice(0, 6).map(x => bnRow(x, sn)).join('')}</ul>${more ? `<p class="bn-more">+${more} more now</p>` : ''}` : '')
+    + (earlier.length ? `<p class="bn-g">Earlier</p><ul class="bn-l">${earlier.slice(0, 20).map(x => bnRow(x, sn)).join('')}</ul>` : '') + share;
+}
+function bnPaint(focusSel) { const b = document.getElementById('bn-body'); if (!b) return; b.innerHTML = bnPanel(); const f = focusSel && b.querySelector(focusSel); if (f) f.focus({ preventScroll: true }); }
+function bnMarkRead(ids) { const sn = bnSeen(); ids.forEach(i => { sn[i] = Date.now(); }); const k = Object.keys(sn); if (k.length > 600) k.slice(0, k.length - 600).forEach(x => delete sn[x]); store.set('bnSeen', sn); }
+async function bnAct(id, act, btn) {
+  const x = bnItems().find(i => i.id === id); if (!x) return; delete BN.err[id];
+  if (act === 'snooze') { BN.done[id] = { label: 'Snoozed 1h', undo: true }; bnPaint(`[data-bnundo="${CSS.escape(id)}"]`);
+    BN.timers[id] = setTimeout(() => { const z = bnSnooze(); z[id] = Date.now() + 36e5; store.set('bnSnooze', z); delete BN.done[id]; bnMarkRead([id]); bnPaint(); }, 5000); return; }
+  if (act === 'accept' && x.req) { BN.done[id] = { label: 'Connected ✓' }; bnPaint();
+    try { const r = await SITE().rpc('respond_connection_request', { p_id: x.req.id, p_accept: true }); if (r.error) throw r.error;
+      BN.reqs = BN.reqs.filter(q => q.id !== x.req.id); bnMarkRead([id]); try { lvFriends(); lvLoad(true); } catch (y) {}
+      setTimeout(() => { delete BN.done[id]; bnPaint(); }, 2500); }
+    catch (e) { delete BN.done[id]; BN.err[id] = 'Didn’t save. Try again.'; bnPaint(); } return; }
+  if (act === 'decline' && x.req) { if (btn && btn.hasAttribute('data-bnarm') && Date.now() - BN.openedAt < 300) return;
+    BN.done[id] = { label: 'Declined', undo: true }; bnPaint(`[data-bnundo="${CSS.escape(id)}"]`);
+    BN.timers[id] = setTimeout(async () => { try { const r = await SITE().rpc('respond_connection_request', { p_id: x.req.id, p_accept: false }); if (r.error) throw r.error; BN.reqs = BN.reqs.filter(q => q.id !== x.req.id); delete BN.done[id]; bnMarkRead([id]); }
+      catch (e) { delete BN.done[id]; BN.err[id] = 'Didn’t save. Try again.'; } bnPaint(); }, 5000); return; }
+  if (act === 'going') { BN.done[id] = { label: 'Going ✓' }; bnMarkRead([id]); setTimeout(() => bnPaint(), 0); return; }   // data-netgo's own handler saves it
+  bnMarkRead([id]);   // reply / details / register / view / say hi: their own handlers open the thing
+}
+document.addEventListener('click', e => {
+  const p = document.getElementById('bellp'); if (!p || !p.contains(e.target)) return;
+  const f = e.target.closest('[data-bnf]'); if (f) { e.preventDefault(); e.stopPropagation(); BN.filter = f.dataset.bnf; bnPaint(`[data-bnf="${f.dataset.bnf}"]`); return; }
+  if (e.target.closest('[data-bnmark]')) { e.preventDefault(); e.stopPropagation(); bnMarkRead(bnItems().map(x => x.id)); try { cvBellOpened(); } catch (x) {} bnPaint(); const b = document.querySelector('[data-bell]'); if (b) { const bd = b.querySelector('.badge, .sp-badge'); if (bd) bd.remove(); } return; }
+  const u = e.target.closest('[data-bnundo]'); if (u) { e.preventDefault(); e.stopPropagation(); const id = u.dataset.bnundo; clearTimeout(BN.timers[id]); delete BN.done[id]; bnPaint(`[data-bnid="${CSS.escape(id)}"] .bn-b`); return; }
+  const a = e.target.closest('[data-bnact]'); if (a) { const [id, act] = a.dataset.bnact.split('|');
+    if (['snooze', 'accept', 'decline'].indexOf(act) >= 0) { e.preventDefault(); e.stopPropagation(); }
+    bnAct(id, act, a); }
+}, true);
+// ===== Pass 235 (Dec 8, 2026, Raj): Settings and Profile as compact rows (design: Claude Doc "Caravan Settings & Profile:
+// Toggles, Accordions, Dropdowns"). Each block = one row: name · short summary · On/Off switch · chevron. The switch shows
+// or hides the block on this page (Feed's switch also turns ranking off); the chevron opens it, one at a time per page.
+// Off never deletes anything. Saved on this device ('pfBlocks'); "Reset layout" restores the defaults.
+const PB_DEFS = [
+  { id: 'cm', page: 'settings', sel: '#cm-sec', name: 'Communication', sum: 'Email · Mobile · WhatsApp', t: 'switch', on: true },
+  { id: 'iv', page: 'settings', sel: '#iv-sec', name: 'Invitations', sum: 'Invite people you trust', t: 'switch', on: true },
+  { id: 'fxn', page: 'settings', sel: '#fxn-sec', name: 'Feed', sum: 'Connections first', t: 'switch', on: true },
+  { id: 'alerts', page: 'settings', sel: '#al-card', name: 'Arrival alerts', sum: 'Event and deal pings', t: 'switch', on: true },
+  { id: 'topics', page: 'settings', sel: '.cf-prof', name: 'Feed topics', sum: 'Pinned and muted topics', t: 'switch', on: true },
+  { id: 'events', page: 'settings', sel: '#er-sec', name: 'Event accounts', sum: 'Eventbrite · Meetup · campus', t: 'switch', on: false },
+  { id: 'faceid', page: 'settings', sel: '#pk-sec', name: 'Face ID sign-in', sum: 'Sign in with Face ID', t: 'switch', on: true },
+  { id: 'theme', page: 'settings', sel: '.prof-theme', name: 'Appearance', sum: 'Theme', t: 'none', on: true },
+  { id: 'account', page: 'settings', sel: '.sp-prof-acct', name: 'Account', sum: 'Email · Log out', t: 'none', on: true },
+  { id: 'details', page: 'profile', sel: '.pf-rows', name: 'Your details', sum: 'Name · about · languages', t: 'locked', on: true },
+  { id: 'phone', page: 'profile', sel: '#nt-pf', name: 'Phone number', sum: 'For texts and sign-in', t: 'switch', on: true },
+  { id: 'msg', page: 'profile', sel: '#msgi-sec', name: 'Messaging apps', sum: 'WhatsApp · iMessage links', t: 'switch', on: true },
+  { id: 'passport', page: 'passport', sel: '#pfp-passport section.ppw', name: 'Passport', sum: 'Stamps and badges', t: 'switch', on: true },
+  { id: 'uni', page: 'uni', sel: '#pfu-sec', name: 'University', sum: 'Your school', t: 'switch', on: true }
+];
+const PBK = { open: {}, undo: {}, t: 0 };
+const pbState = () => Object.assign({ on: {}, v: 1 }, store.get('pfBlocks', {}));
+const pbOn = d => { if (d.t !== 'switch') return true; const v = pbState().on[d.id]; return v == null ? d.on : !!v; };
+const PB_CHEV = '<svg class="lucide pb-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+function pbHead(d) {
+  const on = pbOn(d), open = on && PBK.open[d.page] === d.id;
+  const sw = d.t === 'switch' ? `<label class="pb-sw"><span class="sr">Show ${esc(d.name)}</span><input type="checkbox" role="switch" data-pbsw="${d.id}"${on ? ' checked' : ''}><span class="pb-track" aria-hidden="true"></span></label>`
+    : d.t === 'locked' ? '<span class="pb-req">Required</span>' : '';
+  return `<div class="pb-h"><button type="button" class="pb-t" data-pbt="${d.id}" aria-expanded="${open}" aria-controls="pb-b-${d.id}"${on ? '' : ' aria-disabled="true"'}><span class="pb-n">${esc(d.name)}${on ? '' : '<span class="sr">, off</span>'}</span>${on ? `<span class="pb-s">${esc(d.sum)}</span>` : ''}</button>${sw}${on ? PB_CHEV : ''}</div>
+    ${PBK.undo[d.id] ? `<p class="pb-undo" role="status">Hidden. <button type="button" class="pb-undo-b" data-pbundo="${d.id}">Undo</button></p>` : ''}`;
+}
+function pbWrapOne(d) {
+  const el = document.querySelector(d.sel); if (!el || el.closest('[data-pb]')) return;
+  const sec = document.createElement('section'); sec.className = 'pb'; sec.dataset.pb = d.id; sec.dataset.pbpage = d.page;
+  sec.innerHTML = `<div class="pb-hw">${pbHead(d)}</div><div class="pb-b" id="pb-b-${d.id}"></div>`;
+  // keep the defined order on the page: before the next wrapped block of the same page, else where the element was
+  const after = PB_DEFS.slice(PB_DEFS.indexOf(d) + 1).filter(x => x.page === d.page).map(x => document.querySelector(`[data-pb="${x.id}"]`)).find(Boolean);
+  if (after) after.parentNode.insertBefore(sec, after); else el.parentNode.insertBefore(sec, el);
+  sec.querySelector('.pb-b').appendChild(el); pbSync(d);
+}
+function pbSync(d) {
+  const sec = document.querySelector(`[data-pb="${d.id}"]`); if (!sec) return;
+  const on = pbOn(d), open = on && PBK.open[d.page] === d.id, b = sec.querySelector('.pb-b');
+  sec.querySelector('.pb-hw').innerHTML = pbHead(d); sec.classList.toggle('off', !on); sec.classList.toggle('open', open); b.hidden = !open;
+  if (['profile', 'settings'].indexOf(d.page) >= 0) { const page = document.getElementById('pfp-' + d.page); if (page) { const any = PB_DEFS.some(x => x.page === d.page && x.t === 'switch' && pbOn(x) && document.querySelector(`[data-pb="${x.id}"]`));
+    let e = page.querySelector('.pb-empty'); if (!any && d.page === 'profile') { if (!e) page.insertAdjacentHTML('beforeend', '<p class="pb-empty">Turn on a section to show it here.</p>'); } else if (e) e.remove(); } }
+}
+function pbScan() {
+  if (!document.getElementById('pfp-settings') && !document.getElementById('pfp-profile')) return;
+  PB_DEFS.forEach(pbWrapOne);
+  ['settings', 'profile'].forEach(pg => { const L = PB_DEFS.filter(x => x.page === pg).map(x => document.querySelector(`[data-pb="${x.id}"]`)).filter(Boolean); if (L.length < 2) return;
+    const par = L[0].parentNode; if (L.some(x => x.parentNode !== par)) return; let ok = true; for (let i = 1; i < L.length; i++) if (L[i - 1].compareDocumentPosition(L[i]) & Node.DOCUMENT_POSITION_PRECEDING) ok = false;
+    if (!ok) { const anchor = L[L.length - 1].nextSibling; L.forEach(x => par.insertBefore(x, anchor)); } });
+  const set = document.getElementById('pfp-settings'); if (set && !set.querySelector('.pb-reset')) set.insertAdjacentHTML('beforeend', '<p class="pb-reset"><button type="button" class="pb-undo-b" data-pbreset>Reset layout</button></p>');
+}
+function pbSet(id, on, openIt) {
+  const d = PB_DEFS.find(x => x.id === id); if (!d) return; const st = pbState(); st.on[id] = !!on; store.set('pfBlocks', st);
+  if (id === 'fxn') { const pr = fxnPrefs(); if (!on) { if (pr.mode !== 'off') pr.prevMode = pr.mode; pr.mode = 'off'; } else pr.mode = pr.prevMode && pr.prevMode !== 'off' ? pr.prevMode : 'balanced'; store.set('fxNet', pr); const s2 = document.getElementById('fxn-mode'); if (s2) s2.value = pr.mode; }
+  if (on && openIt !== false) PBK.open[d.page] = id; else if (!on && PBK.open[d.page] === id) PBK.open[d.page] = null;
+  if (!on) { clearTimeout(PBK.undo[id]); PBK.undo[id] = setTimeout(() => { delete PBK.undo[id]; pbSync(d); }, 5000); } else { clearTimeout(PBK.undo[id]); delete PBK.undo[id]; }
+  PB_DEFS.filter(x => x.page === d.page).forEach(pbSync);
+  const f = document.querySelector(`[data-pbsw="${id}"]`) || document.querySelector(`[data-pbt="${id}"]`); if (f) f.focus({ preventScroll: true });
+}
+new MutationObserver(() => { if (PBK.t) return; PBK.t = setTimeout(() => { PBK.t = 0; pbScan(); }, 120); }).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-pbt],[data-pbundo],[data-pbreset],[data-pfphone]'); if (!t) return;
+  if (t.hasAttribute('data-pfphone')) { const d = PB_DEFS.find(x => x.id === 'phone'); if (!pbOn(d) || PBK.open.profile !== 'phone') { pbSet('phone', true); } return; }   // the existing handler then scrolls to the number
+  e.preventDefault();
+  if (t.dataset.pbt) { const d = PB_DEFS.find(x => x.id === t.dataset.pbt); if (!pbOn(d)) return; PBK.open[d.page] = PBK.open[d.page] === d.id ? null : d.id; PB_DEFS.filter(x => x.page === d.page).forEach(pbSync);
+    const h = document.querySelector(`[data-pbt="${d.id}"]`); if (h) h.focus({ preventScroll: true }); return; }
+  if (t.dataset.pbundo) { pbSet(t.dataset.pbundo, true, false); return; }
+  if (t.hasAttribute('data-pbreset')) { store.set('pfBlocks', { on: {}, v: 1 }); const pr = fxnPrefs(); if (pr.mode === 'off' && pr.prevMode) { pr.mode = pr.prevMode; store.set('fxNet', pr); } PBK.open = {}; PB_DEFS.forEach(pbSync); toast('Layout reset.'); }
+}, true);
+document.addEventListener('change', e => { const t = e.target; if (t && t.matches && t.matches('[data-pbsw]')) pbSet(t.dataset.pbsw, t.checked); });
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
   return `<div class="wlbar"><label class="wl"><span>Write in</span><select data-wlsel="${ctx}" aria-label="Language to write in">${wlOptions(c, sugg)}</select></label>${ctx === 'msg' ? `<label class="wl"><span>Read in</span><select data-rdsel aria-label="Language you read messages in">${wlOptions(readLang(), sugg)}</select></label>` : ''}
     ${wlLatin(c) || ctx === 'msg' ? '' : `<button type="button" class="btn small ghost wlconv" data-wlconv="${ctx}">Convert to ${esc(wlNative(c))}</button>`}</div>
@@ -15353,7 +15534,7 @@ function pfLayout() {
   const lh = form && form.querySelector('#pf-langs') && form.querySelector('#pf-langs').closest('.field'); if (lh) { const s = lh.querySelector('.hint'); if (s) s.classList.add('pf-gone'); const i = lh.querySelector('input'); if (i && !i.placeholder) i.placeholder = 'e.g. English, Hindi'; }
   prof.prepend(hero, tabs, pPass, pProf, pSet, pUni); prof.classList.add('pf-on', 'editing');
   // the phone block is added a moment later (and re-drawn when it checks your number): keep it first in Phone & invites
-  const mo = new MutationObserver(() => { const n = inner.querySelector('#nt-pf'); if (n && n.parentNode !== reach) reach.prepend(n); if (!document.body.contains(inner)) mo.disconnect(); });
+  const mo = new MutationObserver(() => { const n = inner.querySelector('#nt-pf'); if (n && n.parentNode !== reach && !n.closest('[data-pb]')) reach.prepend(n); if (!document.body.contains(inner)) mo.disconnect(); });
   mo.observe(inner, { childList: true, subtree: true });
   pfShow(S.toStamps ? 'passport' : pfTabFromUrl() || SP.pft || 'profile');
 }

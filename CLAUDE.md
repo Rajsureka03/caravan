@@ -885,3 +885,15 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - Seen factor from 'fxSeen' (card ≥60% visible for 1 s, once per visit). Blocked/hidden authors dropped. Cue line `.fx-why`: Connection · Following · 3rd-degree via <bridge> / · same school.
 - Server: `feed_network_graph(uuid[])` (sql/233) from friendships (graph distance), user_follows, user_blocks, connection_hidden, feed_post_reacts (closeness + bridge engagement). Computed per request, ≤300 connections per hop (the doc's nightly table can come later at scale). Before sql/233: follows only.
 - Settings › Feed card (`fxnSec`): Connections first Balanced/Strong/Off; "Show people 2 or 3 connections away". Store 'fxNet'.
+
+## Pass 234 (Dec 8, 2026, Raj): the bell, time-first (design: Claude Doc "Caravan Bell: Time-First Notifications Panel")
+- `bellOpen` body = `bnPanel()` (replaces Confirmations / Reminders / Coming up / From your connections blocks). Items from `bnItems()`: going events within 24 h (Details/Register + Snooze), friends' event invites (Going via data-netgo + Snooze), unread chats one row each (Reply via data-dm), incoming connection_requests (Accept / Decline: 300 ms arm, 5 s Undo before respond_connection_request), team listing queue (Review), sent requests waiting >24 h (Say hi), confirmations (View via data-cvmine).
+- Groups Now (sorted by deadline; messages count as 30 min) / Earlier (newest first); filter pills All/Now/Requests/Listings only at ≥8 rows; Mark all read; unread dots ('bnSeen'), rows shown are marked read on close (not messages); snooze 1 h ('bnSnooze'); "Connections can see events I register for" switch kept at the foot. Badge = unread non-message rows.
+- Price drops / bids: schema ready in the doc; not shown (Caravan doesn't record them yet).
+- CSS: redesign/99 + 95 z's -bell-panel.css.
+
+## Pass 235 (Dec 8, 2026, Raj): Settings and Profile as compact rows (design: Claude Doc "Caravan Settings & Profile: Toggles, Accordions, Dropdowns")
+- `PB_DEFS` wraps each block (found by selector, wrapped on a throttled MutationObserver) in `.pb`: name · summary · On/Off switch · chevron; the body is an accordion, one open per page. Off = row only (dashed), body hidden, 5 s "Hidden. Undo"; nothing is deleted. Saved in 'pfBlocks'; "Reset layout" at the foot of Settings.
+- Settings order: Communication, Invitations, Feed (switch Off also sets fxNet.mode 'off', On restores prevMode), Arrival alerts, Feed topics, Event accounts (default Off), Face ID, Appearance (no switch), Account (no switch). Profile: Your details (Required), Phone number, Messaging apps; Passport and University tabs each one row. All optional Off → "Turn on a section to show it here."
+- The block's own header (cm-head / mini-h / first h2) is hidden inside the row. pfLayout's #nt-pf observer no longer pulls it out of its row. "Add your phone" deep links turn Phone on and open it.
+- CSS: redesign/99 + 96 z's -profile-blocks.css.
