@@ -10495,8 +10495,8 @@ function jstripWatch() { document.querySelectorAll('.jb3-strip:not([data-ro])').
 // Part 2 card with "Remind me" (bell notification when the next episode posts), share link (?og=<id>), "Your version?" →
 // the post's comments. Team: "Make it an Original" on their own video posts, and a Stats sheet in the playbook's format.
 var ORIG = { rows: [], ready: false, at: 0, busy: false, team: null, split: {}, cur: null, list: [], i: 0, flags: {}, timer: 0, opener: null, deep: null };
-const ORIG_SERIES = { culture_gap: 'Culture Gap 101', vale_rants: 'Vale Rants', final_boss: 'Final Boss', calling_home: 'Calling Home', other: 'Caravan Originals' };
-const ORIG_BRIDGE = { deals: ['Deals near you', 'tag'], market: ['Sell it on Market', 'shopping-bag'], subleases: ['Find a sublease', 'house'], events: ['Find an event', 'calendar'] };
+const ORIG_SERIES = { mateo: 'Mateo', culture_gap: 'Culture Gap 101', vale_rants: 'Vale Rants', final_boss: 'Final Boss', calling_home: 'Calling Home', other: 'Caravan Originals' };
+const ORIG_BRIDGE = { deals: ['Deals near you', 'tag'], market: ['Sell it on Market', 'shopping-bag'], subleases: ['Find a sublease', 'house'], events: ['Find an event', 'calendar'], connect: ['Say hi before the event', 'user-plus'] };   // Pass 243: connect
 const origSeen = () => store.get('ogSeen', {});
 const origSnd = () => !!store.get('ogSound', false);
 const origSheet = (title, body, opener) => rsvShell('fx-sheet og-sheet', 'og-sh', `<h2 id="og-sh" class="fx-h2">${esc(title)}</h2><button type="button" class="fx-x" data-rsvx aria-label="Close">${spSvg('x', 18)}</button>${body}`, opener);
@@ -10507,7 +10507,8 @@ async function origLoad(force) {
   try { const r = await sb.rpc('originals_list'); ORIG.ready = !r.error;
     if (!r.error) ORIG.rows = (r.data || []).map(x => { const v = (Array.isArray(x.media) ? x.media : [])[0] || {};
       return { id: x.post_id, series: x.series, ep: x.episode, title: x.title, ending: x.ending, bridge: x.bridge || '', part2: x.part2_at ? Date.parse(x.part2_at) : 0, at: Date.parse(x.created_at),
-        url: v.url || '', poster: v.poster || '', dur: +v.duration || 0, caption: x.caption || '', my: x.my_choice || '', reminded: !!x.reminded }; }).filter(o => /^https:/.test(o.url)); }
+        url: v.url || '', poster: v.poster || '', dur: +v.duration || 0, caption: x.caption || '', my: x.my_choice || '', reminded: !!x.reminded,
+        pollQ: x.poll_q || '', pollOpts: Array.isArray(x.poll_opts) ? x.poll_opts.filter(Boolean).slice(0, 4) : [] }; }).filter(o => /^https:/.test(o.url)); }
   catch (x) { ORIG.ready = false; }
   ORIG.at = Date.now(); ORIG.busy = false;
   if (ORIG.team === null && memberUid()) { ORIG.team = false; try { const t = await sb.rpc('is_caravan_team'); ORIG.team = !!(t && t.data); } catch (x) { ORIG.team = false; } }
@@ -10564,15 +10565,16 @@ function origPlay() {
   v.play().catch(() => { v.muted = true; store.set('ogSound', false); v.play().catch(() => {}); });
   const x = el.querySelector('[data-ogx]'); if (x) x.focus({ preventScroll: true });
 }
+const origPoll = o => o.pollQ && o.pollOpts.length >= 2 ? { q: o.pollQ, L: o.pollOpts.map((t, i) => ['o' + i, t]) } : { q: 'Did this happen to you?', L: [['every', 'Every time'], ['once', 'Once'], ['never', 'Never']] };   // Pass 243: per-episode polls
 async function origRx(o) {
   const box = document.getElementById('ogp-rx'); if (!box) return; const my = o.my;
   if (my) { box.hidden = false; box.innerHTML = origSplitHtml(o, ORIG.split[o.id]); if (!ORIG.split[o.id]) { try { const r = await SITE().rpc('original_split', { p_post: o.id }); if (!r.error) { ORIG.split[o.id] = r.data; if (ORIG.cur === o) box.innerHTML = origSplitHtml(o, r.data); } } catch (x) {} } return; }
-  box.hidden = false; box.innerHTML = `<p>Did this happen to you?</p><div role="group" aria-label="Did this happen to you?">${[['every', 'Every time'], ['once', 'Once'], ['never', 'Never']].map(([k, t]) => `<button type="button" data-ogrx="${k}">${t}</button>`).join('')}</div>`;
+  const P = origPoll(o); box.hidden = false; box.innerHTML = `<p>${esc(P.q)}</p><div role="group" aria-label="${esc(P.q)}">${P.L.map(([k, t]) => `<button type="button" data-ogrx="${k}">${esc(t)}</button>`).join('')}</div>`;
 }
 function origSplitHtml(o, s) {
-  const L = [['every', 'Every time'], ['once', 'Once'], ['never', 'Never']], tot = s && s.total ? s.total : 0;
+  const L = origPoll(o).L, tot = s && s.total ? s.total : 0;
   return `<p>${tot ? (tot === 1 ? 'You’re the first to answer' : tot.toLocaleString('en-US') + ' students answered') : 'Thanks for answering'}</p><ul>${L.map(([k, t]) => { const pc = tot ? Math.round((s[k] || 0) / tot * 100) : (o.my === k ? 100 : 0);
-    return `<li class="${o.my === k ? 'me' : ''}"><span>${t}${o.my === k ? ' · you' : ''}</span><b class="num">${tot ? pc + '%' : ''}</b><i style="width:${pc}%"></i></li>`; }).join('')}</ul>`;
+    return `<li class="${o.my === k ? 'me' : ''}"><span>${esc(t)}${o.my === k ? ' · you' : ''}</span><b class="num">${tot ? pc + '%' : ''}</b><i style="width:${pc}%"></i></li>`; }).join('')}</ul>`;
 }
 async function origReact(k) {
   const o = ORIG.cur, box = document.getElementById('ogp-rx'); if (!o || !box) return;
@@ -10614,7 +10616,7 @@ function origComments() { const o = ORIG.cur; if (!o) return; const p = fxFind(o
   if (!p) { toast('Comments for this episode open from its post in the feed.'); return; }
   const b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.fxcm = o.id; document.body.appendChild(b); b.click(); b.remove(); }
 function origGoChip(k) { const o = ORIG.cur; if (o) origLog(o.id, 'og_chip'); origClose();
-  if (k === 'subleases') { try { SP.mkc = 'free'; } catch (x) {} location.hash = '#market'; } else location.hash = k === 'deals' ? '#food' : k === 'market' ? '#market' : '#events'; }
+  if (k === 'subleases') { try { SP.mkc = 'free'; } catch (x) {} location.hash = '#market'; } else if (k === 'connect') location.hash = '#connect'; else location.hash = k === 'deals' ? '#food' : k === 'market' ? '#market' : '#events'; }
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-ogplay],[data-ogx],[data-ogsnd],[data-ogshare],[data-ogcm],[data-ognav],[data-ogrx],[data-ogchip],[data-ognext],[data-ogagain],[data-ogremind],[data-ogmark],[data-ogstats]'); if (!t) return;
   e.preventDefault(); e.stopPropagation(); const d = t.dataset;
@@ -10643,11 +10645,14 @@ function origMarkSheet(id, opener) {
   const o = origFind(id) || {}, today = new Date(), pad = n => String(n).padStart(2, '0'), dv = o.part2 ? (d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`)(new Date(o.part2)) : '';
   const nextEp = s => Math.max(0, ...ORIG.rows.filter(x => x.series === s && x.id !== id).map(x => x.ep)) + 1;
   const M = origSheet(o.id ? 'Edit Original' : 'Make it an Original', `<form class="rsv-body og-mf">
-    <label>Series<select id="og-s">${Object.keys(ORIG_SERIES).map(k => `<option value="${k}"${(o.series || 'culture_gap') === k ? ' selected' : ''}>${esc(ORIG_SERIES[k])}</option>`).join('')}</select></label>
-    <label>Episode<input id="og-e" type="number" min="1" max="999" required value="${o.ep || nextEp(o.series || 'culture_gap')}"></label>
+    <label>Series<select id="og-s">${Object.keys(ORIG_SERIES).map(k => `<option value="${k}"${(o.series || 'mateo') === k ? ' selected' : ''}>${esc(ORIG_SERIES[k])}</option>`).join('')}</select></label>
+    <label>Episode<input id="og-e" type="number" min="1" max="999" required value="${o.ep || nextEp(o.series || 'mateo')}"></label>
     <label>Title<input id="og-t" maxlength="80" required value="${esc(o.title || '')}" placeholder="The Price Tag Lies"></label>
     <fieldset><legend>Ending</legend>${[['twist', 'Twist'], ['callback', 'Callback'], ['bridge', 'Caravan Bridge']].map(([k, t]) => `<label class="og-r"><input type="radio" name="og-end" value="${k}"${(o.ending || 'twist') === k ? ' checked' : ''}> ${t}</label>`).join('')}</fieldset>
     <label id="og-bw"${o.ending === 'bridge' ? '' : ' hidden'}>Feature it links to<select id="og-b">${Object.keys(ORIG_BRIDGE).map(k => `<option value="${k}"${o.bridge === k ? ' selected' : ''}>${esc(ORIG_BRIDGE[k][0])}</option>`).join('')}</select></label>
+    <fieldset class="og-poll"><legend>Poll <span class="og-opt">(optional; empty = “Did this happen to you?”)</span></legend>
+      <label>Question<input id="og-pq" maxlength="90" value="${esc(o.pollQ || '')}" placeholder="Ever joined a club for the snacks?"></label>
+      ${[0, 1, 2, 3].map(i => `<label>Option ${i + 1}${i > 1 ? ' <span class="og-opt">(optional)</span>' : ''}<input class="og-po" maxlength="40" value="${esc((o.pollOpts || [])[i] || '')}"></label>`).join('')}</fieldset>
     <label>Part 2 date <span class="og-opt">(optional, shows a “Remind me” card)</span><input id="og-d" type="date" value="${dv}" min="${today.toISOString().slice(0, 10)}"></label>
     <p class="og-note">Label shown to everyone: “Caravan Originals · animated, made with AI”.</p><p class="og-err" role="alert"></p>
     <div class="rsv-acts">${o.id ? '<button type="button" class="rsv-cancel" data-ogunmark>Remove from Originals</button>' : ''}<button type="button" class="rsv-cancel" data-rsvx>Cancel</button><button type="submit" class="fs-hint-ok">Save</button></div></form>`, opener);
@@ -10655,10 +10660,14 @@ function origMarkSheet(id, opener) {
   f.addEventListener('change', e => { if (e.target.name === 'og-end') f.querySelector('#og-bw').hidden = e.target.value !== 'bridge'; if (e.target.id === 'og-s' && !o.id) f.querySelector('#og-e').value = nextEp(e.target.value); });
   const un = f.querySelector('[data-ogunmark]'); if (un) un.addEventListener('click', async () => { un.disabled = true; try { const r = await SITE().rpc('original_unmark', { p_post: id }); if (r.error) throw r.error; M.close(); toast('Removed from Originals. The post stays in the feed.'); origLoad(true); } catch (x) { un.disabled = false; err.textContent = 'Couldn’t remove it. Try again.'; } });
   f.addEventListener('submit', async e => { e.preventDefault(); const b = f.querySelector('[type=submit]'), end = f.querySelector('[name="og-end"]:checked').value, d = f.querySelector('#og-d').value; b.disabled = true; err.textContent = '';
-    try { const r = await SITE().rpc('original_mark', { p_post: id, p_series: f.querySelector('#og-s').value, p_episode: +f.querySelector('#og-e').value, p_title: f.querySelector('#og-t').value.trim(), p_ending: end,
-        p_bridge: end === 'bridge' ? f.querySelector('#og-b').value : null, p_part2_at: d ? new Date(d + 'T12:00:00').toISOString() : null }); if (r.error) throw r.error;
+    const pq = f.querySelector('#og-pq').value.trim(), po = [...f.querySelectorAll('.og-po')].map(i => i.value.trim()).filter(Boolean);
+    if (pq && po.length < 2) { b.disabled = false; err.textContent = 'A poll needs at least two options.'; f.querySelector('.og-po').focus(); return; }
+    if (!pq && po.length) { b.disabled = false; err.textContent = 'Add the poll question, or clear the options.'; f.querySelector('#og-pq').focus(); return; }
+    try { const args = { p_post: id, p_series: f.querySelector('#og-s').value, p_episode: +f.querySelector('#og-e').value, p_title: f.querySelector('#og-t').value.trim(), p_ending: end,
+        p_bridge: end === 'bridge' ? f.querySelector('#og-b').value : null, p_part2_at: d ? new Date(d + 'T12:00:00').toISOString() : null, p_poll_q: pq || null, p_poll_opts: pq ? po : null };
+      const r = await SITE().rpc('original_mark', args); if (r.error) throw r.error;
       M.close(); toast(o.id ? 'Original updated.' : 'It’s an Original now. It shows on the shelf at the top of For You.'); origLoad(true); try { fxPaint(); } catch (x) {} }
-    catch (x) { b.disabled = false; const m = String(x && x.message || ''); err.textContent = /duplicate|originals_series_ep/.test(m) ? 'That series already has this episode number.' : /not_team/.test(m) ? 'Only Caravan team video posts can be Originals.' : 'Couldn’t save. Check the fields and try again.'; } });
+    catch (x) { b.disabled = false; const m = String(x && x.message || ''); err.textContent = /PGRST202|could not find the function|series_check|bridge_check/i.test(m) ? 'Mateo, “Say hi” and custom polls switch on once sql/243 has run.' : /duplicate|originals_series_ep/.test(m) ? 'That series already has this episode number.' : /not_team/.test(m) ? 'Only Caravan team video posts can be Originals.' : 'Couldn’t save. Check the fields and try again.'; } });
   setTimeout(() => { const t = f.querySelector('#og-t'); if (t) t.focus(); }, 30);
 }
 async function origStats(opener) {

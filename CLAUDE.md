@@ -936,3 +936,9 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - Metrics: feed_log_interaction with feed_item_id 'og:<id>' and actions og_view/og_3s/og_complete/og_loop/og_share/og_chip/og_remind/og_next + 'dwell' on early exit (sql/241 widens the action check).
 - Bell: original_new notifications (trigger on originals insert → everyone who tapped Remind me for that series; one-shot) → "New: Ep N · title" · Watch (opens the player in place).
 - CSS: 101 z's -originals.css. Tests: ~/t/t241.py, t241b.py (mocked RPCs + a 4-s webm).
+
+## Pass 243 (Dec 9, 2026, Raj): Originals — Mateo series, "Say hi" bridge, per-episode polls (needs sql/243_originals_mateo_polls.sql)
+- Doc: "Caravan Originals: Mateo, Batch 1" (https://claude.ai/artifact/Bwrfr5qxTp1bRvfQfdKdvw).
+- SQL 243: series + 'mateo'; bridge + 'connect'; originals.poll_q / poll_opts (2–4 options ≤40 chars, checked by original_poll_ok); original_reacts.choice + o0..o3; originals_list returns poll_q/poll_opts (dropped + recreated); original_mark gains p_poll_q/p_poll_opts (old 7-arg version dropped; a changed poll clears answers that no longer fit); original_react validates against the episode's poll; original_split returns {choice: count, total}; original_remind accepts 'mateo'.
+- Client: ORIG_SERIES mateo first (default in the team sheet); ORIG_BRIDGE connect → #connect; origPoll(o) picks the custom poll or the default; team sheet has Question + Options 1–4 (needs 2+). Before the SQL runs: default poll everywhere, and saving a Mateo / Say hi / poll Original shows "switch on once sql/243 has run".
+- Test: ~/t/t243.py.

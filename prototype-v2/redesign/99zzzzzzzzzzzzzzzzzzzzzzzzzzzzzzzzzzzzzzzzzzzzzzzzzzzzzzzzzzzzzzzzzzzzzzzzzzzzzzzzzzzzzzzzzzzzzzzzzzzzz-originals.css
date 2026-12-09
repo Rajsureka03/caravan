@@ -74,3 +74,5 @@ html.ogp-on, html.ogp-on body { overflow:hidden; }
 .og-tw th, .og-tw td { padding:6px 8px; border-bottom:1px solid rgba(100,116,139,.25); text-align:right; white-space:nowrap; }
 .og-tw th[scope=row], .og-tw thead th:first-child { text-align:left; white-space:normal; min-width:160px; }
 @media (prefers-reduced-motion: reduce) { .ogp-rx, .ogp-chip button { animation:none; } .ogp-rx li i { transition:none; } }
+/* Pass 243: poll fields in the team sheet */
+.og-mf .og-poll { display:flex; flex-direction:column; gap:8px; flex-wrap:nowrap; padding:10px 12px; border:1px solid rgba(100,116,139,.3); border-radius:12px; }
