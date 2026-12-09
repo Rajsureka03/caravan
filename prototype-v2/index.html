@@ -16727,6 +16727,13 @@ html:is([data-look="midnight"], [data-look="contrast"]) .sk-sw i { filter:invert
 html body .prof-theme:not(#_x):not(#_y) { display:block !important; }
 html body .prof-theme > .seg:not(#_x) { display:none !important; }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-tracking.css */
+/* Pass 237 (Dec 8, 2026, Raj): tracking ladder badge beside the job's stage pill */
+.jtl { gap:4px; font-weight:600 !important; }
+.jtl-viewed, .jtl-outbound_clicked { background:transparent; border-color:#CBD5E1; color:#475569; }
+.jtl-self_reported { background:#F1F5F9; border-color:#CBD5E1; color:#334155; }
+.jtl-api_verified { background:#DCFCE7; border-color:#86EFAC; color:#14532D; }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -24897,6 +24904,7 @@ function jstBar(j) {
   const lab = st.stage ? st.t : 'Track status';
   return `<div class="jb3-pills" id="jb3-pills" role="group" aria-label="Visa and application status">
     <span class="jpl ${vp.k}">${vp.k.indexOf('jv-ok') >= 0 ? spSvg('check', 13) : ''}${esc(vp.t)}</span>${ev ? `<span class="jpl ${ev.k} mono">${esc(ev.t)}</span>` : ''}
+    ${(() => { const L = jtLadder(j); return L.k === 'none' ? '' : `<span class="jpl jtl jtl-${L.k}" title="${esc(L.how)}">${L.k === 'api_verified' ? spSvg('check', 12) : ''}${esc(L.t)}</span>`; })()}
     <span class="jst-wrap"><button type="button" class="jpl jst ${st.stage ? 'jst-' + st.stage : 'jst-add'}" data-jstopen aria-haspopup="dialog" aria-expanded="${open}" aria-label="Application status: ${esc(st.stage ? st.t : 'not applied')}. Change it">${esc(lab)}${spSvg('chevron-down', 13)}</button>
     ${open ? jstPop(j, st.stage, A) : ''}</span></div>`;
 }
@@ -25464,6 +25472,17 @@ function skinRepaint(focusSel) { document.querySelectorAll('.prof-theme').forEac
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.sk-card[data-lk]'); if (!b || !window.caravanSkin) return; e.preventDefault(); caravanSkin.set({ skin: b.dataset.lk }); skinRepaint(`.sk-card[data-lk="${b.dataset.lk}"]`); toast('Theme: ' + (SKIN_SET.find(x => x[0] === b.dataset.lk) || [, ''])[1] + '.'); });
 document.addEventListener('change', e => { const t = e.target; if (!t || !t.matches || !window.caravanSkin) return; if (t.matches('[data-skacc]')) caravanSkin.set({ accent: t.value }); if (t.matches('[data-skden]')) caravanSkin.set({ density: t.value }); });
 document.addEventListener('keydown', e => { const b = e.target.closest && e.target.closest('.sk-card'); if (!b || ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].indexOf(e.key) < 0) return; e.preventDefault(); const L = [...b.parentElement.querySelectorAll('.sk-card')], i = L.indexOf(b), n = L.at((i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1)) % L.length); n.click(); });
+// ===== Pass 237 (Dec 8, 2026, Raj): one tracking ladder for jobs (doc: "Caravan Platform Architecture", section 4) =====
+// none < viewed < outbound_clicked < self_reported < api_verified. Verified = the employer's system confirmed it (apply-
+// session callback); self-reported = Mark as applied, "Did you apply?" Yes, or ticking Submitted in Caravan's form.
+function jtLadder(j) {
+  const k = jobKey(j), A = (typeof axApps === 'function' ? axApps() : {})[k];
+  if (A && A.st === 'submitted') { const ver = A.ext === 'callback';   // the employer's system confirmed it
+    return ver ? { k: 'api_verified', t: 'Verified', how: 'Caravan has proof this application was sent' } : { k: 'self_reported', t: 'Self-reported', how: 'You marked this as applied' }; }
+  if ((A && A.st === 'draft') || (typeof XA !== 'undefined' && XA.open && XA.open[k])) return { k: 'outbound_clicked', t: 'Opened application', how: 'You opened the employer’s application' };
+  if (JB_SEEN[k]) return { k: 'viewed', t: 'Viewed', how: 'You opened this role' };
+  return { k: 'none', t: '', how: '' };
+}
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
   return `<div class="wlbar"><label class="wl"><span>Write in</span><select data-wlsel="${ctx}" aria-label="Language to write in">${wlOptions(c, sugg)}</select></label>${ctx === 'msg' ? `<label class="wl"><span>Read in</span><select data-rdsel aria-label="Language you read messages in">${wlOptions(readLang(), sugg)}</select></label>` : ''}
     ${wlLatin(c) || ctx === 'msg' ? '' : `<button type="button" class="btn small ghost wlconv" data-wlconv="${ctx}">Convert to ${esc(wlNative(c))}</button>`}</div>
@@ -34644,7 +34663,7 @@ function jb3Row(j) {   // Pass 158: Feed card shell
     av: gAv(j.company), title: esc(j.title), sub: esc(j.company) + (jbNew(j) ? '<i class="g-dot" aria-label="New, not opened"></i>' : ''), side: jb3Pay(j) === '—' ? '' : esc(jb3Pay(j)),
     body: '',
     pills: [esc(j.workplace === 'Remote' ? 'Remote' : [j.loc || 'Location in posting', j.workplace].filter(Boolean).join(' · ')), j.type ? esc(j.type) : '', jvPill(j),
-      st.stage ? { t: esc(st.t), k: 'jst jst-' + st.stage } : track ? { t: st.k === 'prog' ? 'In progress' : 'Not Applied', k: 'jst jst-none' } : jvEvPill(j)],
+      st.stage ? { t: esc(st.t), k: 'jst jst-' + st.stage } : track ? (() => { const L = jtLadder(j); return { t: L.k === 'outbound_clicked' ? 'Opened application' : L.k === 'viewed' ? 'Viewed' : 'Not Applied', k: 'jst jst-none' }; })() : jvEvPill(j)],
     acts: `<span class="fc-btn sec" aria-hidden="true">View role</span>` })}</li>`;
 }
 function jb3ListHtml() {

@@ -904,3 +904,8 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - Head script `window.caravanSkin` (key caravan2.look; html data-look / data-acc / data-dens) — NOT data-skin / caravan2.skin, which belong to the older skin system (skinApply, 99-skins.css, 99d-ios.css). Unknown saved preset → Crisp.
 - Fixed: primary buttons from Passes 231/232 (.cm-save, .iv-btn, .mks-post) were near-white on the light page; now the accent (default #212529, white text). The Appearance card (.prof-theme) was display:none from an older light-only CSS; shown again inside its row.
 - CSS: redesign/99 + 97 z's -themes.css.
+
+## Pass 237 (Dec 8, 2026, Raj): platform architecture doc + jobs tracking ladder
+- Claude Doc "Caravan Platform Architecture: Feed, Bell, Settings, Tracking" ties the four areas together (system map, live vs design per section, shared edge cases).
+- `jtLadder(j)`: none < viewed (JB_SEEN) < outbound_clicked (axApps draft or open apply session) < self_reported < api_verified (only ext 'callback' = employer ATS callback). Badge `.jtl` beside the stage button in `jstBar`; My applications / Saved cards show Viewed / Opened application / Not Applied when there is no stage. Events already had the same ladder (Pass 205: xrStatus).
+- CSS: redesign/99 + 98 z's -tracking.css.

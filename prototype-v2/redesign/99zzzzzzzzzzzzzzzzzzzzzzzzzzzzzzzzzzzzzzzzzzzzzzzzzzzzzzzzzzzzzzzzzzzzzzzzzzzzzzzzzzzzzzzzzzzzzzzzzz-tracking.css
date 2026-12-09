@@ -1,0 +1,5 @@
+/* Pass 237 (Dec 8, 2026, Raj): tracking ladder badge beside the job's stage pill */
+.jtl { gap:4px; font-weight:600 !important; }
+.jtl-viewed, .jtl-outbound_clicked { background:transparent; border-color:#CBD5E1; color:#475569; }
+.jtl-self_reported { background:#F1F5F9; border-color:#CBD5E1; color:#334155; }
+.jtl-api_verified { background:#DCFCE7; border-color:#86EFAC; color:#14532D; }
