@@ -9768,11 +9768,13 @@ const jvEvPill = j => (j.filings || 0) > 0 ? { t: `${j.filings.toLocaleString('e
 function jstBar(j) {
   const st = jb3Status(j), k = jobKey(j), A = axApps()[k] || {}, ev = jvEvPill(j), vp = jvPill(j), open = JST.open === k;
   const lab = st.stage ? st.t : 'Track status';
-  return `<div class="jb3-pills" id="jb3-pills" role="group" aria-label="Visa and application status">
-    <span class="jpl ${vp.k}">${vp.k.indexOf('jv-ok') >= 0 ? spSvg('check', 13) : ''}${esc(vp.t)}</span>${ev ? `<span class="jpl ${ev.k} mono">${esc(ev.t)}</span>` : ''}
-    ${(() => { const L = jtLadder(j); return L.k === 'none' ? '' : `<span class="jpl jtl jtl-${L.k}" title="${esc(L.how)}">${L.k === 'api_verified' ? spSvg('check', 12) : ''}${esc(L.t)}</span>`; })()}
-    <span class="jst-wrap"><button type="button" class="jpl jst ${st.stage ? 'jst-' + st.stage : 'jst-add'}" data-jstopen aria-haspopup="dialog" aria-expanded="${open}" aria-label="Application status: ${esc(st.stage ? st.t : 'not applied')}. Change it">${esc(lab)}${spSvg('chevron-down', 13)}</button>
-    ${open ? jstPop(j, st.stage, A) : ''}</span></div>`;
+  // Pass 240: the pills live in their own one-row strip that scrolls left-right; the popover sits outside it (never clipped)
+  const L = jtLadder(j), pt = t => `<span class="jpl-t">${esc(t)}</span>`;
+  return `<div class="jb3-pills" id="jb3-pills"><div class="jb3-strip" id="jb3-strip" role="group" aria-label="Visa and application status">
+    <span class="jpl ${vp.k}" title="${esc(vp.t)}">${vp.k.indexOf('jv-ok') >= 0 ? spSvg('check', 13) : ''}${pt(vp.t)}</span>${ev ? `<span class="jpl ${ev.k} mono" title="${esc(ev.t)}">${pt(ev.t)}</span>` : ''}
+    ${L.k === 'none' ? '' : `<span class="jpl jtl jtl-${L.k}" title="${esc(L.how)}">${L.k === 'api_verified' ? spSvg('check', 12) : ''}${pt(L.t)}</span>`}
+    <span class="jst-wrap"><button type="button" class="jpl jst ${st.stage ? 'jst-' + st.stage : 'jst-add'}" data-jstopen aria-haspopup="dialog" aria-expanded="${open}" aria-label="Application status: ${esc(st.stage ? st.t : 'not applied')}. Change it">${pt(lab)}${spSvg('chevron-down', 13)}</button></span></div>
+    ${open ? jstPop(j, st.stage, A) : ''}</div>`;
 }
 function jstPop(j, cur, A) {
   const iat = A.iat ? new Date(A.iat) : null, pad = n => String(n).padStart(2, '0'), dv = iat && !isNaN(iat) ? `${iat.getFullYear()}-${pad(iat.getMonth() + 1)}-${pad(iat.getDate())}` : '';
@@ -9783,7 +9785,7 @@ function jstPop(j, cur, A) {
     <div class="jst-acts"><button type="button" class="jst-save" data-jstsave>Save</button><button type="button" class="jst-cancel" data-jstclose>Cancel</button></div></div>`;
 }
 function jstPaint(j) {   // just the pill bar and the list row: never reloads an open application form
-  const bar = document.getElementById('jb3-pills'); if (bar && j && (DATA.jobs || [])[JB3.sel] === j) { const t = document.createElement('div'); t.innerHTML = jstBar(j); bar.replaceWith(t.firstElementChild); }
+  const bar = document.getElementById('jb3-pills'); if (bar && j && (DATA.jobs || [])[JB3.sel] === j) { const os = bar.querySelector('.jb3-strip'), x = os ? os.scrollLeft : 0; const t = document.createElement('div'); t.innerHTML = jstBar(j); const nb = t.firstElementChild; bar.replaceWith(nb); const ns = nb.querySelector('.jb3-strip'); if (ns) { ns.scrollLeft = x; jstripSync(ns); } }
   try { jb3PaintRow((DATA.jobs || []).indexOf(j)); jb3Counts(); } catch (x) {}
   const f = document.querySelector('.jst-pop input[name="jst"]:checked'); if (f && JST.open) f.focus({ preventScroll: true });
 }
@@ -10195,6 +10197,7 @@ function bnItems() {
   // requests you sent that are still waiting a day later
   try { const cn = conns(); Object.keys(S.sent || {}).filter(n => cn.indexOf(n) < 0).forEach(n => { const at = typeof S.sent[n] === 'string' ? Date.parse(S.sent[n]) : 0; if (!at || now - at < 24 * H) return;
     out.push({ id: 'sr:' + n + ':' + at, kind: 'connect', title: bnName(n) + ' · no reply yet', cue: bnAgo(at), at, now: false, actions: [{ id: 'hi', label: 'Say hi', attr: `data-dm="${esc(n)}"` }] }); }); } catch (x) {}
+  bnOrigItems(out);   // Pass 241: new Originals episodes
   bnMarketItems(out);   // Pass 238: offers, counters, price drops
   // confirmations (registered, applied)
   (CV.notes || []).filter(n => n.type === 'event_registered' || n.type === 'job_applied').slice(0, 10).forEach(n => { const p = n.payload || {}, ev = n.type === 'event_registered';
@@ -10465,6 +10468,221 @@ window.addEventListener('pointercancel', e => bswEnd(e, true), true);
 window.addEventListener('click', e => { if (Date.now() - BSW.dragged < 400 && e.target.closest && e.target.closest('#bellp .bn-r')) { e.preventDefault(); e.stopPropagation(); } }, true);   // a drag is not a tap
 window.addEventListener('keydown', e => { if (e.key === 'Delete' && e.target.closest && e.target.closest('#bellp .bn-r') && !e.target.closest('input')) { const r = e.target.closest('.bn-r'); if (r && !r.classList.contains('bn-out')) { e.preventDefault(); bnOut(r, r.dataset.bnid); } } }, true);
 setTimeout(() => { try { bnBadge(); } catch (x) {} }, 1500);
+// ===== Pass 240 (Dec 8, 2026, Raj): Job Application View — pill strip scrolls left-right; the application body never does =====
+// The strip (.jb3-strip) is the only horizontal scroller: one row, no wrap, edge fades when there is more to see. When it
+// overflows it becomes a focusable region (Tab to it, then ← → / Home / End), and focusing the status button scrolls it into
+// view. The rest of the pane is locked left-right (CSS: overflow-x clip, min-width 0, long words wrap).
+function jstripSync(s) {
+  if (!s || !s.isConnected) return; const max = s.scrollWidth - s.clientWidth, over = max > 2;
+  s.classList.toggle('over', over); s.classList.toggle('at-start', s.scrollLeft <= 2); s.classList.toggle('at-end', s.scrollLeft >= max - 2);
+  if (over) { s.tabIndex = 0; s.setAttribute('aria-label', 'Visa and application status. Scroll sideways for more'); } else { s.removeAttribute('tabindex'); s.setAttribute('aria-label', 'Visa and application status'); }
+  const fx = s.parentElement && s.parentElement.querySelector('.jst-pop'), b = s.querySelector('[data-jstopen]');   // keep the popover under its button
+  if (fx && b && innerWidth > 560) { const pr = s.parentElement.getBoundingClientRect(), br = b.getBoundingClientRect(); fx.style.left = Math.max(8, Math.min(br.left - pr.left, pr.width - fx.offsetWidth - 8)) + 'px'; }
+}
+document.addEventListener('scroll', e => { const s = e.target; if (s && s.classList && s.classList.contains('jb3-strip')) jstripSync(s); }, true);
+document.addEventListener('keydown', e => { const s = e.target; if (!s || !s.classList || !s.classList.contains('jb3-strip') || !s.classList.contains('over')) return;
+  const step = Math.max(80, s.clientWidth * 0.6), go = { ArrowRight: step, ArrowLeft: -step }[e.key];
+  if (go) { e.preventDefault(); s.scrollBy({ left: go, behavior: bnReduced() ? 'auto' : 'smooth' }); }
+  else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); s.scrollTo({ left: e.key === 'Home' ? 0 : s.scrollWidth, behavior: bnReduced() ? 'auto' : 'smooth' }); } });
+document.addEventListener('focusin', e => { const b = e.target, s = b && b.closest && b.closest('.jb3-strip'); if (s && b !== s && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+const JSTRIP_RO = typeof ResizeObserver === 'function' ? new ResizeObserver(es => es.forEach(x => jstripSync(x.target))) : null;
+function jstripWatch() { document.querySelectorAll('.jb3-strip:not([data-ro])').forEach(s => { s.setAttribute('data-ro', ''); if (JSTRIP_RO) JSTRIP_RO.observe(s); jstripSync(s); }); }
+// ===== Pass 241 (Dec 8, 2026, Raj): Caravan Originals in the Feed (doc: "Caravan Feed: 3D Comedy Shorts System"; sql/241_originals.sql) =====
+// An Original = a team video post the team has marked with a series + episode. Nothing shows until the SQL has run AND the
+// team has marked at least one real episode: no sample or placeholder episodes, ever.
+// Members: Originals shelf (top of For You) → full-screen player: autoplay muted, sound toggle, "Did this happen to you?" at
+// 80% (Every time / Once / Never → live split), feature chip on Bridge episodes, Next up (3-s countdown) or a seamless loop,
+// Part 2 card with "Remind me" (bell notification when the next episode posts), share link (?og=<id>), "Your version?" →
+// the post's comments. Team: "Make it an Original" on their own video posts, and a Stats sheet in the playbook's format.
+var ORIG = { rows: [], ready: false, at: 0, busy: false, team: null, split: {}, cur: null, list: [], i: 0, flags: {}, timer: 0, opener: null, deep: null };
+const ORIG_SERIES = { culture_gap: 'Culture Gap 101', vale_rants: 'Vale Rants', final_boss: 'Final Boss', calling_home: 'Calling Home', other: 'Caravan Originals' };
+const ORIG_BRIDGE = { deals: ['Deals near you', 'tag'], market: ['Sell it on Market', 'shopping-bag'], subleases: ['Find a sublease', 'house'], events: ['Find an event', 'calendar'] };
+const origSeen = () => store.get('ogSeen', {});
+const origSnd = () => !!store.get('ogSound', false);
+const origSheet = (title, body, opener) => rsvShell('fx-sheet og-sheet', 'og-sh', `<h2 id="og-sh" class="fx-h2">${esc(title)}</h2><button type="button" class="fx-x" data-rsvx aria-label="Close">${spSvg('x', 18)}</button>${body}`, opener);
+const origDate = ms => new Date(ms).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+function origLog(id, action, dwell) { if (!ORIG.ready || !memberUid()) return; try { SITE().rpc('feed_log_interaction', { p_item: 'og:' + id, p_action: action, p_dwell: dwell == null ? null : Math.max(0, Math.min(3600000, Math.round(dwell))), p_topic: 'originals' }).then(() => {}, () => {}); } catch (x) {} }
+async function origLoad(force) {
+  const sb = typeof SITE === 'function' ? SITE() : null; if (!sb || ORIG.busy || (!force && Date.now() - ORIG.at < 120e3)) return; ORIG.busy = true;
+  try { const r = await sb.rpc('originals_list'); ORIG.ready = !r.error;
+    if (!r.error) ORIG.rows = (r.data || []).map(x => { const v = (Array.isArray(x.media) ? x.media : [])[0] || {};
+      return { id: x.post_id, series: x.series, ep: x.episode, title: x.title, ending: x.ending, bridge: x.bridge || '', part2: x.part2_at ? Date.parse(x.part2_at) : 0, at: Date.parse(x.created_at),
+        url: v.url || '', poster: v.poster || '', dur: +v.duration || 0, caption: x.caption || '', my: x.my_choice || '', reminded: !!x.reminded }; }).filter(o => /^https:/.test(o.url)); }
+  catch (x) { ORIG.ready = false; }
+  ORIG.at = Date.now(); ORIG.busy = false;
+  if (ORIG.team === null && memberUid()) { ORIG.team = false; try { const t = await sb.rpc('is_caravan_team'); ORIG.team = !!(t && t.data); } catch (x) { ORIG.team = false; } }
+  origShelfPaint();
+  if (ORIG.deep) { const id = ORIG.deep; ORIG.deep = null; if (ORIG.rows.some(o => String(o.id) === id)) origOpen(id, null); }
+}
+const origBySeries = s => ORIG.rows.filter(o => o.series === s).sort((a, b) => a.ep - b.ep);
+const origFind = id => ORIG.rows.find(o => String(o.id) === String(id)) || null;
+function origShelf() {
+  if (!ORIG) return '';   // runs before this module's line → nothing yet
+  if (!ORIG.ready || !ORIG.rows.length) return ORIG.team ? `<section class="og-shelf og-empty" aria-label="Caravan Originals"><p><b>Caravan Originals</b> · No episodes yet. Post a video, then use “Make it an Original” on it.</p></section>` : '';
+  const sn = origSeen(), groups = Object.keys(ORIG_SERIES).map(s => origBySeries(s)).filter(L => L.length)
+    .sort((a, b) => Math.max(...b.map(o => o.at)) - Math.max(...a.map(o => o.at)));
+  return `<section class="og-shelf" aria-labelledby="og-h"><div class="og-hd"><h2 id="og-h">Caravan Originals</h2><small>Animated · made with AI</small>${ORIG.team ? `<button type="button" class="og-stats-b" data-ogstats>Stats</button>` : ''}</div>
+    <div class="og-row" role="list">${groups.map(L => { const nu = L.filter(o => !sn[o.id]).length, last = L[L.length - 1], cover = L.find(o => o.poster) || last, start = L.find(o => !sn[o.id]) || L[0];
+      return `<div role="listitem"><button type="button" class="og-card" data-ogplay="${esc(start.id)}" aria-label="${esc(ORIG_SERIES[last.series])}, ${L.length} ${L.length === 1 ? 'episode' : 'episodes'}${nu ? ', ' + nu + ' new' : ''}. Play">
+        <span class="og-cv">${cover.poster ? `<img src="${esc(cover.poster)}" alt="" loading="lazy">` : `<video src="${esc(cover.url)}#t=0.5" muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>`}${nu ? `<span class="og-new">${nu} new</span>` : ''}<span class="og-pl" aria-hidden="true">${spSvg('play', 18)}</span></span>
+        <b>${esc(ORIG_SERIES[last.series])}</b><small>${L.length === 1 ? 'Ep ' + last.ep : L.length + ' episodes'} · ${esc(bnShort(last.title, 22))}</small></button></div>`; }).join('')}</div></section>`;
+}
+function origShelfPaint() { const el = document.getElementById('og-shelf'); if (el) el.innerHTML = origShelf(); }
+function origTag(p) { if (!ORIG) return ''; const o = ORIG.ready && origFind(p.id); return o ? `<p class="og-tag"><button type="button" data-ogplay="${esc(o.id)}">${spSvg('play', 13)}<span>Caravan Originals · ${esc(ORIG_SERIES[o.series])} · Ep ${o.ep}</span></button></p>` : ''; }
+function origTeamBtn(p) { if (!ORIG || !ORIG.team || !ORIG.ready || !p.mine || !p.live || fxMediaType(p) !== 'video') return ''; const o = origFind(p.id);
+  return `<p class="og-tag"><button type="button" class="og-mk" data-ogmark="${esc(p.id)}">${spSvg(o ? 'pencil' : 'sparkles', 13)}<span>${o ? 'Edit Original' : 'Make it an Original'}</span></button></p>`; }
+// ---- player ----
+function origOpen(id, opener) {
+  const o = origFind(id); if (!o) return; ORIG.list = origBySeries(o.series); ORIG.i = Math.max(0, ORIG.list.findIndex(x => x.id === o.id)); ORIG.opener = opener || document.activeElement;
+  let el = document.getElementById('ogp'); if (!el) { el = document.createElement('div'); el.id = 'ogp'; el.className = 'ogp'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); document.documentElement.classList.add('ogp-on'); }
+  origPlay(); }
+function origFlush() { const f = ORIG.flags, o = ORIG.cur; if (o && f.start && !f.done) origLog(o.id, 'dwell', Date.now() - f.start); clearInterval(ORIG.timer); ORIG.timer = 0; }
+function origPlay() {
+  origFlush(); const o = ORIG.list[ORIG.i]; if (!o) return; ORIG.cur = o; ORIG.flags = { start: 0, s3: false, r80: false, chip: false, done: false };
+  const sn = origSeen(); sn[o.id] = Date.now(); store.set('ogSeen', sn);
+  const el = document.getElementById('ogp'), snd = origSnd(), n = ORIG.list.length; el.setAttribute('aria-label', ORIG_SERIES[o.series] + ', episode ' + o.ep + ': ' + o.title);
+  el.innerHTML = `<div class="ogp-col"><header class="ogp-h"><div><b>${esc(ORIG_SERIES[o.series])} · Ep ${o.ep}</b><span>${esc(o.title)}</span><small>Caravan Originals · animated, made with AI</small></div>
+      <button type="button" class="ogp-x" data-ogx aria-label="Close">${spSvg('x', 20)}</button></header>
+    <div class="ogp-stage"><video id="ogp-v" src="${esc(o.url)}"${o.poster ? ` poster="${esc(o.poster)}"` : ''} playsinline autoplay ${snd ? '' : 'muted'} preload="auto" disablepictureinpicture aria-label="${esc(o.title)}"></video>
+      <div class="ogp-bar" aria-hidden="true"><i id="ogp-p"></i></div>
+      <button type="button" class="ogp-snd" data-ogsnd aria-pressed="${snd}" aria-label="${snd ? 'Turn sound off' : 'Turn sound on'}">${spSvg(snd ? 'volume-2' : 'volume-x', 18)}</button>
+      <div class="ogp-side" role="group" aria-label="Episode actions">
+        <button type="button" data-ogshare aria-label="Share this episode">${spSvg('share', 20)}<span>Share</span></button>
+        <button type="button" data-ogcm aria-label="Tell us your country’s version in the comments">${spSvg('message-circle', 20)}<span>Your version?</span></button>
+        ${n > 1 ? `<button type="button" data-ognav="-1" ${ORIG.i ? '' : 'disabled'} aria-label="Previous episode">${`<span class="og-up">${spSvg('chevron-down', 20)}</span>`}</button><button type="button" data-ognav="1" ${ORIG.i < n - 1 ? '' : 'disabled'} aria-label="Next episode">${spSvg('chevron-down', 20)}</button>` : ''}</div>
+      <div id="ogp-rx" class="ogp-rx" hidden></div><div id="ogp-chip" class="ogp-chip" hidden></div><div id="ogp-end" class="ogp-end" hidden></div>
+      <p class="sr" id="ogp-live" aria-live="polite"></p></div>
+    ${o.caption ? `<p class="ogp-cap" dir="auto">${esc(o.caption)}</p>` : ''}</div>`;
+  const v = el.querySelector('#ogp-v'), p = el.querySelector('#ogp-p');
+  v.addEventListener('playing', () => { if (!ORIG.flags.start) { ORIG.flags.start = Date.now(); origLog(o.id, 'og_view'); } }, { once: true });
+  v.addEventListener('timeupdate', () => { const d = v.duration || o.dur || 1, t = v.currentTime, f = ORIG.flags; if (p) p.style.width = Math.min(100, t / d * 100) + '%';
+    if (!f.s3 && t >= 3) { f.s3 = true; origLog(o.id, 'og_3s'); }
+    if (!f.chip && o.ending === 'bridge' && ORIG_BRIDGE[o.bridge] && t / d >= 0.7) { f.chip = true; origChip(o); }
+    if (!f.r80 && t / d >= 0.8) { f.r80 = true; origRx(o); } });
+  v.addEventListener('ended', () => origEnded(o, v));
+  v.addEventListener('click', () => { if (v.paused) v.play().catch(() => {}); else v.pause(); });
+  v.play().catch(() => { v.muted = true; store.set('ogSound', false); v.play().catch(() => {}); });
+  const x = el.querySelector('[data-ogx]'); if (x) x.focus({ preventScroll: true });
+}
+async function origRx(o) {
+  const box = document.getElementById('ogp-rx'); if (!box) return; const my = o.my;
+  if (my) { box.hidden = false; box.innerHTML = origSplitHtml(o, ORIG.split[o.id]); if (!ORIG.split[o.id]) { try { const r = await SITE().rpc('original_split', { p_post: o.id }); if (!r.error) { ORIG.split[o.id] = r.data; if (ORIG.cur === o) box.innerHTML = origSplitHtml(o, r.data); } } catch (x) {} } return; }
+  box.hidden = false; box.innerHTML = `<p>Did this happen to you?</p><div role="group" aria-label="Did this happen to you?">${[['every', 'Every time'], ['once', 'Once'], ['never', 'Never']].map(([k, t]) => `<button type="button" data-ogrx="${k}">${t}</button>`).join('')}</div>`;
+}
+function origSplitHtml(o, s) {
+  const L = [['every', 'Every time'], ['once', 'Once'], ['never', 'Never']], tot = s && s.total ? s.total : 0;
+  return `<p>${tot ? (tot === 1 ? 'You’re the first to answer' : tot.toLocaleString('en-US') + ' students answered') : 'Thanks for answering'}</p><ul>${L.map(([k, t]) => { const pc = tot ? Math.round((s[k] || 0) / tot * 100) : (o.my === k ? 100 : 0);
+    return `<li class="${o.my === k ? 'me' : ''}"><span>${t}${o.my === k ? ' · you' : ''}</span><b class="num">${tot ? pc + '%' : ''}</b><i style="width:${pc}%"></i></li>`; }).join('')}</ul>`;
+}
+async function origReact(k) {
+  const o = ORIG.cur, box = document.getElementById('ogp-rx'); if (!o || !box) return;
+  if (!memberUid()) { toast('Sign in to answer. It takes a few seconds.'); return; }
+  o.my = k; box.innerHTML = origSplitHtml(o, null); document.getElementById('ogp-live').textContent = 'Answer saved.';
+  try { const r = await SITE().rpc('original_react', { p_post: o.id, p_choice: k }); if (r.error) throw r.error; ORIG.split[o.id] = r.data; if (ORIG.cur === o) box.innerHTML = origSplitHtml(o, r.data); }
+  catch (x) { o.my = ''; if (ORIG.cur === o) { origRx(o); toast('Couldn’t save that. Try again.'); } }
+}
+function origChip(o) { const c = document.getElementById('ogp-chip'), b = ORIG_BRIDGE[o.bridge]; if (!c || !b) return; c.hidden = false;
+  c.innerHTML = `<button type="button" data-ogchip="${esc(o.bridge)}">${spSvg(b[1], 16)}<span>${esc(b[0])}</span>${spSvg('arrow-right', 15)}</button>`; }
+function origEnded(o, v) {
+  const f = ORIG.flags, nx = ORIG.list[ORIG.i + 1], end = document.getElementById('ogp-end'); if (!end) return;
+  if (!f.done) { f.done = true; origLog(o.id, 'og_complete'); }
+  if (!f.r80) { f.r80 = true; origRx(o); }
+  if (nx) { let s = 3; const red = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    end.hidden = false; end.innerHTML = `<p>Up next · Ep ${nx.ep}</p><b>${esc(nx.title)}</b><div><button type="button" class="pri" data-ognext>${red ? 'Play next' : 'Play now'}${red ? '' : ` <span class="num" id="ogp-cd">${s}</span>`}</button><button type="button" data-ogagain>Watch again</button></div>`;
+    if (!red) { clearInterval(ORIG.timer); ORIG.timer = setInterval(() => { s--; const c = document.getElementById('ogp-cd'); if (c) c.textContent = s; if (s <= 0) { clearInterval(ORIG.timer); ORIG.timer = 0; if (ORIG.cur === o) { origLog(o.id, 'og_next'); ORIG.i++; origPlay(); } } }, 1000); }
+    return; }
+  if (o.part2 && o.part2 > Date.now()) { end.hidden = false;
+    end.innerHTML = `<p>Part 2 lands ${esc(origDate(o.part2))}</p><b>${esc(ORIG_SERIES[o.series])}</b><div><button type="button" class="pri" data-ogremind aria-pressed="${o.reminded}">${o.reminded ? 'Reminder on ✓' : 'Remind me'}</button><button type="button" data-ogagain>Watch again</button></div>`; return; }
+  origLog(o.id, 'og_loop'); f.done = false; v.currentTime = 0; v.play().catch(() => {});   // seamless loop: the last frame matches the first
+}
+async function origRemind(btn) {
+  const o = ORIG.cur; if (!o) return; if (!memberUid()) { toast('Sign in to get a reminder in your notifications.'); return; }
+  const on = !o.reminded; ORIG.rows.filter(x => x.series === o.series).forEach(x => { x.reminded = on; }); btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? 'Reminder on ✓' : 'Remind me';
+  try { const r = await SITE().rpc('original_remind', { p_series: o.series, p_on: on }); if (r.error) throw r.error; if (on) { origLog(o.id, 'og_remind'); toast('We’ll ping you in the bell when the next ' + ORIG_SERIES[o.series] + ' episode is out.'); } }
+  catch (x) { ORIG.rows.filter(y => y.series === o.series).forEach(y => { y.reminded = !on; }); btn.setAttribute('aria-pressed', String(!on)); btn.textContent = !on ? 'Reminder on ✓' : 'Remind me'; toast(/too_many/.test(String(x && x.message)) ? 'You have a lot of reminders on already.' : 'Couldn’t set that. Try again.'); }
+}
+function origClose() { origFlush(); const el = document.getElementById('ogp'); if (el) { const v = el.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } el.remove(); }
+  document.documentElement.classList.remove('ogp-on'); const ser = ORIG.cur && ORIG.cur.series; ORIG.cur = null; origShelfPaint(); let o = ORIG.opener; ORIG.opener = null;
+  if (!(o && o.isConnected)) o = [...document.querySelectorAll('#og-shelf [data-ogplay]')].find(b => { const x = origFind(b.dataset.ogplay); return x && x.series === ser; }) || document.querySelector('#og-shelf [data-ogplay]');   // the shelf was redrawn
+  if (o && o.focus) o.focus({ preventScroll: true });
+  if (/[?&]og=/.test(location.search)) try { const u = new URL(location.href); u.searchParams.delete('og'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (x) {} }
+async function origShare() { const o = ORIG.cur; if (!o) return; const url = location.origin + location.pathname + '?og=' + encodeURIComponent(o.id) + '#feed', text = ORIG_SERIES[o.series] + ' · Ep ' + o.ep + ': ' + o.title;
+  origLog(o.id, 'og_share');
+  try { if (navigator.share) { await navigator.share({ title: 'Caravan Originals', text, url }); return; } } catch (x) { if (x && x.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast('Link copied. It opens this episode in Caravan.'); } catch (x) { toast(url); } }
+function origComments() { const o = ORIG.cur; if (!o) return; const p = fxFind(o.id); origClose();
+  if (!p) { toast('Comments for this episode open from its post in the feed.'); return; }
+  const b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.fxcm = o.id; document.body.appendChild(b); b.click(); b.remove(); }
+function origGoChip(k) { const o = ORIG.cur; if (o) origLog(o.id, 'og_chip'); origClose();
+  if (k === 'subleases') { try { SP.mkc = 'free'; } catch (x) {} location.hash = '#market'; } else location.hash = k === 'deals' ? '#food' : k === 'market' ? '#market' : '#events'; }
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-ogplay],[data-ogx],[data-ogsnd],[data-ogshare],[data-ogcm],[data-ognav],[data-ogrx],[data-ogchip],[data-ognext],[data-ogagain],[data-ogremind],[data-ogmark],[data-ogstats]'); if (!t) return;
+  e.preventDefault(); e.stopPropagation(); const d = t.dataset;
+  if (d.ogplay) return origOpen(d.ogplay, t);
+  if (d.ogmark) return origMarkSheet(d.ogmark, t);
+  if (d.ogstats !== undefined) return origStats(t);
+  if (d.ogx !== undefined) return origClose();
+  if (d.ogsnd !== undefined) { const v = document.getElementById('ogp-v'), on = !origSnd(); store.set('ogSound', on); if (v) { v.muted = !on; if (on) v.play().catch(() => {}); } t.setAttribute('aria-pressed', String(on)); t.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on'); t.innerHTML = spSvg(on ? 'volume-2' : 'volume-x', 18); return; }
+  if (d.ogshare !== undefined) return origShare();
+  if (d.ogcm !== undefined) return origComments();
+  if (d.ognav) { const j = ORIG.i + (+d.ognav); if (ORIG.list[j]) { ORIG.i = j; origPlay(); } return; }
+  if (d.ogrx) return origReact(d.ogrx);
+  if (d.ogchip) return origGoChip(d.ogchip);
+  if (d.ognext !== undefined) { clearInterval(ORIG.timer); ORIG.timer = 0; if (ORIG.cur) origLog(ORIG.cur.id, 'og_next'); ORIG.i++; return origPlay(); }
+  if (d.ogagain !== undefined) { clearInterval(ORIG.timer); ORIG.timer = 0; const v = document.getElementById('ogp-v'), en = document.getElementById('ogp-end'); if (en) en.hidden = true; if (ORIG.cur) origLog(ORIG.cur.id, 'og_loop'); ORIG.flags.done = false; if (v) { v.currentTime = 0; v.play().catch(() => {}); } return; }
+  if (d.ogremind !== undefined) return origRemind(t);
+}, true);
+document.addEventListener('keydown', e => { const el = document.getElementById('ogp'); if (!el) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); origClose(); return; }
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.target.closest('input, textarea, select')) { const j = ORIG.i + (e.key === 'ArrowDown' ? 1 : -1); if (ORIG.list[j]) { e.preventDefault(); clearInterval(ORIG.timer); ORIG.i = j; origPlay(); } return; }
+  if (e.key === 'Tab') { const f = [...el.querySelectorAll('button:not([disabled]):not([hidden]), [href]')].filter(n => n.offsetParent !== null); if (!f.length) return;   // keep focus inside the player
+    const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } }, true);
+document.addEventListener('visibilitychange', () => { const v = document.getElementById('ogp-v'); if (v && document.hidden) v.pause(); });
+// ---- team: make / edit an Original, and the numbers for the next batch ----
+function origMarkSheet(id, opener) {
+  const o = origFind(id) || {}, today = new Date(), pad = n => String(n).padStart(2, '0'), dv = o.part2 ? (d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`)(new Date(o.part2)) : '';
+  const nextEp = s => Math.max(0, ...ORIG.rows.filter(x => x.series === s && x.id !== id).map(x => x.ep)) + 1;
+  const M = origSheet(o.id ? 'Edit Original' : 'Make it an Original', `<form class="rsv-body og-mf">
+    <label>Series<select id="og-s">${Object.keys(ORIG_SERIES).map(k => `<option value="${k}"${(o.series || 'culture_gap') === k ? ' selected' : ''}>${esc(ORIG_SERIES[k])}</option>`).join('')}</select></label>
+    <label>Episode<input id="og-e" type="number" min="1" max="999" required value="${o.ep || nextEp(o.series || 'culture_gap')}"></label>
+    <label>Title<input id="og-t" maxlength="80" required value="${esc(o.title || '')}" placeholder="The Price Tag Lies"></label>
+    <fieldset><legend>Ending</legend>${[['twist', 'Twist'], ['callback', 'Callback'], ['bridge', 'Caravan Bridge']].map(([k, t]) => `<label class="og-r"><input type="radio" name="og-end" value="${k}"${(o.ending || 'twist') === k ? ' checked' : ''}> ${t}</label>`).join('')}</fieldset>
+    <label id="og-bw"${o.ending === 'bridge' ? '' : ' hidden'}>Feature it links to<select id="og-b">${Object.keys(ORIG_BRIDGE).map(k => `<option value="${k}"${o.bridge === k ? ' selected' : ''}>${esc(ORIG_BRIDGE[k][0])}</option>`).join('')}</select></label>
+    <label>Part 2 date <span class="og-opt">(optional, shows a “Remind me” card)</span><input id="og-d" type="date" value="${dv}" min="${today.toISOString().slice(0, 10)}"></label>
+    <p class="og-note">Label shown to everyone: “Caravan Originals · animated, made with AI”.</p><p class="og-err" role="alert"></p>
+    <div class="rsv-acts">${o.id ? '<button type="button" class="rsv-cancel" data-ogunmark>Remove from Originals</button>' : ''}<button type="button" class="rsv-cancel" data-rsvx>Cancel</button><button type="submit" class="fs-hint-ok">Save</button></div></form>`, opener);
+  const f = M.el.querySelector('.og-mf'), err = f.querySelector('.og-err');
+  f.addEventListener('change', e => { if (e.target.name === 'og-end') f.querySelector('#og-bw').hidden = e.target.value !== 'bridge'; if (e.target.id === 'og-s' && !o.id) f.querySelector('#og-e').value = nextEp(e.target.value); });
+  const un = f.querySelector('[data-ogunmark]'); if (un) un.addEventListener('click', async () => { un.disabled = true; try { const r = await SITE().rpc('original_unmark', { p_post: id }); if (r.error) throw r.error; M.close(); toast('Removed from Originals. The post stays in the feed.'); origLoad(true); } catch (x) { un.disabled = false; err.textContent = 'Couldn’t remove it. Try again.'; } });
+  f.addEventListener('submit', async e => { e.preventDefault(); const b = f.querySelector('[type=submit]'), end = f.querySelector('[name="og-end"]:checked').value, d = f.querySelector('#og-d').value; b.disabled = true; err.textContent = '';
+    try { const r = await SITE().rpc('original_mark', { p_post: id, p_series: f.querySelector('#og-s').value, p_episode: +f.querySelector('#og-e').value, p_title: f.querySelector('#og-t').value.trim(), p_ending: end,
+        p_bridge: end === 'bridge' ? f.querySelector('#og-b').value : null, p_part2_at: d ? new Date(d + 'T12:00:00').toISOString() : null }); if (r.error) throw r.error;
+      M.close(); toast(o.id ? 'Original updated.' : 'It’s an Original now. It shows on the shelf at the top of For You.'); origLoad(true); try { fxPaint(); } catch (x) {} }
+    catch (x) { b.disabled = false; const m = String(x && x.message || ''); err.textContent = /duplicate|originals_series_ep/.test(m) ? 'That series already has this episode number.' : /not_team/.test(m) ? 'Only Caravan team video posts can be Originals.' : 'Couldn’t save. Check the fields and try again.'; } });
+  setTimeout(() => { const t = f.querySelector('#og-t'); if (t) t.focus(); }, 30);
+}
+async function origStats(opener) {
+  const M = origSheet('Originals · last 30 days', `<div class="rsv-body og-st"><p class="og-note">Loading…</p></div>`, opener), box = M.el.querySelector('.og-st');
+  try { const r = await SITE().rpc('originals_stats', { p_days: 30 }); if (r.error) throw r.error; const L = r.data || [];
+    if (!L.length) { box.innerHTML = '<p class="og-note">No episodes yet.</p>'; return; }
+    const pc = (a, b) => b ? Math.round(a / b * 100) + '%' : '—', per = (a, b) => b ? (a / b * 100).toFixed(1) : '—';
+    const rows = L.map(x => ({ ep: `${ORIG_SERIES[x.series] || x.series} ${x.episode}: ${x.title}`, hold: pc(x.hold3, x.viewers), comp: pc(x.completes, x.viewers), rw: x.viewers ? (x.plays / x.viewers).toFixed(2) : '—', rx: pc(x.reacts, x.viewers), ev: pc(x.every_time, x.reacts), sh: per(x.shares, x.viewers), ctr: x.ending === 'bridge' ? pc(x.chips, x.viewers) : 'n/a', exit: x.median_exit_s != null ? x.median_exit_s + ' s' : '—', v: x.viewers }));
+    const tsv = ['Episode | viewers | 3-s hold | completion | rewatch | reaction rate | "Every time" % | saves+shares per 100 | feature CTR | median exit second'].concat(rows.map(x => [x.ep, x.v, x.hold, x.comp, x.rw, x.rx, x.ev, x.sh, x.ctr, x.exit].join(' | '))).join('\n');
+    box.innerHTML = `<div class="og-tw"><table><thead><tr><th scope="col">Episode</th><th scope="col">Viewers</th><th scope="col">3-s hold</th><th scope="col">Completion</th><th scope="col">Rewatch</th><th scope="col">Reacted</th><th scope="col">“Every time”</th><th scope="col">Shares /100</th><th scope="col">Chip CTR</th><th scope="col">Median exit</th></tr></thead>
+      <tbody>${rows.map(x => `<tr><th scope="row">${esc(x.ep)}</th><td class="num">${x.v}</td><td class="num">${x.hold}</td><td class="num">${x.comp}</td><td class="num">${x.rw}</td><td class="num">${x.rx}</td><td class="num">${x.ev}</td><td class="num">${x.sh}</td><td class="num">${x.ctr}</td><td class="num">${x.exit}</td></tr>`).join('')}</tbody></table></div>
+      <p class="og-note">Saves aren’t counted for Originals yet; shares are. Median exit = how far people got when they left early.</p>
+      <div class="rsv-acts"><button type="button" class="fs-hint-ok" data-ogcopy>Copy for the Batch N+1 prompt</button></div>`;
+    box.querySelector('[data-ogcopy]').addEventListener('click', async () => { try { await navigator.clipboard.writeText(tsv); toast('Copied. Paste it into the Batch N+1 prompt.'); } catch (x) { toast('Couldn’t copy here. Select the table instead.'); } }); }
+  catch (x) { box.innerHTML = `<p class="og-note">${/not_team/.test(String(x && x.message)) ? 'Stats are for the Caravan team.' : 'Couldn’t load the numbers. Try again.'}</p>`; }
+}
+// bell: "a new episode is out" (from original_new notifications)
+function bnOrigItems(out) { if (!ORIG) return; (CV.notes || []).filter(n => n.type === 'original_new').slice(0, 10).forEach(n => { const p = n.payload || {};
+  out.push({ id: 'og:' + n.id, nid: n.id, kind: 'original', srvRead: !!n.read, title: 'New: Ep ' + (p.episode || '') + ' · ' + bnShort(p.title || '', 26), cue: (ORIG_SERIES[p.series] || 'Caravan Originals') + ' · ' + bnAgo(Date.parse(n.created_at)), at: Date.parse(n.created_at), now: Date.now() - Date.parse(n.created_at) < 864e5,
+    actions: [{ id: 'view', label: 'Watch', primary: true, href: '?og=' + encodeURIComponent(p.post_id || '') + '#feed' }] }); }); }
+try { const q = new URLSearchParams(location.search).get('og'); if (q && /^[0-9a-f-]{36}$/i.test(q)) ORIG.deep = q; } catch (x) {}
+setTimeout(() => origLoad(true), 2500); setInterval(() => { if (!document.hidden && typeof SP !== 'undefined' && SP.tab === 'feed') origLoad(); }, 150e3);
+window.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="?og="]'); if (!a) return; const id = (a.getAttribute('href').match(/og=([0-9a-f-]{36})/i) || [])[1]; if (!id) return;   // bell "Watch" opens the player in place
+  e.preventDefault(); e.stopPropagation(); try { bellClose(); } catch (x) {} if (origFind(id)) origOpen(id, null); else { ORIG.deep = id; origLoad(true); } }, true);
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
   return `<div class="wlbar"><label class="wl"><span>Write in</span><select data-wlsel="${ctx}" aria-label="Language to write in">${wlOptions(c, sugg)}</select></label>${ctx === 'msg' ? `<label class="wl"><span>Read in</span><select data-rdsel aria-label="Language you read messages in">${wlOptions(readLang(), sugg)}</select></label>` : ''}
     ${wlLatin(c) || ctx === 'msg' ? '' : `<button type="button" class="btn small ghost wlconv" data-wlconv="${ctx}">Convert to ${esc(wlNative(c))}</button>`}</div>
@@ -18512,7 +18730,7 @@ function cvJobStrip(j) {   // top of the role brief once applied
 async function cvNotesLoad(force) {
   const sb = typeof SITE === 'function' ? SITE() : null; if (!sb || !memberUid()) return;
   if (!force && Date.now() - CV.notesAt < 90e3) return; CV.notesAt = Date.now();
-  try { const r = await sb.from('system_notifications').select('id,type,payload,read,created_at').in('type', ['event_registered', 'job_applied', 'price_drop', 'bid', 'counter', 'offer_accepted', 'offer_declined']).order('created_at', { ascending: false }).limit(20);
+  try { const r = await sb.from('system_notifications').select('id,type,payload,read,created_at').in('type', ['event_registered', 'job_applied', 'price_drop', 'bid', 'counter', 'offer_accepted', 'offer_declined', 'original_new']).order('created_at', { ascending: false }).limit(20);
     if (!r.error) { CV.notes = r.data || []; const b = document.querySelector('[data-bell]'); if (b && !document.getElementById('bellp')) { const n = bellNew(), sp = b.classList.contains('sp-ib'); let bd = b.querySelector('.badge, .sp-badge'); if (n && !bd) { bd = document.createElement('span'); bd.className = sp ? 'sp-badge num' : 'badge'; b.appendChild(bd); } if (bd) { if (n) bd.textContent = n; else bd.remove(); } b.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' new' : '')); } bnBadge(); } } catch (x) {}
 }
 const cvUnread = () => (CV.notes || []).filter(n => !n.read).length;
@@ -19782,7 +20000,7 @@ function jb3Counts() { const m = jb3$('[data-jb3vc="mine"]'), s = jb3$('[data-jb
 // The jobs view can redraw the whole pane (resize, tab switch), so the bar is re-found whenever the DOM changes.
 let JB3_RO = null, JB3_BAR = null;
 function jb3PillsWatch() {
-  const bar = document.getElementById('jb3-pills'); if (bar === JB3_BAR) return; JB3_BAR = bar;
+  const bar = document.getElementById('jb3-pills'); try { jstripWatch(); } catch (x) {} if (bar === JB3_BAR) return; JB3_BAR = bar;
   if (JB3_RO) JB3_RO.disconnect();
   const set = () => document.documentElement.style.setProperty('--jb3-pills-h', (bar && bar.isConnected ? Math.ceil(bar.getBoundingClientRect().height) : 0) + 'px');
   set(); if (bar && 'ResizeObserver' in window) { JB3_RO = new ResizeObserver(set); JB3_RO.observe(bar); }
@@ -21114,7 +21332,7 @@ function fxView() {
   const me = S.account && S.account.name || 'You';
   const tabs = `<div class="fx-tabs" role="tablist" aria-label="Feed">${[['discover', 'Discover'], ['foryou', 'For You'], ['following', 'Following'], ['live', 'Live']].map(t => `<button type="button" role="tab" data-fxtab="${t[0]}" aria-selected="${FX.tab === t[0]}">${t[1]}</button>`).join('')}</div>`
     + `<button type="button" class="fx-newpost" data-fxnew="photo" aria-label="Create a post" title="Create a post">${spSvg('plus', 18)}<span>Post</span></button>`;   // Pass 180
-  if (FX.tab === 'discover') { setTimeout(dfdMount, 0); return `<div class="sp-view spf fx fx-disc"><div class="sp-scroll spf-scroll"><div class="disc-wrap">${feedLangBar()}<div class="fx-tabrow">${tabs}</div>${discView()}</div></div></div>`; }   // Pass 157 → Pass 200
+  if (FX.tab === 'discover') { setTimeout(dfdMount, 0); return `<div class="sp-view spf fx fx-disc"><div class="sp-scroll spf-scroll"><div class="disc-wrap">${feedLangBar()}<div class="fx-tabrow">${tabs}</div><div id="og-shelf">${typeof origShelf === 'function' ? origShelf() : ''}</div>${discView()}</div></div></div>`; }   // Pass 157 → Pass 200
   return `<div class="sp-view spf fx"><div class="sp-scroll spf-scroll"><div class="fx-col">
     ${feedLangBar()}<div class="fx-tabrow">${tabs}</div>
     <div id="fx-pulse">${fxPulse()}</div>
@@ -21126,7 +21344,7 @@ function fxView() {
       ${FX_INT.map(t => `<button type="button" data-fxint="${t[0]}" aria-pressed="${FX.interest === t[0]}">${t[1]}</button>`).join('')}
       <span class="fx-sep" aria-hidden="true"></span>
       ${[['nearby', 'Nearby'], ['city', 'My city'], ['all', 'Everywhere']].map(s => `<button type="button" class="fx-sc" data-fxscope="${s[0]}" aria-pressed="${FX.scope === s[0]}">${s[1]}</button>`).join('')}</div>
-    <div class="fx-list" id="fx-list">${fxListHtml()}</div></div>
+    ${FX.tab === 'foryou' ? `<div id="og-shelf">${typeof origShelf === 'function' ? origShelf() : ''}</div>` : ''}<div class="fx-list" id="fx-list">${fxListHtml()}</div></div>
     <aside class="fx-rail" id="fx-rail" aria-label="Faces of Caravan">${fxRail()}</aside></div></div>`;
 }
 function fxListHtml() {
@@ -21268,7 +21486,7 @@ function fxCard(p, preview) {
       <button type="button" class="fx-a" data-fxcm="${id}" aria-label="Comments${p.comments ? ', ' + p.comments : ''}">${gIc('chat')}${spCountTxt(p.comments)}</button>
       <button type="button" class="fx-a" data-fxshare="${id}" aria-label="Share">${gIc('share')}</button>
       <button type="button" class="fx-a sv" data-fxsave="${id}" aria-pressed="${!!fxStore('saves', {})[p.id]}" aria-label="Save">${gIc('save')}</button></div>`}
-    ${p.prompt_tag ? `<p class="fx-story">${spSvg('message-circle', 13)}<span>${esc(p.prompt_tag)}</span></p>` : ''}
+    ${preview ? '' : origTag(p) + origTeamBtn(p)}${p.prompt_tag ? `<p class="fx-story">${spSvg('message-circle', 13)}<span>${esc(p.prompt_tag)}</span></p>` : ''}
     ${pills ? `<p class="fx-pills2">${pills}</p>` : ''}
     ${p.body ? `<p class="fx-cap${open ? ' open' : ''}" dir="auto"><b>${esc(firstName(name))}</b> <span class="fx-body">${esc(p.body)}</span></p>${long && !open && !preview ? `<button type="button" class="fx-more" data-fxmore="${id}">more</button>` : ''}` : ''}
   </article>`;

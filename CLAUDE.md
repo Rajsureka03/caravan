@@ -920,3 +920,19 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - bnClear(id) is the one path: 'bnGone' (key id@noteId, 30 days) + bnMarkRead + mark_notifications_read for server notes; chats clear by marking the thread read (S.seen) so the next message shows. Never declines a request.
 - bnBadge(): every [data-bell] gets the unread count (hidden at 0, 99+), aria-label "Notifications, N unread"; called from bnPaint, bnLoad, cvNotesLoad, bellClose. The badge now stays visible while the panel is open and updates live; closing marks shown rows read.
 - CSS: 99 z's -notif-swipe.css. Test: ~/t/t239.py.
+
+## Pass 240 (Dec 8, 2026, Raj): Job Application View — pill strip scrolls left-right, application body locked
+- jstBar now renders `.jb3-pills` (sticky shell, Pass 196) > `.jb3-strip` (the only horizontal scroller: one row, nowrap, overflow-x auto, overscroll-behavior-x contain, touch-action pan-x pan-y, hidden scrollbar, edge-fade masks via .over/.at-start/.at-end). The status popover (.jst-pop) is a sibling of the strip so it's never clipped; on desktop jstripSync keeps it under the status button, ≤560px it's the fixed bottom sheet as before.
+- jstPaint keeps the strip's scrollLeft across repaints. jstripSync (scroll / ResizeObserver, wired from jb3PillsWatch → jstripWatch) toggles classes and makes the strip a focusable region only when it overflows (← → Home End); focusing a pill scrolls it into view.
+- Long pill labels: `.jpl-t` ellipsis at min(78vw, 300px) with full text in title. Missing ladder value → that pill is simply absent.
+- Application body: #jb3-pane overflow-x hidden; .jb3-ph/.jb3-body overflow-x clip, min-width 0, overflow-wrap anywhere; media max-width 100%; pre wraps; tables fixed layout; action/kit/toolbars wrap.
+- CSS: 100 z's -job-strip.css. Test: ~/t/t240.py (1280 / 375 / 320: pane scrollWidth = clientWidth, strip 1 row, scrolls, keyboard, popover).
+
+## Pass 241 (Dec 8, 2026, overnight, Raj): Caravan Originals in the Feed (built, NOT published; needs sql/241_originals.sql)
+- Design: Claude Doc "Caravan Feed: 3D Comedy Shorts System" (https://claude.ai/artifact/Kp31TJZAsuEQmFoe7y3ebt).
+- An Original = a team video post (feed_posts) marked in `originals` (series, episode, title, ending twist/callback/bridge, bridge deals/market/subleases/events, part2_at). No sample episodes: shelf hidden until real episodes exist (team sees an empty-state hint).
+- Client (module before wlBar, `var ORIG` so early renders don't hit a TDZ): shelf `#og-shelf` on Discover + For You (series cards, "N new"); player `#ogp` (dialog, focus trap, Esc, ↑/↓ episodes): autoplay muted + sound toggle (`ogSound`), progress bar, "Did this happen to you?" at 80% → original_react → live split, Bridge chip at 70% (deals→#food, market→#market, subleases→SP.mkc='free' + #market, events→#events), end: Next up 3-s countdown (reduced motion: button only) / Part 2 card + Remind me (original_remind) / seamless loop. Share link ?og=<id>#feed (deep link opens the player); "Your version?" → the post's comments; feed cards get a "Caravan Originals · Series · Ep N" tag.
+- Team: "Make it an Original" / "Edit Original" on own video posts (original_mark / original_unmark); "Stats" on the shelf → originals_stats (viewers, 3-s hold, completion, rewatch, reacted, "Every time", shares/100, chip CTR, median exit) + "Copy for the Batch N+1 prompt".
+- Metrics: feed_log_interaction with feed_item_id 'og:<id>' and actions og_view/og_3s/og_complete/og_loop/og_share/og_chip/og_remind/og_next + 'dwell' on early exit (sql/241 widens the action check).
+- Bell: original_new notifications (trigger on originals insert → everyone who tapped Remind me for that series; one-shot) → "New: Ep N · title" · Watch (opens the player in place).
+- CSS: 101 z's -originals.css. Tests: ~/t/t241.py, t241b.py (mocked RPCs + a 4-s webm).
