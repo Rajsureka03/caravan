@@ -1,0 +1,57 @@
+/* Pass 236 (Dec 8, 2026, Raj): in-platform themes (html[data-skin|data-acc|data-dens], set by caravanSkin in <head>) */
+:root { --acc:#212529; --on-acc:#FFFFFF; }
+html[data-acc="blue"]   { --acc:#1D4ED8; --on-acc:#FFFFFF; }
+html[data-acc="teal"]   { --acc:#0F766E; --on-acc:#FFFFFF; }
+html[data-acc="rose"]   { --acc:#BE123C; --on-acc:#FFFFFF; }
+html[data-acc="amber"]  { --acc:#B45309; --on-acc:#FFFFFF; }
+html[data-acc="violet"] { --acc:#6D28D9; --on-acc:#FFFFFF; }
+html[data-look="contrast"] { --acc:#111111; --on-acc:#FFFFFF; }
+
+/* primary actions on the light app follow the accent (the dark bell / sign-up keep their white buttons) */
+html body :is(.cm-save, .iv-btn, .mks-post, .jst-save, .fc-btn.pri, .sp-cta):not(#_x):not(#_y) { background:var(--acc) !important; color:var(--on-acc) !important; border-color:var(--acc) !important; }
+html body :is(.cm-save, .iv-btn, .mks-post, .jst-save, .fc-btn.pri, .sp-cta):not(#_x):not(#_y) * { color:var(--on-acc) !important; }
+html body .sj-on :is(.sp-cta):not(#_x):not(#_y), html.sj-on body .sp-cta:not(#_x):not(#_y) { background:#F8FAFC !important; color:#0B0B0D !important; border-color:#CBD5E1 !important; }
+html.sj-on body .sp-cta:not(#_x):not(#_y) * { color:#0B0B0D !important; }
+html body .iv-btn.done:not(#_x):not(#_y) { background:#DCFCE7 !important; color:#14532D !important; border-color:#DCFCE7 !important; }
+html body .evf-seg input:checked + span:not(#_x) { background:var(--acc) !important; color:var(--on-acc) !important; border-color:var(--acc) !important; }
+html body .pb.open:not(#_x) { border-color:var(--acc) !important; }
+html body :is(button, a, input, select, textarea, [tabindex]):focus-visible { outline-color:var(--acc); }
+html[data-acc]:not([data-acc="default"]) body :is(.rd-link, .cm-link, .mks-del, .pb-undo-b):not(#_x) { color:var(--acc) !important; }
+
+/* Warm Daylight: cream page, white cards */
+html[data-look="warm"] body:not(#_x), html[data-look="warm"] body :is(.sp-main, #sp-view, .sp-scroll, .sp-top, .dfd-bar, .pf-tabs, .sp-view):not(#_x):not(#_y) { background-color:#FBF6EE !important; }
+html[data-look="warm"] body :is(.fc, .sheet, .pb, .cf-card, .fx-card, .dfd-card, .disc-card):not(#_x):not(#_y) { border-color:#E7DFD3 !important; }
+
+/* Midnight and High Contrast: the light app drawn dark; photos, video, maps tiles and embeds keep their real colours */
+html[data-look="midnight"] { filter:invert(1) hue-rotate(180deg); background:#FFFFFF; }
+html[data-look="contrast"] { filter:invert(1) hue-rotate(180deg) contrast(1.35); background:#FFFFFF; }
+html:is([data-look="midnight"], [data-look="contrast"]) :is(img, video, iframe, picture, canvas, .fc-media, .dfd-img, .fc-food-img, .stk-media, [data-noinvert]) { filter:invert(1) hue-rotate(180deg); }
+html:is([data-look="midnight"], [data-look="contrast"]) :is(.fc-media, .stk-media, picture) :is(img, video, canvas) { filter:none; }
+html[data-look="contrast"] body :is(.fc, .sheet, .pb, .cf-card, .fx-card, .dfd-card, .bn-r, input, select, textarea):not(#_x) { border-color:#52525B !important; }
+
+/* Compact density */
+html[data-dens="compact"] body .fc:not(#_x) { padding-top:10px !important; padding-bottom:10px !important; }
+html[data-dens="compact"] body .pb-h:not(#_x) { min-height:48px; }
+html[data-dens="compact"] body .pb-t:not(#_x) { padding-top:8px; padding-bottom:8px; }
+html[data-dens="compact"] body .bn-r:not(#_x) { padding-top:6px; padding-bottom:6px; }
+html[data-dens="compact"] body .sp-rows:not(#_x) { gap:8px !important; }
+
+/* the theme picker */
+.sk-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; margin:4px 0 14px; }
+.sk-card { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:12px; border-radius:12px; border:1.5px solid rgba(100,116,139,.45); background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.sk-card[aria-checked="true"] { border-color:var(--acc); box-shadow:0 0 0 1px var(--acc) inset; }
+.sk-card b { font-size:.875rem; } .sk-card small { font-size:.75rem; opacity:.75; }
+.sk-ck { position:absolute; top:8px; right:10px; font-weight:800; color:var(--acc); }
+.sk-sw { display:flex; gap:4px; margin-bottom:4px; }
+.sk-sw i { width:22px; height:22px; border-radius:6px; border:1px solid rgba(100,116,139,.4); }
+.sk-crisp .sk-sw i:nth-child(1) { background:#F8F9FA; } .sk-crisp .sk-sw i:nth-child(2) { background:#FFFFFF; } .sk-crisp .sk-sw i:nth-child(3) { background:#212529; }
+.sk-warm .sk-sw i:nth-child(1) { background:#FBF6EE; } .sk-warm .sk-sw i:nth-child(2) { background:#FFFFFF; } .sk-warm .sk-sw i:nth-child(3) { background:#1C1917; }
+.sk-midnight .sk-sw i:nth-child(1) { background:#07080A; } .sk-midnight .sk-sw i:nth-child(2) { background:#1C1C1E; } .sk-midnight .sk-sw i:nth-child(3) { background:#F2F2F7; }
+.sk-contrast .sk-sw i:nth-child(1) { background:#000000; } .sk-contrast .sk-sw i:nth-child(2) { background:#000000; border-color:#FFFFFF; } .sk-contrast .sk-sw i:nth-child(3) { background:#FFFFFF; }
+.sk-device .sk-sw i:nth-child(1) { background:#FFFFFF; } .sk-device .sk-sw i:nth-child(2) { background:linear-gradient(90deg,#FFFFFF 50%,#1C1C1E 50%); } .sk-device .sk-sw i:nth-child(3) { background:#1C1C1E; }
+html:is([data-look="midnight"], [data-look="contrast"]) .sk-sw i { filter:invert(1) hue-rotate(180deg); }
+.sk-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.pb-hx .pb-t { cursor:default; }
+@media (prefers-reduced-motion:no-preference) { html { transition:filter .2s ease; } }
+html body .prof-theme:not(#_x):not(#_y) { display:block !important; }
+html body .prof-theme > .seg:not(#_x) { display:none !important; }

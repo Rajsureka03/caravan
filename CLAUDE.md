@@ -897,3 +897,10 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - Settings order: Communication, Invitations, Feed (switch Off also sets fxNet.mode 'off', On restores prevMode), Arrival alerts, Feed topics, Event accounts (default Off), Face ID, Appearance (no switch), Account (no switch). Profile: Your details (Required), Phone number, Messaging apps; Passport and University tabs each one row. All optional Off → "Turn on a section to show it here."
 - The block's own header (cm-head / mini-h / first h2) is hidden inside the row. pfLayout's #nt-pf observer no longer pulls it out of its row. "Add your phone" deep links turn Phone on and open it.
 - CSS: redesign/99 + 96 z's -profile-blocks.css.
+
+## Pass 236 (Dec 8, 2026, Raj): profile details uncollapsed + in-platform themes (doc: "Caravan Settings & Profile …", new sections)
+- PB_DEFS `x: true` (Your details, Passport, University) = always expanded, no chevron (switch still hides Passport/University). Phone and Messaging apps stay accordions.
+- Settings › Appearance (`skinPicker`): 5 presets — Crisp Light (default, today's look), Warm Daylight (cream page), Midnight and High Contrast (the light app inverted: `html[data-look] { filter: invert(1) hue-rotate(180deg) [contrast(1.35)] }`, photos/video/iframes/canvas re-inverted), Match device (prefers-color-scheme, live). Accent dropdown Graphite/Blue/Teal/Rose/Amber/Violet (`--acc`, all ≥4.5:1 with white) for primary buttons (.cm-save .iv-btn .mks-post .jst-save .fc-btn.pri .sp-cta), selected states, focus; Density Comfortable/Compact.
+- Head script `window.caravanSkin` (key caravan2.look; html data-look / data-acc / data-dens) — NOT data-skin / caravan2.skin, which belong to the older skin system (skinApply, 99-skins.css, 99d-ios.css). Unknown saved preset → Crisp.
+- Fixed: primary buttons from Passes 231/232 (.cm-save, .iv-btn, .mks-post) were near-white on the light page; now the accent (default #212529, white text). The Appearance card (.prof-theme) was display:none from an older light-only CSS; shown again inside its row.
+- CSS: redesign/99 + 97 z's -themes.css.

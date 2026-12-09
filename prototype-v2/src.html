@@ -28,6 +28,12 @@ apply();if(m&&m.addEventListener)m.addEventListener('change',apply);
 window.caravanTheme={get:pref,set:function(v){try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}apply()}};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-themeset]');if(!b)return;var v=b.getAttribute('data-themeset');window.caravanTheme.set(v);
 document.querySelectorAll('[data-themeset]').forEach(function(x){x.setAttribute('aria-pressed',String(x.getAttribute('data-themeset')===v))})});})();</script>
+<script>/* Pass 236 (Dec 8, 2026, Raj): in-platform themes. caravan2.look = {skin, accent, density}; applied before styles. */
+(function(){var K='caravan2.look',SK=['crisp','warm','midnight','contrast','device'],AC=['default','blue','teal','rose','amber','violet'],m=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
+function get(){var v={};try{v=JSON.parse(localStorage.getItem(K))||{}}catch(e){}return{skin:SK.indexOf(v.skin)>=0?v.skin:'crisp',accent:AC.indexOf(v.accent)>=0?v.accent:'default',density:v.density==='compact'?'compact':'comfortable'}}
+function apply(){var v=get(),r=document.documentElement,s=v.skin==='device'?(m&&m.matches?'midnight':'crisp'):v.skin;r.setAttribute('data-look',s);r.setAttribute('data-acc',v.accent);r.setAttribute('data-dens',v.density)}
+apply();if(m&&m.addEventListener)m.addEventListener('change',apply);
+window.caravanSkin={get:get,set:function(p){var v=get();for(var k in p)v[k]=p[k];try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}apply()}};})();</script>
 <style>
 :root{
   --blue:#1F3D8C; --blue-deep:#142A66; --blue-ink:#0E1F4D;
@@ -3589,7 +3595,7 @@ function profile() {
     </form>
   ${inviteSection()}
   ${(() => { const t = window.caravanTheme ? caravanTheme.get() : 'light'; return `<section class="sheet prof-theme" aria-labelledby="pt-h"><div class="mini-h"><h2 id="pt-h">Appearance</h2></div>
-    <div class="seg" role="group" aria-label="Appearance">${[['light', 'Light'], ['dark', 'Dark']].map(o => `<button type="button" data-themeset="${o[0]}" aria-pressed="${t === o[0]}">${o[1]}</button>`).join('')}</div></section>`; })()}
+    ${skinPicker()}</section>`; })()}
   ${cfProfRow()}
   <!-- Nov 25, 2026 (Raj): Student ID, My resume and Privacy & safety removed from the profile -->
   ${blockedSection()}
@@ -10255,22 +10261,24 @@ const PB_DEFS = [
   { id: 'topics', page: 'settings', sel: '.cf-prof', name: 'Feed topics', sum: 'Pinned and muted topics', t: 'switch', on: true },
   { id: 'events', page: 'settings', sel: '#er-sec', name: 'Event accounts', sum: 'Eventbrite · Meetup · campus', t: 'switch', on: false },
   { id: 'faceid', page: 'settings', sel: '#pk-sec', name: 'Face ID sign-in', sum: 'Sign in with Face ID', t: 'switch', on: true },
-  { id: 'theme', page: 'settings', sel: '.prof-theme', name: 'Appearance', sum: 'Theme', t: 'none', on: true },
+  { id: 'theme', page: 'settings', sel: '.prof-theme', name: 'Appearance', sum: 'Theme · accent · density', t: 'none', on: true },
   { id: 'account', page: 'settings', sel: '.sp-prof-acct', name: 'Account', sum: 'Email · Log out', t: 'none', on: true },
-  { id: 'details', page: 'profile', sel: '.pf-rows', name: 'Your details', sum: 'Name · about · languages', t: 'locked', on: true },
+  { id: 'details', page: 'profile', sel: '.pf-rows', name: 'Your details', sum: 'Name · about · languages', t: 'locked', on: true, x: true },
   { id: 'phone', page: 'profile', sel: '#nt-pf', name: 'Phone number', sum: 'For texts and sign-in', t: 'switch', on: true },
   { id: 'msg', page: 'profile', sel: '#msgi-sec', name: 'Messaging apps', sum: 'WhatsApp · iMessage links', t: 'switch', on: true },
-  { id: 'passport', page: 'passport', sel: '#pfp-passport section.ppw', name: 'Passport', sum: 'Stamps and badges', t: 'switch', on: true },
-  { id: 'uni', page: 'uni', sel: '#pfu-sec', name: 'University', sum: 'Your school', t: 'switch', on: true }
+  { id: 'passport', page: 'passport', sel: '#pfp-passport section.ppw', name: 'Passport', sum: 'Stamps and badges', t: 'switch', on: true, x: true },
+  { id: 'uni', page: 'uni', sel: '#pfu-sec', name: 'University', sum: 'Your school', t: 'switch', on: true, x: true }
 ];
 const PBK = { open: {}, undo: {}, t: 0 };
 const pbState = () => Object.assign({ on: {}, v: 1 }, store.get('pfBlocks', {}));
 const pbOn = d => { if (d.t !== 'switch') return true; const v = pbState().on[d.id]; return v == null ? d.on : !!v; };
 const PB_CHEV = '<svg class="lucide pb-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 function pbHead(d) {
-  const on = pbOn(d), open = on && PBK.open[d.page] === d.id;
+  const on = pbOn(d), open = on && (d.x || PBK.open[d.page] === d.id);
   const sw = d.t === 'switch' ? `<label class="pb-sw"><span class="sr">Show ${esc(d.name)}</span><input type="checkbox" role="switch" data-pbsw="${d.id}"${on ? ' checked' : ''}><span class="pb-track" aria-hidden="true"></span></label>`
     : d.t === 'locked' ? '<span class="pb-req">Required</span>' : '';
+  if (d.x) return `<div class="pb-h pb-hx"><div class="pb-t"><span class="pb-n">${esc(d.name)}${on ? '' : '<span class="sr">, off</span>'}</span>${on ? `<span class="pb-s">${esc(d.sum)}</span>` : ''}</div>${sw}</div>`
+    + (PBK.undo[d.id] ? `<p class="pb-undo" role="status">Hidden. <button type="button" class="pb-undo-b" data-pbundo="${d.id}">Undo</button></p>` : '');   // Pass 236: always expanded, no chevron
   return `<div class="pb-h"><button type="button" class="pb-t" data-pbt="${d.id}" aria-expanded="${open}" aria-controls="pb-b-${d.id}"${on ? '' : ' aria-disabled="true"'}><span class="pb-n">${esc(d.name)}${on ? '' : '<span class="sr">, off</span>'}</span>${on ? `<span class="pb-s">${esc(d.sum)}</span>` : ''}</button>${sw}${on ? PB_CHEV : ''}</div>
     ${PBK.undo[d.id] ? `<p class="pb-undo" role="status">Hidden. <button type="button" class="pb-undo-b" data-pbundo="${d.id}">Undo</button></p>` : ''}`;
 }
@@ -10285,7 +10293,7 @@ function pbWrapOne(d) {
 }
 function pbSync(d) {
   const sec = document.querySelector(`[data-pb="${d.id}"]`); if (!sec) return;
-  const on = pbOn(d), open = on && PBK.open[d.page] === d.id, b = sec.querySelector('.pb-b');
+  const on = pbOn(d), open = on && (d.x || PBK.open[d.page] === d.id), b = sec.querySelector('.pb-b');
   sec.querySelector('.pb-hw').innerHTML = pbHead(d); sec.classList.toggle('off', !on); sec.classList.toggle('open', open); b.hidden = !open;
   if (['profile', 'settings'].indexOf(d.page) >= 0) { const page = document.getElementById('pfp-' + d.page); if (page) { const any = PB_DEFS.some(x => x.page === d.page && x.t === 'switch' && pbOn(x) && document.querySelector(`[data-pb="${x.id}"]`));
     let e = page.querySelector('.pb-empty'); if (!any && d.page === 'profile') { if (!e) page.insertAdjacentHTML('beforeend', '<p class="pb-empty">Turn on a section to show it here.</p>'); } else if (e) e.remove(); } }
@@ -10301,7 +10309,7 @@ function pbScan() {
 function pbSet(id, on, openIt) {
   const d = PB_DEFS.find(x => x.id === id); if (!d) return; const st = pbState(); st.on[id] = !!on; store.set('pfBlocks', st);
   if (id === 'fxn') { const pr = fxnPrefs(); if (!on) { if (pr.mode !== 'off') pr.prevMode = pr.mode; pr.mode = 'off'; } else pr.mode = pr.prevMode && pr.prevMode !== 'off' ? pr.prevMode : 'balanced'; store.set('fxNet', pr); const s2 = document.getElementById('fxn-mode'); if (s2) s2.value = pr.mode; }
-  if (on && openIt !== false) PBK.open[d.page] = id; else if (!on && PBK.open[d.page] === id) PBK.open[d.page] = null;
+  if (on && openIt !== false && !d.x) PBK.open[d.page] = id; else if (!on && PBK.open[d.page] === id) PBK.open[d.page] = null;
   if (!on) { clearTimeout(PBK.undo[id]); PBK.undo[id] = setTimeout(() => { delete PBK.undo[id]; pbSync(d); }, 5000); } else { clearTimeout(PBK.undo[id]); delete PBK.undo[id]; }
   PB_DEFS.filter(x => x.page === d.page).forEach(pbSync);
   const f = document.querySelector(`[data-pbsw="${id}"]`) || document.querySelector(`[data-pbt="${id}"]`); if (f) f.focus({ preventScroll: true });
@@ -10317,6 +10325,19 @@ document.addEventListener('click', e => {
   if (t.hasAttribute('data-pbreset')) { store.set('pfBlocks', { on: {}, v: 1 }); const pr = fxnPrefs(); if (pr.mode === 'off' && pr.prevMode) { pr.mode = pr.prevMode; store.set('fxNet', pr); } PBK.open = {}; PB_DEFS.forEach(pbSync); toast('Layout reset.'); }
 }, true);
 document.addEventListener('change', e => { const t = e.target; if (t && t.matches && t.matches('[data-pbsw]')) pbSet(t.dataset.pbsw, t.checked); });
+// ===== Pass 236 (Dec 8, 2026, Raj): Settings › Appearance — themes, accent, density (head script: window.caravanSkin) =====
+const SKIN_SET = [['crisp', 'Crisp Light', 'White cards, cool grey'], ['warm', 'Warm Daylight', 'Cream page, softer light'], ['midnight', 'Midnight', 'Dark, low glare'], ['contrast', 'High Contrast', 'Black, bright text and borders'], ['device', 'Match device', 'Light by day, dark at night']];
+const SKIN_ACC = [['default', 'Graphite'], ['blue', 'Blue'], ['teal', 'Teal'], ['rose', 'Rose'], ['amber', 'Amber'], ['violet', 'Violet']];
+function skinPicker() {
+  const v = window.caravanSkin ? caravanSkin.get() : { skin: 'crisp', accent: 'default', density: 'comfortable' };
+  return `<div class="sk-grid" role="radiogroup" aria-label="Theme">${SKIN_SET.map(([k, n, d]) => `<button type="button" class="sk-card sk-${k}" role="radio" aria-checked="${v.skin === k}" data-lk="${k}"><span class="sk-sw" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(n)}</b><small>${esc(d)}</small>${v.skin === k ? '<span class="sk-ck" aria-hidden="true">✓</span>' : ''}</button>`).join('')}</div>
+    <div class="sk-row"><label class="cm-f" for="sk-acc">Accent<select id="sk-acc" data-skacc>${SKIN_ACC.map(([k, n]) => `<option value="${k}"${v.accent === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="cm-f" for="sk-den">Density<select id="sk-den" data-skden><option value="comfortable"${v.density === 'comfortable' ? ' selected' : ''}>Comfortable</option><option value="compact"${v.density === 'compact' ? ' selected' : ''}>Compact</option></select></label></div>`;
+}
+function skinRepaint(focusSel) { document.querySelectorAll('.prof-theme').forEach(sec => { const old = sec.querySelector('.sk-grid'); if (!old) return; const row = sec.querySelector('.sk-row'); const t = document.createElement('div'); t.innerHTML = skinPicker(); old.replaceWith(t.children[0]); if (row) row.replaceWith(t.children[0]); }); const f = focusSel && document.querySelector(focusSel); if (f) f.focus({ preventScroll: true }); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.sk-card[data-lk]'); if (!b || !window.caravanSkin) return; e.preventDefault(); caravanSkin.set({ skin: b.dataset.lk }); skinRepaint(`.sk-card[data-lk="${b.dataset.lk}"]`); toast('Theme: ' + (SKIN_SET.find(x => x[0] === b.dataset.lk) || [, ''])[1] + '.'); });
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.matches || !window.caravanSkin) return; if (t.matches('[data-skacc]')) caravanSkin.set({ accent: t.value }); if (t.matches('[data-skden]')) caravanSkin.set({ density: t.value }); });
+document.addEventListener('keydown', e => { const b = e.target.closest && e.target.closest('.sk-card'); if (!b || ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].indexOf(e.key) < 0) return; e.preventDefault(); const L = [...b.parentElement.querySelectorAll('.sk-card')], i = L.indexOf(b), n = L.at((i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1)) % L.length); n.click(); });
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
   return `<div class="wlbar"><label class="wl"><span>Write in</span><select data-wlsel="${ctx}" aria-label="Language to write in">${wlOptions(c, sugg)}</select></label>${ctx === 'msg' ? `<label class="wl"><span>Read in</span><select data-rdsel aria-label="Language you read messages in">${wlOptions(readLang(), sugg)}</select></label>` : ''}
     ${wlLatin(c) || ctx === 'msg' ? '' : `<button type="button" class="btn small ghost wlconv" data-wlconv="${ctx}">Convert to ${esc(wlNative(c))}</button>`}</div>
