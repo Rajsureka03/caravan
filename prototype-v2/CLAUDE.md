@@ -589,3 +589,7 @@
 ## Pass 260 — Events nav, Meetup-style (step 1 of 5)
 - Header is now: title · one search row (search + "📍 city" + calendar icon toggle data-ev3mode + "+") · one chip row (For you, Registered n, Invites, Hangouts, Study, Sports, Campus, Nightlife; Registered = data-ev3chip="mine" → EV3.view mine) · small centered "This week" pill (28 px, .ev3-wkp) that opens the 7-day strip. The For you / Registered / Calendar segmented bar is gone. Calendar view swaps the chips for the dropdown filters.
 - CSS 99 + 114 z's -events-nav.css. Test ~/t/t260.py. Backup src-pre260.html.
+
+## Pass 261 — Registered events as a swipeable row (step 2 of 5)
+- ev3PlansRow / ev3PlanCard: your registered/RSVP'd upcoming events (ev3Mine) in a horizontal scroll-snap row; status pill (Going / Verified / Self-reported / Pending), title, when, where, "N going on Caravan" (real RSVP count, Caravan events only), View (opens details) + Directions. Arrow buttons on mouse screens (data-ev3pg), hidden on touch. Shown as "Your plans" at the top of For you and as the whole Registered view (empty state → "Find something for you").
+- CSS appended to -events-nav.css. Test ~/t/t261.py (seeds xrLocal). Backup src-pre261.html.

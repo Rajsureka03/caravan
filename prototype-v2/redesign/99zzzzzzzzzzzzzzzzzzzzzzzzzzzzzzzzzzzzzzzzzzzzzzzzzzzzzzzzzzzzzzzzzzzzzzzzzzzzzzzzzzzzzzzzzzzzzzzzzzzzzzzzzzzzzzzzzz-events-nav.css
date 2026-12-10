@@ -14,3 +14,21 @@
 .ev3-wkp[aria-expanded="true"] { background:#0B0B0D; border-color:#0B0B0D; color:#fff; }
 .ev3-wkp[aria-expanded="true"] svg:last-child { transform:rotate(180deg); }
 .ev3 .ev3-mode { display:none; }
+/* Pass 261 — swipeable registered events */
+.ev3-plans { padding:12px 0 4px 14px; }
+.ev3-ph { display:flex; align-items:center; justify-content:space-between; padding-right:14px; margin-bottom:8px; }
+.ev3-ph h2 { margin:0; font-size:.8125rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#374151; }
+.ev3-pnav { display:flex; gap:6px; } .ev3-ib.sm { width:32px; height:32px; } .ev3-ib.sm svg { transform:rotate(90deg); } .ev3-ib.sm.nx svg { transform:rotate(-90deg); }
+@media (hover:none) { .ev3-pnav { display:none; } }
+.ev3-prow { list-style:none; margin:0; padding:2px 14px 10px 0; display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-left:0; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+.ev3-prow::-webkit-scrollbar { display:none; }
+.ev3-prow:focus-visible { outline:2px solid #0B0B0D; outline-offset:2px; border-radius:12px; }
+.ev3-pc { flex:0 0 min(78%, 280px); scroll-snap-align:start; display:flex; flex-direction:column; gap:5px; padding:14px; border:1px solid var(--line, #E5E7EB); border-radius:16px; background:#fff; }
+.ev3-pc.on { border-color:#0B0B0D; }
+.ev3-pc-k { align-self:flex-start; font-size:.6875rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#ECFDF5; color:#065F46; }
+.ev3-pc-k.need { background:#FFFBEB; color:#92400E; } .ev3-pc-k.int { background:#EEF2FF; color:#3730A3; }
+.ev3-pc-t { font-size:.9375rem; line-height:1.3; color:#0B0B0D; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.ev3-pc-m { display:flex; align-items:center; gap:6px; font-size:.8125rem; color:#4B5563; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ev3-pc-a { display:flex; gap:8px; margin-top:6px; } .ev3-pc-a .ev3-qb { text-decoration:none; display:inline-flex; align-items:center; }
+.ev3-hint { margin:0; padding:0 14px 14px; font-size:.75rem; color:#6B7280; }
+@media (prefers-reduced-motion: reduce) { .ev3-prow { scroll-behavior:auto; } }

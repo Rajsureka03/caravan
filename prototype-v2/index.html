@@ -17241,6 +17241,24 @@ html body #pk-sec .pk-rm { flex:none; white-space:nowrap; }
 .ev3-wkp[aria-expanded="true"] { background:#0B0B0D; border-color:#0B0B0D; color:#fff; }
 .ev3-wkp[aria-expanded="true"] svg:last-child { transform:rotate(180deg); }
 .ev3 .ev3-mode { display:none; }
+/* Pass 261 — swipeable registered events */
+.ev3-plans { padding:12px 0 4px 14px; }
+.ev3-ph { display:flex; align-items:center; justify-content:space-between; padding-right:14px; margin-bottom:8px; }
+.ev3-ph h2 { margin:0; font-size:.8125rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#374151; }
+.ev3-pnav { display:flex; gap:6px; } .ev3-ib.sm { width:32px; height:32px; } .ev3-ib.sm svg { transform:rotate(90deg); } .ev3-ib.sm.nx svg { transform:rotate(-90deg); }
+@media (hover:none) { .ev3-pnav { display:none; } }
+.ev3-prow { list-style:none; margin:0; padding:2px 14px 10px 0; display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-left:0; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+.ev3-prow::-webkit-scrollbar { display:none; }
+.ev3-prow:focus-visible { outline:2px solid #0B0B0D; outline-offset:2px; border-radius:12px; }
+.ev3-pc { flex:0 0 min(78%, 280px); scroll-snap-align:start; display:flex; flex-direction:column; gap:5px; padding:14px; border:1px solid var(--line, #E5E7EB); border-radius:16px; background:#fff; }
+.ev3-pc.on { border-color:#0B0B0D; }
+.ev3-pc-k { align-self:flex-start; font-size:.6875rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#ECFDF5; color:#065F46; }
+.ev3-pc-k.need { background:#FFFBEB; color:#92400E; } .ev3-pc-k.int { background:#EEF2FF; color:#3730A3; }
+.ev3-pc-t { font-size:.9375rem; line-height:1.3; color:#0B0B0D; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.ev3-pc-m { display:flex; align-items:center; gap:6px; font-size:.8125rem; color:#4B5563; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ev3-pc-a { display:flex; gap:8px; margin-top:6px; } .ev3-pc-a .ev3-qb { text-decoration:none; display:inline-flex; align-items:center; }
+.ev3-hint { margin:0; padding:0 14px 14px; font-size:.75rem; color:#6B7280; }
+@media (prefers-reduced-motion: reduce) { .ev3-prow { scroll-behavior:auto; } }
 
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
@@ -36658,10 +36676,29 @@ function ev3Strip() {   // optional 7-day strip
   for (let i = 0; i < 7; i++) { const d = new Date(base.getTime() + i * 864e5), k = ev3Ymd(d); days.push(`<button type="button" class="ev3-sd" data-ev3fday="${k}" aria-pressed="${EV3.fday === k}"><span>${i === 0 ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'short' })}</span><b>${d.getDate()}</b><small>${cnt[k] || 0}</small></button>`); }
   return `<div class="ev3-strip" role="group" aria-label="Pick a day this week">${days.join('')}</div>`;
 }
+// ===== Pass 261 (Raj): your registered events as a swipeable row (scroll-snap; arrows on wide screens) =====
+// Top of For you ("Your plans") and the whole Registered view. Real signals only: your status, the RSVP count on Caravan events.
+function ev3Mine() { const now = Date.now() - 3 * 36e5; return ev3All().filter(e => ev3Reg(e).k && Date.parse(e.start) >= now).sort((a, b) => Date.parse(a.start) - Date.parse(b.start)); }
+function ev3PlanCard(e) {
+  const w = spWhen(e.start), r = ev3Reg(e), f = ev3Fmt(e), info = (() => { try { return rsvFree(e) ? rsvInfo(e.id) : null; } catch (x) { return null; } })(), n = info && info.going ? info.going : 0;
+  const when = (w.dd === 0 ? 'Today' : w.dd === 1 ? 'Tomorrow' : w.day) + ' · ' + w.time, where = f === 'virtual' ? 'Online' : (e.venue || e.school || 'Location from the host');
+  const map = f !== 'virtual' && (e.venue || e.school) ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([e.venue, e.school].filter(Boolean).join(', '))}` : '';
+  return `<li class="ev3-pc${e.id === EV3.sel ? ' on' : ''}"><span class="ev3-pc-k ${esc(r.k.split(' ')[0])}">${esc(r.s || r.t || 'Going')}</span>
+    <b class="ev3-pc-t">${esc(e.title)}</b><span class="ev3-pc-m">${spSvg('clock', 13)}${esc(when)}</span><span class="ev3-pc-m">${spSvg('map-pin', 13)}${esc(where)}</span>
+    ${n ? `<span class="ev3-pc-m">${spSvg('users', 13)}${n} going on Caravan</span>` : ''}
+    <span class="ev3-pc-a"><button type="button" class="ev3-qb pri" data-ev3sel="${esc(e.id)}">View</button>${map ? `<a class="ev3-qb" href="${esc(map)}" target="_blank" rel="noopener">Directions</a>` : ''}</span></li>`;
+}
+function ev3PlansRow(title) {
+  const L = ev3Mine(); if (!L.length) return '';
+  return `<section class="ev3-plans" aria-labelledby="ev3-ph"><div class="ev3-ph"><h2 id="ev3-ph">${esc(title)} <span class="mono">${L.length}</span></h2>${L.length > 1 ? `<span class="ev3-pnav"><button type="button" class="ev3-ib sm" data-ev3pg="-1" aria-label="Previous">${spSvg('chevron-down', 16)}</button><button type="button" class="ev3-ib sm nx" data-ev3pg="1" aria-label="Next">${spSvg('chevron-down', 16)}</button></span>` : ''}</div>
+    <ul class="ev3-prow" id="ev3-prow" tabindex="0" aria-label="${esc(title)}, swipe sideways">${L.map(ev3PlanCard).join('')}</ul></section>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ev3pg]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const r = document.getElementById('ev3-prow'); if (!r) return;
+  const c = r.querySelector('.ev3-pc'), step = c ? c.getBoundingClientRect().width + 10 : 270; r.scrollBy({ left: +b.dataset.ev3pg * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, true);
 function ev3FeedHtml() {
   const L = ev3List(), inv = EV3.fday ? [] : ev3Invites(), now = Date.now(), wk = now + 7 * 864e5, shown = new Set();
   const sec = (id, h, body) => body ? `<section class="ev3-sec" aria-labelledby="${id}"><h2 id="${id}">${h}</h2><ul class="jb3-ul">${body}</ul></section>` : '';
-  let out = '';
+  let out = EV3.chip === 'foryou' && !EV3.fday ? ev3PlansRow('Your plans') : '';
   if (EV3.chip === 'foryou' || EV3.chip === 'invites') out += sec('ev3-si', 'Invites from friends', inv.slice(0, 6).map(ev3InvCard).join(''));
   if (EV3.chip === 'invites') return out || `<div class="jb3-empty"><h3>No invites right now</h3><p>When a friend on Caravan invites you, it shows up here first.</p><button type="button" class="ev3-reset" data-ev3chip="foryou">See events for you</button></div>`;
   const fy = L.map(e => ({ e, w: ev3Why(e), s: ev3Score(e) })).filter(x => x.w).sort((a, b) => b.s - a.s).slice(0, EV3.fday ? 0 : 6);
@@ -36676,6 +36713,7 @@ function ev3FeedHtml() {
   return out;
 }
 function ev3ListHtml() {
+  if (EV3.view === 'mine') { const r = ev3PlansRow('Registered'); return r ? r + '<p class="ev3-hint">Swipe sideways to move between your events.</p>' : `<div class="jb3-empty"><h3>No registered events yet</h3><p>Events you RSVP to or register for show up here.</p><button type="button" class="ev3-reset" data-ev3chip="foryou">Find something for you</button></div>`; }
   if (EV3.lay === 'feed' && EV3.view === 'discover') return (EV3.view === 'discover' ? cevReviewBar() : '') + ev3FeedHtml();
   const L = ev3List(), cal = EV3.lay === 'cal' && EV3.view === 'discover', reset = ev3Filtered() ? '<button type="button" class="ev3-reset" data-ev3reset>Clear filters</button>' : '';
   return `${cal ? ev3CalHtml() : ''}${EV3.view === 'discover' ? cevReviewBar() : ''}${L.length ? `<ul class="jb3-ul">${L.slice(0, EV3.n).map(ev3Row).join('')}</ul>`
