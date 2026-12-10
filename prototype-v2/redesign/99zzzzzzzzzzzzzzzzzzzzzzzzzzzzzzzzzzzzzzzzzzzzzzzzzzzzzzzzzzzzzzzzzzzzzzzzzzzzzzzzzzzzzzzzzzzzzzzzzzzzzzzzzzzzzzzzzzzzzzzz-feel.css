@@ -1,0 +1,103 @@
+/* UI loop (Dec 10, 2026) — design tokens + "feel" layer. See docs/design-brief.md and docs/ui-loop-ledger.md.
+   Last in the cascade on purpose: shared fixes live here once instead of as one-offs on every screen. */
+:root {
+  --cv-ink: #0B0B0D; --cv-text: #111827; --cv-text-2: #374151; --cv-text-3: #4B5563; --cv-muted: #6B7280; --cv-line: #E5E7EB;
+  --cv-accent: #2563EB; --cv-danger: #B91C1C; --cv-success: #047857;
+  --cv-ease: cubic-bezier(.23, 1, .32, 1); --cv-press: 120ms;
+}
+
+/* P1 — call-to-action links (Feed "See event", Events "Register on …") lost their ink fill to a link reset:
+   white text on a clear background. They are ink pills again (the Events spotlight keeps its own white style). */
+html.sp-on body .sp :is(a.fx-cu-go, .jb3-cta:not(.sec)):not(#_cv) { background: var(--cv-ink); border-color: var(--cv-ink); color: #FFFFFF; }
+
+/* P1 — Jobs › "Apply with Caravan": a near-black box on a white page made its heading and the "Apply in one tap"
+   button unreadable (#18191B on #121216, #1A1206 on #212529). Now a light card like the rest of the page. */
+html.sp-on body .sp .ej-sec:not(#_cv) { background: #FFFFFF; border: 1px solid var(--cv-line); color: var(--cv-text); }
+html.sp-on body .sp .ej-sec:not(#_cv) #ej-h { color: var(--cv-text); }
+html.sp-on body .sp .ej-sec:not(#_cv) :is(.sp-meta, .spj-ev) { color: var(--cv-text-3); }
+html.sp-on body .sp .spj-apply:not(#_cv) { background: var(--cv-ink); border-color: var(--cv-ink); color: #FFFFFF; height: 40px; padding: 0 16px; font-size: 14px; }
+
+/* P2 — Feed language picker: a heavy dark box at the top of the Feed → a quiet pill that inherits its text color */
+html body .flang select:not(#_cv):not(#_cv2) { background: transparent !important; color: inherit !important; box-shadow: none !important; border: 0 !important; padding: 0 4px !important; }
+
+/* Feel — press feedback on pressable controls (ease-out, 120 ms; none with reduced motion) */
+html.sp-on body .sp :is(.sp-cta, .sp-sec, .jb3-cta, .spj-apply, .fx-cu-go, .ev3-plus, .fx-plus, .jbm-pri, .jbm-sec, .jbm-auto-b, .cw-btn, .ho-pill, .mkv-pill, .ev3-chip, .jb3-chips button):not(:disabled) {
+  transition-property: transform, background-color, border-color, color, box-shadow; transition-duration: var(--cv-press); transition-timing-function: var(--cv-ease); }
+html.sp-on body .sp :is(.sp-cta, .sp-sec, .jb3-cta, .spj-apply, .fx-cu-go, .ev3-plus, .fx-plus, .jbm-pri, .jbm-sec, .jbm-auto-b, .cw-btn, .ho-pill, .mkv-pill, .ev3-chip, .jb3-chips button):not(:disabled):active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { html.sp-on body .sp :is(.sp-cta, .sp-sec, .jb3-cta, .spj-apply, .fx-cu-go, .ev3-plus, .fx-plus, .jbm-pri, .jbm-sec, .jbm-auto-b, .cw-btn, .ho-pill, .mkv-pill, .ev3-chip, .jb3-chips button):active { transform: none; } }
+
+/* Feel — no double-tap zoom delay; keyboard focus ring wherever a screen didn't set one (zero specificity) */
+:where(button, a[href], [role="button"], summary, label[for]) { touch-action: manipulation; }
+:where(button, a[href], [role="button"], input, select, textarea, summary):focus-visible { outline: 2px solid var(--cv-text); outline-offset: 2px; }
+
+/* Feel — numbers line up (prices, counts, dates, pay) */
+html.sp-on body .sp :is(.num, .mkf-money, .sp-tier, .jb3-cnt, .ev3-date, .fc-date) { font-variant-numeric: tabular-nums; }
+
+/* Phones — 16px text in fields so iOS doesn't zoom the page when one is tapped */
+@media (max-width: 640px) {
+  html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea):not(#_cv) { font-size: 16px !important; }
+}
+@media (max-width: 640px) {
+  html body #mdock .msearch input:not(#_cv) { font-size: 16px !important; }
+  /* chips and small header controls: at least 32px tall (Material 3 chip height), spaced 8px apart */
+  html.sp-on body .sp :is(.fx-mseg button, .fx-filters button, .fx-sc, .ev3-near, .ev3-wkp, .sl-btn, .fd-info-b):not(#_cv) { min-height: 32px; min-width: 32px; }
+}
+
+/* P2 — Events detail showed two identical "Register on …" buttons once the header one was visible again:
+   keep the one in the Registration box (it has "Copy my details" and "I already registered" beside it). */
+html.sp-on body .sp #ev3-pane:has(#ev3-reg .xr-cta) .jb3-ph .jb3-acts > a.jb3-cta:not(#_cv) { display: none; }
+
+/* P2 — Jobs "Apply with Caravan" card sat flush against the screen edges on desktop */
+@media (min-width: 900px) { html.sp-on body .sp .ej-sec:not(#_cv) { margin-left: 16px; margin-right: 16px; } }
+
+/* ---- Pass 2 ---- */
+/* P0 — class clash: every event/feed card (.fc …) inherited the age-check dialog's z-index: 9000 (70-agecheck.css),
+   so cards painted on top of the location dialog and other in-page overlays. Cards stack normally again. */
+.fc:not([role="dialog"]) { z-index: auto; }
+
+/* P1 — location tool: its panel turned white but kept light text (white title, #CBD5E1 hints, white links) */
+html.sp-on body .sp .sl-tool:not(#_x):not(#_y):not(#_cv) { color: var(--cv-text) !important; }
+html.sp-on body .sp .sl-tool:not(#_cv) :is(#sl-h, h2, h3, b, strong) { color: var(--cv-text) !important; }
+html.sp-on body .sp .sl-tool:not(#_x) :is(.sl-hint, .sl-note, .sl-msg, small):not(#_y):not(#_cv) { color: var(--cv-text-3) !important; }
+html.sp-on body .sp .sl-tool:not(#_x) :is(p, .sl-hint) b:not(#_y):not(#_cv) { color: var(--cv-text) !important; }
+html.sp-on body .sp .sl-tool:not(#_x) :is(a, .sp-link):not(#_y):not(#_cv) { color: #1F3D8C !important; }
+
+/* P1 — employer area, Easy Apply and the application drawer on light pages kept the dark theme's #E4E4E7 text */
+html.sp-on.sp-light :is(.ej-dr, #ax):not(#_cv) { color: var(--cv-text); }
+html.sp-on.sp-light .ej-dr:not(#_cv) :is(summary, .kit-copy, .sp-link) { color: #1F3D8C; }
+html.sp-on.sp-light .ej-dr:not(#_cv) .ej-tabs [role="tab"][aria-selected="true"] { background: var(--cv-ink) !important; color: #FFFFFF !important; border-color: var(--cv-ink) !important; }
+html.sp-on.sp-light .ej-dr:not(#_cv) .ej-tabs [role="tab"]:not([aria-selected="true"]) { color: var(--cv-text-2) !important; }
+html.sp-on.sp-light .ej-dr:not(#_cv) .ej-pill.s-live, html.sp-on.sp-light .ej-dr:not(#_cv) :is(.ej-pill.s-offer, .ej-pill.s-shortlisted, .ej-pill.s-interviewing) { background: #E8F5EE; color: var(--cv-success); }
+html.sp-on.sp-light .ej-dr:not(#_cv) :is(.ej-pill.s-not_selected, .ej-pill.s-withdrawn, .ej-pill.s-closed) { background: #F3F4F6; color: var(--cv-text-3); }
+html.sp-on.sp-light .ej-dr:not(#_cv) .ej-pill:not([class*="s-"]), html.sp-on.sp-light .ej-dr:not(#_cv) :is(.ej-pill.s-draft, .ej-pill.s-submitted, .ej-pill.s-viewed) { background: #F3F4F6; color: var(--cv-text-2); }
+
+/* P1 — Feed "Tune" sheet: helper text at 2.9:1 */
+html.sp-on .fxp-b small:not(#_cv):not(#_cv2) { color: var(--cv-text-3) !important; }
+@media (max-width: 640px) {
+  html.sp-on :is(.ej-tabs [role="tab"], .jpl.jst, .sp-chips-off):not(#_cv) { min-height: 32px; }
+}
+
+/* ---- Pass 3 ---- */
+/* P2 — the "Apply with Caravan" card ran 32px past the right edge on desktop after it got side margins */
+@media (min-width: 900px) { html.sp-on body .sp .ej-sec:not(#_cv) { box-sizing: border-box; max-width: calc(100% - 32px); } }
+/* P2 — drawer titles get focus when a drawer opens (for screen readers); no box around them for mouse and touch users */
+html.sp-on #sp-drw-h:focus { outline: none !important; box-shadow: none !important; }   /* a non-interactive focus target */
+/* P2 — on light pages the Sell form's fields and the event Category picker were solid black boxes inside a white sheet;
+   they now match every other form (light field, dark text, 1px border, ink focus ring) */
+html.sp-on.sp-light body .sp :is(#mk-form, #sp-evform, #sb-form) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea):not(#_x):not(#_y):not(#_cv) {
+  background: #F8F9FA !important; color: var(--cv-text) !important; -webkit-text-fill-color: currentColor !important; border: 1px solid #CED4DA !important;
+  border-radius: 12px !important; min-height: 44px !important; height: auto !important; padding-left: 12px !important; padding-right: 12px !important; box-sizing: border-box; }
+html.sp-on.sp-light body .sp :is(#mk-form, #sp-evform, #sb-form) :is(input, select, textarea):not(#_x):not(#_y):not(#_cv):focus-visible { outline: 2px solid var(--cv-text) !important; outline-offset: 1px; }
+html.sp-on.sp-light body .sp :is(#mk-form, #sp-evform, #sb-form) .mkf-money:not(#_x):not(#_y):not(#_cv) { background: #F8F9FA !important; color: var(--cv-text) !important; border-color: #CED4DA !important; }
+html.sp-on.sp-light body .sp #mk-form .mkf-free:not(#_x):not(#_y):not(#_cv) { background: #FFFFFF !important; color: var(--cv-text) !important; border: 1px solid #CED4DA !important; }
+
+/* Pass 3 (Dec 10): Close (X) icon in the application box was white on white; drawer Cancel reads as secondary, same height as the primary */
+html body #jbm .jbm-x svg:not(#_x), html body #jbm .jbm-x svg:not(#_x) * { color: #18181B !important; stroke: currentColor; }
+html.sp-on.sp-light body .sp .sp-drw .sp-sec[data-spclose]:not(#_x):not(#_y) { background: #FFFFFF !important; color: var(--cv-text) !important; -webkit-text-fill-color: currentColor !important; border: 1px solid #CED4DA !important; min-height: 40px; }
+html.sp-on.sp-light body .sp .sp-drw .sp-sec[data-spclose]:not(#_x):not(#_y):hover { background: #F8F9FA !important; }
+html body #jbs .jbs-st.gone { background: #F1F3F5; color: #4B5563; }
+/* Pass 3: phone touch targets — Messages Chats/People tabs (28px), small connect / market pills (36px) */
+@media (max-width: 600px) {
+  html body .seg.mtabs > button[data-mtab]:not(#_x):not(#_y) { min-height: 36px !important; }
+  html.sp-on body .sp :is(.cw-btn.sm, .mkv-pill):not(#_x):not(#_y) { min-height: 40px !important; }
+}

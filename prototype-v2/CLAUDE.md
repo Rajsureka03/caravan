@@ -648,3 +648,6 @@ What really gets submitted: only roles employers post on Caravan (job_posts → 
 - Jobs: the application box shows "Fill it with Caravan Autofill" (or "get Caravan Autofill"). hoJobSend bundles details, AX answers, cover note and the tailored (or saved) resume and posts it to the extension; the Greenhouse/Lever form inside the box reloads and fills; other sites open in a new tab and fill there. Member presses Submit, then "I submitted it".
 - Extension: ../caravan-autofill-extension (README), zip at caravan-site/site/caravan-autofill.zip (/caravan-autofill.zip). Not on the Chrome Web Store yet (needs Raj's developer account).
 - CSS redesign/99…(118 z)-handoff.css. Tests ~/t/t270.py (all five tools through Ask) and ~/t/t270x.py (extension simulated: Verkada's Greenhouse form inside the box got 10 fields + the resume). Backup backups/src-pre270.html.
+
+## UI QA (Dec 10, 2026) — reliability sweep, see UI_QA_BACKLOG.md
+Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid submits) at 360–1280: no runtime errors or overflow. Fixed: notify status called once per 6 h (was every load, 404 while texts are off); profile pills and .sp-link buttons reach 24 px tap targets (redesign/99…(119 z)-ui-qa.css); Ask's online event handoff selects the Online format and asks for the link.

@@ -966,3 +966,12 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - Drag: horizontal lock after 8 px (|dx| > 1.2|dy|), threshold 35% width or flick > 0.6 px/ms, tilt dx/18°, APPLY/SKIP stamps; reduced motion skips the fly-out. "Your swipes" tray (side panel ≥1024px, bottom sheet below).
 - Analytics: feed_log_interaction(p_item 'job:<key>', action like/dismiss/view, p_topic job_swiped_right / job_swiped_left / job_swipe_undone).
 - CSS: 105 z's -job-swipe.css. Test: ~/t/t247.py. Standalone prototype first: outputs/caravan-job-swipe.html.
+
+## Pass 271 (Dec 10, 2026, Raj): swiped jobs that failed to tailor / send
+- Tailored resumes now persist per device in IndexedDB (JDB key `tr:<jobKey>`; rsTrSave / rsTrLoad), hydrated 2.5 s after load. Before, RS_TR was memory-only, so a reload lost every tailored resume.
+- rsAIRetry: 'resume' tailoring retries busy / upstream_error / bad_output / server_error / 5xx twice (5 s, 15 s) before failing. Used by jbsPump, the Apply Kit and Easy Apply.
+- jbsPump failure reasons name the cause (sign in again / today's limit / busy). jbsRequeue puts failed swipes back in the queue on load and every 10 min; it skips a daily_limit failure from the same day and roles no longer listed.
+- Tray (jbsQueue) also lists swipe applications saved in the account (axapps mode 'swipe') that this device has no swipe record for (other device / cleared storage).
+- Review & send (jbsAttachTr) opens the application box with the tailored PDF already attached (it tailors first if this device has no copy).
+- /api/resume PER_DAY 60 → 150 per connection (preview-site/src/routes/resume.ts; ships with the main-site deploy).
+- Test: ~/t/t271.py (flaky API recovers after 2 errors; persists across reload; PDF attached with 0 new AI calls; daily_limit fails once with no retries). t268/t269/t270 regressions pass.

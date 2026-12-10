@@ -10854,11 +10854,15 @@ function jbsQueue() {   // tray rows: swipe-made applications with their live st
   Object.keys(sv.d).filter(k => sv.d[k] === 'R').forEach(k => { const j = (DATA.jobs || []).find(x => jobKey(x) === k), a = A[k], q = sv.q[k] || {};
     const st = a && a.st === 'submitted' ? 'applied' : q.st === 'tailoring' || q.st === 'queued' ? q.st : q.st === 'failed' ? 'failed' : a && a.st === 'ready_for_review' ? 'ready' : q.st || 'queued';
     out.push({ k, j, title: (j && j.title) || (a && a.title) || 'Role', company: (j && j.company) || (a && a.company) || '', st, reason: q.reason || '', at: (a && a.at) || q.at || '' }); });
+  const seen = new Set(out.map(x => x.k));   // Pass 271: swipes made on another device / before storage was cleared still show (from the account)
+  Object.keys(A).forEach(k => { const a = A[k]; if (seen.has(k) || !a || a.mode !== 'swipe') return; const j = (DATA.jobs || []).find(x => jobKey(x) === k), q = sv.q[k] || {};
+    const st = a.st === 'submitted' ? 'applied' : !j ? 'gone' : q.st === 'tailoring' || q.st === 'queued' || q.st === 'failed' ? q.st : a.tailored ? 'ready' : 'queued';
+    out.unshift({ k, j, title: (j && j.title) || a.title || 'Role', company: (j && j.company) || a.company || '', st, reason: q.reason || '', at: a.at || '' }); });
   return out.reverse();
 }
-const JBS_ST = { queued: 'Queued', tailoring: 'Tailoring your resume', ready: 'Ready to send', needs: 'Needs attention', failed: 'Failed', applied: 'Applied' };
+const JBS_ST = { queued: 'Queued', tailoring: 'Tailoring your resume', ready: 'Ready to send', needs: 'Needs attention', failed: 'Failed', applied: 'Applied', gone: 'No longer listed' };
 function jbsTray() {
-  const Q = jbsQueue(), att = Q.filter(x => x.st === 'ready' || x.st === 'needs' || x.st === 'failed'), prog = Q.filter(x => x.st === 'queued' || x.st === 'tailoring'), ok = Q.filter(x => x.st === 'applied');
+  const Q = jbsQueue(), att = Q.filter(x => x.st === 'ready' || x.st === 'needs' || x.st === 'failed' || x.st === 'gone'), prog = Q.filter(x => x.st === 'queued' || x.st === 'tailoring'), ok = Q.filter(x => x.st === 'applied');
   const row = x => `<li><span class="t"><b>${esc(x.title)}</b><small>${esc(x.company)}${x.reason ? ' · ' + esc(x.reason) : ''}</small></span><span class="jbs-st ${x.st}">${JBS_ST[x.st]}</span>
     ${x.st === 'ready' ? `<button type="button" class="jbs-act pri" data-jbssend="${esc(x.k)}">Review &amp; send</button><button type="button" class="jbs-act" data-jbssent="${esc(x.k)}">I sent it</button>` : x.st === 'failed' ? `<button type="button" class="jbs-act" data-jbsretry="${esc(x.k)}">Retry</button>` : x.st === 'needs' ? `<button type="button" class="jbs-act" data-jbsresume>Add resume</button>` : ''}</li>`;
   return `<button type="button" class="jbs-tray-x" data-jbstray="0">Close</button><h2 id="jbs-tray-h">Your swipes</h2><p>Tailoring runs in the background. Nothing is sent for you: Review &amp; send opens the employer’s page with your tailored resume, you submit it there, then tap “I sent it”.</p>
@@ -10906,13 +10910,21 @@ async function jbsPump() {   // one tailoring at a time; survives a reload (anyt
   if (!resumeOf()) { set('needs', 'Add your resume so Caravan can tailor it'); return; }
   JBS.run = k; const tok = JBS.cancel[k] = Symbol(); set('tailoring');
   try { const p = resumeOf().profile;
-    const t = RS_TR[k] || await rsAI('resume', { profile: p, job: { title: j.title, company: j.company, field: j.cat, type: j.type, location: j.loc, workplace: j.workplace } });
-    if (JBS.cancel[k] !== tok) return; RS_TR[k] = t;
+    const t = RS_TR[k] || await rsTrLoad(k) || await rsAIRetry('resume', { profile: p, job: { title: j.title, company: j.company, field: j.cat, type: j.type, location: j.loc, workplace: j.workplace } });
+    if (JBS.cancel[k] !== tok) return; rsTrSave(k, t);
     const A = axApps(); if (!(A[k] && A[k].st === 'submitted')) A[k] = Object.assign({}, A[k], { st: 'ready_for_review', mode: 'swipe', at: new Date().toISOString(), title: j.title, company: j.company, tailored: true });
     try { save(); } catch (x) {} try { jb3Counts(); } catch (x) {}
     set('ready', 'Tailored resume ready'); }
-  catch (e) { if (JBS.cancel[k] === tok) set('failed', e && (e.code === 'busy' || e.code === 'daily_limit') ? 'Tailoring is busy right now. Retry in a bit.' : 'Couldn’t tailor it this time. Retry.'); }
+  catch (e) { const c = e && e.code; if (JBS.cancel[k] === tok) { set('failed', c === 'sign_in' || c === 401 ? 'Sign in again, then Retry.' : c === 'daily_limit' ? 'Today’s tailoring limit is used up. Caravan retries it tomorrow.' : c === 'busy' || c === 429 ? 'Tailoring is busy right now. Caravan retries it automatically.' : 'Couldn’t tailor it this time. Caravan retries it automatically.');
+    const v = jbsStore(); if (v.q[k]) { v.q[k].day = new Date().toISOString().slice(0, 10); v.q[k].code = String(c || ''); jbsPut(v); } } }
   finally { if (JBS.run === k) JBS.run = null; if (JBS.cancel[k] === tok) setTimeout(jbsPump, 400); }
+}
+async function jbsAttachTr(i) {   // Pass 271: Review & send puts the tailored resume (PDF) into the application box, tailoring it first if this device has no copy
+  const j = (DATA.jobs || [])[i]; if (!j) return; const k = jobKey(j), p = (typeof axP === 'function' && axP()) || (resumeOf() && resumeOf().profile); if (!p) return;
+  let t = await rsTrLoad(k);
+  if (!t) { toast('Tailoring your resume for ' + j.company + '… about 20 seconds'); try { t = rsTrSave(k, await rsAIRetry('resume', { profile: p, job: { title: j.title, company: j.company, field: j.cat, type: j.type, location: j.loc, workplace: j.workplace } })); }
+    catch (e) { toast(e && e.code === 'daily_limit' ? 'Today’s tailoring limit is used up. Add your resume yourself, or send it tomorrow.' : 'Couldn’t tailor it right now. You can add your resume yourself.'); return; } }
+  try { const f = await rsPdf(t, p, j); if (!f || JBM.i !== i || JBM.file[k]) return; JBM.file[k] = f; const d = jbmDefaults(j); if (d._err) delete d._err.resume; d.useSaved = false; jbmPaint(); toast('Your tailored resume for ' + j.company + ' is attached.'); } catch (x) {}
 }
 function jbsUndo() {
   if (JBS.busy) return; const sv = jbsStore(), k = sv.h.at(-1); if (!k) return; const was = sv.d[k], A = axApps(), j = (DATA.jobs || []).find(x => jobKey(x) === k);
@@ -10955,7 +10967,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
     if (JBS.tray) { const h = document.getElementById('jbs-tray-h'); if (h) { h.tabIndex = -1; h.focus(); } } else if (b) b.focus(); return; }
   if (d.jbsrevisit !== undefined) { const sv = jbsStore(); Object.keys(sv.d).forEach(k => { if (sv.d[k] === 'L') delete sv.d[k]; }); sv.h = sv.h.filter(k => sv.d[k]); jbsPut(sv); return jbsPaint(true); }
   if (d.jbssent) { const j = (DATA.jobs || []).find(x => jobKey(x) === d.jbssent); if (j) { t.disabled = true; Promise.resolve(jb3Mark(j)).finally(() => { try { jbsTrayPaint(); jbsPaint(false); } catch (x) {} }); } return; }   // Pass 255: tracked in the member's account (job_track_apply)
-  if (d.jbssend) { const i = (DATA.jobs || []).findIndex(x => jobKey(x) === d.jbssend); if (i >= 0) { RS.autoTailor = true; JBS.tray = false; jbmOpen(i, t); } return; }
+  if (d.jbssend) { const i = (DATA.jobs || []).findIndex(x => jobKey(x) === d.jbssend); if (i >= 0) { JBS.tray = false; jbmOpen(i, t); jbsAttachTr(i); } else toast('This role is no longer listed on Caravan, so it can’t be sent from here.'); return; }
   if (d.jbsretry) { const sv = jbsStore(); if (sv.q[d.jbsretry]) { sv.q[d.jbsretry].st = 'queued'; sv.q[d.jbsretry].reason = ''; jbsPut(sv); jbsTrayPaint(); jbsPump(); } return; }
   if (d.jbsresume !== undefined) { rsOpen(t, () => { const sv = jbsStore(); Object.keys(sv.q).forEach(k => { if (sv.q[k].st === 'needs') sv.q[k].st = 'queued'; }); jbsPut(sv); jbsPump(); jbsTrayPaint(); }); return; }
 }, true);
@@ -10970,7 +10982,15 @@ document.addEventListener('keydown', e => { if (!document.getElementById('jbs') 
 // highlights fill in once the top card's posting loads
 setInterval(() => { const c = document.querySelector('.jbs-card[data-depth="0"]'); if (!c) return; const k = c.dataset.jbsk, ul = c.querySelector('[data-jbshi]'); if (!ul || ul.dataset.full) return;
   const d = JB3.jd[k]; if (!d) return; const j = (DATA.jobs || []).find(x => jobKey(x) === k); if (!j) return; ul.dataset.full = '1'; ul.innerHTML = jbsHi(j).map(x => `<li>${esc(x)}</li>`).join(''); }, 900);
-setTimeout(() => { try { jbsPump(); } catch (x) {} }, 4000);   // finish anything left queued from last time
+function jbsRequeue() {   // Pass 271: failed tailoring goes back in the queue by itself (temporary errors, yesterday's daily limit)
+  const sv = jbsStore(), today = new Date().toISOString().slice(0, 10); let n = 0;
+  Object.keys(sv.q).forEach(k => { const q = sv.q[k]; if (q.st !== 'failed' || sv.d[k] !== 'R' || /no longer listed/.test(q.reason || '')) return;
+    if (q.code === 'daily_limit' && q.day === today) return; if ((q.code === 'sign_in' || q.code === '401') && !(S.account && S.loggedIn)) return;
+    q.st = 'queued'; q.reason = ''; n++; });
+  if (n) { jbsPut(sv); try { jbsTrayPaint(); } catch (x) {} } return n;
+}
+setTimeout(() => { try { jbsRequeue(); jbsPump(); } catch (x) {} }, 4000);   // finish anything left queued from last time
+setInterval(() => { try { if (!JBS.run && jbsRequeue()) jbsPump(); } catch (x) {} }, 10 * 60e3);
 // ===== Pass 248 (Dec 9, 2026, Raj): Jobs › Reach out — message the decision-maker or a warm lead, from a starter draft =====
 // Not auto-send: Caravan builds a short skeleton from facts in your resume (1–2 matches to the role) and leaves clear
 // [FILL IN: …] slots for your voice, proof and question. Warm leads = Caravan members at the company who opted in
@@ -11830,6 +11850,17 @@ function advOpen(opener, schoolName, question) {
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-advopen]'); if (b) { e.preventDefault(); advOpen(b, b.dataset.advopen || ''); } });
 // --- a resume tailored to one job ---
 const RS_TR = {};
+// Pass 271 (Dec 10, 2026, Raj): tailored resumes survive a reload (kept on this device in IndexedDB), and the AI call retries
+// a few times on a busy / temporary error before a swipe is marked failed.
+function rsTrSave(k, t) { RS_TR[k] = t; try { JDB.put('tr:' + k, JSON.stringify(t)).catch(() => {}); } catch (x) {} return t; }
+async function rsTrLoad(k) { if (RS_TR[k]) return RS_TR[k]; try { const v = await JDB.get('tr:' + k); if (v) return RS_TR[k] = JSON.parse(v); } catch (x) {} return null; }
+const RS_TEMP = c => c === 'busy' || c === 'upstream_error' || c === 'bad_output' || c === 'server_error' || c === 429 || c === 500 || c === 502 || c === 503 || c === 504 || c === undefined;
+async function rsAIRetry(action, payload, waits) {
+  const W = waits || [5000, 15000]; let last;
+  for (let i = 0; i <= W.length; i++) { try { return await rsAI(action, payload); } catch (e) { last = e; const c = e && e.code; if (!RS_TEMP(c) || i === W.length) break; await new Promise(r => setTimeout(r, W[i])); } }
+  throw last || { code: 'server_error' };
+}
+setTimeout(async () => { try { const A = axApps(); for (const k of Object.keys(A)) if (A[k] && A[k].tailored && !RS_TR[k]) await rsTrLoad(k); } catch (x) {} }, 2500);
 function rsTailoredText(t, p) {
   const L = [p.name, [p.email, p.phone, [p.city, p.state].filter(Boolean).join(', '), p.linkedin, p.github, p.website].filter(Boolean).join(' | '), t.headline, '', 'SUMMARY', t.summary, '', 'SKILLS', (t.skills || []).join(', '), '', 'EXPERIENCE'];
   (t.experience || []).forEach(x => { L.push(`${x.title}, ${x.company}${x.location ? ' (' + x.location + ')' : ''}  ${[x.start, x.end].filter(Boolean).join(' – ')}`); (x.bullets || []).forEach(b => L.push('• ' + b)); L.push(''); });
@@ -11864,6 +11895,7 @@ function kitResume(box, j, k, p) {   // fills the "Tailored resume" section of t
   const show = t => { el.innerHTML = `${t.changes && t.changes.length ? `<p class="kit-skills">For this job: ${t.changes.slice(0, 3).map(esc).join(' · ')}</p>` : ''}<div class="tr-wrap">${rsTailoredHTML(t, p)}</div>
       <div class="kit-acts"><button type="button" class="btn" data-trpdf>Download tailored resume (PDF)</button><button type="button" class="btn ghost" data-trcopy>Copy as text</button></div><p class="micblk-fine">Read it before you send it.</p>`; };
   if (RS_TR[k]) { show(RS_TR[k]); return; }
+  if (!el.dataset.trload) { el.dataset.trload = '1'; rsTrLoad(k).then(t => { if (t && document.body.contains(box)) kitResume(box, j, k, p); }); }
   el.innerHTML = `<p class="kit-msg">See your resume rewritten for this job: your most relevant experience first, in the posting’s language, using only what’s really in your resume.</p><button type="button" class="btn" data-trmake>Make my tailored resume</button>`;
 }
 // --- the kit for one job ---
@@ -11929,8 +11961,8 @@ function jkitOpen(j, opener) {
   JB_FORM = { j, fields, k };   // Nov 27, 2026: for the in-app application screen
   kitResume(box, j, k, p);
   const makeTr = () => { const el = box.querySelector('#kit-tr'); if (!el) return; el.innerHTML = '<p class="kit-msg">Tailoring your resume to ' + esc(j.title) + ' at ' + esc(j.company) + '… (about 20 seconds)</p>';
-    rsAI('resume', { profile: p, job: { title: j.title, company: j.company, field: j.cat, type: j.type, location: j.loc, workplace: j.workplace } })
-      .then(t => { RS_TR[k] = t; if (document.body.contains(box)) kitResume(box, j, k, p); })
+    rsTrLoad(k).then(t0 => t0 || rsAIRetry('resume', { profile: p, job: { title: j.title, company: j.company, field: j.cat, type: j.type, location: j.loc, workplace: j.workplace } }))
+      .then(t => { rsTrSave(k, t); if (document.body.contains(box)) kitResume(box, j, k, p); })
       .catch(e => { el.innerHTML = '<p class="kit-msg">' + (e && (e.code === 'busy' || e.code === 'daily_limit') ? 'Too many requests right now; try again later.' : 'Couldn’t tailor it right now.') + '</p><button type="button" class="btn ghost" data-trmake>Try again</button>'; }); };
   if (RS.autoTailor) { RS.autoTailor = false; if (!RS_TR[k]) makeTr(); setTimeout(() => { const sec = box.querySelector('#kit-rsec'); if (sec) sec.scrollIntoView({ block: 'start' }); }, 50); }
   const showAnswers = a => { const L = [['Short cover note', a.coverNote], ['Why this company?', a.whyCompany], ['Tell us about yourself', a.aboutMe], ['Visa sponsorship answer', a.sponsorshipAnswer]].filter(x => x[1]);
@@ -22613,7 +22645,7 @@ function hoBind(root, env, map, focusSel) {
     const els = m.els.map(q => root.querySelector(q)).filter(Boolean); if (!els.length) return;
     const vals = m.get ? m.get(s) : [v]; let same = true;
     els.forEach((el, i) => { const want = vals[i]; if (want == null) return;
-      if (el.type === 'checkbox') { if (!el.dataset.hoSet) { el.dataset.hoSet = '1'; if (el.checked !== !!want) { el.checked = !!want; el.dispatchEvent(new Event('change', { bubbles: true })); } } same = same && el.checked === !!want; return; }
+      if (el.type === 'checkbox' || el.type === 'radio') { if (!el.dataset.hoSet) { el.dataset.hoSet = '1'; if (el.checked !== !!want) { el.checked = !!want; el.dispatchEvent(new Event('change', { bubbles: true })); } } same = same && el.checked === !!want; return; }
       if (!el.value && !el.dataset.hoSet) { el.dataset.hoSet = '1'; el.value = String(want); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
       same = same && String(el.value) === String(want); });
     if (!same || open[m.k]) return;
@@ -22645,6 +22677,7 @@ const HO_MAP = {
   event: [{ k: 'title', els: ['#evf-title'], label: 'Event' }, { k: 'cat', els: ['#evf-cat'], label: 'Type', show: s => (EVF_CATS.find(c => c[0] === s.cat) || [0, s.cat])[1] },
     { k: 'start', els: ['#evf-date', '#evf-start'], get: s => [hoYmd(s.start), hoHm(s.start)], label: 'When', show: s => new Date(s.start).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) },
     { k: 'end', els: ['#evf-end'], get: s => [/^\d{4}-/.test(s.end) ? hoHm(s.end) : s.end], label: 'Ends', show: s => /^\d{4}-/.test(s.end) ? hoHm(s.end) : s.end },
+    { k: 'online', els: ['input[name="evf-fmt"][value="virtual"]'], wrap: '.evf-fmt', label: 'Format', show: () => 'Online' },
     { k: 'venue', els: ['#evf-venue'], label: 'Where' }, { k: 'addr', els: ['#evf-addr'], label: 'Address' }, { k: 'link', els: ['#evf-link'], label: 'Link' },
     { k: 'cap', els: ['#evf-cap'], label: 'Capacity' }, { k: 'desc', els: ['#evf-desc'], label: 'About', show: s => s.desc.length > 40 ? s.desc.slice(0, 38) + '…' : s.desc }],
   sublease: [{ k: 'title', els: ['#sb-title'], label: 'Listing' }, { k: 'rent', els: ['#sb-rent'], label: 'Rent', show: s => '$' + s.rent + '/mo' },
@@ -22805,16 +22838,16 @@ function hoTools() {
         const need = ['video tour'].concat(st.rent ? [] : ['rent'], st.start && st.end ? [] : ['dates'], st.room ? [] : ['kind of space'], st.area ? [] : ['area']);
         CB.acts.push({ k: 'a', t: 'Sublease: ' + st.title, sub: 'Opening the form with what you said · still needed: ' + need.join(', '), href: '#market', tag: 'Draft' });
         return { opened: 'sublease form', carried_over: Object.keys(hoClean('sublease', st)), still_needed: need, notes: env.diffs.map(d => d.msg), term: sbTermOf(st.start, st.end) }; } },
-    { name: 'prepare_event', description: 'Hand off an event, meetup or study group the member described into Caravan\'s Post an event form, filled in with what they said (title, type, date and time, place, link, capacity, description). For an online study group or video hangout set online true. They check it and post. Times are local, as YYYY-MM-DDTHH:MM. Never invent details.',
+    { name: 'prepare_event', description: 'Hand off an event, meetup or study group the member described into Caravan\'s Post an event form, filled in with what they said (title, type, date and time, place, link, capacity, description). For an online study group or video hangout set online true and pass the meeting link if they gave one. They check it and post. Times are local, as YYYY-MM-DDTHH:MM. Never invent details.',
       inputSchema: { type: 'object', properties: { title: { type: 'string' }, category: { type: 'string', enum: EVF_CATS.map(c => c[0]) }, start: { type: 'string', description: 'YYYY-MM-DDTHH:MM local' }, end: { type: 'string', description: 'HH:MM or YYYY-MM-DDTHH:MM' },
         venue: { type: 'string' }, address: { type: 'string' }, link: { type: 'string' }, capacity: { type: 'number' }, description: { type: 'string' }, online: { type: 'boolean' } }, required: ['title'] },
       execute(i) { const sd = Date.parse(String(i.start || '')), st = { title: String(i.title || '').slice(0, 120), cat: EVF_CATS.some(c => c[0] === i.category) ? i.category : '', start: isNaN(sd) ? '' : new Date(sd).toISOString(),
-          end: /^\d{2}:\d{2}$/.test(String(i.end || '')) ? i.end : (isNaN(Date.parse(i.end)) ? '' : new Date(Date.parse(i.end)).toISOString()), venue: String(i.venue || (i.online ? 'Online · Caravan video room' : '')).slice(0, 120), addr: String(i.address || '').slice(0, 200),
+          end: /^\d{2}:\d{2}$/.test(String(i.end || '')) ? i.end : (isNaN(Date.parse(i.end)) ? '' : new Date(Date.parse(i.end)).toISOString()), venue: String(i.venue || '').slice(0, 120), addr: String(i.address || '').slice(0, 200),
           link: /^https:\/\//i.test(String(i.link || '')) ? String(i.link).slice(0, 300) : '', cap: isFinite(+i.capacity) && +i.capacity > 0 ? Math.round(+i.capacity) : '', desc: String(i.description || '').slice(0, 1500), online: i.online === true };
         if (st.title.length < 3) throw new Error('Ask the member what the event is.');
         const env = hoPut('event', 'ask:' + hoSlug(st.title + ' ' + st.start), st, { route: '#events', drawer: 'newev' }, 'ask');
         after('#events', () => hoOpenDrw('newev', { title: st.title, start: st.start || undefined, venue: st.venue }, env));
-        const need = [].concat(st.cat ? [] : ['type'], st.start ? [] : ['date and time'], st.venue ? [] : ['place']);
+        const need = [].concat(st.cat ? [] : ['type'], st.start ? [] : ['date and time'], st.online ? (st.link ? [] : ['meeting link']) : (st.venue ? [] : ['place']));
         CB.acts.push({ k: 'a', t: 'Event: ' + st.title, sub: need.length ? 'Opening the form · still needed: ' + need.join(', ') : 'Opening the form, ready to check and post', href: '#events', tag: 'Draft' });
         return { opened: 'event form', carried_over: Object.keys(hoClean('event', st)), still_needed: need, notes: env.diffs.map(d => d.msg) }; } },
     { name: 'plan_food', description: 'Open Food & deals already filtered to the member\'s dietary needs, budget per person, group size, craving and distance, with their group and budget kept on top and a bill splitter for groups. Use when they describe where or what they want to eat.',
@@ -23375,7 +23408,7 @@ async function ejApplyOpen(jobId, opener) {
   const trb = $('[data-ejtr]'); if (trb) trb.addEventListener('click', async () => { const rp = typeof resumeOf === 'function' ? resumeOf() : null;
     if (!rp || !rp.profile) { toast('Add your resume first so Caravan can tailor it.'); return; }
     trb.disabled = true; trb.setAttribute('aria-busy', 'true'); const o = trb.lastChild.textContent; trb.lastChild.textContent = 'Tailoring your resume…';
-    try { const k = 'ej:' + j.id, t = RS_TR[k] = RS_TR[k] || await rsAI('resume', { profile: rp.profile, job: { title: j.title, company: j.employer.name, type: j.job_type, location: j.location, workplace: j.workplace } });
+    try { const k = 'ej:' + j.id, t = rsTrSave(k, RS_TR[k] || await rsTrLoad(k) || await rsAIRetry('resume', { profile: rp.profile, job: { title: j.title, company: j.employer.name, type: j.job_type, location: j.location, workplace: j.workplace } }));
       file = await rsPdf(t, rp.profile, { title: j.title, company: j.employer.name }); $('#ej-rname').textContent = file.name + ' (tailored to this role)'; trb.hidden = true;
       toast('Tailored resume attached. ' + j.employer.name + ' will receive this version.'); }
     catch (x) { try { console.warn('ej tailor', x); } catch (y) {} trb.lastChild.textContent = o; toast('Couldn’t tailor it right now. Your usual resume is still attached.'); }
@@ -25061,7 +25094,10 @@ if (SITE()) {   // the site: a saved session signs the member in on this device;
   const api = async (path, body) => { const h = { 'content-type': 'application/json' }; try { Object.assign(h, B().auth ? await B().auth() : {}); } catch (e) {}
     const r = await fetch('/api/notify/' + path, body ? { method: 'POST', headers: h, body: JSON.stringify(body) } : { headers: h });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || r.status), { j }); return j; };
-  const checkLive = () => LIVE.checked ? Promise.resolve(LIVE) : api('status').then(j => Object.assign(LIVE, { sms: !!j.sms, wa: !!j.wa, checked: true }), () => Object.assign(LIVE, { checked: true }));
+  const checkLive = () => { if (LIVE.checked) return Promise.resolve(LIVE);   // UI QA: one status check per 6 hours (the route answers 404 while texts are switched off)
+    try { const c = JSON.parse(localStorage.getItem('caravan2x.ntlive') || 'null'); if (c && Date.now() - c.at < 6 * 36e5) return Promise.resolve(Object.assign(LIVE, { sms: !!c.sms, wa: !!c.wa, checked: true })); } catch (e) {}
+    const keep = () => { try { localStorage.setItem('caravan2x.ntlive', JSON.stringify({ sms: LIVE.sms, wa: LIVE.wa, at: Date.now() })); } catch (e) {} return LIVE; };
+    return api('status').then(j => keep(Object.assign(LIVE, { sms: !!j.sms, wa: !!j.wa, checked: true })), () => keep(Object.assign(LIVE, { checked: true }))); };
   const live = P => P && (P.ch === 'wa' ? LIVE.wa : LIVE.sms);
 
   // ---------- fields (shared by sign-up and Profile) ----------

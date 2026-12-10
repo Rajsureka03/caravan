@@ -16,7 +16,7 @@ export type ResumeEnv = { ANTHROPIC_API_KEY?: string; RESUME_MODEL?: string; SHA
 
 class HttpError extends Error { constructor(public status: number, public code: string) { super(code); } }
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
-const MAX_TEXT = 40000, MAX_FILE = 12_000_000, PER_MIN = 20, PER_DAY = 60;   // MAX_FILE: base64 characters (about 8 MB of file)
+const MAX_TEXT = 40000, MAX_FILE = 12_000_000, PER_MIN = 20, PER_DAY = 150;   // Pass 271: 60 → 150 a day, a long swipe queue was running out   // MAX_FILE: base64 characters (about 8 MB of file)
 const hits = new Map<string, number[]>();
 
 const S = (d = '') => ({ type: 'string', description: d });
