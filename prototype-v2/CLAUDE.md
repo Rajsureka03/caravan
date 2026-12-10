@@ -608,3 +608,11 @@
 - Chip rows fade at the right edge to hint they scroll; tighter chips under 380 px.
 - Checked: the Sponsors H-1B filter works; 1,247 of 1,258 listings already come from employers with H-1B filings, so it barely narrows (worth relabelling or swapping for a stronger filter later).
 - Tested at 360 / 390 / 1280 (~/t/t264.py). Backup src-pre264.html.
+
+## Pass 265 — Feed: only the + to post
+- Removed the "Share a moment" compose bar (fx-compose) from the Feed; the tab-row button is now a round icon-only + (.fx-plus, aria-label "Create a post: text, photos or video") on every Feed tab. Feed only. Test ~/t/t265.py. Backup src-pre265.html.
+
+## Pass 266 — Confirmation emails (event registration, job application)
+- event-mail Edge Function v18 (deployed; source only in Supabase): new action "confirm" (kind event|job) → one email to the member's own address per item (public.mail_confirms, SQL 266, Raj to run), 30/day cap, honours the email opt-out, honest wording (outside events: "finish any ticket/form on the host's page"; jobs: "replies come from the employer directly"; mentions the tailored resume when one was used).
+- Client: evConfirm on RSVP going (rsvSet), self-reported/verified outside registrations (xr confirm paths); jobConfirm from liScan for every newly submitted application (any path), within 15 min of submitting.
+- curate-external v2 deployed (HTML entities decoded). Backup src-pre265.html (covers 265+266).

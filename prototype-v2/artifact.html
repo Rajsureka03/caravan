@@ -17218,6 +17218,11 @@ html body #pk-sec .pk-rm { flex:none; white-space:nowrap; }
 .org-th { margin:14px 0 6px; font-size:.875rem; }
 .org-reqs { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
 .org-reqs li { display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .org-reqs li span { flex:1; min-width:160px; }
+/* Pass 265 — Feed: no "Share a moment" bar; the round + is the only way to post */
+.fx-newpost.fx-plus { width:40px; height:40px; min-width:40px; padding:0 !important; display:grid !important; place-items:center; border-radius:999px; background:#0B0B0D; color:#fff; border:0; gap:0; }
+.fx-newpost.fx-plus span { display:none; }
+.fx-newpost.fx-plus:focus-visible { outline:2px solid #0B0B0D; outline-offset:3px; }
+.fx .fx-compose { display:none !important; }
 
 /* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-events-nav.css */
 /* Pass 260 — Events: one search row (search + place + calendar + "+"), one chip row, a small centered "This week" pill */
@@ -26934,6 +26939,7 @@ function liScan() {
   if (!(S.account && S.loggedIn)) return; const A = axApps(), sub = Object.keys(A).filter(k => A[k] && A[k].st === 'submitted');
   let known = store.get('liSub', null); if (!known) { store.set('liSub', sub); return; }
   const fresh = sub.filter(k => known.indexOf(k) < 0); if (!fresh.length) return; store.set('liSub', known.concat(fresh));
+  fresh.filter(x => Date.now() - Date.parse(A[x].at || 0) < 15 * 60e3).forEach(x => jobConfirm(x, A[x]));   // Pass 266: confirmation email
   const k = fresh.find(x => Date.now() - Date.parse(A[x].at || 0) < 15 * 60e3); if (!k || document.querySelector('.li-sheet')) return;   // synced from another device: no pop-ups
   const j = (DATA.jobs || []).find(x => jobKey(x) === k) || { title: A[k].title || 'this role', company: A[k].company || 'the company' };
   if (!liFlags().seen) return setTimeout(() => liPrompt(j), 700);
@@ -29189,6 +29195,14 @@ const myFirst = () => String((S.account && S.account.name) || 'A friend').trim()
 // Event emails (Nov 28, 2026, Raj): Supabase Edge Function "event-mail" emails friends' invites and 2-hour reminders (Brevo/Resend)
 function evMail(body) { const sb = SITE(); if (!sb || !S.account || !S.account.uid || !sb.functions) return Promise.resolve(null);
   return sb.functions.invoke('event-mail', { body }).then(r => r.data || null).catch(() => null); }
+// Pass 266 (Raj): a confirmation email to the member's own address when they register for an event or send a job application
+// through Caravan (event-mail action "confirm"; one email per event / job, ever; honours the events opt-out).
+function confirmMail(kind, item) { try { evMail({ action: 'confirm', kind, item }); } catch (x) {} }
+function evConfirm(e, ext) { if (!e || !e.id || !e.start || Date.parse(e.start) < Date.now() - 36e5) return; const d = fmtDay(e.start);
+  confirmMail('event', { key: 'ev:' + e.id, title: e.title, start: e.start, when: d.w + ', ' + d.m + ' ' + d.d + ' · ' + d.t, venue: e.venue || e.school || '', city: (area() || {}).n || '', url: safeUrl(e.url) || '', external: !!ext }); }
+function jobConfirm(k, a) { const j = (DATA.jobs || []).find(x => jobKey(x) === k) || {}; a = a || {};
+  let tl = !!a.tailored; try { tl = tl || !!RS_TR[k]; } catch (x) {}
+  confirmMail('job', { key: 'job:' + k, title: j.title || a.title || 'the role', company: j.company || a.company || '', url: safeUrl(j.apply_url || j.url || '') || '', ref: a.ref || '', tailored: tl, at: a.at || new Date().toISOString() }); }
 function evRemind(e, on) { if (!e || e.cal || !e.id) return;
   if (on === false) { evMail({ action: 'unremind', event_id: String(e.id) }); return; }
   if (!e.start || Date.parse(e.start) < Date.now()) return; const d = fmtDay(e.start);
@@ -35045,6 +35059,7 @@ async function rsvSet(id, status) {
     if (RSV.srv === false) r = null;
     else { try { r = await rsvRpc('event_rsvp', { p_event: String(id), p_status: status, p_responses: {}, p_meta: rsvMeta(e) }); RSV.srv = true; } catch (x) { if (rsvMissing(x)) { RSV.srv = false; r = null; } else throw x; } }
     if (status === 'not_going') delete RSV.mine[id]; else RSV.mine[id] = Object.assign({}, RSV.mine[id], { status, srv: RSV.srv === true });
+    if (status === 'going' && prev !== 'going') evConfirm(e, false);   // Pass 266
     if (r) RSV.ev[id] = { going: r.going_count, capacity: r.capacity, fields: (RSV.ev[id] || {}).fields || 0 };
     rsvSave(); rsvSync(id, status === 'not_going' ? null : status);
     toast(status === 'interested' ? (prev === 'going' ? 'You’re Interested now. Your Going spot was given back.' : 'Saved as Interested. It’s in your plans.') : prev ? 'You’re no longer RSVP’d to this event.' : 'Got it: not going.');
@@ -35402,7 +35417,7 @@ function xrStart(e) {   // the member is on their way to the host: Action needed
 }
 async function xrConfirm(e, quiet) {
   if (!e) return;
-  XR.local[e.id] = { st: 'confirmed', at: Date.now() }; xrSave(); store.set('xrPend', null); delete XRS.note[e.id];
+  XR.local[e.id] = { st: 'confirmed', at: Date.now() }; xrSave(); store.set('xrPend', null); delete XRS.note[e.id]; evConfirm(e, true);
   try { regs()[e.id] = { at: new Date().toISOString() }; store.set('reg', S.reg); } catch (x) {}
   if (!S.going[e.id]) { try { goingToggle(e.id); } catch (x) {} }   // in Your plans, and your connections hear about it
   try { checkIn(e.id); } catch (x) {} try { addRegBadge(e); } catch (x) {} save();
@@ -35509,7 +35524,7 @@ function xrNoteFor(e, r) {
   return `${P} doesn’t let other apps check RSVPs, so Caravan can’t verify this one. If you finished on ${P}, tap I already registered.`;
 }
 function xrVerified(e) {   // the host confirmed it: same effects as confirming, but no manual row is written over the synced one
-  XR.local[e.id] = { st: 'confirmed', verified: true, at: Date.now() }; xrSave(); store.set('xrPend', null); delete XRS.note[e.id];
+  XR.local[e.id] = { st: 'confirmed', verified: true, at: Date.now() }; xrSave(); store.set('xrPend', null); delete XRS.note[e.id]; evConfirm(e, true);
   try { regs()[e.id] = { at: new Date().toISOString() }; store.set('reg', S.reg); } catch (x) {}
   if (!S.going[e.id]) { try { goingToggle(e.id); } catch (x) {} }
   try { checkIn(e.id); } catch (x) {} try { addRegBadge(e); } catch (x) {} save();
@@ -37742,14 +37757,12 @@ function fxView() {
   if (lvOn() && !FX.busy && Date.now() - FX.at > 45e3) setTimeout(() => fxLoad(), 0);
   const me = S.account && S.account.name || 'You';
   const tabs = `<div class="fx-tabs" role="tablist" aria-label="Feed">${[['discover', 'Discover'], ['foryou', 'For You'], ['following', 'Following'], ['live', 'Live']].map(t => `<button type="button" role="tab" data-fxtab="${t[0]}" aria-selected="${FX.tab === t[0]}">${t[1]}</button>`).join('')}</div>`
-    + `<button type="button" class="fx-newpost" data-fxnew="photo" aria-label="Create a post" title="Create a post">${spSvg('plus', 18)}<span>Post</span></button>`;   // Pass 180
+    + `<button type="button" class="fx-newpost fx-plus" data-fxnew="photo" aria-label="Create a post: text, photos or video" title="Create a post">${spSvg('plus', 20)}</button>`;   // Pass 180
   if (FX.tab === 'discover') { setTimeout(dfdMount, 0); return `<div class="sp-view spf fx fx-disc"><div class="sp-scroll spf-scroll"><div class="disc-wrap">${feedLangBar()}<div class="fx-tabrow">${tabs}</div><div id="og-shelf">${typeof origShelf === 'function' ? origShelf() : ''}</div>${discView()}</div></div></div>`; }   // Pass 157 → Pass 200
   return `<div class="sp-view spf fx"><div class="sp-scroll spf-scroll"><div class="fx-col">
     ${feedLangBar()}<div class="fx-tabrow">${tabs}</div>
     ${FX.tab === 'foryou' ? `<div id="og-shelf">${typeof origShelf === 'function' ? origShelf() : ''}</div><div class="fx-streams" role="group" aria-label="Show in For You">${[['mix', 'Mix'], ['students', 'Students'], ['clubs', 'Clubs'], ['campus', 'Campus'], ['curated', 'Curated'], ['series', 'Series']].map(c => `<button type="button" data-fxstream="${c[0]}" aria-pressed="${fxpGet().s === c[0]}">${c[1]}</button>`).join('')}</div>` : ''}<div id="fx-pulse">${fxPulse()}</div>
     <div id="fx-strip">${fxStrip()}</div>
-    <div class="fx-compose"><span class="spf-av tme" aria-hidden="true">${esc(initials(me))}</span>
-      <button type="button" class="fx-cbtn main" data-fxnew="photo" aria-label="Share a moment">${gIc('camera', 20)}Share a moment</button></div>
     <div class="fx-filters" role="group" aria-label="Filter the feed">
       <span class="fx-mseg" role="group" aria-label="Post type">${[['all', 'All', 'layout-grid'], ['image', 'Photos', 'image'], ['video', 'Videos', 'video']].map(t => `<button type="button" data-fxmedia="${t[0]}" aria-pressed="${FX.media === t[0]}">${t[1]}</button>`).join('')}</span><span class="fx-sep" aria-hidden="true"></span>
       ${FX_INT.map(t => `<button type="button" data-fxint="${t[0]}" aria-pressed="${FX.interest === t[0]}">${t[1]}</button>`).join('')}
