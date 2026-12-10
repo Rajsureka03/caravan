@@ -10805,7 +10805,7 @@ function jbsDecide(dir, how) {
   if (dir === 'R' && !(S.account && S.loggedIn)) { toast('Sign in to apply. Your swipes are saved to your account.'); S.after = '#jobs'; location.hash = '#login'; return; }
   JBS.busy = true; const k = jobKey(j), el = document.querySelector('.jbs-card[data-depth="0"]');
   const finish = () => { const sv = jbsStore(); sv.d[k] = dir; sv.h.push(k); if (dir === 'R') sv.q[k] = { st: 'queued', at: new Date().toISOString() }; jbsPut(sv); JBS.busy = false;
-    if (dir === 'R') { setTimeout(() => { try { roOpen(j, document.querySelector('.jbs-c.apply')); } catch (x) {} }, 60); toast('Tailoring your resume for ' + j.company + '.'); jbsSay('Applying to ' + j.title + ' at ' + j.company + '. Tailoring your resume in the background.'); jbsLog(j, 'job_swiped_right'); jbsPump(); }
+    if (dir === 'R') { toast('Tailoring your resume for ' + j.company + '. Keep swiping.'); jbsSay('Applying to ' + j.title + ' at ' + j.company + '. Tailoring your resume in the background.'); jbsLog(j, 'job_swiped_right'); jbsPump(); }
     else { jbsSay('Skipped ' + j.title + '.'); jbsLog(j, 'job_swiped_left'); }
     jbsPaint(true); };
   if (!el || jbsReduced()) return finish();
@@ -11006,7 +11006,7 @@ function roOpen(j, opener) {
   setTimeout(() => { (nm.value ? ta : nm).focus(); }, 30);
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-roopen]'); if (!t) return; e.preventDefault(); e.stopPropagation();
-  const j = (DATA.jobs || []).find(x => jobKey(x) === t.dataset.roopen); if (j) roOpen(j, t); }, true);
+  const j = (DATA.jobs || []).find(x => jobKey(x) === t.dataset.roopen); if (j) liOutreach(j, t); }, true);
 // Profile: where you work (so students can find you as a warm lead)
 function woSum(w) { return w.ti && w.co ? w.ti + ' at ' + w.co : w.co || w.ti || 'Not set'; }
 function woSec() {   // Pass 251: collapsible; opens itself when the Reach out sheet sent the member here, or on #profile/work
@@ -11039,6 +11039,151 @@ async function woLoad() { if (WO_AT && Date.now() - WO_AT < 60e3) return; WO_AT 
     const o0 = store.get('woMine', {}) || {}, w = { co: r.data.work_company || '', ti: r.data.work_title || '', open: !!r.data.referrals_open, loc: o0.loc || '', li: o0.li || '' }; store.set('woMine', w); const sm = document.getElementById('wo-sum'); if (sm) sm.textContent = woSum(w);
     const a = document.getElementById('wo-co'), b = document.getElementById('wo-ti'), c = document.getElementById('wo-open'); if (a && !a.value) a.value = w.co; if (b && !b.value) b.value = w.ti; if (c) c.checked = w.open; } catch (x) {} }
 var WO_AT = 0;
+// ================= Pass 252 (Raj): post-application LinkedIn outreach =================
+// FIRST_APP_SUBMITTED -> ONE_TIME_LINKEDIN_PROMPT (once ever, whatever they choose) -> MATCH_AND_RANK_CONNECTIONS -> OUTREACH_DRAFT_AND_AGENT.
+// App #2+: never the prompt again; if connections are on this device, the outreach panel opens; if not, nothing interrupts.
+// LinkedIn has no API for a member's connections, so they upload LinkedIn's own export (Connections.csv). The list stays on
+// this device. Caravan never posts to LinkedIn: it copies the draft and opens the person's profile.
+const LIO = { flags: null, timer: 0 };
+const liConns = () => store.get('liConns', []) || [];
+const liOut = () => store.get('liOut', {}) || {};
+function liPutOut(k, o) { const O = liOut(); O[k] = Object.assign({}, O[k], o, { up: new Date().toISOString() }); store.set('liOut', O);
+  try { if (memberUid() && SITE()) { const r = O[k]; SITE().from('job_outreach').upsert({ user_id: memberUid(), job_key: k, company: r.co || null, role_title: r.title || null, target_name: r.who || null, target_position: r.pos || null,
+    status: r.st || 'draft_ready', follow_up_at: r.fu || null, updated_at: new Date().toISOString() }, { onConflict: 'user_id,job_key' }).then(() => {}, () => {}); } } catch (x) {} }
+function liFlags() { if (!LIO.flags) LIO.flags = store.get('liFlags', { seen: false, at: null }); return LIO.flags; }
+function liSetFlags(o) { Object.assign(liFlags(), o); store.set('liFlags', LIO.flags);
+  try { if (memberUid() && SITE()) { const u = {}; if ('seen' in o) u.has_seen_first_apply_linkedin_prompt = !!o.seen; if ('at' in o) u.linkedin_connected_at = o.at; SITE().from('profiles').update(u).eq('id', memberUid()).then(() => {}, () => {}); } } catch (x) {} }
+async function liSyncFlags() { try { if (!(memberUid() && SITE())) return; const r = await SITE().from('profiles').select('has_seen_first_apply_linkedin_prompt,linkedin_connected_at').eq('id', memberUid()).maybeSingle();
+  if (r.error || !r.data) return; const f = liFlags(); if (r.data.has_seen_first_apply_linkedin_prompt && !f.seen) { f.seen = true; store.set('liFlags', f); } } catch (x) {} }
+// ---- matching + ranking
+const liCo = c => String(c || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9 ]+/g, ' ')
+  .replace(/\b(inc|incorporated|llc|ltd|limited|corp|corporation|co|company|plc|gmbh|the|ai|io|labs?|technologies|technology|tech|group|holdings|us|usa)\b/g, ' ').replace(/\s+/g, ' ').trim();
+function liSameCo(a, b) { a = liCo(a); b = liCo(b); if (!a || !b) return false; if (a === b) return true; const s = a.length < b.length ? a : b, l = a.length < b.length ? b : a; return s.length >= 4 && (l + ' ').startsWith(s + ' '); }
+const LI_FN = { engineering: /\b(engineer|engineering|developer|software|swe|sde|backend|back end|frontend|front end|full ?stack|devops|sre|platform|infrastructure|mobile|ios|android|firmware|embedded|qa|test)\b/,
+  data: /\b(data|analyst|analytics|scientist|science|machine learning|ml|ai|statistic|bi|business intelligence|quant)\b/, product: /\b(product|pm|program manager|tpm)\b/,
+  design: /\b(design|designer|ux|ui|user experience|user research|researcher|creative)\b/, marketing: /\b(marketing|growth|brand|content|social media|communications|pr|seo)\b/,
+  sales: /\b(sales|account executive|business development|bdr|sdr|partnerships|customer success|account manager)\b/, finance: /\b(finance|financial|accounting|accountant|fp&a|investment|banking|audit|tax|treasury)\b/,
+  ops: /\b(operations|ops|supply chain|logistics|procurement|strategy)\b/, people: /\b(hr|human resources|people|talent|recruit|recruiter|recruiting)\b/,
+  research: /\b(research|lab|scientist|phd|postdoc|clinical)\b/, legal: /\b(legal|counsel|attorney|lawyer|compliance|policy)\b/, health: /\b(nurse|clinical|health|medical|physician|pharma|patient)\b/ };
+const LI_LABEL = { engineering: 'Engineering', data: 'Data', product: 'Product', design: 'Design', marketing: 'Marketing', sales: 'Sales', finance: 'Finance', ops: 'Operations', people: 'People', research: 'Research', legal: 'Legal', health: 'Health' };
+const liFns = t => { t = String(t || '').toLowerCase(); return Object.keys(LI_FN).filter(k => LI_FN[k].test(t)); };
+const LI_STOP = new Set(['the', 'and', 'for', 'of', 'to', 'in', 'at', 'a', 'an', 'senior', 'sr', 'junior', 'jr', 'lead', 'intern', 'internship', 'associate', 'ii', 'iii', 'i', 'manager', 'director', 'head', 'vp', 'staff', 'principal', 'new', 'grad', 'remote', 'full', 'time', 'part', 'summer', '2026', '2027']);
+const liWords = t => String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(' ').filter(w => w.length > 2 && !LI_STOP.has(w));
+function liSeniority(pos) { const p = String(pos || '').toLowerCase();
+  if (/\b(chief|c[eotfp]o|founder|co-?founder|president|vp|vice president|svp|evp|director|head of|head,|partner|general manager)\b/.test(p)) return 4;
+  if (/\b(principal|staff|lead|architect|distinguished|fellow)\b/.test(p)) return 3;
+  if (/\b(senior|sr\.?|manager|supervisor)\b/.test(p)) return 2; return 1; }
+const LI_SEN = ['', 'Individual contributor', 'Senior / manager', 'Lead / staff', 'Director and up'];
+function liScore(c, j) {   // role relevance first: same function 3, title-word overlap up to 3, recruiters 2 (they route applications)
+  const role = j.title + ' ' + (j.cat || ''), jf = liFns(role), cf = liFns(c.pos), same = jf.filter(f => cf.indexOf(f) >= 0 && f !== 'people');
+  const jw = new Set(liWords(role)), ov = liWords(c.pos).filter(w => jw.has(w)).length, rec = cf.indexOf('people') >= 0 && jf.indexOf('people') < 0;
+  const rel = (same.length ? 3 : 0) + Math.min(3, ov) + (rec ? 2 : 0);
+  return { rel, sen: liSeniority(c.pos), why: same.length ? 'Same team: ' + LI_LABEL[same[0]] : ov ? 'Related role' : rec ? 'Recruiting' : '' };
+}
+function liRank(j) {
+  const L = liConns().filter(c => liSameCo(c.co, j.company)).map(c => Object.assign({}, c, liScore(c, j)));
+  L.sort((a, b) => b.rel - a.rel || b.sen - a.sen || String(a.f + a.l).localeCompare(b.f + b.l));
+  if (L.length > 2 && L[0].rel > 0) {   // the most senior person (if not already #1/#2) is surfaced right below the best role match
+    let m = 1; for (let i = 2; i < L.length; i++) if (L[i].sen > L[m].sen) m = i; if (m > 1 && L[m].sen > L[1].sen) { const [x] = L.splice(m, 1); x.top = 1; L.splice(1, 0, x); } }
+  L.forEach((c, i) => { if (!c.why || c.top) c.why = c.sen >= 3 ? 'Most senior: ' + LI_SEN[c.sen] : c.why || 'Works at ' + j.company; if (i === 0 && !c.rel) c.why = c.sen > 1 ? 'Most senior: ' + LI_SEN[c.sen] : 'Works at ' + j.company; });
+  return L;
+}
+// ---- drafts
+function liDraft(j, c, tone) {
+  const t = roTitle(j.title), co = j.company;
+  if (!c) return `Hi there, I just applied for the ${t} role at ${co} and would love to learn what the team needs most. Would you be open to a quick chat?`;
+  const F = c.f || 'there', why = /^Same team: (.*)/.test(c.why || '') ? `you’re on the ${RegExp.$1.toLowerCase()} side there` : c.why === 'Recruiting' ? 'you’re on the recruiting team there' : c.sen >= 3 ? `you’re ${/^[aeiou]/i.test(c.pos || '') ? 'an' : 'a'} ${c.pos || 'leader'} there` : `you’re at ${co}`;
+  if (tone === 'short') return `Hi ${F}! I just applied for ${t} at ${co}. Any tips on the team or the process? It would mean a lot.`;
+  if (tone === 'warm') return `Hi ${F}, hope you’re doing well! I just applied for the ${t} role at ${co} and thought of you right away, since ${why}. I’d really value your perspective on the team. Happy to work around your schedule. Thank you!`;
+  if (tone === 'referral') return `Hi ${F}, I just applied for the ${t} role at ${co}. If you feel comfortable, would you be open to referring me or passing my application to the hiring team? Happy to send my resume and a two-line summary. Thanks either way!`;
+  return `Hi ${F}, I just applied for the ${t} role at ${co}. Since ${why}, I’d love your take on the team and what they look for. Would you have 10 minutes this week? Thanks!`;
+}
+// ---- the one-time prompt (first application only)
+function liPrompt(j) {
+  liSetFlags({ seen: true });   // marked the moment it shows: connect, skip or close all count
+  const M = rsvShell('fx-sheet li-sheet', 'li-h', `<h2 id="li-h" class="fx-h2">See who you know at ${esc(j.company)}?</h2><button type="button" class="fx-x" data-rsvx aria-label="Close">${spSvg('x', 18)}</button>
+    <div class="rsv-body li-b"><p class="li-ok">${spSvg('check', 16)} Applied to ${esc(roTitle(j.title))}</p>
+      <p>Add your LinkedIn connections and Caravan will pick the best person at ${esc(j.company)} to ask about this role, with a message ready to send. Your list stays on this device.</p>
+      <details class="li-how"><summary>How to get the file (2 minutes)</summary><ol><li>On LinkedIn, open <b>Settings &amp; Privacy › Data privacy › Get a copy of your data</b>.</li><li>Choose <b>Connections</b> and request the archive.</li><li>LinkedIn emails it in about 10 minutes. Upload <b>Connections.csv</b> here or later in Profile.</li></ol>
+        <a href="https://www.linkedin.com/mypreferences/d/download-my-data" target="_blank" rel="noopener noreferrer">Open LinkedIn’s data page</a></details>
+      <label class="li-up">${spSvg('upload', 18)}<span>Upload Connections.csv</span><input type="file" accept=".csv,text/csv" data-liup hidden></label>
+      <button type="button" class="li-skip" data-rsvx>Not now</button><p class="ro-dim">We won’t ask again. You can add it any time in Profile.</p></div>`, null);
+  M.el.querySelector('[data-liup]').addEventListener('change', async e => { const n = await liImport(e.target.files && e.target.files[0]); if (n) { M.close(); setTimeout(() => liOutreach(j), 120); } });
+}
+function liParse(txt) {   // LinkedIn's Connections.csv: a few "Notes" lines, then First Name,Last Name,URL,Email Address,Company,Position,Connected On
+  const rows = [], lines = []; let cur = '', q = false; const t = String(txt || '').replace(/^﻿/, '');
+  for (let i = 0; i < t.length; i++) { const ch = t[i]; if (ch === '"') { if (q && t[i + 1] === '"') { cur += '"'; i++; } else q = !q; cur += ch === '"' ? '' : ''; continue; }
+    if (!q && (ch === '\n' || ch === '\r')) { if (ch === '\r' && t[i + 1] === '\n') i++; lines.push(cur); cur = ''; continue; } cur += q && ch === ',' ? '\u0001' : ch; }
+  if (cur) lines.push(cur);
+  const split = l => l.split(',').map(x => x.replace(/\u0001/g, ',').trim());
+  const hi = lines.findIndex(l => /first name/i.test(l) && /company/i.test(l)); if (hi < 0) return null;
+  const H = split(lines[hi]).map(h => h.toLowerCase()), ix = n => H.findIndex(h => h === n);
+  const iF = ix('first name'), iL = ix('last name'), iU = ix('url'), iC = ix('company'), iP = ix('position'), iO = ix('connected on');
+  for (let r = hi + 1; r < lines.length; r++) { if (!lines[r].trim()) continue; const v = split(lines[r]); if (!v[iC]) continue;
+    rows.push({ f: (v[iF] || '').slice(0, 60), l: (v[iL] || '').slice(0, 60), url: /^https:\/\/(www\.)?linkedin\.com\//.test(v[iU] || '') ? v[iU] : '', co: (v[iC] || '').slice(0, 120), pos: (v[iP] || '').slice(0, 160), on: (v[iO] || '').slice(0, 20) }); }
+  return rows;   // email addresses are dropped on purpose
+}
+async function liImport(file) {
+  if (!file) return 0; if (file.size > 8e6) { toast('That file is too big. Upload LinkedIn’s Connections.csv.'); return 0; }
+  let rows = null; try { rows = liParse(await file.text()); } catch (x) {}
+  if (!rows) { toast('That doesn’t look like LinkedIn’s Connections.csv. Try the file from your LinkedIn data download.'); return 0; }
+  store.set('liConns', rows); liSetFlags({ at: new Date().toISOString() }); toast(rows.length.toLocaleString('en-US') + ' connections added. They stay on this device.');
+  const s = document.getElementById('li-sec'); if (s) s.outerHTML = liSec(); return rows.length || 1;
+}
+// ---- outreach panel + agent
+const LI_ST = [['draft_ready', 'Draft ready'], ['opened', 'Copied / opened'], ['sent', 'Sent'], ['follow_up_due', 'Follow-up due']];
+function liOutreach(j, opener) {
+  const k = jobKey(j), R = liRank(j), O = liOut()[k] || {}, has = liConns().length > 0;
+  const st = { k, j, R, i: Math.max(0, R.findIndex(c => (c.f + ' ' + c.l) === O.who)), tone: 'default', dirty: false };
+  if (!O.st) liPutOut(k, { st: 'draft_ready', co: j.company, title: j.title });
+  const row = (c, i) => `<li><label><input type="radio" name="li-c" value="${i}"${i === st.i ? ' checked' : ''}><span class="li-cn"><b>${esc(c.f + ' ' + c.l)}</b><small>${esc(c.pos || 'Works at ' + j.company)}</small></span><span class="li-why">${esc(c.why || '')}</span></label></li>`;
+  const M = rsvShell('fx-sheet li-sheet li-out', 'li-oh', `<h2 id="li-oh" class="fx-h2">${R.length ? 'Who you know at ' + esc(j.company) : 'Reach out about ' + esc(roTitle(j.title))}</h2><button type="button" class="fx-x" data-rsvx aria-label="Close">${spSvg('x', 18)}</button>
+    <div class="rsv-body li-b">${R.length ? `<ul class="li-list" role="radiogroup" aria-label="Who to message">${R.slice(0, 5).map(row).join('')}</ul>${R.length > 5 ? `<details class="li-more"><summary>All ${R.length} at ${esc(j.company)}</summary><ul class="li-list">${R.slice(5).map((c, n) => row(c, n + 5)).join('')}</ul></details>` : ''}`
+      : `<p class="ro-dim">${has ? 'None of your LinkedIn connections work at ' + esc(j.company) + ' yet.' : ''} Here’s a short note for the hiring manager instead.</p>`}
+      <div class="li-tones" role="group" aria-label="Rewrite">${[['short', 'Shorter'], ['warm', 'Warmer'], ['referral', 'Ask for a referral']].map(t => `<button type="button" class="li-tone" data-litone="${t[0]}" aria-pressed="false">${t[1]}</button>`).join('')}</div>
+      <textarea id="li-msg" rows="5" aria-label="Your LinkedIn message"></textarea>
+      <button type="button" class="ro-go" data-ligo>Copy & open LinkedIn</button>
+      <div class="li-agent"><ol class="li-steps" aria-label="Outreach status">${LI_ST.map(s => `<li data-st="${s[0]}">${s[1]}</li>`).join('')}</ol>
+        <div class="li-acts"><button type="button" class="li-sent" data-lisent>I sent it</button><label class="li-fu">Follow up<select data-lifu><option value="">No reminder</option><option value="3">In 3 days</option><option value="7">In a week</option></select></label>${R.length > 1 ? '<button type="button" class="li-next" data-linext>Next person →</button>' : ''}</div></div></div>`, opener);
+  const ta = M.el.querySelector('#li-msg');
+  const paint = () => { const c = R[st.i] || null; if (!st.dirty) ta.value = liDraft(j, c, st.tone); const o = liOut()[k] || {}; const cur = o.st || 'draft_ready', ci = LI_ST.findIndex(s => s[0] === cur);
+    M.el.querySelectorAll('.li-steps li').forEach((li, n) => { li.classList.toggle('on', n === ci); li.classList.toggle('done', n < ci); if (n === ci) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+    const sb = M.el.querySelector('[data-lisent]'); sb.hidden = !(cur === 'opened' || cur === 'draft_ready'); const fu = M.el.querySelector('.li-fu'); fu.hidden = !(cur === 'sent' || cur === 'follow_up_due');
+    M.el.querySelector('[data-lifu]').value = o.fuD || ''; M.el.querySelectorAll('[data-litone]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.litone === st.tone))); };
+  ta.addEventListener('input', () => { st.dirty = true; });
+  M.el.addEventListener('change', e => { if (e.target.name === 'li-c') { st.i = +e.target.value; st.dirty = false; const c = R[st.i]; liPutOut(k, { who: c.f + ' ' + c.l, pos: c.pos }); paint(); }
+    if (e.target.matches('[data-lifu]')) { const d = +e.target.value || 0; liPutOut(k, { fuD: e.target.value, fu: d ? new Date(Date.now() + d * 864e5).toISOString() : null, st: 'sent' }); toast(d ? 'We’ll remind you in ' + (d === 7 ? 'a week' : d + ' days') + '.' : 'No reminder.'); paint(); } });
+  M.el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.litone) { st.tone = st.tone === b.dataset.litone ? 'default' : b.dataset.litone; st.dirty = false; paint(); return; }
+    if (b.hasAttribute('data-linext')) { st.i = (st.i + 1) % R.length; st.dirty = false; const r = M.el.querySelector(`input[name="li-c"][value="${st.i}"]`); if (r) { r.checked = true; const d = r.closest('details'); if (d) d.open = true; } const c = R[st.i]; liPutOut(k, { who: c.f + ' ' + c.l, pos: c.pos }); paint(); return; }
+    if (b.hasAttribute('data-lisent')) { liPutOut(k, { st: 'sent' }); toast('Nice. Set a follow-up reminder if you like.'); paint(); return; }
+    if (b.hasAttribute('data-ligo')) { const v = ta.value.trim(); if (!v) { ta.focus(); return; } const c = R[st.i] || null;
+      let ok = true; try { navigator.clipboard.writeText(v).catch(() => {}); } catch (x) { ok = false; }
+      const yc = j.source === 'YC' || /startup/i.test(j.type || '');
+      window.open(c ? (c.url || 'https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(c.f + ' ' + c.l + ' ' + j.company)) : 'https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(j.company + ' ' + (yc ? 'founder' : 'hiring manager')), '_blank', 'noopener');
+      const o = liOut()[k] || {}; if (!o.st || o.st === 'draft_ready') liPutOut(k, { st: 'opened', who: c ? c.f + ' ' + c.l : null, pos: c ? c.pos : null });
+      b.textContent = ok ? 'Copied ✓ Paste it on LinkedIn' : 'LinkedIn opened. Copy the message from the box'; paint(); } });
+  if (R.length) liPutOut(k, { who: R[st.i].f + ' ' + R[st.i].l, pos: R[st.i].pos }); paint();
+  setTimeout(() => ta.focus(), 30);
+}
+// ---- FIRST_APP_SUBMITTED detector: any path that marks a job submitted (portal, mark-as-applied, status pill, Ask Caravan)
+function liScan() {
+  if (!(S.account && S.loggedIn)) return; const A = axApps(), sub = Object.keys(A).filter(k => A[k] && A[k].st === 'submitted');
+  let known = store.get('liSub', null); if (!known) { store.set('liSub', sub); return; }
+  const fresh = sub.filter(k => known.indexOf(k) < 0); if (!fresh.length) return; store.set('liSub', known.concat(fresh));
+  const k = fresh.find(x => Date.now() - Date.parse(A[x].at || 0) < 15 * 60e3); if (!k || document.querySelector('.li-sheet')) return;   // synced from another device: no pop-ups
+  const j = (DATA.jobs || []).find(x => jobKey(x) === k) || { title: A[k].title || 'this role', company: A[k].company || 'the company' };
+  if (!liFlags().seen) return setTimeout(() => liPrompt(j), 700);
+  if (liConns().length) setTimeout(() => liOutreach(j), 700);
+}
+function liDue() { const O = liOut(), now = Date.now(); Object.keys(O).forEach(k => { const o = O[k]; if (o.st === 'sent' && o.fu && Date.parse(o.fu) <= now) { liPutOut(k, { st: 'follow_up_due' }); toast('Follow-up due: ' + (o.who || 'your contact') + ' about ' + (o.title || 'your application') + ' at ' + (o.co || '') + '.'); } }); }
+setTimeout(() => { liSyncFlags(); liDue(); }, 4000); setInterval(() => { try { liScan(); } catch (x) {} }, 1500); setInterval(() => { try { liDue(); } catch (x) {} }, 10 * 60e3);
+// ---- Profile: optional LinkedIn connections (never asked for up front)
+function liSec() { if (!(S.account && S.loggedIn)) return ''; const n = liConns().length, at = liFlags().at;
+  return `<section class="sheet cm-sec li-set" id="li-sec"><div class="li-row"><div><h2>LinkedIn connections</h2><p class="ro-dim">${n ? n.toLocaleString('en-US') + ' on this device' + (at ? ' · added ' + esc(new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) : '') : 'Optional. Find who you know at companies you apply to.'}</p></div>
+    <label class="li-upb">${n ? 'Replace' : 'Connect'}<input type="file" accept=".csv,text/csv" data-liup2 hidden></label>${n ? '<button type="button" class="li-rm" data-lirm>Remove</button>' : ''}</div></section>`; }
+document.addEventListener('change', e => { if (e.target && e.target.matches && e.target.matches('[data-liup2]')) liImport(e.target.files && e.target.files[0]); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lirm]'); if (!b) return; e.preventDefault(); store.set('liConns', []); liSetFlags({ at: null }); const s = document.getElementById('li-sec'); if (s) s.outerHTML = liSec(); toast('LinkedIn connections removed from this device.'); }, true);
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
   return `<div class="wlbar"><label class="wl"><span>Write in</span><select data-wlsel="${ctx}" aria-label="Language to write in">${wlOptions(c, sugg)}</select></label>${ctx === 'msg' ? `<label class="wl"><span>Read in</span><select data-rdsel aria-label="Language you read messages in">${wlOptions(readLang(), sugg)}</select></label>` : ''}
     ${wlLatin(c) || ctx === 'msg' ? '' : `<button type="button" class="btn small ghost wlconv" data-wlconv="${ctx}">Convert to ${esc(wlNative(c))}</button>`}</div>
@@ -15247,7 +15392,7 @@ function spProfileView() {   // the earlier profile page (edit details, language
   let body = ''; try { body = profile(); } catch (x) { console.error('profile() failed', x); body = '<div class="pagehead"><h1>Your profile</h1></div>'; }
   const A = S.account || {};
   return `<div class="sp-view sp-prof"><div class="sp-scroll"><div class="sp-prof-in">${body}
-    ${erProfileSec()}${msgiSec()}${typeof woSec === 'function' ? woSec() : ''}${alCard()}${pkSec()}<section class="sheet sp-prof-acct" aria-label="Account"><div><h2>Account</h2><p>${esc(A.email || '')}</p></div><button type="button" class="sp-sec" data-logout>Log out</button></section></div></div></div>`;
+    ${erProfileSec()}${msgiSec()}${typeof liSec === 'function' ? liSec() : ''}${alCard()}${pkSec()}<section class="sheet sp-prof-acct" aria-label="Account"><div><h2>Account</h2><p>${esc(A.email || '')}</p></div><button type="button" class="sp-sec" data-logout>Log out</button></section></div></div></div>`;
 }
 function spMessagesView() {   // desktop: list + thread side by side; phones: the list, then the thread full screen
   const n = S.panelThread && S.threads[S.openThread] ? S.openThread : null;
