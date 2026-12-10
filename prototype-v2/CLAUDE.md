@@ -543,3 +543,12 @@
 - roOpen (opened by the deck's check/apply, right swipe/tap, and Reach out buttons): recipient radio LinkedIn connection (default) / Hiring manager (RO.to), optional name (saved in roNotes), tailored draft roDraft(j, to, name) using job title/company/category + "Where you work" (woMine). Hiring-manager drafts fit LinkedIn's 200-char free invitation note (counter, Send blocked over). Edits are kept when switching recipient; "Regenerate tailored draft" appears once edited. Send = copy + open LinkedIn search (connection: 1st-degree network filter; HM: name+company or company+"hiring manager"/"founder"). "[Name]" must be filled first. Caravan warm lead (if any) shows as a one-line "Ask X here" link. Missing Where you work → link to Profile that opens the section (store woOpen).
 - woSec is a collapsible (button aria-expanded/aria-controls, summary "Title at Company" / "Not set", collapsed by default; opens via woOpen or #profile/work). Adds Location + own LinkedIn URL (device-only, in woMine) and Remove (clears DB fields).
 - CSS redesign/99 + 109 z's -li-outreach.css. Test ~/t/t251.py. Backup src-pre251.html.
+
+## Pass 252 — Post-application LinkedIn outreach (built in a parallel session; logged here)
+- "Where you work" removed from Profile. Optional "LinkedIn connections" row (liSec): upload LinkedIn's Connections.csv (liParse/liImport; kept on device in store liConns, emails dropped). Remove clears it.
+- liScan (every 1.5 s) spots a newly submitted application (any path). First ever → one-time prompt liPrompt (flag liFlags.seen + profiles.has_seen_first_apply_linkedin_prompt set when shown). Later apps: outreach panel liOutreach only if connections are on the device; never the prompt again.
+- liOutreach: ranked people at the company (liSameCo normalises Inc/LLC etc.), tones (Shorter/Warmer/Referral), Copy & open LinkedIn (their profile URL), status steps Draft ready → Copied/opened → Sent → Follow-up due (store liOut + job_outreach upsert), follow-up reminder 3/7 days (liDue toast), Next person.
+- SQL sql/252_linkedin_outreach.sql (run Dec 9). CSS -li-flow.css (99 + 110 z's). Test ~/t/t252f.py.
+
+## Pass 253 — LinkedIn ranking order
+- liRank: a recruiter (if any) is #1, the most senior remaining person (above IC level) is #2 labelled "Most senior", then everyone else by role relevance → seniority → name. Backup src-pre253.html.

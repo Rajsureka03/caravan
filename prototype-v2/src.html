@@ -11083,9 +11083,12 @@ function liScore(c, j) {   // role relevance first: same function 3, title-word 
 function liRank(j) {
   const L = liConns().filter(c => liSameCo(c.co, j.company)).map(c => Object.assign({}, c, liScore(c, j)));
   L.sort((a, b) => b.rel - a.rel || b.sen - a.sen || String(a.f + a.l).localeCompare(b.f + b.l));
-  if (L.length > 2 && L[0].rel > 0) {   // the most senior person (if not already #1/#2) is surfaced right below the best role match
-    let m = 1; for (let i = 2; i < L.length; i++) if (L[i].sen > L[m].sen) m = i; if (m > 1 && L[m].sen > L[1].sen) { const [x] = L.splice(m, 1); x.top = 1; L.splice(1, 0, x); } }
-  L.forEach((c, i) => { if (!c.why || c.top) c.why = c.sen >= 3 ? 'Most senior: ' + LI_SEN[c.sen] : c.why || 'Works at ' + j.company; if (i === 0 && !c.rel) c.why = c.sen > 1 ? 'Most senior: ' + LI_SEN[c.sen] : 'Works at ' + j.company; });
+  // Pass 253 (Raj): a recruiter goes first (they route applications), then the most senior person, then everyone else by role relevance
+  const ri = L.findIndex(c => c.why === 'Recruiting'); if (ri > 0) { const [x] = L.splice(ri, 1); L.unshift(x); }
+  const from = L.length && L[0].why === 'Recruiting' ? 1 : 0;
+  if (L.length > from + 1) { let m = from; for (let i = from + 1; i < L.length; i++) if (L[i].sen > L[m].sen) m = i;
+    if (L[m].sen > 1) { const [x] = L.splice(m, 1); x.top = 1; L.splice(from, 0, x); } }
+  L.forEach((c, i) => { if (c.top) c.why = 'Most senior'; else if (!c.why) c.why = 'Works at ' + j.company; });
   return L;
 }
 // ---- drafts
