@@ -1003,3 +1003,41 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - SQL: messaging-bridge/sql/002_wa_agent.sql (wa_agent_turns, service-role only, 7-day cleanup cron) — NOT RUN.
 - mcp-server: recommendations now store title/subtitle in features (WhatsApp can name the picks).
 - Tests: ~/watest/test.ts (8/8: answers, member-pinned plans, reminder create, retry dedupe, history, daily cap, prefix); esbuild syntax check of all edge files.
+
+### Pass 275 deploy (Dec 10, 2026)
+- msg-wa-webhook deployed as v13 (verify_jwt false); GET with a bad token returns 403, unsigned POST returns 401.
+- /privacy and /data-deletion are live (200). Pushed as 3cc82e4.
+- Meta app Basic settings: Privacy policy URL and Data deletion URL saved.
+- Publish is BLOCKED: Meta says "Unable to publish this app because not all requirements are complete". Business verification for yourcaravan01 is still Unverified, and only Raj can do it. The app also lists 7 use cases, which may add more requirements.
+- sql/002_wa_agent.sql was opened in TextEdit for Raj to run.
+- Dec 10 follow-up: WhatsApp is ON HOLD (Raj, "wait for now").
+  - 002_wa_agent.sql has been run and checked (the table has RLS, and the cron is active).
+  - The only WhatsApp number is Meta's TEST number, +1 555-148-0389. Meta has never called the webhook.
+  - Raj's token tests against the test account in Business settings (2303942130177542) failed: Raj's tokens returned error 100/2388339, "API not supported for this WABA", and debug_token showed no WhatsApp account in the token's granular scopes.
+  - Use cases can't be removed from the app in Meta's UI.
+  - Resume after Caravan is registered as a legal entity and Meta has verified the business. Then publish the app and add a real number.
+  - Option offered and declined for now: connect agentReply to a Telegram bot.
+
+## Pass 276 (Dec 10, 2026, Raj): Event Detail as a calendar invite
+- src.html: new helpers block "Pass 276" placed just before ev3Pane. It contains eviWhen, eviState, eviCount, eviParse, eviPills/eviRows, eviCal, eviFacts, eviMore, eviSummary and eviEnded, plus a click handler for [data-evimore].
+- ev3Pane (the Events tab pane and phone sheet) now shows, in order:
+  1. Header with host and title.
+  2. Two pill rows, at most 4 pills each, with a "+N" button for the rest:
+     - Logistics and status: date, time and time zone, format, status.
+     - Context: price, category, distance, detected attributes (Food provided, Accessible venue, All levels, 21+), source.
+  3. Action bar: the existing CTA, "Add to calendar" (.ics via data-xrics) and a Google Calendar link. On phones it is a sticky bottom bar and the calendar button is icon-only.
+  4. Registration card. For an outside event that is not_registered it is moved into the "Registration & policies" accordion; the plain Going toggle is not repeated.
+  5. Details list: When, Where (with Map), Host, Cost, Attendance. Attendance uses real numbers only: Caravan RSVP counts and capacity, or "Shown on <platform>".
+  6. A summary of at most 240 characters.
+  7. Accordions, closed by default: Agenda (lines starting with a time), Venue & access or Joining online, Registration & policies, Full description.
+- Removed from the pane and the drawer: the "Going · from your network" line (netGoing sample data), the related-event lists in the Home drawer, and the long About block (it is now an accordion).
+- States:
+  - Cancelled (e.cancelled, status, or a "Cancelled"/"Postponed" title) and Ended show a banner, and the CTA and calendar actions are hidden.
+  - Going, Pending, Full and "N spots left" come from ev3Reg and rsvInfo.
+  - A missing date shows "Date to be confirmed" and a missing description says the host hasn't added one.
+- evdEvent (the drawer from Home) uses the same pills, facts, summary and accordions. The calendar-holiday view (evdCal) is unchanged.
+- CSS: redesign/99 + 123 z's + -event-invite.css. Drawer overrides make it follow the drawer's own dark colors.
+- Tests:
+  - ~/p276/unit.js (node, stubs): 26/26 PASS, covering states, parsing, the pill cap and overflow, accordions, missing fields and escaping.
+  - ~/t/t276.py at 1280 and 390: pane, "+N" button, accordions, drawer; 0 page errors.
+  - tclick events at 1280 and 390: 0 errors. t268 and t270x: pass.

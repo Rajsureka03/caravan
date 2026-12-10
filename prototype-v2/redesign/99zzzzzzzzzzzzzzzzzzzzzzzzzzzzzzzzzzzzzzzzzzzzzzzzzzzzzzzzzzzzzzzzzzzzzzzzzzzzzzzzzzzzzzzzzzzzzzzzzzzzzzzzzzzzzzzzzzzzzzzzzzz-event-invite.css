@@ -1,0 +1,85 @@
+/* Pass 276 (Dec 10, 2026, Raj): Event Detail as a calendar invite — pill rows, one action bar, compact facts, accordions */
+.evi-top{display:flex;flex-direction:column;gap:8px;padding:14px 28px 4px}
+.evi-pills{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+html body .evi-pill:not(#_x){display:inline-flex;align-items:center;gap:6px;min-height:30px;max-width:100%;padding:0 11px;border-radius:999px;border:1px solid #E5E7EB;background:#FFFFFF;color:#111827;font:600 13px/1.2 var(--fig,Inter),sans-serif;white-space:nowrap}
+.evi-pill>span{overflow:hidden;text-overflow:ellipsis}
+.evi-pill svg{flex:none;color:#4B5563}
+html body .evi-pill.v-n:not(#_x){background:#F3F4F6;border-color:#F3F4F6}
+html body .evi-pill.v-fm:not(#_x){background:#EEF2FF;border-color:#E0E7FF;color:#1E3A8A}
+html body .evi-pill.v-fm:not(#_x) svg{color:#1E3A8A}
+html body .evi-pill.v-free:not(#_x){background:#ECFDF5;border-color:#D1FAE5;color:#065F46}
+html body .evi-pill.v-free:not(#_x) svg{color:#065F46}
+html body .evi-pill.v-st-ok:not(#_x){background:#ECFDF5;border-color:#A7F3D0;color:#047857}
+html body .evi-pill.v-st-warn:not(#_x){background:#FFFBEB;border-color:#FDE68A;color:#92400E}
+html body .evi-pill.v-st-bad:not(#_x){background:#FEF2F2;border-color:#FECACA;color:#B91C1C}
+html body .evi-pill.v-st-muted:not(#_x),html body .evi-pill.v-st-n:not(#_x){background:#F3F4F6;border-color:#E5E7EB;color:#374151}
+html body .evi-pill:is(.v-st-ok,.v-st-warn,.v-st-bad):not(#_x) svg{color:currentColor}
+html body .evi-pill.v-more:not(#_x){padding:0;border:0;background:none}
+html body .evi-pill.v-more button:not(#_x){min-height:30px;min-width:40px;padding:0 10px;border-radius:999px;border:1px dashed #9CA3AF;background:#FFFFFF;color:#111827;font:600 13px var(--fig,Inter),sans-serif;cursor:pointer}
+.evi-end{display:flex;align-items:center;gap:8px;margin:0;padding:10px 12px;border-radius:12px;background:#F3F4F6;color:#374151;font:600 14px/1.3 var(--fig,Inter),sans-serif}
+.evi-end.bad{background:#FEF2F2;color:#B91C1C}
+/* action bar */
+.evi-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0!important;padding:10px 28px 14px;border-bottom:1px solid #E5E7EB;background:#FFFFFF}
+html body .evi-bar .jb3-cta:not(#_x){height:auto;min-height:44px;padding:0 18px;border-radius:12px;background:#0B0B0D;border-color:#0B0B0D;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;font:600 15px var(--fig,Inter),sans-serif;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+html body .evi-bar .jb3-cta.sec:not(#_x){background:#FFFFFF;color:#111827;-webkit-text-fill-color:#111827;border:1px solid #D1D5DB}
+html body .evi-cal:not(#_x){display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #D1D5DB;background:#FFFFFF;color:#111827;-webkit-text-fill-color:#111827;font:600 14px var(--fig,Inter),sans-serif;cursor:pointer}
+html body .evi-gcal:not(#_x){display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:#2563EB;font:600 14px var(--fig,Inter),sans-serif;text-decoration:underline;text-underline-offset:2px}
+.evi-cal:focus-visible,.evi-gcal:focus-visible,.evi-pill button:focus-visible,.evi-acc summary:focus-visible{outline:2px solid #111827;outline-offset:2px}
+.evi-cal:active,.evi-bar .jb3-cta:active{transform:scale(.97)}
+/* facts, summary, accordions */
+.evi-facts h3,.evi .evi-reg h3{font:700 13px/1.2 var(--fig,Inter),sans-serif!important;letter-spacing:.02em;text-transform:uppercase;color:#4B5563!important}
+.evi-dl .evi-kv{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:8px 0;border-top:1px solid #F3F4F6}
+.evi-dl .evi-kv:first-child{border-top:0}
+.evi-dl dt{color:#4B5563;font:600 13px/1.4 var(--fig,Inter),sans-serif}
+.evi-dl dd{margin:0;color:#111827;font:400 14.5px/1.45 var(--fig,Inter),sans-serif;overflow-wrap:anywhere}
+.evi-src{color:#4B5563}
+.evi-sum{padding:4px 28px 14px}
+.evi-sum p{margin:0;max-width:62ch;color:#111827;font:400 15px/1.55 var(--fig,Inter),sans-serif}
+.evi-accs{padding:0 28px 24px}
+.evi-acc{border-top:1px solid #E5E7EB}
+.evi-acc:last-child{border-bottom:1px solid #E5E7EB}
+.evi-acc summary{display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;list-style:none;color:#111827;font:600 15px var(--fig,Inter),sans-serif}
+.evi-acc summary::-webkit-details-marker{display:none}
+.evi-acc summary svg{margin-left:auto;color:#4B5563;transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.evi-acc[open] summary svg{transform:rotate(180deg)}
+.evi-n{min-width:20px;padding:2px 7px;border-radius:999px;background:#F3F4F6;color:#374151;font:600 12px/1.3 var(--fig,Inter),sans-serif;text-align:center}
+.evi-accb{padding:0 0 14px;color:#111827;font:400 14.5px/1.55 var(--fig,Inter),sans-serif}
+.evi-accb p{margin:0 0 8px;max-width:66ch}
+.evi-fine{color:#4B5563;font-size:13px}
+.evi-ag{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.evi-ag li{display:grid;grid-template-columns:minmax(88px,auto) 1fr;gap:12px}
+.evi-ag .mono{color:#374151;font-variant-numeric:tabular-nums}
+/* drawer from Home */
+.evi-d .evi-top,.evi-d .evi-sum,.evi-d .evi-accs{padding-left:0;padding-right:0}
+.evi-d .evi-bar{padding:4px 0 12px;border-bottom:0}
+.evi-d .evi-calrow:empty{display:none}
+/* registration options folded into the accordion */
+.evi-regin{margin:0 0 10px}
+/* phones: the action bar sticks to the bottom of the sheet */
+@media (max-width:899px){
+  .evi.jb3-body{display:flex;flex-direction:column}
+  .evi.jb3-body>.evi-bar{order:99;position:sticky;bottom:0;z-index:3;padding:10px 18px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #E5E7EB;border-bottom:0;box-shadow:0 -8px 24px rgba(17,24,39,.06)}
+  html body .evi.jb3-body>.evi-bar:not(#_x){flex-wrap:nowrap}
+  html body .evi.jb3-body>.evi-bar .jb3-cta:not(#_x){flex:1 1 auto;min-width:0;justify-content:center}
+  html body .evi.jb3-body>.evi-bar .evi-gcal:not(#_x){display:none}
+  html body .evi.jb3-body>.evi-bar .evi-cal:not(#_x){flex:none;width:48px;padding:0;justify-content:center;font-size:0;gap:0}
+  html body .evi.jb3-body>.evi-bar .evi-cal:not(#_x) svg{width:20px;height:20px}
+  .evi-top,.evi-sum,.evi-accs{padding-left:18px;padding-right:18px}
+  .evi-dl .evi-kv{grid-template-columns:84px 1fr}
+}
+@media (prefers-reduced-motion:reduce){.evi-acc summary svg{transition:none}.evi-cal:active,.evi-bar .jb3-cta:active{transform:none}}
+html body .evi-bar:empty:not(#_x){display:none}
+/* drawer from Home follows the drawer's own colors (it can be dark) */
+html body .evi-d .evi-bar:not(#_x){background:transparent}
+html body .evi-d :is(.evi-dl dd,.evi-sum p,.evi-acc summary,.evi-accb,.evi-accb p,.evi-facts h3):not(#_x){color:inherit!important}
+html body .evi-d :is(.evi-dl dt,.evi-src,.evi-fine,.evi-acc summary svg):not(#_x){color:inherit!important;opacity:.78}
+html body .evi-d .evi-dl .evi-kv:not(#_x),html body .evi-d .evi-acc:not(#_x){border-color:rgba(127,127,127,.28)}
+html body .evi-d .evi-gcal:not(#_x){color:inherit}
+html body .evd .evi-dl:not(#_x){display:block}
+html body .evi-d :is(.evi-top,.evi-bar,.evi-sum,.evi-accs):not(#_x){padding-left:22px;padding-right:22px}
+html body .evi-d .evi-top:not(#_x){padding-top:16px}
+@media (max-width:600px){html body .evi-d :is(.evi-top,.evi-bar,.evi-sum,.evi-accs):not(#_x){padding-left:16px;padding-right:16px}}
+html body .evi-end:not(#_x){background:#F3F4F6!important;color:#374151!important;-webkit-text-fill-color:#374151}
+html body .evi-end.bad:not(#_x){background:#FEF2F2!important;color:#B91C1C!important;-webkit-text-fill-color:#B91C1C}
+html body .evi-d .evi-sum:not(#_x){padding-top:14px}
+html body .evi-d :is(.ev3-link,.evd-src):not(#_x){color:inherit!important;opacity:1;text-decoration:underline;text-underline-offset:2px}

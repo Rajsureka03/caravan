@@ -8737,27 +8737,14 @@ function evdGoing(e) {
     </div>
     <p class="evd-note">${g ? (done ? 'It’s in your plans and stamped in your passport. Tap again to take it off your plans.' : (e.cal ? 'It’s in Your plans on Home. Tap again to take it off.' : 'It’s in Your plans on Home. Register on the host’s page to earn the stamp. Tap again to un-RSVP.')) : 'Tap “I’m going” and it shows up in Your plans on Home, ready to stamp.'}</p>`;
 }
-function evdEvent(e) {
-  const d = fmtDay(e.start), u = safeUrl(e.url), C = CULTURES[e._r] || CULTURES.all, a = area(), g = !!S.going[e.id];
-  const tags = [C.label].concat((e.tags || []).filter(t => t !== 'international').map(t => t.charAt(0).toUpperCase() + t.slice(1).replace(/-/g, ' ')), e.free === true ? ['Free'] : []);
-  const venue = hiddenVenue(e.venue) ? (e.online ? 'Online' : 'Shared on the host’s page') : e.venue;
+function evdEvent(e) {   // Pass 276: the drawer from Home uses the same invite layout (no related-event list, no sample network line)
+  const st = eviState(e), u = safeUrl(e.url), a = area();
   const where = (e.online && hiddenVenue(e.venue) ? 'Online' : (e.school || a.n + ', ' + a.s));
-  const end = e.end && e.end !== e.start ? fmtDay(e.end) : null;
-  const rel = evdRelated(e);
-  return evdHead(e, tags, where) + evdGoing(e) + `
-    <section class="evd-sec" aria-labelledby="evd-ab"><h3 id="evd-ab">About</h3>
-      <p>${e.desc ? esc(e.desc) : 'The host hasn’t added a description. Their page has the details.'}</p></section>
-    <section class="evd-sec" aria-labelledby="evd-lg"><h3 id="evd-lg">Logistics</h3>
-      <dl class="evd-dl">
-        <dt>When</dt><dd>${esc(d.w)}, ${esc(d.m)} ${esc(d.d)} · ${esc(d.t)}${end ? ' – ' + esc(end.d === d.d ? end.t : end.m + ' ' + end.d + ', ' + end.t) : ''}</dd>
-        <dt>Venue</dt><dd>${esc(venue)}</dd>
-        <dt>Host</dt><dd>${esc(e.host || e.school || 'Listed on the host’s page')}</dd>
-        <dt>Cost</dt><dd>${(c => c === 'Ticketed' ? 'Ticketed: see the host’s page' : c || 'Not listed: check the host’s page')(evCost(e))}</dd>
-        <dt>Your network</dt><dd>${netLine(e, true) || 'None of your connections have said they’re going yet. Be the first; they’ll get a heads-up.'}</dd>
-      </dl>
-      ${u ? `<a class="evd-src" href="${esc(u)}" target="_blank" rel="noopener">Register or get directions on the host’s page${IC.out}</a>` : ''}
-      <p class="evd-fine">Listed from ${esc(e.source || 'a public calendar')}. Check the host’s page before you go.</p></section>
-    ${rel.L.length ? `<section class="evd-sec" aria-labelledby="evd-rl"><h3 id="evd-rl">${esc(rel.h)}</h3><ul class="evd-list">${rel.L.map(evdRow).join('')}</ul></section>` : ''}`;
+  const ee = hiddenVenue(e.venue) ? Object.assign({}, e, { venue: '' }) : e;
+  return evdHead(e, [], where) + `<div class="evi evi-d"><div class="evi-top">${eviEnded(st)}${eviRows(ee, st)}</div>` + (st.past ? '' : evdGoing(e)) + `<div class="evi-bar evi-calrow">${eviCal(e, st)}</div>
+    <section class="evd-sec evi-facts" aria-labelledby="evd-lg"><h3 id="evd-lg">Details</h3>${eviFacts(ee)}
+      ${u ? `<a class="evd-src" href="${esc(u)}" target="_blank" rel="noopener">Register or get directions on the host’s page${IC.out}</a>` : ''}</section>
+    ${eviSummary(e)}${eviMore(ee, st)}</div>`;
 }
 function evdCal(e) {
   const x = e.cal, C = CULTURES[e._r] || CULTURES.all, a = area(), rel = evdRelated(e);
@@ -21192,27 +21179,140 @@ function ev3Cta(e) {
   if (ebxOk(e)) return `<button type="button" class="jb3-cta" data-ebco="${id}">Register in Caravan</button>`;
   return xrOutLink(e, 'jb3-cta', 'Register on ' + esc(xrPlatform(e)));
 }
+// ===== Pass 276 (Dec 10, 2026, Raj): Event Detail as a calendar invite =====
+// Reads like an invite: title + host, two capped pill rows (logistics & status · context), one action bar
+// (register / RSVP + Add to calendar), a compact logistics list, a short summary, then agenda, venue & access,
+// policies and the full description folded into collapsible sections. No feeds, no related-event lists, and no
+// sample "your network" lines. Used by the Events pane (ev3Pane) and the event drawer from Home (evdEvent).
+const EVI_CAP = 4;   // pills shown per row before "+N more"
+const EVI_T = /^(\d{1,2}(:\d{2})?\s*(a\.?m\.?|p\.?m\.?)|\d{1,2}:\d{2})(\s*[-–]\s*\d{1,2}(:\d{2})?\s*(a\.?m\.?|p\.?m\.?)?)?\b/i;
+const eviIco = (n, s) => { try { return spSvg(n, s || 14); } catch (x) { return ''; } };
+const eviCap = s => String(s || '').replace(/[-_]+/g, ' ').replace(/^\w/, c => c.toUpperCase());
+function eviWhen(e) {
+  const s = new Date(e.start), en = e.end ? new Date(e.end) : null;
+  if (!e.start || isNaN(s)) return { ok: false, day: 'Date to be confirmed', long: 'Date to be confirmed', time: '', tz: '' };
+  const hm = d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  let tz = ''; try { tz = s.toLocaleTimeString('en-US', { timeZoneName: 'short' }).split(' ').pop(); } catch (x) {}
+  const okEnd = en && !isNaN(en) && en > s, same = okEnd && en.toDateString() === s.toDateString();
+  return { ok: true, day: s.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+    long: s.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
+    time: hm(s) + (okEnd ? ' – ' + (same ? hm(en) : en.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + hm(en)) : ''), tz };
+}
+function eviState(e) {   // { k: 'ok' | 'warn' | 'bad' | 'muted' | '', t, past }
+  if (e.cancelled === true || /^cancel+ed$/i.test(String(e.status || '')) || /^\s*\[?(cancel+ed|postponed)\b/i.test(String(e.title || ''))) return { k: 'bad', t: 'Cancelled', past: true };
+  let t = null; try { t = xrTimes(e); } catch (x) {}
+  if (t && Number.isFinite(t.s) && t.e < Date.now()) return { k: 'muted', t: 'Ended', past: true };
+  let r = { k: '' }; try { r = ev3Reg(e) || r; } catch (x) {}
+  if (/\bok\b/.test(r.k)) return { k: 'ok', t: r.s || r.t || 'Going' };
+  if (/\bneed\b/.test(r.k)) return { k: 'warn', t: r.s || 'Pending' };
+  let v = null; try { v = rsvFree(e) ? rsvInfo(e.id) : null; } catch (x) {}
+  const cap = (v && v.capacity) || 0;
+  if (v && cap) { const left = Math.max(0, cap - v.going); if (!left) return { k: 'warn', t: 'Full' }; return { k: left <= 10 ? 'warn' : '', t: left + (left === 1 ? ' spot left' : ' spots left') }; }
+  if (r.k === 'int') return { k: '', t: 'Interested' };
+  return { k: '', t: '' };
+}
+function eviCount(e) {   // real numbers only: Caravan RSVPs, or the host's own capacity
+  let v = null; try { v = rsvFree(e) ? rsvInfo(e.id) : null; } catch (x) {}
+  const cap = (v && v.capacity) || +e.capacity || 0;
+  if (v) return v.going + ' going' + (cap ? ' · ' + cap + ' spots in all' : '');
+  if (cap) return cap + ' spots';
+  try { if (xrExt(e)) return 'Shown on ' + xrPlatform(e); } catch (x) {}
+  return 'Not tracked for this event';
+}
+function eviParse(e) {
+  const raw = String(e.desc || '').replace(/\r/g, '').replace(/\*\*([^*\n]+)\*\*/g, '$1').replace(/__([^_\n]+)__/g, '$1');
+  const paras = raw.split(/\n{2,}|\n(?=[-•*] )/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 24);
+  const lines = raw.split(/\n+/).map(x => x.replace(/^[\s•*\-–]+/, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const agenda = lines.filter(l => EVI_T.test(l) && l.length <= 160).slice(0, 12);
+  const sents = raw.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+(?=[A-Z0-9])/).map(x => x.trim()).filter(x => x && x.length <= 260);
+  const pick = re => [...new Set(sents.filter(x => re.test(x)))].slice(0, 5);
+  const access = pick(/\b(park(ing)?|garage|entrance|check[- ]?in|wheelchair|accessib\w*|elevator|transit|MARTA|shuttle|bus stop|bring (a |your )?(student )?ID|room \w+|\w+ floor)\b/i);
+  const policy = pick(/\b(refunds?|cancell?ation|no[- ]shows?|waitlist|code of conduct|ages? \d+|\d{2}\+|must be \d+|photo(graphy)? (release|consent))\b/i);
+  let sum = (paras.find(p => !EVI_T.test(p)) || '');
+  if (sum.length > 240) { const cut = sum.slice(0, 240), i = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? ')); sum = i > 80 ? cut.slice(0, i + 1) : cut.replace(/\s+\S*$/, '') + '…'; }
+  const all = (e.title || '') + ' ' + raw, attrs = [];
+  if (/\b(free food|food (will be |is )?provided|pizza|snacks|refreshments|(dinner|lunch|breakfast) (will be |is )?provided|light bites)\b/i.test(all)) attrs.push(['Food provided', 'utensils']);
+  if (/\b(wheelchair|ADA[- ]accessible|accessible (venue|entrance|building))\b/i.test(all)) attrs.push(['Accessible venue', 'accessibility']);
+  if (/\b(beginners?[- ](welcome|friendly)|all (skill )?levels|no experience (needed|required|necessary))\b/i.test(all)) attrs.push(['All levels', 'sparkles']);
+  if (/\b(21\+|21 and (over|older))\b/i.test(all)) attrs.push(['21+', 'info']);
+  return { paras, agenda, access, policy, sum, attrs, more: paras.join(' ').length > sum.length + 40 };
+}
+const eviPill = (p, extra) => `<li class="evi-pill v-${p[1]}"${p[3] ? ` data-ev3k="${p[3]}"` : ''}${extra || ''}>${p[2] ? eviIco(p[2], 13) : ''}<span>${esc(p[0])}</span></li>`;
+function eviPills(L, label) {
+  L = L.filter(p => p && p[0]); if (!L.length) return '';
+  const vis = L.slice(0, EVI_CAP), more = L.slice(EVI_CAP);
+  return `<ul class="evi-pills" aria-label="${esc(label)}">${vis.map(p => eviPill(p)).join('')}${more.length ? more.map(p => eviPill(p, ' hidden data-evix')).join('') + `<li class="evi-pill v-more"><button type="button" data-evimore aria-label="Show ${more.length} more">+${more.length}</button></li>` : ''}</ul>`;
+}
+function eviRows(e, st) {   // [logistics & status pills, context pills]
+  const W = eviWhen(e), f = ev3Fmt(e), price = ev3Price(e), P = eviParse(e);
+  const A = [[W.day, 'n', 'calendar', 'when'], W.time ? [W.time + (W.tz ? ' ' + W.tz : ''), 'n', 'clock', 'when'] : null,
+    [EV3_FMTN[f], 'fm', f === 'virtual' ? 'video' : 'map-pin', 'format'], st.t ? [st.t, 'st-' + (st.k || 'n'), st.k === 'ok' ? 'check' : st.k === 'bad' ? 'x' : 'info', 'reg'] : null];
+  const cat = e.cat || ((e.tags || []).find(t => t && !/^(international|free)$/i.test(t)) || '');
+  const B = [[price, price === 'Free' ? 'free' : 'at', 'tag', 'price'], cat ? [eviCap(cat), 'at', null, 'about'] : null,
+    e._mi != null ? [(typeof spMi === 'function' ? spMi(e._mi) : e._mi + ' mi') + ' away', 'at', 'map-pin', 'where'] : null]
+    .concat(P.attrs.map(a => [a[0], 'at', a[1], null]), [['via ' + ev3SrcName(e), 'n', null, 'host']]);
+  return eviPills(A, 'Date, time, format and status') + eviPills(B, 'Price, category and details');
+}
+function eviCal(e, st) {
+  if (st.past || !eviWhen(e).ok) return '';
+  let g = ''; try { g = xrGcal(e); } catch (x) {}
+  return `<button type="button" class="evi-cal" data-xrics="${esc(e.id)}">${eviIco('calendar', 15)}Add to calendar</button>${g ? `<a class="evi-gcal" href="${esc(g)}" target="_blank" rel="noopener" data-spstop>Google Calendar<span class="sr"> (opens in a new tab)</span> ↗</a>` : ''}`;
+}
+function eviFacts(e) {   // the compact logistics list
+  const W = eviWhen(e), f = ev3Fmt(e), price = ev3Price(e), where = ev3Where(e);
+  const q = [e.venue, e.address, e.school].filter(Boolean).join(', ');
+  const map = f !== 'virtual' && q ? ` <a class="ev3-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">Map ↗</a>` : '';
+  let ext = false; try { ext = xrExt(e) && /^https:\/\//.test(e.url || ''); } catch (x) {}
+  const row = (k, dt, dd) => `<div class="ev3-kv evi-kv" data-ev3k="${k}"><dt>${dt}</dt><dd>${dd}</dd></div>`;
+  return `<dl class="jb3-dl evi-dl">${row('when', 'When', esc(W.long) + (W.time ? `<br><span class="mono">${esc(W.time)}${W.tz ? ' ' + esc(W.tz) : ''}</span>` : ''))}
+    ${row('where', 'Where', esc(where) + (e.address && where.indexOf(e.address) < 0 ? '<br>' + esc(e.address) : '') + map)}
+    ${row('host', 'Host', esc(e.host || e.host_org || e.school || 'Listed on the host’s page') + ` <span class="evi-src">· via ${esc(ev3SrcName(e))}</span>` + (ext ? ` · <a class="ev3-link" href="${esc(e.url)}" target="_blank" rel="noopener">Original page ↗</a>` : ''))}
+    ${row('price', 'Cost', esc(price) + (price === 'Ticketed' || price === 'See host' ? ' · see the host’s page' : ''))}
+    ${row('going', 'Attendance', esc(eviCount(e)))}</dl>`;
+}
+function eviMore(e, st, regIn) {   // collapsible secondary depth
+  const P = eviParse(e), f = ev3Fmt(e), out = [];
+  const acc = (k, title, n, body) => `<details class="evi-acc" data-evacc="${k}"><summary><span>${esc(title)}</span>${n ? `<span class="evi-n">${n}</span>` : ''}${eviIco('chevron-down', 16)}</summary><div class="evi-accb">${body}</div></details>`;
+  if (P.agenda.length) out.push(acc('agenda', 'Agenda', P.agenda.length, `<ol class="evi-ag">${P.agenda.map(l => { const m = l.match(EVI_T); return `<li><span class="mono">${esc(m ? m[0] : '')}</span><span>${esc(l.slice(m ? m[0].length : 0).replace(/^[\s:–-]+/, ''))}</span></li>`; }).join('')}</ol>`));
+  const venue = [];
+  if (f !== 'virtual' && (e.venue || e.address)) venue.push(`<p><b>${esc(e.venue || '')}</b>${e.address ? (e.venue ? '<br>' : '') + esc(e.address) : ''}</p>`);
+  if (f !== 'in') venue.push(`<p>${st.k === 'ok' && /^https:\/\//.test(e.online_url || '') ? `Join online: <a class="ev3-link" href="${esc(e.online_url)}" target="_blank" rel="noopener">open the link ↗</a>` : 'The online link is shared with people who register.'}</p>`);
+  P.access.forEach(x => venue.push(`<p>${esc(x)}</p>`));
+  if (venue.length && (P.access.length || e.address || f !== 'in')) out.push(acc('venue', f === 'virtual' ? 'Joining online' : 'Venue & access', P.access.length || 0, venue.join('')));
+  let ext = false; try { ext = xrExt(e); } catch (x) {}
+  if (P.policy.length || ext || regIn) out.push(acc('policy', 'Registration & policies', P.policy.length || 0, (regIn || '') + P.policy.map(x => `<p>${esc(x)}</p>`).join('') + (ext ? `<p class="evi-fine">Registration, refunds and cancellations are handled by ${esc(xrPlatform(e))}. Check the host’s page before you go.</p>` : '')));
+  if (P.more) out.push(acc('about', 'Full description', 0, P.paras.map(p => `<p>${esc(p)}</p>`).join('')));
+  return out.length ? `<div class="evi-accs">${out.join('')}</div>` : '';
+}
+function eviSummary(e) {
+  const P = eviParse(e);
+  return `<section class="evi-sum" data-ev3k="about"><h3 class="sr">Summary</h3><p>${P.sum ? esc(P.sum) : '<span class="jb3-dim">The host hasn’t added a description.</span>'}</p></section>`;
+}
+function eviEnded(st) { return st.past ? `<p class="evi-end ${st.k}" role="status">${eviIco(st.k === 'bad' ? 'x' : 'info', 15)}${st.t === 'Cancelled' ? 'This event was cancelled.' : 'This event has ended.'}</p>` : ''; }
+document.addEventListener('click', ev => {   // "+N" on a pill row shows the rest of that row
+  const b = ev.target.closest && ev.target.closest('[data-evimore]'); if (!b) return; ev.preventDefault();
+  const ul = b.closest('.evi-pills'); if (!ul) return; ul.querySelectorAll('[data-evix]').forEach(li => li.hidden = false); const li = b.closest('li'); const nx = ul.querySelector('[data-evix]'); li.remove(); if (nx) { nx.setAttribute('tabindex', '-1'); nx.focus({ preventScroll: true }); }
+});
 function ev3Pane() {
   const e = EV3.sel && ev3Ev(EV3.sel);
   if (!e) return `<div class="jb3-blank"><h2>Pick an event</h2><p>Choose one from the list to see the details and register without leaving Caravan.</p><p class="jb3-keys"><kbd>j</kbd><kbd>k</kbd> move · <kbd>/</kbd> search · <kbd>Esc</kbd> close</p></div>`;
-  const w = spWhen(e.start), r = ev3Reg(e), f = ev3Fmt(e), s = new Date(e.start), en = e.end ? new Date(e.end) : null;
-  const date = isNaN(s) ? '' : s.toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }), tm = isNaN(s) ? '' : s.toLocaleString('en-US', { hour: 'numeric', minute: '2-digit' }) + (en && !isNaN(en) ? '–' + en.toLocaleString('en-US', { hour: 'numeric', minute: '2-digit' }) : '');
-  const desc = String(e.desc || '').replace(/\r/g, '').split(/\n{2,}|\n(?=[-•*] )/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 24);
-  let fr = []; try { fr = e.mine ? [] : netGoing(e); } catch (x) {} const n = spGoingN(e);
-  return `<header class="jb3-ph">
-    <div class="jb3-tblock"><p class="jb3-co"><span class="ev3-src s-${ev3Src(e)}">${esc(ev3SrcName(e))}</span>${esc(e.host || e.school || '')}</p>
-    <div class="jb3-trow"><h2 id="ev3-h">${esc(e.title)}</h2><button type="button" class="jb3-close" data-ev3close aria-label="Close event" aria-keyshortcuts="Escape" title="Close (Esc)">${spSvg('x', 16)}<span>Close</span></button></div>
-    <p class="ev3-meta mono">${esc(date)}${tm ? ' · ' + esc(tm) : ''} · ${esc(EV3_FMTN[f])} · ${esc(ev3Price(e))}${e._mi != null ? ' · ' + esc(spMi(e._mi)) + ' away' : ''}</p>
-    <div class="jb3-acts">${ev3Cta(e)}${xrExt(e) && !rsvFree(e) ? xrBadge(e) : r.k ? `<span class="jb3-st ev3-st ${r.k}">${esc(r.t)}</span>` : ''}</div></div></header>
-  ${ev3SpotBar()}<div class="jb3-body" id="ev3-body">
-    ${ev3RegCard(e).replace('<section class="jb3-sec ev3-reg"', '<section data-ev3k="reg" class="jb3-sec ev3-reg"')}
-    <section class="jb3-sec" data-ev3k="about"><h3>About the event</h3><div class="jb3-jd">${desc.length ? desc.map(p => `<p>${esc(p)}</p>`).join('') : `<p class="jb3-dim">The host hasn’t added a description.</p>`}</div></section>
-    <section class="jb3-sec"><h3>Details</h3><dl class="jb3-dl">
-      <div class="ev3-kv" data-ev3k="when"><dt>When</dt><dd>${esc(date)}${tm ? `<br><span class="mono">${esc(tm)}</span>` : ''}</dd></div>
-      <div class="ev3-kv" data-ev3k="where"><dt>Where</dt><dd>${esc(ev3Where(e))}${f !== 'virtual' && (e.venue || e.school) ? ` <a class="ev3-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([e.venue, e.school].filter(Boolean).join(', '))}" target="_blank" rel="noopener">Map ↗</a>` : ''}</dd></div>
-      <div class="ev3-kv" data-ev3k="format"><dt>Format</dt><dd>${esc(EV3_FMTN[f])}</dd></div><div class="ev3-kv" data-ev3k="price"><dt>Price</dt><dd class="mono">${esc(ev3Price(e))}</dd></div>
-      <div class="ev3-kv" data-ev3k="host"><dt>Organizer</dt><dd>${esc(e.host || '—')}</dd></div><div class="ev3-kv" data-ev3k="host"><dt>Listed on</dt><dd>${esc(ev3SrcName(e))}${xrExt(e) ? ` · <a class="ev3-link" href="${esc(e.url)}" target="_blank" rel="noopener">Original page ↗</a>` : ''}</dd></div>
-      <div class="ev3-kv" data-ev3k="going"><dt>Going</dt><dd>${spCount(n)} on Caravan${fr.length ? ' · ' + esc(listNames(fr.slice(0, 3).map(firstName))) + (fr.length > 3 ? ' +' + (fr.length - 3) : '') + ' from your network' : ''}</dd></div></dl></section>
+  const st = eviState(e);   // Pass 276: calendar-invite layout
+  let reg = st.past ? '' : ev3RegCard(e).replace('<section class="jb3-sec ev3-reg"', '<section data-ev3k="reg" class="jb3-sec ev3-reg evi-reg"').replace(/<div class="xr-cal">[\s\S]*?<\/div>/g, ''), regIn = '';
+  // the bar already has the main button: an outside event you haven't started registering for keeps its extra options
+  // (copy my details, I already registered) inside "Registration & policies"; the plain Going toggle isn't repeated
+  let xs = ''; try { xs = xrExt(e) && !rsvFree(e) ? xrStatus(e) : ''; } catch (x) {}
+  if (reg && xs === 'not_registered') { regIn = reg.replace(/<h3>[^<]*<\/h3>/, '').replace('class="jb3-sec ev3-reg evi-reg"', 'class="ev3-reg evi-regin"'); reg = ''; }
+  else if (reg && !xs && !rsvFree(e)) reg = '';
+  return `<header class="jb3-ph evi-ph">
+    <div class="jb3-tblock"><p class="jb3-co"><span class="ev3-src s-${ev3Src(e)}">${esc(ev3SrcName(e))}</span>${esc(e.host || e.host_org || e.school || '')}</p>
+    <div class="jb3-trow"><h2 id="ev3-h">${esc(e.title)}</h2><button type="button" class="jb3-close" data-ev3close aria-label="Close event" aria-keyshortcuts="Escape" title="Close (Esc)">${spSvg('x', 16)}<span>Close</span></button></div></div></header>
+  ${ev3SpotBar()}<div class="jb3-body evi" id="ev3-body">
+    <div class="evi-top">${eviEnded(st)}${eviRows(e, st)}</div>
+    <div class="jb3-acts evi-bar">${st.past ? '' : ev3Cta(e)}${eviCal(e, st)}</div>
+    ${reg}
+    <section class="jb3-sec evi-facts"><h3>Details</h3>${eviFacts(e)}</section>
+    ${eviSummary(e)}
+    ${eviMore(e, st, regIn)}
   </div>`;
 }
 // ---------- view ----------
