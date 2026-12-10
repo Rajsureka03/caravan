@@ -6,6 +6,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
+const unesc = (t: string) => String(t || '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');   // YouTube returns HTML-escaped text
 const secs = (d: string) => { const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d || ''); return m ? (+(m[1] || 0)) * 3600 + (+(m[2] || 0)) * 60 + (+(m[3] || 0)) : 0; };
 
 Deno.serve(async (req) => {
@@ -34,7 +35,7 @@ Deno.serve(async (req) => {
       const det: Record<string, any> = {}; if (v.ok) ((await v.json()).items || []).forEach((x: any) => { det[x.id] = x; });
       for (const i of items) { const d = det[i.id.videoId]; if (d && d.status && d.status.embeddable === false) continue;
         const sn = i.snippet || {}, short = d ? secs(d.contentDetails?.duration) <= 60 : false;
-        rows.push({ id: 'yt:' + i.id.videoId, platform: 'youtube', kind: short ? 'short_video' : 'video', title: String(sn.title || '').slice(0, 300) || 'Video', channel: String(sn.channelTitle || '').slice(0, 200), channel_id: String(sn.channelId || '').slice(0, 120),
+        rows.push({ id: 'yt:' + i.id.videoId, platform: 'youtube', kind: short ? 'short_video' : 'video', title: unesc(sn.title).slice(0, 300) || 'Video', channel: unesc(sn.channelTitle).slice(0, 200), channel_id: String(sn.channelId || '').slice(0, 120),
           url: (short ? 'https://www.youtube.com/shorts/' : 'https://www.youtube.com/watch?v=') + i.id.videoId, thumb: sn.thumbnails?.high?.url || sn.thumbnails?.medium?.url || null, topic: s.topic, published_at: sn.publishedAt || null, fetched_at: new Date().toISOString() }); }
     } catch (e) { errs.push(s.query + ': ' + String(e).slice(0, 80)); }
   }
