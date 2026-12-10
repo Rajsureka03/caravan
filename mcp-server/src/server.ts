@@ -144,7 +144,7 @@ export function buildServer(o: ServerOpts): McpServer {
       ...(a.types.includes('person') ? (a.people || []).map(p => ({ type: 'person' as const, id: p.id, title: p.name, subtitle: p.headline || '', features: p.features as Features })) : [])];
     const chosen = pick(score(profile, pool, { dismissedIds: dismissed, needSponsor: o.needSponsor }), a.unprompted ? recent : [], st, a.per_type);
     const saved = await store.saveRecommendations(chosen.map(s => ({ entity_type: s.c.type, entity_id: s.c.id, score: s.score,
-      rationale: s.reasons.join('; ').replace(/^./, m => m.toUpperCase()).slice(0, 400), features: s.c.features })));
+      rationale: s.reasons.join('; ').replace(/^./, m => m.toUpperCase()).slice(0, 400), features: { ...s.c.features, title: String(s.c.title || '').slice(0, 200), subtitle: String(s.c.subtitle || '').slice(0, 200) } })));   // title: Pass 275, so WhatsApp can name the picks
     return json({ items: saved.map((r, i) => ({ recommendation_id: r.id, type: r.entity_type, id: r.entity_id, title: chosen[i].c.title, subtitle: chosen[i].c.subtitle,
       url: chosen[i].c.url, score: r.score, why: r.rationale })), cold_start: profile.signals_90d < 15 });
   });

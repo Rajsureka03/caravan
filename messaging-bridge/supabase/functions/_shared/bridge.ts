@@ -71,6 +71,7 @@ export interface Outgoing {
   body: string;
   windowOpen: boolean;        // inside the provider's free-form window
   replyToProviderId?: string;
+  plain?: boolean;            // Pass 275: Caravan itself speaking (assistant, STOP/START): the body as is, no "<name> on Caravan" wrapper
 }
 
 export interface Provider {

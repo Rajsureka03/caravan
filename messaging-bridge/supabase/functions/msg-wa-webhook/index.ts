@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
         }
         const r = await deliverInbound(db, whatsapp, { from: String(m.from), text: String(text), providerId: String(m.id), replyTo: m.context?.id });
         results.push(r);
-        if (r === 'delivered') markRead(String(m.id));
+        if (r === 'delivered' || r === 'agent') markRead(String(m.id));
       }
 
       // 2) delivery receipts for what we sent

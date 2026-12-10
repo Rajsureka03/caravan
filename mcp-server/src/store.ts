@@ -7,7 +7,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 export type EntityType = 'job' | 'event' | 'person' | 'company' | 'place' | 'listing' | 'topic';
 export type SignalKind = 'view' | 'dwell' | 'save' | 'unsave' | 'dismiss' | 'apply' | 'rsvp' | 'attend' | 'skip'
   | 'draft' | 'send' | 'ignore' | 'reply' | 'follow' | 'goal';
-export type Features = { tags?: string[]; company?: string; cat?: string; format?: string; city?: string; archetype?: string; role?: string };
+export type Features = { tags?: string[]; company?: string; cat?: string; format?: string; city?: string; archetype?: string; role?: string; title?: string; subtitle?: string };
 export type Signal = { kind: SignalKind; entity_type: EntityType; entity_id: string; features: Features; created_at: string };
 export type ReminderKind = 'job' | 'event' | 'outreach';
 export type ReminderStatus = 'pending' | 'sent' | 'snoozed' | 'done' | 'dismissed';

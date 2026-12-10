@@ -74,5 +74,6 @@ rm -rf site/vendor/tesseract-7 && cp -R ../prototype-v2/vendor/tesseract-7 site/
 cp ../prototype-v2/vendor/qrcode-generator-1.4.4.js site/vendor/   # Pass 224: QR codes on restaurant cards + deals (qrcode-generator, MIT), same-origin
 rm -rf site/vendor/food && cp -R ../prototype-v2/vendor/food site/vendor/   # Pass 226: representative food photos (Wikimedia Commons, free licences, credited in the app)
 [ -f ../preview-site/site/apple-touch-icon.png ] && cp ../preview-site/site/apple-touch-icon.png site/ || true
+cp legal/privacy.html legal/data-deletion.html site/   # Pass 275: /privacy and /data-deletion (Meta app publishing needs both)
 cp pwa/_headers pwa/manifest.webmanifest pwa/icon-192.png pwa/icon-512.png pwa/icon-512-maskable.png pwa/sw.js site/   # installable app (Add to Home Screen)
 echo "build: site/ ready (index.html, camera.html, share.html)"

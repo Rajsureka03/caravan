@@ -4,13 +4,13 @@
 //   WA_ACCESS_TOKEN         a System User permanent token with whatsapp_business_messaging
 //   WA_APP_SECRET           Meta app secret, used to verify webhook signatures
 //   WA_VERIFY_TOKEN         any random string; typed once into Meta's webhook setup
-//   WA_GRAPH_VERSION        optional, default v21.0 (Meta retires old versions; v17.0 is past end of life)
+//   WA_GRAPH_VERSION        optional, default v27.0 (Meta retires old versions; v21 and older are past end of life)
 //   WA_TEMPLATE_NEW_MESSAGE optional, default caravan_new_message   (utility template, params: {{1}} sender, {{2}} preview)
 //   WA_TEMPLATE_VERIFY      optional, default caravan_verify_code   (authentication template, param: code)
 //   WA_TEMPLATE_LANG        optional, default en_US
 import { env, clip, Outgoing, Provider, SendResult } from './bridge.ts';
 
-const graph = () => `https://graph.facebook.com/${env('WA_GRAPH_VERSION', 'v21.0')}/${env('WA_PHONE_NUMBER_ID')}/messages`;
+const graph = () => `https://graph.facebook.com/${env('WA_GRAPH_VERSION', 'v27.0')}/${env('WA_PHONE_NUMBER_ID')}/messages`;
 
 // Meta error codes worth special handling (https://developers.facebook.com/docs/whatsapp/cloud-api/support/error-codes)
 const RETRY_CODES = new Set([1, 2, 4, 80007, 130429, 131000, 131016, 131048, 131056, 133004]);   // transient / rate limits
@@ -43,6 +43,8 @@ export const whatsapp: Provider = {
   configured: () => !!(env('WA_PHONE_NUMBER_ID') && env('WA_ACCESS_TOKEN') && env('WA_APP_SECRET') && env('WA_VERIFY_TOKEN')),
 
   send(m: Outgoing) {
+    if (m.windowOpen && m.plain) return post({ messaging_product: 'whatsapp', recipient_type: 'individual', to: m.to, type: 'text',
+      ...(m.replyToProviderId ? { context: { message_id: m.replyToProviderId } } : {}), text: { preview_url: false, body: clip(m.body, 4000) } });
     if (m.windowOpen) {
       return post({
         messaging_product: 'whatsapp', recipient_type: 'individual', to: m.to, type: 'text',
