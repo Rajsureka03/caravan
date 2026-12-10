@@ -552,3 +552,6 @@
 
 ## Pass 253 — LinkedIn ranking order
 - liRank: a recruiter (if any) is #1, the most senior remaining person (above IC level) is #2 labelled "Most senior", then everyone else by role relevance → seniority → name. Backup src-pre253.html.
+
+## Pass 254 — Events: no Eventbrite sync chip; registrations refresh themselves
+- ev3SyncChip returns '' (still kicks off erLoad). erAuto: on opening #events, when the tab becomes visible, and every 10 min while on Events → erLoad(true) then erStatus(true), which runs a quiet erSync when a linked account's last sync is older than 30 min (was 6 h). Profile › Eventbrite connect stays (needed once for Eventbrite orders). Backup src-pre254.html. Test ~/t/t254.py.

@@ -16110,9 +16110,14 @@ async function erStatus(auto) {
   try { const d = await erCall({ action: 'status' }); ER.links = d.links || []; ER.ebReady = !!d.eventbrite_ready; ER.stErr = ''; }
   catch (e) { ER.stErr = e.message || 'unavailable'; }
   ER.stAt = Date.now(); erPaintProfile();
-  const stale = ER.links.some(l => !l.last_sync || Date.now() - Date.parse(l.last_sync) > 6 * 3600e3);
+  const stale = ER.links.some(l => !l.last_sync || Date.now() - Date.parse(l.last_sync) > 30 * 60e3);
   if (auto && ER.links.length && stale) erSync(true);   // keep it fresh without the member doing anything
 }
+// Pass 254: keep registrations current without a button: on opening Events, when the tab comes back, and every 10 minutes there
+function erAuto() { try { if (!(SITE() && lvOn() && memberUid()) || document.hidden || !/^#events/.test(location.hash || '')) return; erLoad(true).then(() => erStatus(true), () => {}); } catch (x) {} }
+window.addEventListener('hashchange', () => { if (/^#events/.test(location.hash)) setTimeout(erAuto, 400); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) erAuto(); });
+setInterval(erAuto, 10 * 60e3); setTimeout(erAuto, 3000);
 async function erSync(quiet) {
   if (ER.syncing) return; ER.syncing = true; erPaintProfile();
   try { const d = await erCall({ action: 'sync' }); ER.links = d.links || ER.links; await erLoad(true);
@@ -20935,9 +20940,10 @@ function spEventsView3() {
 }
 // Pass 135 (Dec 4, 2026, Raj): Eventbrite sync status on the Events page. "Synced" only when the member's Eventbrite account is
 // connected (OAuth, checked by the event-sync function) and the last sync succeeded; otherwise it says what's wrong and offers the fix.
-function ev3SyncChip() {
+function ev3SyncChip() {   // Pass 254 (Raj): no sync chip on Events; registrations refresh on their own (erAuto)
   if (!SITE() || !lvOn()) return '';
   try { if (!ER.stAt && !ER.busy) setTimeout(() => erLoad(), 0); } catch (x) {}
+  return '';
   const eb = (ER.links || []).find(l => l.provider === 'eventbrite'), n = (ER.rows || []).filter(r => r.origin === 'sync' && r.source === 'eventbrite').length;
   const wrap = (k, txt, btn) => `<span class="ev3-sync ${k}" id="ev3-sync" role="status"><i class="ev3-dot" aria-hidden="true"></i><span>${txt}</span>${btn || ''}</span>`;
   if (!ER.stAt) return wrap('wait', 'Checking Eventbrite…');
