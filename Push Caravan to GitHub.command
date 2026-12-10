@@ -27,22 +27,22 @@ fi
 echo "Committing on branch $BR…"
 git add -A || { echo "git add failed"; read -n1; exit 1; }
 if git diff --cached --quiet; then echo "(nothing new to commit)"; else
-git commit -q -F - <<'MSG' || { echo "Commit failed (see above)."; echo "Press any key to close."; read -n1; exit 1; }
-Caravan passes 158-180: feed cards, Student ID pass + on-device ID scan, messaging bridge, profile tabs, compose
-
-- Feed-style cards with stock images, full-screen detail views, Connect grid; + Post in Feed
-- Light profile tabs (Profile / Passport / Phone & invites / Settings), one section per tab
-- WhatsApp + iMessage messaging bridge (Supabase functions + SQL), on for members
-- Your listings on Profile; events linked to employers; employer card on top of Jobs
-- Unified pills, search bars, Eventbrite-synced greens, AA contrast fixes
-- Food > Deals & Perks: light Student ID wallet pass for all 80 schools, Student ID deals card
-- Scan your Student ID: tesseract.js read on the device (vendor/tesseract-7), school matching
-- Messages: Ask Caravan in every conversation; Connect: New message + invite sheet
-- .gitignore: scratch, backups, worktrees and logs stay local
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01E1B4C94dzAd36xuz4gxzpt
-MSG
+# Dec 10, 2026: the message says what changed. It lists the "## Pass …" headings added to prototype-v2/CLAUDE.md since the
+# last push; with none, it names the files that changed.
+PASSES=$(git diff --cached -U0 -- prototype-v2/CLAUDE.md | sed -n 's/^+## \(Pass [0-9][0-9]*\) — \(.*\)$/\1: \2/p')
+if [ -n "$PASSES" ]; then
+  N=$(printf '%s\n' "$PASSES" | sed -n 's/^Pass \([0-9]*\):.*/\1/p' | sort -n | sed -n '1p;$p' | paste -sd- -)
+  case "$N" in *-*) A=${N%-*}; B=${N#*-}; [ "$A" = "$B" ] && N=$A ;; esac
+  TITLE="Caravan Pass $N: $(printf '%s\n' "$PASSES" | sed 's/^Pass [0-9]*: //' | awk 'NR>1{printf "; "}{printf "%s",$0}')"
+  BODY=$(printf '%s\n' "$PASSES" | sed 's/^/- /')
+else
+  FILES=$(git diff --cached --name-only | sed 's#^prototype-v2/##' | head -8 | paste -sd',' - | sed 's/,/, /g')
+  TITLE="Caravan update: $FILES"
+  BODY=$(git diff --cached --stat | tail -1)
+fi
+TITLE=$(printf '%s' "$TITLE" | cut -c1-120)
+printf '%s\n\n%s\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01E1B4C94dzAd36xuz4gxzpt\n' "$TITLE" "$BODY" | git commit -q -F - || { echo "Commit failed (see above)."; echo "Press any key to close."; read -n1; exit 1; }
+echo "Committed: $TITLE"
 fi
 echo "Pushing to origin/$BR…"
 if git push -u origin "$BR"; then echo; echo "Done: pushed $BR to GitHub."; else echo; echo "Push failed (see above)."; fi

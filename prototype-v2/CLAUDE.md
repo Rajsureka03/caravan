@@ -572,3 +572,9 @@
 - Feed (ev3FeedHtml): Invites from friends (real event_invites via NETINV; Accept = data-netgo, Decline = respond_event_invite not_going) → For you (top 6 with one true reason: your community, Connect interest match, study, close by, free; ev3Why/ev3Score) → Happening soon nearby (7 days, date then distance) → Later (collapsed). Hangout cards (Caravan-hosted, rsvFree) get Join (rsvGoing); others get Register (opens details beside the feed). Empty states offer Start a hangout + Show everything.
 - Deliberately NOT using netGoing (hash-based, not real) for "friends going"/facepiles.
 - CSS 99 + 112 z's -events-people-first.css. Test ~/t/t257.py. Backup src-pre257.html.
+
+## Pass 258 — Feed tuning + interleaved streams
+- For You streams: student posts, campus updates (campus-calendar events in the next 14 days, fxCampus/fxCuCard), series (Caravan Originals shelf). Mix (default) puts a campus card after every 4 posts (max 6), inside the existing sections; chips Mix / Students / Campus / Series (store fxPref.s).
+- ⋯ on every card (fxTune sheet): Show more like this (+1 per topic, +2 per author, capped at 5; lifts within each section via fxpBoost in fxnOrder; card says why: "You asked for more from X" / "More like posts you liked · Topic"), Hide this source (author or calendar), Reset feed tuning. Instant repaint, saved on device (store fxPref), logged via feed_log_interaction. Hidden-everything empty state offers Reset.
+- External curation (YouTube/Instagram) not built: needs official API keys set server-side by Raj.
+- CSS 99 + 113 z's -feed-tuning.css. Test ~/t/t258.py. Backup src-pre258.html.
