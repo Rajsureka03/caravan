@@ -1,0 +1,16 @@
+/* Pass 260 — Events: one search row (search + place + calendar + "+"), one chip row, a small centered "This week" pill */
+.ev3 .jb3-bar { display:flex; flex-direction:column; align-items:stretch; gap:8px; }
+.ev3-find { display:flex; align-items:center; gap:8px; width:100%; }
+.ev3-find .ev3-qs { flex:1; min-height:42px; padding:0 12px; }
+.ev3-find .ev3-qs input { font-size:.9375rem; }
+.ev3-near { flex:none; display:inline-flex; align-items:center; gap:4px; padding-left:10px; margin-left:4px; border-left:1px solid var(--line, #E5E7EB); font-size:.8125rem; font-weight:600; color:#4B5563; white-space:nowrap; max-width:40%; overflow:hidden; text-overflow:ellipsis; }
+.ev3-ib { width:42px; height:42px; flex:none; display:grid; place-items:center; border:1px solid var(--line, #E5E7EB); border-radius:999px; background:#fff; color:#0B0B0D; cursor:pointer; }
+.ev3-ib[aria-pressed="true"] { background:#0B0B0D; border-color:#0B0B0D; color:#fff; }
+.ev3-ib:focus-visible, .ev3-wkp:focus-visible { outline:2px solid #0B0B0D; outline-offset:2px; }
+.ev3-find .ev3-plus { width:42px; height:42px; }
+.ev3-calf { width:100%; }
+.ev3-wkrow { display:flex; justify-content:center; width:100%; }
+.ev3-wkp { display:inline-flex; align-items:center; gap:4px; min-height:28px; padding:0 10px; border:1px solid var(--line, #E5E7EB); border-radius:999px; background:#fff; color:#374151; font:inherit; font-size:.75rem; font-weight:600; cursor:pointer; }
+.ev3-wkp[aria-expanded="true"] { background:#0B0B0D; border-color:#0B0B0D; color:#fff; }
+.ev3-wkp[aria-expanded="true"] svg:last-child { transform:rotate(180deg); }
+.ev3 .ev3-mode { display:none; }

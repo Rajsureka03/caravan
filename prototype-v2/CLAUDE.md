@@ -585,3 +585,7 @@
 - Feed: chips Mix / Students / Clubs / Campus / Curated / Series. Mix adds a curated video after posts 3, 9, 15… (max 6) besides campus cards. Curated cards link out to YouTube (no embed); ⋯ = more from this channel/topic or hide the channel. Verified club posts say "From campus clubs · Name". Profile › Post as a club (orgSec): ask to verify; team sees requests with Verify/Decline.
 - Series shelf card says "Next: Ep N" once you've watched an earlier episode. Instagram not built (needs a Meta app with oEmbed access).
 - Test ~/t/t259.py. Backup src-pre259.html.
+
+## Pass 260 — Events nav, Meetup-style (step 1 of 5)
+- Header is now: title · one search row (search + "📍 city" + calendar icon toggle data-ev3mode + "+") · one chip row (For you, Registered n, Invites, Hangouts, Study, Sports, Campus, Nightlife; Registered = data-ev3chip="mine" → EV3.view mine) · small centered "This week" pill (28 px, .ev3-wkp) that opens the 7-day strip. The For you / Registered / Calendar segmented bar is gone. Calendar view swaps the chips for the dropdown filters.
+- CSS 99 + 114 z's -events-nav.css. Test ~/t/t260.py. Backup src-pre260.html.
