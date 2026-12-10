@@ -17259,6 +17259,13 @@ html body #pk-sec .pk-rm { flex:none; white-space:nowrap; }
 .ev3-pc-a { display:flex; gap:8px; margin-top:6px; } .ev3-pc-a .ev3-qb { text-decoration:none; display:inline-flex; align-items:center; }
 .ev3-hint { margin:0; padding:0 14px 14px; font-size:.75rem; color:#6B7280; }
 @media (prefers-reduced-motion: reduce) { .ev3-prow { scroll-behavior:auto; } }
+/* Pass 262 — Jobs: same one search row + one chip row (views | filters) */
+#jb3 .jb3-bar { display:flex; flex-direction:column; align-items:stretch; gap:8px; }
+.jb3-chips { align-items:center; }
+.jb3-vw { display:contents; }
+.jb3-chips .ev3-chip[aria-selected="true"] { background:#0B0B0D; border-color:#0B0B0D; color:#fff; }
+.jb3-chips .ev3-chip .mono { opacity:.75; margin-left:2px; }
+.jb3-cdiv { flex:none; width:1px; height:20px; background:var(--line, #E5E7EB); margin:0 2px; }
 
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
@@ -36328,14 +36335,11 @@ function spJobsView3() {
   return `<div class="sp-view jb3" id="jb3">
     <header class="jb3-bar">
       <h1 class="jb3-title">Campus &amp; Local Opportunities <span class="mono"><span data-jb3count>${L.length.toLocaleString('en-US')}</span> OPEN ROLES</span></h1>
-      <div class="jb3-seg" role="tablist" aria-label="View">${[['swipe', 'Swipe'], ['discover', 'Browse roles'], ['mine', 'My applications'], ['saved', 'Saved']].map(v => `<button type="button" role="tab" aria-selected="${JB3.view === v[0]}" data-jb3view="${v[0]}">${v[1]}${v[0] === 'mine' || v[0] === 'saved' ? ` <span class="mono" data-jb3vc="${v[0]}">${vc[v[0]]}</span>` : ''}</button>`).join('')}</div>
-      <div class="jb3-f"><label class="jb3-q"><span class="sr">Search roles</span>${spSvg('search', 14)}<input id="jb3-q" type="search" value="${esc(JB3.q)}" placeholder="Search roles, companies" autocomplete="off"><kbd>/</kbd></label><div class="jb3-fx">
-        <label class="jb3-sel"><span class="sr">Role type</span><select data-jb3ty>${JB3_TY.map(t => `<option value="${t[0]}"${JB3.ty === t[0] ? ' selected' : ''}>${t[1]}</option>`).join('')}</select></label>
-        <label class="jb3-sel"><span class="sr">Visa</span><select data-jb3visa>${SPJ_VISA.map(t => `<option value="${t[0]}"${JB3.visa === t[0] ? ' selected' : ''}>${t[0] === 'all' ? 'Any visa path' : t[1]}</option>`).join('')}</select></label>
-        <label class="jb3-tog"><input type="checkbox" data-jb3payv${JB3.payv ? ' checked' : ''}><span>Pay verified</span></label>
-      </div></div>
+      <div class="ev3-find jb3-find" role="search"><label class="ev3-qs"><span class="sr">Search roles</span>${spSvg('search', 15)}<input id="jb3-q" type="search" value="${esc(JB3.q)}" placeholder="Search roles, companies" autocomplete="off"><span class="ev3-near">${spSvg('map-pin', 13)}${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}</span></label>
+        <button type="button" class="ev3-plus" data-empopen aria-label="Hiring? Post a role" title="Hiring an international student? Post a role">${spSvg(SPI.plus, 18)}</button></div>
+      <div class="ev3-chips jb3-chips" role="group" aria-label="View and filters"><span class="jb3-vw" role="tablist" aria-label="View">${[['swipe', 'Swipe'], ['discover', 'Browse'], ['mine', 'Applied'], ['saved', 'Saved']].map(v => `<button type="button" class="ev3-chip" role="tab" aria-selected="${JB3.view === v[0]}" data-jb3view="${v[0]}">${v[1]}${v[0] === 'mine' || v[0] === 'saved' ? ` <span class="mono" data-jb3vc="${v[0]}">${vc[v[0]]}</span>` : ''}</button>`).join('')}</span><span class="jb3-cdiv" aria-hidden="true"></span>
+        ${[['ty', 'Internship', 'Internships'], ['ty', 'Full-time', 'Full-time'], ['ty', 'startup', 'Startups'], ['visa', 'h1b', 'Sponsors H-1B'], ['visa', 'opt-cpt', 'OPT / CPT'], ['payv', '1', 'Pay verified']].map(c => `<button type="button" class="ev3-chip" data-jb3fc="${c[0]}" data-v="${c[1]}" aria-pressed="${c[0] === 'payv' ? !!JB3.payv : JB3[c[0]] === c[1]}">${c[2]}</button>`).join('')}</div>
     </header>
-    <div class="jb3-hire"><span class="jb3-hire-ic" aria-hidden="true">${spSvg('user-plus', 18)}</span><div class="jb3-hire-t"><b>Hiring an international student?</b><span>Post a role and reach students on F-1, OPT and STEM OPT.</span></div><button type="button" class="jb3-hire-go" data-empopen>Post a role</button></div>
     ${ejJobsSection()}
     ${JB3.view === 'swipe' ? jbsView() : `<div class="jb3-split${matchMedia('(min-width:1024px)').matches ? ' dock' : ''}"><div class="jb3-list" id="jb3-list" role="listbox" aria-label="Roles">${jb3ListHtml()}</div>
       <section class="jb3-pane${JB3.theatre ? ' theatre' : ''}" id="jb3-pane" aria-labelledby="jb3-h">${jb3Pane()}</section>${jbmDockHtml()}</div>`}
@@ -36364,6 +36368,11 @@ document.addEventListener('click', e => {
   else if (t.dataset.jb3qb) { JB3.jdView = t.dataset.jb3qb; if (j) { jb3PaintJd(j); jb3PaintQbToggle(j); const b = jb3$(`[data-jb3qb="${JB3.jdView}"]`); if (b) b.focus(); } }
   else if (t.hasAttribute('data-jb3forcewin')) { JB3.forceWin = true; jb3PaintPane(); if (j) jb3OpenWin(j); }
 }, true);
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-jb3fc]'); if (!t || !t.closest('#jb3')) return; e.preventDefault(); e.stopPropagation();   // Pass 262: one-tap filter chips
+  const f = t.dataset.jb3fc, v = t.dataset.v;
+  if (f === 'payv') JB3.payv = !JB3.payv; else if (f === 'ty') JB3.ty = JB3.ty === v ? 'all' : v; else if (f === 'visa') { JB3.visa = JB3.visa === v ? 'all' : v; SPJ.visa = JB3.visa; try { spjUrl(); } catch (x) {} }
+  document.querySelectorAll('#jb3 [data-jb3fc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.jb3fc === 'payv' ? !!JB3.payv : JB3[b.dataset.jb3fc] === b.dataset.v)));
+  JB3.n = 80; jb3PaintList(); if (JB3.view === 'swipe') jbsPaint(); }, true);
 document.addEventListener('change', e => { const t = e.target; if (!t.closest || !t.closest('#jb3')) return;
   if (t.matches('[data-jb3ty]')) { JB3.ty = t.value; JB3.n = 80; jb3PaintList(); if (JB3.view === 'swipe') jbsPaint(); }
   else if (t.matches('[data-jb3visa]')) { JB3.visa = t.value; SPJ.visa = t.value; try { spjUrl(); } catch (x) {} JB3.n = 80; jb3PaintList(); if (JB3.view === 'swipe') jbsPaint(); }

@@ -593,3 +593,7 @@
 ## Pass 261 — Registered events as a swipeable row (step 2 of 5)
 - ev3PlansRow / ev3PlanCard: your registered/RSVP'd upcoming events (ev3Mine) in a horizontal scroll-snap row; status pill (Going / Verified / Self-reported / Pending), title, when, where, "N going on Caravan" (real RSVP count, Caravan events only), View (opens details) + Directions. Arrow buttons on mouse screens (data-ev3pg), hidden on touch. Shown as "Your plans" at the top of For you and as the whole Registered view (empty state → "Find something for you").
 - CSS appended to -events-nav.css. Test ~/t/t261.py (seeds xrLocal). Backup src-pre261.html.
+
+## Pass 262 — Jobs nav, Meetup-style (step 3 of 5)
+- Jobs header = title · one search row (search + "📍 city" + "+" Post a role → data-empopen; the "Hiring an international student?" banner is gone) · one chip row: views Swipe / Browse / Applied n / Saved n (data-jb3view, aria-selected) | one-tap filters Internships / Full-time / Startups (JB3.ty) · Sponsors H-1B / OPT-CPT (JB3.visa) · Pay verified (JB3.payv) via data-jb3fc (tap again to clear). The 4-tab bar and the dropdowns are gone.
+- CSS appended to -events-nav.css. Test ~/t/t262.py. Backup src-pre262.html.

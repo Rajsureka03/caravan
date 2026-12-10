@@ -32,3 +32,10 @@
 .ev3-pc-a { display:flex; gap:8px; margin-top:6px; } .ev3-pc-a .ev3-qb { text-decoration:none; display:inline-flex; align-items:center; }
 .ev3-hint { margin:0; padding:0 14px 14px; font-size:.75rem; color:#6B7280; }
 @media (prefers-reduced-motion: reduce) { .ev3-prow { scroll-behavior:auto; } }
+/* Pass 262 — Jobs: same one search row + one chip row (views | filters) */
+#jb3 .jb3-bar { display:flex; flex-direction:column; align-items:stretch; gap:8px; }
+.jb3-chips { align-items:center; }
+.jb3-vw { display:contents; }
+.jb3-chips .ev3-chip[aria-selected="true"] { background:#0B0B0D; border-color:#0B0B0D; color:#fff; }
+.jb3-chips .ev3-chip .mono { opacity:.75; margin-left:2px; }
+.jb3-cdiv { flex:none; width:1px; height:20px; background:var(--line, #E5E7EB); margin:0 2px; }
