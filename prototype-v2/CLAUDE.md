@@ -566,3 +566,9 @@
 - Ask Caravan launch panel: removed "Answers come from Caravan listings and official sources…" (answer footer "Listings change fast…" kept).
 - Events: EV3.lay 'cal' (default, store ev3Lay) | 'list' toggle. Calendar (ev3CalHtml) sits at the top of the left column, above the event rows; details pane stays on the right (phones: existing bottom sheet over the page). ev3Base = all filters; ev3List = picked day (EV3.day) or month on screen (EV3.mon). Day counts, today underline, picked day filled, selected event's day outlined. New filters: Culture (EV3.cul via e._r; 'open' = Open to all) and Location (EV3.loc: 5 / 15 miles via e._mi, Online). Empty states + Clear filters (data-ev3reset). ev3Sync: stale selection → first match on desktop / cleared on phones. List layout keeps affBlend order.
 - CSS 99 + 111 z's -events-calendar.css. Test ~/t/t256.py. Backup src-pre256.html.
+
+## Pass 257 — Events, people first (calendar no longer the landing view)
+- Header: one control For you | Registered | Calendar (data-ev3mode; EV3.lay 'feed' default, 'cal' = Pass 256 calendar) + round "+" (newev form) + chips For you / Invites / Hangouts / Study / Sports / Campus / Nightlife (EV3.chip) + "This week" 7-day strip (EV3.fday) + compact search. Dropdown filters only in Calendar view.
+- Feed (ev3FeedHtml): Invites from friends (real event_invites via NETINV; Accept = data-netgo, Decline = respond_event_invite not_going) → For you (top 6 with one true reason: your community, Connect interest match, study, close by, free; ev3Why/ev3Score) → Happening soon nearby (7 days, date then distance) → Later (collapsed). Hangout cards (Caravan-hosted, rsvFree) get Join (rsvGoing); others get Register (opens details beside the feed). Empty states offer Start a hangout + Show everything.
+- Deliberately NOT using netGoing (hash-based, not real) for "friends going"/facepiles.
+- CSS 99 + 112 z's -events-people-first.css. Test ~/t/t257.py. Backup src-pre257.html.
