@@ -17273,6 +17273,12 @@ html body #pk-sec .pk-rm { flex:none; white-space:nowrap; }
 .ev3-fp i:first-child { margin-left:0; } .ev3-fp i.t1 { background:#1D4ED8; } .ev3-fp i.t2 { background:#047857; } .ev3-fp i.t3 { background:#B45309; } .ev3-fp i.t4 { background:#7C3AED; } .ev3-fp i.t5 { background:#BE123C; }
 .ev3-frt { font-size:.8125rem; font-weight:600; color:#111827; }
 .ev3-qb.sm { min-height:30px; padding:0 10px; font-size:.75rem; }
+/* Pass 264 — polish: tappable place, tidy chips on small phones */
+button.ev3-near { border:0; border-left:1px solid var(--line, #E5E7EB); background:none; font:inherit; font-size:.8125rem; font-weight:600; color:#1F2937; cursor:pointer; min-height:30px; border-radius:0; text-decoration:underline; text-decoration-color:#D1D5DB; text-underline-offset:3px; }
+button.ev3-near:focus-visible { outline:2px solid #0B0B0D; outline-offset:2px; border-radius:6px; }
+@media (max-width:380px) { .ev3-chip { padding:0 10px; font-size:.75rem; } button.ev3-near { max-width:34%; } }
+.ev3-chips { scroll-padding-inline:12px; mask-image:linear-gradient(to right, #000 92%, transparent); -webkit-mask-image:linear-gradient(to right, #000 92%, transparent); }
+.ev3-slslot:empty { display:none; } .ev3-slslot { width:100%; }
 
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
@@ -36342,8 +36348,8 @@ function spJobsView3() {
   return `<div class="sp-view jb3" id="jb3">
     <header class="jb3-bar">
       <h1 class="jb3-title">Campus &amp; Local Opportunities <span class="mono"><span data-jb3count>${L.length.toLocaleString('en-US')}</span> OPEN ROLES</span></h1>
-      <div class="ev3-find jb3-find" role="search"><label class="ev3-qs"><span class="sr">Search roles</span>${spSvg('search', 15)}<input id="jb3-q" type="search" value="${esc(JB3.q)}" placeholder="Search roles, companies" autocomplete="off"><span class="ev3-near">${spSvg('map-pin', 13)}${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}</span></label>
-        <button type="button" class="ev3-plus" data-empopen aria-label="Hiring? Post a role" title="Hiring an international student? Post a role">${spSvg(SPI.plus, 18)}</button></div>
+      <div class="ev3-find jb3-find" role="search"><label class="ev3-qs"><span class="sr">Search roles</span>${spSvg('search', 15)}<input id="jb3-q" type="search" value="${esc(JB3.q)}" placeholder="Search roles, companies" autocomplete="off"><button type="button" class="ev3-near" data-slopen aria-label="Change location: ${esc(((typeof area === 'function' && area()) || {}).n || 'near you')}">${spSvg('map-pin', 13)}${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}</button></label>
+        <button type="button" class="ev3-plus" data-empopen aria-label="Hiring? Post a role" title="Hiring an international student? Post a role">${spSvg(SPI.plus, 18)}</button></div><div id="sl-slot" class="ev3-slslot"></div>
       <div class="ev3-chips jb3-chips" role="group" aria-label="View and filters"><span class="jb3-vw" role="tablist" aria-label="View">${[['swipe', 'Swipe'], ['discover', 'Browse'], ['mine', 'Applied'], ['saved', 'Saved']].map(v => `<button type="button" class="ev3-chip" role="tab" aria-selected="${JB3.view === v[0]}" data-jb3view="${v[0]}">${v[1]}${v[0] === 'mine' || v[0] === 'saved' ? ` <span class="mono" data-jb3vc="${v[0]}">${vc[v[0]]}</span>` : ''}</button>`).join('')}</span><span class="jb3-cdiv" aria-hidden="true"></span>
         ${[['ty', 'Internship', 'Internships'], ['ty', 'Full-time', 'Full-time'], ['ty', 'startup', 'Startups'], ['visa', 'h1b', 'Sponsors H-1B'], ['visa', 'opt-cpt', 'OPT / CPT'], ['payv', '1', 'Pay verified']].map(c => `<button type="button" class="ev3-chip" data-jb3fc="${c[0]}" data-v="${c[1]}" aria-pressed="${c[0] === 'payv' ? !!JB3.payv : JB3[c[0]] === c[1]}">${c[2]}</button>`).join('')}</div>
     </header>
@@ -36809,9 +36815,9 @@ function spEventsView3() {
   return `<div class="sp-view jb3 ev3" id="ev3">
     <header class="jb3-bar">
       <h1 class="jb3-title">Events Near You <span class="mono"><span data-ev3count>${L.length.toLocaleString('en-US')}</span> ${EV3.view === 'mine' ? 'REGISTERED' : 'UPCOMING'}</span></h1>
-      <div class="ev3-find" role="search"><label class="ev3-qs"><span class="sr">Search events</span>${spSvg('search', 15)}<input id="ev3-q" type="search" value="${esc(EV3.q)}" placeholder="Search events" autocomplete="off"><span class="ev3-near">${spSvg('map-pin', 13)}${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}</span></label>
+      <div class="ev3-find" role="search"><label class="ev3-qs"><span class="sr">Search events</span>${spSvg('search', 15)}<input id="ev3-q" type="search" value="${esc(EV3.q)}" placeholder="Search events" autocomplete="off"><button type="button" class="ev3-near" data-slopen aria-label="Change location: ${esc(((typeof area === 'function' && area()) || {}).n || 'near you')}">${spSvg('map-pin', 13)}${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}</button></label>
         <button type="button" class="ev3-ib" data-ev3mode="${EV3.lay === 'cal' && EV3.view === 'discover' ? 'feed' : 'cal'}" aria-pressed="${EV3.lay === 'cal' && EV3.view === 'discover'}" aria-label="Calendar view" title="Calendar view">${spSvg('calendar', 18)}</button>
-        <button type="button" class="ev3-plus" data-spmpost="newev" aria-label="Start a hangout or post an event" title="Start a hangout or post an event">${spSvg(SPI.plus, 18)}</button>${ev3SyncChip()}</div>
+        <button type="button" class="ev3-plus" data-spmpost="newev" aria-label="Start a hangout or post an event" title="Start a hangout or post an event">${spSvg(SPI.plus, 18)}</button>${ev3SyncChip()}</div><div id="sl-slot" class="ev3-slslot"></div>
       ${EV3.lay === 'cal' && EV3.view === 'discover' ? `<div class="jb3-fx ev3-calf">${sel('when', EV3_WHEN, 'Date')}${sel('fmt', EV3_FMT, 'Format')}${sel('cat', EV3_CAT, 'Category')}${sel('src', EV3_SRC, 'Source')}${sel('cul', EV3_CUL, 'Culture')}${sel('loc', EV3_LOC, 'Location')}
         <label class="jb3-tog"><input type="checkbox" data-ev3intl${SP.intl ? ' checked' : ''}><span>International &amp; H-1B</span></label></div>`
       : `<div class="ev3-chips" role="group" aria-label="Show">${[['foryou', 'For you'], ['mine', 'Registered' + (mineN ? ' ' + mineN : '')]].concat(EV3_CHIPS.filter(c => c[0] !== 'foryou')).map(c => { const on = c[0] === 'mine' ? EV3.view === 'mine' : EV3.view === 'discover' && EV3.chip === c[0]; return `<button type="button" class="ev3-chip" data-ev3chip="${c[0]}" aria-pressed="${on}">${esc(c[1])}</button>`; }).join('')}</div>

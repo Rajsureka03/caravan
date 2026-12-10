@@ -46,3 +46,9 @@
 .ev3-fp i:first-child { margin-left:0; } .ev3-fp i.t1 { background:#1D4ED8; } .ev3-fp i.t2 { background:#047857; } .ev3-fp i.t3 { background:#B45309; } .ev3-fp i.t4 { background:#7C3AED; } .ev3-fp i.t5 { background:#BE123C; }
 .ev3-frt { font-size:.8125rem; font-weight:600; color:#111827; }
 .ev3-qb.sm { min-height:30px; padding:0 10px; font-size:.75rem; }
+/* Pass 264 — polish: tappable place, tidy chips on small phones */
+button.ev3-near { border:0; border-left:1px solid var(--line, #E5E7EB); background:none; font:inherit; font-size:.8125rem; font-weight:600; color:#1F2937; cursor:pointer; min-height:30px; border-radius:0; text-decoration:underline; text-decoration-color:#D1D5DB; text-underline-offset:3px; }
+button.ev3-near:focus-visible { outline:2px solid #0B0B0D; outline-offset:2px; border-radius:6px; }
+@media (max-width:380px) { .ev3-chip { padding:0 10px; font-size:.75rem; } button.ev3-near { max-width:34%; } }
+.ev3-chips { scroll-padding-inline:12px; mask-image:linear-gradient(to right, #000 92%, transparent); -webkit-mask-image:linear-gradient(to right, #000 92%, transparent); }
+.ev3-slslot:empty { display:none; } .ev3-slslot { width:100%; }

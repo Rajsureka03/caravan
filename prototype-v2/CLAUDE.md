@@ -602,3 +602,9 @@
 - SQL sql/263_friends_going.sql (Raj to run): friends_going(p_keys) → which mutual friends (not blocked) RSVP'd going (event_attendees) or registered (event_registrations, confirmed) for the events on screen; first name + last initial only.
 - evfLoad (every 2 min while Events is open; off until the RPC exists) → EVF.map; ev3Friends shows a facepile + "Maya, Ben + 1 friend are going" on feed rows and plan cards, with "Go together" (if you're going) / "Ask Maya" → opens a DM with a draft (cwMessage), never sends on its own.
 - No made-up signals (netGoing still unused). CSS appended to -events-nav.css. Backup src-pre263.html.
+
+## Pass 264 — Events & Jobs polish (step 5 of 5)
+- The "📍 city" in the Events and Jobs search rows is a button (data-slopen) that opens the existing location tool in a #sl-slot under the search row (same tool as elsewhere: search a place, live location, radius; Done closes).
+- Chip rows fade at the right edge to hint they scroll; tighter chips under 380 px.
+- Checked: the Sponsors H-1B filter works; 1,247 of 1,258 listings already come from employers with H-1B filings, so it barely narrows (worth relabelling or swapping for a stronger filter later).
+- Tested at 360 / 390 / 1280 (~/t/t264.py). Backup src-pre264.html.
