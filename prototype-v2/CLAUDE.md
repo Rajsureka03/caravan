@@ -533,3 +533,13 @@
 - Swipe: drag starts at 6px if mostly horizontal; commits at max(36px, 12% width) or velocity >0.25px/ms past 18px. Tap outer 20% of card: left = skip, right = apply (ignored on buttons/links, text selection, drags). Edge hint chips (.jbs-edge), mouse hover highlights. Apply (any way) queues tailoring and opens the Reach out sheet.
 - Feed fxCard: image-first (.fx-img1): avatar/name/id line/1-line caption/time over a bottom scrim (top scrim on video), white "Message" pill (data-fxhi → fxHiSheet), Follow chip top-right; removed header, tag/place pills, story line and long caption. Reactions + comment/share/save in one compact bar.
 - CSS redesign/99 + 107 z's -declutter.css. Test ~/t/t249.py, t249b.py. Backup src-pre249.html.
+
+## Pass 250 — Ask Caravan launch panel + trust
+- spChips (shown when the Ask bar opens empty) is now a launch panel: topic pills (Popular, Housing, Events, Jobs, Food & deals, Campus life; data-askdom, SP.askDom) → 3 starters each (askStarters) that fill the bar (Pass 104 behaviour kept; Go sends). Bar placeholder follows the topic (ASK_PH). Trust line under the starters and under each AI answer.
+- CB_TRUST appended to cbIntro: one clarifying question when ambiguous, mention dates / flag stale items, housing deposit-safety reminder, never share another member's contact/location, warm senior-student tone.
+- CSS redesign/99 + 108 z's -ask.css. Test ~/t/t250.py. Backup src-pre250.html.
+
+## Pass 251 — LinkedIn outreach sheet + collapsible "Where you work"
+- roOpen (opened by the deck's check/apply, right swipe/tap, and Reach out buttons): recipient radio LinkedIn connection (default) / Hiring manager (RO.to), optional name (saved in roNotes), tailored draft roDraft(j, to, name) using job title/company/category + "Where you work" (woMine). Hiring-manager drafts fit LinkedIn's 200-char free invitation note (counter, Send blocked over). Edits are kept when switching recipient; "Regenerate tailored draft" appears once edited. Send = copy + open LinkedIn search (connection: 1st-degree network filter; HM: name+company or company+"hiring manager"/"founder"). "[Name]" must be filled first. Caravan warm lead (if any) shows as a one-line "Ask X here" link. Missing Where you work → link to Profile that opens the section (store woOpen).
+- woSec is a collapsible (button aria-expanded/aria-controls, summary "Title at Company" / "Not set", collapsed by default; opens via woOpen or #profile/work). Adds Location + own LinkedIn URL (device-only, in woMine) and Remove (clears DB fields).
+- CSS redesign/99 + 109 z's -li-outreach.css. Test ~/t/t251.py. Backup src-pre251.html.

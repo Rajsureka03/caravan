@@ -10940,50 +10940,103 @@ async function roLoadLeads() {
   try { const r = await SITE().rpc('job_warm_leads', { p_company: RO.j.company }); if (r.error) throw r.error; RO.ok = true; RO.leads = r.data || []; }
   catch (e) { RO.ok = /PGRST202|could not find the function|job_warm_leads/i.test(String(e && (e.message || e.code))) ? false : true; RO.leads = RO.ok ? [] : []; }
   if (!RO.lead && RO.leads && RO.leads.length) RO.lead = RO.leads[0];
-  const ta = document.getElementById('ro-msg'); if (ta && !RO.dirty.lead && RO.lead) ta.value = roMsg(RO.j, RO.lead); roBtnPaint();
+  roLeadLine();
 }
 function roLeadPaint() { const w = document.getElementById('ro-leadw'); if (!w) return; w.hidden = !RO.lead; if (RO.lead) { const h = document.getElementById('ro-leadh'); if (h) h.textContent = 'Note to ' + RO.lead.first_name + ' first'; roFill(document.getElementById('ro-lead-t'), roAns(), 'lead');
   const b = document.querySelector('[data-rosendlead]'); if (b) b.textContent = RO.lead.connected ? 'Message ' + RO.lead.first_name + ' on Caravan' : 'Send as a connection request'; } roFill(document.getElementById('ro-hm-t'), roAns(), 'hm'); }
 function roTitle(t) { t = String(t || 'this'); return /[a-z]/.test(t) ? t : t.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()); }
 function roMsg(j, L) { return `Hi ${L ? L.first_name : 'there'}, I’m interested in applying for the ${roTitle(j.title)} role at ${j.company} and would love to learn a bit more about what the position entails.`; }
-function roBtnPaint() { const b = document.querySelector('[data-rogo]'); if (!b) return; const L = RO.lead; b.textContent = !L ? 'Copy & find them on LinkedIn' : L.connected ? 'Message ' + L.first_name : 'Send to ' + L.first_name; }
-function roOpen(j, opener) {   // Pass 249: just the message and one button
-  const k = jobKey(j), me = !!(S.account && S.loggedIn); Object.assign(RO, { k, j, leads: null, lead: null, dirty: { hm: false, lead: false }, ok: null });
-  const yc = j.source === 'YC' || /startup/i.test(j.type || '');
-  const li = 'https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(j.company + ' ' + (yc ? 'founder' : 'hiring manager'));
+// Pass 251 (Raj): LinkedIn outreach. Recipient: LinkedIn connection (default) or hiring manager; the draft uses the job and the
+// member's "Where you work". Caravan can't send on LinkedIn, so Send copies the draft and opens the right LinkedIn search.
+const RO_LI_NOTE = 200;   // LinkedIn invitation notes: 200 characters on free accounts (300 with Premium)
+function roWo() { const w = store.get('woMine', {}) || {}; return { co: (w.co || '').trim(), ti: (w.ti || '').trim() }; }
+function roDraft(j, to, name) {
+  const w = roWo(), t = roTitle(j.title), hi = 'Hi ' + (name ? name.split(/\s+/)[0] : (to === 'hiring_manager' ? 'there' : '[Name]')) + ',';
+  const me = w.ti && w.co ? `I’m a ${w.ti} at ${w.co}` : w.ti ? `I work as ${/^[aeiou]/i.test(w.ti) ? 'an' : 'a'} ${w.ti}` : w.co ? `I’m currently at ${w.co}` : '';
+  const area = j.cat && !new RegExp(String(j.cat).split(/[·,(]/)[0].trim(), 'i').test(t) ? ' on the ' + String(j.cat).split(/[·,(]/)[0].trim() + ' side' : '';
+  if (to === 'hiring_manager') {
+    const long = `${hi} I’m interested in the ${t} role at ${j.company}.${me ? ' ' + me + ', and I' : ' I'}’d love to learn what the team needs most. Open to a quick chat?`;
+    return long.length <= RO_LI_NOTE ? long : `${hi} I’m interested in the ${t} role at ${j.company} and would love to learn what the team needs most. Open to a quick chat?`;
+  }
+  return `${hi} hope you’re doing well! I saw ${j.company} is hiring a ${t}${area} and I’m planning to apply.${me ? ' ' + me + ', so it feels like a good next step.' : ''} Would you be open to a quick chat about the team, or pointing me to the right person? Thanks so much!`;
+}
+function roLiUrl(j, to, name) { const yc = j.source === 'YC' || /startup/i.test(j.type || '');
+  if (to === 'hiring_manager') return 'https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(name ? name + ' ' + j.company : j.company + ' ' + (yc ? 'founder' : 'hiring manager'));
+  return 'https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(name || j.company) + '&network=%5B%22F%22%5D'; }
+function roPaint() { const M = document.querySelector('.ro-min'); if (!M) return; const ta = M.querySelector('#ro-msg'), to = RO.to, nm = (M.querySelector('#ro-name') || {}).value || '';
+  if (!RO.dirty.lead) ta.value = roDraft(RO.j, to, nm.trim());
+  const n = M.querySelector('#ro-n'), len = ta.value.trim().length; if (n) { n.textContent = to === 'hiring_manager' ? `${len}/${RO_LI_NOTE} characters (LinkedIn invitation note)` : ''; n.classList.toggle('over', to === 'hiring_manager' && len > RO_LI_NOTE); }
+  const rg = M.querySelector('[data-roregen]'); if (rg) rg.hidden = !RO.dirty.lead;
+  const nl = M.querySelector('#ro-name'); if (nl) nl.placeholder = to === 'hiring_manager' ? 'Hiring manager’s name (optional)' : 'Connection’s name (optional)';
+  const b = M.querySelector('[data-rogo]'); if (b && !b.dataset.done) b.textContent = 'Copy & open LinkedIn'; }
+function roLeadLine() { const L = RO.lead, el = document.getElementById('ro-cv'); if (!el) return; el.hidden = !L; if (!L) return;
+  el.innerHTML = `<button type="button" class="ro-cvb" data-rocv>${esc(L.first_name)}${L.alumni ? ' (alum)' : ''} works at ${esc(RO.j.company)} and is on Caravan. ${L.connected ? 'Message' : 'Ask'} ${esc(L.first_name)} here</button>`; }
+function roOpen(j, opener) {
+  const k = jobKey(j), me = !!(S.account && S.loggedIn), N = roNotes()[k] || {}; Object.assign(RO, { k, j, leads: null, lead: null, to: 'connection', dirty: { hm: false, lead: false }, ok: null });
+  const w = roWo();
   const M = rsvShell('fx-sheet ro-sheet ro-min', 'ro-h', `<h2 id="ro-h" class="fx-h2">${esc(roTitle(j.title))} · ${esc(j.company)}</h2><button type="button" class="fx-x" data-rsvx aria-label="Close">${spSvg('x', 18)}</button>
-    <div class="rsv-body ro-b"><textarea id="ro-msg" rows="4" aria-label="Your message">${esc(roMsg(j, null))}</textarea>
-      <button type="button" class="ro-go" data-rogo>Copy & find them on LinkedIn</button></div>`, opener);
-  const ta = M.el.querySelector('#ro-msg');
-  ta.addEventListener('input', () => { RO.dirty.lead = true; });
-  M.el.querySelector('[data-rogo]').addEventListener('click', async e => { const t = e.currentTarget, v = ta.value.trim(), L = RO.lead; if (!v) { ta.focus(); return; }
-    if (!L) { let ok = true; try { navigator.clipboard.writeText(v).catch(() => {}); } catch (x) { ok = false; } window.open(li, '_blank', 'noopener'); toast(ok ? 'Message copied. Paste it to the right person on LinkedIn.' : 'LinkedIn opened. Copy the message from the box.'); return; }
+    <div class="rsv-body ro-b"><div class="ro-to" role="radiogroup" aria-label="Who you’re writing to">
+        <label><input type="radio" name="ro-to" value="connection" checked><span>LinkedIn connection</span></label>
+        <label><input type="radio" name="ro-to" value="hiring_manager"><span>Hiring manager</span></label></div>
+      <input id="ro-name" maxlength="60" autocomplete="off" value="${esc(N.hm || '')}" aria-label="Their name (optional)">
+      <textarea id="ro-msg" rows="5" aria-label="Your message" aria-describedby="ro-n"></textarea>
+      <div class="ro-meta"><small id="ro-n" class="ro-dim"></small><button type="button" class="ro-regen" data-roregen hidden>Regenerate tailored draft</button></div>
+      <button type="button" class="ro-go" data-rogo>Copy & open LinkedIn</button>
+      ${w.co || w.ti ? '' : '<a class="ro-wo" href="#profile" data-rowo>Add where you work for a more personal draft</a>'}
+      <p id="ro-cv" hidden></p></div>`, opener);
+  const ta = M.el.querySelector('#ro-msg'), nm = M.el.querySelector('#ro-name');
+  ta.addEventListener('input', () => { RO.dirty.lead = true; roPaint(); });
+  nm.addEventListener('input', () => { const NN = roNotes(); NN[k] = Object.assign({}, NN[k], { hm: nm.value.trim() }); store.set('roNotes', NN);
+    if (RO.dirty.lead) { const f = nm.value.trim().split(/\s+/)[0]; if (f) ta.value = ta.value.replace(/^Hi (\[Name\]|there),/, 'Hi ' + f + ','); } roPaint(); });
+  M.el.querySelector('.ro-to').addEventListener('change', e => { if (e.target.name !== 'ro-to') return; RO.to = e.target.value; roPaint(); });
+  M.el.querySelector('[data-roregen]').addEventListener('click', () => { RO.dirty.lead = false; roPaint(); ta.focus(); });
+  const wo = M.el.querySelector('[data-rowo]'); if (wo) wo.addEventListener('click', () => { store.set('woOpen', true); M.close(); });
+  M.el.querySelector('#ro-cv').addEventListener('click', async e => { if (!e.target.closest('[data-rocv]')) return; const L = RO.lead; if (!L) return; const v = roMsg(RO.j, L);
     if (L.connected) { M.close(); cwMessage(L.id, v); return; }
-    if (v.length > 250) { toast('Connection requests allow 250 characters. Trim it a little.'); ta.focus(); return; }
-    t.disabled = true; try { const x = await SITE().rpc('send_connection_request', { p_to: L.id, p_note: v }); if (x.error) throw x.error; t.textContent = 'Sent ✓'; toast('Sent to ' + L.first_name + '.'); setTimeout(() => M.close(), 700); }
-    catch (x) { t.disabled = false; const m = String(x && x.message || ''); toast(/too_many/.test(m) ? 'That’s a lot of requests today. Try tomorrow.' : /not_visible/.test(m) ? L.first_name + ' isn’t taking requests right now.' : 'Couldn’t send that. Try again.'); } });
-  if (me) roLoadLeads();
-  setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 30);
+    try { const x = await SITE().rpc('send_connection_request', { p_to: L.id, p_note: v.slice(0, 250) }); if (x.error) throw x.error; toast('Sent to ' + L.first_name + ' on Caravan.'); e.target.closest('[data-rocv]').disabled = true; }
+    catch (x) { toast('Couldn’t send that on Caravan. Try again.'); } });
+  M.el.querySelector('[data-rogo]').addEventListener('click', e => { const t = e.currentTarget, v = ta.value.trim(); if (!v) { ta.focus(); return; }
+    if (/\[Name\]/.test(v)) { toast('Add their name first, or replace [Name] in the message.'); nm.focus(); return; }
+    if (RO.to === 'hiring_manager' && v.length > RO_LI_NOTE) { toast('LinkedIn invitation notes allow ' + RO_LI_NOTE + ' characters. Trim it a little.'); ta.focus(); return; }
+    let ok = true; try { navigator.clipboard.writeText(v).catch(() => {}); } catch (x) { ok = false; }
+    window.open(roLiUrl(RO.j, RO.to, nm.value.trim()), '_blank', 'noopener');
+    t.dataset.done = '1'; t.textContent = ok ? 'Copied ✓ Paste it on LinkedIn' : 'LinkedIn opened. Copy the message from the box';
+    try { jbsLog(RO.j, RO.to === 'hiring_manager' ? 'job_outreach_hm' : 'job_outreach_conn'); } catch (x) {} });
+  roPaint(); if (me) roLoadLeads();
+  setTimeout(() => { (nm.value ? ta : nm).focus(); }, 30);
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-roopen]'); if (!t) return; e.preventDefault(); e.stopPropagation();
   const j = (DATA.jobs || []).find(x => jobKey(x) === t.dataset.roopen); if (j) roOpen(j, t); }, true);
 // Profile: where you work (so students can find you as a warm lead)
-function woSec() {
+function woSum(w) { return w.ti && w.co ? w.ti + ' at ' + w.co : w.co || w.ti || 'Not set'; }
+function woSec() {   // Pass 251: collapsible; opens itself when the Reach out sheet sent the member here, or on #profile/work
   if (!(typeof SITE === 'function' && SITE() && S.account && S.loggedIn)) return '';
-  const w = store.get('woMine', {}); setTimeout(woLoad, 0);
-  return `<section class="sheet cm-sec" id="wo-sec" aria-labelledby="wo-h"><div class="cm-head"><h2 id="wo-h">Where you work</h2><p>Optional. If you switch this on, students applying to your company can find you as a warm lead and ask a quick question. Only your first name, last initial, title and school show.</p></div>
+  const w = store.get('woMine', {}); setTimeout(woLoad, 0); const open = !!store.get('woOpen', false) || /work/.test(location.hash); if (open) store.set('woOpen', false);
+  if (open) setTimeout(() => { const s2 = document.getElementById('wo-sec'); if (s2) s2.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120);
+  return `<section class="sheet cm-sec wo-acc" id="wo-sec"><h2 class="wo-h"><button type="button" class="wo-tg" data-wotg aria-expanded="${open}" aria-controls="wo-body"><span class="wo-t">Where you work</span><span class="wo-sum" id="wo-sum">${esc(woSum(w))}</span>${spSvg('chevron-down', 18)}</button></h2>
+    <div id="wo-body" class="wo-body"${open ? '' : ' hidden'}><p class="ro-dim">Used to tailor your outreach drafts. If you switch on questions, students applying to your company can find you as a warm lead (first name, last initial, title and school only).</p>
     <div class="ro-row"><label class="cm-f">Company<input id="wo-co" maxlength="80" value="${esc(w.co || '')}" autocomplete="organization" placeholder="e.g. Acme Health"></label><label class="cm-f">Title<input id="wo-ti" maxlength="80" value="${esc(w.ti || '')}" autocomplete="organization-title" placeholder="e.g. Data Analyst"></label></div>
+    <div class="ro-row"><label class="cm-f">Location<input id="wo-loc" maxlength="80" value="${esc(w.loc || '')}" placeholder="e.g. Atlanta, or Remote"></label><label class="cm-f">Your LinkedIn (optional)<input id="wo-li" maxlength="200" type="url" inputmode="url" value="${esc(w.li || '')}" placeholder="linkedin.com/in/you"></label></div>
     <label class="cm-sw"><input type="checkbox" id="wo-open" role="switch"${w.open ? ' checked' : ''}><span class="cm-track" aria-hidden="true"></span><span>Open to questions about my team</span></label>
-    <div class="ro-acts"><button type="button" class="cm-save" data-wosave>Save</button><span class="ro-dim" id="wo-msg" role="status"></span></div></section>`;
+    <div class="ro-acts"><button type="button" class="cm-save" data-wosave>Save</button>${w.co || w.ti ? '<button type="button" class="rsv-cancel" data-wodel>Remove</button>' : ''}<span class="ro-dim" id="wo-msg" role="status"></span></div></div></section>`;
 }
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-wotg]'); if (!t) return; e.preventDefault();
+  const b = document.getElementById('wo-body'), o = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', String(o)); if (b) b.hidden = !o; if (o) { const f = document.getElementById('wo-co'); if (f) f.focus(); } }, true);
+document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-wodel]'); if (!t) return; e.preventDefault(); const msg = document.getElementById('wo-msg');
+  t.disabled = true; try { const r = await SITE().from('profiles').update({ work_company: null, work_title: null, referrals_open: false }).eq('id', memberUid()); if (r.error) throw r.error;
+    store.set('woMine', {}); ['wo-co', 'wo-ti', 'wo-loc', 'wo-li'].forEach(id => { const x = document.getElementById(id); if (x) x.value = ''; }); const c = document.getElementById('wo-open'); if (c) c.checked = false;
+    const sm = document.getElementById('wo-sum'); if (sm) sm.textContent = 'Not set'; t.remove(); if (msg) msg.textContent = 'Removed.'; }
+  catch (x) { t.disabled = false; if (msg) msg.textContent = 'Couldn’t remove it. Try again.'; } }, true);
 document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-wosave]'); if (!t) return; e.preventDefault();
   const co = (document.getElementById('wo-co') || {}).value.trim(), ti = (document.getElementById('wo-ti') || {}).value.trim(), open = !!(document.getElementById('wo-open') || {}).checked, msg = document.getElementById('wo-msg');
+  const loc = ((document.getElementById('wo-loc') || {}).value || '').trim(), li = ((document.getElementById('wo-li') || {}).value || '').trim();
+  if (li && !/^(https?:\/\/)?([a-z]{2,3}\.)?linkedin\.com\//i.test(li)) { if (msg) msg.textContent = 'That LinkedIn link doesn’t look right.'; return; }
   if (open && !co) { if (msg) msg.textContent = 'Add your company first.'; return; }
-  t.disabled = true; try { const r = await SITE().from('profiles').update({ work_company: co || null, work_title: ti || null, referrals_open: open }).eq('id', memberUid()); if (r.error) throw r.error; store.set('woMine', { co, ti, open }); if (msg) msg.textContent = open ? 'Saved. Students applying to ' + co + ' can find you.' : 'Saved.'; }
+  t.disabled = true; try { const r = await SITE().from('profiles').update({ work_company: co || null, work_title: ti || null, referrals_open: open }).eq('id', memberUid()); if (r.error) throw r.error; store.set('woMine', { co, ti, open, loc, li }); const sm = document.getElementById('wo-sum'); if (sm) sm.textContent = woSum({ co, ti }); if (msg) msg.textContent = open ? 'Saved. Students applying to ' + co + ' can find you.' : 'Saved.'; }
   catch (x) { if (msg) msg.textContent = /work_company|referrals_open|column/i.test(String(x && x.message)) ? 'This switches on once Caravan’s update is live.' : 'Couldn’t save. Try again.'; } finally { t.disabled = false; } }, true);
 async function woLoad() { if (WO_AT && Date.now() - WO_AT < 60e3) return; WO_AT = Date.now();
   try { const r = await SITE().from('profiles').select('work_company,work_title,referrals_open').eq('id', memberUid()).maybeSingle(); if (r.error || !r.data) return;
-    const w = { co: r.data.work_company || '', ti: r.data.work_title || '', open: !!r.data.referrals_open }; store.set('woMine', w);
+    const o0 = store.get('woMine', {}) || {}, w = { co: r.data.work_company || '', ti: r.data.work_title || '', open: !!r.data.referrals_open, loc: o0.loc || '', li: o0.li || '' }; store.set('woMine', w); const sm = document.getElementById('wo-sum'); if (sm) sm.textContent = woSum(w);
     const a = document.getElementById('wo-co'), b = document.getElementById('wo-ti'), c = document.getElementById('wo-open'); if (a && !a.value) a.value = w.co; if (b && !b.value) b.value = w.ti; if (c) c.checked = w.open; } catch (x) {} }
 var WO_AT = 0;
 function wlBar(ctx, c, sugg) {   // "Write in" picker + Convert, above a message box
@@ -11876,7 +11929,8 @@ function cbRender(focusSel) {
   const f = focusSel && host.querySelector(focusSel); if (f) f.focus();
   return host;
 }
-function cbIntro() { return cbIntro0() + CB_ROUTE + cbPendNote(); }
+function cbIntro() { return cbIntro0() + CB_ROUTE + CB_TRUST + cbPendNote(); }
+const CB_TRUST = '\nTrust (Pass 250): If a question could mean several things (which campus, which dates, which kind of housing), ask one short question instead of guessing. When a result has a date (an event, a sublet, a job post), mention it, and say when it looks old or already past. For housing, remind them once to see the place and get a written agreement before paying any deposit, and never to pay by gift card or wire to someone they haven’t met. Never share another member’s address, phone, email, schedule or location; offer to message them on Caravan instead. Sound like a helpful senior student: warm, plain words, no corporate filler.';
 const CB_ROUTE = '\nHow sure you are decides what you do. Clearly asked (over about 75% sure): answer, or do it with the right tool, right away. Probably about a Caravan task you can do but not clearly asked (about 60 to 70% sure): answer briefly, call propose_task once with the tool, inputs and a short summary, and end by asking "It sounds like you might want me to <summary>. Want me to go ahead?" Do not run it until they say yes. Unclear (under 60%): ask one short clarifying question. Names and titles may be partial or misspelled: the find_* tools return the closest matches with match = exact, partial or fuzzy. Never say nothing was found when closest matches came back; say you didn’t find an exact match and name the closest (with a detail that tells it apart). If they wanted to act on it, call propose_task for that one (summary like "connect with Rohan Patel", other_label "Show other matches"). If 2 to 4 are close, show their refs and ask which one.';
 function cbIntro0() {
   const o = origin(), c = city(), a = area(), today = iso(new Date());
@@ -23173,7 +23227,7 @@ function spAnsRender() {
   if (a.ai) { const T = CB.turns || [], last = T.length > a.n0 ? T[T.length - 1] : null;
     body = CB.busy ? (CB.partial ? `<p class="sp-ans-t" dir="auto">${esc(CB.partial)}</p>` : `<div class="sp-skel" aria-hidden="true"><i></i><i></i><i></i></div><p class="sp-skel-st" role="status">${esc(CB.status || 'Thinking…')}</p>`)
       : last && last.role !== 'user' ? `<p class="sp-ans-t" dir="auto">${esc(last.reply || last.content || '')}</p>${(last.cards || []).length ? `<div class="sp-ans-cards">${last.cards.slice(0, 4).map(c => `<${c.href ? `a href="${esc(c.href)}"` : c.url ? `a href="${esc(c.url)}" target="_blank" rel="noopener"` : 'span'} class="sp-ans-card"${c.cw ? ` data-cwbio="${esc(c.cw)}"` : ''}><b>${esc(c.t || '')}</b>${c.sub ? `<span>${esc(c.sub)}</span>` : ''}</${c.href || c.url ? 'a' : 'span'}>`).join('')}</div>` : ''}`
-      : '<p class="sp-dim">Couldn’t get an answer right now. Try again in a moment.</p>'; if (CB.pending && !CB.busy && last && last.role !== 'user') body += cbPendChips(); }
+      : '<p class="sp-dim">Couldn’t get an answer right now. Try again in a moment.</p>'; if (!CB.busy && last && last.role !== 'user') body += '<p class="ask-trust">Listings change fast. Check the date on anything before you go, pay or sign.</p>'; if (CB.pending && !CB.busy && last && last.role !== 'user') body += cbPendChips(); }
   host.hidden = false;
   const min = !!store.get('ansMin', false); host.classList.toggle('is-min', min);   // Dec 2, 2026 (Raj): collapse / delete
   if (a.chips) { host.hidden = false; host.classList.remove('is-min'); host.innerHTML = `<button type="button" class="sp-ib sm sp-ans-cx" data-spansx aria-label="Close suggestions">${spSvg(SPI.x, 15)}</button><div class="sp-ans-b">${body}<button type="button" class="sp-chips-off" data-spchipsoff>Don’t show these suggestions</button></div>`; return; }   // Pass 95: no "Caravan AI" title over the suggestions
@@ -23188,7 +23242,23 @@ document.addEventListener('click', e => {   // Dec 2, 2026: collapse the Caravan
 }, true);
 function spLocal(q, html) { SP.ans = { q, html }; spAnsRender(); }
 const SP_QCHIPS = [['What’s on tonight?', 'What’s on tonight?'], ['Cheap eats nearby', 'Cheap eats nearby'], ['Sell something', 'sell']];
-function spChips() { if (store.get('askChipsOff', false)) return; SP.ans = { q: 'Caravan AI', chips: true, html: `<div class="sp-qchips">${SP_QCHIPS.map(c => `<button type="button" class="sp-chip" data-spq="${esc(c[1])}">${esc(c[0])}</button>`).join('')}</div>` }; spAnsRender(); }
+// Pass 250 (Raj): Ask Caravan launch panel: pick a part of campus life, then a starter; the starter fills the bar (Pass 104) and Go sends
+const ASK_DOMS = [['all', 'Popular'], ['home', 'Housing'], ['events', 'Events'], ['jobs', 'Jobs'], ['food', 'Food & deals'], ['campus', 'Campus life']];
+function askStarters(d) { const a = (typeof area === 'function' && area()) || null, near = a ? 'near ' + a.n : 'nearby';
+  return ({ all: ['What’s on tonight?', 'Cheap eats ' + near, 'Sublets open next semester'],
+    home: ['Sublets open next semester', 'Is this rental listing legit?', 'What do I need to sign a lease?'],
+    events: ['What’s on this weekend?', 'Free events tonight', 'Where do grad students hang out?'],
+    jobs: ['On-campus jobs hiring now', 'Internships that sponsor visas', 'Which jobs fit my resume?'],
+    food: ['Student deals ' + near, 'Late-night food open now', 'Best halal spots ' + near],
+    campus: ['How do I get my student ID?', 'Is there a free transit pass?', 'Do I need to file Form 8843?'] })[d] || []; }
+const ASK_PH = { all: 'Ask anything about campus life', home: 'Ask about housing or sublets', events: 'Ask about events', jobs: 'Ask about jobs', food: 'Ask about food & deals', campus: 'Ask about campus life' };
+function spChips() { if (store.get('askChipsOff', false)) return; const d = SP.askDom || 'all';
+  const i = document.getElementById('sp-q'); if (i) i.placeholder = ASK_PH[d] || ASK_PH.all;
+  SP.ans = { q: 'Caravan AI', chips: true, html: `<div class="ask-l"><div class="ask-doms" role="group" aria-label="Topic">${ASK_DOMS.map(x => `<button type="button" class="ask-dom" data-askdom="${x[0]}" aria-pressed="${x[0] === d}">${esc(x[1])}</button>`).join('')}</div>
+    <div class="sp-qchips ask-st">${askStarters(d).map(q => `<button type="button" class="sp-chip" data-spq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+    <p class="ask-trust">Answers come from Caravan listings and official sources. Check dates and details before you pay or sign anything.</p></div>` }; spAnsRender(); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-askdom]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  SP.askDom = b.dataset.askdom; spChips(); const n = document.querySelector('[data-askdom="' + SP.askDom + '"]'); if (n) n.focus(); }, true);
 const SP_FOODW = /\b(eat|food|hungry|dinner|lunch|breakfast|brunch|restaurant|restaurants|cafe|café|coffee|boba|bar|bars|drinks|club|clubs|nightlife|late[- ]?night|halal|vegan|vegetarian|veg)\b/i;
 async function spCommand(raw) {
   const q = String(raw || '').trim(); if (!q) return; const lc = q.toLowerCase();
