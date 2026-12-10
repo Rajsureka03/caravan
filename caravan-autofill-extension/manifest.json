@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Caravan Autofill",
+  "version": "1.0.0",
+  "description": "Carries the application you prepared in Caravan into the employer's own form. You review it and press Submit yourself.",
+  "permissions": ["storage"],
+  "action": { "default_title": "Caravan Autofill", "default_popup": "popup.html", "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" } },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "content_scripts": [
+    { "matches": ["https://caravan.rajsureka03.workers.dev/*"], "js": ["bridge.js"], "run_at": "document_start" },
+    { "matches": ["https://*/*"], "exclude_matches": ["https://caravan.rajsureka03.workers.dev/*"], "js": ["fill.js"], "run_at": "document_idle", "all_frames": true }
+  ]
+}

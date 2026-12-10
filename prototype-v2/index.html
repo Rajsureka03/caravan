@@ -17339,6 +17339,59 @@ html.sp-on body .sp.sp .sp-cmd .sp-askx:is(:hover, :focus-visible, :active):not(
 .ej-dr .ej-atsrow .btn { flex: none; min-height: 40px; }
 .ej-dr #er-atsres:not(:empty), .ej-dr #emp-atsres:not(:empty) { display: block; margin-top: 6px; }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-apply-in-box.css */
+/* Pass 269 — the employer's own form (Greenhouse, Lever) sits inside Caravan's application box */
+#jbm.jbm-embed:not(.docked) .jbm-card { width: min(1040px, 100%); height: 92vh; height: 92dvh; max-height: none; }
+#jbm.jbm-embed .jbm-body { display: flex; flex-direction: column; gap: 10px; }
+#jbm.jbm-embed .jbm-frame { position: relative; flex: 1 1 auto; min-height: 520px; border: 1px solid #E6E2DA; border-radius: 8px; overflow: hidden; background: #FFFFFF; }
+#jbm.docked.jbm-embed .jbm-frame { min-height: 70vh; }
+#jbm.jbm-embed .jbm-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #FFFFFF; }
+#jbm.jbm-embed .jbm-fload { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #5F676E; font-size: 14px; }
+#jbm.jbm-embed .jbm-kit { flex: none; border: 1px solid #E6E2DA; border-radius: 8px; padding: 8px 12px; background: #FAFAF8; }
+#jbm.jbm-embed .jbm-kit summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; gap: 6px; }
+#jbm.jbm-embed .jbm-tip, #jbm.jbm-embed .jbm-fine { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: #5F676E; }
+#jbm.jbm-embed .jbm-fine { flex: none; }
+#jbm.jbm-embed .jbm-ext { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
+@media (max-width: 640px) { #jbm.jbm-embed .jbm-frame { min-height: 64vh; } }
+
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-handoff.css */
+/* Pass 270 — Handoff agent: "Carried over" pills, sublease form, Caravan Autofill bar */
+.ho-strip { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; padding: 10px 12px; border: 1px solid #E6E2DA; border-radius: 12px; background: #FAFAF8; color: #18191B; }
+.ho-strip .ho-h { display: flex; align-items: center; gap: 6px; margin: 0; font: 600 13px/1.3 "Figtree", system-ui, sans-serif; color: #343A40; }
+.ho-strip .ho-h span { flex: 1; }
+.ho-strip .ho-all { flex: none; border: 0; background: none; color: #1F3D8C; font: 600 13px/1 inherit; font-family: inherit; text-decoration: underline; cursor: pointer; min-height: 32px; padding: 0 4px; }
+.ho-strip .ho-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.ho-strip .ho-pill { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 34px; padding: 4px 10px; border: 1px solid #CED4DA; border-radius: 999px; background: #FFFFFF; color: #18191B; font: 13px/1.2 "Figtree", system-ui, sans-serif; cursor: pointer; text-align: left; }
+.ho-strip .ho-pill span { color: #5F676E; }
+.ho-strip .ho-pill b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.ho-strip .ho-pill i { font-style: normal; font-size: 12px; color: #1F3D8C; }
+.ho-strip .ho-pill.ho-ro { cursor: default; }
+.ho-strip .ho-pill:focus-visible, .ho-strip .ho-all:focus-visible { outline: 2px solid #1F3D8C; outline-offset: 2px; }
+.ho-strip .ho-alert { margin: 0; padding: 8px 10px; border-radius: 8px; background: #FFF4E5; color: #6B3E00; font-size: 13px; line-height: 1.4; }
+.ho-strip .ho-split { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.ho-strip .ho-split input { width: 90px; min-height: 34px; }
+.ho-strip .ho-split output { font-weight: 700; }
+.sp-view > .ho-food { margin: 0 0 12px; }
+/* sublease form */
+.sbf .sbf-f { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; font-size: 14px; }
+.sbf .sbf-f > span { font-weight: 600; }
+.sbf .sbf-ck { flex-direction: row; align-items: center; gap: 8px; min-height: 44px; }
+.sbf .sbf-ck input { width: 18px; height: 18px; }
+.sbf .mkf-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.sbf .mkf-row > .sbf-f { flex: 1 1 140px; }
+.sbf .sb-fit { border: 1px solid #CED4DA; border-radius: 12px; padding: 10px 12px 2px; margin: 0 0 12px; }
+.sbf .sb-fit legend { padding: 0 6px; font-weight: 700; font-size: 13px; }
+.sbf .sb-cks { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.sbf .sb-vid small { color: inherit; opacity: .8; font-size: 12.5px; }
+.sb-term { display: inline-block; margin: 4px 0 12px; padding: 5px 10px; border-radius: 999px; background: #0B0B0D; color: #FFFFFF; font: 600 12.5px/1 "Figtree", system-ui, sans-serif; }
+/* Caravan Autofill in the application box */
+#jbm .jbm-auto { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; }
+#jbm .jbm-auto-b { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: #0B0B0D; color: #FFFFFF; font: 700 14px/1 "Figtree", system-ui, sans-serif; cursor: pointer; }
+#jbm .jbm-auto-b:disabled { opacity: .7; cursor: progress; }
+#jbm .jbm-auto small { flex: 1 1 220px; color: #5F676E; font-size: 12.5px; line-height: 1.4; }
+#jbm .jbm-auto-get { font-size: 13px; color: #5F676E; }
+#hoget .ho-steps { margin: 8px 0 12px 20px; padding: 0; line-height: 1.6; font-size: 14px; }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -27641,7 +27694,7 @@ function jbFormOpen() {
   const close = () => { if (!el.isConnected) return; removeEventListener('popstate', onPop); el.remove(); document.documentElement.classList.remove('jbf-open'); if (hist) { hist = false; try { history.back(); } catch (x) {} } };
   el.addEventListener('click', e => { const b = e.target.closest('[data-jbfx],[data-jbfdone],[data-jbfcopy]'); if (!b) return;
     if (b.hasAttribute('data-jbfx')) close();
-    else if (b.hasAttribute('data-jbfdone')) { const was = applied(); jobMark(j, 'applied'); const now = applied(); b.setAttribute('aria-pressed', String(now)); b.innerHTML = now ? JB_IC.check + 'Applied' : JB_IC.ring + 'I submitted it'; if (now && !was) toast('Saved to My jobs as Applied. Good luck!'); }
+    else if (b.hasAttribute('data-jbfdone')) { const was = applied(); jobMark(j, 'applied'); const now = applied(); if (now && !was && typeof jb3Mark === 'function' && (axApps()[jobKey(j)] || {}).st !== 'submitted') jb3Mark(j);   /* Pass 269: tracked + confirmation email */ b.setAttribute('aria-pressed', String(now)); b.innerHTML = now ? JB_IC.check + 'Applied' : JB_IC.ring + 'I submitted it'; if (now && !was) toast('Saved to My jobs as Applied. Good luck!'); }
     else { const v = fields[+b.dataset.jbfcopy][1]; (navigator.clipboard ? navigator.clipboard.writeText(String(v)) : Promise.reject()).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1400); }).catch(() => toast('Couldn’t copy. Press and hold the text instead.')); } });
   el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   el.querySelector('[data-jbfx]').focus();
@@ -27939,10 +27992,10 @@ async function cbAsk(userText) {
   CB.busy = true; CB.status = 'Working on it…'; CB.refs = {}; CB.acts = []; CB.nav = null; CB.after = null; cbRender();
   const hist = CB.turns.slice(-8).map(t => t.role === 'user' ? { role: 'user', content: t.content } : { role: 'assistant', content: JSON.stringify({ reply: t.reply, show: (t.cards || []).map(c => c.t) }) });
   const msgs = [{ role: 'user', content: cbIntro() }].concat(hist.length && hist[0].role === 'assistant' ? hist.slice(1) : hist);
-  const label = { propose_task: 'Thinking…', list_checklist: 'Checking your checklist…', add_checklist_item: 'Adding it to your checklist…', complete_checklist_item: 'Updating your checklist…', save_place: 'Saving the place…', list_saved_places: 'Checking your saved places…', get_directions: 'Getting directions…', find_events: 'Looking through events…', find_jobs: 'Checking sponsored jobs…', find_listings: 'Searching the marketplace…', find_places: 'Finding places to eat…', find_people: 'Looking for people…',
+  const label = { prepare_listing: 'Getting your listing ready…', prepare_sublease: 'Getting your sublease ready…', prepare_event: 'Getting your event ready…', plan_food: 'Finding food that fits…', finish_onboarding: 'Saving your setup…', propose_task: 'Thinking…', list_checklist: 'Checking your checklist…', add_checklist_item: 'Adding it to your checklist…', complete_checklist_item: 'Updating your checklist…', save_place: 'Saving the place…', list_saved_places: 'Checking your saved places…', get_directions: 'Getting directions…', find_events: 'Looking through events…', find_jobs: 'Checking sponsored jobs…', find_listings: 'Searching the marketplace…', find_places: 'Finding places to eat…', find_people: 'Looking for people…',
     find_services: 'Looking for help nearby…', find_recommended_service_provider: 'Finding who your circle recommends…', request_service: 'Sending your request…', send_message: 'Sending your message…', request_meetup: 'Sending the meetup request…', connect_with: 'Sending a connection request…', rsvp_event: 'Adding it to your plans…', open_page: 'Opening it…',
     register_event: 'Opening the sign-up form…', create_listing: 'Creating your listing…', ask_team: 'Sending it to the Caravan team…', invite_to_event: 'Sending the invite…', apply_job: 'Starting your application…', add_resume: 'Getting the upload ready…', find_strong_jobs: 'Matching your resume to jobs…', tailor_resume: 'Tailoring your resume…', mark_job_applied: 'Updating My jobs…', update_job_stage: 'Updating your application…', find_posts: 'Looking through your feed…', save_post: 'Saving it…', send_photo: 'Sending the photo…', share_post: 'Opening Share…' };
-  const tools = cbFzWrap(cbDirTools(cbTools().concat(cbActionTools(), [cbProposeTool()], p55Tools()))).map(t => Object.assign({}, t, { execute(i) { CB.status = label[t.name]; cbRender(); return t.execute(i || {}); } }));
+  const tools = cbFzWrap(cbDirTools(cbTools().concat(cbActionTools(), [cbProposeTool()], p55Tools(), typeof hoTools === 'function' ? hoTools() : []))).map(t => Object.assign({}, t, { execute(i) { CB.status = label[t.name]; cbRender(); return t.execute(i || {}); } }));
   CB.ctl = new AbortController();
   try { if (sample) await cbRun(sample, msgs, tools, userText); else if (AG() && !CB.agOff) await cbRunAgent(hist, tools, userText); else if (ckCfg() && !CK.off) await cbRunCopilotOrServer(hist, tools); else await cbRunServer(hist, tools); }
   finally { CB.pendingGo = null; if (CB.queue && !CB.busy) { const q = CB.queue; CB.queue = null; cbAsk(q); } }
@@ -31043,7 +31096,7 @@ function spFoodView() {
   const none = !c.key ? `<div class="sp-note">${spSvg(SPI.spark, 16)}<p><b>No curated picks for ${esc(c.name || 'your city')} yet.</b> We’re adding cities as members join. ${near.length ? 'Here are spots near you from the map.' : 'Pick a nearby city in your profile to see picks.'}</p></div>` : '';
   const total = L.length + Math.min(near.length, 40);
   return `<div class="sp-view">
-    <header class="sp-fhead"><h1 class="sp-h1">Food &amp; Nightlife</h1><span class="fd-info"><button type="button" class="fd-info-b" data-fdinfo aria-label="About Food &amp; Nightlife picks and deals" aria-expanded="false" aria-describedby="fd-tip"><svg class="lucide" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button><span class="fd-tip" id="fd-tip" role="tooltip"><b>What’s coming</b>Personalized picks and partner discounts are on the way.<br><b>Today</b><b class="fd-tip-k">Deals &amp; Perks</b> shows verified student discounts.</span></span>${slLine(SLOC ? slWhere(slFar(c)) : c.key ? 'Curated for ' + where : 'Spots near ' + where)}</header>${slSlot()}
+    <header class="sp-fhead"><h1 class="sp-h1">Food &amp; Nightlife</h1><span class="fd-info"><button type="button" class="fd-info-b" data-fdinfo aria-label="About Food &amp; Nightlife picks and deals" aria-expanded="false" aria-describedby="fd-tip"><svg class="lucide" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button><span class="fd-tip" id="fd-tip" role="tooltip"><b>What’s coming</b>Personalized picks and partner discounts are on the way.<br><b>Today</b><b class="fd-tip-k">Deals &amp; Perks</b> shows verified student discounts.</span></span>${slLine(SLOC ? slWhere(slFar(c)) : c.key ? 'Curated for ' + where : 'Spots near ' + where)}</header>${slSlot()}${typeof hoFoodStrip === 'function' ? hoFoodStrip() : ''}
 
     ${FNF.ok !== false && !SP.fpkPerks ? '' : (() => { const CB = cbParts('food', B.concat(B2)), act = (SP.fdp !== 'all' ? [[SP.fdp === 'food' ? 'Food' : 'Nightlife', 'data-spfdp="all"']] : []).concat(Object.keys(SP_FDX).filter(on).map(k => [SP_FDX[k], `data-spfd2="${k}"`]), SP.fpkPerks ? [] : CB.act);   // Pass 109: compact bar
       return cbBar({ p: 'food', k: SP.fpkPerks ? '' : 'fq', pills: `<span class="sp-seg cb-seg" role="group" aria-label="Food or nightlife">${seg}</span>` + fpkPerksPill() + (SP.fpkPerks ? '' : CB.pills), panel: SP.fpkPerks ? '' : CB.panel, act, n: CB.n, menu: true, count: SP.fpkPerks ? null : total, wide: spWideCtl() }); })()}
@@ -33012,6 +33065,7 @@ async function mkSubmit() {
     lvNotifyTeam(sb, r.data);   // Pass 64a: Stage 2, email the Caravan team the listing with signed Approve / Reject links
     MKR.rows.unshift(mkMap({ id: r.data, seller_id: uid, seller_first: firstName((S.account && S.account.name) || ''), title: rec.t, description: rec.desc, price_cents: Math.round(rec.p * 100), details: { cat: rec.cat, cond: rec.cond, area: rec.area, free: rec.free }, media: [{ type: 'image', url }], status: 'pending', created_at: new Date().toISOString(), ai: SP.lpAi || null }));
     SP.lpAi = null; SP.lpFor = null; SP.lvFor = null; SP.lvBad = null; SP.lvOk = null; SP.lvGate = null;
+    if (SP.drw && SP.drw.ho && typeof hoMark === 'function') hoMark(SP.drw.ho, 'submitted');   // Pass 270
     SP.photo = null; SP.drw = null; spDrw(); toast('Submitted! It shows to everyone once the Caravan team approves it.');
     if (location.hash !== '#market') location.hash = '#market'; else spRefresh(); mkLoad(true);
   } catch (e) {
@@ -36536,18 +36590,46 @@ function jbmBody(j) {
       <p class="jbm-dim">Saved to your Caravan account. Nothing goes to ${esc(j.company)} until you send it on their form.</p>
     </form>`;
 }
+function jbmEmbedBody(j, src) {   // Pass 269: their real form, inside Caravan's application box
+  const k = jobKey(j), d = jbmDefaults(j), f = JBM.file[k], co = esc(j.company);
+  const fields = [['Full name', d.name], ['Email', d.email], ['Phone', d.phone], ['LinkedIn or portfolio', d.link], ['Cover note', d.note]].filter(x => x[1]);
+  JBM.copy = fields;
+  return `${hoAutoBar(j)}<details class="jbm-kit"${fields.length ? '' : ' hidden'}><summary>Your answers to copy <small>(${fields.length})</small></summary><ul class="kit-rows">${fields.map((x, i) => `<li><span>${esc(x[0])}</span><b>${esc(x[1])}</b><button type="button" class="kit-copy" data-jbmcopy="${i}">Copy</button></li>`).join('')}</ul>
+      <p class="jbm-tip">${f || (typeof resumeOf === 'function' && resumeOf()) ? `<button type="button" class="kit-copy" data-jbmdl>Download ${esc(f ? f.name : 'my resume')}</button> then attach it in their form below.` : 'Attach your resume in their form below.'}</p></details>
+    <div class="jbm-frame"><p class="jbm-fload" role="status">Loading ${co}’s application form…</p><iframe title="${co} application form" src="${esc(src)}" referrerpolicy="strict-origin-when-cross-origin" allow="clipboard-write"></iframe></div>
+    <p class="jbm-fine">This is ${co}’s own form, inside Caravan. Its Submit button sends your application straight to ${co}, who emails you their confirmation. Then tap <b>I submitted it</b> so Caravan tracks it and emails you a copy.</p>`;
+}
+async function jbmApplied() {   // Pass 269: saved to the account (job_track_apply) → tracked, and the confirmation email goes out
+  const j = jbmJob(); if (!j) return; const k = jobKey(j);
+  if ((axApps()[k] || {}).st !== 'submitted') await jb3Mark(j);
+  if ((axApps()[k] || {}).st === 'submitted') { try { save(); } catch (x) {} if (typeof jb3PaintRow === 'function') { jb3PaintRow(JBM.i); jb3Counts(); if (JB3.sel === JBM.i) jb3PaintPane(); } }
+  jbmPaint();
+}
+async function jbmDownload() {
+  const j = jbmJob(); if (!j) return; let f = JBM.file[jobKey(j)] || null;
+  if (!f) { try { const b = await JDB.get('resume:file'); if (b) f = b instanceof File ? b : new File([b], ((resumeOf() || {}).fileName) || 'resume.pdf', { type: b.type || 'application/pdf' }); } catch (x) {} }
+  if (!f) { toast('Add your resume in Caravan first.'); return; }
+  const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name || 'resume.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+  toast('Saved to your downloads. Attach it in ' + j.company + '’s form.');
+}
 function jbmDone(j) {
   const ats = typeof axAts === 'function' ? axAts(j) : { k: 'other', name: 'their site' }, emb = typeof jbEmbed === 'function' && jbEmbed(safeUrl(j.apply_url || j.url || ''));
   return `<div class="jbm-ok"><span class="jbm-okic">${spSvg('check', 26)}</span><h3>Application saved</h3>
     <p>${esc(j.title)} at ${esc(j.company)} is in My applications. One step left: ${esc(j.company)} takes applications on ${esc(ats.name || xaSite(j))}${emb ? ', and its form opens right here in Caravan with your answers beside it.' : '. Their form opens beside Caravan with your answers ready to copy.'}</p>
-    <ol class="jb3-steps"><li class="done">Saved in Caravan</li><li class="now">Send it on ${esc(j.company)}’s form${JBM.file[jobKey(j)] ? ' (attach ' + esc(JBM.file[jobKey(j)].name) + ')' : ''}</li><li>Mark it applied</li></ol></div>`;
+    ${hoAutoBar(j)}<ol class="jb3-steps"><li class="done">Saved in Caravan</li><li class="now">Send it on ${esc(j.company)}’s form${JBM.file[jobKey(j)] ? ' (attach ' + esc(JBM.file[jobKey(j)].name) + ')' : ''}</li><li>Mark it applied</li></ol></div>`;
 }
 function jbmPaint(focusSel) {
   const el = document.getElementById('jbm'); if (!el) return; const j = jbmJob(), st = jbmSt();
   const head = el.querySelector('.jbm-head'), body = el.querySelector('.jbm-body'), foot = el.querySelector('.jbm-foot'), y = body.scrollTop, same = el.dataset.k === (j ? jobKey(j) : '');
   head.innerHTML = jbmHead(j);
-  body.innerHTML = !j ? jbmBody(null) : st === 'done' ? jbmDone(j) : jbmBody(j);
-  foot.innerHTML = !j ? `<button type="button" class="jbm-sec" disabled>${jbmDocked() ? 'Reset' : 'Cancel'}</button><button type="button" class="jbm-pri" disabled>Submit application</button>`
+  // Pass 269: Greenhouse and Lever forms load inside this box (the others refuse to be shown inside another site)
+  const emb = j && st === 'done' && typeof jbEmbed === 'function' ? jbEmbed(safeUrl(j.apply_url || j.url || '')) : null, keep = emb && same && body.querySelector('.jbm-frame iframe');
+  el.classList.toggle('jbm-embed', !!emb);
+  if (!keep) body.innerHTML = !j ? jbmBody(null) : emb ? jbmEmbedBody(j, emb) : st === 'done' ? jbmDone(j) : jbmBody(j);
+  if (emb) { const fr = body.querySelector('.jbm-frame iframe'); if (fr && !fr.dataset.w) { fr.dataset.w = '1'; fr.addEventListener('load', () => { const l = body.querySelector('.jbm-fload'); if (l) l.remove(); }); } }
+  const sub = j && (axApps()[jobKey(j)] || {}).st === 'submitted';
+  foot.innerHTML = emb ? `<a class="jbm-sec jbm-ext" href="${esc(safeUrl(j.apply_url || j.url || ''))}" target="_blank" rel="noopener">Open on their site <span aria-hidden="true">↗</span></a><button type="button" class="jbm-pri" data-jbmapplied aria-pressed="${sub}"${sub ? ' disabled' : ''}>${sub ? spSvg('check', 15) + 'Applied' : 'I submitted it'}</button>`
+    : !j ? `<button type="button" class="jbm-sec" disabled>${jbmDocked() ? 'Reset' : 'Cancel'}</button><button type="button" class="jbm-pri" disabled>Submit application</button>`
     : st === 'done' ? `<button type="button" class="jbm-sec" data-jbmmark>Already sent</button><button type="button" class="jbm-pri" data-jbmsend aria-label="Open ${esc(j.company)}’s form">Open their form ${spSvg('arrow-right', 15)}</button>`
     : `<button type="button" class="jbm-sec" ${jbmDocked() ? 'data-jbmreset' : 'data-jbmclose'}>${jbmDocked() ? 'Reset' : 'Cancel'}</button><button type="submit" form="jbm-form" class="jbm-pri" ${st === 'sending' ? 'disabled aria-busy="true"' : ''}>${st === 'sending' ? '<span class="jbm-spin" aria-hidden="true"></span>Saving…' : 'Submit application'}</button>`;
   el.dataset.k = j ? jobKey(j) : '';
@@ -36602,12 +36684,16 @@ function jbmSetErr(name, msg) {   // change one error line in place: same box, n
   const f = el.closest('.jbm-f'); if (f) f.classList.toggle('bad', !!msg); const inp = name === 'resume' ? null : document.getElementById('jbm-' + name); if (inp) { if (msg) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid'); }
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-jbmclose],[data-jbmrm],[data-jbmsend],[data-jbmmark],[data-jbmreset]'); if (!t || !t.closest('#jbm')) return; e.preventDefault();
+  const t = e.target.closest && e.target.closest('[data-jbmclose],[data-jbmrm],[data-jbmsend],[data-jbmmark],[data-jbmreset],[data-jbmapplied],[data-jbmcopy],[data-jbmdl],[data-jbmauto]'); if (!t || !t.closest('#jbm')) return; e.preventDefault();
+  if (t.hasAttribute('data-jbmapplied')) { t.disabled = true; jbmApplied(); return; }   // Pass 269
+  if (t.hasAttribute('data-jbmauto')) { jbmAuto(t); return; }   // Pass 270
+  if (t.hasAttribute('data-jbmdl')) { jbmDownload(); return; }
+  if (t.hasAttribute('data-jbmcopy')) { const v = ((JBM.copy || [])[+t.dataset.jbmcopy] || [])[1]; (navigator.clipboard && v ? navigator.clipboard.writeText(String(v)) : Promise.reject()).then(() => { t.textContent = 'Copied'; setTimeout(() => { t.textContent = 'Copy'; }, 1400); }).catch(() => toast('Couldn’t copy. Press and hold the text instead.')); return; }
   if (t.hasAttribute('data-jbmclose')) jbmClose();
   else if (t.hasAttribute('data-jbmreset')) { const j = jbmJob(); if (j) { const k = jobKey(j); delete JBM.file[k]; jbmDefaults(j, true); JBM.st[k] = 'form'; jbmPaint('#jbm-name'); toast('Form reset to your profile details.'); } }
   else if (t.hasAttribute('data-jbmrm')) { const j = jbmJob(); if (j) { delete JBM.file[jobKey(j)]; jbmPaint('#jbm-file'); } }
   else if (t.hasAttribute('data-jbmsend')) jbmSend();
-  else if (t.hasAttribute('data-jbmmark')) { const j = jbmJob(); if (j) { const A = axApps(), k = jobKey(j); A[k] = Object.assign({}, A[k], { st: 'submitted', at: new Date().toISOString(), title: j.title, company: j.company }); try { save(); } catch (x) {} if (typeof jb3PaintRow === 'function') { jb3PaintRow(JBM.i); jb3Counts(); if (JB3.sel === JBM.i) jb3PaintPane(); } toast('Marked as applied.'); if (!jbmDocked()) jbmClose(); } }
+  else if (t.hasAttribute('data-jbmmark')) { const j = jbmJob(); if (j) { t.disabled = true; jbmApplied().then(() => { if ((axApps()[jobKey(j)] || {}).st === 'submitted' && !jbmDocked()) jbmClose(); }); } }   // Pass 269: saved to the account, not just this device
 }, true);
 document.addEventListener('submit', e => { if (e.target && e.target.id === 'jbm-form') { e.preventDefault(); jbmSubmit(); } }, true);
 document.addEventListener('input', e => {
@@ -38262,6 +38348,290 @@ document.addEventListener('click', e => {
   M.el.querySelector('[data-fxgoto]').addEventListener('click', () => { M.close(); const c = [...document.querySelectorAll('.fx-card')].find(x => x.dataset.fxid === String(p.id)); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
 }, true);
 
+// ===== Pass 270 (Dec 10, 2026, Raj): the Handoff agent =====
+// Work a member started in one part of Caravan continues in the next part already done: Ask Caravan's tools build a
+// handoff (duplicatedState: only the fields that kind allows, verbatim; ui: where to open and what still needs them),
+// save it once per task (handoff_sessions, sql/270: one row per member + idem key, versioned, private, expires), and
+// open the target screen tailored to it: carried-over fields fold into "Carried over" pills (tap to edit), the first
+// thing still missing gets focus, and anything that changed since (a time that passed, a price rule) shows as a
+// non-blocking note. Jobs: the application box hands everything to the Caravan Autofill extension, which fills the
+// employer's own form on their site; the member always presses Submit. Never carried: chat text, private notes,
+// call/room data, voluntary demographic answers.
+const HO_ALLOW = {
+  job: ['first', 'last', 'name', 'email', 'phone', 'city', 'state', 'linkedin', 'website', 'school', 'degree', 'field', 'gradEnd', 'title', 'company', 'authorized', 'sponsorNow', 'sponsorFuture', 'relocate', 'status', 'cover', 'qa', 'resumeName', 'tailored', 'jobTitle', 'jobCompany', 'applyUrl', 'hosts'],
+  listing: ['t', 'p', 'free', 'cat', 'cond', 'desc', 'area'],
+  sublease: ['title', 'rent', 'utilities', 'start', 'end', 'room', 'furnished', 'roommates', 'quiet', 'nonSmoking', 'pets', 'area', 'desc'],
+  event: ['title', 'cat', 'start', 'end', 'venue', 'addr', 'link', 'cap', 'desc', 'online'],
+  deals: ['diet', 'budget', 'group', 'cuisine', 'walk', 'late', 'night'],
+  onboarding: ['school', 'origin', 'languages', 'looking', 'interests'] };
+const HO_SRC = { ask: 'Ask Caravan', apply_box: 'your application in Caravan', easy_apply: 'Easy Apply', form: 'your draft', other: 'your last session' };
+const HO = { mem: {}, ext: '', waits: [] };
+const hoSlug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'draft';
+function hoClean(kind, s) {
+  const o = {}; (HO_ALLOW[kind] || []).forEach(k => { let v = s && s[k]; if (v === undefined || v === null || v === '' || v === false || (Array.isArray(v) && !v.length)) return;
+    if (typeof v === 'string') v = v.trim().slice(0, /desc|cover/.test(k) ? 1500 : 300); if (v !== '') o[k] = v; });
+  return o;
+}
+function hoValidate(kind, s) {   // live re-check at handoff time; what the member said stays as they said it
+  const out = [], now = Date.now(), t = x => Date.parse(x);
+  if (kind === 'event') { if (s.start && t(s.start) < now) out.push({ f: 'start', msg: 'The time you mentioned has already passed. Pick a new date and time.' });
+    if (s.end && s.start && /^\d{4}-/.test(s.end) && t(s.end) <= t(s.start)) out.push({ f: 'end', msg: 'The end is before the start. Check the times.' }); }
+  if (kind === 'sublease') { if (s.start && t(s.start + 'T23:59') < now) out.push({ f: 'start', msg: 'That move-in date has passed. Update it.' });
+    if (s.start && s.end && t(s.end) <= t(s.start)) out.push({ f: 'end', msg: 'The end date is before the start date.' });
+    if (s.rent > 10000) out.push({ f: 'rent', msg: 'Check the rent: it looks unusually high.' }); }
+  if (kind === 'listing') { if (s.p > 5000) out.push({ f: 'p', msg: 'Prices above $5,000 aren’t allowed on Caravan.' });
+    if (/(venmo|zelle|cash ?app|paypal|wire|gift ?card|deposit)/i.test((s.t || '') + ' ' + (s.desc || ''))) out.push({ f: 'desc', msg: 'Leave payment apps and deposits out: payment happens in person.' }); }
+  return out;
+}
+function hoPut(kind, target, state, ui, source) {
+  const idem = kind + ':' + String(target).slice(0, 200), prev = hoGet(kind, target), dup = hoClean(kind, state);
+  const env = { v: 1, kind, target: String(target).slice(0, 200), idem, version: prev ? (prev.version || 1) + 1 : 1, source: source || 'ask', at: new Date().toISOString(), status: 'open',
+    duplicatedState: dup, ui: Object.assign({}, ui || {}), diffs: hoValidate(kind, dup) };
+  HO.mem[idem] = env;
+  try { const all = store.get('ho', {}) || {}; all[idem] = Object.assign({}, env, { _open: undefined }); Object.keys(all).forEach(k => { const a = all[k]; if (!a || Date.now() - Date.parse(a.at) > (a.kind === 'job' ? 14 : 2) * 864e5) delete all[k]; }); store.set('ho', all); } catch (x) {}
+  try { if (typeof lvOn === 'function' && lvOn()) SITE().rpc('handoff_put', { p_kind: kind, p_target: env.target, p_idem: idem, p_state: dup, p_ui: env.ui, p_source: env.source })
+    .then(r => { if (r && r.data && r.data[0]) env.version = r.data[0].version; }, () => {}); } catch (x) {}
+  return env;
+}
+function hoGet(kind, target) { const idem = kind + ':' + String(target).slice(0, 200); return HO.mem[idem] || ((store.get('ho', {}) || {})[idem]) || null; }
+function hoMark(env, st) { if (!env || env.status === 'submitted' || env.status === st) return; env.status = st;
+  try { const all = store.get('ho', {}) || {}; if (all[env.idem]) { all[env.idem].status = st; store.set('ho', all); } } catch (x) {}
+  try { if (typeof lvOn === 'function' && lvOn()) SITE().rpc('handoff_mark', { p_idem: env.idem, p_status: st }).then(() => {}, () => {}); } catch (x) {} }
+// the target screen: carried-over fields fold into pills; the first missing thing gets focus
+function hoBind(root, env, map, focusSel) {
+  if (!root || !env || root.querySelector(':scope > .ho-strip')) return; const s = env.duplicatedState || {}, open = env._open = env._open || {}, pills = [];
+  map.forEach(m => { const v = s[m.k]; if (v == null || v === '' || v === false || (m.skip && m.skip(s))) return;
+    const els = m.els.map(q => root.querySelector(q)).filter(Boolean); if (!els.length) return;
+    const vals = m.get ? m.get(s) : [v]; let same = true;
+    els.forEach((el, i) => { const want = vals[i]; if (want == null) return;
+      if (el.type === 'checkbox') { if (!el.dataset.hoSet) { el.dataset.hoSet = '1'; if (el.checked !== !!want) { el.checked = !!want; el.dispatchEvent(new Event('change', { bubbles: true })); } } same = same && el.checked === !!want; return; }
+      if (!el.value && !el.dataset.hoSet) { el.dataset.hoSet = '1'; el.value = String(want); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
+      same = same && String(el.value) === String(want); });
+    if (!same || open[m.k]) return;
+    [...new Set(els.map(el => el.closest(m.wrap || '.mkf-f, .mkf-free, .evf-f, .sbf-f') || el))].forEach(w => { w.hidden = true; w.dataset.ho = m.k; });
+    pills.push(`<button type="button" class="ho-pill" data-hoedit="${esc(m.k)}" aria-label="Edit ${esc(m.label)}"><span>${esc(m.label)}</span><b>${esc(String(m.show ? m.show(s) : v).slice(0, 60))}</b><i>Edit</i></button>`); });
+  const diffs = env.diffs || []; if (!pills.length && !diffs.length) return;
+  const strip = document.createElement('div'); strip.className = 'ho-strip'; strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', 'Carried over from ' + (HO_SRC[env.source] || 'your session'));
+  strip.innerHTML = `<p class="ho-h">${spSvg('sparkles', 14)}<span>Carried over from ${esc(HO_SRC[env.source] || 'your session')}</span>${pills.length ? '<button type="button" class="ho-all" data-hoall>Edit all</button>' : ''}</p>${pills.length ? `<div class="ho-pills">${pills.join('')}</div>` : ''}${diffs.map(d => `<p class="ho-alert" role="status">${esc(d.msg)}</p>`).join('')}`;
+  root.insertBefore(strip, root.firstChild);
+  diffs.forEach(d => hoOpen(root, strip, env, d.f));
+  strip.addEventListener('click', e => { const b = e.target.closest('[data-hoedit],[data-hoall]'); if (!b) return; e.preventDefault();
+    if (b.hasAttribute('data-hoall')) { map.forEach(m => hoOpen(root, strip, env, m.k)); const f = root.querySelector('input:not([type=hidden]),select,textarea'); if (f) f.focus(); return; }
+    const k = b.dataset.hoedit; hoOpen(root, strip, env, k); const w = root.querySelector('[data-ho="' + k + '"] input, [data-ho="' + k + '"] select, [data-ho="' + k + '"] textarea') || root.querySelector('input[data-ho="' + k + '"]'); if (w) w.focus(); });
+  hoMark(env, 'consumed');
+  const df = diffs.length ? map.find(m => m.k === diffs[0].f) : null, dEl = df ? root.querySelector(df.els[0]) : null;
+  const nx = dEl || (focusSel && root.querySelector(focusSel)) || [...root.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=file]),select,textarea')].find(x => !x.closest('[hidden]') && !x.value && x.offsetParent);
+  if (nx) setTimeout(() => { try { nx.focus({ preventScroll: false }); } catch (x) {} }, 80);
+}
+function hoOpen(root, strip, env, k) { (env._open = env._open || {})[k] = 1; root.querySelectorAll('[data-ho="' + k + '"]').forEach(w => { w.hidden = false; });
+  const p = strip.querySelector('[data-hoedit="' + k + '"]'); if (p) p.remove();
+  if (!strip.querySelector('.ho-pill')) { const b = strip.querySelector('[data-hoall]'); if (b) b.remove(); const ps = strip.querySelector('.ho-pills'); if (ps) ps.remove(); if (!strip.querySelector('.ho-alert')) strip.remove(); } }
+const hoYmd = iso => { const d = new Date(iso), p = n => String(n).padStart(2, '0'); return isNaN(d) ? '' : d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
+const hoHm = iso => { const d = new Date(iso), p = n => String(n).padStart(2, '0'); return isNaN(d) ? '' : p(d.getHours()) + ':' + p(d.getMinutes()); };
+const hoDay = ymd => { const d = new Date(ymd + 'T12:00'); return isNaN(d) ? ymd : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+const HO_MAP = {
+  listing: [{ k: 't', els: ['#mk-t'], label: 'Item' }, { k: 'p', els: ['#mk-p'], label: 'Price', skip: s => s.free, show: s => '$' + s.p }, { k: 'free', els: ['#mk-free'], label: 'Price', show: () => 'Free' },
+    { k: 'cat', els: ['#mk-cat'], label: 'Category', show: s => (LCATS.find(c => c[0] === s.cat) || [0, s.cat])[1] }, { k: 'cond', els: ['#mk-cond'], label: 'Condition' },
+    { k: 'desc', els: ['#mk-d'], label: 'Details', show: s => s.desc.length > 40 ? s.desc.slice(0, 38) + '…' : s.desc }, { k: 'area', els: ['#mk-area'], label: 'Pickup' }],
+  event: [{ k: 'title', els: ['#evf-title'], label: 'Event' }, { k: 'cat', els: ['#evf-cat'], label: 'Type', show: s => (EVF_CATS.find(c => c[0] === s.cat) || [0, s.cat])[1] },
+    { k: 'start', els: ['#evf-date', '#evf-start'], get: s => [hoYmd(s.start), hoHm(s.start)], label: 'When', show: s => new Date(s.start).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) },
+    { k: 'end', els: ['#evf-end'], get: s => [/^\d{4}-/.test(s.end) ? hoHm(s.end) : s.end], label: 'Ends', show: s => /^\d{4}-/.test(s.end) ? hoHm(s.end) : s.end },
+    { k: 'venue', els: ['#evf-venue'], label: 'Where' }, { k: 'addr', els: ['#evf-addr'], label: 'Address' }, { k: 'link', els: ['#evf-link'], label: 'Link' },
+    { k: 'cap', els: ['#evf-cap'], label: 'Capacity' }, { k: 'desc', els: ['#evf-desc'], label: 'About', show: s => s.desc.length > 40 ? s.desc.slice(0, 38) + '…' : s.desc }],
+  sublease: [{ k: 'title', els: ['#sb-title'], label: 'Listing' }, { k: 'rent', els: ['#sb-rent'], label: 'Rent', show: s => '$' + s.rent + '/mo' },
+    { k: 'utilities', els: ['#sb-util'], label: 'Utilities', show: () => 'Included' }, { k: 'start', els: ['#sb-start'], label: 'From', show: s => hoDay(s.start) },
+    { k: 'end', els: ['#sb-end'], label: 'Until', show: s => hoDay(s.end) }, { k: 'room', els: ['#sb-room'], label: 'Space' }, { k: 'furnished', els: ['#sb-furn'], label: 'Furnished', show: () => 'Yes' },
+    { k: 'roommates', els: ['#sb-rm'], label: 'Roommates' }, { k: 'quiet', els: ['#sb-quiet'], label: 'Quiet', show: () => 'Yes' }, { k: 'nonSmoking', els: ['#sb-nosmoke'], label: 'Non-smoking', show: () => 'Yes' },
+    { k: 'pets', els: ['#sb-pets'], label: 'Pets OK', show: () => 'Yes' }, { k: 'area', els: ['#sb-area'], label: 'Area' }, { k: 'desc', els: ['#sb-desc'], label: 'About', show: s => s.desc.length > 40 ? s.desc.slice(0, 38) + '…' : s.desc }] };
+function hoAfterDrw(d, host) { const env = d.ho; if (!env || !host) return;
+  if (d.k === 'sell') hoBind(host.querySelector('#mk-form'), env, HO_MAP.listing, '[data-mkphoto]');
+  else if (d.k === 'newev') hoBind(host.querySelector('#sp-evform'), env, HO_MAP.event);
+  else if (d.k === 'sublet') { hoBind(host.querySelector('#sb-form'), env, HO_MAP.sublease, '#sb-video'); sbTerm(); } }
+function hoOpenDrw(k, p, env) { SP.back = document.activeElement; SP.drw = { k, id: null, p, ho: env }; spDrw(); }
+
+// ---- Sublease: post your place (tailored: lease-term badge, roommate fit only when there are roommates, a video tour) ----
+const SB_ROOMS = ['Private room', 'Shared room', 'Studio', 'Whole apartment'];
+function sbTermOf(a, b) { const s = Date.parse(a + 'T12:00'), e = Date.parse(b + 'T12:00'); if (isNaN(s) || isNaN(e) || e <= s) return '';
+  const m = new Date(s).getMonth(), sea = m >= 4 && m <= 7 ? 'Summer' : m >= 8 && m <= 10 ? 'Fall' : m === 11 || m <= 0 ? 'Winter' : 'Spring', wk = Math.round((e - s) / (7 * 864e5));
+  return sea + ' sublease · ' + (wk >= 14 ? Math.round(wk / 4.345) + ' months' : wk + ' weeks'); }
+function sbTerm() { const g = id => (document.getElementById(id) || {}).value || '', t = document.getElementById('sb-term'), r = document.getElementById('sb-roomfit');
+  if (t) { const x = sbTermOf(g('sb-start'), g('sb-end')); t.textContent = x; t.hidden = !x; }
+  if (r) r.hidden = /^(Studio|Whole apartment)$/.test(g('sb-room')); }
+function sbFormHtml(p) {
+  p = p || {}; const signed = !!(typeof mkUid === 'function' && mkUid() && SITE()), min = new Date().toISOString().slice(0, 10), f = (id, label, input, cls) => `<label class="sbf-f${cls ? ' ' + cls : ''}" for="${id}"><span>${label}</span>${input}</label>`;
+  const ck = (id, label, on) => `<label class="sbf-f sbf-ck" for="${id}"><input type="checkbox" id="${id}"${on ? ' checked' : ''}><span>${label}</span></label>`;
+  return `<p class="sp-kicker">Sublease · checked by our team</p><h2 id="sp-drw-h">Sublease your place</h2><p class="sb-term" id="sb-term" hidden></p>
+  <form class="mkf sbf" id="sb-form" novalidate autocomplete="off">
+    ${f('sb-title', 'Listing title', `<input id="sb-title" maxlength="90" value="${esc(p.title || '')}" placeholder="Summer sublease: private room near campus">`)}
+    <div class="mkf-row">${f('sb-rent', 'Rent per month', `<span class="mkf-money"><b>$</b><input id="sb-rent" inputmode="numeric" maxlength="6" value="${esc(p.rent ? String(p.rent) : '')}"></span>`)}${ck('sb-util', 'Utilities included', p.utilities)}</div>
+    <div class="mkf-row">${f('sb-start', 'Move in', `<input id="sb-start" type="date" min="${min}" value="${esc(p.start || '')}">`)}${f('sb-end', 'Move out', `<input id="sb-end" type="date" min="${min}" value="${esc(p.end || '')}">`)}</div>
+    <div class="mkf-row">${f('sb-room', 'Space', `<select id="sb-room"><option value="">Choose</option>${SB_ROOMS.map(r => `<option${p.room === r ? ' selected' : ''}>${r}</option>`).join('')}</select>`)}${ck('sb-furn', 'Furnished', p.furnished)}</div>
+    <fieldset class="sb-fit" id="sb-roomfit"><legend>Roommate fit</legend>${f('sb-rm', 'Roommates staying', `<input id="sb-rm" type="number" min="0" max="12" value="${p.roommates != null ? esc(String(p.roommates)) : ''}">`)}
+      <div class="sb-cks">${ck('sb-quiet', 'Quiet home', p.quiet)}${ck('sb-nosmoke', 'Non-smoking', p.nonSmoking)}${ck('sb-pets', 'Pets OK', p.pets)}</div></fieldset>
+    ${f('sb-area', 'Neighborhood or campus', `<input id="sb-area" maxlength="60" value="${esc(p.area || '')}">`)}
+    ${f('sb-desc', 'About the place', `<textarea id="sb-desc" rows="3" maxlength="1500">${esc(p.desc || '')}</textarea>`)}
+    <div class="sbf-f sb-vid"><span>Video tour <em>(required)</em></span><input type="file" id="sb-video" accept="video/mp4,video/webm,video/quicktime"><small>A short walk-through (under 50 MB) so people can see the place before they pay anything.</small></div>
+    <p class="sp-err" id="sb-err" role="alert"></p>
+    <div class="sp-drw-acts"><button type="submit" class="sp-cta big" id="sb-go"${signed ? '' : ' disabled'}>Submit sublease</button><button type="button" class="sp-sec" data-spclose>Cancel</button></div>
+    <p class="sp-fine">${signed ? 'The Caravan team checks every sublease before it goes live. Never pay a deposit before you’ve seen the place and signed a lease.' : 'Sign in to post a sublease.'}</p>
+  </form>`;
+}
+function sbRead() { const g = id => document.getElementById(id), d = SP.drw; if (!d || d.k !== 'sublet' || !g('sb-form')) return (d && d.p) || {};
+  d.p = { title: g('sb-title').value.trim(), rent: Math.round(+g('sb-rent').value.replace(/[^\d.]/g, '')) || '', utilities: g('sb-util').checked, start: g('sb-start').value, end: g('sb-end').value, room: g('sb-room').value,
+    furnished: g('sb-furn').checked, roommates: g('sb-rm').value === '' ? '' : +g('sb-rm').value, quiet: g('sb-quiet').checked, nonSmoking: g('sb-nosmoke').checked, pets: g('sb-pets').checked, area: g('sb-area').value.trim(), desc: g('sb-desc').value.trim() };
+  return d.p; }
+document.addEventListener('input', e => { if (e.target && e.target.closest && e.target.closest('#sb-form')) { sbRead(); sbTerm(); } }, true);
+document.addEventListener('change', e => { if (!e.target || !e.target.closest || !e.target.closest('#sb-form')) return; sbRead(); sbTerm();
+  if (e.target.id === 'sb-video') { const f = e.target.files && e.target.files[0]; if (f && f.size > 52428800) { toast('That video is over 50 MB. Trim it or record a shorter one.'); e.target.value = ''; SP.sbVideo = null; return; } SP.sbVideo = f || null; } }, true);
+document.addEventListener('submit', async e => { const f = e.target; if (!f || f.id !== 'sb-form') return; e.preventDefault();
+  const p = sbRead(), err = document.getElementById('sb-err'), go = document.getElementById('sb-go'), fail = m => { if (err) err.textContent = m; if (go) { go.disabled = false; go.textContent = 'Submit sublease'; } };
+  const sb = SITE(), uid = typeof mkUid === 'function' ? mkUid() : null; if (!sb || !uid) return fail('Sign in to post a sublease.');
+  if ((p.title || '').length < 6) return fail('Add a short title.'); if (!(p.rent > 0)) return fail('Add the monthly rent.'); if (p.rent > 10000) return fail('Check the rent.');
+  if (!p.start || !p.end || Date.parse(p.end) <= Date.parse(p.start)) return fail('Add move-in and move-out dates (move-out after move-in).');
+  if (!p.room) return fail('Choose the kind of space.'); if (!p.area) return fail('Add the neighborhood or campus.');
+  if (/(venmo|zelle|cash ?app|paypal|wire|western union|gift ?card|deposit)/i.test(p.title + ' ' + p.desc)) return fail('Leave payment apps and deposits out of the listing.');
+  const v = SP.sbVideo || ((document.getElementById('sb-video') || {}).files || [])[0]; if (!v) { const vi = document.getElementById('sb-video'); if (vi) vi.focus(); return fail('Add a short video tour. Subleases need one.'); }
+  if (go) { go.disabled = true; go.textContent = 'Uploading your video…'; } if (err) err.textContent = '';
+  try { const ext = (/\.(mp4|webm|mov)$/i.exec(v.name || '') || ['.mp4'])[0].toLowerCase(), path = uid + '/' + Date.now().toString(36) + '-sublease' + ext;
+    const up = await sb.storage.from('market-media').upload(path, v, { contentType: v.type || 'video/mp4', upsert: false }); if (up.error) throw up.error;
+    const url = sb.storage.from('market-media').getPublicUrl(path).data.publicUrl, term = sbTermOf(p.start, p.end);
+    const r = await sb.rpc('submit_listing', { p: { kind: 'sublease', title: p.title, description: p.desc, price_cents: Math.round(p.rent * 100), seller_first: firstName((S.account && S.account.name) || ''),
+      details: { cat: 'sublease', area: p.area, start: p.start, end: p.end, term, room: p.room, furnished: !!p.furnished, utilities: !!p.utilities, roommates: p.roommates === '' ? null : p.roommates, quiet: !!p.quiet, nonSmoking: !!p.nonSmoking, pets: !!p.pets },
+      media: [{ id: path, type: 'video', url }] } });
+    if (r.error) throw r.error;
+    if (SP.drw && SP.drw.ho) hoMark(SP.drw.ho, 'submitted'); SP.sbVideo = null; SP.drw = null; spDrw();
+    toast('Submitted! Your sublease shows to everyone once the Caravan team checks it.'); if (location.hash !== '#market') location.hash = '#market'; else spRefresh(); try { mkLoad(true); } catch (x) {}
+  } catch (x) { const m = String((x && (x.message || x.error_description)) || x); fail(/too_many/.test(m) ? 'You’ve posted a lot today. Try again tomorrow.' : /video_required/.test(m) ? 'Add a video tour.' : 'Couldn’t submit it. Check your connection and try again.'); }
+}, true);
+
+// ---- Deals: open Food & deals filtered to what the member said, with their group and budget kept on top ----
+function hoFoodStrip() { const env = SP.hoFood; if (!env || SP.tab !== 'food') return ''; const s = env.duplicatedState || {}, P = [];
+  if (s.group > 1) P.push(['Group', s.group + ' people']); if (s.budget) P.push(['Budget', '$' + s.budget + ' each']); if (s.diet) P.push(['Diet', s.diet]);
+  if (s.cuisine) P.push(['Craving', s.cuisine]); if (s.walk) P.push(['Distance', 'Walking']); if (s.late) P.push(['When', 'Late night']);
+  if (!P.length) return ''; hoMark(env, 'consumed');
+  return `<div class="ho-strip ho-food" role="group" aria-label="Carried over from ${esc(HO_SRC[env.source] || 'your session')}"><p class="ho-h">${spSvg('sparkles', 14)}<span>Picked for you from ${esc(HO_SRC[env.source] || 'your session')}</span><button type="button" class="ho-all" data-hoclear>Clear</button></p>
+    <div class="ho-pills">${P.map(x => `<span class="ho-pill ho-ro"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></span>`).join('')}</div>
+    ${s.group > 1 ? `<label class="ho-split" for="ho-bill"><span>Split the bill</span><span class="mkf-money"><b>$</b><input id="ho-bill" inputmode="decimal" placeholder="Total"></span><output id="ho-each" for="ho-bill">${s.budget ? 'up to $' + s.budget + ' each' : ''}</output></label>` : ''}
+    ${s.diet && !/halal|veg/i.test(s.diet) ? `<p class="ho-alert" role="status">Caravan’s filter covers halal and vegetarian. For ${esc(s.diet)}, check the menu before you go.</p>` : ''}</div>`;
+}
+document.addEventListener('input', e => { if (!e.target || e.target.id !== 'ho-bill') return; const env = SP.hoFood, n = env && env.duplicatedState.group, t = +String(e.target.value).replace(/[^\d.]/g, ''), o = document.getElementById('ho-each');
+  if (o && n > 1) o.textContent = t > 0 ? '$' + (Math.ceil(t / n * 100) / 100).toFixed(2) + ' each' : ''; }, true);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hoclear]'); if (!b) return; e.preventDefault(); SP.hoFood = null; SP.fd = {}; SP.fq = ''; SP.fdp = 'all'; spRefresh(); }, true);
+
+// ---- Jobs: hand the application to the Caravan Autofill extension (it fills the employer's own form; the member submits) ----
+window.addEventListener('message', e => { if (e.source !== window || e.origin !== location.origin) return; const d = e.data; if (!d || d.caravanExt !== 1 || d.from !== 'ext') return;
+  if (d.type === 'pong') HO.ext = String(d.version || '1');
+  HO.waits = HO.waits.filter(w => { if (w.type === d.type && (!w.idem || w.idem === d.idem)) { w.ok(d); return false; } return true; }); });
+const hoExtSay = (type, extra) => window.postMessage(Object.assign({ caravanExt: 1, from: 'page', type }, extra || {}), location.origin);
+const hoExtWait = (type, idem, ms) => new Promise(ok => { const w = { type, idem, ok }; HO.waits.push(w); setTimeout(() => { HO.waits = HO.waits.filter(x => x !== w); ok(null); }, ms || 2500); });
+setTimeout(() => hoExtSay('ping'), 600);
+const hoHost = u => { try { return new URL(u).hostname.toLowerCase(); } catch (x) { return ''; } };
+const hoB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(f); });
+async function hoJobSend(j, opts) {
+  opts = opts || {}; const k = jobKey(j), d = jbmDefaults(j), u = safeUrl(j.apply_url || j.url || ''), emb = typeof jbEmbed === 'function' ? jbEmbed(u) : null;
+  let A = {}; try { if (axP()) A = axLiveAnswers(); } catch (x) {}
+  const L = String(d.link || ''), answers = Object.assign({}, A, { name: d.name || A.name, email: d.email || A.email, phone: d.phone || A.phone,
+    linkedin: A.linkedin || (/linkedin\.com/i.test(L) ? L : ''), website: A.website || (L && !/linkedin\.com/i.test(L) ? L : '') });
+  if (!answers.first && answers.name) { const nm = String(answers.name).trim().split(/\s+/); answers.first = nm[0]; answers.last = nm.length > 1 ? nm[nm.length - 1] : ''; }
+  const rec = axApps()[k] || {}, qa = (AX.k === k && Array.isArray(AX.q) ? AX.q.filter(f => f.type !== 'file' && AX.vals[f.name]).map(f => ({ q: f.label, a: String(AX.vals[f.name]) })) : (rec.qa || []));
+  const cover = d.note || (rec.vals && rec.vals.cover) || '';
+  const hosts = [hoHost(u), emb ? hoHost(emb) : ''].concat(emb && /greenhouse\.io/.test(emb) ? ['job-boards.greenhouse.io', 'boards.greenhouse.io'] : []).filter(Boolean);
+  let file = JBM.file[k] || null, tailored = false;
+  if (!file && typeof RS_TR !== 'undefined' && RS_TR[k] && axP()) { try { file = await rsPdf(RS_TR[k], axP(), j); tailored = true; } catch (x) {} }
+  if (!file) { try { const b = await JDB.get('resume:file'); if (b) file = b instanceof File ? b : new File([b], ((resumeOf() || {}).fileName) || 'resume.pdf', { type: b.type || 'application/pdf' }); } catch (x) {} }
+  let resume = null; if (file && file.size <= 8 * 1024 * 1024 && /pdf|msword|wordprocessingml/.test(file.type || '')) { try { resume = { name: file.name, type: file.type, b64: await hoB64(file) }; } catch (x) {} }
+  const env = hoPut('job', k, Object.assign({}, answers, { cover, qa, resumeName: resume ? resume.name : '', tailored, jobTitle: j.title, jobCompany: j.company, applyUrl: u, hosts }), { target: 'employer_form', entry: emb ? 'in_box' : 'their_site' }, 'apply_box');
+  if (!HO.ext) return { ok: false, why: 'no_ext', env };
+  hoExtSay('handoff', { payload: { idem: env.idem, title: j.title, company: j.company, url: u, hosts, answers, qa, cover, resume } });
+  const ack = await hoExtWait('ack', env.idem, 3000); if (!ack) return { ok: false, why: 'no_ack', env };
+  return { ok: true, env, fields: Object.keys(answers).filter(x => answers[x]).length + qa.length, resume: !!resume };
+}
+function hoAutoBar(j) {
+  return HO.ext ? `<div class="jbm-auto"><button type="button" class="jbm-auto-b" data-jbmauto>${spSvg('sparkles', 15)}Fill it with Caravan Autofill</button><small>Fills ${esc(j.company)}’s form with everything you did here and attaches your resume. You check it and press Submit.</small></div>`
+    : `<p class="jbm-auto jbm-auto-get">Skip the typing: <button type="button" class="sp-link" data-hoget>get Caravan Autofill for Chrome</button> and Caravan fills ${esc(j.company)}’s form for you.</p>`;
+}
+function hoGetOpen() {
+  let el = document.getElementById('hoget'); if (el) el.remove(); el = document.createElement('div'); el.id = 'hoget'; el.className = 'ax-modal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'hoget-h');
+  el.innerHTML = `<div class="ax-scrim" data-hogetx></div><div class="ax-mbox"><button type="button" class="ax-x" data-hogetx aria-label="Close">${spSvg(SPI.x, 18)}</button><h2 id="hoget-h">Caravan Autofill for Chrome</h2>
+    <p class="ax-desc">It carries what you prepared in Caravan (your details, answers, cover note and tailored resume) into the employer’s own application form, on their site or inside Caravan. It fills empty fields only, never answers voluntary demographic or consent questions, and never presses Submit.</p>
+    <ol class="ho-steps"><li><a href="/caravan-autofill.zip" download>Download Caravan Autofill</a> and unzip it.</li><li>In Chrome, open <b>chrome://extensions</b> and switch on <b>Developer mode</b> (top right).</li><li>Click <b>Load unpacked</b> and choose the unzipped <b>caravan-autofill</b> folder.</li><li>Come back here and reload the page.</li></ol>
+    <p class="ax-desc">Coming to the Chrome Web Store soon. Desktop Chrome only for now.</p></div>`;
+  document.body.appendChild(el); const x = el.querySelector('.ax-x'); if (x) x.focus();
+  el.addEventListener('click', e => { if (e.target.closest('[data-hogetx]')) el.remove(); }); el.addEventListener('keydown', e => { if (e.key === 'Escape') el.remove(); });
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hoget]'); if (!b) return; e.preventDefault(); hoGetOpen(); }, true);
+async function jbmAuto(b) {
+  const j = jbmJob(); if (!j) return; b.disabled = true; const o = b.innerHTML; b.textContent = 'Sending it to Caravan Autofill…';
+  const r = await hoJobSend(j); b.disabled = false; b.innerHTML = o;
+  if (!r.ok) { if (r.why === 'no_ext' || r.why === 'no_ack') { HO.ext = ''; hoGetOpen(); } return; }
+  const fr = document.querySelector('#jbm .jbm-frame iframe');
+  if (fr) { const s = fr.src; fr.src = 'about:blank'; setTimeout(() => { fr.src = s; }, 60); toast('Filling ' + j.company + '’s form now. Check it, then press their Submit button.'); }
+  else { toast('Opening ' + j.company + '’s form. Caravan Autofill fills it there; you press Submit.'); jbmSend(); }
+}
+
+// ---- Ask Caravan tools that hand work off to the right screen, already filled in ----
+function hoTools() {
+  const after = (nav, f) => { if (nav) CB.nav = nav; CB.after = f; };
+  return [
+    { name: 'prepare_listing', description: 'Hand off a marketplace listing the member described into Caravan\'s Sell form, filled in with exactly what they said, so they only add the photo (and anything missing) and submit. Prefer this over create_listing when they still need to add a photo or haven\'t given every detail. Never invent details.',
+      inputSchema: { type: 'object', properties: { title: { type: 'string' }, price: { type: 'number', description: 'US dollars; omit when free' }, free: { type: 'boolean' }, category: { type: 'string', enum: LCATS.map(c => c[0]) }, condition: { type: 'string', enum: LCOND },
+        description: { type: 'string', description: 'Details the member gave, in their words' }, area: { type: 'string', description: 'Pickup neighborhood or campus spot, if said' } }, required: ['title'] },
+      execute(i) { const st = { t: String(i.title || '').slice(0, 80), p: i.free ? 0 : (isFinite(+i.price) && +i.price > 0 ? Math.round(+i.price) : ''), free: i.free === true, cat: LCATS.some(c => c[0] === i.category) ? i.category : '', cond: LCOND.indexOf(i.condition) >= 0 ? i.condition : '', desc: String(i.description || '').slice(0, 1500), area: String(i.area || '').slice(0, 60) };
+        if (st.t.length < 3) throw new Error('Ask the member what they are selling.');
+        const env = hoPut('listing', 'ask:' + hoSlug(st.t), st, { route: '#market', drawer: 'sell', focus: 'photo' }, 'ask');
+        after('#market', () => hoOpenDrw('sell', Object.assign({}, st, { p: st.p === '' ? '' : st.p }), env));
+        const need = ['photo'].concat(st.free || st.p ? [] : ['price'], st.cat ? [] : ['category'], st.cond ? [] : ['condition'], st.area ? [] : ['pickup area']);
+        CB.acts.push({ k: 'a', t: 'Sell: ' + st.t, sub: 'Opening the form with what you said · still needed: ' + need.join(', '), href: '#market', tag: 'Draft' });
+        return { opened: 'sell form', carried_over: Object.keys(hoClean('listing', st)), still_needed: need, notes: env.diffs.map(d => d.msg) }; } },
+    { name: 'prepare_sublease', description: 'Hand off a sublease the member described (their place for someone else to rent for a while) into Caravan\'s sublease form, filled in with what they said: rent, dates, utilities, the kind of space, roommates and house rules. They add a short video tour and submit. Dates as YYYY-MM-DD; if they gave only months, use the 1st and the last day. Never invent details.',
+      inputSchema: { type: 'object', properties: { title: { type: 'string', description: 'Short listing title; write one from their words if they gave none, e.g. "Summer sublease: private room near Tech Square"' }, rent: { type: 'number', description: 'Monthly rent in US dollars' },
+        utilities_included: { type: 'boolean' }, start: { type: 'string', description: 'Move-in date YYYY-MM-DD' }, end: { type: 'string', description: 'Move-out date YYYY-MM-DD' }, room_type: { type: 'string', enum: SB_ROOMS },
+        furnished: { type: 'boolean' }, roommates: { type: 'number' }, quiet: { type: 'boolean' }, non_smoking: { type: 'boolean' }, pets_ok: { type: 'boolean' }, area: { type: 'string' }, description: { type: 'string' } } },
+      execute(i) { const ymd = x => /^\d{4}-\d{2}-\d{2}$/.test(String(x || '')) ? String(x) : '';
+        const st = { title: String(i.title || '').slice(0, 90), rent: isFinite(+i.rent) && +i.rent > 0 ? Math.round(+i.rent) : '', utilities: i.utilities_included === true, start: ymd(i.start), end: ymd(i.end), room: SB_ROOMS.indexOf(i.room_type) >= 0 ? i.room_type : '',
+          furnished: i.furnished === true, roommates: isFinite(+i.roommates) && i.roommates !== undefined && i.roommates !== null ? Math.max(0, Math.round(+i.roommates)) : '', quiet: i.quiet === true, nonSmoking: i.non_smoking === true, pets: i.pets_ok === true, area: String(i.area || '').slice(0, 60), desc: String(i.description || '').slice(0, 1500) };
+        if (!st.title) st.title = (sbTermOf(st.start, st.end).split(' ·')[0] || 'Sublease') + (st.room ? ': ' + st.room.toLowerCase() : '') + (st.area ? ' near ' + st.area : '');
+        const env = hoPut('sublease', 'ask:' + hoSlug(st.title + ' ' + st.start), st, { route: '#market', drawer: 'sublet', focus: 'video', modules: ['term', st.room && /Studio|Whole/.test(st.room) ? '' : 'roommate_fit'].filter(Boolean) }, 'ask');
+        after('#market', () => hoOpenDrw('sublet', Object.assign({}, st), env));
+        const need = ['video tour'].concat(st.rent ? [] : ['rent'], st.start && st.end ? [] : ['dates'], st.room ? [] : ['kind of space'], st.area ? [] : ['area']);
+        CB.acts.push({ k: 'a', t: 'Sublease: ' + st.title, sub: 'Opening the form with what you said · still needed: ' + need.join(', '), href: '#market', tag: 'Draft' });
+        return { opened: 'sublease form', carried_over: Object.keys(hoClean('sublease', st)), still_needed: need, notes: env.diffs.map(d => d.msg), term: sbTermOf(st.start, st.end) }; } },
+    { name: 'prepare_event', description: 'Hand off an event, meetup or study group the member described into Caravan\'s Post an event form, filled in with what they said (title, type, date and time, place, link, capacity, description). For an online study group or video hangout set online true. They check it and post. Times are local, as YYYY-MM-DDTHH:MM. Never invent details.',
+      inputSchema: { type: 'object', properties: { title: { type: 'string' }, category: { type: 'string', enum: EVF_CATS.map(c => c[0]) }, start: { type: 'string', description: 'YYYY-MM-DDTHH:MM local' }, end: { type: 'string', description: 'HH:MM or YYYY-MM-DDTHH:MM' },
+        venue: { type: 'string' }, address: { type: 'string' }, link: { type: 'string' }, capacity: { type: 'number' }, description: { type: 'string' }, online: { type: 'boolean' } }, required: ['title'] },
+      execute(i) { const sd = Date.parse(String(i.start || '')), st = { title: String(i.title || '').slice(0, 120), cat: EVF_CATS.some(c => c[0] === i.category) ? i.category : '', start: isNaN(sd) ? '' : new Date(sd).toISOString(),
+          end: /^\d{2}:\d{2}$/.test(String(i.end || '')) ? i.end : (isNaN(Date.parse(i.end)) ? '' : new Date(Date.parse(i.end)).toISOString()), venue: String(i.venue || (i.online ? 'Online · Caravan video room' : '')).slice(0, 120), addr: String(i.address || '').slice(0, 200),
+          link: /^https:\/\//i.test(String(i.link || '')) ? String(i.link).slice(0, 300) : '', cap: isFinite(+i.capacity) && +i.capacity > 0 ? Math.round(+i.capacity) : '', desc: String(i.description || '').slice(0, 1500), online: i.online === true };
+        if (st.title.length < 3) throw new Error('Ask the member what the event is.');
+        const env = hoPut('event', 'ask:' + hoSlug(st.title + ' ' + st.start), st, { route: '#events', drawer: 'newev' }, 'ask');
+        after('#events', () => hoOpenDrw('newev', { title: st.title, start: st.start || undefined, venue: st.venue }, env));
+        const need = [].concat(st.cat ? [] : ['type'], st.start ? [] : ['date and time'], st.venue ? [] : ['place']);
+        CB.acts.push({ k: 'a', t: 'Event: ' + st.title, sub: need.length ? 'Opening the form · still needed: ' + need.join(', ') : 'Opening the form, ready to check and post', href: '#events', tag: 'Draft' });
+        return { opened: 'event form', carried_over: Object.keys(hoClean('event', st)), still_needed: need, notes: env.diffs.map(d => d.msg) }; } },
+    { name: 'plan_food', description: 'Open Food & deals already filtered to the member\'s dietary needs, budget per person, group size, craving and distance, with their group and budget kept on top and a bill splitter for groups. Use when they describe where or what they want to eat.',
+      inputSchema: { type: 'object', properties: { diet: { type: 'string', description: 'e.g. halal, vegetarian, vegan, kosher' }, budget_per_person: { type: 'number' }, group_size: { type: 'number' }, cuisine: { type: 'string' }, walking: { type: 'boolean' }, late_night: { type: 'boolean' }, nightlife: { type: 'boolean' } } },
+      execute(i) { const st = { diet: String(i.diet || '').slice(0, 40), budget: isFinite(+i.budget_per_person) && +i.budget_per_person > 0 ? Math.round(+i.budget_per_person) : '', group: isFinite(+i.group_size) && +i.group_size > 0 ? Math.round(+i.group_size) : '',
+          cuisine: String(i.cuisine || '').slice(0, 40), walk: i.walking === true, late: i.late_night === true, night: i.nightlife === true };
+        const env = hoPut('deals', 'ask:' + hoSlug([st.diet, st.cuisine, st.budget, st.group].join(' ')), st, { route: '#food' }, 'ask');
+        SP.fdp = st.night ? 'night' : 'food'; SP.fd = {}; if (/halal|veg/i.test(st.diet)) SP.fd.diet = true; if (st.budget && st.budget <= 15) SP.fd.budget = true; if (st.walk) SP.fd.walk = true; if (st.late) SP.fd.late = true;
+        SP.fq = st.cuisine; SP.fdKeep = true; SP.hoFood = env; after('#food', () => { try { spRefresh(); } catch (x) {} });
+        CB.acts.push({ k: 'a', t: 'Food & deals for you', sub: [st.group > 1 ? st.group + ' people' : '', st.budget ? '$' + st.budget + ' each' : '', st.diet, st.cuisine].filter(Boolean).join(' · ') || 'Filtered', href: '#food', tag: 'Deals' });
+        return { opened: 'food & deals', filters: Object.keys(SP.fd).concat(st.cuisine ? ['search: ' + st.cuisine] : []), note: st.diet && !/halal|veg/i.test(st.diet) ? 'Caravan\'s diet filter covers halal and vegetarian only; tell them to check the menu.' : '' }; } },
+    { name: 'finish_onboarding', description: 'Save the setup details the member has told you (school, home country, languages, what they are looking for) so Caravan doesn\'t ask again, then open only the setup step that is still missing. Use only what they said.',
+      inputSchema: { type: 'object', properties: { school: { type: 'string' }, home_country: { type: 'string' }, languages: { type: 'array', items: { type: 'string' } }, looking_for: { type: 'array', items: { type: 'string' } } } },
+      execute(i) { const a = S.account || {}, st = { school: String(i.school || '').slice(0, 120), origin: String(i.home_country || '').slice(0, 60), languages: (Array.isArray(i.languages) ? i.languages : []).map(x => String(x).slice(0, 30)).slice(0, 8), looking: (Array.isArray(i.looking_for) ? i.looking_for : []).map(x => String(x).slice(0, 40)).slice(0, 8) };
+        const env = hoPut('onboarding', 'me', st, {}, 'ask'), saved = [];
+        if (st.languages.length && !(a.langs || []).length) { a.langs = st.languages; saved.push('languages'); }
+        if (st.looking.length && !(a.looking || []).length) { a.looking = st.looking; saved.push('what you’re looking for'); }
+        try { save(); } catch (x) {}
+        const needSchool = !(S.uni || []).length;
+        if (needSchool) after('#school', () => { const q = document.getElementById('sj-q') || document.querySelector('#main input[type=search], .sj input[type=search]'); if (q && st.school && !q.value) { q.value = st.school; q.dispatchEvent(new Event('input', { bubbles: true })); q.focus(); } });
+        else after('#profile', null);
+        hoMark(env, 'consumed');
+        CB.acts.push({ k: 'a', t: 'Setup', sub: (saved.length ? 'Saved ' + saved.join(' and ') + '. ' : '') + (needSchool ? 'Only your school is left: pick it from the list.' : 'Your setup is complete.'), href: needSchool ? '#school' : '#profile', tag: 'Setup' });
+        return { saved, still_needed: needSchool ? ['pick the school from the list'] : [], note: st.origin ? 'Home country is set in Profile; tell them to confirm it there if it is not shown.' : '' }; } } ];
+}
+
 // ===== Pass 99 (Dec 3, 2026, Raj): Apply inside Caravan =====
 // Every job in the Jobs tab opens an in-app application drawer. Caravan reads the employer's real questions where the
 // job board is public (Greenhouse: boards-api ...?questions=true; Lever and Ashby: their standard fields), fills them
@@ -39398,6 +39768,7 @@ function spDrw() {
   else if (d.k === 'mkrev') { title = 'Review listings'; h = mkReviewHtml(); }
   else if (d.k === 'sell') { const p = d.p || {}; title = 'Sell'; h = mkFormHtml(p); }
   else if (d.k === 'newev') { title = 'Post an event'; h = evFormHtml(d.p || {}); }   // Pass 227: the full form
+  else if (d.k === 'sublet') { title = 'Sublease your place'; h = sbFormHtml(d.p || {}); }   // Pass 270
   else if (d.k === 'newmsg') { title = 'New message';
     const F = lvOn() ? LV.friends : [], seen = new Set(F.map(f => f.n)), C = (typeof conns === 'function' ? conns() : []).filter(x => !seen.has(x)).slice(0, 30);
     const row = (n, sub, live) => `<li><button type="button" class="lv-pick" data-lvto="${esc(n)}"><span class="spf-av t${spTone(n)}" aria-hidden="true">${esc(initials(n))}</span><span class="lv-pick-t"><b>${esc(n)}</b><span>${esc(sub)}</span></span>${live ? '<span class="sp-tag">Caravan friend</span>' : ''}</button></li>`;
@@ -39424,6 +39795,7 @@ function spDrw() {
   host.innerHTML = `<div class="sp-scrim" data-spclose></div><aside class="sp-drw${d.k === 'job' ? ' sp-drw-job' : ''}" role="dialog" aria-modal="true" aria-labelledby="sp-drw-h"><span class="sp-grab" aria-hidden="true"></span>
     <button type="button" class="sp-ib sp-x" data-spclose aria-label="Close ${esc(title)}">${spSvg(SPI.x, 18)}</button><div class="sp-drw-b">${h}</div></aside>`;
   const f = host.querySelector('#sp-drw-h'); if (f) { f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
+  if (d.ho || d.k === 'sublet') { try { if (d.k === 'sublet') sbTerm(); hoAfterDrw(d, host); } catch (x) {} }   // Pass 270: carried-over work
 }
 function spOpen(k, id, p) { SP.back = document.activeElement; SP.drw = { k, id, p }; spDrw(); }
 function spClose() { SP.drw = null; spDrw(); if (SP.back && document.body.contains(SP.back)) SP.back.focus({ preventScroll: true }); }

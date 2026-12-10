@@ -1,0 +1,36 @@
+/* Pass 270 — Handoff agent: "Carried over" pills, sublease form, Caravan Autofill bar */
+.ho-strip { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; padding: 10px 12px; border: 1px solid #E6E2DA; border-radius: 12px; background: #FAFAF8; color: #18191B; }
+.ho-strip .ho-h { display: flex; align-items: center; gap: 6px; margin: 0; font: 600 13px/1.3 "Figtree", system-ui, sans-serif; color: #343A40; }
+.ho-strip .ho-h span { flex: 1; }
+.ho-strip .ho-all { flex: none; border: 0; background: none; color: #1F3D8C; font: 600 13px/1 inherit; font-family: inherit; text-decoration: underline; cursor: pointer; min-height: 32px; padding: 0 4px; }
+.ho-strip .ho-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.ho-strip .ho-pill { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 34px; padding: 4px 10px; border: 1px solid #CED4DA; border-radius: 999px; background: #FFFFFF; color: #18191B; font: 13px/1.2 "Figtree", system-ui, sans-serif; cursor: pointer; text-align: left; }
+.ho-strip .ho-pill span { color: #5F676E; }
+.ho-strip .ho-pill b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.ho-strip .ho-pill i { font-style: normal; font-size: 12px; color: #1F3D8C; }
+.ho-strip .ho-pill.ho-ro { cursor: default; }
+.ho-strip .ho-pill:focus-visible, .ho-strip .ho-all:focus-visible { outline: 2px solid #1F3D8C; outline-offset: 2px; }
+.ho-strip .ho-alert { margin: 0; padding: 8px 10px; border-radius: 8px; background: #FFF4E5; color: #6B3E00; font-size: 13px; line-height: 1.4; }
+.ho-strip .ho-split { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.ho-strip .ho-split input { width: 90px; min-height: 34px; }
+.ho-strip .ho-split output { font-weight: 700; }
+.sp-view > .ho-food { margin: 0 0 12px; }
+/* sublease form */
+.sbf .sbf-f { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; font-size: 14px; }
+.sbf .sbf-f > span { font-weight: 600; }
+.sbf .sbf-ck { flex-direction: row; align-items: center; gap: 8px; min-height: 44px; }
+.sbf .sbf-ck input { width: 18px; height: 18px; }
+.sbf .mkf-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.sbf .mkf-row > .sbf-f { flex: 1 1 140px; }
+.sbf .sb-fit { border: 1px solid #CED4DA; border-radius: 12px; padding: 10px 12px 2px; margin: 0 0 12px; }
+.sbf .sb-fit legend { padding: 0 6px; font-weight: 700; font-size: 13px; }
+.sbf .sb-cks { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.sbf .sb-vid small { color: inherit; opacity: .8; font-size: 12.5px; }
+.sb-term { display: inline-block; margin: 4px 0 12px; padding: 5px 10px; border-radius: 999px; background: #0B0B0D; color: #FFFFFF; font: 600 12.5px/1 "Figtree", system-ui, sans-serif; }
+/* Caravan Autofill in the application box */
+#jbm .jbm-auto { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; }
+#jbm .jbm-auto-b { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: #0B0B0D; color: #FFFFFF; font: 700 14px/1 "Figtree", system-ui, sans-serif; cursor: pointer; }
+#jbm .jbm-auto-b:disabled { opacity: .7; cursor: progress; }
+#jbm .jbm-auto small { flex: 1 1 220px; color: #5F676E; font-size: 12.5px; line-height: 1.4; }
+#jbm .jbm-auto-get { font-size: 13px; color: #5F676E; }
+#hoget .ho-steps { margin: 8px 0 12px 20px; padding: 0; line-height: 1.6; font-size: 14px; }
