@@ -17210,6 +17210,19 @@ html body #pk-sec .pk-rm { flex:none; white-space:nowrap; }
 .fxp-o { display:flex; align-items:center; gap:12px; width:100%; min-height:56px; padding:10px 14px; border:1px solid var(--line, #E5E7EB); border-radius:14px; background:#fff; font:inherit; text-align:left; color:#0B0B0D; cursor:pointer; }
 .fxp-o span { display:flex; flex-direction:column; gap:2px; } .fxp-o small { color:#6B7280; font-size:.8125rem; }
 .fxp-reset { align-self:center; border:0; background:none; padding:8px; font:inherit; font-weight:600; text-decoration:underline; text-underline-offset:2px; cursor:pointer; color:#0B0B0D; }
+/* Pass 259 — curated YouTube cards, club section */
+.fx-yt { display:flex; flex-direction:column; gap:8px; padding:14px 16px; border:1px solid var(--line, #E5E7EB); border-radius:16px; background:#fff; }
+.fx-cu-k.yt { color:#991B1B; background:#FEF2F2; }
+.fx-yt-a { display:flex; flex-direction:column; gap:6px; color:inherit; text-decoration:none; }
+.fx-yt-th { position:relative; display:block; border-radius:12px; overflow:hidden; background:#111; aspect-ratio:16 / 9; }
+.fx-yt.sh .fx-yt-th { aspect-ratio:9 / 12; max-width:280px; }
+.fx-yt-th img { width:100%; height:100%; object-fit:cover; display:block; }
+.fx-yt-pl { position:absolute; inset:0; margin:auto; width:52px; height:52px; display:grid; place-items:center; border-radius:999px; background:rgba(0,0,0,.6); color:#fff; }
+.fx-yt-b { position:absolute; left:8px; top:8px; font-size:.6875rem; font-weight:800; color:#fff; background:rgba(0,0,0,.65); padding:2px 8px; border-radius:999px; }
+.fx-yt-a:focus-visible { outline:2px solid #0B0B0D; outline-offset:3px; border-radius:12px; }
+.org-th { margin:14px 0 6px; font-size:.875rem; }
+.org-reqs { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.org-reqs li { display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .org-reqs li span { flex:1; min-width:160px; }
 
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
@@ -26136,7 +26149,7 @@ function origShelf() {
   return origFeature(sn) + `<section class="og-shelf" aria-labelledby="og-h"><div class="og-hd"><h2 id="og-h">Caravan Originals</h2><small>Animated · made with AI</small>${ORIG.team ? `<button type="button" class="og-stats-b" data-ogstats>Stats</button>` : ''}</div>
     <div class="og-row" role="list">${groups.map(L => { const nu = L.filter(o => !sn[o.id]).length, last = L[L.length - 1], cover = L.find(o => o.poster) || last, start = L.find(o => !sn[o.id]) || L[0];
       return `<div role="listitem"><button type="button" class="og-card" data-ogplay="${esc(start.id)}" aria-label="${esc(ORIG_SERIES[last.series])}, ${L.length} ${L.length === 1 ? 'episode' : 'episodes'}${nu ? ', ' + nu + ' new' : ''}. Play">
-        <span class="og-cv">${cover.poster ? `<img src="${esc(cover.poster)}" alt="" loading="lazy">` : `<video src="${esc(cover.url)}#t=0.5" muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>`}${nu ? `<span class="og-new">${nu} new</span>` : ''}<span class="og-pl" aria-hidden="true">${spSvg('play', 18)}</span></span>
+        <span class="og-cv">${cover.poster ? `<img src="${esc(cover.poster)}" alt="" loading="lazy">` : `<video src="${esc(cover.url)}#t=0.5" muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>`}${nu ? `<span class="og-new">${nu < L.length ? 'Next: Ep ' + start.ep : nu + ' new'}</span>` : ''}<span class="og-pl" aria-hidden="true">${spSvg('play', 18)}</span></span>
         <b>${esc(ORIG_SERIES[last.series])}</b><small>${L.length === 1 ? 'Ep ' + last.ep : L.length + ' episodes'} · ${esc(bnShort(last.title, 22))}</small></button></div>`; }).join('')}</div></section>`;
 }
 function origShelfPaint() { const el = document.getElementById('og-shelf'); if (el) el.innerHTML = origShelf(); }
@@ -26332,7 +26345,7 @@ function fxnOrder(L) {
 const FXP_MAX = 5;
 function fxpGet() { const v = store.get('fxPref', null) || {}; return { t: v.t || {}, a: v.a || {}, h: v.h || {}, s: v.s || 'mix' }; }
 function fxpPut(v) { store.set('fxPref', v); }
-const fxpSrc = p => p._cu ? 'cal:' + (p.src || '') : 'who:' + (p.uid || p.who || '');
+const fxpSrc = p => p._yt ? 'yt:' + (p.channel_id || '') : p._cu ? 'cal:' + (p.src || '') : 'who:' + (p.uid || p.who || '');
 function fxpBoost(p) { const v = fxpGet(); let n = (v.a[fxpSrc(p)] || 0) * 2; try { [...new Set(fxCats(p))].forEach(k => { n += v.t[k] || 0; }); } catch (x) {} return n; }
 function fxpWhy(p) { const v = fxpGet(); if (v.a[fxpSrc(p)]) return 'You asked for more from ' + (p.who || 'them'); try { const k = fxCats(p).find(c => v.t[c]); if (k) return 'More like posts you liked · ' + (FX_TAGS[k] || k); } catch (x) {} return ''; }
 function fxCampus() {   // campus updates from campus calendars: real events, soonest first
@@ -26343,20 +26356,63 @@ function fxCuCard(x) { const e = x.ev, w = spWhen(e.start);
   return `<article class="fx-card fx-cu" aria-label="Campus update from ${esc(x.src)}"><div class="fx-cu-h"><span class="fx-cu-k">${spSvg('calendar', 14)}From your campus calendar</span><button type="button" class="fx-a fx-tune" data-fxtune="${esc(x.id)}" aria-label="Tune your feed">${spSvg('more-horizontal', 18)}</button></div>
     <b class="fx-cu-t">${esc(e.title)}</b><span class="fx-cu-m">${esc((w.dd === 0 ? 'Today' : w.dd === 1 ? 'Tomorrow' : w.day) + ' · ' + w.time)}${e.venue ? ' · ' + esc(e.venue) : ''}</span><span class="fx-cu-s">${esc(x.src)}</span>
     <a class="fx-cu-go" href="#events" data-fxcugo="${esc(e.id)}">See event</a></article>`; }
+// ===== Pass 259 (Raj): stream 3 = curated YouTube picks (external_items, filled by the curate-external function from the
+// official YouTube Data API), stream 4 = verified club posts (profiles.org_status = 'verified'). Both degrade to nothing
+// until SQL 259 is run / the YOUTUBE_API_KEY secret is set.
+var FXC = { yt: [], at: 0, busy: false, clubs: {}, clubAt: 0, ok: null };
+async function fxcLoad() {
+  if (FXC.busy || !lvOn() || !memberUid() || Date.now() - FXC.at < 10 * 60e3) return; FXC.busy = true; FXC.at = Date.now();
+  try { const sb = SITE();
+    const c = await sb.rpc('clubs_verified'); if (!c.error) { const m = {}; (c.data || []).forEach(x => { m[x.id] = x.org_name; }); FXC.clubs = m; }
+    const r = await sb.from('external_items').select('id,platform,kind,title,channel,channel_id,url,thumb,topic,published_at,fetched_at').order('published_at', { ascending: false }).limit(40);
+    if (r.error) { FXC.ok = false; return; } FXC.ok = true; FXC.yt = r.data || [];
+    const newest = FXC.yt.reduce((m, x) => Math.max(m, Date.parse(x.fetched_at || 0)), 0);
+    if (Date.now() - newest > 12 * 3600e3) sb.functions.invoke('curate-external', { body: {} }).then(x => { if (x && x.data && x.data.added) { FXC.at = 0; setTimeout(fxcLoad, 500); } }, () => {});
+  } catch (x) {} finally { FXC.busy = false; try { if (SP.tab === 'feed') fxPaint(); } catch (x) {} }
+}
+function fxCurated() { const v = fxpGet(); return FXC.yt.filter(x => !v.h['yt:' + x.channel_id]).map(x => Object.assign({ _yt: true, at: Date.parse(x.published_at || 0) }, x))
+  .sort((a, b) => ((v.a['yt:' + b.channel_id] || 0) * 2 + (v.t['yt-' + b.topic] || 0)) - ((v.a['yt:' + a.channel_id] || 0) * 2 + (v.t['yt-' + a.topic] || 0)) || b.at - a.at); }
+function fxYtCard(x) {
+  const sh = x.kind === 'short_video', v = fxpGet(), why = v.a['yt:' + x.channel_id] ? 'You asked for more from ' + x.channel : v.t['yt-' + x.topic] ? 'More like videos you liked · ' + x.topic : 'Picked for students · ' + (x.topic || 'YouTube');
+  return `<article class="fx-card fx-yt${sh ? ' sh' : ''}" aria-label="${sh ? 'YouTube Short' : 'YouTube video'}: ${esc(x.title)}"><div class="fx-cu-h"><span class="fx-cu-k yt">${spSvg('play', 13)}${esc(why)}</span><button type="button" class="fx-a fx-tune" data-fxtune="${esc(x.id)}" aria-label="Tune your feed">${spSvg('more-horizontal', 18)}</button></div>
+    <a class="fx-yt-a" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${x.thumb ? `<span class="fx-yt-th"><img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="fx-yt-pl" aria-hidden="true">${spSvg('play', 20)}</span>${sh ? '<span class="fx-yt-b">Short</span>' : ''}</span>` : ''}
+    <b class="fx-cu-t">${esc(x.title)}</b><span class="fx-cu-s">${esc(x.channel || 'YouTube')} · on YouTube ↗</span></a></article>`;
+}
+const fxClub = p => (p && p.uid && FXC.clubs[p.uid]) || '';
+// Profile › Post as a club (Pass 259): request → the Caravan team verifies → posts show "From campus clubs · Name"
+var ORG = { st: null, name: '', reqs: null, team: false };
+function orgSec() { if (!(S.account && S.loggedIn && SITE())) return ''; setTimeout(orgLoad, 0);
+  const st = ORG.st, lab = st === 'verified' ? 'Verified club · ' + ORG.name : st === 'requested' ? 'Waiting for the Caravan team to verify ' + ORG.name : 'Optional. For club and student-organization leaders.';
+  return `<section class="sheet cm-sec li-set" id="org-sec"><div class="li-row"><div><h2>Post as a club</h2><p class="ro-dim" id="org-st">${esc(st === null ? 'Checking…' : lab)}</p></div></div>
+    ${st === 'verified' ? '' : `<div class="ro-row"><label class="cm-f">Club or organization name<input id="org-name" maxlength="80" value="${esc(ORG.name)}" placeholder="e.g. Indian Students Association"></label></div><div class="ro-acts"><button type="button" class="cm-save" data-orgreq>${st === 'requested' ? 'Update request' : 'Ask to verify'}</button>${st === 'requested' ? '<button type="button" class="rsv-cancel" data-orgcancel>Withdraw</button>' : ''}</div>`}
+    ${ORG.team && ORG.reqs && ORG.reqs.length ? `<h3 class="org-th">Club requests (team)</h3><ul class="org-reqs">${ORG.reqs.map(r => `<li><span><b>${esc(r.org_name)}</b> · ${esc(r.first_name || 'Member')}</span><button type="button" class="cm-save" data-orgok="${esc(r.id)}">Verify</button><button type="button" class="rsv-cancel" data-orgno="${esc(r.id)}">Decline</button></li>`).join('')}</ul>` : ''}</section>`; }
+let ORG_AT = 0;
+async function orgLoad(force) { if (!force && Date.now() - ORG_AT < 60e3) return; ORG_AT = Date.now(); const sb = SITE(); if (!sb || !memberUid()) return;
+  try { const r = await sb.from('profiles').select('org_name,org_status').eq('id', memberUid()).maybeSingle(); if (r.error) { ORG.st = 'none'; ORG.off = true; } else { ORG.st = (r.data && r.data.org_status) || 'none'; ORG.name = (r.data && r.data.org_name) || ''; } } catch (x) { ORG.st = 'none'; }
+  try { const t = await sb.rpc('is_caravan_team'); ORG.team = !!(t && t.data); if (ORG.team) { const q = await sb.rpc('org_requests'); ORG.reqs = q.error ? [] : q.data || []; } } catch (x) {}
+  const el = document.getElementById('org-sec'); if (el) el.outerHTML = orgSec(); }
+document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-orgreq],[data-orgcancel],[data-orgok],[data-orgno]'); if (!t) return; e.preventDefault(); const sb = SITE(); if (!sb) return;
+  if (ORG.off) { toast('Club accounts switch on once Caravan’s update is live.'); return; }
+  try { if (t.dataset.orgok || t.dataset.orgno) { const r = await sb.rpc('org_verify', { p_user: t.dataset.orgok || t.dataset.orgno, p_ok: !!t.dataset.orgok }); if (r.error) throw r.error; toast(t.dataset.orgok ? 'Club verified.' : 'Request declined.'); }
+    else { const n = t.hasAttribute('data-orgcancel') ? '' : ((document.getElementById('org-name') || {}).value || '').trim(); if (!n && !t.hasAttribute('data-orgcancel')) { toast('Add the club’s name first.'); return; }
+      const r = await sb.rpc('org_request', { p_name: n }); if (r.error) throw r.error; toast(n ? 'Sent. The Caravan team will verify ' + n + '.' : 'Request withdrawn.'); }
+    orgLoad(true); } catch (x) { toast('Couldn’t save that. Try again.'); } }, true);
 function fxSeriesHtml() { if (typeof ORIG === 'undefined' || !ORIG.ready || !ORIG.rows.length) return `<div class="sp-emptyst"><b>No series episodes yet</b><p>Caravan Originals like Mateo show up here as soon as an episode is posted.</p><button type="button" class="sp-link" data-fxstream="mix">Back to the mix</button></div>`;
   return `<div class="fx-series">${origShelf()}</div>`; }
-function fxInterleave(posts, cu) {   // a campus card after every 4 posts; never 3 of one stream in a row
-  if (!cu.length) return posts; const out = []; let n = 0, ci = 0;
-  posts.forEach(p => { out.push(p); n++; if (n % 4 === 0 && ci < Math.min(6, cu.length)) { const c = cu[ci++]; c._sec = p._sec; out.push(c); } });
+function fxInterleave(posts, cu, yt) {   // a campus card after every 4 posts, a curated video after every 6 (max 6 each)
+  yt = yt || []; if (!cu.length && !yt.length) return posts; const out = []; let n = 0, ci = 0, yi = 0;
+  posts.forEach(p => { out.push(p); n++; if (n % 4 === 0 && ci < Math.min(6, cu.length)) { const c = cu[ci++]; c._sec = p._sec; out.push(c); }
+    if (n % 6 === 3 && yi < Math.min(6, yt.length)) { const y = yt[yi++]; y._sec = p._sec; out.push(y); } });
   return out; }
 function fxTune(id, opener) {
-  const isCu = String(id).startsWith('cu:'), item = isCu ? fxCampus().find(x => x.id === id) : fxFind(id); if (!item) return;
-  const src = fxpSrc(item), name = isCu ? item.src : (item.who || 'this person'), v = fxpGet(), tuned = Object.keys(v.t).length + Object.keys(v.a).length + Object.keys(v.h).length;
+  const isYt = String(id).startsWith('yt:'), isCu = String(id).startsWith('cu:') || isYt, item = isYt ? fxCurated().find(x => x.id === id) : String(id).startsWith('cu:') ? fxCampus().find(x => x.id === id) : fxFind(id); if (!item) return;
+  const src = fxpSrc(item), name = isYt ? item.channel : isCu ? item.src : (item.who || 'this person'), v = fxpGet(), tuned = Object.keys(v.t).length + Object.keys(v.a).length + Object.keys(v.h).length;
   const M = rsvShell('fx-sheet fxp-sheet', 'fxp-h', `<h2 id="fxp-h" class="fx-h2">Tune your feed</h2><button type="button" class="fx-x" data-rsvx aria-label="Close">${spSvg('x', 18)}</button>
-    <div class="rsv-body fxp-b">${isCu ? '' : `<button type="button" class="fxp-o" data-fxpmore>${spSvg('thumbs-up', 18)}<span><b>Show more like this</b><small>More posts on these topics and from ${esc(name)}</small></span></button>`}
-      <button type="button" class="fxp-o" data-fxphide>${spSvg('eye-off', 18)}<span><b>Hide ${isCu ? 'this calendar' : 'posts from ' + esc(name)}</b><small>You can bring it back here any time</small></span></button>
+    <div class="rsv-body fxp-b">${isCu && !isYt ? '' : `<button type="button" class="fxp-o" data-fxpmore>${spSvg('thumbs-up', 18)}<span><b>Show more like this</b><small>More posts on these topics and from ${esc(name)}</small></span></button>`}
+      <button type="button" class="fxp-o" data-fxphide>${spSvg('eye-off', 18)}<span><b>Hide ${isYt ? 'videos from ' + esc(name) : isCu ? 'this calendar' : 'posts from ' + esc(name)}</b><small>You can bring it back here any time</small></span></button>
       ${tuned ? '<button type="button" class="fxp-reset" data-fxpreset>Reset feed tuning</button>' : ''}</div>`, opener);
   M.el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const V = fxpGet();
+    if (b.hasAttribute('data-fxpmore') && isYt) { V.a[src] = Math.min(FXP_MAX, (V.a[src] || 0) + 1); V.t['yt-' + item.topic] = Math.min(FXP_MAX, (V.t['yt-' + item.topic] || 0) + 1); fxpPut(V); M.close(); fxPaint(); toast('Got it. More videos like this.'); return; }
     if (b.hasAttribute('data-fxpmore')) { V.a[src] = Math.min(FXP_MAX, (V.a[src] || 0) + 1); try { [...new Set(fxCats(item))].forEach(k => { V.t[k] = Math.min(FXP_MAX, (V.t[k] || 0) + 1); }); } catch (x) {} fxpPut(V); M.close(); fxPaint(); toast('Got it. More like this.'); try { SITE().rpc('feed_log_interaction', { p_item: String(item.id), p_action: 'like', p_dwell: null, p_topic: 'fx_more_like_this' }).then(() => {}, () => {}); } catch (x) {} }
     else if (b.hasAttribute('data-fxphide')) { V.h[src] = 1; delete V.a[src]; fxpPut(V); M.close(); fxPaint(); toast('Hidden. Reset it from any card’s ⋯ menu.'); try { SITE().rpc('feed_log_interaction', { p_item: String(item.id), p_action: 'dismiss', p_dwell: null, p_topic: 'fx_hide_source' }).then(() => {}, () => {}); } catch (x) {} }
     else if (b.hasAttribute('data-fxpreset')) { fxpPut({ t: {}, a: {}, h: {}, s: V.s }); M.close(); fxPaint(); toast('Feed tuning reset.'); } });
@@ -31051,7 +31107,7 @@ function spProfileView() {   // the earlier profile page (edit details, language
   let body = ''; try { body = profile(); } catch (x) { console.error('profile() failed', x); body = '<div class="pagehead"><h1>Your profile</h1></div>'; }
   const A = S.account || {};
   return `<div class="sp-view sp-prof"><div class="sp-scroll"><div class="sp-prof-in">${body}
-    ${erProfileSec()}${msgiSec()}${typeof liSec === 'function' ? liSec() : ''}${alCard()}${pkSec()}<section class="sheet sp-prof-acct" aria-label="Account"><div><h2>Account</h2><p>${esc(A.email || '')}</p></div><button type="button" class="sp-sec" data-logout>Log out</button></section></div></div></div>`;
+    ${erProfileSec()}${msgiSec()}${typeof liSec === 'function' ? liSec() : ''}${typeof orgSec === 'function' ? orgSec() : ''}${alCard()}${pkSec()}<section class="sheet sp-prof-acct" aria-label="Account"><div><h2>Account</h2><p>${esc(A.email || '')}</p></div><button type="button" class="sp-sec" data-logout>Log out</button></section></div></div></div>`;
 }
 function spMessagesView() {   // desktop: list + thread side by side; phones: the list, then the thread full screen
   const n = S.panelThread && S.threads[S.openThread] ? S.openThread : null;
@@ -37595,7 +37651,7 @@ function fxView() {
   if (FX.tab === 'discover') { setTimeout(dfdMount, 0); return `<div class="sp-view spf fx fx-disc"><div class="sp-scroll spf-scroll"><div class="disc-wrap">${feedLangBar()}<div class="fx-tabrow">${tabs}</div><div id="og-shelf">${typeof origShelf === 'function' ? origShelf() : ''}</div>${discView()}</div></div></div>`; }   // Pass 157 → Pass 200
   return `<div class="sp-view spf fx"><div class="sp-scroll spf-scroll"><div class="fx-col">
     ${feedLangBar()}<div class="fx-tabrow">${tabs}</div>
-    ${FX.tab === 'foryou' ? `<div id="og-shelf">${typeof origShelf === 'function' ? origShelf() : ''}</div><div class="fx-streams" role="group" aria-label="Show in For You">${[['mix', 'Mix'], ['students', 'Students'], ['campus', 'Campus'], ['series', 'Series']].map(c => `<button type="button" data-fxstream="${c[0]}" aria-pressed="${fxpGet().s === c[0]}">${c[1]}</button>`).join('')}</div>` : ''}<div id="fx-pulse">${fxPulse()}</div>
+    ${FX.tab === 'foryou' ? `<div id="og-shelf">${typeof origShelf === 'function' ? origShelf() : ''}</div><div class="fx-streams" role="group" aria-label="Show in For You">${[['mix', 'Mix'], ['students', 'Students'], ['clubs', 'Clubs'], ['campus', 'Campus'], ['curated', 'Curated'], ['series', 'Series']].map(c => `<button type="button" data-fxstream="${c[0]}" aria-pressed="${fxpGet().s === c[0]}">${c[1]}</button>`).join('')}</div>` : ''}<div id="fx-pulse">${fxPulse()}</div>
     <div id="fx-strip">${fxStrip()}</div>
     <div class="fx-compose"><span class="spf-av tme" aria-hidden="true">${esc(initials(me))}</span>
       <button type="button" class="fx-cbtn main" data-fxnew="photo" aria-label="Share a moment">${gIc('camera', 20)}Share a moment</button></div>
@@ -37608,14 +37664,17 @@ function fxView() {
     <aside class="fx-rail" id="fx-rail" aria-label="Faces of Caravan">${fxRail()}</aside></div></div>`;
 }
 function fxListHtml() {
-  const L = fxList();
+  let L = fxList();
   if (!L.length && FX.media !== 'all') return `<div class="sp-emptyst"><b>No ${FX.media === 'video' ? 'video' : 'photo'} posts here yet</b><p>${FX.media === 'video' ? 'Video posts show up here as soon as members share them.' : 'Try All, or share a photo moment.'}</p><button type="button" class="sp-link" data-fxmedia="all">Show all posts</button></div>`;
   if (!L.length) return `<div class="sp-emptyst"><b>${FX.tab === 'following' ? 'No one you follow has posted yet' : FX.tab === 'live' ? 'No live check-ins right now' : 'Nothing here yet'}</b><p>${FX.scope !== 'all' ? 'Try Nationwide, or be the first to check in.' : 'Be the first to check in.'}</p></div>`;
   const st = FX.tab === 'foryou' ? fxpGet().s : 'mix';
   if (st === 'series') return fxSeriesHtml();
+  if (st === 'curated') { setTimeout(fxcLoad, 0); const Y = fxCurated(); return Y.length ? Y.map(fxYtCard).join('') : `<div class="sp-emptyst"><b>${FXC.ok === false ? 'Curated videos switch on soon' : 'No curated videos yet'}</b><p>Picks from YouTube for students show up here once they’re collected.</p><button type="button" class="sp-link" data-fxstream="mix">Back to the mix</button></div>`; }
+  if (st === 'clubs') { setTimeout(fxcLoad, 0); const C = L.filter(fxClub); if (!C.length) return `<div class="sp-emptyst"><b>No club posts yet</b><p>Verified campus clubs post here. Run a club? Ask to post as one in Profile.</p><button type="button" class="sp-link" data-fxstream="mix">Back to the mix</button></div>`; L = C; }
+  if (st === 'students') L = L.filter(p => !fxClub(p));
   if (st === 'campus') { const cu = fxCampus(); return cu.length ? cu.map(fxCuCard).join('') : `<div class="sp-emptyst"><b>No campus updates in the next two weeks</b><p>Updates come from your school’s calendars.</p><button type="button" class="sp-link" data-fxstream="mix">Back to the mix</button></div>`; }
   if (FX.tab === 'foryou' && !L.length && Object.keys(fxpGet().h).length) return `<div class="sp-emptyst"><b>You’ve hidden everything here</b><p>Bring hidden sources back to see posts again.</p><button type="button" class="sp-link" data-fxpreset2>Reset feed tuning</button></div>`;
-  if (FX.tab === 'foryou' && st === 'mix' && FX.media === 'all' && FX.interest === 'all') { const M2 = fxInterleave(L.slice(0, 80), fxCampus()); if (M2.length !== Math.min(80, L.length)) { let last = '', h = ''; M2.forEach(p => { if (p._sec && p._sec !== last) { last = p._sec; h += fxnDivider(p._sec); } h += p._cu ? fxCuCard(p) : fxCard(p); }); return h; } }
+  if (FX.tab === 'foryou' && st === 'mix' && FX.media === 'all' && FX.interest === 'all') { setTimeout(fxcLoad, 0); const M2 = fxInterleave(L.slice(0, 80), fxCampus(), fxCurated()); if (M2.length !== Math.min(80, L.length)) { let last = '', h = ''; M2.forEach(p => { if (p._sec && p._sec !== last) { last = p._sec; h += fxnDivider(p._sec); } h += p._yt ? fxYtCard(p) : p._cu ? fxCuCard(p) : fxCard(p); }); return h; } }
   if (FX.tab === 'foryou' && L.some(p => p._sec)) { let last = '', h = '';   // Pass 245: section headings
     if (!L.some(p => p._sec === 'net') && FX.media === 'all' && memberUid()) h += fxnConnectNudge();
     L.slice(0, 80).forEach(p => { if (p._sec && p._sec !== last) { last = p._sec; h += fxnDivider(p._sec); } h += fxCard(p); }); return h; }
@@ -37747,7 +37806,7 @@ function fxCard(p, preview) {
   const cap = String(p.body || '').trim(), role = fxIdLine(p);
   return `<article class="fx-card fx-img1${preview ? ' prev' : ''}" data-fxid="${id}" aria-label="${esc(p.kind === 'checkin' ? 'Check-in' : 'Post')} by ${esc(name)}">
     <div class="fx-hero${vid ? ' vid' : ''}">${heroM}
-      <div class="fx-ov">${fxAvatar(p)}<span class="fx-ovt"><b>${esc(name)}${p.sample ? '<span class="fx-sample">Sample</span>' : ''}</b><small class="fx-idl">${role}</small>${cap ? `<small class="fx-ovc" dir="auto">${esc(cap)}</small>` : ''}<small class="num">${esc([p.netCue || (preview ? '' : fxpWhy(p)), preview === true ? 'now' : spAgo(p.at), dist].filter(Boolean).join(' · '))}</small></span>
+      <div class="fx-ov">${fxAvatar(p)}<span class="fx-ovt"><b>${esc(name)}${p.sample ? '<span class="fx-sample">Sample</span>' : ''}</b><small class="fx-idl">${role}</small>${cap ? `<small class="fx-ovc" dir="auto">${esc(cap)}</small>` : ''}<small class="num">${esc([p.netCue || (fxClub(p) ? 'From campus clubs · ' + fxClub(p) : '') || (preview ? '' : fxpWhy(p)), preview === true ? 'now' : spAgo(p.at), dist].filter(Boolean).join(' · '))}</small></span>
         ${!preview && !p.mine ? `<button type="button" class="fx-msg" data-fxhi="${id}" aria-label="Message ${esc(firstName(name))}">${gIc('chat', 20)}<span>Message</span></button>` : ''}</div>
       ${canF ? `<button type="button" class="fx-follow fx-ovf" data-fxfollow="${id}" aria-pressed="${!!p.following}">${p.following ? 'Following' : 'Follow'}</button>` : ''}</div>
     ${banner}

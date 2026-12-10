@@ -578,3 +578,10 @@
 - ⋯ on every card (fxTune sheet): Show more like this (+1 per topic, +2 per author, capped at 5; lifts within each section via fxpBoost in fxnOrder; card says why: "You asked for more from X" / "More like posts you liked · Topic"), Hide this source (author or calendar), Reset feed tuning. Instant repaint, saved on device (store fxPref), logged via feed_log_interaction. Hidden-everything empty state offers Reset.
 - External curation (YouTube/Instagram) not built: needs official API keys set server-side by Raj.
 - CSS 99 + 113 z's -feed-tuning.css. Test ~/t/t258.py. Backup src-pre258.html.
+
+## Pass 259 — Curated YouTube stream, club accounts, next-episode cue
+- SQL sql/259_curated_and_clubs.sql (Raj to run): external_items (read by members), external_sources (5 seeded student topics), profiles.org_name/org_status + guard trigger, org_request / org_verify (team) / clubs_verified / org_requests.
+- Edge Function curate-external (deployed, verify_jwt; source in supabase-functions/curate-external): official YouTube Data API, needs secret YOUTUBE_API_KEY; embeddable + safe search strict + last 30 days; Shorts ≤ 60 s; at most once per 6 h for everyone; prunes > 45 days. The Feed calls it when the newest pick is > 12 h old.
+- Feed: chips Mix / Students / Clubs / Campus / Curated / Series. Mix adds a curated video after posts 3, 9, 15… (max 6) besides campus cards. Curated cards link out to YouTube (no embed); ⋯ = more from this channel/topic or hide the channel. Verified club posts say "From campus clubs · Name". Profile › Post as a club (orgSec): ask to verify; team sees requests with Verify/Decline.
+- Series shelf card says "Next: Ep N" once you've watched an earlier episode. Instagram not built (needs a Meta app with oEmbed access).
+- Test ~/t/t259.py. Backup src-pre259.html.
