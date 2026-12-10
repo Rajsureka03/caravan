@@ -1,0 +1,10 @@
+/* Pass 268 — Apply through Caravan: tailored resume button, hiring-system link, delivery chips */
+.ej-dr .ej-tr { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+.ej-dr .ej-tr[aria-busy="true"] { opacity: .7; cursor: progress; }
+.ej-dr .ej-ats { flex: none; font-style: normal; font-size: 12px; font-weight: 600; line-height: 1; padding: 5px 8px; border-radius: 999px; border: 1px solid #CED4DA; color: #343A40; background: #FFFFFF; white-space: nowrap; }
+.ej-dr .ej-ats.s-sent { border-color: #198754; color: #0F5132; background: #E8F5EE; }
+.ej-dr .ej-ats.s-failed { border-color: #DC3545; color: #842029; background: #FBEAEC; }
+.ej-dr .ej-atsrow { display: flex; gap: 8px; align-items: stretch; }
+.ej-dr .ej-atsrow input { flex: 1; min-width: 0; }
+.ej-dr .ej-atsrow .btn { flex: none; min-height: 40px; }
+.ej-dr #er-atsres:not(:empty), .ej-dr #emp-atsres:not(:empty) { display: block; margin-top: 6px; }

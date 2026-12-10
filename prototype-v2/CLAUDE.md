@@ -625,3 +625,13 @@ Found and fixed at the source:
 - Anchor CTAs: the light-surface rule `.sp-main a[href]{background:#FFF!important}` erased the black fill of link-buttons (Events "Register on …" .jb3-cta was white on white; Feed .fx-cu-go grey on white). It now skips [class*=cta], [class*=btn], [class*=-go].
 - New shared file redesign/99…(115 z)-black-buttons.css: --on-black token, state-proof white for the black-filled set, children (span/b/small/label/.num/svg) inherit, Ask × turns white on its dark hover.
 Not buttons (left alone): .fx-pill, .ej-pill, .jb-pill tags. Backups: backups/pre267-redesign.tar, backups/src-pre267.html.
+
+## Pass 268 — Apply through Caravan: tailored Easy Apply, employer hiring-system link, honest emails
+What really gets submitted: only roles employers post on Caravan (job_posts → job_apply → job_applications). Scraped listings (Workday, Greenhouse, …) can't be submitted by Caravan; no bypassing employers' systems.
+- Easy Apply drawer: "Use a resume tailored to this role" (rsAI resume → rsPdf) attaches that PDF; the employer receives exactly that file. Success copy says the employer has it on Caravan, plus a second email once it's in their hiring system.
+- Employers get an email for every new applicant (sql 268 trigger ej_notify_employer → email_outbox → send-receipts).
+- Hiring-system link (employer drawer → "Hiring system" tab): Greenhouse (board token + Job Board API key), Lever (site + postings key, EU option) or Ashby (API key). Key goes once to employer_ats_connect → Supabase Vault; never readable again (employer_ats_status shows no key; ats_secret() is service-role only). Role form gets "Job ID in …" + Check (lists required outside questions not yet on the Caravan role).
+- Edge Function ats-submit (verify_jwt off; checks the user itself): submit {app} right after Send application, sweep every 5 min via pg_cron (token in ats_config), test, job. Official endpoints only: Greenhouse Job Board POST, Lever postings apply, Ashby applicationForm.submit. Unanswered required outside questions → failed with a clear message (never sends incomplete). Retries 5, 10, 20, 40 min; on success emails the student "Delivered to …". Source: supabase-functions/ats-submit/index.ts.
+- job_applications: ats_status (pending|sent|failed), ats_ref, ats_error, … shown to the student ("also in their hiring system") and employer (chips).
+- event-mail v19: the job email for outside listings is now "You marked this as applied: …" and says the employer's own confirmation email is the proof. "I sent it" toast says the same.
+- CSS redesign/99…(116 z)-apply-through-caravan.css. Test ~/t/t268.py. Backup backups/src-pre268.html.

@@ -17322,6 +17322,18 @@ html.sp-on body .sp.sp .sp-cmd .sp-askx:is(:hover, :focus-visible, :active):not(
   color: var(--on-black) !important;
 }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-apply-through-caravan.css */
+/* Pass 268 — Apply through Caravan: tailored resume button, hiring-system link, delivery chips */
+.ej-dr .ej-tr { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+.ej-dr .ej-tr[aria-busy="true"] { opacity: .7; cursor: progress; }
+.ej-dr .ej-ats { flex: none; font-style: normal; font-size: 12px; font-weight: 600; line-height: 1; padding: 5px 8px; border-radius: 999px; border: 1px solid #CED4DA; color: #343A40; background: #FFFFFF; white-space: nowrap; }
+.ej-dr .ej-ats.s-sent { border-color: #198754; color: #0F5132; background: #E8F5EE; }
+.ej-dr .ej-ats.s-failed { border-color: #DC3545; color: #842029; background: #FBEAEC; }
+.ej-dr .ej-atsrow { display: flex; gap: 8px; align-items: stretch; }
+.ej-dr .ej-atsrow input { flex: 1; min-width: 0; }
+.ej-dr .ej-atsrow .btn { flex: none; min-height: 40px; }
+.ej-dr #er-atsres:not(:empty), .ej-dr #emp-atsres:not(:empty) { display: block; margin-top: 6px; }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -36383,7 +36395,7 @@ async function jb3Mark(j) {   // Pass 223: saved to the member's account first; 
   if (on) { A[k] = Object.assign({}, A[k], { st: 'submitted', ext: A[k] && A[k].ext || 'portal', at: res.at || new Date().toISOString(), title: j.title, company: j.company, ref: res.ref || null, srv: !res.local });
     const t = JB3.tok[k]; if (t && typeof xaRpc === 'function') xaRpc('apply_session_mark', { p_token: t, p_event: 'check_in' }).catch(() => {});
     else if (typeof XA !== 'undefined' && XA.open[k] && typeof xaRpc === 'function') xaRpc('apply_session_mark_id', { p_id: XA.open[k].id, p_event: 'check_in' }).catch(() => {});
-    toast(res.local ? 'Marked as applied on this device.' : 'Applied · ' + j.title + (res.ref ? ' · Reference ' + res.ref : '') + '. It’s in My applications.'); try { cvNotesLoad(true); } catch (x) {} }
+    toast(res.local ? 'Marked as applied on this device.' : 'Marked applied · ' + j.title + (res.ref ? ' · Reference ' + res.ref : '') + '. Look for ' + (j.company || 'the employer') + '’s own confirmation email: that’s the proof it arrived.'); try { cvNotesLoad(true); } catch (x) {} }
   else { A[k] = Object.assign({}, A[k], { st: 'draft', ref: null }); toast('Unmarked. It’s no longer in My applications as applied.'); }
   try { save(); } catch (e) {} jb3PaintRow(JB3.sel); jb3Counts();
   const keep = jb3$('#jb3-if');   // never reload the form: patch only the status bits
@@ -38688,13 +38700,16 @@ const ejErr = x => { const m = String(x && x.message || x || ''); return /answer
 // ---- data ----
 async function ejLoadLive(force) {
   if (!lvOn() || (!force && EJ.live && Date.now() - EJ.liveAt < 60e3)) return EJ.live;
-  try { const r = await SITE().from('job_posts').select('id,title,job_type,workplace,location,description,pay_min,pay_max,pay_unit,sponsorship,questions,deadline,published_at,employer:employers(id,name,website,about,hq_city,sponsors_h1b,hires_opt_cpt,status)')
+  try { const r = await SITE().from('job_posts').select('id,title,job_type,workplace,location,description,pay_min,pay_max,pay_unit,sponsorship,questions,deadline,published_at,ats_job_id,employer:employers(id,name,website,about,hq_city,sponsors_h1b,hires_opt_cpt,status)')
       .eq('status', 'live').order('published_at', { ascending: false }).limit(60); if (r.error) throw r.error;
     EJ.live = (r.data || []).filter(j => j.employer && j.employer.status === 'verified'); }
   catch (x) { EJ.live = EJ.live || []; }
   EJ.liveAt = Date.now(); return EJ.live;
 }
-async function ejLoadMine() { if (!lvOn()) return []; try { const r = await SITE().rpc('my_job_applications'); EJ.mine = r.error ? [] : (r.data || []); } catch (x) { EJ.mine = []; } return EJ.mine; }
+async function ejLoadMine() { if (!lvOn()) return []; try { const r = await SITE().rpc('my_job_applications'); EJ.mine = r.error ? [] : (r.data || []);
+  const ids = EJ.mine.map(a => a.id); if (ids.length) { const s = await SITE().from('job_applications').select('id,ats_status').in('id', ids);   // Pass 268
+    if (!s.error) { const m = {}; (s.data || []).forEach(x => { m[x.id] = x.ats_status; }); EJ.mine.forEach(a => { a.ats_status = m[a.id] || null; }); } } } catch (x) { EJ.mine = EJ.mine || []; } return EJ.mine; }
+const EJ_ATS_ME = { sent: 'also in their hiring system', pending: 'sending to their hiring system' };   // Pass 268
 
 // ---- Jobs tab: roles posted on Caravan, above the checked list ----
 function ejJobsSection() {
@@ -38758,6 +38773,7 @@ async function ejApplyOpen(jobId, opener) {
       ${ejF('ej-cover', 'Short note to the employer (optional)', `<textarea id="ej-cover" rows="4" maxlength="2000" placeholder="Why this role, in a few sentences"></textarea>`)}
       <button type="button" class="btn ghost ej-ai" data-ejai="${esc(j.id)}">${spSvg('sparkles', 15)}Draft answers with Caravan AI</button>
       <div class="ax-f ax-file"><span class="ax-lab"><span>Resume</span></span><p>${spSvg('file-text', 16)}<span id="ej-rname">${esc(((typeof resumeOf === 'function' && resumeOf()) || {}).fileName || 'Your resume')}</span><button type="button" class="kit-copy" data-ejpick>Change</button></p>
+        <button type="button" class="btn ghost ej-tr" data-ejtr>${spSvg('sparkles', 15)}Use a resume tailored to this role</button>
         <input type="file" id="ej-rfile" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden><small class="ax-desc">PDF or Word, up to 10 MB. Only ${esc(j.employer.name)} can open it, and only while your application is active.</small></div>
       <label class="ax-ok"><input type="checkbox" id="ej-ok"> Share these details and my resume with ${esc(j.employer.name)} for this role.</label>
       <p class="ax-warn" id="ej-bad" role="alert" hidden></p>
@@ -38769,6 +38785,15 @@ async function ejApplyOpen(jobId, opener) {
   if (!file) $('#ej-rname').textContent = 'Choose your resume (PDF or Word)';
   $('#ej-ok').addEventListener('change', e => { $('#ej-go').disabled = !e.target.checked; });
   $('[data-ejpick]').addEventListener('click', () => $('#ej-rfile').click());
+  // Pass 268: tailor the resume to this role and attach that PDF instead (the employer receives exactly this file)
+  const trb = $('[data-ejtr]'); if (trb) trb.addEventListener('click', async () => { const rp = typeof resumeOf === 'function' ? resumeOf() : null;
+    if (!rp || !rp.profile) { toast('Add your resume first so Caravan can tailor it.'); return; }
+    trb.disabled = true; trb.setAttribute('aria-busy', 'true'); const o = trb.lastChild.textContent; trb.lastChild.textContent = 'Tailoring your resume…';
+    try { const k = 'ej:' + j.id, t = RS_TR[k] = RS_TR[k] || await rsAI('resume', { profile: rp.profile, job: { title: j.title, company: j.employer.name, type: j.job_type, location: j.location, workplace: j.workplace } });
+      file = await rsPdf(t, rp.profile, { title: j.title, company: j.employer.name }); $('#ej-rname').textContent = file.name + ' (tailored to this role)'; trb.hidden = true;
+      toast('Tailored resume attached. ' + j.employer.name + ' will receive this version.'); }
+    catch (x) { try { console.warn('ej tailor', x); } catch (y) {} trb.lastChild.textContent = o; toast('Couldn’t tailor it right now. Your usual resume is still attached.'); }
+    trb.disabled = false; trb.removeAttribute('aria-busy'); });
   $('#ej-rfile').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; if (f.size > 10485760) { toast('That file is over 10 MB.'); return; } if (!okType(f)) { toast('Use a PDF or Word file.'); return; } file = f; $('#ej-rname').textContent = f.name; });
   $('[data-ejai]').addEventListener('click', async e => { const b = e.currentTarget; b.disabled = true; b.lastChild.textContent = 'Writing…';
     try { const a = RS.cache['ej' + j.id] = RS.cache['ej' + j.id] || await rsAI('tailor', { profile: axP(), job: { title: j.title, company: j.employer.name, location: j.location, type: j.job_type, sponsorship: EJ_SP[j.sponsorship] } });
@@ -38792,11 +38817,12 @@ async function ejApplyOpen(jobId, opener) {
       const answers = qs.map((q, i) => ({ q: q.label, a: val('#ej-q' + i) })).filter(x => x.a);
       const r = await SITE().rpc('job_apply', { p_job: j.id, p_profile: profile, p_answers: answers, p_cover: val('#ej-cover') || null, p_resume: path });
       if (r.error) { if (path) { try { await SITE().storage.from('resumes').remove([path]); } catch (y) {} } throw r.error; }   // Pass 223: no orphaned upload
+      if (j.ats_job_id && r.data) { try { SITE().functions.invoke('ats-submit', { body: { action: 'submit', app: r.data } }).catch(() => {}); } catch (y) {} }   // Pass 268
       await ejLoadMine(); if (SP.tab === 'jobs') spRefresh(); try { cvNotesLoad(true); } catch (y) {}
       const ref = 'JA-' + String(r.data || '').replace(/-/g, '').slice(0, 6).toUpperCase(), box = el.querySelector('.ax-body') || $('#ej-form').parentElement;
       box.innerHTML = `<div class="cvc" role="status" aria-live="polite"><div class="cvc-ic" aria-hidden="true">${spSvg(SPI.check, 22)}</div><h2 class="cvc-h">Application sent</h2>
         <dl class="cvc-dl"><div><dt>Role</dt><dd>${esc(j.title)}</dd></div><div><dt>Employer</dt><dd>${esc(j.employer.name)}</dd></div><div><dt>Reference</dt><dd class="mono">${esc(ref)}</dd></div><div><dt>Sent</dt><dd>${esc(cvWhen(new Date()))}</dd></div><div><dt>Status</dt><dd>Submitted</dd></div></dl>
-        <p class="cvc-note">It’s in My applications and your notifications. A receipt is on its way to your email.</p>
+        <p class="cvc-note">${esc(j.employer.name)} has it now, on Caravan. It’s in My applications and your notifications, and a receipt is on its way to your email.${j.ats_job_id ? ' Caravan is also sending it into ' + esc(j.employer.name) + '’s own hiring system; you’ll get a second email once it’s there.' : ''}</p>
         <div class="cvc-acts"><button type="button" class="sp-sec" data-ejmine>My applications</button></div></div>`;
       const mb = box.querySelector('[data-ejmine]'); if (mb) { mb.onclick = () => { ejClose(el); ejMineOpen(); }; mb.focus({ preventScroll: true }); }
     } catch (x) { fail(ejErr(x)); } });
@@ -38804,7 +38830,7 @@ async function ejApplyOpen(jobId, opener) {
 async function ejMineOpen(opener) {
   if (!lvOn()) { rsvLogin(); return; }
   const el = ejDrawer('ejmine', 'My applications', 'Roles you applied to on Caravan', '<p class="kit-msg">Loading…</p>', opener), box = el.querySelector('.ax-body');
-  const paint = () => { const L = EJ.mine || []; box.innerHTML = L.length ? `<ul class="ej-list">${L.map(a => `<li><span><b>${esc(a.title)}</b><small>${esc(a.employer)} · applied ${esc(new Date(a.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</small></span>
+  const paint = () => { const L = EJ.mine || []; box.innerHTML = L.length ? `<ul class="ej-list">${L.map(a => `<li><span><b>${esc(a.title)}</b><small>${esc(a.employer)} · applied ${esc(new Date(a.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}${a.status !== 'withdrawn' && EJ_ATS_ME[a.ats_status] ? ' · ' + EJ_ATS_ME[a.ats_status] : ''}</small></span>
       ${a.status === 'withdrawn' ? `<i class="ej-pill s-withdrawn">Withdrawn</i>` : `<i class="jpl jst jst-${ejStage(a.status)}">${esc(JST_L[ejStage(a.status)][0])}</i>`}${a.status !== 'withdrawn' && a.status !== 'offer' && a.status !== 'hired' ? `<button type="button" class="sp-link" data-ejwd="${esc(a.id)}">Withdraw</button>` : ''}</li>`).join('')}</ul>
       <p class="ax-desc">Withdrawing removes your details and resume from the employer’s view.</p>` : '<p class="ej-empty">You haven’t applied to any Caravan roles yet.</p>'; };
   await ejLoadMine(); paint();
@@ -38825,7 +38851,8 @@ async function empLoad() {
   EJ.emps = (m.data || []).map(x => Object.assign({ role: x.role }, x.employer)).filter(x => x.id); EJ.team = !!(t && t.data);
   if (!EJ.emp || !EJ.emps.find(x => x.id === EJ.emp.id)) EJ.emp = EJ.emps[0] || null; else EJ.emp = EJ.emps.find(x => x.id === EJ.emp.id);
   if (EJ.emp) { const r = await sb.from('job_posts').select('*').eq('employer_id', EJ.emp.id).order('created_at', { ascending: false }); EJ.roles = r.data || [];
-    const ids = EJ.roles.map(x => x.id); EJ.apps = []; if (ids.length) { const a = await sb.from('job_applications').select('id,job_id,status,profile,answers,cover_note,resume_path,created_at,updated_at').in('job_id', ids).order('created_at', { ascending: false }); EJ.apps = a.data || []; } }
+    try { const st = await sb.rpc('employer_ats_status', { p_employer: EJ.emp.id }); EJ.ats = st.error ? null : ((st.data || [])[0] || null); EJ.atsOk = !st.error; } catch (x) { EJ.ats = null; EJ.atsOk = false; }   // Pass 268
+    const ids = EJ.roles.map(x => x.id); EJ.apps = []; if (ids.length) { const a = await sb.from('job_applications').select('id,job_id,status,profile,answers,cover_note,resume_path,created_at,updated_at,ats_status,ats_error').in('job_id', ids).order('created_at', { ascending: false }); EJ.apps = a.data || []; } }
   if (EJ.team) { const p = await sb.from('employers').select('*').eq('status', 'pending').order('created_at'); EJ.pend = p.data || []; }
 }
 function empPaint() {
@@ -38841,8 +38868,8 @@ function empPaint() {
   if (EJ.view === 'edit') { box.innerHTML = empRoleHTML(EJ.edit); return; }
   if (EJ.view === 'app' && EJ.app) { box.innerHTML = empAppHTML(EJ.app); return; }
   box.innerHTML = `${team}<div class="ej-emph"><b>${esc(E.name)}</b>${EJ.emps.length > 1 ? `<select id="emp-sw" aria-label="Company">${EJ.emps.map(x => `<option value="${esc(x.id)}"${x.id === E.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : ''}</div>${status}
-    <div class="ax-steps ej-tabs" role="tablist">${[['roles', 'Roles'], ['apps', 'Applicants']].map(t => `<button type="button" role="tab" data-empview="${t[0]}" aria-selected="${EJ.view === t[0]}">${t[1]}${t[0] === 'apps' ? ` <span class="num">${(EJ.apps || []).length}</span>` : ''}</button>`).join('')}</div>
-    ${EJ.view === 'apps' ? empAppsHTML() : `<div class="ax-foot ej-left"><button type="button" class="btn" data-empnew>Post a role</button></div>
+    <div class="ax-steps ej-tabs" role="tablist">${[['roles', 'Roles'], ['apps', 'Applicants'], ['ats', 'Hiring system']].map(t => `<button type="button" role="tab" data-empview="${t[0]}" aria-selected="${EJ.view === t[0]}">${t[1]}${t[0] === 'apps' ? ` <span class="num">${(EJ.apps || []).length}</span>` : ''}</button>`).join('')}</div>
+    ${EJ.view === 'ats' ? empAtsHTML() : EJ.view === 'apps' ? empAppsHTML() : `<div class="ax-foot ej-left"><button type="button" class="btn" data-empnew>Post a role</button></div>
       ${(EJ.roles || []).length ? `<ul class="ej-list">${EJ.roles.map(r => `<li><span><b>${esc(r.title)}</b><small>${esc([r.job_type, r.location, r.workplace].filter(Boolean).join(' · '))} · ${counts(r.id)} ${counts(r.id) === 1 ? 'applicant' : 'applicants'}</small></span>
         <i class="ej-pill s-${esc(r.status)}">${esc({ draft: 'Draft', live: 'Live', closed: 'Closed' }[r.status])}</i><button type="button" class="sp-link" data-empedit="${esc(r.id)}">Edit</button></li>`).join('')}</ul>` : '<p class="ej-empty">No roles yet.</p>'}`}`;
 }
@@ -38866,6 +38893,7 @@ function empRoleHTML(r) {
       ${sel('er-sp', 'Visa sponsorship <span class="ax-req">*</span>', [['h1b', 'We sponsor H-1B'], ['opt_cpt', 'OPT / CPT welcome'], ['h1b_and_opt', 'Both: sponsor H-1B and hire on OPT / CPT']], r.sponsorship)}
       <div class="ej-grid">${ejF('er-pmin', 'Pay from ($)', `<input id="er-pmin" type="number" min="0" value="${r.pay_min != null ? r.pay_min : ''}">`)}${ejF('er-pmax', 'Pay to ($)', `<input id="er-pmax" type="number" min="0" value="${r.pay_max != null ? r.pay_max : ''}">`)}${sel('er-pu', 'Per', [['year', 'Year'], ['hour', 'Hour']], r.pay_unit || 'year')}</div>
       ${ejF('er-dl', 'Apply by (optional)', `<input id="er-dl" type="date" value="${esc(r.deadline || '')}">`)}
+      ${EJ.ats ? ejF('er-ats', 'Job ID in ' + esc(EJ_ATS_N[EJ.ats.provider]) + ' (optional)', `<span class="ej-atsrow"><input id="er-ats" maxlength="64" value="${esc(r.ats_job_id || '')}" placeholder="${esc(EJ_ATS_JOB[EJ.ats.provider][1])}" autocomplete="off"><button type="button" class="btn ghost" data-empatsjob>Check</button></span><span id="er-atsres" class="ax-desc" role="status"></span>`, 'With an ID, every Caravan application for this role is also sent into ' + esc(EJ_ATS_N[EJ.ats.provider]) + '. ' + esc(EJ_ATS_JOB[EJ.ats.provider][0])) : ''}
       ${ejF('er-desc', 'Description <span class="ax-req">*</span>', `<textarea id="er-desc" rows="8" maxlength="8000">${esc(r.description || '')}</textarea>`, 'What the role is and who you’re looking for.')}
       <fieldset class="ax-f"><legend class="ax-lab"><span>Screening questions (up to 8)</span></legend><small class="ax-desc">Don’t ask about gender, race, religion, age, disability, veteran status or national origin.</small>
         <div id="er-qs">${(r.questions || []).map(qrow).join('')}</div><button type="button" class="btn ghost" data-empqadd>Add a question</button></fieldset>
@@ -38873,12 +38901,38 @@ function empRoleHTML(r) {
       <div class="ax-foot">${r.id && r.status === 'live' ? '<button type="button" class="btn ghost" data-emprole="closed">Close role</button>' : ''}<button type="button" class="btn ghost" data-emprole="draft">Save draft</button>
         <button type="button" class="btn" data-emprole="live"${EJ.emp && EJ.emp.status === 'verified' ? '' : ' disabled title="Available once your company is verified"'}>${r.status === 'live' ? 'Update live role' : 'Publish'}</button></div></form>`;
 }
+// ---- Pass 268: link the employer's own hiring system (Greenhouse, Lever, Ashby) with the employer's own API key ----
+const EJ_ATS_N = { greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby' };
+const EJ_ATS_EMP = { sent: 'In your hiring system', pending: 'Sending…', failed: 'Not sent to hiring system' };
+const EJ_ATS_HOW = {
+  greenhouse: ['Board token', 'The part after boards.greenhouse.io/ in your careers page address.', 'Job Board API key', 'In Greenhouse: Configure → Dev Center → API Credential Management → Create new API key → Job Board API.'],
+  lever: ['Site name', 'The part after jobs.lever.co/ in your careers page address.', 'Postings API key', 'In Lever: Settings → Integrations and API → API Credentials → Postings API (a Super Admin can create it).'],
+  ashby: ['', '', 'API key', 'In Ashby: Admin → Integrations → API Keys. Give it candidatesWrite and job read access.'] };
+const EJ_ATS_JOB = { greenhouse: ['The number at the end of the job’s Greenhouse address, …/jobs/4012345.', 'e.g. 4012345'], lever: ['The long ID at the end of the posting’s jobs.lever.co address.', 'e.g. 5ac21346-8e0c-…'], ashby: ['The job posting ID at the end of its jobs.ashbyhq.com address.', 'e.g. 0c5f…'] };
+function empAtsHTML() {
+  if (!EJ.atsOk) return '<p class="ej-empty">Linking a hiring system isn’t switched on yet. Try again in a little while.</p>';
+  const A = EJ.ats, when = d => d ? new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  const intro = `<p class="ax-desc">Get every Caravan application in the hiring system you already use. Caravan sends it with your own API key, through ${A ? esc(EJ_ATS_N[A.provider]) : 'Greenhouse, Lever or Ashby'}’s official application API, for the roles you link. Applicants also stay here on Caravan.</p>`;
+  if (A && !EJ.atsEdit) return `${intro}<ul class="kit-rows ax-rev"><li><span>System</span><b>${esc(EJ_ATS_N[A.provider])}${A.eu ? ' (EU)' : ''}</b><span></span></li>${A.board ? `<li><span>${esc(EJ_ATS_HOW[A.provider][0])}</span><b>${esc(A.board)}</b><span></span></li>` : ''}
+      <li><span>API key</span><b>Saved, hidden</b><span></span></li><li><span>Linked</span><b>${esc(when(A.connected_at))}</b><span></span></li>${A.last_ok_at ? `<li><span>Last accepted</span><b>${esc(when(A.last_ok_at))}</b><span></span></li>` : ''}</ul>
+    ${A.last_error ? `<p class="ax-warn">Last problem: ${esc(A.last_error)}</p>` : ''}<p id="emp-atsres" class="ax-desc" role="status"></p>
+    <div class="ax-foot ej-left"><button type="button" class="btn" data-empatstest>Check the link</button><button type="button" class="btn ghost" data-empatsedit>Replace key</button><button type="button" class="btn ghost" data-empatsdel>Unlink</button></div>
+    <p class="ax-desc">Next: open a role, add its job ID from ${esc(EJ_ATS_N[A.provider])}, and save. Only roles with an ID are sent.</p>`;
+  const p = (A && A.provider) || EJ.atsPick || 'greenhouse', H = EJ_ATS_HOW[p];
+  return `${intro}<form id="emp-ats" class="ax-form" novalidate autocomplete="off">
+      ${ejF('ea-prov', 'Hiring system', `<select id="ea-prov">${Object.keys(EJ_ATS_N).map(k => `<option value="${k}"${k === p ? ' selected' : ''}>${EJ_ATS_N[k]}</option>`).join('')}</select>`)}
+      ${H[0] ? ejF('ea-board', esc(H[0]), `<input id="ea-board" maxlength="80" value="${esc((A && A.provider === p && A.board) || '')}" autocomplete="off" spellcheck="false">`, esc(H[1])) : ''}
+      ${p === 'lever' ? `<label class="ax-ok"><input type="checkbox" id="ea-eu"${A && A.eu ? ' checked' : ''}> Our Lever account is in the EU region</label>` : ''}
+      ${ejF('ea-key', esc(H[2]), `<input id="ea-key" type="password" maxlength="400" autocomplete="new-password" spellcheck="false">`, esc(H[3]) + ' Caravan stores it encrypted and never shows it again, not even to you.')}
+      <p class="ax-warn" id="ea-bad" role="alert" hidden></p>
+      <div class="ax-foot">${A ? '<button type="button" class="btn ghost" data-empatsedit="0">Cancel</button>' : ''}<button type="submit" class="btn">Save and link</button></div></form>`;
+}
 function empAppsHTML() {
   const A = EJ.apps || [], role = id => (EJ.roles || []).find(r => r.id === id) || {};
   if (!A.length) return '<p class="ej-empty">No applicants yet. Candidates see your live roles in the Caravan Jobs tab.</p>';
   return `<ul class="ej-list">${A.map(a => { const p = a.profile || {}, v = p.visa || {};
     return `<li><span><b>${esc(p.name || 'Applicant')}</b><small>${esc(role(a.job_id).title || '')} · ${esc([p.school, p.degree].filter(Boolean).join(', '))}</small><small>${esc([v.status, v.sponsorNow === 'yes' ? 'needs sponsorship now' : v.sponsorFuture === 'yes' ? 'will need sponsorship later' : v.sponsorNow === 'no' ? 'no sponsorship needed' : ''].filter(Boolean).join(' · '))}</small></span>
-      <i class="ej-pill s-${esc(a.status)}">${esc(EJ_STATUS[a.status])}</i><button type="button" class="sp-link" data-empapp="${esc(a.id)}">Open</button></li>`; }).join('')}</ul>`;
+      <i class="ej-pill s-${esc(a.status)}">${esc(EJ_STATUS[a.status])}</i>${EJ_ATS_EMP[a.ats_status] ? `<i class="ej-ats s-${esc(a.ats_status)}" title="${esc(a.ats_error || '')}">${esc(EJ_ATS_EMP[a.ats_status])}</i>` : ''}<button type="button" class="sp-link" data-empapp="${esc(a.id)}">Open</button></li>`; }).join('')}</ul>`;
 }
 function empAppHTML(a) {
   const p = a.profile || {}, v = p.visa || {}, yn = x => x === 'yes' ? 'Yes' : x === 'no' ? 'No' : '', role = (EJ.roles || []).find(r => r.id === a.job_id) || {};
@@ -38888,6 +38942,7 @@ function empAppHTML(a) {
     <ul class="kit-rows ax-rev">${rows.map(r => `<li><span>${esc(r[0])}</span><b>${/^https:\/\//.test(r[1]) ? `<a href="${esc(r[1])}" target="_blank" rel="noopener">${esc(r[1])}</a>` : esc(r[1])}</b><span></span></li>`).join('')}</ul>
     ${(a.answers || []).length ? `<h3 class="ax-h3">Answers</h3><ul class="ej-ans">${a.answers.map(x => `<li><b>${esc(x.q)}</b><p>${esc(x.a)}</p></li>`).join('')}</ul>` : ''}
     ${a.cover_note ? `<h3 class="ax-h3">Note from ${esc(String(p.name || '').split(' ')[0] || 'the applicant')}</h3><p class="ej-note">${esc(a.cover_note).replace(/\n/g, '<br>')}</p>` : ''}
+    ${a.ats_status === 'sent' ? `<p class="ej-ok">${spSvg('check', 15)}Also in your ${esc(EJ_ATS_N[(EJ.ats || {}).provider] || 'hiring system')}.</p>` : a.ats_status === 'failed' ? `<p class="ax-warn">Not in your ${esc(EJ_ATS_N[(EJ.ats || {}).provider] || 'hiring system')}: ${esc(a.ats_error || 'it was refused')}. The application is still here on Caravan.</p>` : a.ats_status === 'pending' ? `<p class="ax-desc">Sending to your ${esc(EJ_ATS_N[(EJ.ats || {}).provider] || 'hiring system')}…</p>` : ''}
     ${a.resume_path ? `<button type="button" class="btn ghost" data-empcv="${esc(a.id)}">${spSvg('download', 15)}Open resume</button>` : '<p class="ax-desc">No resume attached.</p>'}
     <h3 class="ax-h3">Status</h3><div class="fx-seg ej-stat">${['viewed', 'shortlisted', 'interviewing', 'offer', 'hired', 'not_selected'].map(s => `<button type="button" data-empst="${s}" aria-pressed="${a.status === s}">${EJ_STATUS[s]}</button>`).join('')}</div>
     ${ejF('emp-note', 'Private note (only your team sees this)', `<textarea id="emp-note" rows="3" maxlength="2000">${esc(EJ.notes[a.id] || '')}</textarea>`)}<div class="ax-foot"><button type="button" class="btn ghost" data-empnote>Save note</button></div>
@@ -38910,6 +38965,35 @@ document.addEventListener('submit', async e => {
     if (r.error) throw r.error; EJ.emp = { id: r.data }; await empLoad(); empPaint(); toast('Company account created. The Caravan team will verify it soon.'); }
   catch (x) { fail(ejErr(x)); }
 }, true);
+document.addEventListener('change', e => { if (e.target && e.target.id === 'ea-prov') { EJ.atsPick = e.target.value; const k = document.getElementById('ea-key'), v = k ? k.value : ''; empPaint(); const k2 = document.getElementById('ea-key'); if (k2) k2.value = v; } }, true);   // Pass 268
+document.addEventListener('submit', async e => { const f = e.target; if (!f || f.id !== 'emp-ats') return; e.preventDefault();   // Pass 268
+  const v = id => ((document.getElementById(id) || {}).value || '').trim(), bad = document.getElementById('ea-bad'), b = f.querySelector('[type=submit]'), p = v('ea-prov');
+  const fail = m => { bad.hidden = false; bad.textContent = m; b.disabled = false; b.textContent = 'Save and link'; };
+  let board = v('ea-board').replace(/^https?:\/\/[^/]+\//i, '').split(/[/?#]/)[0];
+  if (p !== 'ashby' && !/^[A-Za-z0-9_-]{1,80}$/.test(board)) return fail('Add your ' + EJ_ATS_HOW[p][0].toLowerCase() + '.');
+  const key = v('ea-key'); if (key.length < 8 || /\s/.test(key)) return fail('Paste the whole API key.');
+  b.disabled = true; b.textContent = 'Saving…';
+  try { const r = await SITE().rpc('employer_ats_connect', { p_employer: EJ.emp.id, p_provider: p, p_board: p === 'ashby' ? null : board, p_key: key, p_eu: !!(document.getElementById('ea-eu') || {}).checked });
+    if (r.error) throw r.error; document.getElementById('ea-key').value = ''; EJ.atsEdit = false; await empLoad(); empPaint(); toast(EJ_ATS_N[p] + ' linked. Checking it now…'); empAtsTest(); }
+  catch (x) { fail(/bad_board/.test(x.message || '') ? 'That ' + EJ_ATS_HOW[p][0].toLowerCase() + ' doesn’t look right.' : /bad_key/.test(x.message || '') ? 'That key doesn’t look right.' : /not_allowed/.test(x.message || '') ? 'Only people on this company account can link it.' : 'Couldn’t save it. Try again.'); }
+}, true);
+async function empAtsTest() { const out = () => document.getElementById('emp-atsres'), say = m => { const o = out(); if (o) o.textContent = m; };
+  say('Checking…'); try { const r = await SITE().functions.invoke('ats-submit', { body: { action: 'test', employer: EJ.emp.id } }); const d = r.data || {};
+    say(d.msg || (d.error === 'not_connected' ? 'Not linked.' : 'Couldn’t check right now.')); await empLoad(); if (EJ.view === 'ats') { empPaint(); say(d.msg || ''); } } catch (x) { say('Couldn’t check right now.'); } }
+document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-empatstest],[data-empatsedit],[data-empatsdel],[data-empatsjob]'); if (!t) return;   // Pass 268
+  e.preventDefault(); e.stopPropagation();
+  if (t.hasAttribute('data-empatstest')) { empAtsTest(); return; }
+  if (t.hasAttribute('data-empatsedit')) { EJ.atsEdit = t.dataset.empatsedit !== '0'; empPaint(); return; }
+  if (t.hasAttribute('data-empatsdel')) { if (t.dataset.armed !== '1') { t.dataset.armed = '1'; t.textContent = 'Tap again to unlink'; setTimeout(() => { if (t.isConnected) { t.dataset.armed = ''; t.textContent = 'Unlink'; } }, 5000); return; }
+    try { const r = await SITE().rpc('employer_ats_disconnect', { p_employer: EJ.emp.id }); if (r.error) throw r.error; await empLoad(); empPaint(); toast('Unlinked. The key is deleted; new applications stay on Caravan only.'); } catch (x) { toast('Couldn’t unlink it right now.'); } return; }
+  if (t.hasAttribute('data-empatsjob')) { const id = ((document.getElementById('er-ats') || {}).value || '').trim(), o = document.getElementById('er-atsres');
+    if (!id) { if (o) o.textContent = 'Add the job ID first.'; return; } if (o) o.textContent = 'Checking…'; t.disabled = true;
+    try { const r = await SITE().functions.invoke('ats-submit', { body: { action: 'job', employer: EJ.emp.id, job_id: id } }); const d = r.data || {};
+      const nq = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), have = new Set([...document.querySelectorAll('#er-qs .ej-ql')].map(i => nq(i.value)));
+      const need = (d.required || []).filter(q => !have.has(nq(q)) && !/linkedin|website|portfolio|github|school|university|college|degree|graduat|location|city|authori[sz]ed|sponsor/i.test(q));
+      if (o) o.textContent = d.ok ? 'Found: ' + (d.title || 'the job') + '.' + (need.length ? ' Add these required questions to this role in Caravan, with the same wording, so applications can be sent: ' + need.slice(0, 6).join('; ') + '.' : ' Ready to receive Caravan applications.') : (d.msg || 'Couldn’t find that job.'); }
+    catch (x) { if (o) o.textContent = 'Couldn’t check right now.'; } t.disabled = false; }
+}, true);
 document.addEventListener('change', async e => { if (e.target && e.target.id === 'emp-sw') { EJ.emp = { id: e.target.value }; EJ.view = 'roles'; await empLoad(); empPaint(); } }, true);
 document.addEventListener('click', async e => {
   const t = e.target.closest && e.target.closest('[data-ejapply],[data-ejmine],[data-empopen],[data-ejx],[data-empview],[data-empnew],[data-empedit],[data-empqadd],[data-empqrm],[data-emprole],[data-empapp],[data-empcv],[data-empst],[data-empnote],[data-empverify],[data-empreject]'); if (!t) return;
@@ -38927,6 +39011,8 @@ document.addEventListener('click', async e => {
   if (t.dataset.emprole) { const st = t.dataset.emprole, R = empReadRole(), bad = document.getElementById('er-bad'), fail = m => { bad.hidden = false; bad.textContent = m; };
     if (st !== 'closed') { if (R.title.length < 3) return fail('Add a job title.'); if (R.description.length < 40) return fail('Add a description (at least a few sentences).'); if (R.pay_min != null && R.pay_max != null && R.pay_max < R.pay_min) return fail('“Pay to” should be more than “Pay from”.'); }
     t.disabled = true;
+    const ae = document.getElementById('er-ats');   // Pass 268
+    if (ae) { const v = ae.value.trim(); if (v && !/^[A-Za-z0-9-]{1,64}$/.test(v)) { ae.focus(); return fail('The job ID can only have letters, numbers and dashes.'); } R.ats_job_id = v || null; }
     try { const sb = SITE(), rec = Object.assign(R, { status: st });
       const r = EJ.edit && EJ.edit.id ? await sb.from('job_posts').update(st === 'closed' ? { status: 'closed' } : rec).eq('id', EJ.edit.id) : await sb.from('job_posts').insert(Object.assign(rec, { employer_id: EJ.emp.id, created_by: S.account.uid }));
       if (r.error) throw r.error; EJ.view = 'roles'; EJ.edit = null; await empLoad(); empPaint();
