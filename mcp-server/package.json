@@ -1,0 +1,19 @@
+{
+  "name": "caravan-mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Caravan Agent MCP server: outreach drafts, reminders, interest profile, proactive recommendations (Pass 273)",
+  "type": "module",
+  "bin": { "caravan-mcp": "dist/src/index.js" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/src/index.js",
+    "test": "tsc -p tsconfig.json && node dist/test/smoke.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@supabase/supabase-js": "^2.45.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": { "typescript": "^5.6.0", "@types/node": "^22.0.0" }
+}

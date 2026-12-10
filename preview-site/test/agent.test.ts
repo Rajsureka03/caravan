@@ -16,7 +16,7 @@ const textStep = (txt: string, seen?: { tools?: string[]; context?: string }): S
 
 describe('contract', () => {
   it('keeps one allow-list and filters unknown tools', () => {
-    expect(TOOL_NAMES.size).toBe(34);   // Dec 2, 2026: + propose_task, checklist, saved places, directions
+    expect(TOOL_NAMES.size).toBe(46);   // Dec 10, 2026 (Pass 274): + 5 handoff tools (Pass 270) + 7 agent-memory tools; Dec 2, 2026: + propose_task, checklist, saved places, directions
     expect(cleanTools(tools).map(t => t.name)).toEqual(['find_events', 'send_message']);
     expect(cleanTools(tools, GUEST_TOOLS).map(t => t.name)).toEqual(['find_events']);
   });

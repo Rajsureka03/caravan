@@ -8676,7 +8676,7 @@ function goingToggle(id) {   // RSVP + tell your connections
   S.notified = S.notified || store.get('notified', {});
   if (S.going[id]) { delete S.going[id]; delete S.notified[id]; evRemind(findEvent(id) || { id }, false); }
   else { S.going[id] = true; S.notified[id] = { to: conns().slice(), at: new Date().toISOString() }; const ev = findEvent(id); if (ev) netNotify(ev); }
-  save(); store.set('notified', S.notified);
+  save(); store.set('notified', S.notified); try { agSig(S.going[id] ? 'rsvp' : 'skip', 'event', id, agFEv(findEvent(id))); } catch (x) {}
   const to = conns().map(firstName);
   return S.going[id] ? 'You’re going!' + (to.length ? ' ' + listNames(to) + (to.length === 1 ? ' gets' : ' get') + ' a heads-up.' : '') : 'Removed from your plans. Your connections won’t see it.';
 }
@@ -10200,6 +10200,7 @@ function bnItems() {
     out.push({ id: 'sr:' + n + ':' + at, kind: 'connect', title: bnName(n) + ' · no reply yet', cue: bnAgo(at), at, now: false, actions: [{ id: 'hi', label: 'Say hi', attr: `data-dm="${esc(n)}"` }] }); }); } catch (x) {}
   bnOrigItems(out);   // Pass 241: new Originals episodes
   bnMarketItems(out);   // Pass 238: offers, counters, price drops
+  try { bnAgentItems(out); } catch (x) {}   // Pass 274: agent reminders (job / event / outreach follow-ups)
   // confirmations (registered, applied)
   (CV.notes || []).filter(n => n.type === 'event_registered' || n.type === 'job_applied').slice(0, 10).forEach(n => { const p = n.payload || {}, ev = n.type === 'event_registered';
     out.push({ id: 'cv:' + n.id, kind: 'confirmation', srvRead: !!n.read, nid: n.id, title: (ev ? 'Registered · ' : 'Applied · ') + bnShort(p.title || '', 28), cue: bnAgo(Date.parse(n.created_at)), at: Date.parse(n.created_at), now: false,
@@ -10826,7 +10827,7 @@ function jbsDeck() {   // the current filters (search, type, visa, pay) on Disco
   const sv = jbsStore(), A = axApps(), v0 = JB3.view; JB3.view = 'discover'; let L; try { L = jb3List(); } finally { JB3.view = v0; }
   return L.filter(j => { const k = jobKey(j); return !sv.d[k] && !A[k]; });
 }
-function jbsLog(j, ev) { try { if (!memberUid()) return; SITE().rpc('feed_log_interaction', { p_item: 'job:' + jobKey(j), p_action: ev === 'job_swiped_right' ? 'like' : ev === 'job_swiped_left' ? 'dismiss' : 'view', p_dwell: null, p_topic: ev }).then(() => {}, () => {}); } catch (x) {} }
+function jbsLog(j, ev) { try { if (typeof agSig === 'function') agSig(ev === 'job_swiped_right' ? 'save' : ev === 'job_swiped_left' ? 'skip' : /outreach/.test(ev) ? 'draft' : 'view', 'job', jobKey(j), agFJob(j)); } catch (x) {} try { if (!memberUid()) return; SITE().rpc('feed_log_interaction', { p_item: 'job:' + jobKey(j), p_action: ev === 'job_swiped_right' ? 'like' : ev === 'job_swiped_left' ? 'dismiss' : 'view', p_dwell: null, p_topic: ev }).then(() => {}, () => {}); } catch (x) {} }
 function jbsHi(j) {   // up to 4 highlights: the posting's own bullets once loaded, otherwise Caravan's facts
   const d = JB3.jd[jobKey(j)], li = d && d.ok ? (d.blocks || []).filter(b => b.t === 'li' && b.x && b.x.length > 12).map(b => b.x) : [];
   if (li.length) return li.slice(0, 4).map(x => x.length > 120 ? x.slice(0, 117).replace(/\s+\S*$/, '') + '…' : x);
@@ -11090,6 +11091,7 @@ function roOpen(j, opener) {
       <textarea id="ro-msg" rows="5" aria-label="Your message" aria-describedby="ro-n"></textarea>
       <div class="ro-meta"><small id="ro-n" class="ro-dim"></small><button type="button" class="ro-regen" data-roregen hidden>Regenerate tailored draft</button></div>
       <button type="button" class="ro-go" data-rogo>Copy & open LinkedIn</button>
+      <button type="button" class="ro-sent" data-rosent hidden>I sent it on LinkedIn</button>
       ${w.co || w.ti ? '' : '<a class="ro-wo" href="#profile" data-rowo>Add where you work for a more personal draft</a>'}
       <p id="ro-cv" hidden></p></div>`, opener);
   const ta = M.el.querySelector('#ro-msg'), nm = M.el.querySelector('#ro-name');
@@ -11109,7 +11111,11 @@ function roOpen(j, opener) {
     let ok = true; try { navigator.clipboard.writeText(v).catch(() => {}); } catch (x) { ok = false; }
     window.open(roLiUrl(RO.j, RO.to, nm.value.trim()), '_blank', 'noopener');
     t.dataset.done = '1'; t.textContent = ok ? 'Copied ✓ Paste it on LinkedIn' : 'LinkedIn opened. Copy the message from the box';
+    { const sb2 = M.el.querySelector('[data-rosent]'); if (sb2 && typeof agOn === 'function' && agOn()) sb2.hidden = false; }   // Pass 274
     try { jbsLog(RO.j, RO.to === 'hiring_manager' ? 'job_outreach_hm' : 'job_outreach_conn'); } catch (x) {} });
+  M.el.querySelector('[data-rosent]').addEventListener('click', ev => { const who = nm.value.trim();   // Pass 274: the member pressed Send on LinkedIn
+    agOutreachSent({ entity_type: 'job', entity_id: k, target_name: who || (RO.to === 'hiring_manager' ? 'Hiring manager' : 'LinkedIn connection'), target_position: RO.to === 'hiring_manager' ? 'Hiring manager' : undefined,
+      company: j.company || undefined, role_title: j.title || undefined, target_url: roLiUrl(RO.j, RO.to, who), draft: ta.value.trim(), note_type: RO.to === 'hiring_manager' ? 'invite' : 'message' }, ev.currentTarget); });
   roPaint(); if (me) roLoadLeads();
   setTimeout(() => { (nm.value ? ta : nm).focus(); }, 30);
 }
@@ -11263,11 +11269,17 @@ function liOutreach(j, opener) {
     M.el.querySelector('[data-lifu]').value = o.fuD || ''; M.el.querySelectorAll('[data-litone]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.litone === st.tone))); };
   ta.addEventListener('input', () => { st.dirty = true; });
   M.el.addEventListener('change', e => { if (e.target.name === 'li-c') { st.i = +e.target.value; st.dirty = false; const c = R[st.i]; liPutOut(k, { who: c.f + ' ' + c.l, pos: c.pos }); paint(); }
-    if (e.target.matches('[data-lifu]')) { const d = +e.target.value || 0; liPutOut(k, { fuD: e.target.value, fu: d ? new Date(Date.now() + d * 864e5).toISOString() : null, st: 'sent' }); toast(d ? 'We’ll remind you in ' + (d === 7 ? 'a week' : d + ' days') + '.' : 'No reminder.'); paint(); } });
+    if (e.target.matches('[data-lifu]')) { const d = +e.target.value || 0; liPutOut(k, { fuD: e.target.value, fu: d ? new Date(Date.now() + d * 864e5).toISOString() : null, st: 'sent' }); toast(d ? 'We’ll remind you in ' + (d === 7 ? 'a week' : d + ' days') + '.' : 'No reminder.'); paint();
+      if (st.agOid && typeof agm === 'function') agm('list_due_reminders', { within_hours: 720, limit: 100 }).then(r => { const x = (r.reminders || []).find(y => y.kind === 'outreach' && y.ref_id === st.agOid); if (!x) return;   // Pass 274: move or drop the bell reminder too
+        return agm('snooze_or_complete_reminder', d ? { reminder_id: x.id, action: 'snooze', snooze_hours: d * 24 } : { reminder_id: x.id, action: 'dismiss' }); }).catch(() => {}); } });
   M.el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.litone) { st.tone = st.tone === b.dataset.litone ? 'default' : b.dataset.litone; st.dirty = false; paint(); return; }
     if (b.hasAttribute('data-linext')) { st.i = (st.i + 1) % R.length; st.dirty = false; const r = M.el.querySelector(`input[name="li-c"][value="${st.i}"]`); if (r) { r.checked = true; const d = r.closest('details'); if (d) d.open = true; } const c = R[st.i]; liPutOut(k, { who: c.f + ' ' + c.l, pos: c.pos }); paint(); return; }
-    if (b.hasAttribute('data-lisent')) { liPutOut(k, { st: 'sent' }); toast('Nice. Set a follow-up reminder if you like.'); paint(); return; }
+    if (b.hasAttribute('data-lisent')) { liPutOut(k, { st: 'sent' }); paint();
+      if (typeof agOn === 'function' && agOn()) { const c = R[st.i] || null, o = liOut()[k] || {};   // Pass 274: logged with the daily cap + a follow-up reminder in 5 days
+        agOutreachSent({ entity_type: 'job', entity_id: k, target_name: (c ? c.f + ' ' + c.l : o.who) || 'Hiring manager', target_position: (c ? c.pos : o.pos) || undefined, company: j.company || undefined, role_title: j.title || undefined,
+          target_url: c && /^https:\/\//.test(c.url || '') ? c.url : undefined, draft: ta.value.trim().slice(0, 1000), note_type: 'message' }, b).then(out => { if (out) { st.agOid = out.id; const s2 = M.el.querySelector('[data-lifu]'); if (s2) s2.value = ''; } }); }
+      else toast('Nice. Set a follow-up reminder if you like.'); return; }
     if (b.hasAttribute('data-ligo')) { const v = ta.value.trim(); if (!v) { ta.focus(); return; } const c = R[st.i] || null;
       let ok = true; try { navigator.clipboard.writeText(v).catch(() => {}); } catch (x) { ok = false; }
       const yc = j.source === 'YC' || /startup/i.test(j.type || '');
@@ -12233,10 +12245,10 @@ async function cbAsk(userText) {
   CB.busy = true; CB.status = 'Working on it…'; CB.refs = {}; CB.acts = []; CB.nav = null; CB.after = null; cbRender();
   const hist = CB.turns.slice(-8).map(t => t.role === 'user' ? { role: 'user', content: t.content } : { role: 'assistant', content: JSON.stringify({ reply: t.reply, show: (t.cards || []).map(c => c.t) }) });
   const msgs = [{ role: 'user', content: cbIntro() }].concat(hist.length && hist[0].role === 'assistant' ? hist.slice(1) : hist);
-  const label = { prepare_listing: 'Getting your listing ready…', prepare_sublease: 'Getting your sublease ready…', prepare_event: 'Getting your event ready…', plan_food: 'Finding food that fits…', finish_onboarding: 'Saving your setup…', propose_task: 'Thinking…', list_checklist: 'Checking your checklist…', add_checklist_item: 'Adding it to your checklist…', complete_checklist_item: 'Updating your checklist…', save_place: 'Saving the place…', list_saved_places: 'Checking your saved places…', get_directions: 'Getting directions…', find_events: 'Looking through events…', find_jobs: 'Checking sponsored jobs…', find_listings: 'Searching the marketplace…', find_places: 'Finding places to eat…', find_people: 'Looking for people…',
+  const label = { recommend_for_me: 'Picking for you…', get_interest_profile: 'Checking what Caravan learned…', update_interest_controls: 'Updating your settings…', list_due_reminders: 'Checking your reminders…', create_reminder: 'Setting a reminder…', snooze_or_complete_reminder: 'Updating the reminder…', prepare_outreach: 'Drafting your note…', prepare_listing: 'Getting your listing ready…', prepare_sublease: 'Getting your sublease ready…', prepare_event: 'Getting your event ready…', plan_food: 'Finding food that fits…', finish_onboarding: 'Saving your setup…', propose_task: 'Thinking…', list_checklist: 'Checking your checklist…', add_checklist_item: 'Adding it to your checklist…', complete_checklist_item: 'Updating your checklist…', save_place: 'Saving the place…', list_saved_places: 'Checking your saved places…', get_directions: 'Getting directions…', find_events: 'Looking through events…', find_jobs: 'Checking sponsored jobs…', find_listings: 'Searching the marketplace…', find_places: 'Finding places to eat…', find_people: 'Looking for people…',
     find_services: 'Looking for help nearby…', find_recommended_service_provider: 'Finding who your circle recommends…', request_service: 'Sending your request…', send_message: 'Sending your message…', request_meetup: 'Sending the meetup request…', connect_with: 'Sending a connection request…', rsvp_event: 'Adding it to your plans…', open_page: 'Opening it…',
     register_event: 'Opening the sign-up form…', create_listing: 'Creating your listing…', ask_team: 'Sending it to the Caravan team…', invite_to_event: 'Sending the invite…', apply_job: 'Starting your application…', add_resume: 'Getting the upload ready…', find_strong_jobs: 'Matching your resume to jobs…', tailor_resume: 'Tailoring your resume…', mark_job_applied: 'Updating My jobs…', update_job_stage: 'Updating your application…', find_posts: 'Looking through your feed…', save_post: 'Saving it…', send_photo: 'Sending the photo…', share_post: 'Opening Share…' };
-  const tools = cbFzWrap(cbDirTools(cbTools().concat(cbActionTools(), [cbProposeTool()], p55Tools(), typeof hoTools === 'function' ? hoTools() : []))).map(t => Object.assign({}, t, { execute(i) { CB.status = label[t.name]; cbRender(); return t.execute(i || {}); } }));
+  const tools = cbFzWrap(cbDirTools(cbTools().concat(cbActionTools(), [cbProposeTool()], p55Tools(), typeof hoTools === 'function' ? hoTools() : [], typeof agTools === 'function' ? agTools() : []))).map(t => Object.assign({}, t, { execute(i) { CB.status = label[t.name]; cbRender(); return t.execute(i || {}); } }));
   CB.ctl = new AbortController();
   try { if (sample) await cbRun(sample, msgs, tools, userText); else if (AG() && !CB.agOff) await cbRunAgent(hist, tools, userText); else if (ckCfg() && !CK.off) await cbRunCopilotOrServer(hist, tools); else await cbRunServer(hist, tools); }
   finally { CB.pendingGo = null; if (CB.queue && !CB.busy) { const q = CB.queue; CB.queue = null; cbAsk(q); } }
@@ -16529,7 +16541,7 @@ function pfLayout() {
   const reach = document.createElement('div'); reach.className = 'pf-reach'; reach.setAttribute('aria-label', 'Phone and invites'); reach.setAttribute('role', 'group');
   [$('#nt-pf'), $('#msgi-sec')].forEach(n => { if (n) reach.appendChild(n); }); pProf.appendChild(reach); { const iv = $('#invite'); if (iv) iv.classList.add('pf-gone'); }   // Pass 231: invites moved to Settings › Invitations
   // Settings: appearance, feed, alerts, event accounts (Eventbrite, campus feeds, Meetup & Campus Labs), account
-  pSet.insertAdjacentHTML('beforeend', cmSec() + ivSec() + fxnSec()); setTimeout(cmLoad, 0);   // Pass 231: Communication + Invitations first
+  pSet.insertAdjacentHTML('beforeend', cmSec() + ivSec() + fxnSec() + (typeof agSec === 'function' ? agSec() : '')); setTimeout(cmLoad, 0);   // Pass 231: Communication + Invitations first
   [$('.prof-theme'), $('.cf-prof'), $('#al-card'), $('#er-sec'), $('#pk-sec'), $('.sp-prof-acct')].forEach(n => { if (n) pSet.appendChild(n); });   // Pass 221: Face ID sign-in lives in Settings only
   // University (last)
   Object.assign(PFU, { editing: false, q: '', hits: [], act: -1, pick: null }); pUni.insertAdjacentHTML('beforeend', pfUniSec());
@@ -19371,7 +19383,7 @@ function cvJobStrip(j) {   // top of the role brief once applied
 async function cvNotesLoad(force) {
   const sb = typeof SITE === 'function' ? SITE() : null; if (!sb || !memberUid()) return;
   if (!force && Date.now() - CV.notesAt < 90e3) return; CV.notesAt = Date.now();
-  try { const r = await sb.from('system_notifications').select('id,type,payload,read,created_at').in('type', ['event_registered', 'job_applied', 'price_drop', 'bid', 'counter', 'offer_accepted', 'offer_declined', 'original_new']).order('created_at', { ascending: false }).limit(20);
+  try { const r = await sb.from('system_notifications').select('id,type,payload,read,created_at').in('type', ['event_registered', 'job_applied', 'price_drop', 'bid', 'counter', 'offer_accepted', 'offer_declined', 'original_new', 'agent_reminder']).order('created_at', { ascending: false }).limit(20);
     if (!r.error) { CV.notes = r.data || []; const b = document.querySelector('[data-bell]'); if (b && !document.getElementById('bellp')) { const n = bellNew(), sp = b.classList.contains('sp-ib'); let bd = b.querySelector('.badge, .sp-badge'); if (n && !bd) { bd = document.createElement('span'); bd.className = sp ? 'sp-badge num' : 'badge'; b.appendChild(bd); } if (bd) { if (n) bd.textContent = n; else bd.remove(); } b.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' new' : '')); } bnBadge(); } } catch (x) {}
 }
 const cvUnread = () => (CV.notes || []).filter(n => !n.read).length;
@@ -20694,7 +20706,7 @@ async function jb3Mark(j) {   // Pass 223: saved to the member's account first; 
   try { res = await cvJobTrack(j, on); }
   catch (x) { toast(on ? 'Couldn’t save that you applied. Check your connection and try again. Nothing was changed.' : 'Couldn’t update it right now. Try again.'); return; }
   finally { delete CV.busyJob[k]; document.querySelectorAll('[data-jb3mark]').forEach(b => { b.disabled = false; b.removeAttribute('aria-busy'); }); }
-  if (on) { A[k] = Object.assign({}, A[k], { st: 'submitted', ext: A[k] && A[k].ext || 'portal', at: res.at || new Date().toISOString(), title: j.title, company: j.company, ref: res.ref || null, srv: !res.local });
+  if (on) { try { agSig('apply', 'job', k, agFJob(j)); } catch (x) {} A[k] = Object.assign({}, A[k], { st: 'submitted', ext: A[k] && A[k].ext || 'portal', at: res.at || new Date().toISOString(), title: j.title, company: j.company, ref: res.ref || null, srv: !res.local });
     const t = JB3.tok[k]; if (t && typeof xaRpc === 'function') xaRpc('apply_session_mark', { p_token: t, p_event: 'check_in' }).catch(() => {});
     else if (typeof XA !== 'undefined' && XA.open[k] && typeof xaRpc === 'function') xaRpc('apply_session_mark_id', { p_id: XA.open[k].id, p_event: 'check_in' }).catch(() => {});
     toast(res.local ? 'Marked as applied on this device.' : 'Marked applied · ' + j.title + (res.ref ? ' · Reference ' + res.ref : '') + '. Look for ' + (j.company || 'the employer') + '’s own confirmation email: that’s the proof it arrived.'); try { cvNotesLoad(true); } catch (x) {} }
@@ -20732,7 +20744,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.jb3view) { JB3.view = t.dataset.jb3view; store.set('jb3View', JB3.view); JB3.n = 80; document.querySelectorAll('[data-jb3view]').forEach(b => b.setAttribute('aria-selected', String(b === t))); jb3PaintList(); }
   else if (t.dataset.jb3mode) { JB3.mode = t.dataset.jb3mode; JB3.theatre = false; if (JB3.mode === 'portal' && j) jb3Progress(j); jb3PaintPane(); }
   else if (t.hasAttribute('data-jb3apply')) { if (!j) return; jbmOpen(JB3.sel, t); }   // Pass 119: the application window
-  else if (t.hasAttribute('data-jb3save')) { if (!j) return; const sv = jb3Saved(), k = jobKey(j); if (sv[k]) delete sv[k]; else sv[k] = Date.now(); try { save(); } catch (x) {} const on = !!sv[k]; t.setAttribute('aria-pressed', on); t.innerHTML = spSvg('bookmark', 16) + (on ? 'Saved' : 'Save'); jb3Counts(); if (JB3.view === 'saved') jb3PaintList(); }
+  else if (t.hasAttribute('data-jb3save')) { if (!j) return; const sv = jb3Saved(), k = jobKey(j); if (sv[k]) delete sv[k]; else sv[k] = Date.now(); try { save(); } catch (x) {} const on = !!sv[k]; try { agSig(on ? 'save' : 'unsave', 'job', k, agFJob(j)); } catch (x) {} t.setAttribute('aria-pressed', on); t.innerHTML = spSvg('bookmark', 16) + (on ? 'Saved' : 'Save'); jb3Counts(); if (JB3.view === 'saved') jb3PaintList(); }
   else if (t.dataset.jb3copy) { const v = t.dataset.jb3copy; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => { t.classList.add('copied'); setTimeout(() => t.classList.remove('copied'), 1200); toast('Copied ' + v); }).catch(() => toast(v)); }
   else if (t.hasAttribute('data-jb3kitadd')) { if (typeof rsOpen === 'function') rsOpen(t, () => jb3PaintPane()); }
   else if (t.hasAttribute('data-jb3mark')) { if (j) jb3Mark(j); }
@@ -22155,7 +22167,7 @@ function fxView() {
   if (FX.tab === 'discover') { setTimeout(dfdMount, 0); return `<div class="sp-view spf fx fx-disc"><div class="sp-scroll spf-scroll"><div class="disc-wrap">${feedLangBar()}<div class="fx-tabrow">${tabs}</div><div id="og-shelf">${typeof origShelf === 'function' ? origShelf() : ''}</div>${discView()}</div></div></div>`; }   // Pass 157 → Pass 200
   return `<div class="sp-view spf fx"><div class="sp-scroll spf-scroll"><div class="fx-col">
     ${feedLangBar()}<div class="fx-tabrow">${tabs}</div>
-    ${FX.tab === 'foryou' ? `<div id="og-shelf">${typeof origShelf === 'function' ? origShelf() : ''}</div><div class="fx-streams" role="group" aria-label="Show in For You">${[['mix', 'Mix'], ['students', 'Students'], ['clubs', 'Clubs'], ['campus', 'Campus'], ['curated', 'Curated'], ['series', 'Series']].map(c => `<button type="button" data-fxstream="${c[0]}" aria-pressed="${fxpGet().s === c[0]}">${c[1]}</button>`).join('')}</div>` : ''}<div id="fx-pulse">${fxPulse()}</div>
+    ${FX.tab === 'foryou' ? (typeof agBriefHtml === 'function' ? agBriefHtml() : '') : ''}${FX.tab === 'foryou' ? `<div id="og-shelf">${typeof origShelf === 'function' ? origShelf() : ''}</div><div class="fx-streams" role="group" aria-label="Show in For You">${[['mix', 'Mix'], ['students', 'Students'], ['clubs', 'Clubs'], ['campus', 'Campus'], ['curated', 'Curated'], ['series', 'Series']].map(c => `<button type="button" data-fxstream="${c[0]}" aria-pressed="${fxpGet().s === c[0]}">${c[1]}</button>`).join('')}</div>` : ''}<div id="fx-pulse">${fxPulse()}</div>
     <div id="fx-strip">${fxStrip()}</div>
     <div class="fx-filters" role="group" aria-label="Filter the feed">
       <span class="fx-mseg" role="group" aria-label="Post type">${[['all', 'All', 'layout-grid'], ['image', 'Photos', 'image'], ['video', 'Videos', 'video']].map(t => `<button type="button" data-fxmedia="${t[0]}" aria-pressed="${FX.media === t[0]}">${t[1]}</button>`).join('')}</span><span class="fx-sep" aria-hidden="true"></span>
@@ -22880,6 +22892,200 @@ function hoTools() {
         return { saved, still_needed: needSchool ? ['pick the school from the list'] : [], note: st.origin ? 'Home country is set in Profile; tell them to confirm it there if it is not shown.' : '' }; } } ];
 }
 
+// ===== Pass 274 (Dec 10, 2026, Raj): Caravan Agent memory, live =====
+// MCP tools over /api/agent-mcp (mcp-server/, the member's own token), behaviour signals, "Picked for you" once a day,
+// reminders in the bell, "I sent it" for LinkedIn outreach, and Settings › What Caravan learned. Nothing is sent to
+// LinkedIn by Caravan: the member opens LinkedIn and presses Send; "I sent it" logs it (daily cap) and schedules the follow-up.
+const AGM = { id: 0, q: [], t: 0, st: null, stAt: 0, brief: null, busy: false, prof: null };
+const agOn = () => !!(S.account && S.loggedIn && typeof SITE === 'function' && SITE() && memberUid());
+const agSponsor = () => { try { const p = resumeOf() && resumeOf().profile; return !!(p && p.needsSponsorship === 'yes'); } catch (x) { return false; } };
+async function agm(name, args) {   // one MCP tools/call (stateless, JSON response)
+  if (!agOn() || !SRV()) throw { code: 'sign_in' };
+  const r = await fetch('/api/agent-mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream',
+    'x-caravan-needs-sponsor': agSponsor() ? '1' : '0', 'x-caravan-first-name': String((S.account && S.account.name) || '').split(' ')[0].slice(0, 40) },
+    body: JSON.stringify({ jsonrpc: '2.0', id: ++AGM.id, method: 'tools/call', params: { name, arguments: args || {} } }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw { code: (j.error && (j.error.code || j.error.message)) || r.status, message: j.error && j.error.message };
+  const res = j.result || {}; if (res.isError) throw { code: 'tool', message: (res.content && res.content[0] && res.content[0].text) || 'Couldn’t do that.' };
+  return res.structuredContent || {};
+}
+async function agSettings(force) {   // cached: learning paused? muted?
+  if (!agOn()) return null; if (AGM.st && !force && Date.now() - AGM.stAt < 10 * 60e3) return AGM.st;
+  try { const r = await SITE().from('agent_settings').select('*').maybeSingle(); AGM.st = (r && r.data) || {}; AGM.stAt = Date.now(); } catch (x) { AGM.st = AGM.st || {}; }
+  return AGM.st;
+}
+const agTags = a => [...new Set((a || []).filter(Boolean).map(t => String(t).toLowerCase().slice(0, 40)))].slice(0, 12);
+const agFJob = j => j ? { tags: agTags([j.cat, j.type, j.workplace]), company: j.company || undefined, cat: j.cat || undefined, format: j.workplace || undefined } : {};
+const agFEv = e => e ? { tags: agTags(e.tags || []), format: e.online ? 'online' : 'in person' } : {};
+function agSig(kind, type, id, features) {   // batched, fire-and-forget; skipped while the member has paused learning
+  if (!agOn() || !id) return; AGM.q.push({ kind, entity_type: type, entity_id: String(id).slice(0, 200), features: features || {} });
+  clearTimeout(AGM.t); AGM.t = setTimeout(agFlush, 2500);
+}
+async function agFlush() { const b = AGM.q.splice(0, 50); if (!b.length || !agOn()) return; const st = await agSettings(); if (st && st.learning_paused) return;
+  try { await SITE().from('agent_signals').insert(b); } catch (x) {} }
+addEventListener('pagehide', () => { try { agFlush(); } catch (x) {} });
+
+// ---- candidates the app can see: recent jobs + events in the next 2 weeks ----
+function agCands() {
+  const out = [], now = Date.now();
+  try { (DATA.jobs || []).slice().sort((a, b) => String(b.posted || '').localeCompare(String(a.posted || ''))).slice(0, 220).forEach(j => out.push({ type: 'job', id: jobKey(j), title: String(j.title || '').slice(0, 300),
+    subtitle: [j.company, j.loc, j.type].filter(Boolean).join(' · ').slice(0, 300), when: j.posted || undefined, sponsorship: j.ev === 'says' ? 'says' : j.filings > 0 ? 'history' : 'none', features: agFJob(j) })); } catch (x) {}
+  try { const EV = evGroups(), seen = new Set(); Object.keys(EV).forEach(r => (EV[r] || []).forEach(e => { if (!e || seen.has(e.id) || !e.start) return; const t = Date.parse(e.start); if (!(t > now && t < now + 14 * 864e5)) return; seen.add(e.id);
+    out.push({ type: 'event', id: String(e.id).slice(0, 200), title: String(e.title || '').slice(0, 300), subtitle: [new Date(e.start).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), e.host].filter(Boolean).join(' · ').slice(0, 300), when: e.start, features: agFEv(e) }); })); } catch (x) {}
+  return out.slice(0, 400);
+}
+// ---- "Picked for you": once a day, unprompted (respects mute + quiet hours server-side) ----
+const agDay = () => new Date().toLocaleDateString('en-CA');
+function agBriefHtml() {
+  if (!agOn()) return ''; const b = store.get('agBrief', null);
+  if (!b || b.day !== agDay() || b.uid !== memberUid()) { setTimeout(agBriefLoad, 400); return '<div id="agb"></div>'; }
+  const L = (b.items || []).filter(x => !(b.gone || {})[x.recommendation_id]); if (!L.length) return '<div id="agb"></div>';
+  return `<section id="agb" class="agb" aria-labelledby="agb-h"><div class="agb-hd"><h2 id="agb-h">Picked for you today</h2><a class="agb-why" href="#profile" data-aglearn>Why these?</a></div>
+    <ul class="agb-list">${L.slice(0, 4).map(x => `<li class="agb-it"><span class="agb-k">${spSvg(x.type === 'event' ? 'calendar' : 'briefcase', 14)}${x.type === 'event' ? 'Event' : 'Job'}</span>
+      <b class="agb-t">${esc(x.title)}</b><span class="agb-s">${esc(x.subtitle || '')}</span><span class="agb-w">${esc(x.why || '')}</span>
+      <span class="agb-acts"><button type="button" class="agb-open" data-agbopen="${esc(x.recommendation_id)}">Open</button><button type="button" class="agb-no" data-agbno="${esc(x.recommendation_id)}" aria-label="Not for me: ${esc(x.title)}">Not for me</button></span></li>`).join('')}</ul></section>`;
+}
+async function agBriefLoad() {
+  if (AGM.busy || !agOn()) return; const b0 = store.get('agBrief', null); if (b0 && b0.day === agDay() && b0.uid === memberUid()) return;
+  AGM.busy = true;
+  try { const r = await agm('generate_proactive_recommendations', { types: ['job', 'event'], per_type: 2, unprompted: true, candidates: agCands() });
+    store.set('agBrief', { day: agDay(), uid: memberUid(), items: r.items || [], skipped: r.skipped || '', gone: {} }); }
+  catch (x) { store.set('agBrief', { day: agDay(), uid: memberUid(), items: [], err: String(x && x.code || 'err'), gone: {} }); }
+  finally { AGM.busy = false; }
+  const el = document.getElementById('agb'); if (el) el.outerHTML = agBriefHtml();
+}
+function agBriefFind(rid) { const b = store.get('agBrief', null); return b && (b.items || []).find(x => x.recommendation_id === rid); }
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-agbopen],[data-agbno],[data-aglearn]'); if (!t) return;
+  if (t.hasAttribute('data-aglearn')) { store.set('agLearnOpen', true); return; }
+  e.preventDefault(); const rid = t.dataset.agbopen || t.dataset.agbno, x = agBriefFind(rid); if (!x) return;
+  if (t.dataset.agbno) { const b = store.get('agBrief', {}); b.gone = Object.assign({}, b.gone, { [rid]: 1 }); store.set('agBrief', b);
+    agm('record_user_signal', { kind: 'dismiss', entity_type: x.type, entity_id: x.id, features: {}, recommendation_id: rid }).catch(() => {});
+    const li = t.closest('.agb-it'); if (li) li.remove(); toast('Got it. Fewer picks like that.'); const el = document.getElementById('agb'); if (el && !el.querySelector('.agb-it')) el.outerHTML = '<div id="agb"></div>'; return; }
+  agm('record_user_signal', { kind: 'view', entity_type: x.type, entity_id: x.id, features: {}, recommendation_id: rid }).catch(() => {});
+  if (x.type === 'job') { const i = (DATA.jobs || []).findIndex(j => jobKey(j) === x.id); if (i >= 0) { jbmOpen(i, t); return; } location.hash = '#jobs'; return; }
+  try { evdOpen('event|' + x.id, t); } catch (y) { location.hash = '#events'; }
+});
+
+// ---- reminders in the bell (agent_due_sweep writes system_notifications type 'agent_reminder') ----
+function bnAgentItems(out) {
+  (CV.notes || []).filter(n => n.type === 'agent_reminder' && !n.read).slice(0, 6).forEach(n => { const p = n.payload || {};
+    out.push({ id: 'agr:' + n.id, kind: 'reminder', srvRead: !!n.read, nid: n.id, title: bnShort(p.title || 'Reminder', 40), cue: bnAgo(Date.parse(n.created_at)), at: Date.parse(n.created_at), now: true,
+      actions: [{ id: 'done', label: 'Done', attr: `data-agrdone="${esc(p.reminder_id || '')}" data-agrn="${esc(n.id)}"` }, { id: 'snz', label: 'Tomorrow', attr: `data-agrsnz="${esc(p.reminder_id || '')}" data-agrn="${esc(n.id)}"` }] }); });
+}
+document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-agrdone],[data-agrsnz]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+  const id = t.dataset.agrdone || t.dataset.agrsnz, nid = t.dataset.agrn; t.disabled = true;
+  try { await agm('snooze_or_complete_reminder', t.dataset.agrdone ? { reminder_id: id, action: 'done' } : { reminder_id: id, action: 'snooze', snooze_hours: 24 });
+    if (nid) await SITE().from('system_notifications').update({ read: true }).eq('id', nid); CV.notes = (CV.notes || []).filter(n => n.id !== nid);
+    toast(t.dataset.agrdone ? 'Done.' : 'Caravan will remind you tomorrow.'); const li = t.closest('li'); if (li) li.remove(); }
+  catch (x) { t.disabled = false; toast('Couldn’t update the reminder. Try again.'); } }, true);
+
+// ---- outreach: "I sent it" (the member pressed Send on LinkedIn themselves) ----
+async function agOutreachSent(o, btn) {   // o: { entity_type, entity_id, target_name, company, role_title, target_url, draft, note_type }
+  btn.disabled = true; const label = btn.textContent;
+  try { const p = await agm('prepare_outreach', Object.assign({ channel: 'linkedin', follow_up_days: 5 }, o));
+    const r = await agm('log_outreach_status', { outreach_id: p.outreach.id, action: 'confirmed_sent' });
+    if (r.ok === false) { toast(r.message || 'You’ve reached today’s LinkedIn limit. Caravan kept the draft.'); btn.disabled = false; return; }
+    const fu = r.outreach && r.outreach.follow_up_at ? new Date(r.outreach.follow_up_at).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+    btn.textContent = 'Logged ✓'; toast('Logged. Caravan will remind you to follow up' + (fu ? ' on ' + fu : '') + '. Change it below if you like.'); return r.outreach; }
+  catch (x) { btn.disabled = false; btn.textContent = label; toast(x && x.code === 'tool' ? x.message : 'Couldn’t log that. Try again.'); }
+}
+function agOutreachDrawer(out, ui) {   // opened by the agent's prepare_outreach: note pre-filled, member opens LinkedIn and sends
+  const pf = (ui && ui.prefill) || {};
+  const M = rsvShell('fx-sheet ro-sheet ro-min ago-sheet', 'ago-h', `<h2 id="ago-h" class="fx-h2">Message ${esc(pf.to || out.target_name || '')}</h2><button type="button" class="fx-x" data-rsvx aria-label="Close">${spSvg('x', 18)}</button>
+    <div class="rsv-body ro-b"><textarea id="ago-msg" rows="5" aria-label="Your note" aria-describedby="ago-n">${esc(pf.note || out.draft || '')}</textarea>
+      <div class="ro-meta"><small id="ago-n" class="ro-dim">${(pf.note || '').length}/${pf.limit || 200} characters</small></div>
+      <button type="button" class="ro-go" data-agogo>${out.target_url ? 'Copy & open LinkedIn' : 'Copy note'}</button>
+      <button type="button" class="ro-sent" data-agosent hidden>I sent it on LinkedIn</button>
+      <p class="ro-dim">Caravan never sends for you. Paste the note on LinkedIn and press Send yourself, then tap “I sent it”.</p></div>`);
+  const ta = M.el.querySelector('#ago-msg'), n = M.el.querySelector('#ago-n');
+  ta.addEventListener('input', () => { n.textContent = ta.value.trim().length + '/' + (pf.limit || 200) + ' characters'; n.classList.toggle('over', ta.value.trim().length > (pf.limit || 200)); });
+  M.el.querySelector('[data-agogo]').addEventListener('click', ev => { const v = ta.value.trim(); if (!v) return; try { navigator.clipboard.writeText(v).catch(() => {}); } catch (x) {}
+    if (out.target_url) window.open(out.target_url, '_blank', 'noopener'); agm('log_outreach_status', { outreach_id: out.id, action: 'opened' }).catch(() => {});
+    ev.currentTarget.textContent = 'Copied ✓ Paste it on LinkedIn'; M.el.querySelector('[data-agosent]').hidden = false; });
+  M.el.querySelector('[data-agosent]').addEventListener('click', ev => agOutreachSent({ entity_type: out.entity_type, entity_id: out.entity_id, target_name: out.target_name, company: out.company || undefined,
+    role_title: out.role_title || undefined, target_url: out.target_url || undefined, draft: ta.value.trim() }, ev.currentTarget));
+  setTimeout(() => ta.focus(), 30);
+}
+
+// ---- Settings › What Caravan learned ----
+const AGL = { prof: null, recs: null, err: '' };
+function agSec() {
+  if (!agOn()) return ''; const open = !!store.get('agLearnOpen', false); if (open) { store.set('agLearnOpen', false); setTimeout(() => { const s = document.getElementById('agl-sec'); if (s) s.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 150); }
+  setTimeout(() => agLearnLoad(false), 0);
+  return `<section class="sheet cm-sec agl" id="agl-sec" aria-labelledby="agl-h"><div class="cm-head"><h2 id="agl-h">What Caravan learned</h2><p>What shapes your “Picked for you” and the assistant’s suggestions. Only you can see this.</p></div><div id="agl-body">${agLearnBody()}</div></section>`;
+}
+function agLearnBody() {
+  const P = AGL.prof; if (!P) return AGL.err ? `<p class="ro-dim">${esc(AGL.err)}</p>` : '<p class="ro-dim">Loading…</p>';
+  const st = Object.assign({ nudges_muted: false, learning_paused: false, max_nudges_per_day: 3, linkedin_daily_cap: 10 }, P.settings || {});
+  const L = Object.entries(P.learned || {}).sort((a, b) => b[1] - a[1]), nm = k => esc(k.replace(/^(tag|cat|company|format|archetype):/, '').replace(/^./, c => c.toUpperCase())), kind = k => ({ tag: 'interest', cat: 'field', company: 'company', format: 'format', archetype: 'role' })[k.split(':')[0]] || '';
+  const more = L.filter(x => x[1] > 0).slice(0, 8), less = L.filter(x => x[1] < 0).slice(-5).reverse();
+  const chip = ([k, w]) => `<li><span>${nm(k)}</span><small>${kind(k)} · ${w > 0 ? '+' : ''}${(Math.round(w * 10) / 10).toFixed(1)}</small></li>`;
+  const sw = (id, on, label) => `<label class="cm-sw"><input type="checkbox" id="${id}" role="switch"${on ? ' checked' : ''}><span class="cm-track" aria-hidden="true"></span><span>${label}</span></label>`;
+  const sel = (id, v, opts, label) => `<label class="cm-f agl-f">${label}<select id="${id}">${opts.map(o => `<option value="${o}"${+v === o ? ' selected' : ''}>${o}</option>`).join('')}</select></label>`;
+  return `<p class="agl-n">${P.signals_90d ? `Based on ${P.signals_90d} thing${P.signals_90d === 1 ? '' : 's'} you did in the last 90 days. Older actions count less (half every ${P.half_life_days || 21} days).` : 'Nothing learned yet. Save, apply, RSVP or swipe and Caravan will start to learn.'}</p>
+    ${(P.explicit || []).length ? `<h3 class="agl-h3">Interests you picked</h3><ul class="agl-chips">${P.explicit.map(t => `<li><span>${esc(t.tag)}</span></li>`).join('')}</ul>` : ''}
+    ${more.length ? `<h3 class="agl-h3">More of</h3><ul class="agl-chips">${more.map(chip).join('')}</ul>` : ''}
+    ${less.length ? `<h3 class="agl-h3">Less of</h3><ul class="agl-chips less">${less.map(chip).join('')}</ul>` : ''}
+    ${(AGL.recs || []).length ? `<h3 class="agl-h3">Recent picks and why</h3><ul class="agl-recs">${AGL.recs.slice(0, 6).map(r => `<li><b>${esc(r.entity_type === 'event' ? 'Event' : r.entity_type === 'job' ? 'Job' : 'Person')}</b> · ${esc(r.rationale)}${r.feedback ? ` <small>(${esc(r.feedback)})</small>` : ''}</li>`).join('')}</ul>` : ''}
+    <div class="agl-ctl">${sw('agl-pause', st.learning_paused, 'Pause learning')}${sw('agl-mute', st.nudges_muted, 'Mute suggestions')}
+      ${sel('agl-npd', st.max_nudges_per_day, [0, 1, 2, 3, 5, 10], 'Suggestions a day')}${sel('agl-cap', st.linkedin_daily_cap, [0, 5, 10, 15, 20, 25], 'LinkedIn invites a day')}</div>
+    <div class="ro-acts"><button type="button" class="rsv-cancel" data-aglreset="signals">Forget what Caravan learned</button><button type="button" class="rsv-cancel" data-aglreset="all">Reset everything</button><span class="ro-dim" id="agl-msg" role="status"></span></div>`;
+}
+async function agLearnLoad(force) {
+  if (!agOn() || (!force && AGL.prof && Date.now() - (AGL.at || 0) < 60e3)) return agLearnPaint();
+  try { AGL.prof = await agm('get_interest_profile', {}); AGL.err = ''; AGL.at = Date.now();
+    const r = await SITE().from('agent_recommendations').select('entity_type,rationale,feedback,surfaced_at').order('surfaced_at', { ascending: false }).limit(6); AGL.recs = (r && r.data) || []; }
+  catch (x) { AGL.err = 'Couldn’t load this right now.'; }
+  agLearnPaint();
+}
+function agLearnPaint() { const b = document.getElementById('agl-body'); if (b) b.innerHTML = agLearnBody(); }
+document.addEventListener('change', async e => { const t = e.target; if (!t || !t.id || !/^agl-/.test(t.id)) return;
+  const map = { 'agl-pause': ['learning_paused', t.checked], 'agl-mute': ['nudges_muted', t.checked], 'agl-npd': ['max_nudges_per_day', +t.value], 'agl-cap': ['linkedin_daily_cap', +t.value] }, m = map[t.id]; if (!m) return;
+  const msg = document.getElementById('agl-msg');
+  try { const r = await agm('update_interest_controls', { [m[0]]: m[1] }); AGL.prof = r.profile || AGL.prof; AGM.st = null; if (m[0] === 'nudges_muted' || m[0] === 'max_nudges_per_day') store.set('agBrief', null); if (msg) msg.textContent = 'Saved.'; }
+  catch (x) { if (msg) msg.textContent = 'Couldn’t save. Try again.'; } });
+document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-aglreset]'); if (!t) return; e.preventDefault();
+  const all = t.dataset.aglreset === 'all', msg = document.getElementById('agl-msg');
+  if (!confirmStep(t, all ? 'Tap again to reset everything' : 'Tap again to forget')) return;
+  t.disabled = true; try { const r = await agm('update_interest_controls', { reset: all ? 'all' : 'signals' }); AGL.prof = r.profile; AGL.recs = all ? [] : AGL.recs; store.set('agBrief', null); agLearnPaint();
+    const m2 = document.getElementById('agl-msg'); if (m2) m2.textContent = all ? 'Everything Caravan learned is gone.' : 'Caravan forgot what it learned. Your picked interests stay.'; }
+  catch (x) { t.disabled = false; if (msg) msg.textContent = 'Couldn’t reset. Try again.'; } });
+function confirmStep(btn, label) {   // two-tap confirm without a browser dialog
+  if (btn.dataset.armed) return true; const o = btn.textContent; btn.dataset.armed = '1'; btn.textContent = label;
+  setTimeout(() => { if (document.body.contains(btn)) { delete btn.dataset.armed; btn.textContent = o; } }, 4000); return false;
+}
+
+// ---- tools for the Caravan assistant (run here; the agent route allows these names) ----
+function agTools() {
+  if (!agOn()) return [];
+  return [
+    { name: 'recommend_for_me', description: 'Recommend jobs and/or events for the member from what Caravan learned about them, each with a plain reason. Use when they ask what they should apply to or go to.',
+      inputSchema: { type: 'object', properties: { types: { type: 'array', items: { type: 'string', enum: ['job', 'event'] } } } },
+      async execute(i) { const r = await agm('generate_proactive_recommendations', { types: (i.types && i.types.length ? i.types : ['job', 'event']), per_type: 3, unprompted: false, candidates: agCands() });
+        return { items: (r.items || []).map(x => ({ type: x.type, title: x.title, subtitle: x.subtitle, why: x.why })), cold_start: r.cold_start }; } },
+    { name: 'get_interest_profile', description: 'What Caravan has learned about the member\'s interests (explicit picks, learned weights, controls). Use when they ask why they see something or what Caravan knows.',
+      inputSchema: { type: 'object', properties: {} }, async execute() { const p = await agm('get_interest_profile', {}); return { explicit: p.explicit, learned: p.learned, signals_90d: p.signals_90d, settings: p.settings }; } },
+    { name: 'update_interest_controls', description: 'Change the member\'s controls when they ask: mute or unmute suggestions, pause learning, suggestions per day, LinkedIn invites per day, quiet hours, or reset what was learned (reset needs their explicit ask).',
+      inputSchema: { type: 'object', properties: { nudges_muted: { type: 'boolean' }, learning_paused: { type: 'boolean' }, max_nudges_per_day: { type: 'integer', minimum: 0, maximum: 10 }, linkedin_daily_cap: { type: 'integer', minimum: 0, maximum: 25 },
+        quiet_start: { type: 'integer', minimum: 0, maximum: 23 }, quiet_end: { type: 'integer', minimum: 0, maximum: 23 }, reset: { type: 'string', enum: ['signals', 'recommendations', 'all'] } } },
+      async execute(i) { const r = await agm('update_interest_controls', i || {}); AGM.st = null; store.set('agBrief', null); return { ok: true, settings: r.profile && r.profile.settings }; } },
+    { name: 'list_due_reminders', description: 'The member\'s reminders due soon (job interviews, events, outreach follow-ups).',
+      inputSchema: { type: 'object', properties: { within_hours: { type: 'number' } } }, async execute(i) { const r = await agm('list_due_reminders', { within_hours: Math.min(720, Math.max(1, +i.within_hours || 72)) }); return { reminders: (r.reminders || []).map(x => ({ id: x.id, kind: x.kind, title: x.title, due_at: x.due_at, status: x.status })) }; } },
+    { name: 'create_reminder', description: 'Remind the member about a job deadline or interview, an event, or following up with someone, at a time they gave or agreed to. due_at is an ISO date-time in the future.',
+      inputSchema: { type: 'object', properties: { kind: { type: 'string', enum: ['job', 'event', 'outreach'] }, title: { type: 'string' }, due_at: { type: 'string' }, ref: { type: 'string', description: 'What it is about (job title, event name or person)' } }, required: ['kind', 'title', 'due_at'] },
+      async execute(i) { const r = await agm('create_reminder', { kind: i.kind, ref_id: String(i.ref || i.title).slice(0, 200), title: String(i.title).slice(0, 200), due_at: i.due_at, created_by: 'member' }); return { ok: true, due_at: r.reminder && r.reminder.due_at }; } },
+    { name: 'snooze_or_complete_reminder', description: 'Snooze, complete or dismiss one of the member\'s reminders (id from list_due_reminders).',
+      inputSchema: { type: 'object', properties: { reminder_id: { type: 'string' }, action: { type: 'string', enum: ['snooze', 'done', 'dismiss'] }, snooze_hours: { type: 'number' } }, required: ['reminder_id', 'action'] },
+      async execute(i) { const r = await agm('snooze_or_complete_reminder', { reminder_id: i.reminder_id, action: i.action, snooze_hours: Math.min(336, Math.max(0.25, +i.snooze_hours || 24)) }); return { status: r.reminder && r.reminder.status, due_at: r.reminder && r.reminder.due_at }; } },
+    { name: 'prepare_outreach', description: 'Draft a short LinkedIn note to a person about a job or event and open Caravan\'s outreach drawer with it filled in. It never sends: the member pastes it on LinkedIn and presses Send. Use the person\'s real name; never invent shared history.',
+      inputSchema: { type: 'object', properties: { target_name: { type: 'string' }, target_position: { type: 'string' }, company: { type: 'string' }, role_title: { type: 'string' }, event_title: { type: 'string' },
+        linkedin_url: { type: 'string', description: 'Their LinkedIn profile link, only if the member gave it' }, shared: { type: 'string', description: 'Something real they share, e.g. "Georgia Tech alumni"' } }, required: ['target_name'] },
+      async execute(i) { const u = /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\/[\w%-]+\/?$/i.test(String(i.linkedin_url || '')) ? i.linkedin_url : undefined;
+        const r = await agm('prepare_outreach', { entity_type: 'person', entity_id: ('li:' + String(i.target_name).toLowerCase().replace(/[^a-z0-9]+/g, '-') + (i.company ? '@' + String(i.company).toLowerCase().replace(/[^a-z0-9]+/g, '-') : '')).slice(0, 200),
+          target_name: String(i.target_name).slice(0, 120), target_position: i.target_position, company: i.company, role_title: i.role_title, event_title: i.event_title, target_url: u, shared: i.shared, channel: 'linkedin' });
+        CB.after = () => agOutreachDrawer(r.outreach, r.ui); return { drafted: true, note: r.ui && r.ui.prefill && r.ui.prefill.note, opened: 'outreach drawer', sent: false }; } }
+  ];
+}
 // ===== Pass 99 (Dec 3, 2026, Raj): Apply inside Caravan =====
 // Every job in the Jobs tab opens an in-app application drawer. Caravan reads the employer's real questions where the
 // job board is public (Greenhouse: boards-api ...?questions=true; Lever and Ashby: their standard fields), fills them

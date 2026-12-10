@@ -1,0 +1,32 @@
+/* Pass 274 (Dec 10, 2026, Raj): Caravan Agent memory — "Picked for you", Settings › What Caravan learned, outreach "I sent it" */
+.agb{margin:0 0 16px;padding:16px;border:1px solid #E5E7EB;border-radius:16px;background:#FFFFFF;color:#111827}
+.agb-hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}
+.agb-hd h2{margin:0;font:700 16px/1.3 var(--fig,Inter),sans-serif;letter-spacing:-.01em;color:#111827}
+.agb-why{font:600 13px var(--fig,Inter),sans-serif;color:#1F3D8C;text-decoration:underline;text-underline-offset:2px}
+.agb-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.agb-it{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid #E9ECEF;border-radius:12px;background:#F9FAFB;min-width:0}
+.agb-k{display:inline-flex;align-items:center;gap:5px;font:600 11.5px/1 var(--fig,Inter),sans-serif;color:#4B5563}
+.agb-t{font:700 14px/1.3 var(--fig,Inter),sans-serif;color:#111827;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.agb-s{font:400 12.5px/1.35 var(--fig,Inter),sans-serif;color:#4B5563;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agb-w{font:400 12.5px/1.4 var(--fig,Inter),sans-serif;color:#374151}
+.agb-w::before{content:"Why: ";font-weight:600}
+.agb-acts{display:flex;gap:6px;margin-top:auto;padding-top:6px}
+.agb-open,.agb-no{min-height:36px;padding:0 14px;border-radius:999px;font:600 13px var(--fig,Inter),sans-serif;cursor:pointer}
+html body .agb .agb-open:not(#_x){background:#111827;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;border:0}
+html body .agb .agb-no:not(#_x){background:#FFFFFF;color:#111827;-webkit-text-fill-color:#111827;border:1px solid #D1D5DB}
+.agb-open:focus-visible,.agb-no:focus-visible,.agb-why:focus-visible{outline:2px solid #111827;outline-offset:2px}
+@media (max-width:600px){.agb-open,.agb-no{min-height:40px}}
+/* Settings › What Caravan learned */
+.agl-n{margin:0 0 10px;color:#4B5563;font-size:13.5px;line-height:1.45}
+.agl-h3{margin:14px 0 8px;font:700 13.5px var(--fig,Inter),sans-serif;color:#111827}
+.agl-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+html body .agl-chips li:not(#_x){display:inline-flex;align-items:baseline;gap:6px;padding:6px 10px;border-radius:999px;background:#F1F5F9;color:#111827;font-size:13px}
+.agl-chips li small{color:#4B5563;font-size:11.5px}
+html body .agl-chips.less li:not(#_x){background:#FEF2F2}
+.agl-recs{margin:0;padding-left:18px;color:#374151;font-size:13px;line-height:1.5}
+.agl-ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 16px;margin:16px 0 12px;align-items:end}
+.agl-f select{min-height:40px}
+/* outreach: "I sent it" */
+html body .ro-sent:not(#_x){display:block;width:100%;min-height:44px;margin-top:8px;border-radius:12px;background:#FFFFFF;color:#111827;-webkit-text-fill-color:#111827;border:1px solid #111827;font:600 14px var(--fig,Inter),sans-serif;cursor:pointer}
+html body .ro-sent[hidden]:not(#_x){display:none}
+html body .ro-sent:disabled:not(#_x){opacity:.6}

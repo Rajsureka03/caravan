@@ -11,9 +11,12 @@
 
 // ---- tools: one allow-list for every endpoint (was copied into guide.ts and copilot.ts) ----
 export const READ_TOOLS = ['find_events', 'find_jobs', 'find_listings', 'find_places', 'find_services', 'find_recommended_service_provider',
-  'find_people', 'find_posts', 'find_strong_jobs', 'open_page', 'ask_school_advisor', 'propose_task', 'list_checklist', 'list_saved_places', 'get_directions'] as const;   // propose_task: Dec 2, 2026 (asks before doing)
+  'find_people', 'find_posts', 'find_strong_jobs', 'open_page', 'ask_school_advisor', 'propose_task', 'list_checklist', 'list_saved_places', 'get_directions',
+  'get_interest_profile', 'list_due_reminders', 'recommend_for_me'] as const;   // Pass 274: Caravan Agent memory (agent-mcp)   // propose_task: Dec 2, 2026 (asks before doing)
 export const ACTION_TOOLS = ['send_message', 'request_meetup', 'connect_with', 'rsvp_event', 'register_event', 'invite_to_event', 'apply_job',
-  'mark_job_applied', 'save_post', 'send_photo', 'share_post', 'request_service', 'ask_team', 'create_listing', 'add_resume', 'tailor_resume', 'add_checklist_item', 'complete_checklist_item', 'save_place'] as const;
+  'mark_job_applied', 'save_post', 'send_photo', 'share_post', 'request_service', 'ask_team', 'create_listing', 'add_resume', 'tailor_resume', 'add_checklist_item', 'complete_checklist_item', 'save_place',
+  'prepare_listing', 'prepare_sublease', 'prepare_event', 'plan_food', 'finish_onboarding',   // Pass 270 handoff tools (were dropped by this allowlist)
+  'prepare_outreach', 'create_reminder', 'snooze_or_complete_reminder', 'update_interest_controls'] as const;   // Pass 274
 export const TOOL_NAMES: ReadonlySet<string> = new Set<string>([...READ_TOOLS, ...ACTION_TOOLS]);
 export const GUEST_TOOLS: ReadonlySet<string> = new Set<string>(READ_TOOLS);   // signed-out visitors can search, not act
 
