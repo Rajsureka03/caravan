@@ -48,5 +48,5 @@ html.sp-on body .sp #msgi-sec .er-head p:not(#_x),html.sp-on body .sp #nt-pf .nt
 /* labels and buttons around the fields */
 html.sp-on body .sp form.mkf .mkf-f>span:not(#_x),html.sp-on body .sp form.mkf .mkf-f:not(#_x){color:#343A40!important}
 html.sp-on body .sp form.mkf .mkf-hint:not(#_x){color:#5F676E!important}
-html.sp-on body .sp form.mkf .sp-sec:not(#_x){color:#F8F9FA!important}
+html.sp-on body .sp form.mkf .sp-sec:not(#_x){color:var(--on-black,#FFFFFF)!important}
 html body .lst .lst-add:not(#_x):not(#_y):not(#_z){color:#F8F9FA!important}

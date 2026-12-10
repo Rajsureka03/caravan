@@ -26,7 +26,7 @@
 .tlg-i.done .tlg-b b{color:#5F676E;text-decoration:line-through;text-decoration-color:#6B7280}
 .tlg-b p{margin:3px 0 0;color:#B8BEC9;font-size:13.5px}
 .tlg-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.tlg-pill{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;border-radius:999px;border:1px solid #2E2E34;background:#000;color:#E5E7EB;font:500 12.5px/1 "Figtree",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.tlg-pill{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;border-radius:999px;border:1px solid #2E2E34;background:#000;color:#FFFFFF;font:500 12.5px/1 "Figtree",system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .tlg-pill span[aria-hidden]{color:#5F676E;font-size:11px}
 .tlg-pill.app{border-color:rgba(33,37,41,.4);color:#CED4DA}
 .tlg-pill.in{background:#1A1A1F}

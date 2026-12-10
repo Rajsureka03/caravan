@@ -96,7 +96,7 @@ html.sp-on.sp-light body #mdock .mdw :is(.mscroll button.is-unread,.mscroll butt
 html.sp-on.sp-light body #mdock .mdw .mdw-x{background:#FFFFFF!important;border:1px solid #DEE2E6!important;color:#343A40!important}
 html.sp-on.sp-light body #mdock .mdw :is(b,h2,h3,strong){color:#18191B!important}
 /* profile stat links + section headings */
-html.sp-on.sp-light body .sp .sp-main a[href]{background-color:#FFFFFF!important}
+html.sp-on.sp-light body .sp .sp-main a[href]:not(:is([class*="cta"],[class*="btn"],[class*="-go"])){background-color:#FFFFFF!important}
 html.sp-on.sp-light body .sp :is(.mini-h h2,#pf-uni-h){color:#18191B!important}
 html.sp-on.sp-light .mdw,html.sp-on.sp-light #mdw{
   --mw-canvas:#FFFFFF;--mw-canvas2:#F8F9FA;--mw-shell:#FFFFFF;--mw-card:#FFFFFF;--mw-card2:#F8F9FA;--mw-in:#F1F3F5;

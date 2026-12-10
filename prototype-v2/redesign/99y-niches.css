@@ -5,7 +5,7 @@ html.sp-on .sp .nf-row1{display:flex;align-items:center;gap:8px;min-width:0}
 html.sp-on .sp .nf-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:2px;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 html.sp-on .sp .nf-chips::-webkit-scrollbar{display:none}
 html.sp-on .sp .nf-chip,html.sp-on .sp .nf-fy,html.sp-on .sp .nf-edit,html.sp-on .sp .nf-more,html.sp-on .sp .nf-opt,html.sp-on .sp .nf-mode button,html.sp-on .sp .nf-ghost{
-  display:inline-flex;align-items:center;gap:6px;flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #222226;background:#000;color:#D1D5DB;
+  display:inline-flex;align-items:center;gap:6px;flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #222226;background:#000;color:#FFFFFF;
   font:600 13px/1 "Figtree",system-ui,sans-serif;white-space:nowrap;cursor:pointer;scroll-snap-align:start;transition:background .15s,border-color .15s,color .15s}
 html.sp-on .sp .nf-chip:hover,html.sp-on .sp .nf-opt:hover,html.sp-on .sp .nf-edit:hover,html.sp-on .sp .nf-more:hover,html.sp-on .sp .nf-mode button:hover,html.sp-on .sp .nf-ghost:hover{background:#141417;border-color:#2E2E34;color:#F3F4F6}
 html.sp-on .sp .nf-chip .num{color:#6B7280;font-weight:600;font-size:12px}

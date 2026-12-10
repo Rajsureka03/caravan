@@ -1,0 +1,40 @@
+/* Pass 267 — Black buttons always carry crisp white text (Dec 10, 2026)
+   Every button filled black or near-black (#000 to #1C1C21) shows its text and icons in
+   --on-black (#FFFFFF), in every state: default, hover, focus, focus-visible, active, disabled.
+   The per-component fixes live in each component's own file; this shared file holds the token,
+   the state coverage and child inheritance, so a broad reset such as `.sp button{color:inherit}`
+   or a label/span rule further up the cascade can never pull dark text back into a black button. */
+:root { --on-black: #FFFFFF; }
+
+/* 1. The black-filled buttons (text + currentColor icons) — the selector does not depend on
+      state, so :hover, :focus, :focus-visible, :active and :disabled are all covered. */
+:is(.ev3-plus, .ev3-reset, .li-set .li-upb, .ro-min .ro-go, .li-sheet .ro-go, .li-sheet .li-up,
+    .fx-newpost.fx-plus, .fx-cu-go, .fs-hint-ok, .fx-pip, .mkf-phb, .mkf-free, .sl-tool .sl-a,
+    .ev3-lay button[aria-pressed="true"], .ev3-mode button[aria-selected="true"],
+    .ev3-chip:is([aria-pressed="true"], [aria-expanded="true"], [aria-selected="true"]),
+    .fx-streams button[aria-pressed="true"], .mkv .mkv-pill[aria-pressed="true"]):not(#_bk) {
+  color: var(--on-black) !important;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* 2. Children: labels, counts and icons inherit the white instead of falling back to dark ink.
+      Badges and dots keep their own colours. */
+:is(.ev3-plus, .ev3-reset, .li-set .li-upb, .ro-min .ro-go, .li-sheet .ro-go, .li-sheet .li-up,
+    .fx-newpost.fx-plus, .fx-cu-go, .fs-hint-ok, .mkf-phb, .mkf-free, .sl-tool .sl-a,
+    .ev3-lay button[aria-pressed="true"], .ev3-mode button[aria-selected="true"],
+    .ev3-chip:is([aria-pressed="true"], [aria-expanded="true"], [aria-selected="true"]),
+    .fx-streams button[aria-pressed="true"], .mkv .mkv-pill[aria-pressed="true"])
+  :is(span, b, strong, em, small, i, label, .num, svg):not([class*="badge"]):not([class*="dot"]):not(#_bk) {
+  color: inherit !important;
+}
+
+/* 3. Shared dark system buttons (.sp-go, .sp-msgbtn, .sp-sec on #141417 / #1C1C21) — the colour
+      itself is set at the source in 99r-system.css; their children inherit it here. */
+html.sp-on body .sp :is(.sp-go, .sp-msgbtn, .sp-sec) :is(span, b, strong, small, svg):not([class*="badge"]):not(#_bk) {
+  color: inherit;
+}
+
+/* 4. Ask close (×): grey at rest on a clear background; once hover/focus fills it #1C1C21 it turns white. */
+html.sp-on body .sp.sp .sp-cmd .sp-askx:is(:hover, :focus-visible, :active):not(#_bk) {
+  color: var(--on-black) !important;
+}

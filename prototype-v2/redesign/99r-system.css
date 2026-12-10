@@ -269,8 +269,8 @@ html.sp-on body .sp .sp-disc{background:#141417!important;border:1px solid #2E2E
 html.sp-on body .sp .sp-disc.hot{background:rgba(33,37,41,.16)!important;border-color:rgba(33,37,41,.55)!important}
 html.sp-on body .sp :is(.sp-thumb,.sp-csic,.sp-stic){box-shadow:inset 0 0 0 1px #2E2E34}
 html.sp-on body .sp .sp-thumb:not([style*="--img"]){background-color:#141417}
-html.sp-on body .sp :is(.sp-go,.sp-msgbtn,.sp-sec){background:#141417!important;border-color:#2E2E34!important}
-html.sp-on body .sp :is(.sp-go,.sp-msgbtn,.sp-sec):hover{background:#1C1C21!important;border-color:#3A3A42!important}
+html.sp-on body .sp :is(.sp-go,.sp-msgbtn,.sp-sec){background:#141417!important;border-color:#2E2E34!important;color:var(--on-black,#FFFFFF)!important}
+html.sp-on body .sp :is(.sp-go,.sp-msgbtn,.sp-sec):hover{background:#1C1C21!important;border-color:#3A3A42!important;color:var(--on-black,#FFFFFF)!important}
 html.sp-on body .sp .sp-tier s{color:#3A3A42}
 html.sp-on body .sp .spf-media{background:#141417}
 html.sp-on body .sp .spf-media::after{box-shadow:inset 0 0 0 1px #2E2E34}

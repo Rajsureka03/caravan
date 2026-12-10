@@ -31,8 +31,8 @@
 .fdp-call:not(#_x) .fdp-notify[aria-pressed="true"]:not(#_y){background:#1C2027!important;color:#F8FAFC!important;border-color:#94A3B8!important}
 .fdp-call:not(#_x) .fdp-notify[aria-pressed="true"]:not(#_y) svg{color:#F8FAFC!important}
 /* secondary actions: raised dark fill + visible border, white label (Use my current location, Back to my saved location) — 16.9:1 */
-.sl-tool:not(#_x) .sl-a:not(#_y){background:#1C2027!important;color:#F8FAFC!important;border:1px solid #64748B!important;opacity:1!important;min-height:44px;border-radius:999px!important;padding:0 16px!important;display:inline-flex;align-items:center;gap:8px;font-weight:500!important;cursor:pointer}
-.sl-tool:not(#_x) .sl-a:not(#_y) :is(span,svg){color:#F8FAFC!important;opacity:1!important}
+.sl-tool:not(#_x) .sl-a:not(#_y){background:#1C2027!important;color:#FFFFFF!important;border:1px solid #64748B!important;opacity:1!important;min-height:44px;border-radius:999px!important;padding:0 16px!important;display:inline-flex;align-items:center;gap:8px;font-weight:500!important;cursor:pointer}
+.sl-tool:not(#_x) .sl-a:not(#_y) :is(span,svg){color:inherit!important;opacity:1!important}
 .sl-tool:not(#_x) .sl-a:not(#_y):hover{background:#262B33!important;border-color:#94A3B8!important}
 .sl-tool:not(#_x) .sl-a:not(#_y):active{background:#2E343E!important}
 /* disabled reads as disabled (and only then): dimmed fill, dashed border, no hover */

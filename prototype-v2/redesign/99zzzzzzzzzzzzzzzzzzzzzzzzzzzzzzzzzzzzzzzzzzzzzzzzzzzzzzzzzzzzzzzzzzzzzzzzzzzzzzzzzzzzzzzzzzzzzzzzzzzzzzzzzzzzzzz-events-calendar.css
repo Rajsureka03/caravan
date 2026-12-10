@@ -21,5 +21,5 @@
 .ev3-d:focus-visible, .ev3-mn:focus-visible, .ev3-today:focus-visible, .ev3-clr:focus-visible, .ev3-reset:focus-visible { outline:2px solid #0B0B0D; outline-offset:2px; }
 .ev3-calnote { margin:8px 0 0; font-size:.8125rem; color:#4B5563; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; }
 .ev3-clr { border:0; background:none; padding:0; font:inherit; font-weight:600; color:#0B0B0D; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
-.ev3-reset { margin-top:10px; min-height:40px; padding:0 16px; border:0; border-radius:999px; background:#0B0B0D; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+.ev3-reset, .sp .ev3-reset { margin-top:10px; min-height:40px; padding:0 16px; border:0; border-radius:999px; background:#0B0B0D; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
 @media (prefers-reduced-motion: reduce) { .ev3-d { transition:none; } }

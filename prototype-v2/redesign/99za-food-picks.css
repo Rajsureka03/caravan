@@ -48,7 +48,7 @@ html.sp-on .sp .fdp-meta a{color:#5F676E;text-decoration:underline}
 html.sp-on .sp .fdp-ver{color:#86EFAC;font-weight:600}
 html.sp-on .sp .fdp-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 html.sp-on .sp .fdp-mi{color:#5F676E;font-size:12px}
-html.sp-on .sp .fdp-btn{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid #222226;background:#000;color:#D1D5DB;font:600 12.5px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+html.sp-on .sp .fdp-btn{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid #222226;background:#000;color:#FFFFFF;font:600 12.5px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
 html.sp-on .sp .fdp-empty{padding:16px;border:1px dashed #2E2E34;border-radius:14px;color:#5F676E;font-size:14px}
 html.sp-on .sp .sec-deal em{font-style:normal}
 @media (max-width:640px){

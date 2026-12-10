@@ -85,7 +85,7 @@ html[data-skin="4"] #amb,html[data-skin="4"] .chevrons{display:none!important}
 html[data-skin="4"] .app-head{background:#FFE14D!important;color:#111111!important;border-bottom:3px solid #111111!important;box-shadow:none!important}
 html[data-skin="4"] .app-head .word,html[data-skin="4"] .app-head .tabs a,html[data-skin="4"] .app-head .who,html[data-skin="4"] .app-head .who span,html[data-skin="4"] .app-head .hmsg,html[data-skin="4"] .app-head [data-bell]{color:#111111!important}
 html[data-skin="4"] .app-head .word span{color:#3E5BFF!important}
-html[data-skin="4"] .app-head .tabs a[aria-current="page"]{background:#111111!important;color:#FFE14D!important;border-radius:999px;box-shadow:none!important}
+html[data-skin="4"] .app-head .tabs a[aria-current="page"]{background:#111111!important;color:#FFFFFF!important;border-radius:999px;box-shadow:none!important}
 html[data-skin="4"] .app-head .tabs a[aria-current="page"]::after{display:none!important}
 html[data-skin="4"] .cbpill{background:#212529!important;color:#111111!important;box-shadow:none!important;border:0!important}
 html[data-skin="4"] .card,html[data-skin="4"] .sheet,html[data-skin="4"] .hm-card,html[data-skin="4"] .item,html[data-skin="4"] .svc,html[data-skin="4"] .mklive,html[data-skin="4"] .rd-fn,html[data-skin="4"] .mk-empty,html[data-skin="4"] .rd-ftabs,html[data-skin="4"] .np-card,html[data-skin="4"] .amb-glass,html[data-skin="4"] .amb-glass-in,html[data-skin="4"] .evd{background:#FFFFFF!important;border:3px solid #111111!important;border-radius:6px!important;box-shadow:6px 6px 0 #111111!important;color:#111111}

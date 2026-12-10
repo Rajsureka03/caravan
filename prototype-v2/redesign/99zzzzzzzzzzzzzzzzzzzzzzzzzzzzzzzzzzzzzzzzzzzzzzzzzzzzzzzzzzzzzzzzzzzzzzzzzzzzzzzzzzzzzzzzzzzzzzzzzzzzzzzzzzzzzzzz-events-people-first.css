@@ -1,7 +1,7 @@
 /* Pass 257 — Events, people first: one header control, chips, sections, quick actions */
 .ev3 .jb3-bar { row-gap:10px; }
 .ev3-mode button[aria-selected="true"] { background:#0B0B0D; color:#fff; }
-.ev3-plus { width:40px; height:40px; flex:none; display:grid; place-items:center; border:0; border-radius:999px; background:#0B0B0D; color:#fff; cursor:pointer; }
+.ev3-plus, .sp .ev3-plus { width:40px; height:40px; flex:none; display:grid; place-items:center; border:0; border-radius:999px; background:#0B0B0D; color:#fff; cursor:pointer; }
 .ev3-plus:focus-visible { outline:2px solid #0B0B0D; outline-offset:3px; }
 .ev3-chips { display:flex; gap:6px; align-items:center; overflow-x:auto; scrollbar-width:none; width:100%; padding:2px 0; -webkit-overflow-scrolling:touch; }
 .ev3-chips::-webkit-scrollbar { display:none; }

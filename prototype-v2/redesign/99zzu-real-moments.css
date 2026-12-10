@@ -46,7 +46,7 @@ html.sp-on body .sp .fx .fx-rail{display:none}
 .fx-story span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* candid badge + selfie inset */
 .fx-when{position:absolute;left:10px;top:10px;padding:4px 9px;border-radius:999px;background:rgba(9,9,11,.72);color:#FAFAFA;font-size:11.5px;font-weight:600;max-width:calc(100% - 120px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fx-pip{position:absolute;right:12px;bottom:14px;width:28%;max-width:150px;aspect-ratio:3/4;padding:0;border:2.5px solid #09090B;border-radius:12px;overflow:hidden;background:#141418;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.fx-pip{position:absolute;right:12px;bottom:14px;width:28%;max-width:150px;aspect-ratio:3/4;padding:0;border:2.5px solid #09090B;border-radius:12px;overflow:hidden;background:#141418;color:#FFFFFF;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .fx-pip img{width:100%;height:100%;object-fit:cover;display:block}
 .fx-gal .fx-dots{bottom:10px}
 /* reactions + say hi */

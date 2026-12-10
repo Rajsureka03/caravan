@@ -33,4 +33,4 @@
 .li-set .li-row { display:flex; align-items:center; gap:10px; }
 .li-set .li-row > div { flex:1; min-width:0; } .li-set h2 { margin:0 0 2px; font-size:1rem; }
 .li-set .li-upb, .li-set .li-rm { min-height:38px; display:inline-flex; align-items:center; padding:0 14px; border-radius:999px; border:1px solid #E5E7EB; background:#fff; font-weight:600; font-size:.875rem; cursor:pointer; }
-.li-set .li-upb { background:#0B0B0D; color:#fff; border-color:#0B0B0D; } .li-set .li-upb:focus-within { outline:2px solid #0B0B0D; outline-offset:2px; }
+.li-set .li-upb, html.sp-on .sp .li-set label.li-upb { background:#0B0B0D; color:#fff; border-color:#0B0B0D; } .li-set .li-upb:focus-within { outline:2px solid #0B0B0D; outline-offset:2px; }
