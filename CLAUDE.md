@@ -975,3 +975,9 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - Review & send (jbsAttachTr) opens the application box with the tailored PDF already attached (it tailors first if this device has no copy).
 - /api/resume PER_DAY 60 → 150 per connection (preview-site/src/routes/resume.ts; ships with the main-site deploy).
 - Test: ~/t/t271.py (flaky API recovers after 2 errors; persists across reload; PDF attached with 0 new AI calls; daily_limit fails once with no retries). t268/t269/t270 regressions pass.
+
+## Pass 272 (Dec 10, 2026, Raj): Feed › Discover follows the "Universal Discovery Feed" design
+- dfdCard: date badge on event pictures (.dfd-date), Market price as the headline number (.dfd-price, no longer repeated in the sub line), one primary action per card (.dfd-cta: RSVP / See event / View listing / See the spot / Watch / Open → dfdOpen), Map + Save beside it; Details button folded into the CTA.
+- Fixed "Event · undefined" source pill (operator precedence in dfdPill).
+- CSS 121 z's -discover-design.css: video cards full-bleed with the title on a dark gradient; grid pictures 4:3 for events/food, 1:1 Market; image zoom on hover (reduced-motion off); no-picture event tile on soft indigo (its .ev class had picked up a dark style).
+- Real data only; the design's sample cards were not copied. Test: ~/t/t272.py (6 card types, 3/1 columns, no overflow).

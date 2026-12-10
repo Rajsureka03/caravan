@@ -1,0 +1,35 @@
+/* Pass 272 (Dec 10, 2026, Raj): Feed › Discover follows the "Universal Discovery Feed" design: date badge on event
+   pictures, the price as the headline on Market cards, one clear action per card, a slightly slower image zoom on hover,
+   and video cards as full-bleed pictures with the title over a dark gradient (the design's News card). */
+.dfd-mw{position:relative;overflow:hidden}
+.dfd-date{position:absolute;top:12px;left:12px;z-index:2;width:56px;padding:6px 0;border-radius:12px;background:#FFFFFF;text-align:center;box-shadow:0 4px 12px rgba(17,24,39,.2);pointer-events:none}
+.dfd-date b{display:block;font:700 11px/1 var(--fig,Inter),sans-serif;letter-spacing:.08em;color:#DC2626}
+.dfd-date i{display:block;font:800 22px/1.1 var(--fig,Inter),sans-serif;font-style:normal;color:#111827}
+.dfd-price{margin:0;font:800 24px/1.1 var(--fig,Inter),sans-serif;letter-spacing:-.02em;color:#111827}
+.dfd-card.rail .dfd-price{font-size:20px}
+.dfd-acts{align-items:center}
+.dfd-cta{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border-radius:999px;border:0;background:#111827;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;font:600 14px var(--fig,Inter),sans-serif;cursor:pointer;transition:background-color .2s,transform .12s}
+.dfd-cta:hover{background:#1F2937}
+.dfd-cta.sec{background:#FFFFFF;color:#111827;-webkit-text-fill-color:#111827;border:1px solid #D1D5DB}
+.dfd-cta.sec:hover{background:#F3F4F6}
+.dfd-cta:active{transform:scale(.97)}
+.dfd-cta:focus-visible{outline:2px solid #111827;outline-offset:2px}
+.dfd-card.rail .dfd-cta{height:36px;padding:0 14px;font-size:13px}
+.dfd-m img{transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.dfd-card:hover .dfd-m img{transform:scale(1.03)}
+/* video cards: the picture fills the card, text sits on a gradient at the bottom */
+.dfd-grid .dfd-card.s-video{background:#111827;border-color:#111827;color:#FFFFFF}
+.dfd-grid .dfd-card.s-video .dfd-b{position:relative;margin-top:-88px;padding-top:40px;background:linear-gradient(180deg,rgba(17,24,39,0) 0,rgba(17,24,39,.92) 52px);z-index:1;pointer-events:none}
+.dfd-grid .dfd-card.s-video .dfd-b > *{pointer-events:auto}
+.dfd-grid .dfd-card.s-video .dfd-src{background:rgba(255,255,255,.18);color:#FFFFFF}
+.dfd-grid .dfd-card.s-video h4{color:#FFFFFF}
+.dfd-grid .dfd-card.s-video .dfd-sub,.dfd-grid .dfd-card.s-video .dfd-chips span{color:rgba(255,255,255,.84);border-color:rgba(255,255,255,.28)}
+.dfd-grid .dfd-card.s-video .dfd-cta{background:#FFFFFF;color:#111827;-webkit-text-fill-color:#111827}
+.dfd-grid .dfd-card.s-video .dfd-act{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#FFFFFF}
+@media (prefers-reduced-motion:reduce){.dfd-m img,.dfd-cta{transition:none}.dfd-card:hover .dfd-m img{transform:none}.dfd-cta:active{transform:none}}
+@media (max-width:600px){.dfd-cta{height:44px}.dfd-act{height:40px}}
+/* the design's picture shapes in the main grid: events and food 4:3, Market 1:1 (rails keep their own) */
+.dfd-grid .dfd-card:is(.s-event,.s-place) .dfd-m:is(.a45,.a916){aspect-ratio:4/3;max-height:none}
+.dfd-grid .dfd-card.s-market .dfd-m:is(.a45,.a916){aspect-ratio:1/1;max-height:none}
+/* an event with no picture: the calendar tile on a soft indigo field (its "ev" class picked up an unrelated dark .ev style) */
+html body .dfd-m > .dfd-ni.ev:not(#_x){position:absolute;inset:0;height:auto;margin:0;padding:0;border:0;border-radius:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#EEF2FF,#E0E7FF)!important;color:#3730A3!important;box-shadow:none}

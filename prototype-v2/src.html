@@ -21841,7 +21841,7 @@ function dfdWhen(it) {
   return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + t;
 }
 function dfdPill(it) {
-  if (it.source === 'event') { const w = dfdWhen(it); return 'Event · ' + (/^(Tonight|Today|Tomorrow|Now)/.exec(w) || [])[0] || (it.starts_at ? new Date(it.starts_at).toLocaleDateString('en-US', { weekday: 'short' }) : 'Soon'); }
+  if (it.source === 'event') { const w = dfdWhen(it); return 'Event · ' + ((/^(Tonight|Today|Tomorrow|Now)/.exec(w) || [])[0] || (it.starts_at ? new Date(it.starts_at).toLocaleDateString('en-US', { weekday: 'short' }) : 'Soon')); }   // Pass 272: was 'Event · undefined' (operator precedence)
   if (it.source === 'place') { const k = it.extra && it.extra.kind; return k === 'n' ? 'Bar & nightlife' : k === 'm' ? 'Live music' : 'Food'; }
   if (it.source === 'video') return { youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok' }[it.platform] || 'Video';
   if (it.source === 'market') return 'Marketplace';
@@ -21918,16 +21918,22 @@ document.addEventListener('load', e => {
 }, true);
 function dfdCard(it, rail) {
   const mi = it.dist_m != null ? (it.dist_m < 160 ? 'Here' : (it.dist_m / 1609.34 < 10 ? (it.dist_m / 1609.34).toFixed(1) : Math.round(it.dist_m / 1609.34)) + ' mi') : '';
-  const sub = [it.source === 'event' ? dfdWhen(it) : '', it.subtitle || '', it.price_cents != null ? (it.price_cents ? '$' + Math.round(it.price_cents / 100) : 'Free') : '', mi].filter(Boolean).join(' · ');
+  const sub = [it.source === 'event' ? dfdWhen(it) : '', it.subtitle || '', it.price_cents != null && it.source !== 'market' ? (it.price_cents ? '$' + Math.round(it.price_cents / 100) : 'Free') : '', mi].filter(Boolean).join(' · ');   // Pass 272: Market shows its price as the headline instead
   const sv = dfdSaved().has(it.id);
+  // Pass 272 (Dec 10, 2026, Raj): the "Universal Discovery Feed" design — a date badge on event pictures, the price as the headline
+  // number on Market cards, one clear action per card (RSVP / Message seller / See the spot / Watch / Open) and Map + Save beside it.
+  const d = it.source === 'event' && it.starts_at ? new Date(it.starts_at) : null;
+  const badge = d && (it.thumb || it.media) ? `<span class="dfd-date" aria-hidden="true"><b>${d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase()}</b><i>${d.getDate()}</i></span>` : '';
+  const price = it.source === 'market' && it.price_cents != null ? `<p class="dfd-price">${it.price_cents ? '$' + Math.round(it.price_cents / 100).toLocaleString('en-US') : 'Free'}</p>` : '';
+  const cta = it.source === 'event' ? ((it.extra && it.extra.event_id) || it.url ? 'RSVP' : 'See event') : ({ market: 'View listing', place: 'See the spot', video: 'Watch', member: 'Open' }[it.source] || 'Details');
   return `<article class="dfd-card s-${esc(it.source)}${rail ? ' rail' : ''}" aria-labelledby="dfd-t-${esc(it.id)}${rail ? '-r' : ''}">
-    ${dfdMedia(it, rail)}
+    <div class="dfd-mw">${dfdMedia(it, rail)}${badge}</div>
     <div class="dfd-b"><span class="dfd-src">${spSvg(dfdIc(it), 12)}${esc(dfdPill(it))}</span>
-      <h4 id="dfd-t-${esc(it.id)}${rail ? '-r' : ''}">${esc(it.title)}</h4>
+      <h4 id="dfd-t-${esc(it.id)}${rail ? '-r' : ''}">${esc(it.title)}</h4>${price}
       ${sub ? `<p class="dfd-sub">${esc(sub)}</p>` : ''}
       ${!rail && (it.tags || []).length ? `<p class="dfd-chips">${it.tags.slice(0, 3).map(t => `<span>#${esc(t)}</span>`).join('')}</p>` : ''}
-      <div class="dfd-acts">${it.lat != null ? `<a class="dfd-act" href="https://www.google.com/maps/search/?api=1&amp;query=${it.lat},${it.lng}" target="_blank" rel="noopener" aria-label="Map: ${esc(it.title)}">${spSvg('map-pin', 14)}<span>Map</span></a>` : ''}
-        <button type="button" class="dfd-act" data-dfdopen="${esc(it.id)}" aria-label="Details: ${esc(it.title)}">${spSvg('info', 14)}<span>Details</span></button>
+      <div class="dfd-acts"><button type="button" class="dfd-cta${it.source === 'market' ? ' sec' : ''}" data-dfdopen="${esc(it.id)}" aria-label="${esc(cta)}: ${esc(it.title)}">${esc(cta)}</button>
+        ${it.lat != null ? `<a class="dfd-act" href="https://www.google.com/maps/search/?api=1&amp;query=${it.lat},${it.lng}" target="_blank" rel="noopener" aria-label="Map: ${esc(it.title)}">${spSvg('map-pin', 14)}<span>Map</span></a>` : ''}
         <button type="button" class="dfd-act" data-dfdsave="${esc(it.id)}" aria-pressed="${sv}" aria-label="${sv ? 'Saved' : 'Save'}: ${esc(it.title)}">${spSvg('bookmark', 14)}<span>${sv ? 'Saved' : 'Save'}</span></button></div></div></article>`;
 }
 // ---------- loading ----------
