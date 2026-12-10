@@ -597,3 +597,8 @@
 ## Pass 262 — Jobs nav, Meetup-style (step 3 of 5)
 - Jobs header = title · one search row (search + "📍 city" + "+" Post a role → data-empopen; the "Hiring an international student?" banner is gone) · one chip row: views Swipe / Browse / Applied n / Saved n (data-jb3view, aria-selected) | one-tap filters Internships / Full-time / Startups (JB3.ty) · Sponsors H-1B / OPT-CPT (JB3.visa) · Pay verified (JB3.payv) via data-jb3fc (tap again to clear). The 4-tab bar and the dropdowns are gone.
 - CSS appended to -events-nav.css. Test ~/t/t262.py. Backup src-pre262.html.
+
+## Pass 263 — Friends going + go together (step 4 of 5)
+- SQL sql/263_friends_going.sql (Raj to run): friends_going(p_keys) → which mutual friends (not blocked) RSVP'd going (event_attendees) or registered (event_registrations, confirmed) for the events on screen; first name + last initial only.
+- evfLoad (every 2 min while Events is open; off until the RPC exists) → EVF.map; ev3Friends shows a facepile + "Maya, Ben + 1 friend are going" on feed rows and plan cards, with "Go together" (if you're going) / "Ask Maya" → opens a DM with a draft (cwMessage), never sends on its own.
+- No made-up signals (netGoing still unused). CSS appended to -events-nav.css. Backup src-pre263.html.

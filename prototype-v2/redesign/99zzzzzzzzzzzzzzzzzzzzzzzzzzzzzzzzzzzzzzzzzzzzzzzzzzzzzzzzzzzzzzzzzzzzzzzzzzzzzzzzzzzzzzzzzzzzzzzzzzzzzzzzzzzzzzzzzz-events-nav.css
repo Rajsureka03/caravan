@@ -39,3 +39,10 @@
 .jb3-chips .ev3-chip[aria-selected="true"] { background:#0B0B0D; border-color:#0B0B0D; color:#fff; }
 .jb3-chips .ev3-chip .mono { opacity:.75; margin-left:2px; }
 .jb3-cdiv { flex:none; width:1px; height:20px; background:var(--line, #E5E7EB); margin:0 2px; }
+/* Pass 263 — friends going + go together */
+.ev3-fr { display:flex; align-items:center; gap:8px; margin:-2px 0 10px; padding:0 2px; flex-wrap:wrap; }
+.ev3-pc .ev3-fr { margin:2px 0 0; }
+.ev3-fp { display:flex; } .ev3-fp i { width:24px; height:24px; margin-left:-6px; display:grid; place-items:center; border-radius:999px; border:2px solid #fff; font-style:normal; font-size:.625rem; font-weight:800; color:#fff; background:#374151; }
+.ev3-fp i:first-child { margin-left:0; } .ev3-fp i.t1 { background:#1D4ED8; } .ev3-fp i.t2 { background:#047857; } .ev3-fp i.t3 { background:#B45309; } .ev3-fp i.t4 { background:#7C3AED; } .ev3-fp i.t5 { background:#BE123C; }
+.ev3-frt { font-size:.8125rem; font-weight:600; color:#111827; }
+.ev3-qb.sm { min-height:30px; padding:0 10px; font-size:.75rem; }

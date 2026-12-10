@@ -20974,7 +20974,7 @@ function ev3Row(e, o) {   // Pass 158: Feed card shell (Pass 257: o.tag = why it
     av: fcDate(e.start), title: esc(e.title), sub: esc(host), side: esc(ev3Price(e)),
     body: desc ? esc(evShort(e, 120)) : '',
     pills: [{ t: esc((w.dd === 0 ? 'Today' : w.dd === 1 ? 'Tomorrow' : w.day) + ' · ' + w.time), k: 'evp evp-when' }, { t: f === 'in' ? esc(e.venue || e.school || 'In person') : esc(EV3_FMTN[f]), k: 'evp evp-where' }, { t: esc(ev3SrcName(e)), k: 'evp evp-host' }, r.k ? { t: esc(r.s || (r.k === 'need' ? 'Unfinished' : r.t)), k: 'st evp evp-reg' } : ''],
-    acts: `<span class="fc-btn sec" aria-hidden="true">Details</span>` })}${o.qa || ''}</li>`;
+    acts: `<span class="fc-btn sec" aria-hidden="true">Details</span>` })}${ev3Friends(e)}${o.qa || ''}</li>`;
 }
 const ev3Filtered = () => !!(EV3.q || ['when', 'fmt', 'cat', 'src', 'cul', 'loc'].some(k => EV3[k] !== 'all') || SP.intl);
 function ev3CalHtml() {
@@ -21028,7 +21028,7 @@ function ev3PlanCard(e) {
   const map = f !== 'virtual' && (e.venue || e.school) ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([e.venue, e.school].filter(Boolean).join(', '))}` : '';
   return `<li class="ev3-pc${e.id === EV3.sel ? ' on' : ''}"><span class="ev3-pc-k ${esc(r.k.split(' ')[0])}">${esc(r.s || r.t || 'Going')}</span>
     <b class="ev3-pc-t">${esc(e.title)}</b><span class="ev3-pc-m">${spSvg('clock', 13)}${esc(when)}</span><span class="ev3-pc-m">${spSvg('map-pin', 13)}${esc(where)}</span>
-    ${n ? `<span class="ev3-pc-m">${spSvg('users', 13)}${n} going on Caravan</span>` : ''}
+    ${n ? `<span class="ev3-pc-m">${spSvg('users', 13)}${n} going on Caravan</span>` : ''}${ev3Friends(e)}
     <span class="ev3-pc-a"><button type="button" class="ev3-qb pri" data-ev3sel="${esc(e.id)}">View</button>${map ? `<a class="ev3-qb" href="${esc(map)}" target="_blank" rel="noopener">Directions</a>` : ''}</span></li>`;
 }
 function ev3PlansRow(title) {
@@ -21038,6 +21038,27 @@ function ev3PlansRow(title) {
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ev3pg]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const r = document.getElementById('ev3-prow'); if (!r) return;
   const c = r.querySelector('.ev3-pc'), step = c ? c.getBoundingClientRect().width + 10 : 270; r.scrollBy({ left: +b.dataset.ev3pg * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, true);
+// ===== Pass 263 (Raj): real "friends going" + go-together on event cards (friends_going RPC, SQL 263) =====
+var EVF = { map: {}, at: 0, busy: false, off: false };
+async function evfLoad() {
+  if (EVF.busy || EVF.off || !memberUid() || !(typeof SITE === 'function' && SITE()) || Date.now() - EVF.at < 120e3) return; EVF.busy = true; EVF.at = Date.now();
+  try { const L = ev3All().filter(e => Date.parse(e.start) > Date.now() - 6 * 36e5).slice(0, 120), kmap = {};
+    L.forEach(e => { [String(e.id)].concat(erEvKeys(e)).forEach(k => { if (k) (kmap[k] = kmap[k] || []).push(e.id); }); });
+    const r = await SITE().rpc('friends_going', { p_keys: Object.keys(kmap).slice(0, 300) });
+    if (r.error) { if (/friends_going|PGRST202|could not find/i.test(String(r.error.message || r.error.code))) EVF.off = true; return; }
+    const M = {}; (r.data || []).forEach(x => (kmap[x.event_key] || []).forEach(id => { const a = M[id] = M[id] || []; if (!a.some(y => y.id === x.user_id)) a.push({ id: x.user_id, n: (x.first_name || 'A friend') + (x.last_initial ? ' ' + x.last_initial + '.' : '') }); }));
+    const ch = JSON.stringify(M) !== JSON.stringify(EVF.map); EVF.map = M; if (ch && document.getElementById('ev3-list')) { try { ev3PaintList(); } catch (x) {} }
+  } catch (x) {} finally { EVF.busy = false; }
+}
+function ev3Friends(e) {
+  const F = EVF.map[e.id] || []; if (!F.length) return '';
+  const names = F.slice(0, 2).map(f => f.n.split(' ')[0]), more = F.length - names.length, t = names.join(', ') + (more ? ' + ' + more + (more === 1 ? ' friend' : ' friends') : '') + (F.length === 1 ? ' is going' : ' are going');
+  return `<div class="ev3-fr"><span class="ev3-fp" aria-hidden="true">${F.slice(0, 3).map(f => `<i class="t${spTone(f.n)}">${esc(initials(f.n))}</i>`).join('')}</span><span class="ev3-frt">${esc(t)}</span><button type="button" class="ev3-qb sm" data-ev3buddy="${esc(e.id)}">${ev3Reg(e).k ? 'Go together' : 'Ask ' + esc(names[0])}</button></div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ev3buddy]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const ev = ev3Ev(b.dataset.ev3buddy), F = ev && EVF.map[ev.id]; if (!ev || !F || !F.length) return; const w = spWhen(ev.start), when = (w.dd === 0 ? 'today' : w.dd === 1 ? 'tomorrow' : w.day) + ' at ' + w.time;
+  const draft = ev3Reg(ev).k ? `Hey! I'm going to ${ev.title} ${when} too. Want to meet up and go together?` : `Hey! I saw you're going to ${ev.title} ${when}. Is it worth it? I might come along.`;
+  try { cwMessage(F[0].id, draft); } catch (x) { toast('Couldn’t open the chat. Try again.'); } }, true);
 function ev3FeedHtml() {
   const L = ev3List(), inv = EV3.fday ? [] : ev3Invites(), now = Date.now(), wk = now + 7 * 864e5, shown = new Set();
   const sec = (id, h, body) => body ? `<section class="ev3-sec" aria-labelledby="${id}"><h2 id="${id}">${h}</h2><ul class="jb3-ul">${body}</ul></section>` : '';
@@ -21056,6 +21077,7 @@ function ev3FeedHtml() {
   return out;
 }
 function ev3ListHtml() {
+  setTimeout(evfLoad, 0);
   if (EV3.view === 'mine') { const r = ev3PlansRow('Registered'); return r ? r + '<p class="ev3-hint">Swipe sideways to move between your events.</p>' : `<div class="jb3-empty"><h3>No registered events yet</h3><p>Events you RSVP to or register for show up here.</p><button type="button" class="ev3-reset" data-ev3chip="foryou">Find something for you</button></div>`; }
   if (EV3.lay === 'feed' && EV3.view === 'discover') return (EV3.view === 'discover' ? cevReviewBar() : '') + ev3FeedHtml();
   const L = ev3List(), cal = EV3.lay === 'cal' && EV3.view === 'discover', reset = ev3Filtered() ? '<button type="button" class="ev3-reset" data-ev3reset>Clear filters</button>' : '';
