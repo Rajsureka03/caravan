@@ -1,0 +1,25 @@
+/* Pass 256 — Events: calendar first, details beside it */
+.ev3-lay button[aria-pressed="true"] { background:#0B0B0D; color:#fff; }
+.ev3-cal { padding:14px 14px 10px; border-bottom:1px solid var(--line, #E5E7EB); background:var(--paper, #fff); }
+.ev3-calbar { display:flex; align-items:center; gap:6px; margin-bottom:8px; }
+.ev3-calbar h2 { flex:1; margin:0; font-size:1rem; font-weight:700; text-align:center; }
+.ev3-mn { width:36px; height:36px; display:grid; place-items:center; border:1px solid var(--line, #E5E7EB); border-radius:999px; background:#fff; color:inherit; cursor:pointer; }
+.ev3-mn svg { transform:rotate(90deg); } .ev3-mn.nx svg { transform:rotate(-90deg); }
+.ev3-today { min-height:32px; padding:0 12px; border:1px solid var(--line, #E5E7EB); border-radius:999px; background:#fff; font:inherit; font-size:.8125rem; font-weight:600; cursor:pointer; }
+.ev3-wk, .ev3-grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; }
+.ev3-wk span { text-align:center; font-size:.6875rem; font-weight:700; color:#6B7280; padding-bottom:2px; }
+.ev3-d { position:relative; aspect-ratio:1 / .86; min-height:38px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; border:1px solid transparent; border-radius:10px; background:transparent; font:inherit; color:inherit; cursor:pointer; padding:0; }
+.ev3-d .n { font-size:.875rem; font-weight:600; line-height:1; }
+.ev3-d .c { font-size:.625rem; line-height:1; padding:2px 5px; border-radius:999px; background:#EEF2FF; color:#3730A3; font-weight:700; }
+.ev3-d.out { opacity:.4; }
+.ev3-d.has { background:#F9FAFB; }
+.ev3-d.today .n { text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:2px; }
+.ev3-d.has-sel { border-color:#0B0B0D; }
+.ev3-d[aria-pressed="true"] { background:#0B0B0D; color:#fff; border-color:#0B0B0D; }
+.ev3-d[aria-pressed="true"] .c { background:#fff; color:#0B0B0D; }
+.ev3-d:hover:not([aria-pressed="true"]) { background:#F3F4F6; }
+.ev3-d:focus-visible, .ev3-mn:focus-visible, .ev3-today:focus-visible, .ev3-clr:focus-visible, .ev3-reset:focus-visible { outline:2px solid #0B0B0D; outline-offset:2px; }
+.ev3-calnote { margin:8px 0 0; font-size:.8125rem; color:#4B5563; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; }
+.ev3-clr { border:0; background:none; padding:0; font:inherit; font-weight:600; color:#0B0B0D; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+.ev3-reset { margin-top:10px; min-height:40px; padding:0 16px; border:0; border-radius:999px; background:#0B0B0D; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+@media (prefers-reduced-motion: reduce) { .ev3-d { transition:none; } }

@@ -555,3 +555,14 @@
 
 ## Pass 254 — Events: no Eventbrite sync chip; registrations refresh themselves
 - ev3SyncChip returns '' (still kicks off erLoad). erAuto: on opening #events, when the tab becomes visible, and every 10 min while on Events → erLoad(true) then erStatus(true), which runs a quiet erSync when a linked account's last sync is older than 30 min (was 6 h). Profile › Eventbrite connect stays (needed once for Eventbrite orders). Backup src-pre254.html. Test ~/t/t254.py.
+
+## Pass 255 — Honest apply labels + "I sent it" tracking
+- Swipe deck: stamp TAILOR (was APPLY); counts "N to send" + "N applied" (applied only when axApps st=submitted) + skipped; aria/keys say tailor; toasts say nothing is sent until the member sends it.
+- Your swipes tray: explains the flow; ready rows get "I sent it" (data-jbssent → jb3Mark → job_track_apply, saved to the account) next to Review & send.
+- Caravan never submits to employers. ATS mix of the 1,258 listings (Dec 10): Workday 574, Greenhouse 272, other 259, Ashby 106, Lever 38, YC 9. Greenhouse/Lever/Ashby only accept API applications with the employer's own key, so direct submit = per-employer partnership.
+- Backup src-pre255.html. Test ~/t/t255.py.
+
+## Pass 256 — Ask disclaimer removed + Events calendar first
+- Ask Caravan launch panel: removed "Answers come from Caravan listings and official sources…" (answer footer "Listings change fast…" kept).
+- Events: EV3.lay 'cal' (default, store ev3Lay) | 'list' toggle. Calendar (ev3CalHtml) sits at the top of the left column, above the event rows; details pane stays on the right (phones: existing bottom sheet over the page). ev3Base = all filters; ev3List = picked day (EV3.day) or month on screen (EV3.mon). Day counts, today underline, picked day filled, selected event's day outlined. New filters: Culture (EV3.cul via e._r; 'open' = Open to all) and Location (EV3.loc: 5 / 15 miles via e._mi, Online). Empty states + Clear filters (data-ev3reset). ev3Sync: stale selection → first match on desktop / cleared on phones. List layout keeps affBlend order.
+- CSS 99 + 111 z's -events-calendar.css. Test ~/t/t256.py. Backup src-pre256.html.

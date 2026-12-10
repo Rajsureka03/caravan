@@ -10754,7 +10754,7 @@ function jbsCard(j, depth) {
   const k = jobKey(j), i = (DATA.jobs || []).indexOf(j), vp = jvPill(j), open = !!JBS.open[k], d = JB3.jd[k];
   const pay = (d && d.comp) ? d.comp : j.wage ? '~$' + Math.round(j.wage / 1000) + 'k typical' : 'Pay not listed';
   return `<article class="jbs-card" data-jbsk="${esc(k)}" data-depth="${depth}" ${depth === 0 ? 'tabindex="0"' : 'aria-hidden="true"'} aria-label="${esc(j.title)} at ${esc(j.company)}">
-    <span class="jbs-stamp yes" aria-hidden="true">APPLY</span><span class="jbs-stamp no" aria-hidden="true">SKIP</span>${depth === 0 ? `<span class="jbs-edge l" aria-hidden="true">${spSvg('x', 18)}</span><span class="jbs-edge r" aria-hidden="true">${spSvg('check', 18)}</span>` : ''}
+    <span class="jbs-stamp yes" aria-hidden="true">TAILOR</span><span class="jbs-stamp no" aria-hidden="true">SKIP</span>${depth === 0 ? `<span class="jbs-edge l" aria-hidden="true">${spSvg('x', 18)}</span><span class="jbs-edge r" aria-hidden="true">${spSvg('check', 18)}</span>` : ''}
     <div class="jbs-head"><span class="jb3-mono" style="--h:${jbHue(j.company)}" aria-hidden="true">${esc(jbInit(j.company))}</span>
       <div class="jbs-t"><h2>${esc(j.title)}</h2><p>${esc(j.company)}${j.loc ? ' · ' + esc(j.loc) : ''}</p></div></div>
     <div class="jbs-pills"><span class="jpl">${esc(j.workplace || 'On-site / hybrid')}</span><span class="jpl mono">${esc(pay)}</span><span class="jpl ${esc(vp.k)}">${esc(vp.t)}</span>${j.type ? `<span class="jpl">${esc(j.type)}</span>` : ''}</div>
@@ -10773,26 +10773,26 @@ const JBS_ST = { queued: 'Queued', tailoring: 'Tailoring your resume', ready: 'R
 function jbsTray() {
   const Q = jbsQueue(), att = Q.filter(x => x.st === 'ready' || x.st === 'needs' || x.st === 'failed'), prog = Q.filter(x => x.st === 'queued' || x.st === 'tailoring'), ok = Q.filter(x => x.st === 'applied');
   const row = x => `<li><span class="t"><b>${esc(x.title)}</b><small>${esc(x.company)}${x.reason ? ' · ' + esc(x.reason) : ''}</small></span><span class="jbs-st ${x.st}">${JBS_ST[x.st]}</span>
-    ${x.st === 'ready' ? `<button type="button" class="jbs-act pri" data-jbssend="${esc(x.k)}">Review &amp; send</button>` : x.st === 'failed' ? `<button type="button" class="jbs-act" data-jbsretry="${esc(x.k)}">Retry</button>` : x.st === 'needs' ? `<button type="button" class="jbs-act" data-jbsresume>Add resume</button>` : ''}</li>`;
-  return `<button type="button" class="jbs-tray-x" data-jbstray="0">Close</button><h2 id="jbs-tray-h">Your swipes</h2><p>Tailoring runs in the background. Keep swiping; nothing is sent until you review it.</p>
+    ${x.st === 'ready' ? `<button type="button" class="jbs-act pri" data-jbssend="${esc(x.k)}">Review &amp; send</button><button type="button" class="jbs-act" data-jbssent="${esc(x.k)}">I sent it</button>` : x.st === 'failed' ? `<button type="button" class="jbs-act" data-jbsretry="${esc(x.k)}">Retry</button>` : x.st === 'needs' ? `<button type="button" class="jbs-act" data-jbsresume>Add resume</button>` : ''}</li>`;
+  return `<button type="button" class="jbs-tray-x" data-jbstray="0">Close</button><h2 id="jbs-tray-h">Your swipes</h2><p>Tailoring runs in the background. Nothing is sent for you: Review &amp; send opens the employer’s page with your tailored resume, you submit it there, then tap “I sent it”.</p>
     ${!Q.length ? '<p class="jbs-none">Swipe right on a role and it shows up here.</p>' : ''}
     ${att.length ? `<h3>To review</h3><ul>${att.map(row).join('')}</ul>` : ''}${prog.length ? `<h3>In progress</h3><ul>${prog.map(row).join('')}</ul>` : ''}${ok.length ? `<h3>Applied</h3><ul>${ok.map(row).join('')}</ul>` : ''}`;
 }
 function jbsView() {
   const D = jbsDeck(), top = D.slice(0, 3), sv = jbsStore(), Q = jbsQueue(), att = Q.filter(x => x.st === 'ready' || x.st === 'needs' || x.st === 'failed').length;
-  const nR = Object.values(sv.d).filter(v => v === 'R').length, nL = Object.values(sv.d).filter(v => v === 'L').length;
+  const AA = axApps(), Rk = Object.keys(sv.d).filter(k => sv.d[k] === 'R'), nA = Rk.filter(k => AA[k] && AA[k].st === 'submitted').length, nR = Rk.length - nA, nL = Object.values(sv.d).filter(v => v === 'L').length;   // Pass 255: "applied" only once the member marks it sent
   top.forEach(j => { try { jb3LoadJd(j); } catch (x) {} });
   return `<div class="jbs" id="jbs"><div class="jbs-main">
-      <div class="jbs-counts" aria-live="off"><span><b>${D.length.toLocaleString('en-US')}</b> to go</span><span><b>${nR}</b> applied</span><span><b>${nL}</b> skipped</span>
+      <div class="jbs-counts" aria-live="off"><span><b>${D.length.toLocaleString('en-US')}</b> to go</span><span><b>${nR}</b> to send</span>${nA ? `<span><b>${nA}</b> applied</span>` : ''}<span><b>${nL}</b> skipped</span>
         <button type="button" class="jbs-tray-b" data-jbstray="1" aria-controls="jbs-tray" aria-expanded="${JBS.tray}">Your swipes${att ? ` <span class="jbs-dot">${att}</span>` : ''}</button></div>
-      <div class="jbs-deck" id="jbs-deck" aria-roledescription="job card stack" aria-label="Roles. Swipe or tap the right edge to apply, swipe or tap the left edge to skip. Arrow keys work too.">
-        ${top.length ? top.map((j, n) => jbsCard(j, n)).reverse().join('') : `<div class="jbs-done"><h2>You’re all caught up</h2><p>${nR} applied · ${nL} skipped</p><div class="row">
+      <div class="jbs-deck" id="jbs-deck" aria-roledescription="job card stack" aria-label="Roles. Swipe or tap the right edge to tailor your resume for a role, swipe or tap the left edge to skip. Arrow keys work too.">
+        ${top.length ? top.map((j, n) => jbsCard(j, n)).reverse().join('') : `<div class="jbs-done"><h2>You’re all caught up</h2><p>${nR} to send${nA ? ' · ' + nA + ' applied' : ''} · ${nL} skipped</p><div class="row">
           ${nL ? '<button type="button" class="jbs-btn pri" data-jbsrevisit>Revisit skipped roles</button>' : ''}<button type="button" class="jbs-btn" data-jbstray="1">Review your swipes</button><button type="button" class="jbs-btn" data-jb3view="discover">Browse the full list</button></div>
           <p class="jbs-dim">New roles arrive every morning. Change the search or filters above to see others.</p></div>`}</div>
       <div class="jbs-ctl"><button type="button" class="jbs-c pass" data-jbsgo="L" aria-label="Skip this role (left arrow)" ${top.length ? '' : 'disabled'}>${spSvg('x', 26)}</button>
         <button type="button" class="jbs-c undo" data-jbsundo aria-label="Undo last swipe (Z)" ${sv.h.length ? '' : 'disabled'}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-        <button type="button" class="jbs-c apply" data-jbsgo="R" aria-label="Apply to this role (right arrow)" ${top.length ? '' : 'disabled'}>${spSvg('check', 26)}</button></div>
-      <p class="jbs-keys"><kbd>←</kbd> skip · <kbd>→</kbd> apply · <kbd>Z</kbd> undo · <kbd>Space</kbd> full details</p></div>
+        <button type="button" class="jbs-c apply" data-jbsgo="R" aria-label="Tailor my resume for this role (right arrow)" ${top.length ? '' : 'disabled'}>${spSvg('check', 26)}</button></div>
+      <p class="jbs-keys"><kbd>←</kbd> skip · <kbd>→</kbd> tailor · <kbd>Z</kbd> undo · <kbd>Space</kbd> full details</p></div>
     <aside class="jbs-tray${JBS.tray ? ' open' : ''}" id="jbs-tray" aria-labelledby="jbs-tray-h">${jbsTray()}</aside></div><p class="sr" id="jbs-live" aria-live="assertive"></p>`;
 }
 function jbsPaint(focusTop) { const el = document.getElementById('jbs'); if (!el) return; const t = document.createElement('div'); t.innerHTML = jbsView(); el.replaceWith(t.firstElementChild); const lv = document.getElementById('jbs-live'); const extra = t.querySelector('#jbs-live'); if (extra && lv) extra.remove();
@@ -10805,7 +10805,7 @@ function jbsDecide(dir, how) {
   if (dir === 'R' && !(S.account && S.loggedIn)) { toast('Sign in to apply. Your swipes are saved to your account.'); S.after = '#jobs'; location.hash = '#login'; return; }
   JBS.busy = true; const k = jobKey(j), el = document.querySelector('.jbs-card[data-depth="0"]');
   const finish = () => { const sv = jbsStore(); sv.d[k] = dir; sv.h.push(k); if (dir === 'R') sv.q[k] = { st: 'queued', at: new Date().toISOString() }; jbsPut(sv); JBS.busy = false;
-    if (dir === 'R') { toast('Tailoring your resume for ' + j.company + '. Keep swiping.'); jbsSay('Applying to ' + j.title + ' at ' + j.company + '. Tailoring your resume in the background.'); jbsLog(j, 'job_swiped_right'); jbsPump(); }
+    if (dir === 'R') { toast('Tailoring your resume for ' + j.company + '. You’ll send it from Your swipes.'); jbsSay('Tailoring your resume for ' + j.title + ' at ' + j.company + '. Nothing is sent until you send it.'); jbsLog(j, 'job_swiped_right'); jbsPump(); }
     else { jbsSay('Skipped ' + j.title + '.'); jbsLog(j, 'job_swiped_left'); }
     jbsPaint(true); };
   if (!el || jbsReduced()) return finish();
@@ -10831,7 +10831,7 @@ function jbsUndo() {
   if (JBS.busy) return; const sv = jbsStore(), k = sv.h.at(-1); if (!k) return; const was = sv.d[k], A = axApps(), j = (DATA.jobs || []).find(x => jobKey(x) === k);
   if (was === 'R' && A[k] && A[k].st === 'submitted') { toast('That application was already sent, so it can’t be undone here.'); return; }
   if (was === 'R') { JBS.cancel[k] = null; if (JBS.run === k) JBS.run = null; if (A[k] && A[k].mode === 'swipe') { delete A[k]; try { save(); } catch (x) {} try { jb3Counts(); } catch (x) {} } delete sv.q[k]; }
-  delete sv.d[k]; sv.h.pop(); jbsPut(sv); jbsPaint(true); toast('Undone'); jbsSay('Undid ' + (was === 'R' ? 'apply' : 'skip') + (j ? ' for ' + j.title : '') + '.'); if (j) jbsLog(j, 'job_swipe_undone'); jbsPump();
+  delete sv.d[k]; sv.h.pop(); jbsPut(sv); jbsPaint(true); toast('Undone'); jbsSay('Undid ' + (was === 'R' ? 'tailor' : 'skip') + (j ? ' for ' + j.title : '') + '.'); if (j) jbsLog(j, 'job_swipe_undone'); jbsPump();
 }
 // drag: horizontal only; a mostly vertical drag scrolls the card instead
 const JBD = { el: null };
@@ -10858,7 +10858,7 @@ document.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' ||
   document.querySelectorAll('.jbs-card.hot-l,.jbs-card.hot-r').forEach(c => { if (c !== el) c.classList.remove('hot-l', 'hot-r'); }); if (!el) return;
   const r = el.getBoundingClientRect(), f = (e.clientX - r.left) / r.width, on = !(e.target.closest('button, a')); el.classList.toggle('hot-l', on && f < 0.2); el.classList.toggle('hot-r', on && f > 0.8); }, { passive: true });
 document.addEventListener('pointercancel', e => jbsDragEnd(e, true));
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-jbsgo],[data-jbsundo],[data-jbsmore],[data-jbstray],[data-jbsrevisit],[data-jbssend],[data-jbsretry],[data-jbsresume]'); if (!t || !t.closest('#jbs')) return;
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-jbsgo],[data-jbsundo],[data-jbsmore],[data-jbstray],[data-jbsrevisit],[data-jbssend],[data-jbsretry],[data-jbsresume],[data-jbssent]'); if (!t || !t.closest('#jbs')) return;
   e.preventDefault(); e.stopPropagation(); const d = t.dataset;
   if (d.jbsgo) return jbsDecide(d.jbsgo, 'button');
   if (d.jbsundo !== undefined) return jbsUndo();
@@ -10867,6 +10867,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   if (d.jbstray !== undefined) { JBS.tray = d.jbstray === '1'; const tr = document.getElementById('jbs-tray'); if (tr) tr.classList.toggle('open', JBS.tray); const b = document.querySelector('.jbs-tray-b'); if (b) b.setAttribute('aria-expanded', String(JBS.tray));
     if (JBS.tray) { const h = document.getElementById('jbs-tray-h'); if (h) { h.tabIndex = -1; h.focus(); } } else if (b) b.focus(); return; }
   if (d.jbsrevisit !== undefined) { const sv = jbsStore(); Object.keys(sv.d).forEach(k => { if (sv.d[k] === 'L') delete sv.d[k]; }); sv.h = sv.h.filter(k => sv.d[k]); jbsPut(sv); return jbsPaint(true); }
+  if (d.jbssent) { const j = (DATA.jobs || []).find(x => jobKey(x) === d.jbssent); if (j) { t.disabled = true; Promise.resolve(jb3Mark(j)).finally(() => { try { jbsTrayPaint(); jbsPaint(false); } catch (x) {} }); } return; }   // Pass 255: tracked in the member's account (job_track_apply)
   if (d.jbssend) { const i = (DATA.jobs || []).findIndex(x => jobKey(x) === d.jbssend); if (i >= 0) { RS.autoTailor = true; JBS.tray = false; jbmOpen(i, t); } return; }
   if (d.jbsretry) { const sv = jbsStore(); if (sv.q[d.jbsretry]) { sv.q[d.jbsretry].st = 'queued'; sv.q[d.jbsretry].reason = ''; jbsPut(sv); jbsTrayPaint(); jbsPump(); } return; }
   if (d.jbsresume !== undefined) { rsOpen(t, () => { const sv = jbsStore(); Object.keys(sv.q).forEach(k => { if (sv.q[k].st === 'needs') sv.q[k].st = 'queued'; }); jbsPut(sv); jbsPump(); jbsTrayPaint(); }); return; }
@@ -20817,7 +20818,12 @@ function jbmDockHtml() {   // the docked panel's place in the Jobs workspace (10
 //   Meetup, Luma, campus calendars…   → "Save my spot" form in Caravan: saves the event under My registered events as
 //                                       "Saved in Caravan · confirm on <site>", copies the details, opens the host's page.
 //                                       It is never shown as registered or synced until the member confirms (or a real sync says so).
-const EV3 = { focus: '', sel: '', q: '', when: 'all', fmt: 'all', cat: 'all', src: 'all', view: 'discover', n: 80, closed: false, sheet: false, form: {} };
+const EV3 = { focus: '', sel: '', q: '', when: 'all', fmt: 'all', cat: 'all', src: 'all', cul: 'all', loc: 'all', day: '', mon: '', lay: store.get('ev3Lay', 'cal'), view: 'discover', n: 80, closed: false, sheet: false, form: {} };
+// Pass 256 (Raj): calendar first. Culture and location filters; the calendar stays on screen and the details open beside it.
+const EV3_CUL = [['all', 'All cultures']].concat(Object.keys(CULTURES).filter(k => k !== 'all').map(k => [k, CULTURES[k].label]), [['open', 'Open to all']]);
+const EV3_LOC = [['all', 'Any location'], ['near5', 'Within 5 miles'], ['near15', 'Within 15 miles'], ['online', 'Online']];
+const ev3Ymd = t => { const d = new Date(t); return isNaN(d) ? '' : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const ev3Mon0 = () => EV3.mon || ev3Ymd(Date.now()).slice(0, 7);
 const EV3_WHEN = [['all', 'Any date'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['weekend', 'This weekend'], ['week', 'Next 7 days'], ['month', 'Next 30 days']];
 const EV3_FMT = [['all', 'Any format'], ['in', 'In person'], ['virtual', 'Virtual'], ['hybrid', 'Hybrid']];
 const EV3_CAT = [['all', 'All categories'], ['social', 'Social'], ['study', 'Career & learning'], ['night', 'Nightlife'], ['sports', 'Sports & fitness'], ['arts', 'Music & arts'], ['free', 'Free']];
@@ -20848,7 +20854,11 @@ function ev3When(e, k) {
   if (k === 'week') return t < t0 + 7 * day; if (k === 'month') return t < t0 + 30 * day; return true;
 }
 function ev3All() { let L = []; try { L = spEvents(); } catch (x) {} return L; }
-function ev3List() {
+function ev3List() {   // in the calendar layout: the picked day, else the month on screen
+  const L = ev3Base(); if (EV3.lay !== 'cal' || EV3.view === 'mine' && !EV3.day) return L;
+  return EV3.day ? L.filter(e => ev3Ymd(e.start) === EV3.day) : L.filter(e => ev3Ymd(e.start).slice(0, 7) === ev3Mon0());
+}
+function ev3Base() {
   const q = EV3.q.toLowerCase();
   const L = ev3All().filter(e => {
     if (EV3.view === 'mine') return !!ev3Reg(e).k;
@@ -20856,10 +20866,12 @@ function ev3List() {
     if (EV3.fmt !== 'all' && ev3Fmt(e) !== EV3.fmt) return false;
     if (EV3.cat === 'arts' ? !spEvArts(e) : EV3.cat === 'free' ? ev3Price(e) !== 'Free' : EV3.cat !== 'all' && spEvCat(e) !== EV3.cat) return false;
     if (EV3.src !== 'all' && ev3Src(e) !== EV3.src) return false;
+    if (EV3.cul !== 'all' && (EV3.cul === 'open' ? e._r !== 'all' : e._r !== EV3.cul)) return false;
+    if (EV3.loc === 'online' ? ev3Fmt(e) !== 'virtual' : EV3.loc !== 'all' && !(e._mi != null && e._mi <= (EV3.loc === 'near5' ? 5 : 15))) return false;
     if (SP.intl && !evIntl(e)) return false;
     return !q || (e.title + ' ' + (e.host || '') + ' ' + (e.venue || '') + ' ' + (e.school || '') + ' ' + String(e.desc || '').slice(0, 400)).toLowerCase().indexOf(q) >= 0;
   });
-  return EV3.view === 'discover' && !q ? affBlend(L, 'event', e => e.id, { exclude: [EV3.sel] }) : L;   // Pass 212: matches blended near the top
+  return EV3.view === 'discover' && !q && EV3.lay !== 'cal' ? affBlend(L, 'event', e => e.id, { exclude: [EV3.sel] }) : L;   // Pass 212: matches blended near the top (list layout only; the calendar stays in date order)
 }
 const ev3Ev = id => ev3All().find(e => e.id === id) || null;
 const ev3Mon = e => { const d = new Date(e.start); return isNaN(d) ? ['—', ''] : [d.toLocaleString('en-US', { month: 'short' }).toUpperCase(), d.getDate()]; };
@@ -20873,10 +20885,21 @@ function ev3Row(e) {   // Pass 158: Feed card shell
     pills: [{ t: esc((w.dd === 0 ? 'Today' : w.dd === 1 ? 'Tomorrow' : w.day) + ' · ' + w.time), k: 'evp evp-when' }, { t: f === 'in' ? esc(e.venue || e.school || 'In person') : esc(EV3_FMTN[f]), k: 'evp evp-where' }, { t: esc(ev3SrcName(e)), k: 'evp evp-host' }, r.k ? { t: esc(r.s || (r.k === 'need' ? 'Unfinished' : r.t)), k: 'st evp evp-reg' } : ''],
     acts: `<span class="fc-btn sec" aria-hidden="true">Details</span>` })}</li>`;
 }
+const ev3Filtered = () => !!(EV3.q || ['when', 'fmt', 'cat', 'src', 'cul', 'loc'].some(k => EV3[k] !== 'all') || SP.intl);
+function ev3CalHtml() {
+  const m = ev3Mon0(), y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1, first = new Date(y, mo, 1), start = new Date(y, mo, 1 - first.getDay()), today = ev3Ymd(Date.now());
+  const cnt = {}; ev3Base().forEach(e => { const d = ev3Ymd(e.start); cnt[d] = (cnt[d] || 0) + 1; }); const se = EV3.sel && ev3Ev(EV3.sel), sd = se ? ev3Ymd(se.start) : '';
+  let cells = ''; for (let i = 0; i < 42; i++) { const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), k = ev3Ymd(d), n = cnt[k] || 0, out = d.getMonth() !== mo;
+    if (i === 35 && out) break;
+    cells += `<button type="button" class="ev3-d${out ? ' out' : ''}${k === today ? ' today' : ''}${k === sd ? ' has-sel' : ''}${n ? ' has' : ''}" data-ev3day="${k}" aria-pressed="${EV3.day === k}" aria-label="${esc(d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }))}: ${n ? n + (n === 1 ? ' event' : ' events') : 'no events'}"><span class="n">${d.getDate()}</span>${n ? `<span class="c mono">${n > 9 ? '9+' : n}</span>` : ''}</button>`; }
+  return `<section class="ev3-cal" aria-labelledby="ev3-calh"><div class="ev3-calbar"><button type="button" class="ev3-mn" data-ev3mon="-1" aria-label="Previous month">${spSvg('chevron-down', 16)}</button><h2 id="ev3-calh">${esc(first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }))}</h2><button type="button" class="ev3-mn nx" data-ev3mon="1" aria-label="Next month">${spSvg('chevron-down', 16)}</button>${m !== today.slice(0, 7) || EV3.day ? '<button type="button" class="ev3-today" data-ev3mon="0">Today</button>' : ''}</div>
+    <div class="ev3-wk" aria-hidden="true">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="ev3-grid">${cells}</div>
+    <p class="ev3-calnote">${EV3.day ? `<b>${esc(new Date(EV3.day + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }))}</b> <button type="button" class="ev3-clr" data-ev3day="">Show the whole month</button>` : 'Pick a day to see its events.'}</p></section>`;
+}
 function ev3ListHtml() {
-  const L = ev3List();
-  return `${EV3.view === 'discover' ? cevReviewBar() : ''}${L.length ? `<ul class="jb3-ul">${L.slice(0, EV3.n).map(ev3Row).join('')}</ul>`
-    : `<div class="jb3-empty"><h3>${EV3.view === 'mine' ? 'No registered events yet' : 'No events match'}</h3><p>${EV3.view === 'mine' ? 'Events you RSVP to, register for, or save here show up in this list.' : 'Try another date, format or source.'}</p></div>`}
+  const L = ev3List(), cal = EV3.lay === 'cal' && EV3.view === 'discover', reset = ev3Filtered() ? '<button type="button" class="ev3-reset" data-ev3reset>Clear filters</button>' : '';
+  return `${cal ? ev3CalHtml() : ''}${EV3.view === 'discover' ? cevReviewBar() : ''}${L.length ? `<ul class="jb3-ul">${L.slice(0, EV3.n).map(ev3Row).join('')}</ul>`
+    : `<div class="jb3-empty"><h3>${EV3.view === 'mine' ? 'No registered events yet' : cal && EV3.day ? 'No events on this day' : cal ? 'No events this month' : 'No events match'}</h3><p>${EV3.view === 'mine' ? 'Events you RSVP to, register for, or save here show up in this list.' : ev3Filtered() ? 'Nothing matches your filters here.' : cal ? 'Try another day or month.' : 'Try another date, format or source.'}</p>${EV3.view === 'mine' ? '' : reset}</div>`}
     ${L.length > EV3.n ? `<button type="button" class="jb3-more" data-ev3more>Show ${Math.min(80, L.length - EV3.n)} more</button>` : ''}`;
 }
 // ---------- the registration card ----------
@@ -20931,8 +20954,9 @@ function spEventsView3() {
     <header class="jb3-bar">
       <h1 class="jb3-title">Events Near You <span class="mono"><span data-ev3count>${L.length.toLocaleString('en-US')}</span> ${EV3.view === 'mine' ? 'REGISTERED' : 'UPCOMING'}</span></h1>
       <div class="jb3-seg" role="tablist" aria-label="View">${[['discover', 'Discover events'], ['mine', 'My registered events']].map(v => `<button type="button" role="tab" aria-selected="${EV3.view === v[0]}" data-ev3view="${v[0]}">${v[1]}${v[0] === 'mine' ? ` <span class="mono">${mineN}</span>` : ''}</button>`).join('')}</div>
+      <div class="jb3-seg ev3-lay" role="group" aria-label="Layout">${[['cal', 'Calendar'], ['list', 'List']].map(v => `<button type="button" data-ev3lay="${v[0]}" aria-pressed="${EV3.lay === v[0]}">${v[1]}</button>`).join('')}</div>
       <button type="button" class="ev3-post" data-spmpost="newev">${spSvg(SPI.plus, 15)}Post an event</button>${ev3SyncChip()}
-      <div class="jb3-f"><label class="jb3-q"><span class="sr">Search events</span>${spSvg('search', 14)}<input id="ev3-q" type="search" value="${esc(EV3.q)}" placeholder="Search events, hosts, places" autocomplete="off"><kbd>/</kbd></label><div class="jb3-fx">${sel('when', EV3_WHEN, 'Date')}${sel('fmt', EV3_FMT, 'Format')}${sel('cat', EV3_CAT, 'Category')}${sel('src', EV3_SRC, 'Source')}
+      <div class="jb3-f"><label class="jb3-q"><span class="sr">Search events</span>${spSvg('search', 14)}<input id="ev3-q" type="search" value="${esc(EV3.q)}" placeholder="Search events, hosts, places" autocomplete="off"><kbd>/</kbd></label><div class="jb3-fx">${sel('when', EV3_WHEN, 'Date')}${sel('fmt', EV3_FMT, 'Format')}${sel('cat', EV3_CAT, 'Category')}${sel('src', EV3_SRC, 'Source')}${sel('cul', EV3_CUL, 'Culture')}${sel('loc', EV3_LOC, 'Location')}
         <label class="jb3-tog"><input type="checkbox" data-ev3intl${SP.intl ? ' checked' : ''}><span>International &amp; H-1B</span></label></div></div>
     </header>
     <div class="jb3-split"><div class="jb3-list" id="ev3-list" role="listbox" aria-label="Events">${ev3ListHtml()}</div>
@@ -21005,6 +21029,7 @@ function ev3PaintRow(id) { const e = ev3Ev(id), b = id && ev3$(`[data-ev3sel="${
 function ev3Select(id) {
   try { affOpen('event', id, ev3Ev(id)); } catch (x) {}   // Pass 212
   const prev = EV3.sel; EV3.sel = id; EV3.closed = false; if (prev) ev3PaintRow(prev); ev3PaintRow(id);
+  try { const sd = ev3Ymd((ev3Ev(id) || {}).start); document.querySelectorAll('.ev3-d.has-sel').forEach(b => b.classList.remove('has-sel')); const b = sd && ev3$(`.ev3-d[data-ev3day="${sd}"]`); if (b) b.classList.add('has-sel'); } catch (x) {}   // Pass 256
   EV3.sheet = matchMedia('(max-width: 899px)').matches; ev3PaintPane(EV3.sheet);
   const r = ev3$(`[data-ev3sel="${CSS.escape(id)}"]`); if (r && !EV3.sheet) r.scrollIntoView({ block: 'nearest' });
 }
@@ -21085,7 +21110,11 @@ try { SWD_KINDS.push({ sel: 'html.ev3-sheet .ev3 .jb3-pane', dir: 'y', fn: () =>
   document.addEventListener('focusin', e => { if (e.target.closest && e.target.closest('.sp-dock')) document.documentElement.classList.remove('bn-hide'); });
 })();
 document.addEventListener('click', ev => {
-  const t = ev.target.closest && ev.target.closest('[data-ev3sel],[data-ev3view],[data-ev3close],[data-ev3more],[data-ev3go]'); if (!t || !t.closest('#ev3')) return; ev.preventDefault();
+  const t = ev.target.closest && ev.target.closest('[data-ev3sel],[data-ev3view],[data-ev3close],[data-ev3more],[data-ev3go],[data-ev3day],[data-ev3mon],[data-ev3lay],[data-ev3reset]'); if (!t || !t.closest('#ev3')) return; ev.preventDefault();
+  if (t.dataset.ev3day != null) { const d = t.dataset.ev3day; EV3.day = d && EV3.day !== d ? d : ''; if (EV3.day) EV3.mon = EV3.day.slice(0, 7); EV3.n = 80; ev3Sync(true); const b = ev3$(`[data-ev3day="${EV3.day || d}"]`); if (b) b.focus({ preventScroll: true }); return; }
+  if (t.dataset.ev3mon != null) { const k = +t.dataset.ev3mon; if (!k) { EV3.mon = ''; EV3.day = ''; } else { const m = ev3Mon0(), d = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1 + k, 1); EV3.mon = ev3Ymd(d).slice(0, 7); EV3.day = ''; } EV3.n = 80; ev3Sync(true); return; }
+  if (t.dataset.ev3lay) { EV3.lay = t.dataset.ev3lay; store.set('ev3Lay', EV3.lay); EV3.n = 80; ev3Sync(false); spRefresh(); return; }
+  if (t.hasAttribute('data-ev3reset')) { Object.assign(EV3, { q: '', when: 'all', fmt: 'all', cat: 'all', src: 'all', cul: 'all', loc: 'all', n: 80, focus: '' }); SP.intl = false; ev3Sync(false); spRefresh(); return; }
   if (t.dataset.ev3sel) { if (t.dataset.ev3sel !== EV3.sel || EV3.sheet !== matchMedia('(max-width: 899px)').matches || !ev3$('#ev3-h')) ev3Select(t.dataset.ev3sel); }
   else if (t.dataset.ev3view) { EV3.view = t.dataset.ev3view; EV3.n = 80; EV3.closed = false; if (EV3.view === 'mine') { const L = ev3List(); if (!L.some(e => e.id === EV3.sel)) EV3.sel = ''; } spRefresh(); }
   else if (t.hasAttribute('data-ev3close')) ev3Close();
@@ -21094,10 +21123,15 @@ document.addEventListener('click', ev => {
     const f = t.dataset.ev3go === 'form' && ev3$('#ev3-name'); if (f) setTimeout(() => f.focus({ preventScroll: true }), RM ? 0 : 320); }
 }, true);
 document.addEventListener('change', ev => { const t = ev.target; if (!t.closest || !t.closest('#ev3')) return;
-  if (t.dataset.ev3f) { EV3[t.dataset.ev3f] = t.value; EV3.n = 80; EV3.focus = ''; ev3PaintList(); ev3Spot(false); }
-  else if (t.hasAttribute('data-ev3intl')) { SP.intl = t.checked; EV3.n = 80; ev3PaintList(); } });
+  if (t.dataset.ev3f) { EV3[t.dataset.ev3f] = t.value; EV3.n = 80; EV3.focus = ''; ev3Sync(true); ev3Spot(false); }
+  else if (t.hasAttribute('data-ev3intl')) { SP.intl = t.checked; EV3.n = 80; ev3Sync(true); } });
+// Pass 256: after any filter / day / month change, never leave details open for an event that no longer matches
+function ev3Sync(paint) { const L = ev3List();
+  if (EV3.sel && !L.some(e => e.id === EV3.sel)) { const wide = !matchMedia('(max-width: 899px)').matches; EV3.sel = wide && L.length ? L[0].id : ''; if (!EV3.sel) { EV3.sheet = false; document.documentElement.classList.remove('ev3-sheet'); } if (paint) { ev3PaintList(); ev3PaintPane(); } return; }
+  if (!EV3.sel && !EV3.closed && L.length && !matchMedia('(max-width: 899px)').matches) { EV3.sel = L[0].id; if (paint) { ev3PaintList(); ev3PaintPane(); } return; }
+  if (paint) ev3PaintList(); }
 document.addEventListener('input', ev => { const t = ev.target; if (!t.closest || !t.closest('#ev3')) return;
-  if (t.id === 'ev3-q') { clearTimeout(EV3.qt); EV3.qt = setTimeout(() => { EV3.q = t.value.trim(); EV3.n = 80; ev3PaintList(); }, 120); }
+  if (t.id === 'ev3-q') { clearTimeout(EV3.qt); EV3.qt = setTimeout(() => { EV3.q = t.value.trim(); EV3.n = 80; ev3Sync(true); }, 120); }
   else if (t.closest('[data-ev3form]') && t.name) { const f = EV3.form[EV3.sel]; if (f) f[t.name] = t.value; } });
 document.addEventListener('submit', ev => {
   const fm = ev.target; if (!fm || !fm.dataset || !fm.dataset.ev3form) return; ev.preventDefault();
@@ -23409,8 +23443,7 @@ const ASK_PH = { all: 'Ask anything about campus life', home: 'Ask about housing
 function spChips() { if (store.get('askChipsOff', false)) return; const d = SP.askDom || 'all';
   const i = document.getElementById('sp-q'); if (i) i.placeholder = ASK_PH[d] || ASK_PH.all;
   SP.ans = { q: 'Caravan AI', chips: true, html: `<div class="ask-l"><div class="ask-doms" role="group" aria-label="Topic">${ASK_DOMS.map(x => `<button type="button" class="ask-dom" data-askdom="${x[0]}" aria-pressed="${x[0] === d}">${esc(x[1])}</button>`).join('')}</div>
-    <div class="sp-qchips ask-st">${askStarters(d).map(q => `<button type="button" class="sp-chip" data-spq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
-    <p class="ask-trust">Answers come from Caravan listings and official sources. Check dates and details before you pay or sign anything.</p></div>` }; spAnsRender(); }
+    <div class="sp-qchips ask-st">${askStarters(d).map(q => `<button type="button" class="sp-chip" data-spq="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>` }; spAnsRender(); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-askdom]'); if (!b) return; e.preventDefault(); e.stopPropagation();
   SP.askDom = b.dataset.askdom; spChips(); const n = document.querySelector('[data-askdom="' + SP.askDom + '"]'); if (n) n.focus(); }, true);
 const SP_FOODW = /\b(eat|food|hungry|dinner|lunch|breakfast|brunch|restaurant|restaurants|cafe|café|coffee|boba|bar|bars|drinks|club|clubs|nightlife|late[- ]?night|halal|vegan|vegetarian|veg)\b/i;
