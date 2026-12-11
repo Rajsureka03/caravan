@@ -673,3 +673,6 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 
 ## Pass 300 — password rule matches Supabase Auth
 - Raj set Supabase Auth to min 10 chars + lower/upper/digit/symbol (leaked-password check needs Pro; Caravan is on Free). `PW_SYM`, `pwRules(v)`, `pwOk(p)` drive every new-password form (#start/#join/#signup checklist, #reset hint, the face-check script's own guard).
+
+## Pass 301 — one format for every event listing
+- Raj: all listings should look like Reggae on the Rooftop. The For you and Happening soon sections no longer pass `tag` to ev3Row (no kicker line); Later already had none. Invites keep their "Invite" tag. Price stays in the side slot (Free / See host).

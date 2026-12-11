@@ -21343,10 +21343,10 @@ function ev3FeedHtml() {
   if (EV3.chip === 'invites') return out || `<div class="jb3-empty"><h3>No invites right now</h3><p>When a friend on Caravan invites you, it shows up here first.</p><button type="button" class="ev3-reset" data-ev3chip="foryou">See events for you</button></div>`;
   const fy = L.map(e => ({ e, w: ev3Why(e), s: ev3Score(e) })).filter(x => x.w).sort((a, b) => b.s - a.s).slice(0, EV3.fday ? 0 : 6);
   fy.forEach(x => shown.add(x.e.id));
-  out += sec('ev3-sf', 'For you', fy.map(x => ev3Row(x.e, { tag: esc(x.w), qa: ev3Qa(x.e), kind: rsvFree(x.e) ? 'hang' : 'reg' })).join(''));
+  out += sec('ev3-sf', 'For you', fy.map(x => ev3Row(x.e, { qa: ev3Qa(x.e), kind: rsvFree(x.e) ? 'hang' : 'reg' })).join(''));
   const soon = L.filter(e => !shown.has(e.id) && (EV3.fday || Date.parse(e.start) <= wk)).sort((a, b) => Date.parse(a.start) - Date.parse(b.start) || (a._mi || 99) - (b._mi || 99));
   soon.slice(0, EV3.n).forEach(e => shown.add(e.id));
-  out += sec('ev3-ss', EV3.fday ? new Date(EV3.fday + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : 'Happening soon nearby', soon.slice(0, EV3.n).map(e => ev3Row(e, { tag: rsvFree(e) ? 'Hangout' : '', qa: ev3Qa(e), kind: rsvFree(e) ? 'hang' : 'reg' })).join(''));
+  out += sec('ev3-ss', EV3.fday ? new Date(EV3.fday + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : 'Happening soon nearby', soon.slice(0, EV3.n).map(e => ev3Row(e, { qa: ev3Qa(e), kind: rsvFree(e) ? 'hang' : 'reg' })).join(''));
   const later = EV3.fday ? [] : L.filter(e => !shown.has(e.id));
   if (later.length) out += `<details class="ev3-later"><summary>Later (${later.length})</summary><ul class="jb3-ul">${later.slice(0, 60).map(e => ev3Row(e, { qa: ev3Qa(e), kind: rsvFree(e) ? 'hang' : 'reg' })).join('')}</ul></details>`;
   if (!L.length && !inv.length) out += `<div class="jb3-empty"><h3>${EV3.fday ? 'Nothing on this day yet' : 'Nothing here yet'}</h3><p>${EV3.fday ? 'Try another day, or start something yourself.' : 'Try another category, or start something yourself.'}</p><div class="ev3-erow"><button type="button" class="ev3-reset" data-spmpost="newev">Start a hangout</button>${EV3.fday || EV3.chip !== 'foryou' || ev3Filtered() ? '<button type="button" class="ev3-qb" data-ev3reset>Show everything</button>' : ''}</div></div>`;
