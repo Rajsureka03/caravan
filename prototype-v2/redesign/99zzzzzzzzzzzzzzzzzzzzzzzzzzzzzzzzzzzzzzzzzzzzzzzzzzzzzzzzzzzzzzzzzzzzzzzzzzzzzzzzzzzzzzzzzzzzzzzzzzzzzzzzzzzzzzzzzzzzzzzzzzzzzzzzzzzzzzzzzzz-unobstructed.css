@@ -43,3 +43,44 @@ html body .fx-ig .fx-cu-s:not(#_u):not(#_v):hover{text-decoration:underline}
 html body .sp .sp-emptyst:not(#_u):not(#_v){background:#FAFAFA!important;border:1px solid #E5E7EB!important;color:#4B5563!important;box-shadow:none!important}
 html body .sp .sp-emptyst b:not(#_u):not(#_v){color:#111111!important}
 html body .sp .sp-emptyst p:not(#_u):not(#_v){color:#4B5563!important}
+
+/* Pass 316 — Food › Videos (food feed) */
+html body .ff:not(#_u){display:flex;flex-direction:column;gap:12px}
+html body .ff-seg:not(#_u),html body .ff-chips:not(#_u){display:flex;flex-wrap:wrap;gap:8px}
+html body .ff-seg button:not(#_u):not(#_v),html body .ff-chips button:not(#_u):not(#_v){min-height:40px;padding:0 14px;border:0;border-radius:999px;background:#F4F4F5;color:#18181B;font-weight:600;font-size:.875rem;cursor:pointer}
+html body .ff-chips button:not(#_u):not(#_v){min-height:36px;font-weight:500;font-size:.8125rem}
+html body :is(.ff-seg,.ff-chips) button[aria-pressed="true"]:not(#_u):not(#_v){background:#111111;color:#FFFFFF}
+html body .ff-chips button:disabled:not(#_u):not(#_v){opacity:.45;cursor:default}
+html body .ff-hint:not(#_u),html body .ff-status:not(#_u),html body .ff-loading:not(#_u){margin:0;color:#6B7280;font-size:.8125rem}
+html body .ff-grid:not(#_u){display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+html body .ff-card:not(#_u){display:flex;flex-direction:column;border:1px solid #E5E7EB;border-radius:14px;overflow:hidden;background:#FFFFFF}
+html body .ff-media:not(#_u):not(#_v){position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;background:#F4F4F5;cursor:pointer;overflow:hidden}
+html body .ff-media.tall:not(#_u):not(#_v){aspect-ratio:4/5}
+html body .ff-media img:not(#_u){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html body .ff-miss:not(#_u){position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#6B7280;font-size:.8125rem}
+html body .ff-media img+.ff-miss:not(#_u){display:none}
+html body .ff-play:not(#_u){position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.65);color:#FFFFFF}
+html body .ff-embed:not(#_u){display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+html body .ff-embed.tall:not(#_u){aspect-ratio:9/14}
+html body .ff-b:not(#_u){display:flex;flex-direction:column;gap:6px;padding:12px 14px 14px}
+html body .ff-k:not(#_u){margin:0;color:#6B7280;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+html body .ff-t:not(#_u):not(#_v){margin:0;color:#111111;font-size:1rem;line-height:1.3;font-weight:650}
+html body .ff-by:not(#_u){margin:0;font-size:.8125rem}
+html body .ff-by a:not(#_u):not(#_v),html body .ff-src:not(#_u):not(#_v){color:#374151;text-decoration:none}
+html body .ff-by a:hover:not(#_u),html body .ff-src:hover:not(#_u){text-decoration:underline}
+html body .ff-tags:not(#_u){display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 0;padding:0;list-style:none}
+html body .ff-tag:not(#_u){padding:3px 10px;border-radius:999px;background:#F4F4F5;color:#18181B;font-size:.75rem;font-weight:600}
+html body .ff-more summary:not(#_u){cursor:pointer;color:#374151;font-size:.8125rem;font-weight:600;min-height:32px;display:flex;align-items:center}
+html body .ff-more :is(p,ul):not(#_u){margin:6px 0 0;color:#374151;font-size:.8125rem;line-height:1.45}
+html body .ff-lab:not(#_u){display:block;color:#6B7280;font-size:.75rem;font-weight:600}
+html body .ff-ev:not(#_u){padding-left:16px}
+html body .ff-note:not(#_u){color:#6B7280!important}
+html body div:has(> .dfd-pills [data-fnfsrc="video"][aria-pressed="true"]) > .dfd-tags:not(#_u){display:none!important}   /* place tags don't apply to Videos */
+html body .ff-media.tall:not(#_u):not(#_v){aspect-ratio:16/9}
+html body .ff-clear:not(#_u):not(#_v){margin-top:8px;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:#111111;color:#FFFFFF;font-weight:600;cursor:pointer}
+@media (max-width:640px){html body :is(.ff-seg,.ff-chips):not(#_u){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+  html body :is(.ff-seg,.ff-chips) button:not(#_u):not(#_v){flex:none}
+  html body .ff-grid:not(#_u){grid-template-columns:1fr}}
+html body .ff-golink:not(#_u):not(#_v){display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0 0 12px;padding:12px 16px;border:1px solid #E5E7EB;border-radius:14px;background:#FAFAFA;color:#111111;text-align:left;cursor:pointer}
+html body .ff-golink span:not(#_u){display:flex;flex-direction:column;flex:1;gap:2px}
+html body .ff-golink small:not(#_u){color:#6B7280;font-size:.8125rem}

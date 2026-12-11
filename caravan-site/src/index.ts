@@ -20,6 +20,7 @@ import { handleCopilot, type CopilotEnv } from '../../preview-site/src/routes/co
 import { handleAdvisor, type AdvisorEnv } from '../../preview-site/src/routes/advisor';
 import { handleMenu, type MenuEnv } from '../../preview-site/src/routes/menu';
 import { handleCuratedFeed, type CuratedFeedEnv } from '../../preview-site/src/routes/curatedFeed';
+import { handleFoodFeed, type FoodFeedEnv } from '../../preview-site/src/routes/foodFeed';   // Dec 11, 2026: Food › Videos
 import { handleListingPills, type ListingPillsEnv } from '../../preview-site/src/routes/listingPills';
 import { handleListingCheck, type ListingCheckEnv } from '../../preview-site/src/routes/listingCheck';
 import { handleFeedTags } from '../../preview-site/src/routes/feedTags';   // Pass 186: Feed post category pills + place (members only)
@@ -38,7 +39,7 @@ import { handleSessionKeep } from './sessionKeep';   // Pass 217: stay signed in
 import { handleAgentMcp } from '../../preview-site/src/routes/agentMcp';   // Pass 274: Caravan Agent MCP server (members only)
 import { handleApplyStart, handleApplyCallback } from '../../preview-site/src/routes/applyPass';   // Pass 115: external apply pass-through   // Pass 111: address search for the Food & Nightlife location tool
 
-type Env = PlaceMediaEnv & VenuesEnv & BrowserSessionEnv & CaravanAgentEnv & ShareEnv & SocialEnv & VoiceEnv & GuideEnv & TeamEnv & ResumeEnv & CopilotEnv & AdvisorEnv & MenuEnv & CuratedFeedEnv & ListingPillsEnv & ListingCheckEnv & { ASSETS: { fetch(req: Request): Promise<Response> } };
+type Env = PlaceMediaEnv & VenuesEnv & BrowserSessionEnv & CaravanAgentEnv & ShareEnv & SocialEnv & VoiceEnv & GuideEnv & TeamEnv & ResumeEnv & CopilotEnv & AdvisorEnv & MenuEnv & CuratedFeedEnv & FoodFeedEnv & ListingPillsEnv & ListingCheckEnv & { ASSETS: { fetch(req: Request): Promise<Response> } };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 // Dec 2, 2026 (security audit): security headers on every response; CSP is report-only for now. Undo: restore backups/patches-20261130/index.ts.pre-headers
@@ -83,6 +84,7 @@ async function route(req: Request, env: Env, ctx?: { waitUntil(p: Promise<unknow
     if (p.startsWith('/s/')) return handleSharePage(req, env, url);                                // a shared photo/video page
     if (p.startsWith('/api/social/')) return handleSocial(req, env, url);                           // Instagram posting (needs its secrets); Twilio stays off
     if (p === '/api/copilotkit' || p.startsWith('/api/copilotkit/')) return handleCopilot(req, env, url);   // Ask Caravan on CopilotKit (Nov 22, 2026)
+    if (p === '/api/food-feed') return handleFoodFeed(req, env, url);   // Dec 11, 2026: Food › Videos (3 streams, confirmation-only tags)
     if (p === '/api/curated-feed') return handleCuratedFeed(req, env, url);   // Nov 27, 2026: Feed › Videos & events (YouTube + Instagram, fallback list)
     if (p === '/api/listing-pills') return handleListingPills(req, env, url);
     if (p === '/api/feed-tags') return handleFeedTags(req, env, url);   // Pass 186 (Dec 6, 2026): AI category pills + public place for a new Feed post

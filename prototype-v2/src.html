@@ -15547,7 +15547,65 @@ function fnfView(c) {
       <div class="dfd-pills dfd-tags" role="group" aria-label="Tags">${FNF_TAGS.map(t => pill('data-fnftag', t[0], FNF.tags.indexOf(t[0]) >= 0, esc(t[1]))).join('')}</div>
     </div><div id="fnf-body" aria-live="polite" aria-busy="${FNF.busy}">${fnfBody()}</div></div>`;
 }
+// ===== Pass 316 (Dec 11, 2026, Raj): Food › Videos = the Food feed. Live YouTube + Instagram food media for international
+// students in the US, in three streams, from /api/food-feed. Tags are confirmation-only (creator's own words or Caravan's
+// team, each with its evidence); nothing is inferred from a dish name; no stock images (a missing picture says so).
+var FDV = { items: null, counts: null, labels: {}, mode: '', notes: [], busy: false, err: false, key: '', at: 0, stream: 'all', tags: [], play: '' };
+const FF_STREAMS = [['all', 'All'], ['lto_drop', 'New drops'], ['budget_deal', 'Budget & deals'], ['cultural_spot', 'Cultural spots']];
+const FF_STREAM_N = { lto_drop: 'New drop', budget_deal: 'Budget & deal', cultural_spot: 'Cultural spot' };
+const FF_TAG_N = { halal: 'Halal', vegetarian: 'Vegetarian', 'under-10': 'Under $10', 'under-15': 'Under $15' };
+const ffTagName = k => FF_TAG_N[k] || (k.indexOf('cuisine:') === 0 ? (FDV.labels[k.slice(8)] || k.slice(8)) : k);
+async function ffLoad(force) {
+  const city = (typeof fxCityKey === 'function' && fxCityKey()) || '', key = city;
+  if (FDV.busy || (!force && FDV.items && FDV.key === key && Date.now() - FDV.at < 10 * 60e3)) return; FDV.busy = true; FDV.err = false;
+  try { const r = await fetch('/api/food-feed?city=' + encodeURIComponent(city), { headers: { accept: 'application/json' } }); if (!r.ok) throw new Error(r.status);
+    const j = await r.json(); FDV.items = j.items || []; FDV.counts = j.counts || null; FDV.labels = j.cuisineLabels || {}; FDV.mode = j.mode || ''; FDV.notes = j.notes || []; FDV.key = key; FDV.at = Date.now();
+  } catch (x) { FDV.err = true; FDV.items = FDV.items || []; } finally { FDV.busy = false; if (SP.tab === 'food' && FNF.src === 'video') spRefresh(); }
+}
+function ffCard(i) {
+  const yt = i.platform === 'youtube', when = i.publishedAt ? new Date(i.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: new Date(i.publishedAt).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) : '';
+  const plat = yt ? 'YouTube' : 'Instagram', playing = FDV.play === i.id, tags = i.confirmedTags || [];
+  const media = playing && /^https:\/\/www\.(youtube-nocookie|instagram)\.com\//.test(i.embedUrl || '')
+    ? `<iframe class="ff-embed${i.isShort || !yt ? ' tall' : ''}" src="${esc(i.embedUrl + (yt ? '&autoplay=1' : ''))}" title="${esc(i.title)} (${plat})" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+    : `<button type="button" class="ff-media${i.isShort || !yt ? ' tall' : ''}" data-ffplay="${esc(i.id)}" aria-label="Play ${esc(i.title)} here">${i.thumbnail && i.thumbnail.status === 'ok' && i.thumbnail.url
+        ? `<img src="${esc(i.thumbnail.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('ff-noimg');this.remove()">` : ''}<span class="ff-miss" data-missing="image">${yt ? 'Image unavailable' : 'Tap to view the post'}</span><span class="ff-play" aria-hidden="true">${spSvg('play', 20)}</span></button>`;
+  const pills = tags.map(t => `<li class="ff-tag" title="${esc(t.by === 'team' ? 'Tagged by the Caravan team' : 'Stated by the creator')}">${esc(ffTagName(t.key))}</li>`).join('');
+  const kick = (i.source === 'seed' ? 'Saved pick · ' : '') + (FF_STREAM_N[i.stream] || 'Food');
+  return `<article class="ff-card" aria-label="${esc(i.title)}, ${plat}">${media}
+    <div class="ff-b"><p class="ff-k">${esc(kick)}</p><h4 class="ff-t">${esc(i.title)}</h4>
+      <p class="ff-by"><a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.creator)} · ${plat}${when ? ' · ' + esc(when) : ''} ↗</a></p>
+      ${pills ? `<ul class="ff-tags" aria-label="Confirmed tags">${pills}</ul>` : ''}
+      <details class="ff-more"><summary>Details</summary>
+        ${i.description ? `<p class="ff-desc"><span class="ff-lab">From the ${yt ? 'video description' : 'post'}</span>${esc(i.description.slice(0, 420))}${i.description.length > 420 ? '…' : ''}</p>` : ''}
+        ${tags.length ? `<ul class="ff-ev">${tags.map(t => `<li><b>${esc(ffTagName(t.key))}</b> · ${t.by === 'team' ? 'tagged by the Caravan team' : `the creator says “${esc(String(t.evidence).slice(0, 140))}”`}</li>`).join('')}</ul>` : ''}
+        ${i.unverifiedNote ? `<p class="ff-note">${esc(i.unverifiedNote)}</p>` : ''}
+        <p><a class="ff-src" href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${yt ? 'Watch on YouTube' : 'Open on Instagram'} ↗</a></p></details></div></article>`;
+}
+function ffBody() {
+  setTimeout(ffLoad, 0);
+  if (!FDV.items) return `<div class="ff" aria-busy="true"><p class="ff-loading">Loading food videos near you…</p></div>`;
+  const all = FDV.items, C = FDV.counts || { streams: {}, tags: {} };
+  const inStream = FDV.stream === 'all' ? all : all.filter(i => i.stream === FDV.stream);
+  const L = inStream.filter(i => FDV.tags.every(w => (i.confirmedTags || []).some(t => t.key === w)));
+  const tagKeys = ['halal', 'vegetarian', 'under-10', 'under-15'].concat(Object.keys(C.tags || {}).filter(k => k.indexOf('cuisine:') === 0).sort((a, b) => (C.tags[b] || 0) - (C.tags[a] || 0)));
+  const seg = `<div class="ff-seg" role="group" aria-label="Food stream">${FF_STREAMS.map(s => `<button type="button" data-ffstream="${s[0]}" aria-pressed="${FDV.stream === s[0]}">${esc(s[1])} <span class="num">${s[0] === 'all' ? all.length : (C.streams || {})[s[0]] || 0}</span></button>`).join('')}</div>`;
+  const chips = `<div class="ff-chips" role="group" aria-label="Filter by confirmed tags">${tagKeys.filter(k => (C.tags || {})[k] || FDV.tags.indexOf(k) >= 0 || FF_TAG_N[k]).map(k => { const n = (C.tags || {})[k] || 0, on = FDV.tags.indexOf(k) >= 0;
+      return `<button type="button" data-fftag="${esc(k)}" aria-pressed="${on}"${!n && !on ? ' disabled' : ''}>${esc(ffTagName(k))}${n ? ` <span class="num">${n}</span>` : ''}</button>`; }).join('')}</div>`;
+  const note = FDV.err ? '<p class="ff-status">Couldn’t refresh food videos. Showing what loaded last.</p>' : FDV.mode === 'fallback' ? '<p class="ff-status">Showing saved picks while live videos refresh.</p>' : '';
+  const grid = L.length ? `<div class="ff-grid">${L.map(ffCard).join('')}</div>`
+    : `<div class="sp-emptyst"><b>${all.length ? 'Nothing matches these filters' : 'No food videos here yet'}</b><p>${all.length ? 'Tags only appear when the creator or our team confirms them, so some filters are small.' : 'Videos from food creators near you show up here.'}</p>${FDV.tags.length || FDV.stream !== 'all' ? '<button type="button" class="ff-clear" data-ffclear>Clear filters</button>' : ''}</div>`;
+  return `<div class="ff">${seg}${chips}<p class="ff-hint">Halal, vegetarian and price tags only appear when the creator says so or our team confirms it.</p>${note}${grid}</div>`;
+}
+document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-ffgo]'); if (!g) return; e.preventDefault(); e.stopPropagation();
+  try { FNF.src = 'video'; } catch (x) {} const tab = document.querySelector('[data-sptab="food"]'); if (tab) tab.click(); }, true);
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-ffstream],[data-fftag],[data-ffclear],[data-ffplay]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+  if (t.dataset.ffstream) FDV.stream = t.dataset.ffstream;
+  else if (t.dataset.fftag) { const k = t.dataset.fftag, i = FDV.tags.indexOf(k); if (i >= 0) FDV.tags.splice(i, 1); else FDV.tags.push(k); }
+  else if (t.hasAttribute('data-ffclear')) { FDV.tags = []; FDV.stream = 'all'; }
+  else if (t.dataset.ffplay) FDV.play = t.dataset.ffplay;
+  spRefresh(); }, true);
 function fnfBody() {
+  if (FNF.src === 'video') return ffBody();   // Pass 316: Food feed
   if (FNF.ok === false) return null;   // the classic Food page renders instead (see spFoodView)
   if (FNF.ok === null && FNF.busy) return dfdSkel();
   const sh = FNF.shelves && FNF.src === 'all' && !FNF.q ? FNF_SHELF.map(s => { const L = FNF.shelves[s[0]] || []; return L.length ? `<section class="dfd-shelf" aria-labelledby="fnf-sh-${s[0]}"><div class="dfd-shh"><h3 id="fnf-sh-${s[0]}">${fi(s[2], 16)}${esc(s[1])}</h3>
@@ -22592,6 +22650,11 @@ function fxView() {
 }
 function fxListHtml() {
   let L = fxList();
+  const ffLink = FX.interest === 'food' ? `<button type="button" class="ff-golink" data-ffgo>${spSvg('play', 16)}<span><b>Food videos for you</b><small>New drops, budget deals and cultural spots on Food › Videos</small></span>${spSvg('arrow-right', 16)}</button>` : '';   // Pass 316
+  if (ffLink) { const rest = fxListHtml0(L); return ffLink + rest; }
+  return fxListHtml0(L);
+}
+function fxListHtml0(L) {
   if (!L.length && FX.media !== 'all') return `<div class="sp-emptyst"><b>No ${FX.media === 'video' ? 'video' : 'photo'} posts here yet</b><p>${FX.media === 'video' ? 'Video posts show up here as soon as members share them.' : 'Try All, or share a photo moment.'}</p><button type="button" class="sp-link" data-fxmedia="all">Show all posts</button></div>`;
   if (!L.length && FX.tab === 'foryou' && FX.interest === 'all' && (fxpGet().s || 'mix') === 'mix') { setTimeout(fxcLoad, 0); const Y = fxCurated(); if (Y.length) return Y.slice(0, 40).map(fxYtCard).join(''); }   // Pass 315: no member posts yet, live creator media
   if (!L.length) return `<div class="sp-emptyst"><b>${FX.tab === 'following' ? 'No one you follow has posted yet' : FX.tab === 'live' ? 'No live check-ins right now' : 'Nothing here yet'}</b><p>${FX.scope !== 'all' ? 'Try Nationwide, or be the first to check in.' : 'Be the first to check in.'}</p></div>`;
