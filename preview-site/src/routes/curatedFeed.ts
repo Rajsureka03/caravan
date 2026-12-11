@@ -157,7 +157,7 @@ async function youtubeApi(env: CuratedFeedEnv, F: typeof fetch, city: string | n
   for (const t of todo) {
     const q = `${TOPICS[t].query}${city ? ' ' + cityName(city) : ''}`;
     const u = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&safeSearch=strict&relevanceLanguage=en&maxResults=${tokens ? 25 : 12}&order=relevance&publishedAfter=${encodeURIComponent(after)}&q=${encodeURIComponent(q)}${tokens ? '&pageToken=' + encodeURIComponent(tokens[t]) : ''}&key=${encodeURIComponent(key)}`;
-    const r = await F(u); if (!r.ok) throw new Error('youtube search ' + r.status);
+    const r = await F(u); if (!r.ok) throw new Error('youtube search ' + r.status + await apiWhy(r));
     const j = await r.json() as { items?: { id?: { videoId?: string } }[]; nextPageToken?: string };
     if (j.nextPageToken) next[t] = j.nextPageToken;
     for (const x of j.items || []) { const id = x.id?.videoId; if (id && !seenIds.has(id)) { seenIds.add(id); ids.push(id); } }
@@ -256,7 +256,11 @@ export function igFromGraph(m: any, city: string | null): FeedItem | null {
     thumbnailUrl: (video ? m.thumbnail_url : m.media_url || m.thumbnail_url) || '', publishedAt: m.timestamp || null, reel: video && hit[1] !== 'p',
     views: m.like_count != null ? +m.like_count * 20 : null, tags: (cap.match(/#[\p{L}\p{N}_]+/gu) || []).slice(0, 10).map(t => t.slice(1).toLowerCase()), city: city || undefined, source: 'ig-graph' });
 }
-async function igGet(F: typeof fetch, u: string): Promise<any> { const r = await F(u); if (!r.ok) throw new Error('instagram ' + r.status); return r.json(); }
+// the provider's own error reason (never the key/token): e.g. "API_KEY_HTTP_REFERRER_BLOCKED", "OAuthException 190"
+async function apiWhy(r: Response): Promise<string> { try { const j: any = await r.json(); const e = j && j.error || {};
+  const why = [e.status, (e.details || []).map((d: any) => d.reason).filter(Boolean)[0] || (e.errors || []).map((d: any) => d.reason).filter(Boolean)[0], e.type, e.code, e.error_subcode].filter(x => x != null && x !== '').join(' ');
+  return why ? ' ' + String(why).replace(/[^\w .:-]/g, '').slice(0, 80) : ''; } catch { return ''; } }
+async function igGet(F: typeof fetch, u: string): Promise<any> { const r = await F(u); if (!r.ok) throw new Error('instagram ' + r.status + await apiWhy(r)); return r.json(); }
 export async function instagramGraph(env: CuratedFeedEnv, F: typeof fetch, city: string | null): Promise<FeedItem[]> {
   const tok = encodeURIComponent(env.IG_GRAPH_TOKEN!), bid = (env.IG_GRAPH_BUSINESS_ID || '').replace(/\D/g, '');
   const jobs: Promise<any[]>[] = [];
@@ -269,7 +273,7 @@ export async function instagramGraph(env: CuratedFeedEnv, F: typeof fetch, city:
   const res = await Promise.allSettled(jobs.map(p => withTimeout(p, 12000)));
   const out: FeedItem[] = []; let ok = false;
   for (const r of res) if (r.status === 'fulfilled') { ok = true; for (const m of r.value) { const it = igFromGraph(m, city); if (it) out.push(it); } }
-  if (!ok) throw new Error('graph unavailable');
+  if (!ok) throw new Error(res.map(r => r.status === 'rejected' ? String((r.reason && r.reason.message) || r.reason) : '').filter(Boolean)[0] || 'graph unavailable');
   return out;
 }
 function instagramSeed(env: CuratedFeedEnv, metro: string | null): FeedItem[] {
@@ -319,8 +323,8 @@ export async function handleCuratedFeed(req: Request, env: CuratedFeedEnv, url: 
   if (cached) { pool = cached.items; Object.assign(sources, cached.sources); notes = cached.notes.concat('cached'); tokens = cached.tokens || {}; }
   else {
     const jobs: Promise<void>[] = [];
-    if (on.yt) jobs.push(withTimeout(youtubeApi(env, F, metro || city, searchTopics), 20000).then(r => { pool.push(...r.items); tokens = r.tokens; sources.youtube = 'api'; }).catch(e => { notes.push('YouTube API unavailable (' + String(e.message || e).slice(0, 60) + '); using channel feeds'); }));
-    if (on.ig) jobs.push(instagramGraph(env, F, metro || city).then(L => igPlayableFilter(env, F, L)).then(L => { pool.push(...L); sources.instagram = 'graph'; }).catch(e => { notes.push('Instagram Graph API unavailable (' + String(e.message || e).slice(0, 60) + ')'); }));
+    if (on.yt) jobs.push(withTimeout(youtubeApi(env, F, metro || city, searchTopics), 20000).then(r => { pool.push(...r.items); tokens = r.tokens; sources.youtube = 'api'; }).catch(e => { notes.push('YouTube API unavailable (' + String(e.message || e).slice(0, 110) + '); using channel feeds'); }));
+    if (on.ig) jobs.push(instagramGraph(env, F, metro || city).then(L => igPlayableFilter(env, F, L)).then(L => { pool.push(...L); sources.instagram = 'graph'; }).catch(e => { notes.push('Instagram Graph API unavailable (' + String(e.message || e).slice(0, 110) + ')'); }));
     await Promise.all(jobs);
     if (!on.yt) notes.push('YouTube search is off: add YOUTUBE_API_KEY for unlimited topic + city search (channel feeds are on)');
     if (!on.ig) notes.push('Instagram shows Caravan’s hand-picked posts: add IG_GRAPH_TOKEN (Instagram Graph API) for Caravan’s own and partner accounts’ posts');
