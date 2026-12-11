@@ -17861,6 +17861,17 @@ html body aside.fx-rail:not(#_p):empty{display:none}
   html body .sp-rows-mk:not(#_p) > article.fc.fc-mk .fc-body{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-lists.css */
+/* Pass 292: Food & Nightlife fills the page width on desktop (was a 564px strip on the left) */
+html body .sp-rows > .dfd.fnf:not(#_p){width:100%!important;align-self:stretch!important;flex:1 1 auto;grid-column:1/-1!important;justify-self:stretch!important}
+@media (min-width:960px){html body .dfd.fnf:not(#_p) .dfd-row1 .dfd-q{max-width:640px}}
+/* Pass 293: Messages list — one surface, not three nested boxes. Rows sit flat in the panel with hairline separators and a soft hover. */
+html body aside.mpanel ul.mppl:not(#_p) > li.msw:not(#_q){border:0!important;background:transparent!important;box-shadow:none!important;border-radius:12px!important;margin:0!important}
+html body aside.mpanel ul.mppl:not(#_p) > li.msw:not(#_q) + li.msw{box-shadow:0 -1px 0 #F1F3F5!important}
+html body aside.mpanel ul.mppl:not(#_p) > li.msw:not(#_q) > button{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:12px!important;transition:background-color .15s}
+html body aside.mpanel ul.mppl:not(#_p) > li.msw:not(#_q) > button:hover,html body aside.mpanel ul.mppl:not(#_p) > li.msw:not(#_q) > button:focus-visible{background:#F3F4F6!important}
+html body aside.mpanel ul.mppl:not(#_p) > li.msw:not(#_q) > button.is-unread b{font-weight:700}
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block

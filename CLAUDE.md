@@ -1194,3 +1194,7 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 
 ## Pass 291 — Market desktop grid
 - `redesign/99z{131}-market-grid.css`: ≥960px `.sp-rows-mk` → CSS grid auto-fill minmax(300px,1fr), gap 20, media 4:3. Needs 4 `:not(#_)` ids to beat `notify-market.css` (3 ids, !important flex).
+
+## Passes 292–293 (`redesign/99z{132}-lists.css`)
+- 292: `.sp-rows` on Food is a 2-col grid → `.dfd.fnf{grid-column:1/-1}` so FNF uses full width (dfd-grid goes 3-up ≥1024).
+- 293: `aside.mpanel ul.mppl > li.msw` and its button lose border/bg/shadow; separators via box-shadow, hover #F3F4F6.
