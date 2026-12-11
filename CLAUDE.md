@@ -1114,3 +1114,20 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
   - tqa over 33 page/viewport combos: 0 problems.
   - tclick feed, events and jobs at both widths: 0 errors.
   - t276 and t277 still pass.
+
+## Pass 281 (Dec 10, 2026, Raj): vibrant glass + tactile motion — built and tested, NOT published yet
+- CSS: redesign/99 + 126 z's + -vibrant.css, which builds on 278 (glass) and 280 (motion).
+- Brand kept: primary buttons stay ink and links stay blue. "Vibrant" comes from:
+  - Four ambient orbs (blue, peach, violet, teal) on .sp-scroll and .sp-view.jb3.
+  - Colored light under active pills/tabs (--v-glow, violet and blue) and under primary buttons on hover.
+- Glass surfaces are 66% (cards) and 80% (strong) white, with a white specular top edge and a hairline. Text stays dark on near-white, so contrast is AA+.
+- Motion:
+  - Cards: hover translateY(-2px) scale(1.015); press scale(.98) on cards, pills and buttons.
+  - Stagger is 40ms.
+  - The shared-element pill ghost now animates transform only (translate + scale) instead of width.
+- States:
+  - focus-visible: 2px ink outline plus a 4px blue halo.
+  - disabled: opacity .45, no motion.
+  - Skeletons: blue/violet shimmer.
+  - Reduced motion and reduced transparency are respected.
+- Checks: tqa over 33 combos, 0 problems; t280 passes; tclick feed, events and jobs at 1280 and 390, 0 errors. Screenshots: _shots/p281/vsheet-*.jpg.

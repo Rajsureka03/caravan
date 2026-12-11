@@ -20700,8 +20700,9 @@ function jb3PaintPane(focus) { const el = jb3$('#jb3-pane'); if (!el) return; el
       const gh = nw.cloneNode(true); gh.removeAttribute('id'); gh.setAttribute('aria-hidden', 'true'); gh.tabIndex = -1; gh.classList.add('m-ghost');
       Object.assign(gh.style, { position: 'fixed', left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px', margin: '0', zIndex: 2000, pointerEvents: 'none', boxSizing: 'border-box' });
       document.body.appendChild(gh); nw.style.visibility = 'hidden';
-      const a = gh.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`, width: from.width + 'px' }, { transform: 'translate(0,0)', width: to.width + 'px' }],
-        { duration: 340, easing: 'cubic-bezier(.34,1.3,.64,1)' });
+      gh.style.transformOrigin = '0 0';   // Pass 281: transform-only (no width/layout animation)
+      const a = gh.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${(from.width / to.width).toFixed(4)}, ${(from.height / to.height).toFixed(4)})` }, { transform: 'translate(0,0) scale(1,1)' }],
+        { duration: 320, easing: 'cubic-bezier(.34,1.3,.64,1)' });
       const end = () => { nw.style.visibility = ''; gh.remove(); }; a.onfinish = end; a.oncancel = end; setTimeout(end, 700);
     }; requestAnimationFrame(tick);
   }, true);
