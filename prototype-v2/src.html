@@ -8279,7 +8279,7 @@ document.addEventListener('click', e => {   // tap a listing card -> detail shee
   const t = e.target.closest && e.target.closest('[data-mkopen]'); if (!t) return;
   e.preventDefault(); mkdOpen(t.dataset.mkopen, t);
 });
-const marketLive = () => (S.mine || []).filter(m => m.status === 'live').concat(RAJ_LISTINGS);
+const marketLive = () => (S.mine || []).filter(m => m.status === 'live');   // Pass 314 (Dec 11, 2026, Raj): real member listings only, no example listings
 function mkLiveCard(m) {
   const c = lcat(m.cat), A = S.account || {};
   const nEx = (RAJ_PHOTOS[m.id] || []).length;
@@ -8614,7 +8614,7 @@ function ffBar(shown, total) {
 
 // ===== Real student deals (Nov 28, 2026, Raj) =====
 const RD = { items: null, busy: false, at: 0, err: false };
-const RD_COLS = 'id,restaurant,title,details,address,lat,lon,terms,per_student,valid_until,url,source_url,source_name,checked,school_key,cats,how,kind,metadata';
+const RD_COLS = 'id,restaurant,title,details,address,lat,lon,terms,per_student,valid_until,url,source_url,source_name,checked,school_key,cats,how,kind,metadata,thumb,ig_handle,posted_at';
 const RD_COLS77 = RD_COLS + ',accepts_all_listed_schools,eligibility_review,deal_eligible_schools(school_unitid)';   /* Pass 77 */
 function rdLoad() {
   const sb = SITE(); if (RD.busy || (RD.items && Date.now() - RD.at < 10 * 60e3)) return;
@@ -8645,8 +8645,8 @@ function rdCard(d) {
   const src = safeUrl(d.source_url || d.url), checked = d.checked ? new Date(d.checked + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
   return `<article class="rdeal" aria-labelledby="rd-${esc(d.id)}">
     <div class="rdeal-t"><h3 id="rd-${esc(d.id)}">${esc(d.restaurant)}</h3><span class="num rdeal-mi">${d.mi < 0.1 ? '<0.1' : d.mi.toFixed(1)} mi</span></div>
-    <p class="rdeal-h">${esc(d.title)}</p>
-    ${d.details ? `<p class="rdeal-d">${esc(String(d.details).replace(/\s+/g, ' ').slice(0, 220))}</p>` : ''}
+    <p class="rdeal-h">${esc((d.metadata || {}).title_ok && d.title ? d.title : d.kind === 'instagram' ? 'Offer in their Instagram post' : 'Student discount')}</p>
+    ${(d.metadata || {}).verbatim && d.metadata.quote ? `<blockquote class="rdeal-d fdp-q">“${esc(String(d.metadata.quote).replace(/\s+/g, ' ').slice(0, 220))}”</blockquote>` : `<p class="rdeal-d lp-miss">${d.kind === 'instagram' ? 'Open the post for the restaurant’s exact wording.' : 'See the source page for the exact terms.'}</p>`}
     ${d.terms ? `<p class="rdeal-f">${esc(String(d.terms).slice(0, 160))}</p>` : ''}
     ${d.address ? `<p class="rdeal-addr">${IC.pin}<span>${esc(d.address)}</span></p>` : ''}
     <div class="rdeal-a"><button type="button" class="btn small" data-rdmenu="${esc(d.id)}" aria-haspopup="dialog">See the menu</button><a class="btn small ghost" href="${esc(maps)}" target="_blank" rel="noopener">Directions ${IC.out}</a></div>
@@ -14478,15 +14478,13 @@ const spCatName = it => it.cat === 'sublease' ? 'Housing & sublease' : (LCATS.fi
 // Dec 1, 2026 (Raj): every product card shows a full 1–2 sentence description. A listing saved without one (e.g. from the
 // one-line "Sell" box) gets a neutral sentence from its own category, condition and area; nothing is written to the listing.
 function spItemDesc(it) {
-  const d = String(it.desc || '').replace(/\s+/g, ' ').trim(); if (d) return d;
-  const cat = spCatName(it), cond = String(it.cond || '').trim();
-  return (cond ? cat + ' in ' + cond.toLowerCase() + ' condition' : cat) + (it.area ? ', listed near ' + it.area : ', listed near campus') + '. Message the seller for details and photos.';
+  return String(it.desc || '').replace(/\s+/g, ' ').trim();   // Pass 314: the seller's own words, or nothing (never written for them)
 }
 const spMkIs = (it, k) => k === 'all' ? true : k === 'furniture' ? it.cat === 'furniture' || it.cat === 'bedding' : k === 'electronics' ? it.cat === 'electronics' : k === 'books' ? it.cat === 'books'
   : k === 'apparel' ? it.cat === 'clothes' : k === 'free' ? !!it.free || it.cat === 'sublease' || /\b(sublet|sublease|subleasing)\b/i.test(it.t + ' ' + (it.desc || '')) : it.cat === k;
 const spMineItem = it => !!it.mineRemote || (S.mine || []).indexOf(it) >= 0 || (it.by && S.account && S.account.name && firstName(S.account.name) === firstName(it.by));
-const spPhotoEx = it => { if ((it.photos || [])[0]) return null; const k = ((typeof RAJ_PHOTOS !== 'undefined' && RAJ_PHOTOS[it.id]) || [])[0]; return k && RAJ_PHOTO_SRC[k] || null; };   // Pass 112: an example photo, not the item itself
-const spPhoto = it => { const p = (it.photos || [])[0]; if (p) return typeof p === 'string' ? p : p.url || p.src || ''; const k = ((typeof RAJ_PHOTOS !== 'undefined' && RAJ_PHOTOS[it.id]) || [])[0]; return k && RAJ_PHOTO_SRC[k] ? RAJ_PHOTO_SRC[k].src : ''; };   // Pass 112: the founder's listings show their example photo
+const spPhotoEx = it => null;   // Pass 314: no example/stock photos; only the seller's own photos
+const spPhoto = it => { const p = (it.photos || [])[0]; return p ? (typeof p === 'string' ? p : p.url || p.src || '') : ''; };   // Pass 314: seller's own photo or nothing
 function spMkFilter(L) {
   return L.filter(it => spMkIs(it, SP.mkc || 'all')).filter(it => !SP.mq || (it.t + ' ' + (it.desc || '')).toLowerCase().indexOf(SP.mq) >= 0);
 }
@@ -14674,7 +14672,7 @@ function spItemCard(it, i) {   // Pass 158: Feed card shell
     av: gAv(mine ? 'You' : it.by || 'Seller'), title: esc(it.t) + (it.sample ? ' <span class="spf-sample">Sample</span>' : ''), sub: esc(mine ? 'Your listing' : (it.by || 'Seller') + ' · Pay in person'),
     side: (it.free ? 'Free' : '$' + esc(String(it.p))) + (it.was ? ` <s>$${esc(String(it.was))}</s>` : ''),
     body: body ? esc(body) : '',
-    media: ph ? { img: esc(ph), label: spPhotoEx(it) ? 'Example photo' : '' } : null,
+    media: ph ? { img: esc(ph), label: '' } : null, mediaHtml: ph ? '' : '<span class="fc-media fc-nophoto" data-missing="image"><span>No photo from the seller yet</span></span>',
     pills: [it.cond ? esc(it.cond) : '', esc(cat), it.area ? esc(it.area) : 'Near campus', (() => { const t = Date.parse(it.created || it.created_at || '') || 0, g = t ? spAgo(t) : ''; return g ? 'Listed ' + (g === 'now' ? 'just now' : /\d[mhd]$/.test(g) ? g + ' ago' : g) : ''; })(), mine ? { t: it.status === 'pending' ? 'In review' : it.status === 'changes' ? 'Needs changes' : 'Your listing', k: 'st' } : ''],
     acts: mksBar(it) + (mine ? '' : `<button type="button" class="fc-btn pri" data-spmsg="${i}">Message</button>`), extra: (nfWhy(it) || '') + mksThread(it) });
 }
@@ -15106,7 +15104,7 @@ function spMarketView() {
       action: `<button type="button" class="cb-act" data-spmpost="sell">${spSvg(SPI.plus, 15)}<span>Sell</span></button>`, wide: spWideCtl() })}${mkReviewBar()}`;
   if (!isMine) return `<div class="sp-view mkv-all">${head}
     ${spCountLine(L.length, 'listing', '', 'mk')}
-    <div class="sp-scroll"><div class="sp-rows sp-rows-mk">${L.length ? L.map(it => spItemCard(it, all.indexOf(it))).join('') : nfEmpty('market') || spEmpty('Nothing listed here yet', 'Try another search, or list something in one line above.', 'mk')}</div></div></div>`;
+    <div class="sp-scroll"><div class="sp-rows sp-rows-mk">${L.length ? L.map(it => spItemCard(it, all.indexOf(it))).join('') : nfEmpty('market') || (all.length ? spEmpty('Nothing matches that', 'Try another search or category.', 'mk') : spEmpty('No listings yet', 'Be the first to sell something. Add a photo and a line about it, and it shows here after a quick check.', 'mk'))}</div></div></div>`;
   const others = ulsSec({ hideEmpty: true, marketOnlyNotLive: true, items: mine });
   const loading = ULS.busy && ULS.items === null && !mine.live.length;
   const sec = (h, n, body) => n ? `<section class="mkv-sec" aria-labelledby="mkv-h-${h[0]}"><h2 class="mkv-h" id="mkv-h-${h[0]}">${esc(h)} <span class="num">${n}</span></h2>${body}</section>` : '';
@@ -17266,14 +17264,23 @@ function fpkCallout(c) {
       <form class="sidd-req" data-fdreq autocomplete="off"><label class="sr" for="fdp-in">Restaurant to nominate</label><input id="fdp-in" maxlength="80" placeholder="Suggest a restaurant" enterkeyhint="send"><button type="submit">Suggest</button></form></div>
     ${req.length ? `<p class="fdp-sent" aria-live="polite">${spSvg(SPI.check, 13)}Suggested: ${esc(req.slice(-3).map(r => r.n).join(', '))}</p>` : '<p class="fdp-sent" aria-live="polite"></p>'}</section>`;
 }
-function fpkDealCard(d) {
+function fpkDealCard(d) {   // Pass 314 (Dec 11, 2026, Raj): merchant-first. Only the restaurant's / source page's own words, labelled by source.
   const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d.restaurant + ' ' + (d.address || ''));
   const src = typeof safeUrl === 'function' ? safeUrl(d.source_url || d.url) : '', checked = d.checked ? new Date(d.checked + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
-  return `<article class="sp-row fdp-deal"><span class="fdp-tile" aria-hidden="true">${spSvg(SPI.tag, 20)}</span>
-    <div class="sp-row-m"><h3>${esc(d.restaurant)}</h3><p class="fdp-off">${esc(d.title)}</p>
-      ${d.terms || d.details ? `<p class="sp-desc-line">${esc(String(d.terms || d.details).replace(/\s+/g, ' ').slice(0, 140))}</p>` : ''}
-      <p class="fdp-tags"><span class="fdp-tag venue">In-venue special</span>${schDealTag(d)}${fpkTimeTags(d).map(t => `<span class="fdp-tag time">${esc(t)}</span>`).join('')}</p>
-      <p class="fdp-meta"><span class="fdp-ver">${d.kind === 'instagram' ? 'From the venue’s posts' : 'Student discount · verified'}</span>${src ? `<a href="${esc(src)}" target="_blank" rel="noopener" data-spstop>${esc(d.source_name || 'Source')} ↗</a>` : ''}${checked ? `<span>checked ${esc(checked)}</span>` : ''}</p></div>
+  const M = d.metadata || {}, ig = d.kind === 'instagram', h = String(d.ig_handle || '').replace(/[^\w.]/g, '');
+  const quote = M.verbatim && M.quote ? String(M.quote) : '', head = M.title_ok && d.title ? d.title : ig ? 'Offer in their Instagram post' : 'Student discount';
+  const thumb = ig && /^https:\/\//.test(d.thumb || '') ? d.thumb : '';
+  const posted = ig && d.posted_at ? new Date(d.posted_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+  const tile = thumb ? `<span class="fdp-tile fdp-ph"><img src="${esc(thumb)}" alt="Photo from @${esc(h)}’s Instagram post" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('fdp-noimg');this.remove()"></span>`
+    : `<span class="fdp-tile" aria-hidden="true" data-missing="image">${spSvg(SPI.tag, 20)}</span>`;
+  const by = ig ? `${src ? `<a href="${esc(src)}" target="_blank" rel="noopener" data-spstop>From @${esc(h)} on Instagram ↗</a>` : `From @${esc(h)} on Instagram`}${posted ? `<span>posted ${esc(posted)}</span>` : ''}`
+    : `${src ? `<a href="${esc(src)}" target="_blank" rel="noopener" data-spstop>Listed by ${esc(d.source_name || 'the source page')} ↗</a>` : `Listed by ${esc(d.source_name || 'the source page')}`}${checked ? `<span>checked ${esc(checked)}</span>` : ''}`;
+  return `<article class="sp-row fdp-deal">${tile}
+    <div class="sp-row-m"><h3>${esc(d.restaurant)}</h3><p class="fdp-off">${esc(head)}</p>
+      ${quote ? `<blockquote class="fdp-q" cite="${esc(src)}">“${esc(quote.replace(/\s+/g, ' ').slice(0, 220))}${quote.length > 220 ? '…' : ''}”</blockquote>`
+        : `<p class="sp-desc-line lp-miss" data-missing="description">${ig ? 'Open the post for the restaurant’s exact wording.' : 'See the source page for the exact terms.'}</p>`}
+      <p class="fdp-tags">${schDealTag(d)}${fpkTimeTags(d).map(t => `<span class="fdp-tag time">${esc(t)}</span>`).join('')}</p>
+      <p class="fdp-meta">${by}</p></div>
     <div class="fdp-side"><span class="num fdp-mi">${d.mi < 0.1 ? '<0.1' : d.mi.toFixed(1)} mi</span><button type="button" class="fdp-btn" data-rdmenu="${esc(d.id)}">Menu</button><a class="sp-go" href="${esc(maps)}" target="_blank" rel="noopener" data-spstop aria-label="Directions to ${esc(d.restaurant)}"><span class="sp-go-s">Go</span><span class="sp-go-l">Directions</span></a></div></article>`;
 }
 function fpkPerksView(c) {   // Pass 76: partner deals (claim in app) first, then in-venue specials; one filter for both
@@ -17284,7 +17291,7 @@ function fpkPerksView(c) {   // Pass 76: partner deals (claim in app) first, the
   const pSec = f === 'venue' ? '' : `<h2 class="sp-sech sec-deal">${spSvg('ticket', 15)}Caravan partner deals <span class="num">${P.length}</span><em>Claim in app</em></h2>`
     + (P.length ? P.map(fpkPartnerCard).join('') : '<p class="fdp-empty">No Caravan partner deals near you yet. Partners are added as restaurants join.</p>');
   const vSec = f === 'partner' ? '' : `<h2 class="sp-sech sec-deal">${spSvg(SPI.tag, 15)}In-venue specials <span class="num">${V.length}</span><em>Show at the venue</em></h2>`
-    + (V.length ? V.map(fpkDealCard).join('') : RD.busy || !RD.items ? '<p class="fdp-empty">Loading verified discounts…</p>'
+    + (V.length ? V.map(fpkDealCard).join('') : RD.busy || !RD.items ? '<p class="fdp-empty">Loading discounts…</p>'
       : `<p class="fdp-empty">No verified discounts within 15 miles yet${N.far ? ` (nearest: ${N.far.toFixed(0)} mi)` : ''}.</p>`);
   return schScopeBar(all.length) + (P.length ? '' : fpkCallout(c)) + seg + pSec + vSec;
 }
@@ -17423,7 +17430,8 @@ const mkUid = () => { try { return typeof memberUid === 'function' ? memberUid()
 function mkMap(r) {
   const d = r.details || {}, media = Array.isArray(r.media) ? r.media : [], price = (+r.price_cents || 0) / 100, uid = mkUid();
   return { id: 'ml:' + r.id, rid: r.id, t: r.title, p: price, free: !!d.free || price === 0, cat: d.cat || 'other', cond: d.cond || '', desc: r.description || '', area: d.area || r.school || '',
-    photos: media.filter(m => m && m.type === 'image').map(m => m.url).filter(Boolean), by: r.seller_first || 'Member', created: r.created_at, status: r.status, sellerId: r.seller_id, remote: true, mineRemote: !!uid && r.seller_id === uid, ai: lpClean(r.ai) };
+    photos: media.filter(m => m && m.type === 'image' && m.url && (!r.seller_id || String(m.id || '').indexOf(r.seller_id + '/') === 0 || String(m.url).indexOf('/market-media/' + r.seller_id + '/') > 0)).map(m => m.url),   // Pass 314: only photos the seller uploaded
+    by: r.seller_first || 'Member', created: r.created_at, status: r.status, sellerId: r.seller_id, remote: true, mineRemote: !!uid && r.seller_id === uid, ai: null };
 }
 async function mkLoad(force) {
   if (MKR.busy || (!force && Date.now() - MKR.at < 60e3)) return; MKR.busy = true;
@@ -18781,13 +18789,14 @@ function lpClean(a) {   // trust nothing stored: re-apply the rules before showi
   if (pills.length < 2) return null;
   return { title: String(a.title || '').slice(0, 45), tagline: String(a.tagline || '').slice(0, 65), price_display: String(a.price_display || '').slice(0, 20), pills };
 }
-const lpOf = it => (it && (it.ai || lpClean(LP_STATIC[it.id]))) || null;
+const lpOf = it => null;   // Pass 314 (Raj): listings show the seller's words and the fields they filled in; AI taglines/pills are not shown
 const lpPills = (L, n) => `<ul class="lp-pills" aria-label="Key details">${L.slice(0, n || 7).map(p => `<li class="lp-pill lp-${esc(p.tone)}">${esc(p.label)}</li>`).join('')}</ul>`;
 // Pass 110 (Dec 4, 2026, Raj): a listing's category, condition and pickup area show as pills, even before its AI pills exist
 const lpBasic = it => [[spCatName(it), 'primary'], [String(it.cond || '').trim(), 'neutral'], [String(it.area || '').trim() ? it.area + (/pickup/i.test(it.area) ? '' : ' pickup') : '', 'logistics']].filter(x => x[0]).map(x => ({ label: x[0], tone: x[1] }));
-function lpLine(it) { const a = lpOf(it); if (!a) return `<p class="sp-desc-line">${esc(spItemDesc(it))}</p>${lpPills(lpBasic(it), 4)}`; return `${a.tagline ? `<p class="sp-desc-line lp-tag">${esc(a.tagline)}</p>` : ''}${lpPills(a.pills, 4)}`; }
+function lpLine(it) { const a = lpOf(it); if (!a) { const d = spItemDesc(it); return `${d ? `<p class="sp-desc-line">${esc(d)}</p>` : '<p class="sp-desc-line lp-miss">No description from the seller yet</p>'}${lpPills(lpBasic(it), 4)}`; } return `${a.tagline ? `<p class="sp-desc-line lp-tag">${esc(a.tagline)}</p>` : ''}${lpPills(a.pills, 4)}`; }
 function lpBlock(it) {
-  const a = lpOf(it); if (!a) return `<p class="sp-desc">${esc(spItemDesc(it))}</p>`;
+  const a = lpOf(it); if (!a) { const d = spItemDesc(it), mine = spMineItem(it);
+    return `${lpPills(lpBasic(it))}${d ? `<p class="sp-desc lp-seller">${esc(d)}</p>` : `<p class="sp-desc lp-miss" data-missing="description">No description from the seller yet.${mine ? ' Add a line or two about it (condition, size, what’s included) so buyers know what they’re getting.' : ' Message the seller to ask.'}</p>`}`; }
   const d = String(it.desc || '').trim();
   return `${a.tagline ? `<p class="sp-desc lp-tag">${esc(a.tagline)}</p>` : ''}${lpPills(a.pills)}${d ? `<details class="lp-notes"><summary>Seller’s notes</summary><p>${esc(d)}</p></details>` : ''}`;
 }
@@ -18804,7 +18813,7 @@ async function lpParse(r) {
 function lpPreview(a) {
   const box = document.getElementById('lp-prev'); if (!box) return;
   if (!a) { box.innerHTML = ''; return; }
-  box.innerHTML = `<p class="lp-prev-h">What buyers will see</p>${a.tagline ? `<p class="lp-tag">${esc(a.tagline)}</p>` : ''}${lpPills(a.pills)}`;
+  box.innerHTML = '';   // Pass 314: buyers see exactly what the seller typed, so there is no AI preview to show
 }
 
 // ===== Pass 61 (Dec 2, 2026, Raj): Sell form starts empty · the photo is checked against the title =====
