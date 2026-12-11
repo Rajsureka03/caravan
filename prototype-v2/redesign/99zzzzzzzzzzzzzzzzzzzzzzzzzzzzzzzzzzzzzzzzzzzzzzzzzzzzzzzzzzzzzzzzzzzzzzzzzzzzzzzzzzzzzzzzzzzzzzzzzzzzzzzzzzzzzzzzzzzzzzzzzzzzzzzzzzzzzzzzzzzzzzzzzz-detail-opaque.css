@@ -1,0 +1,4 @@
+/* Pass 323 (Dec 11, 2026, Raj): Events + Jobs detail views are fully opaque, so nothing behind them shows through.
+   (Glass stays on lists, bars and cards; a detail you are reading is solid.) Also the stacked job swipe cards. */
+html.sp-light body :is(.jb3-pane, .jb3-body, .evi, .evi-ph, .evi-bar, .jb3-ph, .jb3-acts, .ev3-reg, .evi-regin, .jbm, .jbm-card, .jbm-body, .jbm-sheet, .jbs-card, .ej-detail, .jb3-detail):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){ background:#FFFFFF !important; background-color:#FFFFFF !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html.sp-light body :is(.jb3-pane, .jb3-body, .evi, .jbm, .jbm-card) :is(.xr-box, .sp-emptyst):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){ background:#F8F9FA !important; }

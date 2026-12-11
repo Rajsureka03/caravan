@@ -1,0 +1,26 @@
+/* Pass 322 (Dec 11, 2026, Raj): Ask Caravan card 50% taller; Notifications + Connection requests get the light glass look. */
+/* Ask Caravan answer card (#sp-ans): was ~153px tall when empty and capped at 52vh (desktop) / 46dvh (phone) → ×1.5 */
+html.sp-on:not(.sp-kbup) body .sp .sp-ans:not(#_a):not(#_b):not(#_c){ min-height:230px !important; max-height:78vh !important; }
+@media (max-width: 760px){ html.sp-on:not(.sp-kbup) body .sp .sp-ans:not(#_a):not(#_b):not(#_c){ min-height:min(230px, 60dvh) !important; max-height:69dvh !important; } }
+
+/* Notifications (#bellp): dark slab → light glass with dark text */
+html.sp-light body #bellp.bellp:not(#_a):not(#_b):not(#_c):not(#_d){ background:rgba(255,255,255,.84) !important; color:#18191B !important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.6) !important; backdrop-filter:blur(16px) saturate(1.6) !important;
+  border:1px solid rgba(15,23,42,.08) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(15,23,42,.06), 0 24px 48px -24px rgba(15,23,42,.35) !important; }
+html.sp-light body #bellp .bellp-h:not(#_a):not(#_b){ background:transparent !important; color:#18191B !important; border-color:rgba(15,23,42,.08) !important; }
+html.sp-light body #bellp :is(b, strong, h2, h3, h4, p, span, div, a, button, label, small, time, li, svg):not(#_a):not(#_b):not(#_c){ color:#18191B !important; }
+html.sp-light body #bellp :is(span, small, time, p):not(#_a):not(#_b):not(#_c):not(#_d){ color:#52525B !important; }
+html.sp-light body #bellp :is(b, strong, h2, h3, h4):not(#_a):not(#_b):not(#_c):not(#_d){ color:#18191B !important; }
+html.sp-light body #bellp :is(input, textarea, select):not(#_a):not(#_b){ background:rgba(255,255,255,.7) !important; color:#18191B !important; border:1px solid rgba(15,23,42,.1) !important; }
+html.sp-light body #bellp :is(.bn-share, .bn-item, .bn-row, li):not(#_a):not(#_b){ border-color:rgba(15,23,42,.08) !important; }
+html.sp-light body #bellp .bellp-x:not(#_a):not(#_b):not(#_c):not(#_d){ color:#3F3F46 !important; background:rgba(15,23,42,.05) !important; }
+
+/* Connection requests (.cwp-card) */
+html.sp-light body .cwp-card:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){ background:rgba(255,255,255,.84) !important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.6) !important; backdrop-filter:blur(16px) saturate(1.6) !important;
+  border:1px solid rgba(15,23,42,.08) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(15,23,42,.06), 0 24px 48px -24px rgba(15,23,42,.35) !important; }
+html.sp-light body .cwp-card .cw-x:not(#_a):not(#_b){ background:rgba(15,23,42,.05) !important; }
+html.sp-light body .cwp-card .cwp-me:not(#_a):not(#_b){ background:rgba(255,255,255,.55) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 1px rgba(15,23,42,.06) !important; }
+@media (prefers-reduced-transparency: reduce){ html.sp-light body :is(#bellp.bellp, .cwp-card):not(#_a):not(#_b){ background:#FFF !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; } }
