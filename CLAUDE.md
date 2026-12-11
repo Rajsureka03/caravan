@@ -1187,3 +1187,7 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 ## Passes 286–288 — calm details (redesign/99z{129}-calm.css + fnfBody empty state)
 - 286 Events cards: `.ev3-fc .evp` meta pills → borderless icon rows. 287 Food empty: unfiltered state says "No spots posted here yet", no dead button (button only when filtered or error). 288 `nav.pf-counts` → dot-separated stats; `.fxn-div` margin-top 4px.
 - Running log of autonomous polish passes lives in `.ui-optimization-log.md` (repo root). Per-pass git commits are not made from the VM (git lock files); the Push script commits.
+
+## Passes 289–290
+- 289: fxRail() returns trimmed '' when empty; `aside.fx-rail:empty{display:none}` → feed column centres at desktop.
+- 290: `redesign/99z{130}-press.css` — shared :active press (`scale:.96`, not `transform`) for primary buttons/chips; listed classes only.

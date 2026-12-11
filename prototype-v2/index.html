@@ -17840,6 +17840,17 @@ html body nav.pf-counts:not(#_p) a:not(#_q) b{color:#111827!important;font-weigh
 html body nav.pf-counts:not(#_p) a+a::before{content:"";width:3px;height:3px;border-radius:50%;background:#D1D5DB;margin:0 8px 0 -8px;align-self:center}
 html body .fx-list h3.fxn-div:not(#_p){margin-top:4px!important}
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-press.css */
+/* Pass 290: one consistent press response for primary buttons and filter chips.
+   Uses the individual `scale` property so it composes with any existing transform (FAB positioning, ghost pill, etc.). */
+html body :is(button.fx-newpost,button.ev3-plus,button.ev3-qb,button.spj-apply,button.fc-btn.pri,button.cw-btn.pri,button.cm-save,button.sp-cta,button.dfd-btn,button.sp-send,button.cwc-inv,
+  button.ev3-chip,button.dfd-pill,button.mkv-pill,button.fx-sc,div.fx-tabs button,div.fx-streams button,button.jb3-qsave,button.fx-rsc):not(#_p){transition-property:scale,background-color,color,border-color,box-shadow,opacity;transition-duration:.14s;transition-timing-function:cubic-bezier(.2,.9,.3,1.2)}
+html body :is(button.fx-newpost,button.ev3-plus,button.ev3-qb,button.spj-apply,button.fc-btn.pri,button.cw-btn.pri,button.cm-save,button.sp-cta,button.dfd-btn,button.sp-send,button.cwc-inv,
+  button.ev3-chip,button.dfd-pill,button.mkv-pill,button.fx-sc,div.fx-tabs button,div.fx-streams button,button.jb3-qsave,button.fx-rsc):not(#_p):not(:disabled):active{scale:.96}
+@media (prefers-reduced-motion:reduce){html body button:not(#_p):active{scale:1}}
+/* Pass 289: the desktop Feed rail collapses when it has nothing to show, so the feed column sits centred instead of hugging the left */
+html body aside.fx-rail:not(#_p):empty{display:none}
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -38069,10 +38080,10 @@ function fxRail() {   // desktop: Faces of Caravan
   if (!CW.rows && lvOn() && !CW.busy) setTimeout(() => cwLoad().then(() => { const rl = document.getElementById('fx-rail'); if (rl) rl.innerHTML = fxRail(); }), 0);
   const score = r => (me.cid && fxCid(r.country) === me.cid ? 2 : 0) + (city && String(r.current_city || '').indexOf(city) === 0 ? 2 : 0) + (me.school && r.school === me.school ? 1 : 0);
   const L = rows.slice().sort((a, b) => score(b) - score(a)).slice(0, 4), P = FX.pulse;
-  return `${L.length ? `<section class="fx-rs"><h3>People near you</h3><ul>${L.map(r => `<li><span class="spf-av t${spTone(r.first_name || '')}" aria-hidden="true">${r.avatar_url ? `<img src="${esc(r.avatar_url)}" alt="">` : esc(initials((r.first_name || '') + ' ' + (r.last_name || '')))}</span>
+  return (`${L.length ? `<section class="fx-rs"><h3>People near you</h3><ul>${L.map(r => `<li><span class="spf-av t${spTone(r.first_name || '')}" aria-hidden="true">${r.avatar_url ? `<img src="${esc(r.avatar_url)}" alt="">` : esc(initials((r.first_name || '') + ' ' + (r.last_name || '')))}</span>
       <span class="fx-rsw"><b>${esc(r.first_name || 'Member')} ${r.country ? `<span aria-hidden="true">${fxFlag(r.country)}</span>` : ''}</b><small>${esc([r.school, r.current_city].filter(Boolean).join(' · '))}</small></span>
       ${r.st === 'pending' ? '<span class="fx-rsp">Pending</span>' : `<button type="button" class="fx-rsc" data-fxconn="${esc(r.id)}" data-n="${esc(r.first_name || '')}" data-s="${esc(r.school || '')}">Connect</button>`}</li>`).join('')}</ul></section>` : ''}
-    ${P && (P.top || []).length ? `<section class="fx-rs"><h3>Countries on Caravan</h3><p class="fx-cloud">${P.top.slice(0, 18).map(x => `<span>${fxFlag(x.country) ? `<i aria-hidden="true">${fxFlag(x.country)}</i>` : ''}${esc(fxCname(x.country))} <b class="num">${x.n}</b></span>`).join('')}</p></section>` : ''}`;
+    ${P && (P.top || []).length ? `<section class="fx-rs"><h3>Countries on Caravan</h3><p class="fx-cloud">${P.top.slice(0, 18).map(x => `<span>${fxFlag(x.country) ? `<i aria-hidden="true">${fxFlag(x.country)}</i>` : ''}${esc(fxCname(x.country))} <b class="num">${x.n}</b></span>`).join('')}</p></section>` : ''}`).trim();   // Pass 289: empty → '' so aside.fx-rail:empty hides it
 }
 async function fxReact(p, k) {
   const on = (p.my || []).indexOf(k) < 0;
