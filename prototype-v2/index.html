@@ -18217,6 +18217,23 @@ html body .cvt-qs-seg button:not(#_a):not(#_b){ all:unset; box-sizing:border-box
 html body .cvt-qs-seg button[aria-checked="true"]:not(#_a):not(#_b){ background:#FFF; color:#0B0B0D; box-shadow:0 0 0 1px #E4E4E7,0 1px 2px rgba(0,0,0,.08); }
 html body .cvt-qs-seg button:focus-visible:not(#_a){ outline:2px solid #0B0B0D; outline-offset:1px; }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-glass.css */
+/* Pass 320 (Dec 11, 2026, Raj): a light glassy feel on containers (from the transition sandbox). Light pages only.
+   Faint tinted ground so the glass reads; cards are see-through white + hairline + top highlight + soft lift.
+   No blur on in-page cards (long lists stay fast); a small blur only on the floating dock, top bar and quick switcher. */
+html.sp-light body:not(#_a), html.sp-light body .sp:not(#_a){ background-color:#F5F6F8 !important; background-image:radial-gradient(56rem 36rem at 8% -8%, #E6ECF7 0%, rgba(230,236,247,0) 62%), radial-gradient(48rem 32rem at 104% 18%, #F2ECE6 0%, rgba(242,236,230,0) 60%), radial-gradient(44rem 30rem at 40% 110%, #E9F1EE 0%, rgba(233,241,238,0) 60%) !important; background-attachment:fixed !important; }
+html.sp-light body .sp #main:not(#_a), html.sp-light body .sp #sp-view:not(#_a), html.sp-light body #sp-view > .sp-view:not(#_a){ background:transparent !important; }
+html.sp-light body :is(.fc-row, .ej-sec, .sp-row, .jbs-card, .jbs-tray, .xr-box, .cwc-nudge, .sp-emptyst, .fx-card, .fc-mk, .mk-cell > .fc, .cwc-card, .ev3-card, .sp-card, .fd-card):not(#_a):not(#_b){ background:rgba(255,255,255,.58) !important; border-color:rgba(15,23,42,.07) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(15,23,42,.04), 0 16px 40px -26px rgba(15,23,42,.22) !important; }
+html.sp-light body :is(.fc-row, .sp-row, .fx-card, .fc-mk, .cwc-card, .ev3-card, .sp-card, .fd-card):hover:not(#_a):not(#_b){ background:rgba(255,255,255,.74) !important; }
+html.sp-light body .sp-top:not(#_a):not(#_b){ background:rgba(255,255,255,.66) !important; -webkit-backdrop-filter:blur(12px) saturate(1.5) !important; backdrop-filter:blur(12px) saturate(1.5) !important; box-shadow:inset 0 -1px 0 rgba(15,23,42,.06) !important; }
+html.sp-light body .sp-dock:not(#_a):not(#_b){ background:rgba(255,255,255,.7) !important; -webkit-backdrop-filter:blur(12px) saturate(1.5) !important; backdrop-filter:blur(12px) saturate(1.5) !important; border-color:rgba(15,23,42,.07) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(15,23,42,.05), 0 16px 40px -20px rgba(15,23,42,.28) !important; }
+html.sp-light body .flang:not(#_a):not(#_b){ background:rgba(255,255,255,.6) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.9) !important; }
+html body .cvt-qs-p:not(#_a):not(#_b){ background:rgba(255,255,255,.82) !important; -webkit-backdrop-filter:blur(12px) saturate(1.5) !important; backdrop-filter:blur(12px) saturate(1.5) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 1px rgba(15,23,42,.07), 0 1px 2px rgba(0,0,0,.06), 0 24px 48px -24px rgba(0,0,0,.35) !important; }
+html body .cvt-qs-s:not(#_a){ border-bottom-color:rgba(15,23,42,.07) !important; }
+html body .cvt-qs-f:not(#_a){ border-top-color:rgba(15,23,42,.07) !important; }
+html body .cvt-pill:not(#_a):not(#_b){ background:rgba(11,11,13,.82) !important; -webkit-backdrop-filter:blur(10px) !important; backdrop-filter:blur(10px) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 1px 2px rgba(0,0,0,.12), 0 8px 24px -12px rgba(0,0,0,.35) !important; }
+@media (prefers-reduced-transparency: reduce){ html.sp-light body :is(.sp-top, .sp-dock):not(#_a):not(#_b), html body .cvt-qs-p:not(#_a):not(#_b){ background:#FFF !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; } }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
