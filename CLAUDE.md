@@ -1092,3 +1092,25 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - Cause: Pass 278 put article.jbs-card in the glass :is() list. The cards became 86% opaque, so the stacked cards behind (depth 1 and 2) showed through the front card's text. The "keep it opaque" rule lost on specificity, because :is() takes its highest-specificity argument (article.fc.fc-mk).
 - Fix: jbs-card is removed from the glass list, and the opaque rule is now article.jbs-card.jbs-card.
 - Check: all three cards in the stack now compute to rgb(255,255,255). Screenshots _shots/p279/j-*.jpg are clean at 1280 and 390.
+
+## Pass 280 (Dec 10, 2026, Raj): motion + declutter (Framer-Motion-style, no React) — built and tested, NOT published yet
+- Raj chose "Same effects, no React". He also chose "Screenshots first": publish only after he OKs them.
+- Not run: `npm install framer-motion` (the app has no React) and `npx skills add` (third-party code).
+- src.html motion block "Pass 280" (just before jb3PaintRow):
+  - Staggered entrance: a MutationObserver on <body>. When 3 or more cards (fx-card, dfd-card, .jb3 .fc-row, fc-mk, sp-row, agb-it) render together, they fade up 12px, 45ms apart (8 steps at most). A single-row repaint doesn't animate.
+  - Shared-element pill: a clone of the new active pill slides and resizes from the old one with WAAPI (340ms spring-ish).
+    - Groups: div.fx-tabs, div.fx-streams, span.fx-mseg, div.ev3-chips, div.pf-tabs, div.mtabs.
+    - The selectors name the element because <html> also has an fx-tabs class.
+    - It polls up to 400ms for the re-render.
+  - Card-to-detail: new content in .jb3-pane gets .m-pane: it slides in from the right on desktop and up on phones.
+  - Everything is off under prefers-reduced-motion.
+- Declutter:
+  - Events cards: the fake "Details" button is gone (the card opens the details). The body is clamped to 2 lines. Pills get when/where/source/status icons and truncate. The existing Register/RSVP quick action (.ev3-qa) now sits on the card's bottom-right as an ink pill.
+  - Jobs Browse cards: a summary line "<category> · Posted <date>". The fake "View role" button is gone. A one-tap Save pill (data-jb3qsave) uses the same jb3Saved store and agSig signal as the detail pane, and the card and pane Save stay in sync.
+  - Copy: the Jobs tray paragraph and the Feed "Friends first" nudge are shorter.
+- CSS: redesign/99 + 125 z's + -motion.css.
+- Checks:
+  - t280 at 1280 and 390: stagger, chip and stream ghosts, pane animation, job Save toggle and counts, pane-to-card sync; 0 errors.
+  - tqa over 33 page/viewport combos: 0 problems.
+  - tclick feed, events and jobs at both widths: 0 errors.
+  - t276 and t277 still pass.

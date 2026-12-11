@@ -10798,7 +10798,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   if (t.dataset.fxcugo) { try { EV3.sel = t.dataset.fxcugo; EV3.closed = false; } catch (x) {} } }, true);
 const FXN_SEC = { net: ['From your connections', 'users'], new: ['Latest on Caravan', 'clock'], more: ['More to explore', 'sparkles'] };
 function fxnDivider(k) { const d = FXN_SEC[k]; return d ? `<h3 class="fxn-div" data-fxnsec="${k}">${spSvg(d[1], 15)}<span>${esc(d[0])}</span></h3>` : ''; }
-function fxnConnectNudge() { return `<div class="fxn-nudge"><b>See your friends’ posts first</b><p>Posts from your connections and people you follow show at the top of For You.</p><a class="sp-link" href="#connect">Find people to connect with</a></div>`; }
+function fxnConnectNudge() { return `<div class="fxn-nudge"><b>Friends first</b><p>Your connections’ posts top For You.</p><a class="sp-link" href="#connect">Find people</a></div>`; }
 // ===== Pass 246 (Dec 9, 2026, Raj): a new Mateo episode goes to the very top of the Feed =====
 // The newest Mateo episode posted in the last 7 days that you haven't opened yet shows as one big card above everything
 // else in the Feed (Discover and For You). Opening it marks it seen, so the card steps aside and the next new one takes its place.
@@ -10862,7 +10862,7 @@ function jbsTray() {
   const Q = jbsQueue(), att = Q.filter(x => x.st === 'ready' || x.st === 'needs' || x.st === 'failed' || x.st === 'gone'), prog = Q.filter(x => x.st === 'queued' || x.st === 'tailoring'), ok = Q.filter(x => x.st === 'applied');
   const row = x => `<li><span class="t"><b>${esc(x.title)}</b><small>${esc(x.company)}${x.reason ? ' · ' + esc(x.reason) : ''}</small></span><span class="jbs-st ${x.st}">${JBS_ST[x.st]}</span>
     ${x.st === 'ready' ? `<button type="button" class="jbs-act pri" data-jbssend="${esc(x.k)}">Review &amp; send</button><button type="button" class="jbs-act" data-jbssent="${esc(x.k)}">I sent it</button>` : x.st === 'failed' ? `<button type="button" class="jbs-act" data-jbsretry="${esc(x.k)}">Retry</button>` : x.st === 'needs' ? `<button type="button" class="jbs-act" data-jbsresume>Add resume</button>` : ''}</li>`;
-  return `<button type="button" class="jbs-tray-x" data-jbstray="0">Close</button><h2 id="jbs-tray-h">Your swipes</h2><p>Tailoring runs in the background. Nothing is sent for you: Review &amp; send opens the employer’s page with your tailored resume, you submit it there, then tap “I sent it”.</p>
+  return `<button type="button" class="jbs-tray-x" data-jbstray="0">Close</button><h2 id="jbs-tray-h">Your swipes</h2><p>Resumes tailor in the background. You send each one yourself: Review &amp; send, then “I sent it”.</p>
     ${!Q.length ? '<p class="jbs-none">Swipe right on a role and it shows up here.</p>' : ''}
     ${att.length ? `<h3>To review</h3><ul>${att.map(row).join('')}</ul>` : ''}${prog.length ? `<h3>In progress</h3><ul>${prog.map(row).join('')}</ul>` : ''}${ok.length ? `<h3>Applied</h3><ul>${ok.map(row).join('')}</ul>` : ''}`;
 }
@@ -20512,10 +20512,10 @@ function jb3Row(j) {   // Pass 158: Feed card shell
   const track = JB3.view === 'mine' || JB3.view === 'saved';
   return `<li>${fcCard({ el: 'button', cls: 'fc-row jb3-fc' + (on ? ' on' : ''), attrs: `type="button" data-jb3sel="${i}" role="option" aria-selected="${on}"`,
     av: gAv(j.company), title: esc(j.title), sub: esc(j.company) + (jbNew(j) ? '<i class="g-dot" aria-label="New, not opened"></i>' : ''), side: jb3Pay(j) === '—' ? '' : esc(jb3Pay(j)),
-    body: '',
+    body: esc([j.cat, j.posted ? 'Posted ' + new Date(j.posted + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''].filter(Boolean).join(' · ')),   // Pass 280: short summary line
     pills: [esc(j.workplace === 'Remote' ? 'Remote' : [j.loc || 'Location in posting', j.workplace].filter(Boolean).join(' · ')), j.type ? esc(j.type) : '', jvPill(j),
       st.stage ? { t: esc(st.t), k: 'jst jst-' + st.stage } : track ? (() => { const L = jtLadder(j); return { t: L.k === 'outbound_clicked' ? 'Opened application' : L.k === 'viewed' ? 'Viewed' : 'Not Applied', k: 'jst jst-none' }; })() : jvEvPill(j)],
-    acts: `<span class="fc-btn sec" aria-hidden="true">View role</span>` })}</li>`;
+    acts: '' })}${(() => { const sv = !!jb3Saved()[jobKey(j)]; return `<div class="jb3-qa"><button type="button" class="jb3-qsave" data-jb3qsave="${i}" aria-pressed="${sv}" aria-label="${sv ? 'Saved' : 'Save'}: ${esc(j.title)} at ${esc(j.company)}">${spSvg('bookmark', 15)}<span>${sv ? 'Saved' : 'Save'}</span></button></div>`; })()}</li>`;
 }
 function jb3ListHtml() {
   const L = jb3List();
@@ -20659,6 +20659,69 @@ function jb3PillsWatch() {
 }
 new MutationObserver(() => { if (document.getElementById('jb3-pills') !== JB3_BAR) jb3PillsWatch(); }).observe(document.documentElement, { childList: true, subtree: true });
 function jb3PaintPane(focus) { const el = jb3$('#jb3-pane'); if (!el) return; el.innerHTML = jb3Pane(); jb3PillsWatch(); el.classList.toggle('theatre', JB3.theatre); document.documentElement.classList.toggle('jb3-sheet', JB3.sheet); jb3Frame(); { const j = (DATA.jobs || [])[JB3.sel]; if (j && JB3.mode === 'brief') jb3LoadJd(j); } if (focus) { const h = jb3$('#jb3-h'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } } }
+// ===== Pass 280 (Dec 10, 2026, Raj): motion layer — Framer-Motion-style effects without React =====
+// 1) Lists glide in: when 3+ cards are rendered together (a page, a filter change, "load more"), each fades up 12px,
+//    staggered 45 ms (max 8 steps). Single-row repaints (selecting a card) don't re-animate.
+// 2) Shared-element pills: when the active tab/chip changes, a copy of the new active pill slides and resizes from the
+//    old one's place to the new one (like Framer's layoutId), then hands over to the real pill.
+// 3) Card-to-detail: new content in an event or job detail pane slides in softly.
+// All of it is off with prefers-reduced-motion. Nothing here changes data, routes or handlers.
+(() => {
+  const RM = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (x) { return false; } };
+  const CARDS = 'article.fx-card, .dfd-card, .jb3 .fc.fc-row, article.fc.fc-mk, article.sp-row, .agb-it';
+  let batch = [], raf = 0;
+  const flush = () => {
+    raf = 0; const L = [...new Set(batch.splice(0))].filter(el => el.isConnected && !el.dataset.min);
+    if (L.length < 3) return; let n = 0;
+    L.forEach(el => { el.dataset.min = '1'; const r = el.getBoundingClientRect(); if (r.top > innerHeight + 40 || r.bottom < -40) return;
+      el.style.setProperty('--mi', Math.min(n++, 8)); el.classList.add('m-in');
+      const done = () => { el.classList.remove('m-in'); el.style.removeProperty('--mi'); }; el.addEventListener('animationend', done, { once: true }); setTimeout(done, 1400); });
+  };
+  const PANES = '.jb3-pane';
+  const pane = el => { if (RM() || !el.firstElementChild) return; el.classList.remove('m-pane'); void el.offsetWidth; el.classList.add('m-pane'); clearTimeout(el._mp); el._mp = setTimeout(() => el.classList.remove('m-pane'), 520); };
+  const mo = new MutationObserver(ms => { if (RM()) return; ms.forEach(m => {
+    if (m.target.nodeType === 1 && m.target.matches(PANES) && m.addedNodes.length) pane(m.target);
+    m.addedNodes.forEach(nd => { if (nd.nodeType !== 1) return; if (nd.matches(CARDS)) batch.push(nd); nd.querySelectorAll(CARDS).forEach(x => batch.push(x)); }); });
+    if (batch.length && !raf) raf = requestAnimationFrame(flush); });
+  const start = () => mo.observe(document.body, { childList: true, subtree: true });
+  if (document.body) start(); else addEventListener('DOMContentLoaded', start);
+  // shared-element pill
+  const GROUPS = ['div.fx-tabs', 'div.fx-streams', 'span.fx-mseg', 'div.ev3-chips', 'div.pf-tabs', 'div.mtabs'];   // element-qualified: <html> also carries an fx-tabs class
+  const isOn = b => b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true' || b.getAttribute('aria-checked') === 'true';
+  addEventListener('click', ev => {
+    if (RM()) return; const btn = ev.target.closest && ev.target.closest('button'); if (!btn) return;
+    const gs = GROUPS.find(g => btn.closest(g)); if (!gs) return; const grp = btn.closest(gs), all = [...document.querySelectorAll(gs)], gi = all.indexOf(grp);
+    const old = [...grp.querySelectorAll('button')].find(isOn); if (!old || old === btn) return;
+    const from = old.getBoundingClientRect(), oi = [...grp.querySelectorAll('button')].indexOf(old);
+    const t0 = performance.now(), tick = () => {   // the page may re-render the group a little later: wait up to 400 ms
+      const g2 = document.querySelectorAll(gs)[gi], B = g2 ? [...g2.querySelectorAll('button')] : [], nw = B.find(isOn);
+      if (!nw || B.indexOf(nw) === oi) { if (performance.now() - t0 < 400) requestAnimationFrame(tick); return; }
+      const to = nw.getBoundingClientRect(); if (!to.width || Math.abs(to.top - from.top) > 60) return;
+      const gh = nw.cloneNode(true); gh.removeAttribute('id'); gh.setAttribute('aria-hidden', 'true'); gh.tabIndex = -1; gh.classList.add('m-ghost');
+      Object.assign(gh.style, { position: 'fixed', left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px', margin: '0', zIndex: 2000, pointerEvents: 'none', boxSizing: 'border-box' });
+      document.body.appendChild(gh); nw.style.visibility = 'hidden';
+      const a = gh.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`, width: from.width + 'px' }, { transform: 'translate(0,0)', width: to.width + 'px' }],
+        { duration: 340, easing: 'cubic-bezier(.34,1.3,.64,1)' });
+      const end = () => { nw.style.visibility = ''; gh.remove(); }; a.onfinish = end; a.oncancel = end; setTimeout(end, 700);
+    }; requestAnimationFrame(tick);
+  }, true);
+})();
+// Pass 280: one-tap Save on a job card (same store and signal as the detail pane's Save)
+document.addEventListener('click', ev => {
+  const t = ev.target.closest && ev.target.closest('[data-jb3qsave]'); if (!t) return; ev.preventDefault(); ev.stopPropagation();
+  const j = (DATA.jobs || [])[+t.dataset.jb3qsave]; if (!j) return; const sv = jb3Saved(), k = jobKey(j);
+  if (sv[k]) delete sv[k]; else sv[k] = Date.now(); try { save(); } catch (x) {} const on = !!sv[k];
+  try { agSig(on ? 'save' : 'unsave', 'job', k, agFJob(j)); } catch (x) {}
+  t.setAttribute('aria-pressed', on); t.setAttribute('aria-label', (on ? 'Saved' : 'Save') + ': ' + j.title + ' at ' + j.company); t.querySelector('span').textContent = on ? 'Saved' : 'Save';
+  try { jb3Counts(); } catch (x) {} try { if (JB3.view === 'saved' && !on) jb3PaintList(); } catch (x) {}
+  try { toast(on ? 'Saved. Find it under Saved.' : 'Removed from Saved.'); } catch (x) {}
+}, true);
+document.addEventListener('click', ev => {   // keep the card's Save and the detail pane's Save in step
+  const t = ev.target.closest && ev.target.closest('[data-jb3save],[data-jb3qsave]'); if (!t) return;
+  setTimeout(() => { try { const i = JB3.sel, j = (DATA.jobs || [])[i]; if (!j) return; const on = !!jb3Saved()[jobKey(j)];
+    if (t.hasAttribute('data-jb3save')) jb3PaintRow(i);
+    else if (+t.dataset.jb3qsave === i) document.querySelectorAll('[data-jb3save]').forEach(b => { b.setAttribute('aria-pressed', on); b.innerHTML = spSvg('bookmark', 16) + (on ? 'Saved' : 'Save'); }); } catch (x) {} }, 0);
+});
 function jb3PaintRow(i) { const j = (DATA.jobs || [])[i], b = jb3$(`[data-jb3sel="${i}"]`); if (j && b) b.parentElement.outerHTML = jb3Row(j); }
 function jb3Select(i, focusPane) {
   try { affOpen('job', i, (DATA.jobs || [])[i]); } catch (x) {}   // Pass 212
@@ -21058,7 +21121,7 @@ function ev3Row(e, o) {   // Pass 158: Feed card shell (Pass 257: o.tag = why it
     av: fcDate(e.start), title: esc(e.title), sub: esc(host), side: esc(ev3Price(e)),
     body: desc ? esc(evShort(e, 120)) : '',
     pills: [{ t: esc((w.dd === 0 ? 'Today' : w.dd === 1 ? 'Tomorrow' : w.day) + ' · ' + w.time), k: 'evp evp-when' }, { t: f === 'in' ? esc(e.venue || e.school || 'In person') : esc(EV3_FMTN[f]), k: 'evp evp-where' }, { t: esc(ev3SrcName(e)), k: 'evp evp-host' }, r.k ? { t: esc(r.s || (r.k === 'need' ? 'Unfinished' : r.t)), k: 'st evp evp-reg' } : ''],
-    acts: `<span class="fc-btn sec" aria-hidden="true">Details</span>` })}${ev3Friends(e)}${o.qa || ''}</li>`;
+    acts: '' })}${ev3Friends(e)}${o.qa || ''}</li>`;   // Pass 280: no fake "Details" button; the card itself opens the details
 }
 const ev3Filtered = () => !!(EV3.q || ['when', 'fmt', 'cat', 'src', 'cul', 'loc'].some(k => EV3[k] !== 'all') || SP.intl);
 function ev3CalHtml() {
