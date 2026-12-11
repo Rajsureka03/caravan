@@ -68,6 +68,7 @@ inject = inject.replace(tag + '\n', tag + '\n<script>window.CARAVAN_BUILD = "' +
 open(sys.argv[2], 'w', encoding='utf-8').write(src.replace(tag, inject, 1))
 json.dump({'build': build}, open(os.path.join(os.path.dirname(sys.argv[2]), 'version.json'), 'w'))
 PY
+python3 split_assets.py site   # Pass 294: photos, 3D bundle and places become separate cached files
 cp ../preview-site/site/v2/camera.html ../preview-site/site/v2/share.html site/
 mkdir -p site/vendor && cp ../prototype-v2/vendor/copilotkit-core-1.84.1.js site/vendor/   # CopilotKit client (MIT), loaded by Ask Caravan
 rm -rf site/vendor/tesseract-7 && cp -R ../prototype-v2/vendor/tesseract-7 site/vendor/   # Pass 175: on-device Student ID reader (tesseract.js, Apache-2.0)

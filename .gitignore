@@ -39,3 +39,9 @@ CaravanPreview/**/xcuserdata/
 CaravanPreview/**/DerivedData/
 .DS_Store
 _shots/
+
+# Pass 299 (Dec 11, 2026): old copies stay on this Mac only (moved to _local_archive/), never on GitHub
+_local_archive/
+_shots/
+src-pre*.html
+* (1).*

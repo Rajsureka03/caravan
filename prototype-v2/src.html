@@ -1949,7 +1949,19 @@ const DATA = /*__DATA__*/null;
 const TOPO = /*__TOPO__*/null;
 const GEO = /*__GEO__*/null;
 const SCHOOLS_RAW = /*__SCHOOLS__*/null;
-const PLACES_RAW = /*__PLACES__*/null;   // make_places.py: OpenStreetMap places per Caravan city
+let PLACES_RAW = /*__PLACES__*/null;   // make_places.py: OpenStreetMap places per Caravan city
+// Pass 294 (Dec 11, 2026): on the website the 5 MB OpenStreetMap places file is a separate, cached file
+// (window.CARAVAN_PLACES_URL, set by caravan-site/build.sh). It loads after the page is idle, or straight away when a
+// screen needs it; every user of PLACES_RAW already copes with null ("Places for this city aren't loaded yet").
+function placesLoad() {
+  if (PLACES_RAW || !window.CARAVAN_PLACES_URL) return Promise.resolve(PLACES_RAW);
+  return placesLoad.p || (placesLoad.p = fetch(window.CARAVAN_PLACES_URL).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j) { placesLoad.p = null; return null; }
+    PLACES_RAW = j;
+    if (document.querySelector('.nearyou')) { const y = window.scrollY; try { route(); } catch (x) {} window.scrollTo(0, y); }
+    return j; }).catch(() => { placesLoad.p = null; return null; }));
+}
+if (window.CARAVAN_PLACES_URL) addEventListener('load', () => { (window.requestIdleCallback || (f => setTimeout(f, 2500)))(() => placesLoad(), { timeout: 6000 }); });
 const FLAGS = /*__FLAGS__*/null;   // country flags, ISO alpha-2 -> image (flag-icons, MIT)   // US colleges (IPEDS, public domain)   // every country + its biggest cities, and every US city of 50k+ (GeoNames, CC BY 4.0)
 </script>
 <script id="agent-client-js">/*__AGENT_CLIENT__*/</script>
@@ -1959,7 +1971,42 @@ const FLAGS = /*__FLAGS__*/null;   // country flags, ISO alpha-2 -> image (flag-
 const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store = { get(k, d){ try { const v = localStorage.getItem('caravan2.' + k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }, set(k, v){ try { localStorage.setItem('caravan2.' + k, JSON.stringify(v)); } catch(e){} } };
+// Pass 295 (Dec 11, 2026): one safety net for the whole app. A page that throws while drawing shows a calm "Try again"
+// card instead of going blank, and an uncaught error from Caravan's own code shows a small dismissible bar (at most once
+// every 20 s). Errors from browser extensions and other sites' scripts ("Script error.") are ignored.
+function appCrashHtml() { return '<div class="app-crash" role="alert"><h2>This page didn’t load</h2><p>Something went wrong on our side. Nothing you saved is lost.</p><button type="button" class="dfd-btn pri" data-apperr="retry">Try again</button></div>'; }
+(function () {
+  let last = 0;
+  const ours = f => !f || f.split('#')[0] === location.href.split('#')[0] || f.indexOf(location.origin + '/') === 0;
+  function bar() { const now = Date.now(); if (now - last < 20000 || !document.body) return; last = now;
+    let b = document.getElementById('app-err'); if (!b) { b = document.createElement('div'); b.id = 'app-err'; b.setAttribute('role', 'alert'); document.body.appendChild(b); }
+    b.innerHTML = '<span>Something went wrong on this page.</span><button type="button" data-apperr="retry">Try again</button><button type="button" data-apperr="close" aria-label="Dismiss">×</button>'; b.hidden = false; }
+  addEventListener('error', e => { if (e.target && e.target !== window) return;   // a missing image or script file, not a crash
+    const m = String(e.message || ''); if (/ResizeObserver loop|^Script error\.?$/i.test(m) || !ours(e.filename || '')) return; console.error('[caravan] uncaught', e.error || m); bar(); });
+  addEventListener('unhandledrejection', e => { const r = e.reason; console.warn('[caravan] unhandled promise', r && (r.message || r)); });
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-apperr]'); if (!b) return; const w = document.getElementById('app-err'); if (w) w.hidden = true;
+    if (b.dataset.apperr === 'retry') { try { if (typeof spRefresh === 'function' && document.getElementById('sp-view')) spRefresh(); else route(); } catch (x) { location.reload(); } } });
+})();
+const store = { get(k, d){ try { const v = localStorage.getItem('caravan2.' + k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }, set(k, v){ try { localStorage.setItem('caravan2.' + k, JSON.stringify(v)); } catch(e){} try { prefSync.mark(k); } catch(e){} } };
+// Pass 297 (Dec 11, 2026): settings that should follow a member to any phone or laptop are mirrored to public.user_prefs
+// (one row per member, only they can read or write it). Everything else (caches, drafts, device-only state such as
+// camera or location permission) stays on the device. Signing in pulls the saved copy; changes push 1.5 s later.
+const PREF_SYNC = ['readLang', 'cfPrefs', 'dealsHidden', 'jb3View', 'tourDone', 'ppsound', 'ogSound', 'untag', 'pfBlocks', 'commCh', 'discsave', 'myFeedEv', 'sloc', 'slr'];
+const prefSync = { t: 0, pulled: '', dirty: {},
+  sb() { return (window.CARAVAN_SITE && window.CARAVAN_SITE.sb) || null; },
+  async uid() { const sb = this.sb(); if (!sb) return null; try { const r = await sb.auth.getSession(); return (r.data && r.data.session && r.data.session.user.id) || null; } catch (x) { return null; } },
+  mark(k) { if (PREF_SYNC.indexOf(k) < 0 || !this.sb()) return; this.dirty[k] = 1; clearTimeout(this.t); this.t = setTimeout(() => this.push(), 1500); },
+  async push() { const sb = this.sb(), id = await this.uid(), ks = Object.keys(this.dirty); if (!sb || !id || !ks.length || this.pulled !== id) return; this.dirty = {};
+    const patch = {}; ks.forEach(k => { patch[k] = store.get(k, null); });
+    try { const r = await sb.rpc('user_prefs_merge', { p_patch: patch }); if (r.error) throw r.error; } catch (x) { ks.forEach(k => { this.dirty[k] = 1; }); } },
+  async pull() { const sb = this.sb(), id = await this.uid(); if (!sb || !id || this.pulled === id) return;
+    try { const r = await sb.from('user_prefs').select('prefs').eq('user_id', id).maybeSingle(); if (r.error) return;
+      const p = (r.data && r.data.prefs) || {}, mine = localStorage.getItem('caravan2x.prefUid') === id;
+      PREF_SYNC.forEach(k => { if (k in p) { try { localStorage.setItem('caravan2.' + k, JSON.stringify(p[k])); } catch (x) {} }
+        else if (mine && store.get(k, null) != null) this.dirty[k] = 1; });   // only this member's own device copies are uploaded
+      try { localStorage.setItem('caravan2x.prefUid', id); } catch (x) {}
+      this.pulled = id; if (Object.keys(this.dirty).length) this.push(); } catch (x) {} } };
+setTimeout(() => { const sb = prefSync.sb(); if (!sb) return; try { sb.auth.onAuthStateChange((ev, ses) => { if (ses && ses.user) setTimeout(() => prefSync.pull(), 0); else prefSync.pulled = ''; }); } catch (x) {} }, 0);
 
 // ---------- landmark line art (monoline, 100x100) ----------
 const arches = (x0, x1, y, w, h) => { let s = ''; for (let x = x0; x <= x1; x += w + 3) s += `M${x} ${y}v-${h - w/2}a${w/2} ${w/2} 0 0 1 ${w} 0v${h - w/2}`; return s; };
@@ -2442,6 +2489,7 @@ function route() {
   if (page === 'messages' && prev && prev !== 'messages') S.msgFrom = prev;
   // returning members never redo sign-up: signed in -> straight into the app; account on this device -> log in
   if (S.account && S.loggedIn && !S.origin) acRestoreProfile();
+  try { seedScrub(); } catch (x) {}   // Pass 298
   const member = !!S.account, inApp = member && S.loggedIn && setupDone();
   if (!page && inApp) { location.hash = '#home'; return; }
   if (!page || page === 'welcome') { if (inApp) { location.hash = '#home'; return; }   // Nov 28, 2026 (Raj): signed-in members never land on the sign-up page
@@ -7340,7 +7388,15 @@ function mkWarn() {
   document.body.appendChild(el); el.querySelector('.btn').focus();
 }
 // Culture (Nov 23, 2026): ten world landmarks in 3D. The page and viewer live in culture/culture3d.js (three.js, all shapes made in code).
-function cultPage() { return window.CaravanCulture ? CaravanCulture.page() : '<div class="pagehead"><div><h1>Culture</h1></div></div><p>3D landmarks couldn’t load in this browser.</p>'; }
+function cultPage() {
+  if (window.CaravanCulture) return CaravanCulture.page();
+  if (window.CARAVAN_WL_URL) {   // Pass 294: the 1.3 MB 3D bundle is fetched only when someone opens Culture
+    if (!cultPage.p) cultPage.p = new Promise(res => { const t = document.createElement('script'); t.src = window.CARAVAN_WL_URL; t.async = true;
+      t.onload = () => res(true); t.onerror = () => { cultPage.p = null; res(false); }; document.head.appendChild(t); })
+      .then(ok => { if (/^#?\/?culture\b/.test(location.hash.replace(/^#/, ''))) { try { route(); } catch (x) {} } return ok; });
+    return '<div class="pagehead"><div><h1>Culture</h1></div></div><p class="note" role="status">Loading 3D landmarks…</p>';
+  }
+  return '<div class="pagehead"><div><h1>Culture</h1></div></div><p>3D landmarks couldn’t load in this browser.</p>'; }
 
 // Nov 25, 2026: 20 visual designs ("skins") to choose from. Design only: redesign/99-skins.css (made by skins/make_skins.py)
 // restyles colours, type and shapes; every page and feature stays the same. ?skin=1..20 picks one (remembered on this
@@ -7367,7 +7423,7 @@ function appPage(page) {
   const PAGES = { home, feed: feedPage, people: peoplePage, events: eventsPage, jobs, market: marketPage, profile, explore: explorePage, culture: cultPage };   // Nov 23, 2026: the Paperclip team runs in the background only; it is not shown in the app
   if (page === 'explore' && !isMob()) page = 'home';
   const P = PAGES[page] || home;
-  shell(PAGES[page] ? page : 'home', P());
+  try { shell(PAGES[page] ? page : 'home', P()); } catch (x) { console.error('[caravan] page failed', page, x); const m = document.getElementById('main') || document.body; m.innerHTML = appCrashHtml(); }   // Pass 295
   bindApp();
 }
 // ===== Home › "Coming up near you" picks (Nov 28, 2026, Raj): a random handful of upcoming events from the Events page's own data =====
@@ -8677,6 +8733,12 @@ async function translate(i, btn) {
 // Connections see when you're going; you see which of them are going. In the prototype your connections are the
 // people you already chat with (samples), and which events they're going to is sample data.
 const CONN_SEED = ['Mateo G.', 'Rana H.', 'Linh T.'];
+// Pass 298 (Dec 11, 2026): the sample people above (Mateo, Rana, Linh) only exist in the offline preview. A real, signed-in
+// member never gets their starter messages, unread badges or "connections"; a thread the member actually replied in is kept.
+function seedScrub() { if (!lvOn() || seedScrub.done) return; seedScrub.done = true; let ch = false;
+  Object.keys(SEED_THREADS).forEach(n => { const L = S.threads[n]; if (L && L.length <= (SEED_THREADS[n] || []).length) { delete S.threads[n]; if (S.seen) delete S.seen[n]; ch = true; } });
+  const c0 = conns(), c1 = c0.filter(n => CONN_SEED.indexOf(n) < 0); if (c1.length !== c0.length) { S.conns = c1; store.set('conns', c1); }
+  if (ch) { store.set('threads', S.threads); if (S.seen) store.set('seen', S.seen); } }
 const conns = () => (S.conns = S.conns || store.get('conns', CONN_SEED.slice()));
 const netGoing = e => conns().filter(n => hashN(String(e.id) + n) % 11 === 0);
 const firstName = n => String(n).split(' ')[0];
@@ -15526,7 +15588,7 @@ document.addEventListener('click', e => {
   if (t.hasAttribute('data-fnfclear')) { FNF.src = 'all'; FNF.tags = []; FNF.q = ''; const q = document.getElementById('fnf-q'); if (q) q.value = ''; pills(); return fnfLoad(false); }
   if (t.dataset.fnfscroll) { const r = t.closest('.dfd-shelf').querySelector('.dfd-rail'); r.scrollBy({ left: (+t.dataset.fnfscroll) * r.clientWidth * 0.85, behavior: 'smooth' }); return; }
   if (t.dataset.fnfplay) { const it = fnfFind(t.dataset.fnfplay); if (!it || !it.embed) return; const f = document.createElement('iframe'); f.className = 'dfd-embed'; f.src = it.embed; f.title = it.title; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; t.replaceWith(f); return; }
-  if (t.dataset.fnfsave) { const S2 = dfdSaved(), id = t.dataset.fnfsave, on = !S2.has(id); if (on) S2.add(id); else S2.delete(id); try { localStorage.setItem('caravan2.discsave', JSON.stringify([...S2].slice(-500))); } catch (x) {}
+  if (t.dataset.fnfsave) { const S2 = dfdSaved(), id = t.dataset.fnfsave, on = !S2.has(id); if (on) S2.add(id); else S2.delete(id); try { localStorage.setItem('caravan2.discsave', JSON.stringify([...S2].slice(-500))); try { prefSync.mark('discsave'); } catch (x) {} } catch (x) {}
     document.querySelectorAll(`[data-fnfsave="${CSS.escape(id)}"]`).forEach(b => { b.setAttribute('aria-pressed', String(on)); b.innerHTML = fi(on ? 'bookmark-on' : 'bookmark', 18); b.setAttribute('aria-label', (on ? 'Saved' : 'Save') + ': ' + ((fnfFind(id) || {}).title || '')); }); try { toast(on ? 'Saved.' : 'Removed from saved.'); } catch (x) {} return; }
   if (t.dataset.fnfopen) { const it = fnfFind(t.dataset.fnfopen); if (!it) return;
     if (it.source === 'place') { window.open('https://www.google.com/search?q=' + encodeURIComponent(it.title + ' ' + (it.subtitle || '') + ' menu'), '_blank', 'noopener'); return; }   // View menu
@@ -15640,7 +15702,8 @@ document.addEventListener('click', e => {
   if (d.spstk) { SP.stk = d.spstk; spRefresh(); again('[data-spstk="' + SP.stk + '"]'); return; }
   if (d.spfty) { SP.fty = d.spfty; SP.fn = 18; if (typeof spFeedRefresh === 'function') spFeedRefresh(false); const sc = document.querySelector('.spf-scroll'); if (sc) sc.scrollTop = 0; again('[data-spfty="' + SP.fty + '"]'); return; }
 });
-const spView = () => SP.tab === 'profile' ? spProfileView() : SP.tab === 'messages' ? spMessagesView() : SP.tab === 'events' ? spEventsView() : SP.tab === 'market' ? spMarketView() : SP.tab === 'food' ? spFoodView() : SP.tab === 'connect' ? spConnectPage() : SP.tab === 'jobs' ? spJobsView() : fxView();
+const spView = () => { try { return spViewRaw(); } catch (x) { console.error('[caravan] view failed', x); return appCrashHtml(); } };   // Pass 295
+const spViewRaw = () => SP.tab === 'profile' ? spProfileView() : SP.tab === 'messages' ? spMessagesView() : SP.tab === 'events' ? spEventsView() : SP.tab === 'market' ? spMarketView() : SP.tab === 'food' ? spFoodView() : SP.tab === 'connect' ? spConnectPage() : SP.tab === 'jobs' ? spJobsView() : fxView();
 // ===== Connect with Students (Dec 1, 2026, Raj) =====
 // A header icon (pending-request badge) opens the Students panel: a popover on computers, a slide-over on phones, over
 // whatever page the member is on. Inside: My connection profile (editor + completion), search, Requests (incoming with
@@ -16239,6 +16302,7 @@ function memberReset() {   // what belongs to the signed-in member and must not 
   try { nfReset(); } catch (x) {}
   try { affReset(); } catch (x) {}   // Pass 212
   try { botLoad.k = null; } catch (x) {}
+  seedScrub.done = false;   // Pass 298: the next member gets checked too
   try { Object.keys(S.threads || {}).forEach(n => { if (LV.ids[n] || (S.threads[n] || []).some(m => m.lv)) { delete S.threads[n]; delete S.seen[n]; } }); } catch (x) {}
   S.openThread = null; S.panelThread = false; S.msgOpen = false;
   try { Object.assign(ER, { keys: new Set(), rows: [], links: [], at: 0, stAt: 0, pushed: false }); } catch (x) {}
@@ -22109,7 +22173,7 @@ function dfdFoodType(it) {
   const dish = String(x.order || '').replace(/^#\d+\s*/, '').trim();
   const cuisine = cap(x.cuisine || (it.tags || []).find(t => !DFD_SKIP_TAG.test(t)) || (x.kind === 'n' ? 'Drinks' : x.kind === 'm' ? 'Live music' : ''));
   const big = dish || cuisine || it.title, small = dish ? 'Must-order' + (cuisine ? ' · ' + cuisine : '') : cuisine && big !== it.title ? 'Cuisine' : '';
-  return `<div class="dfd-ni dfd-type ${x.kind === 'n' || x.kind === 'm' ? 'night' : 'food'}" aria-hidden="true"><span class="dfd-type-k">${esc(small || 'Photo coming soon')}</span><b class="dfd-type-t">${esc(big)}</b></div>`;
+  return `<div class="dfd-ni dfd-type ${x.kind === 'n' || x.kind === 'm' ? 'night' : 'food'}" aria-hidden="true"><span class="dfd-type-k">${esc(small || 'No photo yet')}</span><b class="dfd-type-t">${esc(big)}</b></div>`;
 }
 // ===== Pass 208 (Dec 7, 2026, Raj): restaurant & event picture fallbacks =====
 // Order for a restaurant (source 'place') or event card, each tier tried only if the one before is missing or fails:
@@ -22142,7 +22206,7 @@ function dfdMedia(it, rail) {
     tiers.push(dfdPlaceSrc(it));                                         // Pass 208: authorized photo of the place / venue
     if (it.source === 'place') { const x = it.extra || {}; foodDishTiers(x.order, x.cuisine || (it.tags || []).find(t => !DFD_SKIP_TAG.test(t)), x.kind).forEach(u => tiers.push(u)); }   // Pass 210: representative dish photo
   }
-  const L = [...new Set(tiers.filter(u => u && (/^https:\/\//.test(u) || /^\/api\//.test(u) || /^data:image\//.test(u))))];
+  const L = [...new Set(tiers.filter(u => u && (/^https:\/\//.test(u) || /^\/api\//.test(u) || /^\/i\//.test(u) || /^data:image\//.test(u))))];
   const thumb = L[0] || '', rest = L.length > 1 ? esc(JSON.stringify(L.slice(1))) : '';
   const img = alt => `<img class="dfd-img" data-src="${esc(thumb)}"${rest ? ` data-fbs="${rest}"` : ''} alt="${esc(alt)}" decoding="async">`;
   if (it.kind === 'embed' && it.embed) return `<div class="dfd-m ${ar}"><button type="button" class="dfd-play" data-dfdplay="${esc(it.id)}"${(/embed\/([A-Za-z0-9_-]{11})/.exec(it.embed) || [])[1] ? ` data-yt="${(/embed\/([A-Za-z0-9_-]{11})/.exec(it.embed) || [])[1]}"` : ''} aria-label="Play video: ${esc(it.title)}">
@@ -22314,7 +22378,7 @@ document.addEventListener('click', e => {
     const f = document.createElement('iframe'); f.className = 'dfd-embed'; f.src = it.embed; f.title = it.title; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.loading = 'lazy'; f.referrerPolicy = 'strict-origin-when-cross-origin';
     t.replaceWith(f); return; }
   if (t.dataset.dfdsave) { const S2 = dfdSaved(), id = t.dataset.dfdsave, on = !S2.has(id); if (on) S2.add(id); else S2.delete(id);
-    try { localStorage.setItem('caravan2.discsave', JSON.stringify([...S2].slice(-500))); } catch (x) {}
+    try { localStorage.setItem('caravan2.discsave', JSON.stringify([...S2].slice(-500))); try { prefSync.mark('discsave'); } catch (x) {} } catch (x) {}
     document.querySelectorAll(`[data-dfdsave="${CSS.escape(id)}"]`).forEach(b => { b.setAttribute('aria-pressed', String(on)); const s = b.querySelector('span'); if (s) s.textContent = on ? 'Saved' : 'Save'; b.setAttribute('aria-label', (on ? 'Saved' : 'Save') + ': ' + ((dfdFind(id) || {}).title || '')); });
     try { toast(on ? 'Saved to Discover.' : 'Removed from saved.'); } catch (x) {} return; }
   if (t.dataset.dfdopen) dfdOpen(dfdFind(t.dataset.dfdopen), t);
@@ -22337,6 +22401,7 @@ const dfdHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h 
 async function dfdSyncMaybe() {
   if (DFD.syncing || DFD.synced) return; const sb = SITE(); if (!sb || !lvOn()) return;
   let team = false; try { const t = await sb.rpc('is_caravan_team'); team = !!(t && t.data); } catch (x) {} if (!team) { DFD.synced = true; return; }
+  try { await placesLoad(); } catch (x) {}   // Pass 294
   let have = {}; try { const v = await sb.rpc('discover_sync_versions'); if (v.error) return; have = v.data || {}; } catch (x) { return; }
   const jobs = [];
   Object.keys(DATA.cities || {}).forEach(key => { const c = DATA.cities[key], ev = (c.ev && c.ev.all) || []; if (!c.ll) return;

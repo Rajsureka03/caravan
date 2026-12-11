@@ -651,3 +651,22 @@ What really gets submitted: only roles employers post on Caravan (job_posts → 
 
 ## UI QA (Dec 10, 2026) — reliability sweep, see UI_QA_BACKLOG.md
 Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid submits) at 360–1280: no runtime errors or overflow. Fixed: notify status called once per 6 h (was every load, 404 while texts are off); profile pills and .sp-link buttons reach 24 px tap targets (redesign/99…(119 z)-ui-qa.css); Ask's online event handoff selects the Online format and asks for the link.
+
+## Pass 294 — website page split into cached files
+- `caravan-site/split_assets.py` (run by build.sh after the page is written): data:image >3 KB → `site/i/<sha12>.<ext>`; `<script id="wl-js">` → `site/js/wl-<sha>.js` (window.CARAVAN_WL_URL, loaded by cultPage on demand); PLACES_RAW → `site/d/places-<sha>.json` (window.CARAVAN_PLACES_URL, placesLoad() after idle; re-routes if `.nearyou` is on screen). `pwa/_headers` caches /i, /js, /d for a year. artifact.html stays self-contained. Page 17.3 MB/6.8 MB gzip → 6.9 MB/1.9 MB gzip.
+- `PLACES_RAW` is now `let`. Image filter regex also accepts `/i/` paths.
+
+## Pass 295 — app-wide safety net
+- `appCrashHtml()`; spView wraps spViewRaw in try/catch; route() wraps shell(); window error → `#app-err` bar (own-origin only, 20 s throttle); unhandled rejections are logged only. CSS `redesign/99z{133}-safety.css`.
+
+## Pass 296 — Supabase function lockdown (sql/294_function_lockdown.sql, run by Raj)
+- 12 trigger functions: revoked from public/anon/authenticated. 12 sign-in-only RPCs: revoked from anon. Kept for anon on purpose: mfa_gate/mfa_ok (db_pre_request), policy helpers, public reads, restaurant staff token RPCs.
+
+## Pass 297 — settings follow the member (sql/297_user_prefs.sql, run by Raj)
+- `public.user_prefs` (own-row RLS) + `user_prefs_merge(jsonb)` (security invoker). Client `prefSync` mirrors PREF_SYNC keys (store.set hook + raw discsave writes); pull on auth state, push 1.5 s debounced; only uploads device values when `caravan2x.prefUid` matches the member.
+
+## Pass 298 — sample content off for real members
+- `seedScrub()` (called from route(), reset in memberReset): when lvOn(), removes SEED_THREADS threads the member never added to and CONN_SEED names from conns.
+
+## Pass 299 — repo hygiene
+- Backups/duplicates/screenshots moved to git-ignored `_local_archive/`; .gitignore also blocks `src-pre*.html`, `* (1).*`, `_shots/`.
