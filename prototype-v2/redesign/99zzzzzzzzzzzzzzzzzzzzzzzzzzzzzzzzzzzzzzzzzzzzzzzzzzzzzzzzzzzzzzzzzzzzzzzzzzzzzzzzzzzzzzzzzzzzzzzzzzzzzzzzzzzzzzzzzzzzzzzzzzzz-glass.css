@@ -66,7 +66,7 @@ html.sp-light body :is(.ev3-chip,.fx-streams button,.fx-mseg button,.dfd-pill,.m
 html.sp-light body :is(.ev3-chip,.fx-mseg button,.dfd-pill,.mkv-pill)[aria-pressed="false"]:not(#_g){background:rgba(255,255,255,.7)!important;border-color:var(--g-border-strong)!important}
 
 /* ===== Priority 3: the rest (same tokens) ===== */
-html.sp-light body :is(article.fc.fc-mk,article.jbs-card,article.sp-row,.agb,.agb-it,section.pb,section.sheet.cm-sec,li.msw,.mpanel,.ej-sec):not(#_g){
+html.sp-light body :is(article.fc.fc-mk,article.sp-row,.agb,.agb-it,section.pb,section.sheet.cm-sec,li.msw,.mpanel,.ej-sec):not(#_g){
   background:var(--g-surface-strong)!important;border:1px solid var(--g-border)!important;box-shadow:var(--g-hi),var(--g-shadow)!important}
 html.sp-light body :is(article.fc.fc-mk,article.sp-row,li.msw):not(#_g){transition:transform .35s var(--g-spring),box-shadow .3s var(--g-ease)}
 @media (hover:hover){html.sp-light body :is(article.fc.fc-mk,article.sp-row):not(#_g):hover{transform:translateY(-2px);box-shadow:var(--g-hi),var(--g-shadow-lift)!important}}
@@ -86,4 +86,4 @@ html.sp-light body :is(.sk,.skel,.skeleton,[class*="-skel"]):not(#_g){background
   html.sp-light body :is(article.fx-card,.dfd-card,.fc,.fc-row,article.sp-row,.ev3-chip,.fx-rx,.fx-msg,.fx-sc,.jb3-cta,.evi-cal,.sp-cta):not(#_g){transform:none!important}
   html.sp-light body :is(.sk,.skel,.skeleton,[class*="-skel"]):not(#_g){animation:none}}
 /* stacked swipe cards (Jobs) stay opaque so the card underneath never shows through */
-html.sp-light body article.jbs-card:not(#_g){background:#FFFFFF!important}
+html.sp-light body article.jbs-card.jbs-card:not(#_g){background:#FFFFFF!important}   /* Pass 279: removed from the glass list above (its :is() out-ranked this rule) */

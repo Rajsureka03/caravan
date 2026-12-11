@@ -1087,3 +1087,8 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
   - No fixed element sits inside a blurred box on any of 8 pages at either width.
   - t277 (no past events) still clean.
   - Screenshots: _shots/p278/gsheet-*.jpg.
+
+## Pass 279 (Dec 10, 2026, Raj): Jobs swipe cards showed the cards behind them
+- Cause: Pass 278 put article.jbs-card in the glass :is() list. The cards became 86% opaque, so the stacked cards behind (depth 1 and 2) showed through the front card's text. The "keep it opaque" rule lost on specificity, because :is() takes its highest-specificity argument (article.fc.fc-mk).
+- Fix: jbs-card is removed from the glass list, and the opaque rule is now article.jbs-card.jbs-card.
+- Check: all three cards in the stack now compute to rgb(255,255,255). Screenshots _shots/p279/j-*.jpg are clean at 1280 and 390.
