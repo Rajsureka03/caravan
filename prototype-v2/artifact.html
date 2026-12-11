@@ -18229,6 +18229,31 @@ html body .cvt-qs-f:not(#_a){ border-top-color:rgba(15,23,42,.07) !important; }
 html body .cvt-pill:not(#_a):not(#_b){ background:rgba(11,11,13,.82) !important; -webkit-backdrop-filter:blur(10px) !important; backdrop-filter:blur(10px) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 1px 2px rgba(0,0,0,.12), 0 8px 24px -12px rgba(0,0,0,.35) !important; }
 @media (prefers-reduced-transparency: reduce){ html.sp-light body :is(.sp-top, .sp-dock):not(#_a):not(#_b), html body .cvt-qs-p:not(#_a):not(#_b){ background:#FFF !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; } }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-glass-strong.css */
+/* Pass 321 (Dec 11, 2026, Raj): stronger glass + Connect gaps. Page wrappers go clear so the tinted ground runs edge to edge
+   (no white blocks with tint showing in the gaps between them); panels and bars become glass. Light pages only. */
+html.sp-light body:not(#_a), html.sp-light body .sp:not(#_a){ background-image:radial-gradient(60rem 40rem at 6% -10%, #DCE5F6 0%, rgba(220,229,246,0) 62%), radial-gradient(52rem 36rem at 106% 16%, #F1E5D9 0%, rgba(241,229,217,0) 60%), radial-gradient(48rem 34rem at 38% 112%, #DDEBE5 0%, rgba(221,235,229,0) 60%) !important; }
+/* clear: page-level wrappers */
+html.sp-light body :is(#main, #sp-view, .sp-view, .cwc-page, .cwc-scroll, .sp-scroll, .spf-scroll, .jb3-split, .sp-main):not(#_a):not(#_b):not(#_c):not(#_d){ background:transparent !important; background-color:transparent !important; }
+/* glass bars. The blur sits on a ::before layer: backdrop-filter on the bar itself would make it the containing block for
+   fixed children (the phone dock lives inside .sp-top and would jump to the top of the screen). */
+html.sp-light body :is(.sp-top, .jb3-bar, .dfd-bar, .sp-cmd, #sp-cmd):not(#_a):not(#_b):not(#_c):not(#_d){ background:rgba(255,255,255,.62) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; isolation:isolate; box-shadow:inset 0 -1px 0 rgba(15,23,42,.06), inset 0 1px 0 rgba(255,255,255,.8) !important; }
+html.sp-light body :is(.sp-top, .jb3-bar, .dfd-bar, .sp-cmd, #sp-cmd):not(#_a):not(#_b):not(#_c):not(#_d)::before{ content:"" !important; position:absolute !important; inset:0 !important; z-index:-1 !important; border-radius:inherit !important; -webkit-backdrop-filter:blur(14px) saturate(1.6) !important; backdrop-filter:blur(14px) saturate(1.6) !important; pointer-events:none !important; }
+html.sp-light body .sp-dock:not(#_a):not(#_b):not(#_c):not(#_d){ background:rgba(255,255,255,.62) !important; -webkit-backdrop-filter:blur(14px) saturate(1.6) !important; backdrop-filter:blur(14px) saturate(1.6) !important; }
+@media (min-width: 761px){ html.sp-light.sp-on body .sp .sp-top .sp-dock:not(#_a):not(#_b):not(#_c):not(#_d){ background:transparent !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; } }
+html.sp-light body :is(.jb3-ph, .jb3-acts, .evi-ph, .evi-bar):not(#_a):not(#_b):not(#_c):not(#_d){ background:transparent !important; }
+/* glass panels */
+html.sp-light body :is(.jb3-list, .jb3-body, .evi, .ev3-reg, .evi-regin, .xr-box, .cwc-nudge, .cwc-head, .cw-q, .cwc-q, .mkv, .dfd-q, .sp-emptyst, .ej-sec, .jbs-tray, .cwc-card, .cw-card):not(#_a):not(#_b):not(#_c):not(#_d){
+  background:rgba(255,255,255,.5) !important; border-color:rgba(15,23,42,.07) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85), 0 1px 2px rgba(15,23,42,.04), 0 18px 44px -28px rgba(15,23,42,.28) !important; }
+html.sp-light body :is(.jb3-list, .jb3-body, .evi):not(#_a):not(#_b):not(#_c):not(#_d){ box-shadow:inset 0 1px 0 rgba(255,255,255,.85) !important; }
+/* cards a touch clearer than before */
+html.sp-light body :is(.fc-row, .sp-row, .jbs-card, .fx-card, .fc-mk, .ev3-card, .sp-card, .fd-card):not(#_a):not(#_b):not(#_c):not(#_d){ background:rgba(255,255,255,.5) !important; }
+html.sp-light body :is(.fc-row, .sp-row, .fx-card, .fc-mk, .ev3-card, .sp-card, .fd-card):hover:not(#_a):not(#_b):not(#_c):not(#_d){ background:rgba(255,255,255,.7) !important; }
+/* inputs inside glass stay readable */
+html.sp-light body :is(.cw-q, .cwc-q, .dfd-q, #srch-mq) input:not(#_a):not(#_b), html.sp-light body input#srch-mq:not(#_a):not(#_b){ background:rgba(255,255,255,.55) !important; }
+@media (prefers-reduced-transparency: reduce){ html.sp-light body :is(.sp-top, .jb3-bar, .dfd-bar, .sp-cmd, .sp-dock, .jb3-list, .jb3-body, .evi):not(#_a):not(#_b):not(#_c):not(#_d){ background:#FFF !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; } html.sp-light body :is(.sp-top, .jb3-bar, .dfd-bar, .sp-cmd):not(#_a):not(#_b):not(#_c):not(#_d)::before{ display:none !important; } }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
