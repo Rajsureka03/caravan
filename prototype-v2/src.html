@@ -1948,7 +1948,7 @@ html:not([data-theme="dark"]) .tiers .tr-steps li:not(.on) small{color:rgba(255,
 const DATA = /*__DATA__*/null;
 const TOPO = /*__TOPO__*/null;
 const GEO = /*__GEO__*/null;
-const SCHOOLS_RAW = /*__SCHOOLS__*/null;
+let SCHOOLS_RAW = /*__SCHOOLS__*/null;
 let PLACES_RAW = /*__PLACES__*/null;   // make_places.py: OpenStreetMap places per Caravan city
 // Pass 294 (Dec 11, 2026): on the website the 5 MB OpenStreetMap places file is a separate, cached file
 // (window.CARAVAN_PLACES_URL, set by caravan-site/build.sh). It loads after the page is idle, or straight away when a
@@ -2919,7 +2919,25 @@ function globe(svgEl, step) {
 // ================= UNIVERSITIES (sign-up step + profile) =================
 // Every active degree-granting US college (IPEDS). Optional: members can list schools they're interested in,
 // applying to, admitted to / starting at, or studying at now.
-const SCHOOLS = ((typeof SCHOOLS_RAW === 'object' && SCHOOLS_RAW && SCHOOLS_RAW.s) || []).map(r => ({ id: r[0], n: r[1], alias: r[2], city: r[3], st: r[4], c: [r[6], r[5]], size: r[7], lvl: r[8], web: r[9] || '' }));
+// Pass 303 (Dec 11, 2026), page-split step 1: on the website the US-colleges table (IPEDS, ~135 KB compressed) is its own
+// cached file (window.CARAVAN_SCHOOLS_URL, written by caravan-site/split_assets.py) and is requested as soon as this line
+// runs, in parallel with the rest of the page. SCHOOLS is filled in place, so every SCHOOLS.find/filter sees it once it lands.
+const SCHOOLS = [];
+function schoolsFill(raw) { if (!raw || !raw.s || SCHOOLS.length) return; raw.s.forEach(r => SCHOOLS.push({ id: r[0], n: r[1], alias: r[2], city: r[3], st: r[4], c: [r[6], r[5]], size: r[7], lvl: r[8], web: r[9] || '' })); }
+schoolsFill(SCHOOLS_RAW);
+function viewRefresh() {   // redraw the current screen after late data arrives, keeping the scroll and never under a member's typing
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && (a.value || a === document.activeElement)) { if (!viewRefresh.wait) { viewRefresh.wait = true; a.addEventListener('blur', () => { viewRefresh.wait = false; setTimeout(viewRefresh, 0); }, { once: true }); } return; }
+  const y = window.scrollY; try { if (document.getElementById('sp-view') && typeof spRefresh === 'function') spRefresh(); else route(); } catch (x) {} window.scrollTo(0, y);
+}
+function schoolsLoad() {
+  if (SCHOOLS.length || !window.CARAVAN_SCHOOLS_URL) return Promise.resolve(SCHOOLS);
+  return schoolsLoad.p || (schoolsLoad.p = fetch(window.CARAVAN_SCHOOLS_URL).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j) { schoolsLoad.p = null; return SCHOOLS; }
+    SCHOOLS_RAW = j; schoolsFill(j); if (document.readyState !== 'loading') viewRefresh(); return SCHOOLS; })
+    .catch(() => { schoolsLoad.p = null; return SCHOOLS; }));
+}
+schoolsLoad();
 const UNI_STATUS = [['interested', 'Interested'], ['applying', 'Applying'], ['admitted', 'Admitted'], ['attending', 'Studying here']];
 const UNI_MAX = 8;
 const uniLabel = k => (UNI_STATUS.find(x => x[0] === k) || UNI_STATUS[0])[1];
@@ -22404,7 +22422,7 @@ const dfdHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h 
 async function dfdSyncMaybe() {
   if (DFD.syncing || DFD.synced) return; const sb = SITE(); if (!sb || !lvOn()) return;
   let team = false; try { const t = await sb.rpc('is_caravan_team'); team = !!(t && t.data); } catch (x) {} if (!team) { DFD.synced = true; return; }
-  try { await placesLoad(); } catch (x) {}   // Pass 294
+  try { await placesLoad(); await schoolsLoad(); } catch (x) {}   // Pass 294 / 303
   let have = {}; try { const v = await sb.rpc('discover_sync_versions'); if (v.error) return; have = v.data || {}; } catch (x) { return; }
   const jobs = [];
   Object.keys(DATA.cities || {}).forEach(key => { const c = DATA.cities[key], ev = (c.ev && c.ev.all) || []; if (!c.ll) return;
