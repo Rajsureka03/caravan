@@ -688,3 +688,7 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 
 ## Pass 304 — page split, step 2: flags and hometowns
 - `FLAGS` is `let`; split_assets.py moves it to `site/d/flags-<sha>.json` (CARAVAN_FLAGS_URL) and pulls `GEO.cities` (hometowns per country, onboarding only) into `site/d/geo-cities-<sha>.json` (CARAVAN_GEOCITIES_URL). GEO.countries and GEO.us stay inline: ORIGINS and CITIES are built from them at start-up. `refLoad()` fetches both at parse time, then viewRefresh(). Page 1.74 → 1.62 MB gzip.
+
+## Pass 305 — page split, step 3: job postings
+- split_assets.py moves `DATA.jobs` to `site/d/jobs-<sha>.json` (CARAVAN_JOBS_URL) and leaves `jobs: []`; `jobsLoad()` pushes into the same array, then viewRefresh(). `jobsPending()` drives the loading states: jb3 list ("Loading roles…"), swipe deck, and the OPEN ROLES count ("…"). Tested with the jobs file held back 4 s. Page 1.62 → 1.55 MB gzip.
+- Remaining split step: per-city events (DATA.cities[*].ev, ~250 KB gz), which is read in many places (city(), area(), allCities, findEvent).

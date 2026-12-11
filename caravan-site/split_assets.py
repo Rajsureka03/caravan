@@ -95,6 +95,19 @@ if G and G.get('cities'):
     s = s[:a] + json.dumps(G, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/') + s[e:]
     s = s.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<script>window.CARAVAN_GEOCITIES_URL = "/d/' + name + '";</script>', 1)
 
+# 6) Pass 305: the job postings (DATA.jobs); DATA keeps an empty array that jobsLoad() fills in place
+k = s.find('const DATA = ')
+if k < 0: sys.exit('split_assets: DATA not found')
+a = k + len('const DATA = '); e = s.find(';\n', a)
+D = json.loads(s[a:e])
+if D and D.get('jobs'):
+    raw = json.dumps(D['jobs'], separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/').encode()
+    name = 'jobs-' + h12(raw) + '.json'
+    open(os.path.join(site, 'd', name), 'wb').write(raw)
+    D['jobs'] = []
+    s = s[:a] + json.dumps(D, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/') + s[e:]
+    s = s.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<script>window.CARAVAN_JOBS_URL = "/d/' + name + '";</script>', 1)
+
 # drop files from older builds that this page no longer uses
 used = set(re.findall(r'/(?:i|js|d)/([A-Za-z0-9._-]+)', s))
 for d in ('i', 'js', 'd'):
@@ -104,4 +117,4 @@ for d in ('i', 'js', 'd'):
             except OSError: pass
 
 open(p, 'w', encoding='utf-8').write(s)
-print('split_assets: page %.1f MB -> %.1f MB (%d images, 3D bundle, places, schools, flags, hometowns moved out)' % (before / 1e6, len(s.encode()) / 1e6, n_img))
+print('split_assets: page %.1f MB -> %.1f MB (%d images, 3D bundle, places, schools, flags, hometowns, jobs moved out)' % (before / 1e6, len(s.encode()) / 1e6, n_img))

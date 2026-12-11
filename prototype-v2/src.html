@@ -2950,6 +2950,19 @@ function refLoad() {
     if (ch && document.readyState !== 'loading') viewRefresh(); }));
 }
 if (window.CARAVAN_FLAGS_URL || window.CARAVAN_GEOCITIES_URL) refLoad();
+// Pass 305 (Dec 11, 2026), page-split step 3: the 1,258 job postings are a cached file on the website. DATA.jobs stays the
+// same array (filled in place), so the Jobs page, saved jobs and Ask Caravan all see the postings as soon as they land;
+// until then the Jobs list says it's loading instead of "No roles match".
+const jobsPending = () => !!(window.CARAVAN_JOBS_URL && DATA && Array.isArray(DATA.jobs) && !DATA.jobs.length && !jobsLoad.done);
+function jobsLoad() {
+  if (!jobsPending()) return Promise.resolve(DATA && DATA.jobs);
+  return jobsLoad.p || (jobsLoad.p = fetch(window.CARAVAN_JOBS_URL).then(r => r.ok ? r.json() : null).then(j => {
+    if (!Array.isArray(j)) { jobsLoad.p = null; return DATA.jobs; }
+    if (!DATA.jobs.length) j.forEach(x => DATA.jobs.push(x));
+    jobsLoad.done = true; if (document.readyState !== 'loading') viewRefresh(); return DATA.jobs; })
+    .catch(() => { jobsLoad.p = null; return DATA.jobs; }));
+}
+jobsLoad();
 const UNI_STATUS = [['interested', 'Interested'], ['applying', 'Applying'], ['admitted', 'Admitted'], ['attending', 'Studying here']];
 const UNI_MAX = 8;
 const uniLabel = k => (UNI_STATUS.find(x => x[0] === k) || UNI_STATUS[0])[1];
@@ -10969,7 +10982,7 @@ function jbsView() {
       <div class="jbs-counts" aria-live="off"><span><b>${D.length.toLocaleString('en-US')}</b> to go</span><span><b>${nR}</b> to send</span>${nA ? `<span><b>${nA}</b> applied</span>` : ''}<span><b>${nL}</b> skipped</span>
         <button type="button" class="jbs-tray-b" data-jbstray="1" aria-controls="jbs-tray" aria-expanded="${JBS.tray}">Your swipes${att ? ` <span class="jbs-dot">${att}</span>` : ''}</button></div>
       <div class="jbs-deck" id="jbs-deck" aria-roledescription="job card stack" aria-label="Roles. Swipe or tap the right edge to tailor your resume for a role, swipe or tap the left edge to skip. Arrow keys work too.">
-        ${top.length ? top.map((j, n) => jbsCard(j, n)).reverse().join('') : `<div class="jbs-done"><h2>You’re all caught up</h2><p>${nR} to send${nA ? ' · ' + nA + ' applied' : ''} · ${nL} skipped</p><div class="row">
+        ${top.length ? top.map((j, n) => jbsCard(j, n)).reverse().join('') : jobsPending() ? '<div class="jbs-done" role="status"><h2>Loading roles…</h2><p>Getting the latest postings.</p></div>' : `<div class="jbs-done"><h2>You’re all caught up</h2><p>${nR} to send${nA ? ' · ' + nA + ' applied' : ''} · ${nL} skipped</p><div class="row">
           ${nL ? '<button type="button" class="jbs-btn pri" data-jbsrevisit>Revisit skipped roles</button>' : ''}<button type="button" class="jbs-btn" data-jbstray="1">Review your swipes</button><button type="button" class="jbs-btn" data-jb3view="discover">Browse the full list</button></div>
           <p class="jbs-dim">New roles arrive every morning. Change the search or filters above to see others.</p></div>`}</div>
       <div class="jbs-ctl"><button type="button" class="jbs-c pass" data-jbsgo="L" aria-label="Skip this role (left arrow)" ${top.length ? '' : 'disabled'}>${spSvg('x', 26)}</button>
@@ -20678,6 +20691,7 @@ function jb3Row(j) {   // Pass 158: Feed card shell
 }
 function jb3ListHtml() {
   const L = jb3List();
+  if (!L.length && jobsPending()) return '<div class="jb3-empty" role="status"><h3>Loading roles…</h3><p>Getting the latest postings.</p></div>';   // Pass 305
   return `${L.length ? `<ul class="jb3-ul">${L.slice(0, JB3.n).map(jb3Row).join('')}</ul>` : `<div class="jb3-empty"><h3>${JB3.view === 'mine' ? 'No applications yet' : JB3.view === 'saved' ? 'Nothing saved yet' : 'No roles match'}</h3><p>${JB3.view === 'mine' ? 'Roles you open or apply to inside Caravan collect here.' : JB3.view === 'saved' ? 'Bookmark a role to keep it here.' : 'Try a different search or role type.'}</p></div>`}
     ${L.length > JB3.n ? `<button type="button" class="jb3-more" data-jb3more>Show ${Math.min(80, L.length - JB3.n)} more</button>` : ''}`;
 }
@@ -20942,7 +20956,7 @@ function spJobsView3() {
   const vc = { mine: Object.keys(axApps()).length, saved: Object.keys(jb3Saved()).length };
   return `<div class="sp-view jb3" id="jb3">
     <header class="jb3-bar">
-      <h1 class="jb3-title">Campus &amp; Local Opportunities <span class="mono"><span data-jb3count>${L.length.toLocaleString('en-US')}</span> OPEN ROLES</span></h1>
+      <h1 class="jb3-title">Campus &amp; Local Opportunities <span class="mono"><span data-jb3count>${!L.length && jobsPending() ? '…' : L.length.toLocaleString('en-US')}</span> OPEN ROLES</span></h1>
       <div class="ev3-find jb3-find" role="search"><label class="ev3-qs"><span class="sr">Search roles</span>${spSvg('search', 15)}<input id="jb3-q" type="search" value="${esc(JB3.q)}" placeholder="Search roles, companies" autocomplete="off"><button type="button" class="ev3-near" data-slopen aria-label="Change location: ${esc(((typeof area === 'function' && area()) || {}).n || 'near you')}">${spSvg('map-pin', 13)}${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}</button></label>
         <button type="button" class="ev3-plus" data-empopen aria-label="Hiring? Post a role" title="Hiring an international student? Post a role">${spSvg(SPI.plus, 18)}</button></div><div id="sl-slot" class="ev3-slslot"></div>
       <div class="ev3-chips jb3-chips" role="group" aria-label="View and filters"><span class="jb3-vw" role="tablist" aria-label="View">${[['swipe', 'Swipe'], ['discover', 'Browse'], ['mine', 'Applied'], ['saved', 'Saved']].map(v => `<button type="button" class="ev3-chip" role="tab" aria-selected="${JB3.view === v[0]}" data-jb3view="${v[0]}">${v[1]}${v[0] === 'mine' || v[0] === 'saved' ? ` <span class="mono" data-jb3vc="${v[0]}">${vc[v[0]]}</span>` : ''}</button>`).join('')}</span><span class="jb3-cdiv" aria-hidden="true"></span>
