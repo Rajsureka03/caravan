@@ -1150,3 +1150,36 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - In the glass CSS (99 + 124 z's), the ambient backdrop (#F7F8FA plus radial tints on .sp-scroll and .sp-view.jb3) is replaced with plain #FFFFFF.
 - .dfd-bar, .ev3-reg/.evi-regin, .fc-media and .jb3-split/list/body are forced to white.
 - Check: tgray.py over 10 pages at 390 and 1280 finds no large gray or gradient surfaces. tclick connect and events: 0 errors.
+
+## Pass 284 (Dec 10, 2026, Raj): Food & Nightlife venue cards (Google Places + Tripadvisor) — built, NOT published; OFF until keys are set
+- preview-site/src/routes/venueModel.ts:
+  - normalizeVenueSources(key, google, ta, {picks, photoUrl}) produces VenueCardData (DishMediaItem, SourceReviewSummary).
+  - snippet() cuts reviews to about 160 characters and removes contact details.
+  - tagFromLabels() maps resnet-50 labels to Mains / Shareables / Drinks / Desserts / Coffee; tagFromCaption() maps Tripadvisor captions.
+- preview-site/src/routes/venues.ts:
+  - POST /api/venue-cards takes batches of up to 8, same-site only.
+    - Google Text Search uses a field mask with reviews, photos, priceLevel, addressComponents and serves*. A match needs the name to match and the place to be within 500 m.
+    - Tripadvisor: location/search, then details, reviews and photos.
+    - Up to 8 Google photos (320 px) and 5 Tripadvisor photos are run through the image classifier.
+    - Only IDs and photo positions are cached (Cache API, 30 days). Responses are no-store.
+  - GET /api/venue-photo returns a 302 to Google's photoUri (no-store).
+  - Both answer 503 not_configured until GOOGLE_PLACES_KEY and/or TRIPADVISOR_KEY are set. Raj sets these with `npx wrangler secret put` in caravan-site.
+- Wired in caravan-site/src/index.ts.
+- Client (src.html "Pass 284"):
+  - fnfCard enriches place cards: a dish strip (1, 2 or 3 photos with tags; tap to enlarge), a photo credit line, then sub = vibe · price · area · distance.
+  - venReviews shows Google and Tripadvisor badges and one 2-line quote with author and source links, plus a Google/Tripadvisor switch.
+  - "★ Top rated" sort pill (venScore = mean rating weighted by log of the count).
+  - Cards are fetched when they scroll into view (IntersectionObserver, 250 ms batching). A 503 or 404 turns the feature off for the page view.
+  - Fixed: the .fnf-cta "View menu" label was dark on dark.
+- CSS: redesign/99 + 127 z's + -venues.css.
+- Tests:
+  - preview-site vitest venues.test.ts: 7/7.
+  - ~/t/t284.py (mocked route) at 1280 and 390: enrichment, tags, badges, quote, source switch, dish tap, sort; 0 errors.
+  - tclick food: 0 errors.
+
+## Pass 285 — continuous craft loop (cycle 1, not published)
+- Env hygiene: `caravan-site/.dev.vars.example` lists every Worker env var by feature with its no-key fallback (venue routes 503 cleanly without GOOGLE_PLACES_KEY / TRIPADVISOR_KEY). Twilio stays off; never paste real keys.
+- UI geometry: `redesign/99zzzz…(128)-craft.css` unifies container radii to 12 (chips/tips) / 16 (sections, rows) / 20 (cards, trays, panels) and hairlines to #E5E7EB; inline text links in nudges/empty states get a 28px tap target.
+- Flow: Connect empty state with no filters active no longer shows "Reset filters" (dead end); shows "No one from your circle is here yet." + Invite a classmate (share sheet / mail fallback).
+- Verified: tqa 33 combos 0 problems (incl. smallTap), tgeo radii only 12/16/20, tclick connect/feed/jobs DONE 0 at 390 and 1280. Shots: caravan-agent-hours/_shots/p285.
+- Next loop targets: loading/empty states on Feed + Food, primary vs secondary button hierarchy.

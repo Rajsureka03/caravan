@@ -1,14 +1,77 @@
-# Curated Feed (/api/curated-feed). Copy to .dev.vars for `npx wrangler dev`; for the live site add them as
-# Secrets in Cloudflare (Workers & Pages > caravan > Settings > Variables and Secrets). All optional:
-# with none set, the Feed serves Caravan's checked video list (fallback mode).
-YOUTUBE_API_KEY=            # Google Cloud > APIs & Services > YouTube Data API v3 > Credentials > API key
-CURATED_YT_CHANNELS=        # optional: channel IDs (UC...) read through free RSS, comma-separated
-APIFY_API_TOKEN=            # apify.com > Settings > API & Integrations > Personal API token
-CURATED_IG_HASHTAGS=        # optional: e.g. internationalstudents,f1visa,nycfood
-CURATED_IG_HANDLES=         # optional: creator handles, e.g. queensnightmarket,studyintheusa
-INSTAGRAM_SEED_POSTS=       # optional: team-picked post/reel URLs, ";"-separated, each "url|City, ST|topic"
+# Caravan main site (caravan-site Worker): every setting the Worker reads.
+# Local dev: copy to .dev.vars (git-ignored) for `npx wrangler dev`. Live site: add each one yourself as a Secret
+# (`npx wrangler secret put NAME` in this folder, or Cloudflare > Workers & Pages > caravan > Settings > Variables and
+# Secrets). Never paste a real key into chat, code, commits or this file.
+# Everything below is OPTIONAL: with a value missing, that feature answers "not configured" (503) or falls back as
+# described, and the rest of the site keeps working. SUPABASE_URL / SUPABASE_ANON_KEY are public and already set in
+# wrangler.jsonc "vars"; SHARE_BUCKET (R2), AI (Workers AI) and ASSETS are bindings in wrangler.jsonc, not secrets.
+# Updated Dec 10, 2026 (Pass 285).
 
-# Pass 208: Feed restaurant / event fallback photos (/api/place-media). Optional. Without it, photos come only from
-# free-licence Wikimedia Commons (no key). With it, Google Places photos are tried first (billed per photo; never cached,
-# shown with the author's attribution). Restrict the key to "Places API (New)" and set a daily quota.
+# ---- AI (Claude) -------------------------------------------------------------------------------------------------
+# Ask Caravan, the agent, guides, translation, resume tailoring, job/event search, listing checks, menus, feed tags.
+# Without it: those features say they're unavailable; nothing else breaks.
+ANTHROPIC_API_KEY=
+# Optional model overrides (each defaults to the model named in its route file):
+AGENT_MODEL=
+GUIDE_MODEL=
+GUIDE_WAI_MODEL=          # Workers AI fallback model for guides
+RESUME_MODEL=
+TRANSLATE_MODEL=
+JOB_SEARCH_MODEL=
+EVENT_SEARCH_MODEL=
+EVENT_VIDEO_MODEL=
+H1B_POSTS_MODEL=
+LINKEDIN_FEED_MODEL=
+LISTING_MODEL=            # listing pills, listing check, feed tags, form help, job brief
+MENU_MODEL=
+COPILOTKIT_TELEMETRY_DISABLED=true
+
+# ---- Food & Nightlife (Pass 208 / 284) ------------------------------------------------------------------------------
+# Google Places API (New), SERVER key restricted to that API, with a daily quota. Used for venue photos, dish strips and
+# Google ratings/reviews. Billed per request and per photo; nothing from Google is stored.
+# Without it: photos come from free-licence Wikimedia Commons only, and venue cards show no Google block.
 GOOGLE_PLACES_KEY=
+# Tripadvisor Content API key, restricted to this site's domain. Tripadvisor rating, reviews and dish photos on venue
+# cards. Without it: venue cards show Google only (or stay as before if Google is missing too).
+TRIPADVISOR_KEY=
+
+# ---- Feed: curated videos (/api/curated-feed) -----------------------------------------------------------------------
+# With none set, the Feed serves Caravan's checked video list (fallback mode).
+YOUTUBE_API_KEY=          # Google Cloud > YouTube Data API v3 > API key
+CURATED_YT_CHANNELS=      # channel IDs (UC...) read through free RSS, comma-separated
+APIFY_API_TOKEN=          # apify.com > Settings > API & Integrations
+APIFY_IG_HASHTAG_ACTOR=   # optional actor override
+APIFY_IG_PROFILE_ACTOR=   # optional actor override
+CURATED_IG_HASHTAGS=      # e.g. internationalstudents,f1visa,nycfood
+CURATED_IG_HANDLES=       # creator handles, comma-separated
+INSTAGRAM_SEED_POSTS=     # team-picked post/reel URLs, ";"-separated, each "url|City, ST|topic"
+CFEED_FETCH=              # optional fetch tuning
+
+# ---- School email verification (/api/school-verify) -----------------------------------------------------------------
+# One of the two mail providers. Without either: school verification by email is off.
+RESEND_API_KEY=
+BREVO_API_KEY=
+MAIL_FROM=                # e.g. Caravan <verify@your-domain>
+
+# ---- Apply inside Caravan: hosted browser (/api/browser-session) -----------------------------------------------------
+# Without it: the "open the employer's form inside Caravan" window is off; members apply on the employer's site.
+BROWSERBASE_API_KEY=
+BROWSERBASE_PROJECT_ID=
+BROWSERBASE_SESSION_MINUTES=   # per-session cap
+BROWSERBASE_MONTHLY_MINUTES=   # monthly budget cap
+
+# ---- Team tools ----------------------------------------------------------------------------------------------------
+TEAM_BRIDGE_KEY=          # shared secret for the team bridge (/api/team)
+
+# ---- Social connect (/api/social): Instagram sign-in, SMS / WhatsApp codes -----------------------------------------
+# Twilio stays OFF unless Raj decides otherwise (Dec 2026). Leave these empty.
+INSTAGRAM_APP_ID=
+INSTAGRAM_APP_SECRET=
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_FROM=
+TWILIO_MESSAGING_SERVICE_SID=
+WHATSAPP_TOKEN=
+WHATSAPP_PHONE_ID=
+WHATSAPP_TEMPLATE=
+WHATSAPP_LANG=

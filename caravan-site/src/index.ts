@@ -32,12 +32,13 @@ import { handleJobDetail } from '../../preview-site/src/routes/jobDetail';   // 
 import { handleJobBrief } from '../../preview-site/src/routes/jobBrief';
 import { handleSchoolIcon } from '../../preview-site/src/routes/schoolIcon';
 import { handleFeedMedia } from '../../preview-site/src/routes/feedMedia';
-import { handlePlaceMedia, type PlaceMediaEnv } from '../../preview-site/src/routes/placeMedia';   // Pass 208: restaurant / venue photos (Google Places if keyed, else free-licence Wikimedia)   // Pass 206: live Feed pictures (YouTube / Instagram / website og:image)   // Pass 197: University tab icon   // Pass 195: scannable role brief (members only)
+import { handlePlaceMedia, type PlaceMediaEnv } from '../../preview-site/src/routes/placeMedia';
+import { handleVenueCards, handleVenuePhoto, type VenuesEnv } from '../../preview-site/src/routes/venues';   // Pass 284: Google Places + Tripadvisor venue cards (off until keys are set)   // Pass 208: restaurant / venue photos (Google Places if keyed, else free-licence Wikimedia)   // Pass 206: live Feed pictures (YouTube / Instagram / website og:image)   // Pass 197: University tab icon   // Pass 195: scannable role brief (members only)
 import { handleSessionKeep } from './sessionKeep';   // Pass 217: stay signed in (HttpOnly refresh-token copy)
 import { handleAgentMcp } from '../../preview-site/src/routes/agentMcp';   // Pass 274: Caravan Agent MCP server (members only)
 import { handleApplyStart, handleApplyCallback } from '../../preview-site/src/routes/applyPass';   // Pass 115: external apply pass-through   // Pass 111: address search for the Food & Nightlife location tool
 
-type Env = PlaceMediaEnv & BrowserSessionEnv & CaravanAgentEnv & ShareEnv & SocialEnv & VoiceEnv & GuideEnv & TeamEnv & ResumeEnv & CopilotEnv & AdvisorEnv & MenuEnv & CuratedFeedEnv & ListingPillsEnv & ListingCheckEnv & { ASSETS: { fetch(req: Request): Promise<Response> } };
+type Env = PlaceMediaEnv & VenuesEnv & BrowserSessionEnv & CaravanAgentEnv & ShareEnv & SocialEnv & VoiceEnv & GuideEnv & TeamEnv & ResumeEnv & CopilotEnv & AdvisorEnv & MenuEnv & CuratedFeedEnv & ListingPillsEnv & ListingCheckEnv & { ASSETS: { fetch(req: Request): Promise<Response> } };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 // Dec 2, 2026 (security audit): security headers on every response; CSP is report-only for now. Undo: restore backups/patches-20261130/index.ts.pre-headers
@@ -89,6 +90,8 @@ async function route(req: Request, env: Env, ctx?: { waitUntil(p: Promise<unknow
     if (p === '/api/listing-check') return handleListingCheck(req, env, url);   // Dec 2, 2026: does the photo match the title? (members only)   // Dec 2, 2026: Market listing pills (members only)
     if (p === '/api/school-icon') return handleSchoolIcon(req, env, url);
     if (p === '/api/feed-media') return handleFeedMedia(req, env, url, undefined, ctx);
+    if (p === '/api/venue-cards') return handleVenueCards(req, env, url, undefined, ctx);   // Pass 284 (Dec 10, 2026): Food & Nightlife cards: dish photos + Google / Tripadvisor ratings
+    if (p === '/api/venue-photo') return handleVenuePhoto(req, env, url);
     if (p === '/api/place-media') return handlePlaceMedia(req, env, url, undefined, ctx);   // Pass 208 (Dec 7, 2026): Feed restaurant / event fallback photos   // Pass 206 (Dec 7, 2026): Feed meetup / food card pictures, cached 24 h   // Pass 197 (Dec 7, 2026): a college's own site icon, served by Caravan
     if (p === '/api/job-brief') return handleJobBrief(req, env, url);   // Pass 195 (Dec 7, 2026): AI scannable brief; notices kept verbatim
     if (p === '/api/job-detail') return handleJobDetail(req, env, url);   // Pass 116: Greenhouse / Lever / Ashby / Workday / Oracle / Eightfold postings

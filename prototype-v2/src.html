@@ -15395,7 +15395,7 @@ function fnfView(c) {
   const pill = (a, v, on, l) => `<button type="button" class="dfd-pill" ${a}="${esc(v)}" aria-pressed="${on}">${l}</button>`;
   return `<div class="dfd fnf" id="fnf"><div class="dfd-bar" role="search">
       <div class="dfd-row1"><label class="dfd-q">${fi('search', 18)}<span class="sr">Search Food &amp; Nightlife</span><input id="fnf-q" type="search" placeholder="Search spots, cuisines, food events…" value="${esc(FNF.q)}" autocomplete="off" enterkeyhint="search"></label></div>
-      <div class="dfd-pills" role="group" aria-label="Show">${FNF_SRC.map(s => pill('data-fnfsrc', s[0], FNF.src === s[0], esc(s[1]))).join('')}</div>
+      <div class="dfd-pills" role="group" aria-label="Show">${FNF_SRC.map(s => pill('data-fnfsrc', s[0], FNF.src === s[0], esc(s[1]))).join('')}${typeof VEN !== 'undefined' && VEN.any ? pill('data-fnfsort', 'rated', FNF.sort === 'rated', '★ Top rated') : ''}</div>
       <div class="dfd-pills dfd-tags" role="group" aria-label="Tags">${FNF_TAGS.map(t => pill('data-fnftag', t[0], FNF.tags.indexOf(t[0]) >= 0, '#' + esc(t[1]))).join('')}</div>
     </div><div id="fnf-body" aria-live="polite" aria-busy="${FNF.busy}">${fnfBody()}</div></div>`;
 }
@@ -15405,7 +15405,8 @@ function fnfBody() {
   const sh = FNF.shelves && FNF.src === 'all' && !FNF.q ? FNF_SHELF.map(s => { const L = FNF.shelves[s[0]] || []; return L.length ? `<section class="dfd-shelf" aria-labelledby="fnf-sh-${s[0]}"><div class="dfd-shh"><h3 id="fnf-sh-${s[0]}">${fi(s[2], 16)}${esc(s[1])}</h3>
       <span class="dfd-arr"><button type="button" class="dfd-ar" data-fnfscroll="-1" aria-label="Scroll ${esc(s[1])} back">${fi('left', 16)}</button><button type="button" class="dfd-ar" data-fnfscroll="1" aria-label="Scroll ${esc(s[1])} forward">${fi('right', 16)}</button></span></div>
       <ul class="dfd-rail" role="list">${L.map(it => `<li>${fnfCard(it, true)}</li>`).join('')}</ul></section>` : ''; }).join('') : '';
-  const grid = FNF.items.length ? `<ul class="dfd-grid" role="list">${FNF.items.map(it => `<li>${fnfCard(it)}</li>`).join('')}</ul>`
+  const items = FNF.sort === 'rated' && typeof VEN !== 'undefined' ? FNF.items.slice().sort((a, b) => venScore(b) - venScore(a)) : FNF.items;   // Pass 284: unknown ratings keep their place at the end
+  const grid = items.length ? `<ul class="dfd-grid" role="list">${items.map(it => `<li>${fnfCard(it)}</li>`).join('')}</ul>`
     : FNF.busy ? '' : `<div class="dfd-empty"><b>${FNF.err ? 'Couldn’t load Food &amp; Nightlife' : 'Nothing matches yet'}</b><p>${FNF.err ? 'Check your connection and try again.' : 'Try fewer filters, or a bigger radius.'}</p><button type="button" class="dfd-btn pri" data-fnfclear>${FNF.err ? 'Try again' : 'Show everything'}</button></div>`;
   const more = FNF.next ? `<div class="dfd-more" id="fnf-more" aria-hidden="true">${FNF.busy ? '<span class="dfd-spin"></span>' : ''}</div>` : FNF.items.length ? '<p class="dfd-end">You’re all caught up.</p>' : '';
   return sh + (sh && FNF.items.length ? '<h3 class="dfd-h">More food &amp; nightlife near you</h3>' : '') + grid + more;
@@ -15426,10 +15427,13 @@ function fnfCard(it, rail) {
     : `<button type="button" class="fnf-cta" data-fnfopen="${id}">View spot</button>${save}`;
   let media = dfdMedia(it, rail).replace(/data-dfdplay=/g, 'data-fnfplay=').replace(/<span class="dfd-pl"[^>]*>[\s\S]*?<\/span>/, `<span class="dfd-pl" aria-hidden="true">${fi('play', 22)}</span>`);
   media = media.replace(/<svg class="lucide[\s\S]*?<\/svg>/g, m => fi(src === 'event' ? 'cal' : src === 'market' ? 'tag' : src === 'video' ? 'play' : k === 'n' || k === 'm' ? 'glass' : 'fork', 30));
+  const ven = src === 'place' && typeof VEN !== 'undefined' ? VEN.data[it.id] : null;   // Pass 284: Google + Tripadvisor venue card
+  if (ven && ven.dishes.length) media = venStrip(ven, it.id);
+  const sub2 = ven ? [ven.vibe, ven.price, ven.area || '', mi].filter(Boolean).join(' · ') : '';
   const rpk = src === 'place' && k !== 'm' ? rpKey(it.title, x.city || ((() => { try { return spcCity().key; } catch (e) { return ''; } })())) : '';   // Pass 213: restaurant cards only
-  return `<article class="dfd-card fnf-card s-${esc(src)}${rail ? ' rail' : ''}"${rpk ? ` data-rpkey="${esc(rpk)}"` : ''} aria-labelledby="fnf-t-${id}${rail ? '-r' : ''}">${media}${col ? `<span class="fnf-colw">${fnfBadge(col, x.school || '')}</span>` : ''}
-    <div class="dfd-b"><span class="dfd-src">${src === 'video' ? fi('check', 12, 'fi-src') : ''}${esc(label)}</span><h4 id="fnf-t-${id}${rail ? '-r' : ''}">${t}</h4>${sub ? `<p class="dfd-sub">${esc(sub)}</p>` : ''}
-      <div class="fnf-acts">${acts}</div></div></article>`;
+  return `<article class="dfd-card fnf-card s-${esc(src)}${rail ? ' rail' : ''}${ven ? ' ven' : ''}"${rpk ? ` data-rpkey="${esc(rpk)}"` : ''}${src === 'place' && it.lat != null && !ven ? ` data-ven="${id}"` : ''}${ven ? ` data-venid="${id}"` : ''} aria-labelledby="fnf-t-${id}${rail ? '-r' : ''}">${media}${col ? `<span class="fnf-colw">${fnfBadge(col, x.school || '')}</span>` : ''}
+    <div class="dfd-b"><span class="dfd-src">${src === 'video' ? fi('check', 12, 'fi-src') : ''}${esc(label)}</span><h4 id="fnf-t-${id}${rail ? '-r' : ''}">${t}</h4>${(sub2 || sub) ? `<p class="dfd-sub">${esc(sub2 || sub)}</p>` : ''}
+      ${ven ? venReviews(ven, it.id) : ''}<div class="fnf-acts">${acts}</div></div></article>`;
 }
 async function fnfLoad(more) {
   const sb = typeof SITE === 'function' ? SITE() : null; if (!sb) { FNF.ok = false; return fnfFallback(); }
@@ -15451,10 +15455,66 @@ function fnfMount() { const b = document.getElementById('fnf-body'); if (!b) ret
 let FNF_MIO = null;
 function fnfObserve(root) {
   dfdObserve(root);   // lazy images/videos + autoplay (shared)
+  try { venObserve(root); } catch (x) {}   // Pass 284
   if (!('IntersectionObserver' in window)) return;
   FNF_MIO = FNF_MIO || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) fnfLoad(true); }), { rootMargin: '600px 0px' });
   FNF_MIO.disconnect(); const m = root.querySelector('#fnf-more'); if (m) FNF_MIO.observe(m);
 }
+// ===== Pass 284 (Dec 10, 2026, Raj): Google Places + Tripadvisor venue cards on Food & Nightlife =====
+// When a restaurant or bar card scrolls into view, /api/venue-cards (batches of 8) returns its dish photos (classified as
+// Mains / Shareables / Drinks / Desserts / Coffee), Google and Tripadvisor ratings with counts, and short
+// review snippets with their required attribution. Until Caravan's keys are set the route answers 503 and the cards stay
+// exactly as they were. Nothing from Google or Tripadvisor is stored: answers live in memory for this page view.
+var VEN = { off: false, any: false, data: {}, asked: new Set(), q: [], t: 0, io: null };
+const venFmt = n => n == null ? '' : Number(n).toLocaleString('en-US');
+function venScore(it) { const v = VEN.data[it.id]; if (!v) return -1; const R = v.reviews.filter(r => r.rating != null); if (!R.length) return -1;
+  const w = R.reduce((a, r) => a + Math.log10(10 + (r.count || 0)), 0); return R.reduce((a, r) => a + r.rating * Math.log10(10 + (r.count || 0)), 0) / w; }
+function venStrip(v, id) {
+  const D = v.dishes.slice(0, 3), n = D.length;
+  const credits = [...new Map(D.map(d => [d.credit + d.source, d])).values()].map(d => `${d.creditUrl ? `<a href="${esc(d.creditUrl)}" target="_blank" rel="noopener">${esc(d.credit)}</a>` : esc(d.credit)}`).join(', ');
+  const srcs = [...new Set(D.map(d => d.source === 'google' ? 'Google' : 'Tripadvisor'))].join(' and ');
+  return `<div class="ven-strip n${n}" role="group" aria-label="Dishes and drinks at ${esc(v.name)}">${D.map((d, i) => `<button type="button" class="ven-ph" data-venph="${esc(id)}" data-i="${i}" aria-pressed="false" aria-label="${esc(d.alt)}: show larger">
+      <img src="${esc(d.src)}" alt="${esc(d.alt)}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" onerror="this.closest('.ven-ph').classList.add('gone')"><span class="ven-tag">${esc(d.tag)}</span></button>`).join('')}</div>
+    <p class="ven-cred">Photos: ${credits} · ${srcs}</p>`;
+}
+function venReviews(v, id) {
+  const R = v.reviews.filter(r => r.rating != null || r.snippets.length); if (!R.length) return '';
+  const badge = r => r.source === 'google'
+    ? `<a class="ven-b g" href="${esc(r.url || '#')}" target="_blank" rel="noopener" aria-label="Google rating ${r.rating} out of 5 from ${venFmt(r.count)} reviews"><span class="ven-gl" aria-hidden="true">G</span><b>${r.rating != null ? r.rating.toFixed(1) : '–'}</b><span class="ven-star" aria-hidden="true">★</span><span class="num">${venFmt(r.count)}</span></a>`
+    : `<a class="ven-b t" href="${esc(r.url || '#')}" target="_blank" rel="noopener" aria-label="Tripadvisor rating ${r.rating} out of 5 from ${venFmt(r.count)} reviews">${r.ratingImage ? `<img src="${esc(r.ratingImage)}" alt="" height="14">` : '<span class="ven-tl" aria-hidden="true">●</span>'}<b>${r.rating != null ? Number(r.rating).toFixed(1) : '–'}</b><span class="num">${venFmt(r.count)}</span></a>`;
+  const withQ = R.filter(r => r.snippets.length), cur = VEN.pick && VEN.pick[id] ? withQ.find(r => r.source === VEN.pick[id]) || withQ[0] : withQ[0];
+  const q = cur ? cur.snippets[0] : null;
+  const sw = withQ.length > 1 ? `<span class="ven-sw" role="group" aria-label="Review source">${withQ.map(r => `<button type="button" data-vensrc="${esc(id)}" data-s="${r.source}" aria-pressed="${r === cur}">${r.label}</button>`).join('')}</span>` : '';
+  return `<div class="ven-rv"><div class="ven-badges">${R.map(badge).join('')}${sw}</div>${q ? `<blockquote class="ven-q"><p>“${esc(q.text)}”</p><cite>${q.authorUrl ? `<a href="${esc(q.authorUrl)}" target="_blank" rel="noopener">${esc(q.author)}</a>` : esc(q.author)} on ${q.url || cur.url ? `<a href="${esc(q.url || cur.url)}" target="_blank" rel="noopener">${cur.label}</a>` : cur.label}${q.when ? ' · ' + esc(q.when) : ''}</cite></blockquote>` : ''}</div>`;
+}
+function venObserve(root) {
+  if (VEN.off || !('IntersectionObserver' in window) || typeof SRV !== 'function' || !SRV()) return;
+  VEN.io = VEN.io || new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; VEN.io.unobserve(e.target); const id = e.target.dataset.ven; if (id && !VEN.asked.has(id)) { VEN.asked.add(id); VEN.q.push(id); clearTimeout(VEN.t); VEN.t = setTimeout(venFlush, 250); } }), { rootMargin: '300px 0px' });
+  root.querySelectorAll('[data-ven]').forEach(el => { if (!VEN.asked.has(el.dataset.ven)) VEN.io.observe(el); });
+}
+async function venFlush() {
+  if (VEN.off) return; const ids = VEN.q.splice(0, 8); if (!ids.length) return; if (VEN.q.length) VEN.t = setTimeout(venFlush, 400);
+  const items = ids.map(id => { const it = fnfFind(id); if (!it || it.lat == null) return null; const k = (it.extra || {}).kind; return { id, n: it.title, lat: it.lat, lng: it.lng, k: k === 'n' || k === 'm' ? 'night' : 'food' }; }).filter(Boolean);
+  if (!items.length) return;
+  let d = null; try { const r = await fetch('/api/venue-cards', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items }) });
+    if (r.status === 503 || r.status === 404) { VEN.off = true; return; } if (!r.ok) return; d = await r.json(); } catch (x) { return; }
+  let changed = false;
+  Object.entries(d.cards || {}).forEach(([id, v]) => { VEN.data[id] = v; if (v) { changed = true; venPaint(id); } });
+  if (changed && !VEN.any) { VEN.any = true; const row = document.querySelector('#fnf .dfd-pills'); if (row && !row.querySelector('[data-fnfsort]')) row.insertAdjacentHTML('beforeend', `<button type="button" class="dfd-pill" data-fnfsort="rated" aria-pressed="false">★ Top rated</button>`); }
+}
+function venPaint(id) {
+  const it = fnfFind(id); if (!it) return;
+  document.querySelectorAll(`#fnf [data-ven="${CSS.escape(id)}"], #fnf [data-venid="${CSS.escape(id)}"]`).forEach(card => { const li = card.closest('li'), rail = card.classList.contains('rail'); const h = fnfCard(it, rail); if (li) li.innerHTML = h; else card.outerHTML = h; });
+  try { dfdObserve(document.getElementById('fnf-body')); } catch (x) {}
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-venph],[data-vensrc],[data-fnfsort]'); if (!t || !t.closest('#fnf')) return; e.preventDefault(); e.stopPropagation();
+  if (t.dataset.venph) { const strip = t.closest('.ven-strip'), on = t.getAttribute('aria-pressed') !== 'true';   // tap a dish: it fills the strip; tap again to go back
+    strip.querySelectorAll('.ven-ph').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.classList.remove('big'); }); strip.classList.toggle('one', on);
+    if (on) { t.classList.add('big'); t.setAttribute('aria-pressed', 'true'); } return; }
+  if (t.dataset.vensrc) { VEN.pick = VEN.pick || {}; VEN.pick[t.dataset.vensrc] = t.dataset.s; venPaint(t.dataset.vensrc); const b = document.querySelector(`[data-vensrc="${CSS.escape(t.dataset.vensrc)}"][data-s="${t.dataset.s}"]`); if (b) b.focus({ preventScroll: true }); return; }
+  if (t.dataset.fnfsort) { FNF.sort = FNF.sort === 'rated' ? '' : 'rated'; t.setAttribute('aria-pressed', String(FNF.sort === 'rated')); fnfPaint(); }
+}, true);
 function fnfFind(id) { const all = FNF.items.concat(...Object.values(FNF.shelves || {})); return all.find(x => x.id === id) || null; }
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-fnfsrc],[data-fnftag],[data-fnfclear],[data-fnfscroll],[data-fnfplay],[data-fnfopen],[data-fnfsave]'); if (!t || !t.closest('#fnf')) return;
@@ -16036,7 +16096,8 @@ function cwPageStudents() {
   return `${!cwReady() ? `<p class="cwc-nudge">${spSvg(SPI.spark, 14)}<span>Complete your profile to get matches.</span><button type="button" class="cw-btn sm pri" data-cwfinish>Complete</button></p>` : ''}
     ${recs.length ? `<section class="cwc-recs" aria-label="Recommended for you"><h2 class="cwc-h">Recommended for you</h2><div class="cwc-row">${recs.map(r => cwCardC(r, true)).join('')}</div></section>` : ''}
     <p class="sp-count cwc-count" aria-live="polite"><b class="num">${L.length}</b> ${L.length === 1 ? 'person' : 'people'}</p>
-    ${L.length ? `<div class="cwc-grid">${L.map(r => cwCardC(r)).join('')}</div>` : `<p class="cwc-empty">No one matches these filters. <button type="button" class="cw-btn sm ghost" data-cwpreset>Reset filters</button></p>`}`;
+    ${L.length ? `<div class="cwc-grid">${L.map(r => cwCardC(r)).join('')}</div>` : (CW.pq || CW.pf !== 'all') ? `<p class="cwc-empty">No one matches these filters. <button type="button" class="cw-btn sm ghost" data-cwpreset>Reset filters</button></p>`
+      : `<p class="cwc-empty">No one from your circle is here yet. <button type="button" class="cw-btn sm pri" data-invsh="${navigator.share ? 'share' : 'mail'}">Invite a classmate</button></p>`}`;   // Pass 285: no "reset filters" when nothing is filtered
 }
 function cwPageGuide() {   // the former Student tab, as compact rows
   SP.stk = 'all'; const all = spStudentItems(), k = 'all', L = all.filter(x => k === 'all' || x.k === k);
