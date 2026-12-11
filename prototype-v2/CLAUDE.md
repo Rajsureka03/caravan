@@ -676,3 +676,8 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 
 ## Pass 301 — one format for every event listing
 - Raj: all listings should look like Reggae on the Rooftop. The For you and Happening soon sections no longer pass `tag` to ev3Row (no kicker line); Later already had none. Invites keep their "Invite" tag. Price stays in the side slot (Free / See host).
+
+## Pass 302 — why it's picked, and the second function review
+- ev3Pane shows `.evi-why` "Picked for you · ev3Why(e)" above the date/time rows (not for past events). CSS `redesign/99z{134}-evwhy.css`.
+- Reviewed all 187 SECURITY DEFINER functions authenticated can execute: 169 use auth.uid(); 6 team-gated; 7 public read-only; 3 staff-token. mk_note (writes a notification to any user) and mk_first are internal helpers of offer_make/offer_respond → revoked in sql/302_function_lockdown_2.sql (Raj runs it).
+- Page weight after Pass 294: 1.88 MB gzip = ~1.15 MB app code + 270 KB CSS + ~660 KB data (DATA 319, schools 135, flags 71, geo 71, topo 39, curated spots 27). GEO/SCHOOLS/FLAGS are read at start-up, so getting under 1 MB means splitting the app code by page, not just moving data.

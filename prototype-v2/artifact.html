@@ -17877,6 +17877,11 @@ html body aside.mpanel ul.mppl:not(#_p) > li.msw:not(#_q) > button.is-unread b{f
 #app-err button{min-height:32px;padding:0 12px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 #app-err button[data-apperr=close]{width:32px;padding:0;font-size:18px;line-height:1}
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-evwhy.css */
+/* Pass 302: "Picked for you · <reason>" line in the event detail view */
+html body .evi-why:not(#_p){display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:13px;font-weight:600;color:#4B5563}
+html body .evi-why:not(#_p) svg{flex:none;color:#6B7280}
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -37783,7 +37788,7 @@ function ev3Pane() {
     <div class="jb3-tblock"><p class="jb3-co"><span class="ev3-src s-${ev3Src(e)}">${esc(ev3SrcName(e))}</span>${esc(e.host || e.host_org || e.school || '')}</p>
     <div class="jb3-trow"><h2 id="ev3-h">${esc(e.title)}</h2><button type="button" class="jb3-close" data-ev3close aria-label="Close event" aria-keyshortcuts="Escape" title="Close (Esc)">${spSvg('x', 16)}<span>Close</span></button></div></div></header>
   ${ev3SpotBar()}<div class="jb3-body evi" id="ev3-body">
-    <div class="evi-top">${eviEnded(st)}${eviRows(e, st)}</div>
+    <div class="evi-top">${eviEnded(st)}${(() => { let w = ''; try { w = ev3Why(e); } catch (x) {} return w && !st.past ? `<p class="evi-why">${spSvg('star', 13)}<span>Picked for you · ${esc(w)}</span></p>` : ''; })()}${eviRows(e, st)}</div>
     <div class="jb3-acts evi-bar">${st.past ? '' : ev3Cta(e)}${eviCal(e, st)}</div>
     ${reg}
     <section class="jb3-sec evi-facts"><h3>Details</h3>${eviFacts(e)}</section>
