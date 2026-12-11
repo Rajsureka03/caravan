@@ -17827,6 +17827,7 @@ html body :is(article.fx-card,article.jbs-card,aside.jbs-tray,aside.mpanel,.jb3 
 html body :is(section.mdw,aside.mpanel,aside.jbs-tray,div.pf-grp,article.jbs-card):not(#_c){border-color:#E5E7EB!important}
 /* small text links inside cards: a 24px target (WCAG 2.2 AA) without changing how they look */
 html body :is(.fxn-nudge,.cwc-nudge,.dfd-empty) .sp-link:not(#_c){display:inline-flex;align-items:center;min-height:28px}
+html body a.sj-link.sj-forgot:not(#_c){display:inline-flex;align-items:center;min-height:28px}   /* Pass 306: login "Forgot password?" tap target */
 
 /* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-calm.css */
 /* Pass 286–288: calm details — event meta as quiet icon rows, profile counts as plain stats, tighter feed divider */
@@ -19249,6 +19250,20 @@ function jobsLoad() {
     .catch(() => { jobsLoad.p = null; return DATA.jobs; }));
 }
 jobsLoad();
+// Pass 306 (Dec 11, 2026), page-split step 4: every city's event lists are one cached file on the website. The page keeps
+// each city's coordinates and counts plus EMPTY region arrays (DATA.cities[k].ev[r] = []); eventsLoad() pushes into those
+// same arrays, so evGroups(), findEvent(), the calendar and every Events/Feed/Home list see the events the moment they land.
+const eventsPending = () => !!(window.CARAVAN_EVENTS_URL && !eventsLoad.done);
+function eventsLoad() {
+  if (!window.CARAVAN_EVENTS_URL || eventsLoad.done) return Promise.resolve();
+  return eventsLoad.p || (eventsLoad.p = fetch(window.CARAVAN_EVENTS_URL).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j || typeof j !== 'object') { eventsLoad.p = null; return; }
+    Object.keys(j).forEach(k => { const c = DATA && DATA.cities && DATA.cities[k]; if (!c) return; c.ev = c.ev || {};
+      Object.keys(j[k] || {}).forEach(r => { const L = c.ev[r] || (c.ev[r] = []); if (!L.length) (j[k][r] || []).forEach(e => L.push(e)); }); });
+    eventsLoad.done = true; if (document.readyState !== 'loading') viewRefresh(); })
+    .catch(() => { eventsLoad.p = null; }));
+}
+eventsLoad();
 const UNI_STATUS = [['interested', 'Interested'], ['applying', 'Applying'], ['admitted', 'Admitted'], ['attending', 'Studying here']];
 const UNI_MAX = 8;
 const uniLabel = k => (UNI_STATUS.find(x => x[0] === k) || UNI_STATUS[0])[1];
@@ -37679,6 +37694,7 @@ function ev3FeedHtml() {
   out += sec('ev3-ss', EV3.fday ? new Date(EV3.fday + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : 'Happening soon nearby', soon.slice(0, EV3.n).map(e => ev3Row(e, { qa: ev3Qa(e), kind: rsvFree(e) ? 'hang' : 'reg' })).join(''));
   const later = EV3.fday ? [] : L.filter(e => !shown.has(e.id));
   if (later.length) out += `<details class="ev3-later"><summary>Later (${later.length})</summary><ul class="jb3-ul">${later.slice(0, 60).map(e => ev3Row(e, { qa: ev3Qa(e), kind: rsvFree(e) ? 'hang' : 'reg' })).join('')}</ul></details>`;
+  if (!L.length && !inv.length && eventsPending()) return out + '<div class="jb3-empty" role="status"><h3>Loading events…</h3><p>Getting what’s on near you.</p></div>';   // Pass 306
   if (!L.length && !inv.length) out += `<div class="jb3-empty"><h3>${EV3.fday ? 'Nothing on this day yet' : 'Nothing here yet'}</h3><p>${EV3.fday ? 'Try another day, or start something yourself.' : 'Try another category, or start something yourself.'}</p><div class="ev3-erow"><button type="button" class="ev3-reset" data-spmpost="newev">Start a hangout</button>${EV3.fday || EV3.chip !== 'foryou' || ev3Filtered() ? '<button type="button" class="ev3-qb" data-ev3reset>Show everything</button>' : ''}</div></div>`;
   return out;
 }
@@ -37827,6 +37843,7 @@ document.addEventListener('click', ev => {   // "+N" on a pill row shows the res
 });
 function ev3Pane() {
   const e = EV3.sel && ev3Ev(EV3.sel);
+  if (!e && EV3.sel && eventsPending()) return '<div class="jb3-blank" role="status"><h2>Loading event…</h2></div>';   // Pass 306: a shared ?ev= link while events load
   if (!e) return `<div class="jb3-blank"><h2>Pick an event</h2><p>Choose one from the list to see the details and register without leaving Caravan.</p><p class="jb3-keys"><kbd>j</kbd><kbd>k</kbd> move · <kbd>/</kbd> search · <kbd>Esc</kbd> close</p></div>`;
   const st = eviState(e);   // Pass 276: calendar-invite layout
   let reg = st.past ? '' : ev3RegCard(e).replace('<section class="jb3-sec ev3-reg"', '<section data-ev3k="reg" class="jb3-sec ev3-reg evi-reg"').replace(/<div class="xr-cal">[\s\S]*?<\/div>/g, ''), regIn = '';
@@ -37854,7 +37871,7 @@ function spEventsView3() {
   const mineN = ev3All().filter(e => ev3Reg(e).k).length, sel = (k, A, lab) => `<label class="jb3-sel"><span class="sr">${lab}</span><select data-ev3f="${k}">${A.map(t => `<option value="${t[0]}"${EV3[k] === t[0] ? ' selected' : ''}>${t[1]}</option>`).join('')}</select></label>`;
   return `<div class="sp-view jb3 ev3" id="ev3">
     <header class="jb3-bar">
-      <h1 class="jb3-title">Events Near You <span class="mono"><span data-ev3count>${L.length.toLocaleString('en-US')}</span> ${EV3.view === 'mine' ? 'REGISTERED' : 'UPCOMING'}</span></h1>
+      <h1 class="jb3-title">Events Near You <span class="mono"><span data-ev3count>${!L.length && eventsPending() ? '…' : L.length.toLocaleString('en-US')}</span> ${EV3.view === 'mine' ? 'REGISTERED' : 'UPCOMING'}</span></h1>
       <div class="ev3-find" role="search"><label class="ev3-qs"><span class="sr">Search events</span>${spSvg('search', 15)}<input id="ev3-q" type="search" value="${esc(EV3.q)}" placeholder="Search events" autocomplete="off"><button type="button" class="ev3-near" data-slopen aria-label="Change location: ${esc(((typeof area === 'function' && area()) || {}).n || 'near you')}">${spSvg('map-pin', 13)}${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}</button></label>
         <button type="button" class="ev3-ib" data-ev3mode="${EV3.lay === 'cal' && EV3.view === 'discover' ? 'feed' : 'cal'}" aria-pressed="${EV3.lay === 'cal' && EV3.view === 'discover'}" aria-label="Calendar view" title="Calendar view">${spSvg('calendar', 18)}</button>
         <button type="button" class="ev3-plus" data-spmpost="newev" aria-label="Start a hangout or post an event" title="Start a hangout or post an event">${spSvg(SPI.plus, 18)}</button>${ev3SyncChip()}</div><div id="sl-slot" class="ev3-slslot"></div>
@@ -38734,7 +38751,7 @@ const dfdHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h 
 async function dfdSyncMaybe() {
   if (DFD.syncing || DFD.synced) return; const sb = SITE(); if (!sb || !lvOn()) return;
   let team = false; try { const t = await sb.rpc('is_caravan_team'); team = !!(t && t.data); } catch (x) {} if (!team) { DFD.synced = true; return; }
-  try { await placesLoad(); await schoolsLoad(); } catch (x) {}   // Pass 294 / 303
+  try { await placesLoad(); await schoolsLoad(); await eventsLoad(); } catch (x) {}   // Pass 294 / 303 / 306
   let have = {}; try { const v = await sb.rpc('discover_sync_versions'); if (v.error) return; have = v.data || {}; } catch (x) { return; }
   const jobs = [];
   Object.keys(DATA.cities || {}).forEach(key => { const c = DATA.cities[key], ev = (c.ev && c.ev.all) || []; if (!c.ll) return;

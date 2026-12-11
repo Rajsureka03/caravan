@@ -692,3 +692,8 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 ## Pass 305 — page split, step 3: job postings
 - split_assets.py moves `DATA.jobs` to `site/d/jobs-<sha>.json` (CARAVAN_JOBS_URL) and leaves `jobs: []`; `jobsLoad()` pushes into the same array, then viewRefresh(). `jobsPending()` drives the loading states: jb3 list ("Loading roles…"), swipe deck, and the OPEN ROLES count ("…"). Tested with the jobs file held back 4 s. Page 1.62 → 1.55 MB gzip.
 - Remaining split step: per-city events (DATA.cities[*].ev, ~250 KB gz), which is read in many places (city(), area(), allCities, findEvent).
+
+## Pass 306 — page split, step 4: every city's events
+- split_assets.py writes `site/d/events-<sha>.json` ({city: {region: [events]}}) and leaves `DATA.cities[k].ev[r] = []`. `eventsLoad()` pushes into those arrays (same identity, so evGroups/findEvent/allAreaEvents/calData/hmPool all just work), then viewRefresh(). `eventsPending()` drives "Loading events…" (ev3 list), "Loading event…" (?ev= shared link) and the "…" UPCOMING count. dfdSyncMaybe awaits it.
+- Website first load: 6.8 MB (this morning) → 1.30 MB gzip. What remains is app code (~1.15 MB) + CSS (~270 KB) + small start-up data; the next cut would be splitting the code itself.
+- tqa can run against the website build (serve caravan-site/site on 8811); it shows the login page there, which found the 18px "Forgot password?" link (now 28px, craft.css).

@@ -100,13 +100,25 @@ k = s.find('const DATA = ')
 if k < 0: sys.exit('split_assets: DATA not found')
 a = k + len('const DATA = '); e = s.find(';\n', a)
 D = json.loads(s[a:e])
+urls = []
 if D and D.get('jobs'):
     raw = json.dumps(D['jobs'], separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/').encode()
     name = 'jobs-' + h12(raw) + '.json'
     open(os.path.join(site, 'd', name), 'wb').write(raw)
     D['jobs'] = []
+    urls.append('window.CARAVAN_JOBS_URL = "/d/' + name + '";')
+# 7) Pass 306: every city's events; the page keeps each city's ll/n and empty region arrays that eventsLoad() fills in place
+if D and D.get('cities'):
+    evs = {k: c.get('ev') or {} for k, c in D['cities'].items()}
+    if any(any(L for L in ev.values()) for ev in evs.values()):
+        raw = json.dumps(evs, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/').encode()
+        name = 'events-' + h12(raw) + '.json'
+        open(os.path.join(site, 'd', name), 'wb').write(raw)
+        for k, c in D['cities'].items(): c['ev'] = {r: [] for r in (c.get('ev') or {})}
+        urls.append('window.CARAVAN_EVENTS_URL = "/d/' + name + '";')
+if urls:
     s = s[:a] + json.dumps(D, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/') + s[e:]
-    s = s.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<script>window.CARAVAN_JOBS_URL = "/d/' + name + '";</script>', 1)
+    s = s.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<script>' + ' '.join(urls) + '</script>', 1)
 
 # drop files from older builds that this page no longer uses
 used = set(re.findall(r'/(?:i|js|d)/([A-Za-z0-9._-]+)', s))
@@ -117,4 +129,4 @@ for d in ('i', 'js', 'd'):
             except OSError: pass
 
 open(p, 'w', encoding='utf-8').write(s)
-print('split_assets: page %.1f MB -> %.1f MB (%d images, 3D bundle, places, schools, flags, hometowns, jobs moved out)' % (before / 1e6, len(s.encode()) / 1e6, n_img))
+print('split_assets: page %.1f MB -> %.1f MB (%d images, 3D bundle, places, schools, flags, hometowns, jobs, events moved out)' % (before / 1e6, len(s.encode()) / 1e6, n_img))
