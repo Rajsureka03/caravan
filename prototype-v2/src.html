@@ -8762,16 +8762,15 @@ function bindTilt(root) {
 
 // Nov 28, 2026 (Raj): messages you receive arrive in your own language. Whatever language the other person writes in,
 // Caravan translates it into your reading language ("Read in", next to "Write in") and keeps the original one tap away.
-function readLang() {
-  if (S.readLang) return S.readLang; let c = store.get('readLang', '');
-  if (!c) { const first = String(((S.account || {}).langs || [])[0] || '').toLowerCase().trim(); c = WL_CODES.find(k => wlName(k).toLowerCase() === first) || '';
-    if (!c) { const nl = String(navigator.language || 'en').toLowerCase().split('-')[0]; c = WL_CODES.indexOf(nl) >= 0 ? nl : 'en'; } }
+function readLang() {   // Pass 317 (Dec 11, 2026, Raj): default is "Any language" = posts and messages as written, nothing translated
+  if (S.readLang) return S.readLang; const c = store.get('readLang', '') || 'any';
   return (S.readLang = c);
 }
 const XLR = { busy: {}, cache: store.get('xlRead', {}) };
 const xlKey = (t, to) => to + '|' + String(t).slice(0, 200);
 function xlBody(n, i, m) {
-  const to = readLang(), k = xlKey(m.t, to), tr = XLR.cache[k];
+  const to = readLang(); if (to === 'any') return esc(m.t);   // Pass 317: shown as written
+  const k = xlKey(m.t, to), tr = XLR.cache[k];
   if (tr == null) { if (!XLR.busy[k]) { XLR.busy[k] = true; xlText(m.t, to).then(out => { XLR.busy[k] = false; if (out == null) { XLR.cache[k] = ''; return; } XLR.cache[k] = String(out).trim().slice(0, 800);
       const keys = Object.keys(XLR.cache); if (keys.length > 400) keys.slice(0, keys.length - 400).forEach(x => delete XLR.cache[x]); store.set('xlRead', XLR.cache); if (S.openThread === n) msgRerender(); }); }
     return `${esc(m.t)}<small class="msg-xlnote">Translating into ${esc(wlName(to))}…</small>`; }
@@ -9703,7 +9702,7 @@ const WL_RTL = ['ar', 'fa', 'he', 'ur', 'ps', 'sd', 'ug', 'yi'];
 const WL_LATIN = 'af az bs ca cs cy da de en es et eu fi fil fr ga gl ha ht hu id ig is it jv ku lt lv mg mi ms mt nl no ny pl pt ro rw sk sl sm sn so sq st su sv sw tk tl tr uz vi xh yo zu'.split(' ');
 const WL_NAMES = (() => { const out = {}; let en = null; try { en = new Intl.DisplayNames(['en'], { type: 'language' }); } catch (e) {}
   WL_CODES.forEach(c => { let n = c, nat = ''; try { n = en ? en.of(c) : c; nat = new Intl.DisplayNames([c], { type: 'language' }).of(c); } catch (e) {} out[c] = { n: n || c, nat: nat && nat.toLowerCase() !== String(n).toLowerCase() ? nat : '' }; }); return out; })();
-const wlName = c => (WL_NAMES[c] || {}).n || c;
+const wlName = c => c === 'any' ? 'Any language (as posted)' : (WL_NAMES[c] || {}).n || c;
 const wlNative = c => (WL_NAMES[c] || {}).nat || wlName(c);
 const wlRtl = c => WL_RTL.indexOf(c) >= 0;
 const wlLatin = c => WL_LATIN.indexOf(c) >= 0;
@@ -9713,7 +9712,7 @@ function wlOptions(sel, sugg) {
   const first = []; sugg.concat([sel]).forEach(c => { if (c && WL_NAMES[c] && first.indexOf(c) < 0) first.push(c); });
   const rest = WL_CODES.filter(c => first.indexOf(c) < 0).sort((a, b) => wlName(a).localeCompare(wlName(b)));
   const opt = c => `<option value="${c}" ${c === sel ? 'selected' : ''}>${esc(wlName(c))}${wlNative(c) !== wlName(c) ? ' · ' + esc(wlNative(c)) : ''}</option>`;
-  return `<optgroup label="Suggested">${first.map(opt).join('')}</optgroup><optgroup label="All ${WL_CODES.length} languages">${rest.map(opt).join('')}</optgroup>`;
+  return `<option value="any" ${sel === 'any' ? 'selected' : ''}>Any language (as posted)</option><optgroup label="Suggested">${first.filter(c => c !== 'any').map(opt).join('')}</optgroup><optgroup label="All ${WL_CODES.length} languages">${rest.map(opt).join('')}</optgroup>`;
 }
 const WL_OS = () => { const pf = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
   return /Mac/i.test(pf) ? 'Mac: add it under Keyboard › Input Sources, switch with 🌐.' : /Win/i.test(pf) ? 'Windows: add it under Time & language, switch with Win+Space.' : 'Add it in keyboard settings, switch with 🌐.'; };
@@ -9762,7 +9761,9 @@ function fxlPump() {
   }
 }
 function fxlPaint() {
-  const to = readLang(), roots = document.querySelectorAll('#cf .cf-card:not(.cf-skel), #reels .reel, .fx-card:not(.prev), .disc-card[data-fxl]');
+  const to = readLang();
+  if (to === 'any') { document.querySelectorAll('[data-fxo]').forEach(el => { el.textContent = el.dataset.fxo; }); return; }   // Pass 317: originals only
+  const roots = document.querySelectorAll('#cf .cf-card:not(.cf-skel), #reels .reel, .fx-card:not(.prev), .disc-card[data-fxl]');
   roots.forEach(card => {
     const els = card.querySelectorAll('.cf-open, .cf-body, .rl-cap > b, .fx-body, .dfc-c > h3, .dfc-c > p'); let did = false, wait = false;
     const show = card.dataset.fxorig === '1';
@@ -14611,6 +14612,9 @@ function evFormHtml(p) {
     <div class="evf-paid" hidden>${f('evf-price', 'Price (USD)', `<input id="evf-price" type="number" inputmode="decimal" min="1" max="500" step="0.01" placeholder="10">`, true)}</div>
     <div class="evf-row">${f('evf-cap', 'Capacity', `<input id="evf-cap" type="number" inputmode="numeric" min="1" max="5000" placeholder="No limit">`, false, 'Caravan stops RSVPs when it’s full.')}${f('evf-host', 'Hosted by', `<input id="evf-host" maxlength="100" placeholder="${esc((S.account && S.account.name) || 'Your club or organization')}">`, false)}</div>
     ${f('evf-reg', 'Registration link', `<input id="evf-reg" type="url" inputmode="url" maxlength="500" placeholder="https://… (Eventbrite, Meetup, Luma…)">`, false, 'Free events can take RSVPs right on Caravan. Paid events need a link where people buy tickets.')}
+    <fieldset class="evf-f"><legend>Who it’s for <span class="evf-req" aria-hidden="true">*</span></legend><div class="evf-seg">${[['everyone', 'Everyone'], ['students', 'Students'], ['community', 'A community']].map((x, i) => `<label><input type="radio" name="evf-aud" value="${x[0]}"${i ? '' : ' checked'}><span>${x[1]}</span></label>`).join('')}</div></fieldset>
+    <div class="evf-comm" hidden>${f('evf-comm', 'Which community', `<input id="evf-comm" maxlength="60" placeholder="e.g. Nepali students, Korean speakers, women in tech">`, true)}</div>
+    <div class="evf-row">${f('evf-langs', 'Languages spoken', `<input id="evf-langs" maxlength="80" placeholder="e.g. English, Hindi">`, false, 'Separate with commas.')}${f('evf-age', 'Ages', `<select id="evf-age"><option value="all">All ages</option><option value="18">18+</option><option value="21">21+</option></select>`, false, 'Events with alcohol should be 21+.')}</div>
     ${f('evf-desc', 'Description', `<textarea id="evf-desc" rows="5" maxlength="1500" required placeholder="What’s happening, who it’s for, what to bring."></textarea>`, true)}
   </form>
   <div class="sp-drw-acts"><button type="button" class="sp-cta big" data-sppost="newev">Post event</button><button type="button" class="sp-sec" data-spclose>Cancel</button></div><p class="sp-err" id="sp-drw-err" role="alert"></p>`;
@@ -14618,9 +14622,10 @@ function evFormHtml(p) {
 function evFormSync(f) {
   const fmt = (f.querySelector('[name="evf-fmt"]:checked') || {}).value, paid = (f.querySelector('[name="evf-cost"]:checked') || {}).value === 'paid';
   f.querySelector('.evf-where').hidden = fmt === 'virtual'; f.querySelector('.evf-online').hidden = fmt === 'in'; f.querySelector('.evf-paid').hidden = !paid;
+  const aud = (f.querySelector('[name="evf-aud"]:checked') || {}).value; f.querySelector('.evf-comm').hidden = aud !== 'community';   // Pass 317
   const reg = f.querySelector('#evf-reg').closest('.evf-f').querySelector('.evf-opt, .evf-req'); if (reg) { reg.className = paid ? 'evf-req' : 'evf-opt'; reg.textContent = paid ? '*' : '(optional)'; }
 }
-document.addEventListener('change', e => { const f = e.target && e.target.closest && e.target.closest('#sp-evform'); if (f && /evf-(fmt|cost)/.test(e.target.name || '')) evFormSync(f); });
+document.addEventListener('change', e => { const f = e.target && e.target.closest && e.target.closest('#sp-evform'); if (f && /evf-(fmt|cost|aud)/.test(e.target.name || '')) evFormSync(f); });
 function evFormRead(f) {
   const v = id => (f.querySelector('#' + id).value || '').trim(), bad = {}, https = u => /^https:\/\/[^\s]+\.[^\s]+/.test(u);
   f.querySelectorAll('.evf-err').forEach(x => { x.hidden = true; x.textContent = ''; }); f.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
@@ -14637,18 +14642,22 @@ function evFormRead(f) {
   const cp = cap ? Math.round(+cap) : null; if (cap && !(cp >= 1 && cp <= 5000)) bad['evf-cap'] = 'Capacity is 1 to 5,000 people.';
   if (reg && !https(reg)) bad['evf-reg'] = 'Use a full link starting with https://'; else if (paid && !reg) bad['evf-reg'] = 'Paid events need a link where people buy tickets.';
   if (desc.length < 20) bad['evf-desc'] = 'Add a few sentences (at least 20 characters).';
+  const aud = (f.querySelector('[name="evf-aud"]:checked') || {}).value || 'everyone', comm = v('evf-comm'), age = v('evf-age') || 'all';   // Pass 317
+  const langs = v('evf-langs').split(',').map(x => x.trim()).filter(Boolean).slice(0, 5).map(x => x.slice(0, 30));
+  if (aud === 'community' && comm.length < 2) bad['evf-comm'] = 'Say which community it’s for.';
+  if (cat === 'night' && age !== '21') bad['evf-age'] = 'Nightlife events are 21+.';
   const ks = Object.keys(bad);
   ks.forEach(k => { const e = f.querySelector('#' + k + '-e'), i = f.querySelector('#' + k); if (e) { e.textContent = bad[k]; e.hidden = false; } if (i) { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', [i.getAttribute('aria-describedby'), k + '-e'].filter(Boolean).join(' ')); } });
   if (ks.length) { const i = f.querySelector('#' + ks[0]); if (i) i.focus(); return { err: ks.length === 1 ? bad[ks[0]] : 'Check the ' + ks.length + ' highlighted fields.' }; }
   return { d: { title, cat, start: start.toISOString(), end: end ? end.toISOString() : null, fmt, venue: fmt === 'virtual' ? 'Online' : venue, address: fmt === 'virtual' ? '' : addr, online_url: fmt === 'in' ? '' : link,
-    free: !paid, price: paid ? pr : 0, capacity: cp, host_org: host, reg_url: reg, desc } };
+    free: !paid, price: paid ? pr : 0, capacity: cp, host_org: host, reg_url: reg, desc, audience: aud, community: aud === 'community' ? comm : '', langs, ages: age } };
 }
 function spPostEvent(d) {
   const f = document.getElementById('sp-evform'); if (f) { const r = evFormRead(f); if (r.err) return r.err; d = r.d; }   // Pass 227: the form
   if (!d.title || d.title.length < 2) return 'Add a title, like “Diwali mixer Fri 7pm”.';
   const rec = { id: 'sp' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: d.title.slice(0, 90), start: d.start, end: d.end || null, venue: d.venue, desc: d.desc || '',
     host: d.host_org || (S.account ? S.account.name : 'You'), host_org: d.host_org || '', cat: d.cat || '', fmt: d.fmt || '', address: d.address || '', online: d.fmt === 'virtual', online_url: d.online_url || '',
-    free: d.free !== false, price: d.price || 0, capacity: d.capacity || null, url: d.reg_url || '' };
+    free: d.free !== false, price: d.price || 0, capacity: d.capacity || null, url: d.reg_url || '', audience: d.audience || 'everyone', community: d.community || '', langs: d.langs || [], ages: d.ages || 'all' };
   store.set('spEvents', [rec].concat(store.get('spEvents', [])).slice(0, 50)); S.going[rec.id] = true; save(); setTimeout(() => cevPublish(rec, 'post'), 0); return null;
 }
 // ---------- views ----------
@@ -14693,6 +14702,22 @@ function spEvCard(e) {   // Compact: date | title + time | RSVP.  Expanded adds:
     ${isReg(e.id) ? '<span class="sp-tag acc er-tag">Registered</span>' : `<span class="sp-tag">${e.mine ? esc(cevTag(e)) : esc(SP_CATN[spEvCat(e)])}</span>`}
     ${rsvFree(e) ? rsvCardBtn(e) : xrExt(e) ? xrCardBtn(e) : `<button type="button" class="sp-go" data-spgo="${esc(e.id)}" aria-pressed="${g}" aria-label="${g ? 'Going. Tap to cancel' : isReg(e.id) ? 'Registered. Tap to RSVP on Caravan' : 'RSVP'}: ${esc(e.title)}">${g ? spSvg(SPI.check, 14) + 'Going' : isReg(e.id) ? spSvg(SPI.check, 14) + 'Registered' : 'RSVP'}</button>`}</article>`;
 }
+// Pass 317 (Dec 11, 2026, Raj): Market listings sit in rows that scroll left to right (swipe on phones, arrows / shift-scroll /
+// arrow keys on computers). "All" groups listings by category, one row each; a filtered view is one row.
+function mkRails(L, all) {
+  const card = it => `<div class="mk-cell">${spItemCard(it, all.indexOf(it))}</div>`;
+  const rail = (id, title, items) => `<section class="mk-rail" aria-labelledby="mkr-${id}"><div class="mk-railh"><h3 id="mkr-${id}">${esc(title)} <span class="num">${items.length}</span></h3>
+      <span class="mk-arr"><button type="button" class="mk-ar" data-mkrail="-1" aria-label="Scroll ${esc(title)} back">${spSvg('chevron-left', 18)}</button><button type="button" class="mk-ar" data-mkrail="1" aria-label="Scroll ${esc(title)} forward">${spSvg('chevron-right', 18)}</button></span></div>
+    <div class="mk-track" tabindex="0" role="region" aria-label="${esc(title)} listings, scroll sideways">${items.map(card).join('')}</div></section>`;
+  if ((SP.mkc || 'all') !== 'all' || SP.mq || L.length < 4) return rail('one', (SP.mkc && SP.mkc !== 'all') ? spCatName({ cat: SP.mkc }) : 'Listings', L);
+  const groups = {}; L.forEach(it => { const k = spCatName(it); (groups[k] = groups[k] || []).push(it); });
+  const keys = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length);
+  return keys.length < 2 ? rail('one', 'Listings', L) : keys.map((k, i) => rail('c' + i, k, groups[k])).join('');
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mkrail]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const t = b.closest('.mk-rail').querySelector('.mk-track'); t.scrollBy({ left: (+b.dataset.mkrail) * Math.max(240, t.clientWidth * 0.85), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, true);
+document.addEventListener('keydown', e => { const t = e.target; if (!t || !t.classList || !t.classList.contains('mk-track') || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+  e.preventDefault(); t.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * Math.max(240, t.clientWidth * 0.85), behavior: 'smooth' }); });
 function spItemCard(it, i) {   // Pass 158: Feed card shell
   const ph = spPhoto(it), mine = spMineItem(it), cat = spCatName(it); let a = null; try { a = lpOf(it); } catch (x) {}
   const body = (a && a.tagline) || spItemDesc(it);
@@ -15132,7 +15157,7 @@ function spMarketView() {
       action: `<button type="button" class="cb-act" data-spmpost="sell">${spSvg(SPI.plus, 15)}<span>Sell</span></button>`, wide: spWideCtl() })}${mkReviewBar()}`;
   if (!isMine) return `<div class="sp-view mkv-all">${head}
     ${spCountLine(L.length, 'listing', '', 'mk')}
-    <div class="sp-scroll"><div class="sp-rows sp-rows-mk">${L.length ? L.map(it => spItemCard(it, all.indexOf(it))).join('') : nfEmpty('market') || (all.length ? spEmpty('Nothing matches that', 'Try another search or category.', 'mk') : spEmpty('No listings yet', 'Be the first to sell something. Add a photo and a line about it, and it shows here after a quick check.', 'mk'))}</div></div></div>`;
+    <div class="sp-scroll"><div class="sp-rows sp-rows-mk mk-railwrap">${L.length ? mkRails(L, all) : nfEmpty('market') || (all.length ? spEmpty('Nothing matches that', 'Try another search or category.', 'mk') : spEmpty('No listings yet', 'Be the first to sell something. Add a photo and a line about it, and it shows here after a quick check.', 'mk'))}</div></div></div>`;
   const others = ulsSec({ hideEmpty: true, marketOnlyNotLive: true, items: mine });
   const loading = ULS.busy && ULS.items === null && !mine.live.length;
   const sec = (h, n, body) => n ? `<section class="mkv-sec" aria-labelledby="mkv-h-${h[0]}"><h2 class="mkv-h" id="mkv-h-${h[0]}">${esc(h)} <span class="num">${n}</span></h2>${body}</section>` : '';
@@ -19576,10 +19601,26 @@ const rsvMeta = e => ({ title: String(e.title || '').slice(0, 200), start: e.sta
 const rsvIsHostable = e => !!(e && e.mine && /^sp[0-9a-z]{6,16}$/.test(String(e.id)));
 async function rsvRpc(fn, args) {
   const sb = SITE();
-  if (sb) { const r = await sb.rpc(fn, args); if (r.error) throw r.error; return r.data; }
+  if (sb) { let r = await sb.rpc(fn, args);
+    if (r.error && /JWT|jwt expired|not_signed_in|401/i.test(String(r.error.message || r.error.code || '')) && await cvFresh(true)) r = await sb.rpc(fn, args);   // Pass 317: renew quietly, retry once
+    if (r.error) throw r.error; return r.data; }
   const res = await fetch('https://javznbuiujiywzavssiw.supabase.co/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: 'sb_publishable_DSOfwJHKa3wuzWqID9OA8g_7U5fsH1l', 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
   const data = await res.json().catch(() => null); if (!res.ok) throw (data || { message: 'HTTP ' + res.status }); return data;
 }
+// Pass 317 (Dec 11, 2026, Raj): members shouldn't sign in more than once. The short-lived access token can expire while a phone
+// sleeps; renew it when Caravan comes back to the screen (and before giving up on a request), using the saved session or the
+// kept copy (/api/session-keep). Returns true when a fresh session is in place.
+async function cvFresh(force) {
+  const sb = SITE(); if (!sb || !S.loggedIn) return false;
+  try { const r = await sb.auth.getSession(); let ses = r && r.data && r.data.session;
+    if (ses && !force && (ses.expires_at || 0) * 1000 - Date.now() > 120e3) return true;
+    if (ses) { const x = await sb.auth.refreshSession(); if (x && x.data && x.data.session) return true; }
+    if (window.CARAVAN_KEEP) { const kp = await window.CARAVAN_KEEP.restore(); if (kp && kp.access_token) { const r2 = await sb.auth.setSession({ access_token: kp.access_token, refresh_token: kp.refresh_token }); return !!(r2 && r2.data && r2.data.session); } }
+  } catch (x) {}
+  return false;
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cvFresh(false); });
+addEventListener('online', () => cvFresh(false));
 const rsvMissing = x => /could not find the function|PGRST202|schema cache|404/i.test(String((x && (x.message || x.code)) || x));
 function rsvWant(id) {   // counts + my status for cards on screen, batched
   if (!id || RSV.srv === false || id in RSV.ev || RSV.q.has(id)) return;
@@ -19948,6 +19989,7 @@ function cevOthers() {
     const e = r.event;
     return { id: e.id, title: e.title, start: e.start, end: e.end || null, venue: e.venue || '', desc: e.desc || '', school: r.school || '', host: e.host_org || r.host || 'A Caravan member',
       free: e.free !== false, price: +e.price || 0, capacity: e.capacity || null, cat: e.cat || '', fmt: e.fmt || '', address: e.address || '', online: e.fmt === 'virtual', online_url: e.online_url || '', url: e.reg_url || '', host_org: e.host_org || '',
+      audience: e.audience || '', forComm: e.community || '', langs: Array.isArray(e.langs) ? e.langs : [], ages: e.ages || '',   // Pass 317
       community: true, _r: 'all', mine: !!r.mine, cev: r.mine ? { status: r.status, reason: r.reason, sid: r.sid } : null };
   });
 }
@@ -19972,11 +20014,12 @@ function cevHostLine(e) {
 }
 async function cevPublish(rec, quiet) {
   if (!rec) return;
-  if (!rsvSigned()) { if (quiet === 'post') toast('Event saved on this device only. Log in with your school email to publish it to Caravan.', 6000); else if (!quiet) rsvLogin(); return; }   // Pass 163
+  if (!rsvSigned()) { if (quiet === 'post') toast('Event saved on this device only. Log in to publish it to Caravan.', 6000); else if (!quiet) rsvLogin(); return; }   // Pass 163
   CEV.pub[rec.id] = Object.assign({}, CEV.pub[rec.id], { busy: true }); rsvPaint();
   try {
     const r = await rsvRpc('community_event_publish', { p_event: { id: rec.id, title: rec.title, start: rec.start, end: rec.end || null, venue: rec.venue || '', desc: rec.desc || '',
-      cat: rec.cat || '', fmt: rec.fmt || '', address: rec.address || '', online_url: rec.online_url || '', free: rec.free !== false, price: rec.price || 0, capacity: rec.capacity || null, reg_url: rec.url || '', host_org: rec.host_org || '' } });   // Pass 227
+      cat: rec.cat || '', fmt: rec.fmt || '', address: rec.address || '', online_url: rec.online_url || '', free: rec.free !== false, price: rec.price || 0, capacity: rec.capacity || null, reg_url: rec.url || '', host_org: rec.host_org || '',
+      audience: rec.audience || 'everyone', community: rec.community || '', langs: rec.langs || [], ages: rec.ages || 'all' } });   // Pass 227 · Pass 317: who it's for, languages, ages
     CEV.pub[rec.id] = { status: 'pending', sid: r && r.sid };
     try { const sb = SITE(); if (sb && sb.functions && r && r.sid) sb.functions.invoke('event-review', { body: { action: 'notify', sid: r.sid } }).catch(() => {}); } catch (x) {}
     toast('Sent for review. It goes live on Caravan once the team approves it, usually within a day.');
@@ -21638,6 +21681,9 @@ function eviFacts(e) {   // the compact logistics list
     ${row('where', 'Where', esc(where) + (e.address && where.indexOf(e.address) < 0 ? '<br>' + esc(e.address) : '') + map)}
     ${row('host', 'Host', esc(e.host || e.host_org || e.school || 'Listed on the host’s page') + ` <span class="evi-src">· via ${esc(ev3SrcName(e))}</span>` + (ext ? ` · <a class="ev3-link" href="${esc(e.url)}" target="_blank" rel="noopener">Original page ↗</a>` : ''))}
     ${row('price', 'Cost', esc(price) + (price === 'Ticketed' || price === 'See host' ? ' · see the host’s page' : ''))}
+    ${e.audience && e.audience !== 'everyone' ? row('for', 'Who it’s for', esc(e.audience === 'students' ? 'Students' : e.forComm || 'A community')) : ''}
+    ${(e.langs || []).length ? row('langs', 'Languages', esc(e.langs.join(', '))) : ''}
+    ${e.ages && e.ages !== 'all' ? row('ages', 'Ages', esc(e.ages + '+')) : ''}
     ${row('going', 'Attendance', esc(eviCount(e)))}</dl>`;
 }
 function eviMore(e, st, regIn) {   // collapsible secondary depth

@@ -206,9 +206,25 @@ def _community_clean(evs):
     return out
 
 
-def _pick(L, cap, reserve):
+def _pick(L, cap, reserve, per_day=None):
+    # Dec 11, 2026 (Raj): spread the picks over the coming weeks instead of keeping only the first `cap` by start time
+    # (a busy city filled 60 slots with one or two days, which then expired). Community events keep their reserve.
     com = [e for e in L if e['source'] in COMMUNITY][:reserve]
-    rest = [e for e in L if e['source'] not in COMMUNITY][:cap - len(com)]
+    others = [e for e in L if e['source'] not in COMMUNITY]
+    room = cap - len(com)
+    if not per_day:
+        rest = others[:room]
+    else:
+        by_day = defaultdict(list)
+        for e in others:
+            by_day[(e['start'] or '')[:10]].append(e)
+        rest, left = [], []
+        for day in sorted(by_day):
+            rest += by_day[day][:per_day]
+            left += by_day[day][per_day:]
+        rest = sorted(rest, key=lambda e: _utc(e['start']))[:room]
+        if len(rest) < room:
+            rest += sorted(left, key=lambda e: _utc(e['start']))[:room - len(rest)]
     return sorted(com + rest, key=lambda e: _utc(e['start']))
 
 
@@ -231,12 +247,12 @@ def write_prototype(events, report):
         # "all" = events not tied to one culture ("Open to all" in the app)
         open_all = [e for e in evs if not e['regions']]
         n = {'all': len(open_all)}
-        ev = {'all': [slim(e) for e in _pick(open_all, 60, 12)]}
+        ev = {'all': [slim(e) for e in _pick(open_all, 90, 12, per_day=5)]}
         for r in N.TARGET_REGIONS:
             rs = [e for e in evs if r in e['regions']]
             if rs:
                 n[r] = len(rs)
-                ev[r] = [slim(e) for e in _pick(rs, 20, 8)]
+                ev[r] = [slim(e) for e in _pick(rs, 30, 8, per_day=3)]
         cities[city] = {'ll': ll, 'n': n, 'ev': ev}
     out = {
         'generated': report['generated'],

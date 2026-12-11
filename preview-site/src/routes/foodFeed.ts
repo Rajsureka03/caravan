@@ -63,6 +63,12 @@ export const CUISINE_LABEL: Record<string, string> = Object.fromEntries(CUISINE.
 const clean = (s: unknown, n: number) => String(s ?? '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const xmlText = (s: string) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").trim();
 const isoDur = (s: string) => { const m = /P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(s || ''); return m ? (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0) : null; };
+// Dec 11, 2026 (Raj): Food › Videos is about eating in the US. A video set abroad (named country/city or a non-US flag) is
+// dropped unless it also names a US place (e.g. "Taiwanese food in Queens"). Cuisine words (Indian, Thai) are not places.
+const ABROAD = /\b(india|pakistan|bangladesh|nepal|sri lanka|taiwan|japan|south korea|korea|china|thailand|vietnam|philippines|indonesia|malaysia|singapore|hong kong|mexico city|oaxaca|cdmx|jamaica|st\.? lucia|saint lucia|trinidad|barbados|bahamas|cuba|puerto vallarta|cancun|colombia|peru|brazil|argentina|italy|france|spain|portugal|greece|turkey|t\u00fcrkiye|england|london|paris|rome|istanbul|tokyo|osaka|seoul|busan|bangkok|taipei|hanoi|saigon|ho chi minh|manila|bali|delhi|mumbai|lucknow|kolkata|chennai|hyderabad, india|lahore|karachi|dhaka|dubai|abu dhabi|cairo|lagos|accra|nairobi|addis ababa|morocco|marrakech|lebanon|beirut|israel|jerusalem|kingston|london|toronto|vancouver|montreal|sydney|melbourne|uk\b|u\.k\.)\b/i;
+const US_PLACE = /\b(usa|u\.s\.a?|united states|america|american|new york|nyc|brooklyn|queens|bronx|manhattan|new jersey|los angeles|la\b|san francisco|bay area|oakland|san jose|seattle|portland|chicago|boston|cambridge|philadelphia|philly|washington,? dc|d\.c\.|atlanta|duluth|doraville|houston|dallas|austin|san antonio|miami|orlando|tampa|denver|phoenix|las vegas|detroit|minneapolis|nashville|charlotte|raleigh|pittsburgh|baltimore|columbus|cleveland|st\.? louis|kansas city|salt lake|san diego|sacramento|new orleans|madison|ann arbor|providence|buford highway|texas|california|florida|georgia, usa|illinois|michigan|ohio|virginia|carolina|massachusetts|arizona|colorado|washington state|jersey|hawaii|honolulu)\b/i;
+const FLAG_ABROAD = /(?!\u{1F1FA}\u{1F1F8})[\u{1F1E6}-\u{1F1FF}]{2}/u;
+export function abroad(text: string): boolean { return (ABROAD.test(text) || FLAG_ABROAD.test(text)) && !US_PLACE.test(text.replace(/[\u{1F1E6}-\u{1F1FF}]/gu, ' ')); }
 const capsRatio = (t: string) => { const L = t.replace(/[^A-Za-z]/g, ''); return L.length < 8 ? 0 : L.replace(/[^A-Z]/g, '').length / L.length; };
 const list = (s?: string | null) => String(s || '').split(/[,\s]+/).map(x => x.trim()).filter(Boolean);
 async function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> { let t: any; try { return await Promise.race([p, new Promise<T>((_, j) => { t = setTimeout(() => j(new Error('timeout')), ms); })]); } finally { clearTimeout(t); } }
@@ -113,6 +119,7 @@ function ytItem(o: { id: string; title: string; creator: string; creatorId: stri
   const title = clean(o.title, 200), desc = clean(o.desc, 1500);
   if (!title || RX.bait.test(title) || (o.source === 'youtube-api' && capsRatio(title) > 0.6)) return null;
   if (o.source !== 'seed' && !RX.food.test(`${title} ${desc.slice(0, 300)}`)) return null;
+  if (o.source !== 'seed' && o.source !== 'team-pick' && abroad(`${title} ${desc.slice(0, 200)}`)) return null;   // US-first
   const stream = classify(title, desc, o.hint) || (o.source === 'youtube-rss' || o.source === 'seed' ? 'cultural_spot' : null); if (!stream) return null;   // vetted food channels: places & food culture by default
   const age = o.publishedAt ? (Date.now() - Date.parse(o.publishedAt)) / 864e5 : null;
   if (age != null && age > MAX_AGE_DAYS[stream] && o.source !== 'seed') return null;   // an expired limited-time drop isn't news

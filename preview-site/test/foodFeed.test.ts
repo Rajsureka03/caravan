@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { verifyTags, classify, handleFoodFeed } from '../src/routes/foodFeed';
+import { verifyTags, classify, handleFoodFeed, abroad } from '../src/routes/foodFeed';
 const keys = (t: { key: string }[]) => t.map(x => x.key).sort();
 
 describe('food feed tags are confirmation-only', () => {
@@ -48,5 +48,17 @@ describe('handler', () => {
     const j: any = await r.json();
     expect(j.items.length).toBeGreaterThan(0); expect(j.items[0].confirmedTags.some((t: any) => t.key === 'halal')).toBe(true);
     expect(j.items.every((i: any) => !/pexels|unsplash/.test(i.thumbnail.url))).toBe(true);
+  });
+});
+
+describe('US-first', () => {
+  it('drops videos set abroad unless a US place is named', () => {
+    expect(abroad("I Found Caribbean Food Paradise in St. Lucia!! 🇱🇨")).toBe(true);
+    expect(abroad("$5 DUMPLING BUFFET! I Traveled 2 HOURS for Taiwan's ONLY All You Can Eat")).toBe(true);
+    expect(abroad('Must Try Food In Georgia As Vegetarian 🌱🇬🇪')).toBe(true);
+    expect(abroad('Best Taiwanese food in Queens')).toBe(false);
+    expect(abroad('Indian food tour of Atlanta')).toBe(false);
+    expect(abroad('Top 10 must-try restaurants on Buford Highway')).toBe(false);
+    expect(abroad('Halal food cart in NYC 🇺🇸')).toBe(false);
   });
 });

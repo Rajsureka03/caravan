@@ -1260,3 +1260,13 @@ Raj chose: Food page › Videos tab (Feed › Food & comforts links to it) · di
 - Team-tag file: put JSON in R2 caravan-shares at ffeed/team-tags.json to confirm halal/veg for a channel or post.
 - Fix (Pass 316b): vetted-channel RSS videos default to cultural_spot when no stream words (were dropped); API titles >60% caps dropped.
 - Pass 316c: vetted channels read via the official uploads playlist (1 unit each; channel RSS refuses Cloudflare) when YOUTUBE_API_KEY is set; city search cached 12 h in R2 even on refresh (refresh=1 had re-spent 300 units each). verifyTags tightened after a live spot-check: diet only from the title or whole-place phrases in the description ("100% halal", "vegetarian restaurant"); link/promo/chapter lines ignored; "$10.5 Million" never a price. Tests 54/54 (+1 live-false-positive test). test/zz_rss|zz_live.test.ts are manual (it.skip).
+- Pass 316d (Dec 11): Food › Videos is US-first: abroad() drops vetted/search videos that name a non-US country/city or show a non-US flag, unless a US place is also named (team picks + saved picks exempt). Tests 55/55. Removed the _to_delete folders and the manual zz_*.test.ts files (Raj approved deletion). GOOGLE_PLACES_KEY / TRIPADVISOR_KEY still not set on the live worker (venue-cards answers 503 not_configured).
+
+## Pass 317 (2026-12-11) — sign-in, language, buttons, event fields, events volume, Market rails
+- Stay signed in: cvFresh() refreshes/restores the session on tab focus + online; rsvRpc retries once after refresh on JWT/401.
+- Read language defaults to "any" (posts shown as written); "Any language (as posted)" option.
+- Auth/tour buttons: primary white w/ dark text, back/secondary outlined light (redesign/99…140-auth-buttons.css).
+- Post an event: Who it is for (everyone/students/community + name), languages (≤5), ages (all/18+/21+; night ⇒ 21+). Shown in event Details. Needs sql/317_event_fields_any_email.sql (also lets any confirmed email publish).
+- Events: collect.py _pick spreads by day (all 90 @5/day, regions 30 @3/day). events.json rebuilt from cache → Atlanta 90 upcoming (Dec 11–Jan 1).
+- Market: per-category horizontal rails (scroll-snap, arrows ≥641px, swipe on phone).
+- External RSVP verification flow already existed (verifyExternalRsvp, 5 states).

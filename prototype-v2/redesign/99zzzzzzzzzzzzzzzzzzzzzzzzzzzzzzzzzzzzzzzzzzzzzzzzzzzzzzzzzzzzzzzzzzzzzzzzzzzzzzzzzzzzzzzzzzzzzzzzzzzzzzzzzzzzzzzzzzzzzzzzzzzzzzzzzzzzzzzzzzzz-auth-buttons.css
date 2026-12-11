@@ -1,0 +1,28 @@
+/* Pass 317 (Dec 11, 2026, Raj): sign-up / log-in / pre-login tour buttons were too dark.
+   Primary = bright white pill with near-black text (and its inner text no longer forced white = invisible);
+   Back / secondary = clear light outline with white text, readable on the dark sign-up screens. */
+html body :is(.sj-go, #ac-go, [data-authcta], .plt-next):not(#_a):not(#_b):not(#_c){background:#FFFFFF!important;color:#0B0B0D!important;border:1px solid #FFFFFF!important;font-weight:700!important;box-shadow:0 2px 10px rgba(255,255,255,.14)!important;opacity:1!important}
+html body :is(.sj-go, #ac-go, [data-authcta], .plt-next):not(#_a):not(#_b):not(#_c) *{color:#0B0B0D!important}
+html body :is(.sj-go, #ac-go, [data-authcta], .plt-next):not(#_a):not(#_b):not(#_c):hover{background:#F4F4F5!important}
+html body :is(.sj-go, #ac-go):disabled:not(#_a):not(#_b):not(#_c){opacity:.85!important}
+html body :is(.sj-go, #ac-go) .sj-spin:not(#_a):not(#_b):not(#_c){border-color:rgba(0,0,0,.2)!important;border-top-color:#0B0B0D!important}
+html body :is(.plt-back, .plt-skip, .sj-back, #plt button.plt-back, .sj2 a.btn.ghost, .sj2 button.btn.ghost):not(#_a):not(#_b):not(#_c){background:rgba(255,255,255,.06)!important;color:#FFFFFF!important;border:1px solid #D4D4D8!important;font-weight:600!important;opacity:1!important}
+html body :is(.plt-back, .plt-skip, .sj-back, .sj2 a.btn.ghost, .sj2 button.btn.ghost):not(#_a):not(#_b):not(#_c):hover{background:rgba(255,255,255,.14)!important}
+/* in-app tour (light pages): Next = solid ink, Back = white with a clear border, both full contrast */
+html body .tg-card [data-tgnext]:not(#_a):not(#_b){background:#111111!important;color:#FFFFFF!important;border:1px solid #111111!important}
+html body .tg-card [data-tgprev]:not(#_a):not(#_b){background:#FFFFFF!important;color:#111111!important;border:1px solid #A1A1AA!important}
+
+/* Pass 317 — Market rows scroll left to right */
+html body .sp .sp-rows.sp-rows-mk.mk-railwrap:not(#_a):not(#_b){display:block!important;grid-template-columns:none!important}
+html body .mk-rail:not(#_a){margin:0 0 22px}
+html body .mk-railh:not(#_a){display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+html body .mk-railh h3:not(#_a):not(#_b){margin:0;font-size:1.0625rem;font-weight:700;color:#111111}
+html body .mk-railh h3 .num:not(#_a){color:#6B7280;font-weight:500;font-size:.875rem;margin-left:4px}
+html body .mk-arr:not(#_a){display:flex;gap:8px}
+html body .mk-ar:not(#_a):not(#_b){display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:999px;background:#F4F4F5;color:#111111;cursor:pointer}
+html body .mk-ar:hover:not(#_a){background:#E4E4E7}
+html body .mk-track:not(#_a):not(#_b){display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-left:2px;padding:2px 2px 12px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-x pan-y}
+html body .mk-track:focus-visible:not(#_a){outline:2px solid #111111;outline-offset:4px;border-radius:12px}
+html body .mk-cell:not(#_a):not(#_b){flex:0 0 min(330px,82vw);scroll-snap-align:start;display:flex}
+html body .mk-cell > .fc:not(#_a):not(#_b){width:100%;margin:0}
+@media (max-width:640px){html body .mk-arr:not(#_a){display:none}}
