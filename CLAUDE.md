@@ -1198,3 +1198,11 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 ## Passes 292–293 (`redesign/99z{132}-lists.css`)
 - 292: `.sp-rows` on Food is a 2-col grid → `.dfd.fnf{grid-column:1/-1}` so FNF uses full width (dfd-grid goes 3-up ≥1024).
 - 293: `aside.mpanel ul.mppl > li.msw` and its button lose border/bg/shadow; separators via box-shadow, hover #F3F4F6.
+
+## Pass 310 — Events monochrome (2026-12-11)
+- New `prototype-v2/redesign/99z×137-events-mono.css`, scoped to .ev3 / .evd / .evi-d / .ea-sheet.
+- All .evi-pill variants (v-n, v-fm, v-at, v-free, v-st-*) → #F4F4F5 fill, #18181B text/icons. Removed mint (Free), indigo (via Meetup), and green/amber/red status tints.
+- RSVP: .ev3-reg/.evi-regin cream #FAF8F5 → #FAFAFA + #E5E7EB; .xr-box confirmed/self/action (green/blue/amber) → white + #E5E7EB.
+- Links (.sp-link.sub, .evi-gcal, Map, Original page) blue → #111 underlined. Primary CTAs #111 / white; secondary white + #D4D4D8.
+- Spotlight .ev3-spot/.ev3-spotbar dark slab → #F4F4F5 with inset #111 rule. .ev3-ok green → #111.
+- Checks: tchroma 0 saturated colours (list + 2 panes, 390/1280); tqa 33/33 clean; tclick events 390/1280 DONE 0; t276/t277 ok.

@@ -17967,6 +17967,59 @@ html body .dfd.fnf .fnf-open.open:not(#_fm){background:#0B7A3E;color:#fff}
 html body .dfd.fnf .fnf-open.shut:not(#_fm){background:#fff;color:#191919}
 html body .dfd.fnf .fnf-open .fnf-open-t:not(#_fm){font-weight:600;opacity:.92}
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-events-mono.css */
+/* Pass 310 — Events monochrome. Black / white / gray only, scoped to Events
+   (list .ev3, detail .evi-d / .evd drawer, RSVP sheet .ea-sheet). */
+:root{--evm-ink:#111111;--evm-body:#1F2937;--evm-body2:#374151;--evm-lab:#6B7280;--evm-pill:#F4F4F5;--evm-pillt:#18181B;--evm-line:#E5E7EB;--evm-soft:#FAFAFA}
+
+/* Titles, body, labels */
+html body :is(.ev3,.evd,.evi-d) :is(h1,h2,.evi-n,.jb3-h1,.jb3-title,.evd-title):not(#_m):not(#_n):not(#_o){color:var(--evm-ink)!important}
+html body :is(.ev3,.evd,.evi-d) :is(.evi-dl dd,.evi-kv dd,.evi-sum,.jb3-jd p):not(#_m):not(#_n):not(#_o){color:var(--evm-body)!important}
+html body :is(.ev3,.evd,.evi-d) :is(.evi-dl dt,.evi-kv dt,.evi-src,.evi-fine,.evd-kick,.jb3-sec>h3):not(#_m):not(#_n):not(#_o){color:var(--evm-lab)!important}
+
+/* Every pill: one neutral gray chip, no pastel, no colored icon */
+html body .evi-pill:not(.v-more):not(#_m):not(#_n):not(#_o),
+html body .evi-pill:is(.v-n,.v-fm,.v-at,.v-free,.v-st-ok,.v-st-warn,.v-st-bad,.v-st-muted):not(#_m):not(#_n):not(#_o){background:var(--evm-pill)!important;border:1px solid var(--evm-pill)!important;color:var(--evm-pillt)!important;border-radius:999px!important;white-space:normal}
+html body .evi-pill:not(#_m):not(#_n):not(#_o) :is(svg,b,span,i){color:var(--evm-pillt)!important}
+html body .evi-pill:not(#_m):not(#_n):not(#_o)::before{background:var(--evm-pillt)!important}
+html body .evi-pill.v-more:not(#_m):not(#_n):not(#_o) button{background:#FFFFFF!important;border:1px solid var(--evm-line)!important;color:var(--evm-pillt)!important}
+html body :is(.ev3,.evd,.evi-d) .ev3-ok:not(#_m):not(#_n):not(#_o){color:var(--evm-ink)!important}
+html body :is(.ev3,.evd,.evi-d) :is(.evi-why,.evi-ended,.evi-end):not(#_m):not(#_n):not(#_o),
+html body :is(.ev3,.evd,.evi-d) :is(.evi-why,.evi-ended,.evi-end):not(#_m):not(#_n):not(#_o) svg{color:var(--evm-lab)!important}
+
+/* Registration / RSVP card: white-gray, not cream or tinted */
+html body .sp .jb3 :is(.ev3-reg,.evi-regin,.evi-reg):not(#_m):not(#_n):not(#_o),
+html body :is(.evd,.evi-d) :is(.ev3-reg,.evi-regin,.evi-reg):not(#_m):not(#_n):not(#_o){background:var(--evm-soft)!important;border:1px solid var(--evm-line)!important}
+html body :is(.ev3,.evd,.evi-d,.ea-sheet) .xr-box:not(#_m):not(#_n):not(#_o),
+html body :is(.ev3,.evd,.evi-d,.ea-sheet) .xr-box:is(.xr-confirmed,.xr-action,.xr-none,.self):not(#_m):not(#_n):not(#_o){background:#FFFFFF!important;border:1px solid var(--evm-line)!important;color:var(--evm-body)!important}
+html body :is(.ev3,.evd,.evi-d,.ea-sheet) :is(.xr-note,.xr-badge,.rsv-note,.rsv-kick):not(#_m):not(#_n):not(#_o){background:var(--evm-pill)!important;color:var(--evm-pillt)!important;border-color:var(--evm-line)!important}
+html body :is(.ev3,.evd,.evi-d,.ea-sheet) :is(.xr-box .xr-st b,.xr-yes):not(#_m):not(#_n):not(#_o){color:var(--evm-ink)!important}
+
+/* Inline links: charcoal + underline, never blue */
+html body :is(.ev3,.evd,.evi-d,.ea-sheet) :is(.sp-link,.sp-link.sub,.evi-gcal,.ev3-link,.evi-kv dd a,.evi-dl dd a,.evi-src a,.xr-box a:not(.sp-cta):not(.jb3-cta):not([data-evdreg])):not(#_m):not(#_n):not(#_o){color:var(--evm-ink)!important;text-decoration:underline!important;text-underline-offset:3px;text-decoration-thickness:1px}
+html body :is(.ev3,.evd,.evi-d,.ea-sheet) :is(.sp-link,.evi-gcal,.ev3-link):not(#_m):not(#_n):not(#_o) svg{color:currentColor!important}
+
+/* Primary = solid #111, secondary = white + gray border */
+html body :is(.ev3,.evd,.evi-d) :is(.jb3-cta:not(.sec),[data-evdreg],.ev3-qb.pri,.sp-cta):not(#_m):not(#_n):not(#_o){background:#111111!important;border-color:#111111!important;color:#FFFFFF!important;min-height:44px;text-decoration:none!important}
+html body :is(.ev3,.evd,.evi-d) :is(.jb3-cta:not(.sec),[data-evdreg],.ev3-qb.pri,.sp-cta):not(#_m):not(#_n):not(#_o) *{color:#FFFFFF!important}
+html body :is(.ev3,.evd,.evi-d) :is(.jb3-cta:not(.sec),[data-evdreg],.ev3-qb.pri,.sp-cta):not(#_m):not(#_n):not(#_o):hover{background:#27272A!important}
+html body :is(.ev3,.evd,.evi-d) :is(.evi-cal,.jb3-cta.sec,.sp-sec):not(#_m):not(#_n):not(#_o){background:#FFFFFF!important;border:1px solid #D4D4D8!important;color:var(--evm-ink)!important;min-height:44px}
+
+/* Spotlight (quick-action focus): light gray + ink rule instead of dark slab */
+html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n){background:var(--evm-pill)!important;color:var(--evm-ink)!important;box-shadow:inset 3px 0 0 #111111!important}
+html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n) :is(h3,dt,small,.jb3-dim,.xr-help,.ev3-help,.mono){color:var(--evm-lab)!important}
+html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n) :is(dd,p,b,span,li,label){color:var(--evm-body)!important}
+html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n) :is(a,.ev3-link,.sp-link){color:var(--evm-ink)!important}
+html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n) .xr-box{background:#FFFFFF!important;border-color:var(--evm-line)!important;color:var(--evm-body)!important}
+html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n) .xr-note{background:#FFFFFF!important;color:var(--evm-pillt)!important}
+html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n) :is(.sp-cta,.jb3-cta:not(.sec)){background:#111111!important;color:#FFFFFF!important;border-color:#111111!important}
+html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n) :is(.sp-cta,.jb3-cta:not(.sec)) *{color:#FFFFFF!important}
+html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n) :is(.sp-sec,.jb3-cta.sec,button.jb3-bm){background:#FFFFFF!important;color:var(--evm-ink)!important;border:1px solid #D4D4D8!important}
+html body .ev3 .ev3-spotbar:not(#_m):not(#_n):not(#_o){background:var(--evm-pill)!important;color:var(--evm-body)!important;border-bottom:1px solid var(--evm-line)}
+html body .ev3 .ev3-spotbar:not(#_m):not(#_n):not(#_o) :is(b,span){color:var(--evm-ink)!important}
+html body .ev3 .ev3-spotbar:not(#_m):not(#_n):not(#_o) .ev3-link{color:var(--evm-ink)!important;text-decoration:underline!important}
+
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
