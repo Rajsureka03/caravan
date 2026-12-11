@@ -10884,23 +10884,33 @@ async function fxLiveLoad() {
 }
 function fxCurated() { const v = fxpGet(), have = new Set(FXC.yt.map(x => x.id)); return FXC.yt.concat(FXC.live.filter(x => !have.has(x.id))).filter(x => !v.h['yt:' + x.channel_id]).map(x => Object.assign({ _yt: true, at: Date.parse(x.published_at || 0) }, x))
   .sort((a, b) => ((v.a['yt:' + b.channel_id] || 0) * 2 + (v.t['yt-' + b.topic] || 0)) - ((v.a['yt:' + a.channel_id] || 0) * 2 + (v.t['yt-' + a.topic] || 0)) || b.at - a.at); }
+// Pass 318 (Dec 11, 2026, Raj): Feed videos and posts play inside Caravan; nothing sends the user to YouTube or Instagram.
+function fxYtVid(x) { const m = String(x.embed || '').match(/\/embed\/([\w-]{11})/) || String(x.url || '').match(/(?:[?&]v=|youtu\.be\/|\/shorts\/|\/embed\/)([\w-]{11})/) || String(x.id || '').match(/^yt:([\w-]{11})$/); return m ? m[1] : ''; }
+function fxIgEmbed(x) { if (/^https:\/\/www\.instagram\.com\/.+\/embed/.test(x.embed || '')) return x.embed; const m = String(x.url || '').match(/^https:\/\/www\.instagram\.com\/(p|reel|tv)\/([\w-]+)/); return m ? 'https://www.instagram.com/' + m[1] + '/' + m[2] + '/embed/captioned/' : ''; }
+function fxStopPlayers(keep) { document.querySelectorAll('.fx-yt-live').forEach(f => { if (f === keep) return; const o = f.dataset.orig; if (o) f.outerHTML = o; }); }
 function fxIgCard(x) {   // Pass 315: an Instagram post, credited to its account; Instagram's own embed loads only when tapped
   const h = String(x.channel || '').replace(/^@/, ''), when = x.published_at ? new Date(x.published_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
   const kick = x.origin === 'seed' ? 'Saved pick' : x.origin === 'team-pick' ? 'Picked by Caravan' : 'From Instagram';
   const art = x.thumb ? `<img src="${esc(x.thumb)}" alt="Instagram post by @${esc(h)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : `<span class="fx-ig-ph" data-missing="image">${spSvg('camera', 22)}<span>Tap to view the post</span></span>`;
   return `<article class="fx-card fx-yt fx-ig" aria-label="Instagram post by @${esc(h)}: ${esc(x.title)}"><div class="fx-cu-h"><span class="fx-cu-k ig">${spSvg('camera', 13)}${esc(kick)}</span><button type="button" class="fx-a fx-tune" data-fxtune="${esc(x.id)}" aria-label="Tune your feed">${spSvg('more-horizontal', 18)}</button></div>
-    ${x.embed ? `<button type="button" class="fx-ig-a" data-fxig="${esc(x.embed)}" aria-label="View @${esc(h)}’s post here">${art}</button>` : `<a class="fx-ig-a" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${art}</a>`}
-    <b class="fx-cu-t">${esc(x.title)}</b><a class="fx-cu-s" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">@${esc(h)} on Instagram${when ? ' · ' + esc(when) : ''} ↗</a></article>`;
+    ${fxIgEmbed(x) ? `<button type="button" class="fx-ig-a" data-fxig="${esc(fxIgEmbed(x))}" aria-label="Play @${esc(h)}’s post here">${art}</button>` : `<span class="fx-ig-a">${art}</span>`}
+    <b class="fx-cu-t">${esc(x.title)}</b><span class="fx-cu-s">@${esc(h)} on Instagram${when ? ' · ' + esc(when) : ''}</span></article>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fxig]'); if (!b) return; e.preventDefault();
   const u = b.dataset.fxig; if (!/^https:\/\/www\.instagram\.com\//.test(u)) return;
-  b.outerHTML = `<iframe class="fx-ig-embed" src="${esc(u)}" title="Instagram post" loading="lazy" allow="encrypted-media; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>`; }, true);
+  fxStopPlayers(); b.outerHTML = `<iframe class="fx-ig-embed fx-yt-live" data-orig="${esc(b.outerHTML)}" src="${esc(u)}" title="Instagram post" allow="autoplay; encrypted-media; clipboard-write; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; }, true);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fxyt]'); if (!b) return; e.preventDefault();
+  const id = b.dataset.fxyt; if (!/^[\w-]{11}$/.test(id)) return; fxStopPlayers(); const th = b.querySelector('.fx-yt-th'); if (!th) return;
+  const src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&fs=1';
+  const box = document.createElement('div'); box.className = 'fx-yt-a fx-yt-on fx-yt-live'; box.dataset.orig = b.outerHTML;
+  box.innerHTML = `<span class="fx-yt-th"><iframe src="${src}" title="${esc(b.getAttribute('aria-label') || 'YouTube video')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></span>`;
+  const t = b.querySelector('.fx-cu-t'), c = b.querySelector('.fx-cu-s'); if (t) box.append(t); if (c) box.append(c); b.replaceWith(box); }, true);
 function fxYtCard(x) {
   if (x.platform === 'instagram') return fxIgCard(x);
   const sh = x.kind === 'short_video', v = fxpGet(), why = x.origin === 'seed' ? 'Saved pick' + (x.topic ? ' · ' + x.topic : '') : v.a['yt:' + x.channel_id] ? 'You asked for more from ' + x.channel : v.t['yt-' + x.topic] ? 'More like videos you liked · ' + x.topic : 'Picked for students · ' + (x.topic || 'YouTube');
   return `<article class="fx-card fx-yt${sh ? ' sh' : ''}" aria-label="${sh ? 'YouTube Short' : 'YouTube video'}: ${esc(x.title)}"><div class="fx-cu-h"><span class="fx-cu-k yt">${spSvg('play', 13)}${esc(why)}</span><button type="button" class="fx-a fx-tune" data-fxtune="${esc(x.id)}" aria-label="Tune your feed">${spSvg('more-horizontal', 18)}</button></div>
-    <a class="fx-yt-a" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${x.thumb ? `<span class="fx-yt-th"><img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="fx-yt-pl" aria-hidden="true">${spSvg('play', 20)}</span>${sh ? '<span class="fx-yt-b">Short</span>' : ''}</span>` : ''}
-    <b class="fx-cu-t">${esc(x.title)}</b><span class="fx-cu-s">${esc(x.channel || 'YouTube')} · on YouTube ↗</span></a></article>`;
+    <${fxYtVid(x) ? `button type="button" data-fxyt="${esc(fxYtVid(x))}" aria-label="Play ${esc(x.title)}"` : 'div'} class="fx-yt-a">${x.thumb ? `<span class="fx-yt-th"><img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="fx-yt-pl" aria-hidden="true">${spSvg('play', 20)}</span>${sh ? '<span class="fx-yt-b">Short</span>' : ''}</span>` : ''}
+    <b class="fx-cu-t">${esc(x.title)}</b><span class="fx-cu-s">${esc(x.channel || 'YouTube')} · on YouTube</span></${fxYtVid(x) ? 'button' : 'div'}></article>`;
 }
 const fxClub = p => (p && p.uid && FXC.clubs[p.uid]) || '';
 // Profile › Post as a club (Pass 259): request → the Caravan team verifies → posts show "From campus clubs · Name"
@@ -12480,8 +12490,144 @@ document.addEventListener('click', e => {
   if (b.hasAttribute('data-cbhistx')) { CB.hist = null; cbRender('[data-cbhist]'); return; }
   if (b.dataset.cbthread) cbLoadThread(b.dataset.cbthread);
 });
+// ===== Pass 319 (Dec 11, 2026, Raj): app-switch transitions (Cluely/Greptile-style), vanilla port of app-transitions/*.tsx =====
+// Tabs/dock → Scout handshake (two-step check pill that folds into the page title). A card that leads into another page →
+// Graph thread (1.5px Bezier from the card to the new page's title). Cmd/Ctrl+K quick switcher → Ghost lens (a dark HUD pill
+// that opens into the page). Transform/opacity/clip-path only; 260–300ms (Playful), 100ms (Instant), 120ms fade when the
+// system asks for reduced motion. One run at a time: a new switch removes the old layer, so rapid taps never stack.
+var CVT = { pend: null, run: 0, layer: null, next: null, qs: null };
+function cvtMode() { try { return localStorage.getItem('cvMotion') === 'instant' ? 'instant' : 'playful'; } catch (x) { return 'playful'; } }
+function cvtSetMode(m) { try { localStorage.setItem('cvMotion', m === 'instant' ? 'instant' : 'playful'); } catch (x) {} }
+const CVT_EASE = 'cubic-bezier(.22,1,.36,1)', CVT_SNAP = 'cubic-bezier(.32,.72,0,1)';
+const CVT_NAMES = { feed: 'Feed', events: 'Events', jobs: 'Jobs', market: 'Market', food: 'Food & Nightlife', connect: 'Connect', messages: 'Messages', profile: 'Profile' };
+function cvtCarry() {   // what the move carries: your campus (or city) and the part of the day
+  let place = ''; try { place = (S.uni && S.uni[0] && S.uni[0].n) || (area() && area().n) || ''; } catch (x) {}
+  const h = new Date().getHours(), when = h >= 17 || h < 4 ? 'Tonight' : 'Today';
+  return place ? place + ' · ' + when : when;
+}
+function cvtCardOf(t) {
+  const c = t.closest && t.closest('article, [class*="card"], [data-spopen], .mk-cell, .sp-row, li');
+  if (!c || c.closest('.sp-dock, .sp-top, .sp-menu, .cvt-qs')) return null;
+  const r = c.getBoundingClientRect(); return r.height > innerHeight * 0.7 || r.width < 40 ? null : c;
+}
+function cvtCardLabel(c) {
+  const h = c.querySelector('h2, h3, b, strong, .fx-cu-t, [class*="title"]');
+  return String((h && h.textContent) || c.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 42);
+}
+document.addEventListener('click', e => {   // remember where a page change came from (capture: before the page re-renders)
+  const t = e.target; if (!(t instanceof Element) || t.closest('.cvt-qs')) return;
+  const tab = t.closest('[data-sptab], .sp-dock a, .sp-dock button, .sp-menu a, .sp-menu button');
+  const card = tab ? null : cvtCardOf(t), r = card ? card.getBoundingClientRect() : null;
+  CVT.pend = { at: performance.now(), kind: tab ? 'scout' : card ? 'graph' : 'scout', pt: { x: e.clientX, y: e.clientY },
+    src: r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null, label: card ? cvtCardLabel(card) : '' };
+}, true);
+function cvtClear() { if (CVT.layer) { CVT.layer.remove(); CVT.layer = null; } }
+function cvtAfter(prev) {   // called by spPage after it renders a different page
+  const p = CVT.pend; CVT.pend = null;
+  if (!prev || prev === SP.tab) return;
+  const fresh = p && performance.now() - p.at < 900;
+  cvtPlay(fresh ? p : { kind: 'scout', pt: null, src: null, label: '' }, prev);
+}
+function cvtPlay(p, prev) {
+  const view = document.getElementById('sp-view'); if (!view || !view.animate) return;
+  CVT.run++; cvtClear();
+  if (spCalm()) { view.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: 'linear' }); return; }
+  if (cvtMode() === 'instant') { view.animate([{ opacity: 0, transform: 'translateY(2px)' }, { opacity: 1, transform: 'none' }], { duration: 100, easing: CVT_EASE }); return; }
+  const vr = view.getBoundingClientRect(), topBar = document.querySelector('.sp-top'), tb = topBar ? topBar.getBoundingClientRect().bottom : 0;
+  const vis = { x: Math.max(0, vr.left), y: Math.max(0, vr.top, tb), r: Math.min(innerWidth, vr.right), b: Math.min(innerHeight, vr.bottom) };
+  vis.w = Math.max(0, vis.r - vis.x); vis.h = Math.max(0, vis.b - vis.y);
+  const h1 = view.querySelector('.sp-h1'), hr = h1 ? h1.getBoundingClientRect() : null;
+  const head = hr && hr.bottom > 0 && hr.top < innerHeight ? { x: hr.left + Math.min(18, hr.width / 2), y: hr.top + hr.height / 2, cx: hr.left + Math.min(72, hr.width / 2) } : { x: vis.x + 24, y: vis.y + 24, cx: vis.x + vis.w / 2 };
+  const layer = document.createElement('div'); layer.className = 'cvt-layer'; layer.setAttribute('aria-hidden', 'true'); document.body.appendChild(layer); CVT.layer = layer;
+  const kind = p.kind === 'graph' && !p.src ? 'scout' : p.kind, total = kind === 'ghost' ? 260 : kind === 'graph' ? 280 : 300;
+  const label = p.label || '';
+  if (kind === 'ghost') {
+    const W = 196, H = 36; if (vis.w < W || vis.h < H) { layer.remove(); return; }
+    const o = p.pt || { x: vis.x + vis.w / 2, y: vis.y + 40 };
+    const l = Math.min(Math.max(o.x - vis.x - W / 2, 0), vis.w - W), t = Math.min(Math.max(o.y - vis.y - H / 2, 0), vis.h - H);
+    const lens = document.createElement('div'); lens.className = 'cvt-lens'; Object.assign(lens.style, { left: vis.x + 'px', top: vis.y + 'px', width: vis.w + 'px', height: vis.h + 'px' });
+    lens.innerHTML = `<span class="cvt-tag" style="left:${l}px;top:${t}px;width:${W}px;height:${H}px">${spSvg('link', 13)}<span>${esc(label ? 'Carried: ' + label : 'Opening ' + (CVT_NAMES[SP.tab] || 'Caravan'))}</span></span>`;
+    layer.appendChild(lens);
+    lens.animate([{ clipPath: `inset(${t}px ${vis.w - l - W}px ${vis.h - t - H}px ${l}px round 18px)` }, { clipPath: 'inset(0px 0px 0px 0px round 16px)' }], { duration: 180, easing: CVT_SNAP, fill: 'forwards' });
+    lens.animate([{ opacity: 1 }, { opacity: 1, offset: 0.62 }, { opacity: 0 }], { duration: 260, easing: 'linear', fill: 'forwards' });
+    lens.firstChild.animate([{ transform: 'none' }, { transform: `translate(${16 - l}px,${16 - t}px)` }], { duration: 180, easing: CVT_SNAP, fill: 'forwards' });
+    view.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 180, delay: 80, easing: CVT_EASE, fill: 'backwards' });
+  } else if (kind === 'graph') {
+    const s = { x: p.src.x + p.src.w / 2, y: p.src.y + p.src.h / 2 }, t = head, dx = t.x - s.x, dy = t.y - s.y;
+    const bend = Math.min(Math.max(Math.abs(dy) * 0.18, 24), 72) * (dx >= 0 ? 1 : -1);
+    const d = Math.abs(dx) >= Math.abs(dy) ? `M ${s.x} ${s.y} C ${s.x + dx / 2} ${s.y}, ${s.x + dx / 2} ${t.y}, ${t.x} ${t.y}` : `M ${s.x} ${s.y} C ${s.x + bend} ${s.y + dy / 2}, ${t.x - bend} ${s.y + dy / 2}, ${t.x} ${t.y}`;
+    const reach = Math.hypot(dx, dy) + 24;
+    layer.innerHTML = `<span class="cvt-ring" style="left:${p.src.x}px;top:${p.src.y}px;width:${p.src.w}px;height:${p.src.h}px"></span>
+      <svg class="cvt-svg" width="100%" height="100%"><path d="${d}" fill="none" stroke-width="1.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+      <span class="cvt-dot" style="left:${s.x - 4}px;top:${s.y - 4}px"></span><span class="cvt-node" style="left:${t.x - 5}px;top:${t.y - 5}px"></span>`;
+    const [ring, svg, dot, node] = layer.children;
+    ring.animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 0 }], { duration: 240, easing: 'linear', fill: 'forwards' });
+    svg.animate([{ clipPath: `circle(0px at ${s.x}px ${s.y}px)` }, { clipPath: `circle(${reach}px at ${s.x}px ${s.y}px)` }], { duration: 180, easing: CVT_SNAP, fill: 'forwards' });
+    svg.animate([{ opacity: 1 }, { opacity: 1, offset: 0.64 }, { opacity: 0 }], { duration: 280, easing: 'linear', fill: 'forwards' });
+    dot.animate([{ transform: 'scale(0)', opacity: 1 }, { transform: 'scale(1)', opacity: 1, offset: 0.3 }, { transform: 'scale(1)', opacity: 0 }], { duration: 260, easing: CVT_EASE, fill: 'forwards' });
+    node.animate([{ transform: 'scale(0)', opacity: 1 }, { transform: 'scale(0)', offset: 0.5 }, { transform: 'scale(1)', opacity: 1, offset: 0.7 }, { transform: 'scale(1)', opacity: 0 }], { duration: 280, easing: CVT_EASE, fill: 'forwards' });
+    const vc = { x: vis.x + vis.w / 2, y: vis.y + vis.h / 2 }, px = Math.max(-40, Math.min(40, (s.x - vc.x) * 0.08)), py = Math.max(-40, Math.min(40, (s.y - vc.y) * 0.08));
+    view.animate([{ opacity: 0, transform: `translate(${px}px,${py}px)` }, { opacity: 1, transform: 'none' }], { duration: 200, delay: 80, easing: CVT_SNAP, fill: 'backwards' });
+  } else {
+    const cx = vis.x + vis.w / 2, cy = vis.y + 30, dx = head.cx - cx, dy = head.y - cy, c = cvtCarry();
+    layer.innerHTML = `<div class="cvt-pill" role="status" style="left:${cx}px;top:${cy}px"><span class="cvt-ck">${spSvg('check', 12)}</span><span class="cvt-pt">Syncing context</span><span class="cvt-pc">${esc(label || c)}</span></div>`;
+    const pill = layer.firstChild, base = 'translate(-50%,-50%)';
+    pill.animate([{ opacity: 0, transform: base + ' translateY(-6px) scale(.92)' }, { opacity: 1, transform: base + ' scale(1)', offset: 0.2 }, { opacity: 1, transform: base + ' scale(1)', offset: 0.733 }, { opacity: 0, transform: `${base} translate(${dx}px,${dy}px) scale(.55)` }], { duration: 300, easing: CVT_EASE, fill: 'forwards' });
+    const run = CVT.run; setTimeout(() => { if (run !== CVT.run) return; pill.classList.add('on'); pill.querySelector('.cvt-pt').textContent = 'Context locked'; if (!LC['check-check']) LC['check-check'] = '<path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/>'; pill.querySelector('.cvt-ck').innerHTML = spSvg('check-check', 12); }, 110);
+    view.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: 60, easing: CVT_EASE, fill: 'backwards' });
+  }
+  // Remove the layer when its longest animation ends (not on a wall-clock timer, which a busy page render could beat);
+  // the 1.2s fallback only covers a browser that never settles the animation.
+  const done = () => { if (CVT.layer === layer) cvtClear(); }, anims = layer.getAnimations ? layer.getAnimations({ subtree: true }) : [];
+  const last = anims.reduce((m, a) => { const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming().endTime : 0; return t > m.t ? { a, t } : m; }, { a: null, t: 0 });
+  if (last.a) last.a.finished.then(done, done); setTimeout(done, Math.max(1200, total * 4));
+}
+// Quick switcher (Cmd/Ctrl+K): Ask Caravan first, then every page; the motion setting lives in its footer.
+const CVT_ITEMS = [['ask', 'Ask Caravan', 'sparkles'], ['feed', 'Feed', 'house'], ['events', 'Events', 'calendar'], ['jobs', 'Jobs', 'briefcase'], ['market', 'Market', 'tag'], ['food', 'Food & Nightlife', 'utensils'], ['connect', 'Connect', 'users'], ['messages', 'Messages', 'message-circle']];
+function cvtQsItems(q) { q = String(q || '').trim().toLowerCase(); return CVT_ITEMS.filter(i => !q || i[1].toLowerCase().includes(q)); }
+function cvtQsPaint() {
+  const d = CVT.qs; if (!d) return; const L = cvtQsItems(d.q); d.i = Math.min(d.i, Math.max(0, L.length - 1));
+  const ul = d.el.querySelector('.cvt-qs-l'), m = cvtMode();
+  ul.innerHTML = L.length ? L.map((it, k) => `<li role="option" aria-selected="${k === d.i}"><button type="button" data-cvtgo="${it[0]}" class="${k === d.i ? 'on' : ''}">${spSvg(it[2], 16)}<span>${esc(it[1])}</span>${it[0] === SP.tab ? '<em>Current</em>' : it[0] === 'ask' ? '<em>Answers, plans, forms</em>' : ''}</button></li>`).join('') : `<li class="cvt-qs-none">No page matches “${esc(d.q)}”.</li>`;
+  d.el.querySelectorAll('[data-cvtm]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.cvtm === m)));
+}
+function cvtQsOpen() {
+  if (CVT.qs) return cvtQsClose();
+  const el = document.createElement('div'); el.className = 'cvt-qs';
+  el.innerHTML = `<div class="cvt-qs-bg" data-cvtx></div><div class="cvt-qs-p" role="dialog" aria-modal="true" aria-label="Jump to"><label class="cvt-qs-s">${spSvg('search', 16)}<input type="text" placeholder="Jump to…" aria-label="Jump to a page" autocomplete="off"><kbd>Esc</kbd></label>
+    <ul class="cvt-qs-l" role="listbox" aria-label="Pages"></ul><div class="cvt-qs-f"><span>Motion</span><span class="cvt-qs-seg" role="radiogroup" aria-label="Motion"><button type="button" role="radio" data-cvtm="playful">Playful</button><button type="button" role="radio" data-cvtm="instant">Instant</button></span></div></div>`;
+  document.body.appendChild(el); CVT.qs = { el, q: '', i: 0, back: document.activeElement }; cvtQsPaint();
+  const p = el.querySelector('.cvt-qs-p'), bg = el.querySelector('.cvt-qs-bg'), calm = spCalm(), dur = calm ? 120 : cvtMode() === 'instant' ? 100 : 160;
+  bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur, easing: 'linear' });
+  p.animate(calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(-6px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: dur, easing: CVT_EASE });
+  const inp = el.querySelector('input'); inp.focus();
+  inp.addEventListener('input', () => { CVT.qs.q = inp.value; CVT.qs.i = 0; cvtQsPaint(); });
+  inp.addEventListener('keydown', e => { const L = cvtQsItems(CVT.qs.q); if (!L.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); CVT.qs.i = (CVT.qs.i + (e.key === 'ArrowDown' ? 1 : L.length - 1)) % L.length; cvtQsPaint(); }
+    else if (e.key === 'Enter') { e.preventDefault(); const b = el.querySelector('[data-cvtgo="' + L[CVT.qs.i][0] + '"]'); cvtQsGo(L[CVT.qs.i][0], b); } });
+  el.addEventListener('click', e => { const t = e.target.closest('[data-cvtgo],[data-cvtm],[data-cvtx]'); if (!t) return;
+    if (t.hasAttribute('data-cvtx')) cvtQsClose(); else if (t.dataset.cvtm) { cvtSetMode(t.dataset.cvtm); cvtQsPaint(); inp.focus(); } else cvtQsGo(t.dataset.cvtgo, t); });
+  el.addEventListener('mousemove', e => { const b = e.target.closest('[data-cvtgo]'); if (!b) return; const k = cvtQsItems(CVT.qs.q).findIndex(i => i[0] === b.dataset.cvtgo); if (k >= 0 && k !== CVT.qs.i) { CVT.qs.i = k; cvtQsPaint(); } });
+}
+function cvtQsClose(keepFocus) {
+  const d = CVT.qs; if (!d) return; CVT.qs = null;
+  const p = d.el.querySelector('.cvt-qs-p'), dur = spCalm() ? 120 : 100;
+  try { p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur, fill: 'forwards' }); d.el.querySelector('.cvt-qs-bg').animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur, fill: 'forwards' }); } catch (x) {}
+  d.el.style.pointerEvents = 'none'; setTimeout(() => d.el.remove(), dur);
+  if (!keepFocus && d.back && d.back.focus) try { d.back.focus({ preventScroll: true }); } catch (x) {}
+}
+function cvtQsGo(id, btn) {
+  const r = btn ? btn.getBoundingClientRect() : null, pt = r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
+  if (id === 'ask') { cvtQsClose(true); cbOpen(btn || null); return; }
+  if (id === SP.tab) { cvtQsClose(); return; }
+  cvtQsClose(true);
+  const tab = SP_TABS.find(x => x[0] === id), h = '#' + (tab ? tab[1] : id);
+  CVT.pend = { at: performance.now(), kind: 'ghost', pt, src: null, label: cvtCarry() };
+  if (location.hash !== h) location.hash = h; else spPage(S.page);
+}
+addEventListener('keydown', e => { if (e.key === 'Escape' && CVT.qs) { e.preventDefault(); e.stopPropagation(); cvtQsClose(); } }, true);
 document.addEventListener('keydown', e => {   // Cmd/Ctrl+K opens Ask Caravan from anywhere in the app (#home included)
-  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k' && document.getElementById('main')) { e.preventDefault(); if (document.getElementById('evd') && document.querySelector('.cbd')) cbClose(); else cbOpen(document.activeElement); }
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k' && document.getElementById('main')) { e.preventDefault(); if (document.getElementById('evd') && document.querySelector('.cbd')) cbClose(); else cvtQsOpen(); }   // Pass 319: Cmd/Ctrl+K = quick switcher (Ask Caravan is its first row)
 });
 // Nov 18, 2026: on the Caravan website there is no claude.ai, so the same agent runs through the Caravan server
 // (preview-site/src/routes/guide.ts, Claude Opus 5.5). The server answers one step at a time; the tools run here.
@@ -24955,6 +25101,7 @@ function spPage(page) {
   if (page === 'student' || page === 'people') { try { history.replaceState(null, '', location.pathname + location.search + '#connect'); } catch (x) {} }   // old Student / People links land on Connect
   root.innerHTML = spShell(); bindApp(); spBind(); spAnsRender(); spDrw(); spInd(); if (lvOn()) { cwLoad(); erLoad(); try { nfLoad(); } catch (x) {} } try { nfUrl(); } catch (x) {} if (SP.tab === 'profile') pfLayout(); if (CW.openOnLoad) { CW.openOnLoad = false; setTimeout(() => cwOpen(), 0); } if (SP.tab === 'feed') spFeedAfter(); if (SP.tab === 'messages' || S.msgOpen) { try { lvMarkRead(); } catch (x) {} }
   if (keepQ != null) { const i = document.getElementById('sp-q'); if (i) { i.value = keepQ; i.focus({ preventScroll: true }); } }
+  try { cvtAfter(mfPrev); } catch (x) {}   // Pass 319: app-switch transition
 }
 function spBind() {
   if (spBind.done) return; spBind.done = true;

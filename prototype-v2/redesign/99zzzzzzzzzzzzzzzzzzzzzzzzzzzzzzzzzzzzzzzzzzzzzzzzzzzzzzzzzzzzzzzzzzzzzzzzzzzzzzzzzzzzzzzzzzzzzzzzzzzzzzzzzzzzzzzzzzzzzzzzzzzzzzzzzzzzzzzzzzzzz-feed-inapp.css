@@ -1,0 +1,7 @@
+/* Pass 318 (Dec 11, 2026, Raj): Feed YouTube + Instagram play inside Caravan */
+html body button.fx-yt-a:not(#_a):not(#_b){ all:unset; box-sizing:border-box; display:flex; flex-direction:column; gap:6px; width:100%; cursor:pointer; color:inherit; text-align:left; }
+html body button.fx-yt-a:focus-visible:not(#_a){ outline:2px solid #0B0B0D; outline-offset:3px; border-radius:12px; }
+html body .fx-yt-on .fx-yt-th:not(#_a):not(#_b){ position:relative; display:block; width:100%; aspect-ratio:16 / 9; border-radius:12px; overflow:hidden; background:#000; }
+html body .fx-yt.sh .fx-yt-on .fx-yt-th:not(#_a):not(#_b){ aspect-ratio:9 / 16; max-width:320px; max-height:78vh; }
+html body .fx-yt-on .fx-yt-th iframe:not(#_a){ position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
+html body button.fx-ig-a:not(#_a):not(#_b){ cursor:pointer; }
