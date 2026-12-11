@@ -710,3 +710,6 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 ## Pass 309 — events: one card / detail / drawer system, cobalt Register
 - `redesign/99z{136}-events.css` (scoped `.sp-view.ev3`, `.evd`, `.evi`). Tokens: --ev-cta #2563EB (hover #1D4ED8), --ev-pill #F3F4F6 / --ev-pill-t #1F2937, --ev-ink #111827, --ev-mute #6B7280, --ev-line #E5E7EB.
 - Register = `.jb3-pane .jb3-cta:not(.sec)`, `.evd [data-evdreg]`, `.ev3-qa .ev3-qb:is([data-ev3sel], .pri)` (Join/Accept too); 48px in the pane/bar, 44px on cards. `.evi-cal` outlined 44px. All evi-pill variants n/fm/at/free/more neutral (status st-* pills keep their colour); card `.evp` rows back to soft pills (supersedes Pass 286's borderless rows). `.evi-kv` = grid 76–96px label + value, stacks under 360px. Spotlight (`.ev3-spot`, `.ev3-spotbar`) light cobalt tint, overriding the dark #1F2937 rule.
+
+## Pass 309 undone (Dec 11, 2026)
+- Raj: the cobalt / soft-pill events system looked too AI-generated. File moved to `_local_archive/reverted/pass309-events.css` (git-ignored); events are back to their earlier look.
