@@ -7374,10 +7374,19 @@ function appPage(page) {
 // Same source as events() (evGroups() for the member's area). Past events are skipped, duplicates removed, and the pick stays put
 // until the member taps Shuffle (or the area changes), so re-renders don't reshuffle under their finger. Plain client-side JS: no SSR, no hydration.
 const HMP = { key: '', ids: [] };
+// Pass 277 (Dec 10, 2026, Raj): never list an event that's over. Over = its end time has passed; with no end time,
+// 2 hours after it starts (a date with no time of day: the end of that day). Lookups by id (registrations, journal,
+// stamps) still find past events; only listings drop them.
+function evOver(e, now) {
+  if (!e) return true; now = now || Date.now(); const st = String(e.start || e.starts_at || ''), s = Date.parse(st); if (isNaN(s)) return false;
+  let en = Date.parse(e.end || e.ends_at || ''); if (!(en > s)) en = /T\d/.test(st) ? s + 2 * 36e5 : s + 864e5; return en <= now;
+}
+const evLive = e => !evOver(e);
+const dfdLive = it => !it || it.source !== 'event' || !evOver({ start: it.starts_at, end: it.ends_at });   // Discover / Food cards
 function hmPool() {
   const EV = evGroups(), now = Date.now(), seen = new Set(), out = [];
   Object.keys(EV).forEach(r => (EV[r] || []).forEach(e => {
-    const t = Date.parse(e.start); if (!e.id || isNaN(t) || t < now - 2 * 3600e3) return;            // started more than 2 h ago: gone
+    const t = Date.parse(e.start); if (!e.id || isNaN(t) || evOver(e, now)) return;            // Pass 277: over (ended) events are gone
     const k = String(e.title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + '|' + String(e.start).slice(0, 10);
     if (seen.has(e.id) || seen.has(k)) return; seen.add(e.id); seen.add(k); out.push(Object.assign({ _r: r }, e)); }));
   return out;
@@ -8699,7 +8708,7 @@ const calEvent = x => x ? { id: calId(x), title: x.n, start: x.d + 'T12:00:00', 
 const hiddenVenue = v => !v || /sign in|log ?in|register to see|tba\b/i.test(v);
 const CHEV = '<svg class="lucide chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
 const EVD = { stack: [], key: null, opener: null, lastFocus: null };
-const allAreaEvents = () => { const EV = evGroups(), seen = new Set(), out = []; Object.keys(EV).forEach(r => EV[r].forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); out.push(Object.assign({ _r: r }, x)); } })); return out.sort((a, b) => a.start.localeCompare(b.start)); };
+const allAreaEvents = () => { const EV = evGroups(), seen = new Set(), out = []; Object.keys(EV).forEach(r => EV[r].forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); out.push(Object.assign({ _r: r }, x)); } })); return out.filter(evLive).sort((a, b) => a.start.localeCompare(b.start)); };   // Pass 277: only events that aren't over
 function evdRelated(e) {
   const a = area(), all = allAreaEvents().filter(x => x.id !== e.id && new Date(x.start) >= new Date(Date.now() - 6 * 36e5)), C = CULTURES[e._r] || CULTURES.all;
   if (e.cal) {
@@ -13390,7 +13399,7 @@ const evDay = e => { const t = new Date(e.start); return isNaN(t) ? '' : t.toLoc
 // near you) and "Every other culture" (all other events near you, US holidays, other cultures' festivals).
 function calData() {   // {date: {mine: [items], other: [items]}}
   const o = origin(), out = {}, add = (k, side, it) => { if (!k) return; const d = out[k] = out[k] || { mine: [], other: [] }; d[side].push(it); };
-  const evs = allAreaEvents().filter(e => new Date(e.start) >= new Date(Date.now() - 864e5));
+  const evs = allAreaEvents();   // Pass 277: allAreaEvents already drops events that are over
   const isMine = x => (x.cc && x.cc.indexOf(S.origin) >= 0) || (!x.cc && !x.us && o && x.r === o.r && x.r !== 'all');
   CAL.forEach(x => add(x.d, isMine(x) ? 'mine' : 'other', { k: 'cal|' + calId(x), t: x.n, sub: x.us ? 'US holiday' : x.who, hol: true }));
   evs.forEach(e => { const mine = o && e._r === o.r; add(evDay(e), mine ? 'mine' : 'other', { k: 'event|' + e.id, t: e.title, sub: fmtDay(e.start).t + ' · ' + (mine ? 'near you' : (CULTURES[e._r] || CULTURES.all).label) + (e.school ? ' · ' + e.school : ''), tone: (CULTURES[e._r] || CULTURES.all).tone }); });
@@ -14300,14 +14309,15 @@ function spWhen(iso) {
 }
 // ---------- data ----------
 const spMyEv = () => store.get('spEvents', []).filter(e => Date.parse(e.start) > Date.now() - 3 * 3600e3);
-function spEvents() {
+function spEvPool() {
   let L = []; try { L = hmPool(); } catch (x) {}
   const at = spAt();
   L = spMyEv().map(e => Object.assign({ _r: 'mine', mine: true }, e)).concat(cevOthers(), L);   /* Pass 81: published member events */
   L.forEach(e => { let ll = null; if (!e.mine) { try { ll = evLL(e); } catch (x) {} } e._mi = at && ll ? miles(at.ll, ll) : null; });
   return L.sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
 }
-const spEvById = id => spEvents().find(e => e.id === id) || null;
+const spEvents = () => spEvPool().filter(evLive);   // Pass 277: listings never show events that are over
+const spEvById = id => spEvPool().find(e => e.id === id) || null;
 const spGoingN = e => (e.mine ? [] : netGoing(e)).length + (S.going[e.id] ? 1 : 0);
 const SP_EVF = [['all', 'All'], ['today', 'Today'], ['weekend', 'This Weekend'], ['social', 'Social'], ['arts', 'Music & Arts'], ['free', 'Free']];
 // Nov 30, 2026 (Raj): one inclusive stream. Light topic tags from the title/description, never by culture or school.
@@ -15431,8 +15441,8 @@ async function fnfLoad(more) {
     p_limit: 24, p_prev_venue: more ? FNF.lastV : null, p_scope: 'food' }); } catch (e) { r = { error: e }; }
   if (seq !== FNF.seq) return; FNF.busy = false;
   if (r.error) { const m = String((r.error.code || '') + ' ' + (r.error.message || '')); if (/PGRST202|42883|could not find the function|discover_feed/i.test(m) && FNF.ok !== true) { FNF.ok = false; return fnfFallback(); } FNF.err = 'load'; return fnfPaint(); }
-  const d = r.data || {}; FNF.ok = true; FNF.asOf = d.as_of || FNF.asOf; FNF.next = d.next || null; FNF.lastV = d.last_venue || null; if (!more) FNF.shelves = d.shelves || null;
-  const seen = new Set(FNF.items.map(x => x.id)); (d.items || []).forEach(x => { if (!seen.has(x.id)) FNF.items.push(x); });
+  const d = r.data || {}; FNF.ok = true; FNF.asOf = d.as_of || FNF.asOf; FNF.next = d.next || null; FNF.lastV = d.last_venue || null; if (!more) FNF.shelves = d.shelves ? Object.fromEntries(Object.entries(d.shelves).map(([k, v]) => [k, Array.isArray(v) ? v.filter(dfdLive) : v])) : null;
+  const seen = new Set(FNF.items.map(x => x.id)); (d.items || []).filter(dfdLive).forEach(x => { if (!seen.has(x.id)) FNF.items.push(x); });
   fnfPaint(); if (!more) dfdSyncMaybe();
 }
 function fnfFallback() { try { if (SP.tab === 'food') spRefresh(); } catch (x) {} }
@@ -22067,8 +22077,8 @@ async function dfdLoad(more) {
     return dfdPaint();
   }
   const d = r.data || {}; DFD.ok = true; DFD.asOf = d.as_of || DFD.asOf; DFD.next = d.next || null; DFD.lastV = d.last_venue || null;
-  if (!more) DFD.shelves = d.shelves || null;
-  const seen = new Set(DFD.items.map(x => x.id)); (d.items || []).forEach(x => { if (!seen.has(x.id)) DFD.items.push(x); });
+  if (!more) DFD.shelves = d.shelves ? Object.fromEntries(Object.entries(d.shelves).map(([k, v]) => [k, Array.isArray(v) ? v.filter(dfdLive) : v])) : null;
+  const seen = new Set(DFD.items.map(x => x.id)); (d.items || []).filter(dfdLive).forEach(x => { if (!seen.has(x.id)) DFD.items.push(x); });
   dfdPaint(); if (!more) dfdSyncMaybe();
 }
 // ===== Pass 204 (Dec 7, 2026, Raj): Discover curated on the device until sql/200 + 200b are run =====
@@ -23039,7 +23049,7 @@ const agDay = () => new Date().toLocaleDateString('en-CA');
 function agBriefHtml() {
   if (!agOn()) return ''; const b = store.get('agBrief', null);
   if (!b || b.day !== agDay() || b.uid !== memberUid()) { setTimeout(agBriefLoad, 400); return '<div id="agb"></div>'; }
-  const L = (b.items || []).filter(x => !(b.gone || {})[x.recommendation_id]); if (!L.length) return '<div id="agb"></div>';
+  const L = (b.items || []).filter(x => !(b.gone || {})[x.recommendation_id] && !(x.type === 'event' && (() => { let e = null; try { e = findEvent(x.entity_id || x.id); } catch (y) {} return e && evOver(e); })())); if (!L.length) return '<div id="agb"></div>';
   return `<section id="agb" class="agb" aria-labelledby="agb-h"><div class="agb-hd"><h2 id="agb-h">Picked for you today</h2><a class="agb-why" href="#profile" data-aglearn>Why these?</a></div>
     <ul class="agb-list">${L.slice(0, 4).map(x => `<li class="agb-it"><span class="agb-k">${spSvg(x.type === 'event' ? 'calendar' : 'briefcase', 14)}${x.type === 'event' ? 'Event' : 'Job'}</span>
       <b class="agb-t">${esc(x.title)}</b><span class="agb-s">${esc(x.subtitle || '')}</span><span class="agb-w">${esc(x.why || '')}</span>

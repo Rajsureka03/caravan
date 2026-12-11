@@ -1041,3 +1041,18 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
   - ~/p276/unit.js (node, stubs): 26/26 PASS, covering states, parsing, the pill cap and overflow, accordions, missing fields and escaping.
   - ~/t/t276.py at 1280 and 390: pane, "+N" button, accordions, drawer; 0 page errors.
   - tclick events at 1280 and 390: 0 errors. t268 and t270x: pass.
+
+## Pass 277 (Dec 10, 2026, Raj): no events that are over, anywhere
+- evOver(e) (defined before hmPool): an event is over once its end time has passed. With no end time it is over 2 hours after it starts; a date with no time of day is over at the end of that day. Also defines evLive and dfdLive (Discover/Food cards: starts_at/ends_at).
+- Applied in:
+  - hmPool (previously dropped events only if they started more than 2 hours ago).
+  - spEvents, which is now a filtered view of spEvPool. spEvById still uses the full pool, so lookups by id keep working.
+  - allAreaEvents (Home drawer culture lists, Feed, calendar).
+  - calData.
+  - discover_feed results and shelves in Feed › Discover and Food.
+  - "Picked for you today", which is cached each morning, so an event can end later that day.
+- findEvent is NOT filtered, so registrations, journal and stamps still open past events.
+- Checks:
+  - t277: the Events tab shows 24 events and none are over (the bundled data has 96 that are over). The calendar layout shows none that are over. 0 errors.
+  - tqa over 11 pages at 360/768/1280: 0 page errors and no horizontal overflow. The only console entries are the known local-test 404s.
+  - Contact sheets of 9 pages at 1280 and 390 (_shots/p276/sheet-*.jpg) all render.
