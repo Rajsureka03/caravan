@@ -19298,7 +19298,7 @@ function joinOne() {
         <div class="sj-school"><input id="sj-city" type="search" autocomplete="off" spellcheck="false" placeholder="Search a US city: Atlanta, Boston, Austin…" value="${city() ? esc(city().n + ', ' + city().s) : ''}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sj-clist"><ul id="sj-clist" class="sj-list" role="listbox" hidden></ul></div>
         <p class="sj-hint" id="sj-near" hidden></p></div>
       ${member ? '' : `<div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@school.edu"></div>
-      <div class="sj-f"><label for="ac-pw">Password</label><div class="sj-pw"><input id="ac-pw" type="password" autocomplete="new-password" placeholder="8+ characters with a number"><button type="button" class="sj-link" id="ac-show" aria-pressed="false">Show</button></div></div>`}
+      <div class="sj-f"><label for="ac-pw">Password</label><div class="sj-pw"><input id="ac-pw" type="password" autocomplete="new-password" placeholder="10+ characters, Aa, 1 and a symbol"><button type="button" class="sj-link" id="ac-show" aria-pressed="false">Show</button></div></div>`}
       <p class="sj-err" id="ac-err" role="alert"></p>
       <button class="sp-cta big sj-go" type="submit" id="ac-go">${member ? 'Continue' : 'Join'}</button>
     </form>
@@ -19345,7 +19345,7 @@ function joinOne() {
     if (member) { save(); location.hash = S.after || '#home'; S.after = null; return; }
     const email = $('#ac-email').value.trim().toLowerCase(), p = $('#ac-pw').value;
     if (!emailOk(email)) { err.textContent = 'Enter a valid email.'; $('#ac-email').focus(); return; }
-    if (p.length < 8 || !/[a-z]/i.test(p) || !/\d/.test(p)) { err.textContent = 'Use 8+ characters with a letter and a number.'; $('#ac-pw').focus(); return; }
+    if (!pwOk(p)) { err.textContent = 'Use 10+ characters with an uppercase letter, a lowercase letter, a number and a symbol.'; $('#ac-pw').focus(); return; }
     if (SITE()) { await siteJoin(email, p, err); return; }
     if (!S.account) { const c = await acPull(); if (c) { S.account = c; save(); } }
     if ((S.account && S.account.email === email) || avAccount(email)) { err.innerHTML = 'You already have an account. <a href="#login">Log in</a>.'; return; }
@@ -19372,8 +19372,8 @@ function joinNew() {
       <div class="sj-f"><label for="ac-name">Full name</label><input id="ac-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="80" required placeholder="Your name"></div>
       <fieldset class="sj-f sj-role"><legend>I’m a…</legend><div class="sj-roles">${[['current', 'Current student'], ['incoming', 'Incoming student'], ['alum', 'Alum'], ['other', 'Not a student']].map(r => `<label class="sj-rl"><input type="radio" name="role" value="${r[0]}"${r[0] === 'current' ? ' checked' : ''}><span>${r[1]}</span></label>`).join('')}</div></fieldset>
       <div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="you@school.edu" aria-describedby="ac-emh"><p class="sj-hint" id="ac-emh">Current students: use your school email (it ends in .edu).</p></div>
-      <div class="sj-f"><label for="ac-pw">Password</label><div class="sj-pw"><input id="ac-pw" name="new-password" type="password" autocomplete="new-password" minlength="8" required placeholder="8+ characters with a number" aria-describedby="ac-pwh"><button type="button" class="sj-eye" id="ac-show" aria-pressed="false" aria-label="Show password">${spSvg('eye', 18)}</button></div>
-        <p class="sj-hint" id="ac-pwh"><span data-r="len">8+ characters</span> · <span data-r="let">a letter</span> · <span data-r="num">a number</span></p></div>
+      <div class="sj-f"><label for="ac-pw">Password</label><div class="sj-pw"><input id="ac-pw" name="new-password" type="password" autocomplete="new-password" minlength="10" required placeholder="10+ characters, Aa, 1 and a symbol" aria-describedby="ac-pwh"><button type="button" class="sj-eye" id="ac-show" aria-pressed="false" aria-label="Show password">${spSvg('eye', 18)}</button></div>
+        <p class="sj-hint" id="ac-pwh"><span data-r="len">10+ characters</span> · <span data-r="up">A–Z</span> · <span data-r="low">a–z</span> · <span data-r="num">a number</span> · <span data-r="sym">a symbol</span></p></div>
       <p class="sj-err" id="ac-err" role="alert"></p>
       <button class="sp-cta big sj-go" type="submit" id="ac-go">Create account</button>
       <p class="sj-fine">By continuing, you agree to Caravan’s Terms &amp; Privacy Policy.</p>
@@ -19383,7 +19383,7 @@ function joinNew() {
   </main></div>`;
   const pw = $('#ac-pw'), sh = $('#ac-show'), err = $('#ac-err'), go = $('#ac-go');
   sh.onclick = () => { const on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; sh.innerHTML = spSvg(on ? 'eye-off' : 'eye', 18); sh.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); sh.setAttribute('aria-pressed', String(on)); };
-  pw.addEventListener('input', () => { const v = pw.value, ok = { len: v.length >= 8, let: /[a-z]/i.test(v), num: /\d/.test(v) }; document.querySelectorAll('#ac-pwh [data-r]').forEach(x => x.classList.toggle('ok', ok[x.dataset.r])); err.textContent = ''; });
+  pw.addEventListener('input', () => { const v = pw.value, ok = pwRules(v); document.querySelectorAll('#ac-pwh [data-r]').forEach(x => x.classList.toggle('ok', ok[x.dataset.r])); err.textContent = ''; });
   ['#ac-name', '#ac-email'].forEach(q => $(q).addEventListener('input', () => { err.textContent = ''; }));
   // Pass 227 (Dec 8, 2026, Raj): current students sign up with their school (.edu) email; anyone else can use any email
   const roleOf = () => ((document.querySelector('#acct input[name="role"]:checked') || {}).value || 'current');
@@ -19397,7 +19397,7 @@ function joinNew() {
     const role = roleOf();
     if (!emailOk(email)) { err.textContent = role === 'current' ? 'Enter your school email, like name@school.edu.' : 'Enter a valid email, like name@example.com.'; $('#ac-email').focus(); return; }
     if (role === 'current' && !/\.edu$/.test(email.split('@')[1] || '')) { err.textContent = 'Current students sign up with their school email (it ends in .edu). Not enrolled yet? Choose Incoming student.'; $('#ac-email').focus(); return; }
-    if (p.length < 8 || !/[a-z]/i.test(p) || !/\d/.test(p)) { err.textContent = 'Use 8+ characters with a letter and a number.'; pw.focus(); return; }
+    if (!pwOk(p)) { err.textContent = 'Use 10+ characters with an uppercase letter, a lowercase letter, a number and a symbol.'; pw.focus(); return; }
     store.set('joinRole', role);
     if (SITE()) { await siteJoin(email, p, err, name); return; }
     go.disabled = true;
@@ -19417,7 +19417,10 @@ const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 // Nov 20, 2026: "Forgot password?". Website: Supabase emails a reset link that returns to Caravan with a recovery session
 // (window.CARAVAN_RECOVERY, set by caravan-site/build.sh before supabase-js reads the link), then the member picks a new
 // password here. claude.ai: the account lives with the viewer's own claude.ai identity, so they set a new password directly.
-const pwOk = p => p.length >= 8 && /[a-z]/i.test(p) && /\d/.test(p);
+// Pass 300 (Dec 11, 2026, Raj): matches Supabase Auth's password rule: 10+ characters with lowercase, uppercase, a digit and a symbol
+const PW_SYM = /[!@#$%^&*()_+\-=\[\]{};':"|<>?,.\/`~]/;
+const pwRules = v => ({ len: v.length >= 10, low: /[a-z]/.test(v), up: /[A-Z]/.test(v), num: /\d/.test(v), sym: PW_SYM.test(v) });
+const pwOk = p => { const r = pwRules(p); return r.len && r.low && r.up && r.num && r.sym; };
 function resetPage() {
   const site = !!SITE(), setNew = site ? !!S.recovery : !!S.resetOk;
   root.innerHTML = `
@@ -19427,8 +19430,8 @@ function resetPage() {
     <p>${setNew ? 'Pick a new password for your Caravan account. You’ll be logged in right after.' : site ? 'Enter the email you signed up with. We’ll email you a link to choose a new password.' : 'Enter the email you signed up with, then choose a new password.'}</p>
     <form id="rs" novalidate autocomplete="off" style="display:flex;flex-direction:column;gap:16px">
       ${setNew ? '' : '<label class="field" for="rs-email">Email<input id="rs-email" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="email" required placeholder="you@example.com"></label>'}
-      ${setNew || !site ? `<div class="field"><label for="rs-pw">New password</label><div class="pw"><input id="rs-pw" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"><button type="button" id="rs-show" aria-controls="rs-pw" aria-pressed="false">Show</button></div><span class="hint">8 or more characters, with at least one letter and one number.</span></div>
-        <label class="field" for="rs-pw2">Type it again<input id="rs-pw2" type="password" autocomplete="new-password" required minlength="8"></label>` : ''}
+      ${setNew || !site ? `<div class="field"><label for="rs-pw">New password</label><div class="pw"><input id="rs-pw" type="password" autocomplete="new-password" required minlength="10" placeholder="At least 10 characters"><button type="button" id="rs-show" aria-controls="rs-pw" aria-pressed="false">Show</button></div><span class="hint">10 or more characters, with an uppercase letter, a lowercase letter, a number and a symbol.</span></div>
+        <label class="field" for="rs-pw2">Type it again<input id="rs-pw2" type="password" autocomplete="new-password" required minlength="10"></label>` : ''}
       <p class="field"><span class="err" id="rs-err" role="alert"></span></p>
       <button class="btn" type="submit" id="rs-go">${setNew ? 'Save new password' : site ? 'Email me a reset link' : 'Reset password'}</button>
     </form>
@@ -19441,7 +19444,7 @@ function resetPage() {
     const em = document.getElementById('rs-email'), email = em ? em.value.trim().toLowerCase() : '';
     if (em && !emailOk(email)) { err.textContent = 'Enter a valid email address, like name@example.com.'; em.focus(); return; }
     const pi = document.getElementById('rs-pw'), p = pi ? pi.value : '';
-    if (pi) { if (!pwOk(p)) { err.textContent = 'Use 8 or more characters with at least one letter and one number.'; pi.focus(); return; }
+    if (pi) { if (!pwOk(p)) { err.textContent = 'Use 10+ characters with an uppercase letter, a lowercase letter, a number and a symbol.'; pi.focus(); return; }
       if (p !== $('#rs-pw2').value) { err.textContent = 'The two passwords don’t match.'; $('#rs-pw2').focus(); return; } }
     go.disabled = true; const label = go.textContent; go.textContent = 'One moment…';
     try {
@@ -19829,8 +19832,8 @@ function account(mode) {
       ${join ? acTrip(o, c, a) : ''}
       <form id="acct" method="post" novalidate autocomplete="on" style="display:flex;flex-direction:column;gap:16px">
         <label class="field" for="ac-email">Email<input id="ac-email" name="email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="email" required placeholder="you@example.com" value=""></label>
-        <div class="field"><label for="ac-pw">Password</label><div class="pw"><input id="ac-pw" name="password" type="password" autocomplete="${join ? 'new-password' : 'current-password'}" required minlength="8" placeholder="${join ? 'At least 8 characters' : 'Your password'}"><button type="button" id="ac-show" aria-controls="ac-pw" aria-pressed="false">Show</button></div>
-          ${join ? '<ul class="ac-rules" id="ac-rules" aria-live="polite"><li data-r="len">8 or more characters</li><li data-r="let">A letter</li><li data-r="num">A number</li></ul>' : '<a class="ac-forgot" href="#reset">Forgot password?</a>'}</div>
+        <div class="field"><label for="ac-pw">Password</label><div class="pw"><input id="ac-pw" name="password" type="password" autocomplete="${join ? 'new-password' : 'current-password'}" ${join ? 'minlength="10" ' : ''}required placeholder="${join ? 'At least 10 characters' : 'Your password'}"><button type="button" id="ac-show" aria-controls="ac-pw" aria-pressed="false">Show</button></div>
+          ${join ? '<ul class="ac-rules" id="ac-rules" aria-live="polite"><li data-r="len">10 or more characters</li><li data-r="up">An uppercase letter</li><li data-r="low">A lowercase letter</li><li data-r="num">A number</li><li data-r="sym">A symbol, like ! ? # or @</li></ul>' : '<a class="ac-forgot" href="#reset">Forgot password?</a>'}</div>
         ${join ? `<label class="field" for="ac-pw2">Confirm password<input id="ac-pw2" name="password-confirm" type="password" autocomplete="new-password" required placeholder="Type it again"><span class="hint" id="ac-match"></span></label>` : ''}
         <p class="field"><span class="err" id="ac-err" role="alert"></span></p>
         <button class="btn" type="submit" id="ac-go">${join ? 'Create account' : 'Log in'}</button>
@@ -19856,7 +19859,7 @@ function account(mode) {
     const email = $('#ac-email').value.trim().toLowerCase(), p = pw.value;
     if (!emailOk(email)) { err.textContent = 'Enter a valid email address, like name@example.com.'; $('#ac-email').focus(); return; }
     if (join) {
-      if (p.length < 8 || !/[a-z]/i.test(p) || !/\d/.test(p)) { err.textContent = 'Use 8 or more characters with at least one letter and one number.'; pw.focus(); return; }
+      if (!pwOk(p)) { err.textContent = 'Use 10+ characters with an uppercase letter, a lowercase letter, a number and a symbol.'; pw.focus(); return; }
       if ($('#ac-pw2').value !== p) { err.textContent = 'The two passwords don’t match. Type the same password in both boxes.'; $('#ac-pw2').focus(); return; }
       if (SITE()) { await siteJoin(email, p, err); return; }
       if (!S.account) { const c = await acPull(); if (c) { S.account = c; save(); } }
@@ -19876,7 +19879,7 @@ function account(mode) {
     }
   };
   const AF = join ? ['#ac-email', '#ac-pw', '#ac-pw2'] : ['#ac-email', '#ac-pw'];
-  if (join) { const rules = () => { const v = pw.value, v2 = $('#ac-pw2').value, ok = { len: v.length >= 8, let: /[a-z]/i.test(v), num: /\d/.test(v) };
+  if (join) { const rules = () => { const v = pw.value, v2 = $('#ac-pw2').value, ok = pwRules(v);
       document.querySelectorAll('#ac-rules li').forEach(li => li.classList.toggle('ok', ok[li.dataset.r]));
       const m = $('#ac-match'); m.textContent = !v2 ? '' : v2 === v ? 'Passwords match.' : 'Doesn’t match yet.'; m.className = 'hint' + (v2 ? (v2 === v ? ' ok' : ' no') : ''); err.textContent = ''; };
     pw.addEventListener('input', rules); $('#ac-pw2').addEventListener('input', rules); }
@@ -41827,7 +41830,7 @@ if (SITE()) {   // the site: a saved session signs the member in on this device;
     if (passedForSubmit) { passedForSubmit = false; return; }
     var em = (f.querySelector('#ac-email') || {}).value || '', pw = (f.querySelector('#ac-pw') || {}).value || '';
     var cf = f.querySelector('#ac-pw2');
-    if (!EM.test(em.trim()) || pw.length < 8 || !/[a-z]/i.test(pw) || !/\d/.test(pw) || (cf && cf.value !== pw)) return;   // let the app show its own errors
+    if (!EM.test(em.trim()) || pw.length < 10 || !/[a-z]/.test(pw) || !/[A-Z]/.test(pw) || !/\d/.test(pw) || !/[!@#$%^&*()_+\-=\[\]{};':"|<>?,.\/`~]/.test(pw) || (cf && cf.value !== pw)) return;   // let the app show its own errors
     ev.preventDefault(); ev.stopImmediatePropagation();
     open(function (ok) { if (!ok) return; passedForSubmit = true; f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); });
   }, true);

@@ -670,3 +670,6 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 
 ## Pass 299 — repo hygiene
 - Backups/duplicates/screenshots moved to git-ignored `_local_archive/`; .gitignore also blocks `src-pre*.html`, `* (1).*`, `_shots/`.
+
+## Pass 300 — password rule matches Supabase Auth
+- Raj set Supabase Auth to min 10 chars + lower/upper/digit/symbol (leaked-password check needs Pro; Caravan is on Free). `PW_SYM`, `pwRules(v)`, `pwOk(p)` drive every new-password form (#start/#join/#signup checklist, #reset hint, the face-check script's own guard).
