@@ -1132,3 +1132,21 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
   - Reduced motion and reduced transparency are respected.
 - Checks: tqa over 33 combos, 0 problems; t280 passes; tclick feed, events and jobs at 1280 and 390, 0 errors. Screenshots: _shots/p281/vsheet-*.jpg.
 - Dec 10: Pass 281 UNDONE at Raj's request. The vibrant CSS was moved to _to_delete/pass281-vibrant.css, and the pill-ghost JS is back to the Pass 280 version. Passes 278–280 stay.
+
+## Pass 282 (Dec 10, 2026, Raj): niche content agent — design + tested package, NOT published, SQL NOT run
+- Raj chose "Build on Caravan". The design doc is the Claude Doc "Caravan niche content agent: design" (https://claude.ai/artifact/6iy41FGJu93YaHyqNEAsYf).
+- Code in mcp-server/src/niche/:
+  - schemas.ts, privacy.ts (redact, coarsen to 0.01°, sensitive places and topics, surveillanceIssues), taxonomy.ts (28 rules plus repeated tags; generic category words are excluded).
+  - normalize.ts: rows become LocationVisit, EventLogItem and SocialThreadItem. Repeat visits are grouped. Noise, sensitive and off-topic items are dropped.
+  - score.ts: sqrt of evidence per source × (1 + 0.6(k−1)), 45-day half-life, floors.
+  - generate.ts: angles, prompt, template drafts, critique, one revision round, anthropicModel.
+- Store: nicheSources, nicheSettings and saveNicheSettings (MemoryStore and SupabaseStore).
+- server.ts: 4 tools — get_niche_profile, update_niche_controls, suggest_niche_angles, draft_niche_content. ServerOpts.nicheModel is optional; without it, drafts come from templates.
+- sql/282_niche_agent.sql adds agent_settings.niche jsonb and niche_sources() (security invoker, auth.uid()). Its query was validated read-only against the live tables (Raj: 20 registrations, 1 post).
+- Tests: npm test → smoke 44/44 (8 of them niche-over-MCP) and niche 39/39.
+- Next: Raj runs 282; wire the key into /api/agent-mcp; build the Settings card and the "Write with Caravan" sheet behind a flag.
+
+## Pass 283 (Dec 10, 2026, Raj): no gray backgrounds
+- In the glass CSS (99 + 124 z's), the ambient backdrop (#F7F8FA plus radial tints on .sp-scroll and .sp-view.jb3) is replaced with plain #FFFFFF.
+- .dfd-bar, .ev3-reg/.evi-regin, .fc-media and .jb3-split/list/body are forced to white.
+- Check: tgray.py over 10 pages at 390 and 1280 finds no large gray or gradient surfaces. tclick connect and events: 0 errors.

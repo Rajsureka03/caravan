@@ -6,6 +6,7 @@ import { z } from 'zod';
 import type { Store, Features } from './store.js';
 import { loadCatalog, type Candidate } from './catalog.js';
 import { score, pick, nudgesAllowed, draftNote } from './engine.js';
+import { profileFrom, suggestAngles, draft as nicheDraft, type ModelCall, type NicheSettings, type UserNicheProfile } from './niche/index.js';
 
 const feat = z.object({ tags: z.array(z.string().max(40)).max(12).optional(), company: z.string().max(200).optional(), cat: z.string().max(80).optional(),
   format: z.string().max(40).optional(), city: z.string().max(80).optional(), archetype: z.string().max(60).optional(), role: z.string().max(80).optional() }).default({});
@@ -13,7 +14,7 @@ const json = (v: unknown) => ({ content: [{ type: 'text' as const, text: JSON.st
 const fail = (msg: string) => ({ content: [{ type: 'text' as const, text: msg }], isError: true });
 const isoOk = (s: string) => !Number.isNaN(Date.parse(s));
 
-export type ServerOpts = { store: Store; catalogDir?: string; city?: string; memberName?: string; needSponsor?: boolean; catalog?: Candidate[] };
+export type ServerOpts = { store: Store; catalogDir?: string; city?: string; memberName?: string; needSponsor?: boolean; catalog?: Candidate[]; nicheModel?: ModelCall };
 
 export function buildServer(o: ServerOpts): McpServer {
   const { store } = o;
@@ -159,6 +160,54 @@ export function buildServer(o: ServerOpts): McpServer {
     async (uri, { id }) => { const x = await store.getOutreach(String(id)); return { contents: [{ uri: uri.href, mimeType: 'application/json', text: JSON.stringify(x ?? { error: 'not_found' }, null, 2) }] }; });
   server.registerResource('recent-recommendations', 'caravan://me/recommendations/recent', { title: 'Recommendations surfaced in the last 14 days, with feedback', mimeType: 'application/json' },
     async (uri) => ({ contents: [{ uri: uri.href, mimeType: 'application/json', text: JSON.stringify(await store.recentRecommendations(14), null, 2) }] }));
+
+  // ---------- niche content agent (Pass 282) ----------
+  // Reads only the member's own places, events and threads (never messages), reduced to generalized themes; drafts are
+  // returned for the member to edit. Nothing is posted.
+  const nicheProfile = async (): Promise<UserNicheProfile> => profileFrom(await store.nicheSources(), await store.nicheSettings());
+  const publicProfile = (p: UserNicheProfile) => ({ themes: p.themes.map(t => ({ key: t.key, label: t.label, strength: t.strength, confidence: t.confidence, sources: t.sources, evidence: t.evidence, areas: t.areas, pinned: !!t.pinned })),
+    together: p.pairs.map(x => ({ a: x.a, b: x.b })), contexts: p.contexts, used: p.counts, left_out: p.dropped, settings: p.settings });
+  server.registerTool('get_niche_profile', {
+    title: 'What Caravan noticed (niche themes)',
+    description: 'The member\'s niche themes from their own places, events and threads: each with strength, which sources back it and generalized evidence (no times or addresses). Includes their controls.',
+    inputSchema: {}, annotations: { readOnlyHint: true },
+  }, async () => json(publicProfile(await nicheProfile())));
+  server.registerTool('update_niche_controls', {
+    title: 'Edit niche themes and sources',
+    description: 'Turn sources on or off, change location detail, pause, pin, hide, unhide or rename themes, or reset all niche controls. Takes effect on the next profile.',
+    inputSchema: { sources: z.object({ places: z.boolean().optional(), events: z.boolean().optional(), threads: z.boolean().optional() }).optional(),
+      granularity: z.enum(['city', 'neighborhood', 'place']).optional(), paused: z.boolean().optional(), allow_sensitive_topics: z.boolean().optional(),
+      pin: z.array(z.string().max(60)).max(10).optional(), unpin: z.array(z.string().max(60)).max(10).optional(), hide: z.array(z.string().max(60)).max(20).optional(),
+      unhide: z.array(z.string().max(60)).max(20).optional(), rename: z.record(z.string().max(60), z.string().min(1).max(40)).optional(), reset: z.boolean().optional() },
+  }, async a => {
+    const cur = await store.nicheSettings();
+    if (a.reset) return json(await store.saveNicheSettings({ sources: { places: true, events: true, threads: true }, granularity: 'neighborhood', paused: false, pinned: [], hidden: [], renamed: {}, allow_sensitive_topics: false }));
+    const p: Partial<NicheSettings> = {};
+    if (a.sources) p.sources = { ...cur.sources, ...a.sources };
+    if (a.granularity) p.granularity = a.granularity; if (a.paused != null) p.paused = a.paused; if (a.allow_sensitive_topics != null) p.allow_sensitive_topics = a.allow_sensitive_topics;
+    if (a.pin || a.unpin) p.pinned = [...new Set([...cur.pinned, ...(a.pin || [])])].filter(k => !(a.unpin || []).includes(k));
+    if (a.hide || a.unhide) p.hidden = [...new Set([...cur.hidden, ...(a.hide || [])])].filter(k => !(a.unhide || []).includes(k));
+    if (a.rename) p.renamed = a.rename;
+    return json(await store.saveNicheSettings(p));
+  });
+  server.registerTool('suggest_niche_angles', {
+    title: 'Suggest niche angles',
+    description: 'Up to three angles (a hook, a format, an audience and a one-line why) built from the member\'s strongest themes, favouring themes backed by more than one source.',
+    inputSchema: { topic: z.string().max(80).optional(), format: z.enum(['post', 'guide', 'essay']).optional() }, annotations: { readOnlyHint: true },
+  }, async a => { const p = await nicheProfile(); const angles = suggestAngles(p, a);
+    return angles.length ? json({ angles }) : json({ angles: [], note: p.settings.paused ? 'Niche learning is paused.' : 'Not enough activity yet. Check in, RSVP or post a thread and try again.' }); });
+  server.registerTool('draft_niche_content', {
+    title: 'Draft niche content',
+    description: 'Drafts a post, guide or micro-essay for one angle (from suggest_niche_angles, or a theme key + format) and returns it with why this angle and the self-check result. The member edits and posts it themselves.',
+    inputSchema: { angle_id: z.string().max(10).optional(), theme: z.string().max(60).optional(), format: z.enum(['post', 'guide', 'essay']).default('post'), topic: z.string().max(80).optional() },
+  }, async a => {
+    const p = await nicheProfile();
+    let angles = suggestAngles(p, { topic: a.topic, format: a.angle_id ? undefined : a.format });
+    if (a.theme) { const t = p.themes.find(x => x.key === a.theme); if (!t) return fail('Unknown theme. Use get_niche_profile for theme keys.'); angles = suggestAngles({ ...p, themes: [t, ...p.themes.filter(x => x !== t)], pairs: [] }, { format: a.format }); }
+    const angle = (a.angle_id && angles.find(x => x.id === a.angle_id)) || angles[0];
+    if (!angle) return fail('Not enough activity yet to draft from.');
+    return json(await nicheDraft(angle, p, o.nicheModel));
+  });
 
   return server;
 }

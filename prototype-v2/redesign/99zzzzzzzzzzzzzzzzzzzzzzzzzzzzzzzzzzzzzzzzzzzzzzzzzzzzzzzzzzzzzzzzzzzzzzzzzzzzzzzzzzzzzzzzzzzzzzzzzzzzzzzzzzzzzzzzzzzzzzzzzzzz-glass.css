@@ -15,11 +15,8 @@ html.sp-light{
   --g-spring:cubic-bezier(.34,1.4,.64,1);
   --g-ease:cubic-bezier(.23,1,.32,1);
 }
-/* ambient backdrop the glass sits on (very faint, keeps text contrast) */
-html.sp-light body .sp-scroll:not(#_g),html.sp-light body .sp-view.jb3:not(#_g){
-  background-color:#F7F8FA!important;
-  background-image:radial-gradient(1100px 520px at 12% -8%,rgba(147,197,253,.16),transparent 62%),radial-gradient(900px 480px at 100% 0%,rgba(253,186,140,.12),transparent 60%)!important;
-  background-attachment:local}
+/* Pass 283 (Raj): page backgrounds are plain white (the gray ambient backdrop is gone) */
+html.sp-light body .sp-scroll:not(#_g),html.sp-light body .sp-view.jb3:not(#_g){background-color:#FFFFFF!important;background-image:none!important}
 /* shared glass recipe */
 html.sp-light body :is(.sp-top,.sp-dock,.sp-cmd,.jb3-bar,.jb3-ph):not(#_g){background:var(--g-chrome)!important;border-color:var(--g-border)!important}
 /* blur only where content actually scrolls underneath (sticky / fixed chrome); never on a box that holds a fixed button */
@@ -87,3 +84,5 @@ html.sp-light body :is(.sk,.skel,.skeleton,[class*="-skel"]):not(#_g){background
   html.sp-light body :is(.sk,.skel,.skeleton,[class*="-skel"]):not(#_g){animation:none}}
 /* stacked swipe cards (Jobs) stay opaque so the card underneath never shows through */
 html.sp-light body article.jbs-card.jbs-card:not(#_g){background:#FFFFFF!important}   /* Pass 279: removed from the glass list above (its :is() out-ranked this rule) */
+/* Pass 283 (Raj): no gray panels anywhere: Food's filter bar, the registration box and photo frames are white too */
+html.sp-light body :is(.dfd-bar,.ev3-reg,.evi-regin,.fc-media,.jb3-split,.jb3-list,.jb3-body):not(#_g){background-color:#FFFFFF!important;background-image:none!important}

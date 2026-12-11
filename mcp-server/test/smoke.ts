@@ -71,4 +71,23 @@ const res = (await client.listResources()).resources.map(x => x.uri);
 A(res.includes('caravan://me/interest-profile') && res.includes('caravan://me/reminders/due'), 'resources listed');
 const rr: any = await client.readResource({ uri: 'caravan://me/outreach/' + o1.outreach.id }); A(JSON.parse(rr.contents[0].text).id === o1.outreach.id, 'outreach resource template');
 A(draftNote({ first_name: 'A', your_name: 'B', event: 'x'.repeat(300) }).length <= 200, 'template trims to limit');
+
+// ---- Pass 282: niche tools over MCP ----
+{
+  const { SAMPLE } = await import('./niche-fixtures.js');
+  const st2 = new MemoryStore(); st2.raw = SAMPLE;
+  const srv2 = buildServer({ store: st2, catalogDir: process.env.CARAVAN_DATA_DIR || '../prototype-v2', city: 'Atlanta, GA' });
+  const [c2, s2] = InMemoryTransport.createLinkedPair(); const cl2 = new Client({ name: 'smoke2', version: '1' }); await Promise.all([srv2.connect(s2), cl2.connect(c2)]);
+  const call2 = async (name: string, args: Record<string, unknown> = {}) => { const r: any = await cl2.callTool({ name, arguments: args }); return r.isError ? { __error: r.content?.[0]?.text } : r.structuredContent; };
+  const names = (await cl2.listTools()).tools.map(t => t.name);
+  A(['get_niche_profile', 'update_niche_controls', 'suggest_niche_angles', 'draft_niche_content'].every(n => names.includes(n)), 'niche tools listed');
+  const np: any = await call2('get_niche_profile'); A(np.themes?.length >= 3 && np.themes[0].sources.length === 3, 'niche profile over MCP');
+  A(!JSON.stringify(np).match(/Peachtree|404-555|example\.com|Urgent Care/), 'no raw details in profile output');
+  await call2('update_niche_controls', { hide: [np.themes[0].key], sources: { places: false } });
+  const np2: any = await call2('get_niche_profile'); A(!np2.themes.some((t: any) => t.key === np.themes[0].key) && np2.used.place === 0, 'hide + source off applied');
+  const ang: any = await call2('suggest_niche_angles', {}); A(ang.angles.length >= 2, 'angles over MCP');
+  const dr: any = await call2('draft_niche_content', { angle_id: ang.angles[0].id }); A(dr.checks?.ok && dr.generator === 'template' && dr.why, 'draft over MCP');
+  await call2('update_niche_controls', { reset: true }); const np3: any = await call2('get_niche_profile'); A(np3.themes[0].key === np.themes[0].key, 'reset restores');
+  await call2('update_niche_controls', { paused: true }); const ang2: any = await call2('suggest_niche_angles', {}); A(ang2.angles.length === 0 && /paused/i.test(ang2.note), 'paused = no angles');
+}
 console.log(`${ok} passed, ${bad} failed`); process.exit(bad ? 1 : 0);

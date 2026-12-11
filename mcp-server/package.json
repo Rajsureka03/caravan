@@ -8,7 +8,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "node dist/src/index.js",
-    "test": "tsc -p tsconfig.json && node dist/test/smoke.js"
+    "test": "tsc -p tsconfig.json && node dist/test/smoke.js && node dist/test/niche.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

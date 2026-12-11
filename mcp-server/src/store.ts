@@ -3,6 +3,7 @@
 //    security limits every read and write to that member. The service key is never used here.
 //  - MemoryStore: in-process, for tests and local demos.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { DEFAULT_NICHE_SETTINGS, type NicheSettings, type RawSources } from './niche/schemas.js';
 
 export type EntityType = 'job' | 'event' | 'person' | 'company' | 'place' | 'listing' | 'topic';
 export type SignalKind = 'view' | 'dwell' | 'save' | 'unsave' | 'dismiss' | 'apply' | 'rsvp' | 'attend' | 'skip'
@@ -48,7 +49,13 @@ export interface Store {
   saveRecommendations(r: Omit<Recommendation, 'id' | 'surfaced_at' | 'feedback'>[]): Promise<Recommendation[]>;
   recentRecommendations(days: number): Promise<Recommendation[]>;
   recommendationFeedback(id: string, f: NonNullable<Recommendation['feedback']>): Promise<void>;
+  // Pass 282: niche content agent
+  nicheSources(): Promise<RawSources>;
+  nicheSettings(): Promise<NicheSettings>;
+  saveNicheSettings(p: Partial<NicheSettings>): Promise<NicheSettings>;
 }
+export const EMPTY_SOURCES: RawSources = { feed_posts: [], saved_places: [], place_reviews: [], event_registrations: [], threads: [], thread_replies: [], thread_saves: [], class_posts: [], signals: [] };
+const mergeNiche = (a: NicheSettings, p: Partial<NicheSettings>): NicheSettings => ({ ...a, ...p, sources: { ...a.sources, ...(p.sources || {}) }, renamed: { ...a.renamed, ...(p.renamed || {}) } });
 
 // ---------- learned weights, computed the same way in memory and in SQL ----------
 export function learnedWeights(signals: Signal[], now = Date.now()): Record<string, number> {
@@ -120,6 +127,10 @@ export class MemoryStore implements Store {
   }
   async recentRecommendations(days: number) { const t = Date.now() - days * 864e5; return this.recs.filter(r => Date.parse(r.surfaced_at) > t); }
   async recommendationFeedback(id: string, f: NonNullable<Recommendation['feedback']>) { const r = this.recs.find(x => x.id === id); if (r) r.feedback = f; }
+  raw: RawSources = EMPTY_SOURCES; niche: NicheSettings = { ...DEFAULT_NICHE_SETTINGS };
+  async nicheSources() { return this.raw; }
+  async nicheSettings() { return this.niche; }
+  async saveNicheSettings(p: Partial<NicheSettings>) { this.niche = mergeNiche(this.niche, p); return this.niche; }
 }
 
 export class SupabaseStore implements Store {
@@ -161,4 +172,7 @@ export class SupabaseStore implements Store {
     return this.q<Recommendation[]>(this.sb.from('agent_recommendations').select('*').gte('surfaced_at', new Date(Date.now() - days * 864e5).toISOString()).order('surfaced_at', { ascending: false }).limit(500));
   }
   async recommendationFeedback(id: string, f: NonNullable<Recommendation['feedback']>) { await this.q(this.sb.from('agent_recommendations').update({ feedback: f, feedback_at: new Date().toISOString() }).eq('id', id)); }
+  async nicheSources() { const r = await this.q<RawSources | null>(this.sb.rpc('niche_sources')); return { ...EMPTY_SOURCES, ...(r || {}) }; }   // sql/282
+  async nicheSettings() { const r = await this.q<{ niche: Partial<NicheSettings> | null }[]>(this.sb.from('agent_settings').select('niche').limit(1)); return mergeNiche(DEFAULT_NICHE_SETTINGS, r[0]?.niche || {}); }
+  async saveNicheSettings(p: Partial<NicheSettings>) { const next = mergeNiche(await this.nicheSettings(), p); await this.q(this.sb.from('agent_settings').upsert({ niche: next, updated_at: new Date().toISOString() })); return next; }
 }
