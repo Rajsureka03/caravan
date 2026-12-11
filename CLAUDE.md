@@ -1223,3 +1223,8 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - All backdrop-filter blur removed (cards had blur(6px), scrims, bars); frosted 72% bars (dock, cmd, jb3-bar, evi-ph/bar, top) now solid white.
 - Feed video speaker buttons (.fx-vmute/.spf-snd/.dfa-snd/.rl-snd/.ogp-snd): solid white glyph on dark chip in every state (spf-snd "on" was #111 on #212529).
 - Checks: obstruction probe 0 hits; every overlay closes on Escape with no leftover scrim/lock/inert; tqa 33/33; tclick events/feed/food/jobs/market DONE 0; t280 ok.
+
+## Pass 313 — Instagram via official Graph API (2026-12-11)
+- preview-site/src/routes/curatedFeed.ts: removed the Apify scraper source (APIFY_* env); new instagramGraph(): IG_GRAPH_TOKEN → graph.instagram.com/me/media (own account), + IG_GRAPH_BUSINESS_ID → graph.facebook.com own media + Business Discovery for CURATED_IG_HANDLES. Cache key cfeed/v4. Embed check uses an honest CaravanBot UA.
+- YouTube unchanged: channel RSS live with no key; YOUTUBE_API_KEY (Raj sets) turns on topic + city search.
+- test/curatedFeed.ig.test.ts (4 tests); vitest 46/46. .dev.vars.example updated.

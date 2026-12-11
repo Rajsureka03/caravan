@@ -219,7 +219,7 @@ export const SEED_CHANNELS: SeedChannel[] = [
 
 /* Nov 27, 2026: Instagram posts hand-picked by Caravan from public accounts and hashtags (each embed checked;
  * posts Instagram only lets you watch on Instagram were removed). `reel` = it is a video.
- * Shown to everyone (metro "") or only near `metro`. Apify (APIFY_API_TOKEN) adds fresh posts on top. */
+ * Shown to everyone (metro "") or only near `metro`. The Instagram Graph API (IG_GRAPH_TOKEN) adds fresh posts on top. */
 export type SeedIg = { code: string; reel: boolean; creator: string; title: string; tags: string[]; metro: string };
 export const SEED_IG: SeedIg[] = [
   {"code": "DcjJufFll_e", "reel": false, "creator": "@nris_chowrastha", "title": "STEM OPT RFEs: documents to have ready", "tags": ["immigration"], "metro": ""},

@@ -22293,7 +22293,7 @@ function curListLocal() {
   return L.sort((p, q) => (q.mine ? 1 : 0) - (p.mine ? 1 : 0) || ((a && q.city === a.n + ', ' + a.s) - (a && p.city === a.n + ', ' + a.s)) || (o ? (q.r === o.r) - (p.r === o.r) : 0));
 }
 // ===== Curated Feed (Nov 27, 2026): real YouTube + Instagram picks from the server (/api/curated-feed) =====
-// Website: the server searches YouTube (Data API or channel RSS) and Instagram (Apify) for the Feed's place and topic,
+// Website: the server searches YouTube (Data API or channel RSS) and Instagram (official Graph API) for the Feed's place and topic,
 // ranks them (curateFeedItems) and falls back to Caravan's checked list, so the Feed is never blank. claude.ai and the
 // prototype have no server: the same checked list on the device. Players mount only when the member taps play.
 const FD_LITE = false;

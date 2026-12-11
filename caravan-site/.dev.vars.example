@@ -39,11 +39,9 @@ TRIPADVISOR_KEY=
 # With none set, the Feed serves Caravan's checked video list (fallback mode).
 YOUTUBE_API_KEY=          # Google Cloud > YouTube Data API v3 > API key
 CURATED_YT_CHANNELS=      # channel IDs (UC...) read through free RSS, comma-separated
-APIFY_API_TOKEN=          # apify.com > Settings > API & Integrations
-APIFY_IG_HASHTAG_ACTOR=   # optional actor override
-APIFY_IG_PROFILE_ACTOR=   # optional actor override
-CURATED_IG_HASHTAGS=      # e.g. internationalstudents,f1visa,nycfood
-CURATED_IG_HANDLES=       # creator handles, comma-separated
+IG_GRAPH_TOKEN=           # Instagram Graph API long-lived token for Caravan's professional account (Meta app, set with wrangler secret put)
+IG_GRAPH_BUSINESS_ID=     # optional: IG business account id (Facebook-login token) to turn on Business Discovery
+CURATED_IG_HANDLES=       # public business/creator handles for Business Discovery, comma-separated
 INSTAGRAM_SEED_POSTS=     # team-picked post/reel URLs, ";"-separated, each "url|City, ST|topic"
 CFEED_FETCH=              # optional fetch tuning
 
