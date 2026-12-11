@@ -9,7 +9,7 @@ html body :is(.ev3,.evd,.evi-d) :is(.evi-dl dt,.evi-kv dt,.evi-src,.evi-fine,.ev
 
 /* Every pill: one neutral gray chip, no pastel, no colored icon */
 html body .evi-pill:not(.v-more):not(#_m):not(#_n):not(#_o),
-html body .evi-pill:is(.v-n,.v-fm,.v-at,.v-free,.v-st-ok,.v-st-warn,.v-st-bad,.v-st-muted):not(#_m):not(#_n):not(#_o){background:var(--evm-pill)!important;border:1px solid var(--evm-pill)!important;color:var(--evm-pillt)!important;border-radius:999px!important;white-space:normal}
+html body .evi-pill:is(.v-n,.v-fm,.v-at,.v-free,.v-st-ok,.v-st-warn,.v-st-bad,.v-st-muted):not(#_m):not(#_n):not(#_o){background:var(--evm-pill)!important;border:1px solid transparent!important;box-shadow:none!important;color:var(--evm-pillt)!important;border-radius:999px!important;white-space:normal}
 html body .evi-pill:not(#_m):not(#_n):not(#_o) :is(svg,b,span,i){color:var(--evm-pillt)!important}
 html body .evi-pill:not(#_m):not(#_n):not(#_o)::before{background:var(--evm-pillt)!important}
 html body .evi-pill.v-more:not(#_m):not(#_n):not(#_o) button{background:#FFFFFF!important;border:1px solid var(--evm-line)!important;color:var(--evm-pillt)!important}
@@ -33,7 +33,7 @@ html body :is(.ev3,.evd,.evi-d,.ea-sheet) :is(.sp-link,.evi-gcal,.ev3-link):not(
 html body :is(.ev3,.evd,.evi-d) :is(.jb3-cta:not(.sec),[data-evdreg],.ev3-qb.pri,.sp-cta):not(#_m):not(#_n):not(#_o){background:#111111!important;border-color:#111111!important;color:#FFFFFF!important;min-height:44px;text-decoration:none!important}
 html body :is(.ev3,.evd,.evi-d) :is(.jb3-cta:not(.sec),[data-evdreg],.ev3-qb.pri,.sp-cta):not(#_m):not(#_n):not(#_o) *{color:#FFFFFF!important}
 html body :is(.ev3,.evd,.evi-d) :is(.jb3-cta:not(.sec),[data-evdreg],.ev3-qb.pri,.sp-cta):not(#_m):not(#_n):not(#_o):hover{background:#27272A!important}
-html body :is(.ev3,.evd,.evi-d) :is(.evi-cal,.jb3-cta.sec,.sp-sec):not(#_m):not(#_n):not(#_o){background:#FFFFFF!important;border:1px solid #D4D4D8!important;color:var(--evm-ink)!important;min-height:44px}
+html body :is(.ev3,.evd,.evi-d) :is(.evi-cal,.jb3-cta.sec,.sp-sec):not(#_m):not(#_n):not(#_o){background:#F4F4F5!important;border:1px solid transparent!important;color:var(--evm-ink)!important;min-height:44px}
 
 /* Spotlight (quick-action focus): light gray + ink rule instead of dark slab */
 html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n){background:var(--evm-pill)!important;color:var(--evm-ink)!important;box-shadow:inset 3px 0 0 #111111!important}
@@ -44,7 +44,7 @@ html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n) .xr-box{background
 html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n) .xr-note{background:#FFFFFF!important;color:var(--evm-pillt)!important}
 html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n) :is(.sp-cta,.jb3-cta:not(.sec)){background:#111111!important;color:#FFFFFF!important;border-color:#111111!important}
 html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n) :is(.sp-cta,.jb3-cta:not(.sec)) *{color:#FFFFFF!important}
-html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n) :is(.sp-sec,.jb3-cta.sec,button.jb3-bm){background:#FFFFFF!important;color:var(--evm-ink)!important;border:1px solid #D4D4D8!important}
+html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n) :is(.sp-sec,.jb3-cta.sec,button.jb3-bm){background:#FFFFFF!important;color:var(--evm-ink)!important;border:1px solid transparent!important}
 html body .ev3 .ev3-spotbar:not(#_m):not(#_n):not(#_o){background:var(--evm-pill)!important;color:var(--evm-body)!important;border-bottom:1px solid var(--evm-line)}
 html body .ev3 .ev3-spotbar:not(#_m):not(#_n):not(#_o) :is(b,span){color:var(--evm-ink)!important}
 html body .ev3 .ev3-spotbar:not(#_m):not(#_n):not(#_o) .ev3-link{color:var(--evm-ink)!important;text-decoration:underline!important}

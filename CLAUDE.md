@@ -1206,3 +1206,20 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - Links (.sp-link.sub, .evi-gcal, Map, Original page) blue → #111 underlined. Primary CTAs #111 / white; secondary white + #D4D4D8.
 - Spotlight .ev3-spot/.ev3-spotbar dark slab → #F4F4F5 with inset #111 rule. .ev3-ok green → #111.
 - Checks: tchroma 0 saturated colours (list + 2 panes, 390/1280); tqa 33/33 clean; tclick events 390/1280 DONE 0; t276/t277 ok.
+
+## Pass 311 — No outlines on text, pills and chips (2026-12-11)
+- New `prototype-v2/redesign/99z×138-borderless.css` (platform-wide) + tweaks to the Pass 310 events-mono file.
+- Removed borders/rings from: event pills, source labels (MEETUP/EVENTBRITE), Events/Jobs filter chips (.ev3-chip), This week, Close, Add to calendar, quick-action buttons, selected event card (black ring → soft gray), Market .nf-chip, Food .dfd-pill, Feed chips (Mix…/All·Photos·Videos/All moments…), Follow, Jobs .jbs-more, .jpl tags.
+- Unselected = #F4F4F5 fill, #18181B text; selected = #111 fill, white text. Search fields and cards keep their hairlines; focus rings kept for keyboard users.
+- Checks: tqa 33/33 clean; tclick events/feed/food at 390 DONE 0.
+
+## Pass 312 — Unobstructed (2026-12-11)
+- New `prototype-v2/redesign/99z×139-unobstructed.css` + 2 src.html fixes.
+- Probe (~/t/tobs.py focus hit-test, tesc.py open→Escape, thdr.py visible-area) across 11 pages × 390x640/390x844/768/1280x700.
+- Dock covered focused controls at the bottom (feed, events, market) → scroll-padding-bottom 112px on every app scroller (+ html on iOS doc-scroll).
+- Market/Services: header froze and listings scrolled in a 307–457px inner box (40–54% of screen) → whole view scrolls (89–93% usable).
+- Filters auto-collapse on scroll only listened to .sp-scroll; Events/Jobs scroll on .sp-view → now included (src.html).
+- Jobs swipe deck: back cards were aria-hidden but their buttons stayed Tab-focusable behind the top card → `inert` (src.html).
+- All backdrop-filter blur removed (cards had blur(6px), scrims, bars); frosted 72% bars (dock, cmd, jb3-bar, evi-ph/bar, top) now solid white.
+- Feed video speaker buttons (.fx-vmute/.spf-snd/.dfa-snd/.rl-snd/.ogp-snd): solid white glyph on dark chip in every state (spf-snd "on" was #111 on #212529).
+- Checks: obstruction probe 0 hits; every overlay closes on Escape with no leftover scrim/lock/inert; tqa 33/33; tclick events/feed/food/jobs/market DONE 0; t280 ok.

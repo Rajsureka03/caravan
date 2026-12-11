@@ -10959,7 +10959,7 @@ function jbsHi(j) {   // up to 4 highlights: the posting's own bullets once load
 function jbsCard(j, depth) {
   const k = jobKey(j), i = (DATA.jobs || []).indexOf(j), vp = jvPill(j), open = !!JBS.open[k], d = JB3.jd[k];
   const pay = (d && d.comp) ? d.comp : j.wage ? '~$' + Math.round(j.wage / 1000) + 'k typical' : 'Pay not listed';
-  return `<article class="jbs-card" data-jbsk="${esc(k)}" data-depth="${depth}" ${depth === 0 ? 'tabindex="0"' : 'aria-hidden="true"'} aria-label="${esc(j.title)} at ${esc(j.company)}">
+  return `<article class="jbs-card" data-jbsk="${esc(k)}" data-depth="${depth}" ${depth === 0 ? 'tabindex="0"' : 'aria-hidden="true" inert'} aria-label="${esc(j.title)} at ${esc(j.company)}">
     <span class="jbs-stamp yes" aria-hidden="true">TAILOR</span><span class="jbs-stamp no" aria-hidden="true">SKIP</span>${depth === 0 ? `<span class="jbs-edge l" aria-hidden="true">${spSvg('x', 18)}</span><span class="jbs-edge r" aria-hidden="true">${spSvg('check', 18)}</span>` : ''}
     <div class="jbs-head"><span class="jb3-mono" style="--h:${jbHue(j.company)}" aria-hidden="true">${esc(jbInit(j.company))}</span>
       <div class="jbs-t"><h2>${esc(j.title)}</h2><p>${esc(j.company)}${j.loc ? ' · ' + esc(j.loc) : ''}</p></div></div>
@@ -17402,7 +17402,7 @@ var MF_TABS = ['feed', 'events', 'food', 'jobs', 'market'], MFO = { auto: false,
 function mfSet(on) { document.documentElement.classList.toggle('sp-mfo', on); document.querySelectorAll('[data-mftog]').forEach(x => x.setAttribute('aria-expanded', String(on))); }
 function mfAuto() { if (!MF_TABS) return; MFO.auto = false; mfSet(MF_TABS.indexOf(SP.tab) >= 0); }
 document.addEventListener('scroll', e => {
-  const t = e.target; if (!t || !t.matches || !t.matches('.sp-scroll, .spf-scroll') || MF_TABS.indexOf(SP.tab) < 0) return;
+  const t = e.target; if (!t || !t.matches || !t.matches('.sp-scroll, .spf-scroll, .sp-view') || MF_TABS.indexOf(SP.tab) < 0) return;
   const on = document.documentElement.classList.contains('sp-mfo'), y = t.scrollTop;
   if (on && y > 48) { mfSet(false); MFO.auto = true; MFO.at = Date.now(); }
   else if (!on && MFO.auto && y <= 0 && Date.now() - MFO.at > 450) { mfSet(true); MFO.auto = false; }

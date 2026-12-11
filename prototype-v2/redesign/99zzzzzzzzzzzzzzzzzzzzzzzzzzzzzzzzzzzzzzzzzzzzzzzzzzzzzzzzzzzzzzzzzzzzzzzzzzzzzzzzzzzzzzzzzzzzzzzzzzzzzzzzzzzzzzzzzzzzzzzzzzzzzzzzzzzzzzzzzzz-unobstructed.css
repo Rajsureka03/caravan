@@ -1,0 +1,25 @@
+/* Pass 312 — Nothing covers, traps or blurs content.
+   1) Keyboard focus / scroll-into-view never lands under the bottom dock or a sticky bar.
+   2) Market & Services scroll as one page (no 300px inner box under a frozen header).
+   3) Feed video speaker icons are solid white. */
+
+/* 1 — scroll padding on every app scroller (dock ≈ 64px + 26px gap) */
+html body .sp :is(#sp-view,.sp-view,.sp-scroll,.spf-scroll,.jb3-list,.jb3-pane):not(#_u):not(#_v){scroll-padding-bottom:112px;scroll-padding-top:16px}
+html.ios-doc.sp-on:not(#_u){scroll-padding-top:72px;scroll-padding-bottom:112px}
+
+/* 2 — Market / Services: the whole view scrolls; header scrolls away instead of eating half the screen */
+html:not(.ios-doc) body .sp .sp-view.mkv-all:not(#_u):not(#_v){overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;padding-bottom:110px}
+html:not(.ios-doc) body .sp .sp-view.mkv-all > .sp-scroll:not(#_u):not(#_v){flex:none!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding-bottom:0!important;-webkit-mask:none!important;mask:none!important}
+
+html:not(.ios-doc) body .sp .sp-view.mkv-all > *:not(#_u):not(#_v){flex-shrink:0!important}
+
+/* 3 — Feed video sound buttons: white glyph on a dark chip, any state */
+html body :is(.fx-vmute,.spf-snd,.dfa-snd,.rl-snd,.ogp-snd):not(#_u):not(#_v){color:#FFFFFF!important;background:rgba(0,0,0,.6)!important;border-color:transparent!important;opacity:1!important}
+html body :is(.fx-vmute,.spf-snd,.dfa-snd,.rl-snd,.ogp-snd)[aria-pressed="true"]:not(#_u):not(#_v){color:#FFFFFF!important;background:rgba(0,0,0,.78)!important}
+html body :is(.fx-vmute,.spf-snd,.dfa-snd,.rl-snd,.ogp-snd):not(#_u):not(#_v) svg{color:#FFFFFF!important;stroke:#FFFFFF!important;opacity:1!important;stroke-width:2.25;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
+html body :is(.fx-vmute,.spf-snd,.dfa-snd,.rl-snd,.ogp-snd):not(#_u):not(#_v):hover{background:rgba(0,0,0,.82)!important}
+
+/* 4 — No backdrop blur anywhere: content stays crisp; overlays dim instead of blur */
+html body *:not(#_u):not(#_v):not(#_w),html body *:not(#_u):not(#_v):not(#_w)::before,html body *:not(#_u):not(#_v):not(#_w)::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Bars that floated over content as frosted glass are now solid, so text under them never shows through */
+html.sp-light body :is(.sp-dock,.sp-cmd,.jb3-bar,.jb3-ph,.evi-bar,.sp-top,.spf-head):not(#_u):not(#_v):not(#_w){background-color:#FFFFFF!important}
