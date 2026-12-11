@@ -1191,3 +1191,6 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 ## Passes 289–290
 - 289: fxRail() returns trimmed '' when empty; `aside.fx-rail:empty{display:none}` → feed column centres at desktop.
 - 290: `redesign/99z{130}-press.css` — shared :active press (`scale:.96`, not `transform`) for primary buttons/chips; listed classes only.
+
+## Pass 291 — Market desktop grid
+- `redesign/99z{131}-market-grid.css`: ≥960px `.sp-rows-mk` → CSS grid auto-fill minmax(300px,1fr), gap 20, media 4:3. Needs 4 `:not(#_)` ids to beat `notify-market.css` (3 ids, !important flex).
