@@ -685,3 +685,6 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 ## Pass 303 — page split, step 1: colleges table
 - `SCHOOLS` is now a const array filled by `schoolsFill(raw)`; `SCHOOLS_RAW` is `let`. On the website split_assets.py moves SCHOOLS_RAW to `site/d/schools-<sha>.json` (window.CARAVAN_SCHOOLS_URL); `schoolsLoad()` fetches at parse time and calls `viewRefresh()` (keeps scroll; waits for blur if an input is focused). dfdSyncMaybe awaits it. Page 1.88 → 1.74 MB gzip.
 - Next steps of the split, one at a time: GEO + FLAGS (read at start-up by ORIGINS, needs a re-run hook), then DATA.jobs (66 KB gz, Jobs page only), then per-city events.
+
+## Pass 304 — page split, step 2: flags and hometowns
+- `FLAGS` is `let`; split_assets.py moves it to `site/d/flags-<sha>.json` (CARAVAN_FLAGS_URL) and pulls `GEO.cities` (hometowns per country, onboarding only) into `site/d/geo-cities-<sha>.json` (CARAVAN_GEOCITIES_URL). GEO.countries and GEO.us stay inline: ORIGINS and CITIES are built from them at start-up. `refLoad()` fetches both at parse time, then viewRefresh(). Page 1.74 → 1.62 MB gzip.

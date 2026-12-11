@@ -72,6 +72,29 @@ if body.strip() != 'null':
     tag = '<meta charset="utf-8">'
     s = s.replace(tag, tag + '\n<script>window.CARAVAN_SCHOOLS_URL = "/d/' + name + '";</script>', 1)
 
+# 5) Pass 304: country flags (FLAGS) and the per-country hometown lists (GEO.cities)
+import json
+k = s.find('let FLAGS = ')
+if k < 0: sys.exit('split_assets: FLAGS not found')
+a = k + len('let FLAGS = '); e = s.find(';   // country flags', a)
+if e < 0: sys.exit('split_assets: end of FLAGS not found')
+body = s[a:e]
+if body.strip() != 'null':
+    raw = body.encode(); name = 'flags-' + h12(raw) + '.json'
+    open(os.path.join(site, 'd', name), 'wb').write(raw)
+    s = s[:a] + 'null' + s[e:]
+    s = s.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<script>window.CARAVAN_FLAGS_URL = "/d/' + name + '";</script>', 1)
+k = s.find('const GEO = ')
+if k < 0: sys.exit('split_assets: GEO not found')
+a = k + len('const GEO = '); e = s.find(';\n', a)
+G = json.loads(s[a:e])
+if G and G.get('cities'):
+    raw = json.dumps(G.pop('cities'), separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/').encode()
+    name = 'geo-cities-' + h12(raw) + '.json'
+    open(os.path.join(site, 'd', name), 'wb').write(raw)
+    s = s[:a] + json.dumps(G, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/') + s[e:]
+    s = s.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<script>window.CARAVAN_GEOCITIES_URL = "/d/' + name + '";</script>', 1)
+
 # drop files from older builds that this page no longer uses
 used = set(re.findall(r'/(?:i|js|d)/([A-Za-z0-9._-]+)', s))
 for d in ('i', 'js', 'd'):
@@ -81,4 +104,4 @@ for d in ('i', 'js', 'd'):
             except OSError: pass
 
 open(p, 'w', encoding='utf-8').write(s)
-print('split_assets: page %.1f MB -> %.1f MB (%d images, 3D bundle, places, schools moved out)' % (before / 1e6, len(s.encode()) / 1e6, n_img))
+print('split_assets: page %.1f MB -> %.1f MB (%d images, 3D bundle, places, schools, flags, hometowns moved out)' % (before / 1e6, len(s.encode()) / 1e6, n_img))

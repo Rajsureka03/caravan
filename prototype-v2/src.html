@@ -1962,7 +1962,7 @@ function placesLoad() {
     return j; }).catch(() => { placesLoad.p = null; return null; }));
 }
 if (window.CARAVAN_PLACES_URL) addEventListener('load', () => { (window.requestIdleCallback || (f => setTimeout(f, 2500)))(() => placesLoad(), { timeout: 6000 }); });
-const FLAGS = /*__FLAGS__*/null;   // country flags, ISO alpha-2 -> image (flag-icons, MIT)   // US colleges (IPEDS, public domain)   // every country + its biggest cities, and every US city of 50k+ (GeoNames, CC BY 4.0)
+let FLAGS = /*__FLAGS__*/null;   // country flags, ISO alpha-2 -> image (flag-icons, MIT)   // US colleges (IPEDS, public domain)   // every country + its biggest cities, and every US city of 50k+ (GeoNames, CC BY 4.0)
 </script>
 <script id="agent-client-js">/*__AGENT_CLIENT__*/</script>
 <script>
@@ -2938,6 +2938,18 @@ function schoolsLoad() {
     .catch(() => { schoolsLoad.p = null; return SCHOOLS; }));
 }
 schoolsLoad();
+// Pass 304 (Dec 11, 2026), page-split step 2: country flags (FLAGS) and every country's hometown list (GEO.cities) are
+// separate cached files on the website. Both are only drawn inside functions (stamps, flag chips, the hometown picker),
+// which already cope with them missing, so they load in parallel and the screen redraws once when they land.
+function refLoad() {
+  if (refLoad.p) return refLoad.p;
+  const get = u => u ? fetch(u).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
+  return (refLoad.p = Promise.all([FLAGS ? null : get(window.CARAVAN_FLAGS_URL), GEO && GEO.cities ? null : get(window.CARAVAN_GEOCITIES_URL)]).then(([f, c]) => {
+    let ch = false; if (f && !FLAGS) { FLAGS = f; ch = true; } if (c && GEO && !GEO.cities) { GEO.cities = c; ch = true; }
+    if (!f && window.CARAVAN_FLAGS_URL && !FLAGS || !c && window.CARAVAN_GEOCITIES_URL && GEO && !GEO.cities) refLoad.p = null;   // try again next time
+    if (ch && document.readyState !== 'loading') viewRefresh(); }));
+}
+if (window.CARAVAN_FLAGS_URL || window.CARAVAN_GEOCITIES_URL) refLoad();
 const UNI_STATUS = [['interested', 'Interested'], ['applying', 'Applying'], ['admitted', 'Admitted'], ['attending', 'Studying here']];
 const UNI_MAX = 8;
 const uniLabel = k => (UNI_STATUS.find(x => x[0] === k) || UNI_STATUS[0])[1];
