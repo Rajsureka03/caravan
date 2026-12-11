@@ -1056,3 +1056,34 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
   - t277: the Events tab shows 24 events and none are over (the bundled data has 96 that are over). The calendar layout shows none that are over. 0 errors.
   - tqa over 11 pages at 360/768/1280: 0 page errors and no horizontal overflow. The only console entries are the known local-test 404s.
   - Contact sheets of 9 pages at 1280 and 390 (_shots/p276/sheet-*.jpg) all render.
+
+## Pass 278 (Dec 10, 2026, Raj): glass polish (Feed → Events → the rest)
+- CSS only: redesign/99 + 124 z's + -glass.css, light theme only (html.sp-light). No text, data, markup or behavior changed.
+- Skipped `npx skills add pbakaus/impeccable`: it runs third-party code from the internet, and the brief allowed going straight to its built-in rules.
+- Tokens (on html.sp-light):
+  - --g-surface .74, --g-surface-strong .86, --g-chrome .72 (all white).
+  - --g-border rgba(15,23,42,.08), --g-hi (inset white top highlight), --g-shadow / --g-shadow-lift.
+  - --g-spring cubic-bezier(.34,1.4,.64,1), --g-blur saturate(160%) blur(14px).
+- Ambient backdrop: #F7F8FA with two faint radial tints on .sp-scroll and .sp-view.jb3.
+- Blur (backdrop-filter) is ONLY on sticky or fixed chrome: .sp-dock, .sp-cmd, .jb3-bar, .jb3-ph, .evi-bar.
+  - A blurred box becomes the containing block for position:fixed children. Blur on .fx-tabrow moved the Feed "+" button to the top of the page, so it was removed there.
+  - Static cards get no blur: a translucent fill, 1px border, top highlight and layered shadow give the glass look, and scrolling stays fast.
+- Feed:
+  - article.fx-card is a glass container (10px padding, 22px radius) with a hover lift.
+  - Reactions and buttons press and spring.
+  - .fxn-nudge, .flang and .dfd-card are glass.
+- Events:
+  - .fc-row cards are glass with a hover lift.
+  - The date, place and status pills are frosted.
+  - Chips are tactile; the pane and search bar are glass.
+- Rest: market cards, sp-row, agb, profile sections, messages list and panel use the same tokens.
+  - Jobs swipe cards (article.jbs-card) stay opaque because they are stacked.
+- Fallbacks:
+  - No backdrop-filter support or prefers-reduced-transparency: solid white.
+  - prefers-reduced-motion: no transforms or animations.
+- Checks:
+  - tqa over 11 pages at 360/768/1280: 0 problems.
+  - tclick on feed and events at 1280 and 390: 0 errors.
+  - No fixed element sits inside a blurred box on any of 8 pages at either width.
+  - t277 (no past events) still clean.
+  - Screenshots: _shots/p278/gsheet-*.jpg.

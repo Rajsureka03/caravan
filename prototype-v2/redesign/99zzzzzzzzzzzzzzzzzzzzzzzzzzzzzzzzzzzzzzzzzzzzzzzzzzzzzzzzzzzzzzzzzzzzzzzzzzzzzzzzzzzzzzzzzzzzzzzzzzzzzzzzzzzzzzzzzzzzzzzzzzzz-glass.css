@@ -1,0 +1,89 @@
+/* Pass 278 (Dec 10, 2026, Raj): glass polish — Feed first, then Events, then the rest. CSS only: no text, data,
+   markup or behavior changes. Light theme (html.sp-light). Frosted surfaces over a very faint ambient backdrop, 1px
+   translucent borders, soft layered shadows, spring lift/press on cards, pills and tabs. Falls back to solid white
+   where backdrop-filter isn't supported or the user asks for reduced transparency; no motion with reduced motion. */
+html.sp-light{
+  --g-surface:rgba(255,255,255,.74);
+  --g-surface-strong:rgba(255,255,255,.86);
+  --g-chrome:rgba(255,255,255,.72);
+  --g-border:rgba(15,23,42,.08);
+  --g-border-strong:rgba(15,23,42,.12);
+  --g-hi:inset 0 1px 0 rgba(255,255,255,.7);
+  --g-blur:saturate(160%) blur(14px);
+  --g-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.06);
+  --g-shadow-lift:0 2px 4px rgba(15,23,42,.05),0 14px 32px rgba(15,23,42,.10);
+  --g-spring:cubic-bezier(.34,1.4,.64,1);
+  --g-ease:cubic-bezier(.23,1,.32,1);
+}
+/* ambient backdrop the glass sits on (very faint, keeps text contrast) */
+html.sp-light body .sp-scroll:not(#_g),html.sp-light body .sp-view.jb3:not(#_g){
+  background-color:#F7F8FA!important;
+  background-image:radial-gradient(1100px 520px at 12% -8%,rgba(147,197,253,.16),transparent 62%),radial-gradient(900px 480px at 100% 0%,rgba(253,186,140,.12),transparent 60%)!important;
+  background-attachment:local}
+/* shared glass recipe */
+html.sp-light body :is(.sp-top,.sp-dock,.sp-cmd,.jb3-bar,.jb3-ph):not(#_g){background:var(--g-chrome)!important;border-color:var(--g-border)!important}
+/* blur only where content actually scrolls underneath (sticky / fixed chrome); never on a box that holds a fixed button */
+html.sp-light body :is(.sp-dock,.sp-cmd,.jb3-bar,.jb3-ph):not(#_g){-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+html.sp-light body .fx-tabrow:not(#_g){background:transparent}
+html.sp-light body :is(.sp-dock,.sp-cmd):not(#_g){box-shadow:var(--g-hi),0 8px 28px rgba(15,23,42,.10)!important}
+html.sp-light body :is(.sp-top,.jb3-bar,.jb3-ph):not(#_g){border-bottom:1px solid var(--g-border)!important}
+
+/* ===== Priority 1: Feed ===== */
+html.sp-light body article.fx-card:not(#_g){
+  padding:10px!important;border-radius:22px!important;background:var(--g-surface)!important;border:1px solid var(--g-border)!important;
+  box-shadow:var(--g-hi),var(--g-shadow)!important;
+  transition:transform .35s var(--g-spring),box-shadow .3s var(--g-ease)}
+html.sp-light body article.fx-card .fx-bar:not(#_g){padding:8px 4px 2px!important}
+@media (hover:hover){html.sp-light body article.fx-card:not(#_g):hover{transform:translateY(-2px);box-shadow:var(--g-hi),var(--g-shadow-lift)!important}}
+html.sp-light body :is(.fxn-nudge,.dfd-card,.flang):not(#_g){
+  background:var(--g-surface)!important;border:1px solid var(--g-border)!important;box-shadow:var(--g-hi),var(--g-shadow)!important}
+html.sp-light body .dfd-card:not(#_g){transition:transform .35s var(--g-spring),box-shadow .3s var(--g-ease)}
+@media (hover:hover){html.sp-light body .dfd-card:not(#_g):hover{transform:translateY(-3px);box-shadow:var(--g-hi),var(--g-shadow-lift)!important}}
+/* tabs: smooth active indicator */
+html.sp-light body .fx-tabs button:not(#_g){position:relative;transition:color .2s var(--g-ease)}
+/* reaction/action bar */
+html.sp-light body :is(.fx-rx,.fx-msg,.fx-sc,.fx-pip):not(#_g){transition:transform .28s var(--g-spring),background-color .2s var(--g-ease)}
+html.sp-light body :is(.fx-rx,.fx-msg,.fx-sc):not(#_g):active{transform:scale(.92)}
+@media (hover:hover){html.sp-light body .fx-rx:not(#_g):hover{transform:translateY(-1px)}}
+
+/* ===== Priority 2: Events ===== */
+html.sp-light body .jb3 .fc.fc-row:not(#_g){
+  background:var(--g-surface-strong)!important;border:1px solid var(--g-border)!important;
+  box-shadow:var(--g-hi),var(--g-shadow)!important;transition:transform .35s var(--g-spring),box-shadow .3s var(--g-ease),border-color .2s}
+@media (hover:hover){html.sp-light body .jb3 .fc.fc-row:not(#_g):hover{transform:translateY(-2px);box-shadow:var(--g-hi),var(--g-shadow-lift)!important}}
+html.sp-light body .jb3 .fc.fc-row[aria-selected="true"]:not(#_g),html.sp-light body .jb3 .fc.fc-row.on:not(#_g){border-color:#111827!important}
+/* frosted date / place / status pills on event cards */
+html.sp-light body .jb3 .fc-pill.evp:not(#_g){background:rgba(255,255,255,.62)!important;border:1px solid var(--g-border-strong)!important;box-shadow:var(--g-hi)}
+html.sp-light body .jb3-pane:not(#_g){background:var(--g-surface-strong)!important}
+html.sp-light body .evi-bar:not(#_g){background:var(--g-chrome)!important;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+html.sp-light body .evi-pill:not(.v-more):not(#_g){box-shadow:var(--g-hi)}
+html.sp-light body .ev3-qs:not(#_g){background:var(--g-surface-strong)!important;border-color:var(--g-border-strong)!important;box-shadow:var(--g-hi)}
+
+/* ===== tactile pills, chips, buttons (all pages) ===== */
+html.sp-light body :is(.ev3-chip,.fx-streams button,.fx-mseg button,.dfd-pill,.mkv-pill,.evi-cal,.jb3-cta,.fc-btn,.sp-cta,.agb-open,.agb-no,.cw-btn,.ev3-wkp):not(#_g){transition:transform .28s var(--g-spring),background-color .2s var(--g-ease),box-shadow .2s var(--g-ease),color .2s}
+html.sp-light body :is(.ev3-chip,.fx-streams button,.fx-mseg button,.dfd-pill,.mkv-pill,.evi-cal,.jb3-cta,.fc-btn,.sp-cta,.agb-open,.agb-no,.cw-btn,.ev3-wkp):not(#_g):active{transform:scale(.96)}
+@media (hover:hover){html.sp-light body :is(.ev3-chip,.fx-streams button,.fx-mseg button,.dfd-pill,.mkv-pill):not(#_g):hover{transform:translateY(-1px)}}
+html.sp-light body :is(.ev3-chip,.fx-mseg button,.dfd-pill,.mkv-pill)[aria-pressed="false"]:not(#_g){background:rgba(255,255,255,.7)!important;border-color:var(--g-border-strong)!important}
+
+/* ===== Priority 3: the rest (same tokens) ===== */
+html.sp-light body :is(article.fc.fc-mk,article.jbs-card,article.sp-row,.agb,.agb-it,section.pb,section.sheet.cm-sec,li.msw,.mpanel,.ej-sec):not(#_g){
+  background:var(--g-surface-strong)!important;border:1px solid var(--g-border)!important;box-shadow:var(--g-hi),var(--g-shadow)!important}
+html.sp-light body :is(article.fc.fc-mk,article.sp-row,li.msw):not(#_g){transition:transform .35s var(--g-spring),box-shadow .3s var(--g-ease)}
+@media (hover:hover){html.sp-light body :is(article.fc.fc-mk,article.sp-row):not(#_g):hover{transform:translateY(-2px);box-shadow:var(--g-hi),var(--g-shadow-lift)!important}}
+html.sp-light body :is(.dfd-q,.msearch,.cw-q,label.ev3-qs):not(#_g){box-shadow:var(--g-hi)}
+
+/* skeletons: translucent shimmer */
+html.sp-light body :is(.sk,.skel,.skeleton,[class*="-skel"]):not(#_g){background:linear-gradient(100deg,rgba(15,23,42,.05) 30%,rgba(15,23,42,.09) 50%,rgba(15,23,42,.05) 70%)!important;background-size:300% 100%!important;animation:g-shim 1.4s linear infinite}
+@keyframes g-shim{from{background-position:100% 0}to{background-position:0 0}}
+
+/* fallbacks */
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  html.sp-light{--g-surface:#FFFFFF;--g-surface-strong:#FFFFFF;--g-chrome:#FFFFFF}}
+@media (prefers-reduced-transparency:reduce){
+  html.sp-light{--g-surface:#FFFFFF;--g-surface-strong:#FFFFFF;--g-chrome:#FFFFFF;--g-blur:none}}
+@media (prefers-reduced-motion:reduce){
+  html.sp-light body *:not(#_g){transition-duration:.01ms!important}
+  html.sp-light body :is(article.fx-card,.dfd-card,.fc,.fc-row,article.sp-row,.ev3-chip,.fx-rx,.fx-msg,.fx-sc,.jb3-cta,.evi-cal,.sp-cta):not(#_g){transform:none!important}
+  html.sp-light body :is(.sk,.skel,.skeleton,[class*="-skel"]):not(#_g){animation:none}}
+/* stacked swipe cards (Jobs) stay opaque so the card underneath never shows through */
+html.sp-light body article.jbs-card:not(#_g){background:#FFFFFF!important}
