@@ -1183,3 +1183,7 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
 - Flow: Connect empty state with no filters active no longer shows "Reset filters" (dead end); shows "No one from your circle is here yet." + Invite a classmate (share sheet / mail fallback).
 - Verified: tqa 33 combos 0 problems (incl. smallTap), tgeo radii only 12/16/20, tclick connect/feed/jobs DONE 0 at 390 and 1280. Shots: caravan-agent-hours/_shots/p285.
 - Next loop targets: loading/empty states on Feed + Food, primary vs secondary button hierarchy.
+
+## Passes 286–288 — calm details (redesign/99z{129}-calm.css + fnfBody empty state)
+- 286 Events cards: `.ev3-fc .evp` meta pills → borderless icon rows. 287 Food empty: unfiltered state says "No spots posted here yet", no dead button (button only when filtered or error). 288 `nav.pf-counts` → dot-separated stats; `.fxn-div` margin-top 4px.
+- Running log of autonomous polish passes lives in `.ui-optimization-log.md` (repo root). Per-pass git commits are not made from the VM (git lock files); the Push script commits.

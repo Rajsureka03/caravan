@@ -15407,7 +15407,8 @@ function fnfBody() {
       <ul class="dfd-rail" role="list">${L.map(it => `<li>${fnfCard(it, true)}</li>`).join('')}</ul></section>` : ''; }).join('') : '';
   const items = FNF.sort === 'rated' && typeof VEN !== 'undefined' ? FNF.items.slice().sort((a, b) => venScore(b) - venScore(a)) : FNF.items;   // Pass 284: unknown ratings keep their place at the end
   const grid = items.length ? `<ul class="dfd-grid" role="list">${items.map(it => `<li>${fnfCard(it)}</li>`).join('')}</ul>`
-    : FNF.busy ? '' : `<div class="dfd-empty"><b>${FNF.err ? 'Couldn’t load Food &amp; Nightlife' : 'Nothing matches yet'}</b><p>${FNF.err ? 'Check your connection and try again.' : 'Try fewer filters, or a bigger radius.'}</p><button type="button" class="dfd-btn pri" data-fnfclear>${FNF.err ? 'Try again' : 'Show everything'}</button></div>`;
+    : FNF.busy ? '' : (() => { const fil = !!(FNF.q || FNF.tags.length || FNF.src !== 'all');   // Pass 287: no dead-end "Show everything" when nothing is filtered
+      return `<div class="dfd-empty"><b>${FNF.err ? 'Couldn’t load Food &amp; Nightlife' : fil ? 'Nothing matches yet' : 'No spots posted here yet'}</b><p>${FNF.err ? 'Check your connection and try again.' : fil ? 'Try fewer filters, or a bigger radius.' : 'Picks show up as students share them. Try a bigger radius from the location chip above.'}</p>${FNF.err || fil ? `<button type="button" class="dfd-btn pri" data-fnfclear>${FNF.err ? 'Try again' : 'Show everything'}</button>` : ''}</div>`; })();
   const more = FNF.next ? `<div class="dfd-more" id="fnf-more" aria-hidden="true">${FNF.busy ? '<span class="dfd-spin"></span>' : ''}</div>` : FNF.items.length ? '<p class="dfd-end">You’re all caught up.</p>' : '';
   return sh + (sh && FNF.items.length ? '<h3 class="dfd-h">More food &amp; nightlife near you</h3>' : '') + grid + more;
 }
