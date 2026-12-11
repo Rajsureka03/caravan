@@ -25,7 +25,8 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const SITE = 'https://caravan.rajsureka03.workers.dev';
 const FIELDS = ['places.id', 'places.displayName', 'places.formattedAddress', 'places.location', 'places.primaryTypeDisplayName', 'places.googleMapsUri', 'places.rating',
   'places.userRatingCount', 'places.priceLevel', 'places.addressComponents', 'places.reviews', 'places.photos', 'places.servesVegetarianFood', 'places.servesCocktails',
-  'places.servesBeer', 'places.servesWine', 'places.servesDessert', 'places.servesCoffee'].join(',');
+  'places.servesBeer', 'places.servesWine', 'places.servesDessert', 'places.servesCoffee',
+  'places.businessStatus', 'places.currentOpeningHours.openNow', 'places.currentOpeningHours.nextOpenTime', 'places.currentOpeningHours.nextCloseTime'].join(',');   // Pass 308: live open/closed
 const km = (a: number, b: number, c: number, d: number) => { const R = 6371, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
 const sameSite = (req: Request, url: URL) => { const from = req.headers.get('origin') || req.headers.get('referer') || ''; try { return !from || new URL(from).host === url.host; } catch { return false; } };
 

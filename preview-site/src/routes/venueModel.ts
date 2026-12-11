@@ -11,7 +11,10 @@ export type SourceReviewSummary = { source: Source; label: 'Google' | 'Tripadvis
   ratingImage: string | null; snippets: ReviewSnippet[] };
 export type VenueCardData = { key: string; googleId: string | null; taId: string | null; name: string; vibe: string | null; price: string | null;
   area: string | null; address: string | null; lat: number | null; lng: number | null; mapsUrl: string | null;
-  dishes: DishMediaItem[]; reviews: SourceReviewSummary[]; serves: string[] };
+  dishes: DishMediaItem[]; reviews: SourceReviewSummary[]; serves: string[];
+  /** Pass 308: Google's live opening state, fetched with this request (never cached). null when Google has no hours. */
+  hours: VenueHours | null };
+export type VenueHours = { status: 'open' | 'closed' | 'temp_closed' | 'perm_closed'; nextChange: string | null };
 
 // ---- raw shapes (only the fields we ask for) ----
 export type GPlace = { id?: string; displayName?: { text?: string }; formattedAddress?: string; location?: { latitude?: number; longitude?: number };
@@ -20,7 +23,18 @@ export type GPlace = { id?: string; displayName?: { text?: string }; formattedAd
   reviews?: { rating?: number; text?: { text?: string }; originalText?: { text?: string }; relativePublishTimeDescription?: string; googleMapsUri?: string;
     authorAttribution?: { displayName?: string; uri?: string } }[];
   photos?: { name?: string; authorAttributions?: { displayName?: string; uri?: string }[] }[];
-  servesVegetarianFood?: boolean; servesCocktails?: boolean; servesBeer?: boolean; servesWine?: boolean; servesDessert?: boolean; servesCoffee?: boolean };
+  servesVegetarianFood?: boolean; servesCocktails?: boolean; servesBeer?: boolean; servesWine?: boolean; servesDessert?: boolean; servesCoffee?: boolean;
+  businessStatus?: string; currentOpeningHours?: { openNow?: boolean; nextOpenTime?: string; nextCloseTime?: string } };
+
+/** Open / closed from Google's live fields. Closed-for-good and temporarily-closed win over the hours. */
+export function venueHours(g: GPlace | null): VenueHours | null {
+  if (!g) return null;
+  if (g.businessStatus === 'CLOSED_PERMANENTLY') return { status: 'perm_closed', nextChange: null };
+  if (g.businessStatus === 'CLOSED_TEMPORARILY') return { status: 'temp_closed', nextChange: null };
+  const h = g.currentOpeningHours; if (!h || typeof h.openNow !== 'boolean') return null;
+  const t = h.openNow ? h.nextCloseTime : h.nextOpenTime;
+  return { status: h.openNow ? 'open' : 'closed', nextChange: t && !isNaN(Date.parse(t)) ? new Date(t).toISOString() : null };
+}
 export type TaDetails = { location_id?: string; name?: string; rating?: string | number; num_reviews?: string | number; rating_image_url?: string; web_url?: string;
   price_level?: string; cuisine?: { localized_name?: string }[]; address_obj?: { address_string?: string }; latitude?: string; longitude?: string; neighborhood_info?: { name?: string }[] };
 export type TaReview = { text?: string; title?: string; rating?: number; published_date?: string; url?: string; user?: { username?: string } };
@@ -75,7 +89,7 @@ export function normalizeVenueSources(key: string, g: GPlace | null, ta: { detai
     area: comp('neighborhood') || comp('sublocality') || clean(d?.neighborhood_info?.[0]?.name) || null,
     address: clean(g?.formattedAddress) || clean(d?.address_obj?.address_string) || null,
     lat: num(g?.location?.latitude) ?? num(d?.latitude), lng: num(g?.location?.longitude) ?? num(d?.longitude), mapsUrl: g?.googleMapsUri || null,
-    dishes, reviews, serves };
+    dishes, reviews, serves, hours: venueHours(g) };
 }
 
 // ---- image classifier labels (ImageNet, @cf/microsoft/resnet-50) -> dish tags ----

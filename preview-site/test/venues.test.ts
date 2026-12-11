@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeVenueSources, snippet, tagFromLabels, tagFromCaption } from '../src/routes/venueModel';
+import { normalizeVenueSources, snippet, tagFromLabels, tagFromCaption, venueHours } from '../src/routes/venueModel';
 import { handleVenueCards, handleVenuePhoto } from '../src/routes/venues';
 
 const G = { id: 'gid1', displayName: { text: 'Biryani House' }, formattedAddress: '1 Main St, Atlanta, GA', location: { latitude: 33.7812, longitude: -84.3841 },
@@ -80,5 +80,17 @@ describe('venue route', () => {
     expect(r.status).toBe(302); expect(r.headers.get('location')).toMatch(/googleusercontent/); expect(r.headers.get('cache-control')).toBe('no-store');
     const bad = new URL('https://caravan.rajsureka03.workers.dev/api/venue-photo?p=../../etc');
     expect((await handleVenuePhoto(new Request(bad), { GOOGLE_PLACES_KEY: 'k' }, bad, fake as any)).status).toBe(400);
+  });
+});
+
+describe('opening hours (Pass 308)', () => {
+  it('reads open / closed / temporarily closed from Google, and nothing when Google has no hours', () => {
+    expect(venueHours({ currentOpeningHours: { openNow: true, nextCloseTime: '2026-12-12T04:00:00Z' } } as any)).toEqual({ status: 'open', nextChange: '2026-12-12T04:00:00.000Z' });
+    expect(venueHours({ currentOpeningHours: { openNow: false, nextOpenTime: '2026-12-12T16:00:00Z' } } as any)).toEqual({ status: 'closed', nextChange: '2026-12-12T16:00:00.000Z' });
+    expect(venueHours({ businessStatus: 'CLOSED_TEMPORARILY', currentOpeningHours: { openNow: true } } as any)).toEqual({ status: 'temp_closed', nextChange: null });
+    expect(venueHours({ businessStatus: 'CLOSED_PERMANENTLY' } as any)!.status).toBe('perm_closed');
+    expect(venueHours({ displayName: { text: 'x' } } as any)).toBeNull();
+    expect(venueHours(null)).toBeNull();
+    expect(normalizeVenueSources('k', { ...G, currentOpeningHours: { openNow: true } } as any, null, { photoUrl, picks: [] }).hours).toEqual({ status: 'open', nextChange: null });
   });
 });

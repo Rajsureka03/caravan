@@ -61,3 +61,17 @@ html body .sp-rows-mk article.fc.fc-mk .fc-btn.pri:not(#_fm):not(#_fn):hover{bac
 html body .sp-rows-mk .mks-b:is([aria-label="Like, 0 likes"], [aria-label="Comments, 0"]) .num:not(#_fm){display:none}
 html body .sp-rows-mk .mks-b.mks-like[aria-pressed="true"]:not(#_fm){color:var(--fm-accent)!important}
 html body .dfd.fnf article.fnf-card :is(.dfd-img, .dfd-ni):not(#_fm){background:#F3EEE8!important}   /* warm while a photo loads, never grey */
+/* Pass 308: Market categories as a scrollable pill row under the search */
+html body .sp-view:has(.sp-rows-mk) .cb-menu .cb-pills.cb-cats:not(#_fm):not(#_fn):not(#_fo){display:flex!important;flex-wrap:nowrap;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px 0 2px;padding:2px 0 4px;-webkit-overflow-scrolling:touch}
+html body .sp-view:has(.sp-rows-mk) .cb-pills.cb-cats::-webkit-scrollbar{display:none}
+html body .sp-view:has(.sp-rows-mk) .cb-cats :is(.nf-chip, .nf-fy):not(#_fm){flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px!important;border:1px solid var(--fm-line)!important;background:#fff!important;color:var(--fm-ink)!important;font:700 13.5px/1 var(--fm-font)!important;white-space:nowrap}
+html body .sp-view:has(.sp-rows-mk) .cb-cats :is(.nf-chip, .nf-fy) .num:not(#_fm){color:var(--fm-mute);font-weight:600}
+html body .sp-view:has(.sp-rows-mk) .cb-cats :is(.nf-chip, .nf-fy)[aria-pressed="true"]:not(#_fm){background:var(--fm-accent)!important;border-color:var(--fm-accent)!important;color:#fff!important}
+html body .sp-view:has(.sp-rows-mk) .cb-cats :is(.nf-chip, .nf-fy)[aria-pressed="true"] .num:not(#_fm){color:rgba(255,255,255,.85)}
+/* Pass 308: badges on the photo: live open state from Google, then distance */
+html body .dfd.fnf .fnf-bdg:not(#_fm){position:absolute;top:10px;left:10px;right:10px;z-index:2;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+html body .dfd.fnf .fnf-bdg .fnf-dist:not(#_fm){position:static}
+html body .dfd.fnf .fnf-open:not(#_fm){display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:999px;font:700 12px/1 var(--fm-font);box-shadow:0 2px 8px rgba(25,25,25,.16);white-space:nowrap}
+html body .dfd.fnf .fnf-open.open:not(#_fm){background:#0B7A3E;color:#fff}
+html body .dfd.fnf .fnf-open.shut:not(#_fm){background:#fff;color:#191919}
+html body .dfd.fnf .fnf-open .fnf-open-t:not(#_fm){font-weight:600;opacity:.92}

@@ -17947,6 +17947,20 @@ html body .sp-rows-mk article.fc.fc-mk .fc-btn.pri:not(#_fm):not(#_fn):hover{bac
 html body .sp-rows-mk .mks-b:is([aria-label="Like, 0 likes"], [aria-label="Comments, 0"]) .num:not(#_fm){display:none}
 html body .sp-rows-mk .mks-b.mks-like[aria-pressed="true"]:not(#_fm){color:var(--fm-accent)!important}
 html body .dfd.fnf article.fnf-card :is(.dfd-img, .dfd-ni):not(#_fm){background:#F3EEE8!important}   /* warm while a photo loads, never grey */
+/* Pass 308: Market categories as a scrollable pill row under the search */
+html body .sp-view:has(.sp-rows-mk) .cb-menu .cb-pills.cb-cats:not(#_fm):not(#_fn):not(#_fo){display:flex!important;flex-wrap:nowrap;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px 0 2px;padding:2px 0 4px;-webkit-overflow-scrolling:touch}
+html body .sp-view:has(.sp-rows-mk) .cb-pills.cb-cats::-webkit-scrollbar{display:none}
+html body .sp-view:has(.sp-rows-mk) .cb-cats :is(.nf-chip, .nf-fy):not(#_fm){flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px!important;border:1px solid var(--fm-line)!important;background:#fff!important;color:var(--fm-ink)!important;font:700 13.5px/1 var(--fm-font)!important;white-space:nowrap}
+html body .sp-view:has(.sp-rows-mk) .cb-cats :is(.nf-chip, .nf-fy) .num:not(#_fm){color:var(--fm-mute);font-weight:600}
+html body .sp-view:has(.sp-rows-mk) .cb-cats :is(.nf-chip, .nf-fy)[aria-pressed="true"]:not(#_fm){background:var(--fm-accent)!important;border-color:var(--fm-accent)!important;color:#fff!important}
+html body .sp-view:has(.sp-rows-mk) .cb-cats :is(.nf-chip, .nf-fy)[aria-pressed="true"] .num:not(#_fm){color:rgba(255,255,255,.85)}
+/* Pass 308: badges on the photo: live open state from Google, then distance */
+html body .dfd.fnf .fnf-bdg:not(#_fm){position:absolute;top:10px;left:10px;right:10px;z-index:2;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+html body .dfd.fnf .fnf-bdg .fnf-dist:not(#_fm){position:static}
+html body .dfd.fnf .fnf-open:not(#_fm){display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:999px;font:700 12px/1 var(--fm-font);box-shadow:0 2px 8px rgba(25,25,25,.16);white-space:nowrap}
+html body .dfd.fnf .fnf-open.open:not(#_fm){background:#0B7A3E;color:#fff}
+html body .dfd.fnf .fnf-open.shut:not(#_fm){background:#fff;color:#191919}
+html body .dfd.fnf .fnf-open .fnf-open-t:not(#_fm){font-weight:600;opacity:.92}
 
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
@@ -31447,7 +31461,7 @@ function spMarketView() {
   const all = spItems(), active = all.filter(it => it.status !== 'sold' && it.status !== 'removed'), B = spMkFilter(active), L = nfApply('market', B), mine = mkvMineParts(all);
   const CB = cbParts('market', SP.mkView === 'mine' ? mine.live : B);   // Pass 109: compact bar
   const isMine = SP.mkView === 'mine';
-  const head = `${spH1()}${mkvToggle(L.length, (ULS.busy && ULS.items === null) ? null : mine.n)}${cbBar({ p: 'market', k: 'mq', pills: CB.pills, panel: CB.panel, act: CB.act, n: CB.n, menu: true, count: isMine ? mine.n : L.length,
+  const head = `${spH1()}${mkvToggle(L.length, (ULS.busy && ULS.items === null) ? null : mine.n)}${cbBar({ p: 'market', k: 'mq', pills: CB.pills, panel: CB.panel, act: CB.act, n: CB.n, menu: true, pillsOut: true, count: isMine ? mine.n : L.length,
       action: `<button type="button" class="cb-act" data-spmpost="sell">${spSvg(SPI.plus, 15)}<span>Sell</span></button>`, wide: spWideCtl() })}${mkReviewBar()}`;
   if (!isMine) return `<div class="sp-view mkv-all">${head}
     ${spCountLine(L.length, 'listing', '', 'mk')}
@@ -31898,9 +31912,10 @@ function fnfCard(it, rail) {
   const ven = src === 'place' && typeof VEN !== 'undefined' ? VEN.data[it.id] : null;   // Pass 284: Google + Tripadvisor venue card
   if (ven && ven.dishes.length) media = venStrip(ven, it.id);
   const sub2 = ven ? [ven.vibe, ven.price, ven.area || ''].filter(Boolean).join(' · ') : '';
-  const dist = mi && (src === 'place' || src === 'event' || src === 'market') ? `<span class="fnf-dist num">${fi('pin', 12)}${esc(mi)}</span>` : '';   // Pass 307: distance badge on the photo
+  const dist0 = mi && (src === 'place' || src === 'event' || src === 'market') ? `<span class="fnf-dist num">${fi('pin', 12)}${esc(mi)}</span>` : '';   // Pass 307: distance badge on the photo
+  const dist = (src === 'place' && typeof VEN !== 'undefined' ? venOpen(VEN.data[it.id]) : '') + dist0;   // Pass 308: Google's live open / closed state
   const rpk = src === 'place' && k !== 'm' ? rpKey(it.title, x.city || ((() => { try { return spcCity().key; } catch (e) { return ''; } })())) : '';   // Pass 213: restaurant cards only
-  return `<article class="dfd-card fnf-card s-${esc(src)}${rail ? ' rail' : ''}${ven ? ' ven' : ''}"${rpk ? ` data-rpkey="${esc(rpk)}"` : ''}${src === 'place' && it.lat != null && !ven ? ` data-ven="${id}"` : ''}${ven ? ` data-venid="${id}"` : ''} aria-labelledby="fnf-t-${id}${rail ? '-r' : ''}">${media}${dist}${col ? `<span class="fnf-colw">${fnfBadge(col, x.school || '')}</span>` : ''}
+  return `<article class="dfd-card fnf-card s-${esc(src)}${rail ? ' rail' : ''}${ven ? ' ven' : ''}"${rpk ? ` data-rpkey="${esc(rpk)}"` : ''}${src === 'place' && it.lat != null && !ven ? ` data-ven="${id}"` : ''}${ven ? ` data-venid="${id}"` : ''} aria-labelledby="fnf-t-${id}${rail ? '-r' : ''}">${media}${dist ? `<span class="fnf-bdg">${dist}</span>` : ''}${col ? `<span class="fnf-colw">${fnfBadge(col, x.school || '')}</span>` : ''}
     <div class="dfd-b"><span class="dfd-src">${src === 'video' ? fi('check', 12, 'fi-src') : ''}${esc(label)}</span><h4 id="fnf-t-${id}${rail ? '-r' : ''}">${t}</h4>${(sub2 || sub) ? `<p class="dfd-sub">${esc(sub2 || sub)}</p>` : ''}
       ${ven ? venReviews(ven, it.id) : ''}<div class="fnf-acts">${acts}</div></div></article>`;
 }
@@ -31936,6 +31951,18 @@ function fnfObserve(root) {
 // exactly as they were. Nothing from Google or Tripadvisor is stored: answers live in memory for this page view.
 var VEN = { off: false, any: false, data: {}, asked: new Set(), q: [], t: 0, io: null };
 const venFmt = n => n == null ? '' : Number(n).toLocaleString('en-US');
+// Pass 308 (Dec 11, 2026, Raj): "Open now" from Google Places (currentOpeningHours + businessStatus, fetched live with the
+// card, never cached). Times show in the member's own time zone. Nothing is shown when Google has no hours for the place.
+function venOpen(v) {
+  const h = v && v.hours; if (!h || !h.status) return '';
+  const t = h.nextChange ? new Date(h.nextChange) : null, ok = t && !isNaN(t), soon = ok && (t - Date.now()) < 864e5;
+  const at = ok ? t.toLocaleTimeString([], { hour: 'numeric', minute: t.getMinutes() ? '2-digit' : undefined }) : '';
+  const day = ok && t.toDateString() !== new Date().toDateString() ? ' ' + t.toLocaleDateString([], { weekday: 'short' }) : '';
+  const L = h.status === 'open' ? ['open', 'Open now', at && soon ? 'until ' + at : '']
+    : h.status === 'closed' ? ['shut', 'Closed', at ? 'opens ' + at + day : '']
+    : h.status === 'temp_closed' ? ['shut', 'Temporarily closed', ''] : ['shut', 'Permanently closed', ''];
+  return `<span class="fnf-open ${L[0]}" title="Opening hours from Google">${esc(L[1])}${L[2] ? ` <span class="fnf-open-t">· ${esc(L[2])}</span>` : ''}</span>`;
+}
 function venScore(it) { const v = VEN.data[it.id]; if (!v) return -1; const R = v.reviews.filter(r => r.rating != null); if (!R.length) return -1;
   const w = R.reduce((a, r) => a + Math.log10(10 + (r.count || 0)), 0); return R.reduce((a, r) => a + r.rating * Math.log10(10 + (r.count || 0)), 0) / w; }
 function venStrip(v, id) {
@@ -40619,9 +40646,11 @@ function cbBar(o) {   // { p, k (search key or ''), pills, panel, act: [[label, 
 // No quick-pill strip: every category, sort and option lives in the filter menu (bottom sheet under 768px, popover anchored
 // under the button from 768px). Active filters show as removable chips under the row; "Clear all" appears from 2 chips.
 function searchWithFilterBar(o) {   // same options as cbBar, plus menu: true, count (results for the Show button)
-  const open = !!SP.cbOpen[o.p], q = o.k ? String(SP[o.k] || '').trim() : '', act = (o.act || []).slice(), nOn = act.length;
+  // Pass 308 (Dec 11, 2026, Raj): o.pillsOut puts the category chips in a scrollable row under the search (Market), instead of
+  // inside the filter menu; their removable "active" chips are then left out, since the lit-up pill already shows it.
+  const open = !!SP.cbOpen[o.p], q = o.k ? String(SP[o.k] || '').trim() : '', act = (o.act || []).filter(a => !(o.pillsOut && /data-nf(tag|fy)\b/.test(a[1]))), nOn = act.length;
   if (q) act.push(['“' + q.slice(0, 40) + '”', `data-srchx="${o.k}"`]);
-  const body = (o.pills ? `<div class="nf-grp cb-quick" role="group" aria-label="Categories"><span class="nf-gl">Categories</span>${o.pills}</div>` : '') + (o.panel || '');
+  const body = (o.pills && !o.pillsOut ? `<div class="nf-grp cb-quick" role="group" aria-label="Categories"><span class="nf-gl">Categories</span>${o.pills}</div>` : '') + (o.panel || '');
   const show = o.count == null ? 'Show results' : `Show ${Number(o.count).toLocaleString('en-US')} result${o.count === 1 ? '' : 's'}`;
   return `<section class="cb cb-menu" data-cb="${o.p}" aria-label="Search and filters">
     <div class="cb-row">${o.k ? spSrch(o.k) : '<span class="cb-grow"></span>'}<div class="cb-fwrap"><button type="button" class="cb-ft cb-ic${nOn ? ' on' : ''}" data-cbtog="${o.p}" aria-expanded="${open}" aria-haspopup="dialog" aria-controls="cb-panel-${o.p}" aria-label="Filter results${nOn ? ', ' + nOn + ' on' : ''}">${spSvg('sliders-horizontal', 18)}${nOn ? `<span class="cb-ic-n num" aria-hidden="true">${nOn}</span>` : ''}</button>
@@ -40630,6 +40659,7 @@ function searchWithFilterBar(o) {   // same options as cbBar, plus menu: true, c
         <div class="cb-pop-b">${body}</div>
         <div class="cb-pop-f"><button type="button" class="cb-apply" data-cbtog="${o.p}">${show}</button></div>
       </div></div>${o.action || ''}${o.wide || ''}</div>
+    ${o.pillsOut && o.pills ? `<div class="cb-pills cb-cats" role="group" aria-label="Categories">${o.pills}</div>` : ''}
     ${act.length ? `<div class="cb-active" role="group" aria-label="Active filters">${act.map(a => `<button type="button" class="cb-chip" ${a[1]} aria-label="Remove ${esc(a[0])} filter">${esc(a[0])}<span aria-hidden="true">×</span></button>`).join('')}${act.length > 1 ? `<button type="button" class="cb-clear" data-cbclear="${o.p}">Clear all</button>` : ''}</div>` : ''}
   </section>`;
 }
