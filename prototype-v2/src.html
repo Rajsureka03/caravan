@@ -15518,7 +15518,7 @@ function fnfView(c) {
   return `<div class="dfd fnf" id="fnf"><div class="dfd-bar" role="search">
       <div class="dfd-row1"><label class="dfd-q">${fi('search', 18)}<span class="sr">Search Food &amp; Nightlife</span><input id="fnf-q" type="search" placeholder="Search spots, cuisines, food events…" value="${esc(FNF.q)}" autocomplete="off" enterkeyhint="search"></label></div>
       <div class="dfd-pills" role="group" aria-label="Show">${FNF_SRC.map(s => pill('data-fnfsrc', s[0], FNF.src === s[0], esc(s[1]))).join('')}${typeof VEN !== 'undefined' && VEN.any ? pill('data-fnfsort', 'rated', FNF.sort === 'rated', '★ Top rated') : ''}</div>
-      <div class="dfd-pills dfd-tags" role="group" aria-label="Tags">${FNF_TAGS.map(t => pill('data-fnftag', t[0], FNF.tags.indexOf(t[0]) >= 0, '#' + esc(t[1]))).join('')}</div>
+      <div class="dfd-pills dfd-tags" role="group" aria-label="Tags">${FNF_TAGS.map(t => pill('data-fnftag', t[0], FNF.tags.indexOf(t[0]) >= 0, esc(t[1]))).join('')}</div>
     </div><div id="fnf-body" aria-live="polite" aria-busy="${FNF.busy}">${fnfBody()}</div></div>`;
 }
 function fnfBody() {
@@ -15538,7 +15538,7 @@ function fnfCard(it, rail) {
   const x = it.extra || {}, src = it.source, k = x.kind;
   const mi = it.dist_m != null ? (it.dist_m < 160 ? 'Here' : (it.dist_m / 1609.34 < 10 ? (it.dist_m / 1609.34).toFixed(1) : Math.round(it.dist_m / 1609.34)) + ' mi') : '';
   const label = src === 'place' ? (k === 'n' ? 'Bar & nightlife' : k === 'm' ? 'Live music' : 'Food') : src === 'event' ? 'Food event' : src === 'market' ? 'Pop-up · listing' : src === 'video' ? ({ youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok' }[it.platform] || 'Video') : 'Member';
-  const sub = [src === 'event' ? dfdWhen(it) : '', src === 'place' ? (it.tags || []).filter(t => !/^(food|nightlife|late-night|music)$/.test(t)).slice(0, 2).join(' · ') : '', src === 'market' && it.price_cents != null ? (it.price_cents ? '$' + Math.round(it.price_cents / 100) : 'Free') : '', mi].filter(Boolean).join(' · ');
+  const sub = [src === 'event' ? dfdWhen(it) : '', src === 'place' ? (it.tags || []).filter(t => !/^(food|nightlife|late-night|music)$/.test(t)).slice(0, 2).join(' · ') : '', src === 'market' && it.price_cents != null ? (it.price_cents ? '$' + Math.round(it.price_cents / 100) : 'Free') : '', src === 'place' || src === 'event' || src === 'market' ? '' : mi].filter(Boolean).join(' · ');
   const col = (src === 'place' || src === 'market') ? (it.college || fnfCode(x.school)) : '';   // badge replaces deals / live-location / school-name text
   const sv = dfdSaved().has(it.id), id = esc(it.id), t = esc(it.title);
   const save = `<button type="button" class="fnf-ib" data-fnfsave="${id}" aria-pressed="${sv}" aria-label="${sv ? 'Saved' : 'Save'}: ${t}">${fi(sv ? 'bookmark-on' : 'bookmark', 18)}</button>`;
@@ -15552,9 +15552,10 @@ function fnfCard(it, rail) {
   media = media.replace(/<svg class="lucide[\s\S]*?<\/svg>/g, m => fi(src === 'event' ? 'cal' : src === 'market' ? 'tag' : src === 'video' ? 'play' : k === 'n' || k === 'm' ? 'glass' : 'fork', 30));
   const ven = src === 'place' && typeof VEN !== 'undefined' ? VEN.data[it.id] : null;   // Pass 284: Google + Tripadvisor venue card
   if (ven && ven.dishes.length) media = venStrip(ven, it.id);
-  const sub2 = ven ? [ven.vibe, ven.price, ven.area || '', mi].filter(Boolean).join(' · ') : '';
+  const sub2 = ven ? [ven.vibe, ven.price, ven.area || ''].filter(Boolean).join(' · ') : '';
+  const dist = mi && (src === 'place' || src === 'event' || src === 'market') ? `<span class="fnf-dist num">${fi('pin', 12)}${esc(mi)}</span>` : '';   // Pass 307: distance badge on the photo
   const rpk = src === 'place' && k !== 'm' ? rpKey(it.title, x.city || ((() => { try { return spcCity().key; } catch (e) { return ''; } })())) : '';   // Pass 213: restaurant cards only
-  return `<article class="dfd-card fnf-card s-${esc(src)}${rail ? ' rail' : ''}${ven ? ' ven' : ''}"${rpk ? ` data-rpkey="${esc(rpk)}"` : ''}${src === 'place' && it.lat != null && !ven ? ` data-ven="${id}"` : ''}${ven ? ` data-venid="${id}"` : ''} aria-labelledby="fnf-t-${id}${rail ? '-r' : ''}">${media}${col ? `<span class="fnf-colw">${fnfBadge(col, x.school || '')}</span>` : ''}
+  return `<article class="dfd-card fnf-card s-${esc(src)}${rail ? ' rail' : ''}${ven ? ' ven' : ''}"${rpk ? ` data-rpkey="${esc(rpk)}"` : ''}${src === 'place' && it.lat != null && !ven ? ` data-ven="${id}"` : ''}${ven ? ` data-venid="${id}"` : ''} aria-labelledby="fnf-t-${id}${rail ? '-r' : ''}">${media}${dist}${col ? `<span class="fnf-colw">${fnfBadge(col, x.school || '')}</span>` : ''}
     <div class="dfd-b"><span class="dfd-src">${src === 'video' ? fi('check', 12, 'fi-src') : ''}${esc(label)}</span><h4 id="fnf-t-${id}${rail ? '-r' : ''}">${t}</h4>${(sub2 || sub) ? `<p class="dfd-sub">${esc(sub2 || sub)}</p>` : ''}
       ${ven ? venReviews(ven, it.id) : ''}<div class="fnf-acts">${acts}</div></div></article>`;
 }

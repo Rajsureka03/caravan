@@ -697,3 +697,8 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - split_assets.py writes `site/d/events-<sha>.json` ({city: {region: [events]}}) and leaves `DATA.cities[k].ev[r] = []`. `eventsLoad()` pushes into those arrays (same identity, so evGroups/findEvent/allAreaEvents/calData/hmPool all just work), then viewRefresh(). `eventsPending()` drives "Loading events…" (ev3 list), "Loading event…" (?ev= shared link) and the "…" UPCOMING count. dfdSyncMaybe awaits it.
 - Website first load: 6.8 MB (this morning) → 1.30 MB gzip. What remains is app code (~1.15 MB) + CSS (~270 KB) + small start-up data; the next cut would be splitting the code itself.
 - tqa can run against the website build (serve caravan-site/site on 8811); it shows the login page there, which found the 18px "Forgot password?" link (now 28px, craft.css).
+
+## Pass 307 — Food & Nightlife + Market as a food/marketplace experience
+- Raj's choices: coral accent, Plus Jakarta Sans on these two pages only, map delivery-app patterns to what's real (no cart, fees or ETAs invented).
+- `redesign/99z{135}-food-market.css`, scoped with `.sp-view:has(#fnf)` / `.sp-view:has(.sp-rows-mk)`: --fm-accent #D93A24 (white text 4.58:1; hover #C9331D); sticky `.dfd-bar` inside .sp-scroll; coral active pills + .fnf-cta + .cb-act (Sell) + .mkv-pill active + Market .fc-btn.pri; Market `.fc-media` order:-1 edge to edge 4:3; `.fc-pills` render as one dotted text line; zero like/comment counts hidden via aria-label.
+- fnfCard: `.fnf-dist` distance badge on the photo (place/event/market) and distance dropped from the text line; FNF quick-filter labels lost the "#".
