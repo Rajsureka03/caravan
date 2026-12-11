@@ -1131,3 +1131,4 @@ fdauto (FD_LITE=false: on-screen YouTube autoplays muted; revealed only when You
   - Skeletons: blue/violet shimmer.
   - Reduced motion and reduced transparency are respected.
 - Checks: tqa over 33 combos, 0 problems; t280 passes; tclick feed, events and jobs at 1280 and 390, 0 errors. Screenshots: _shots/p281/vsheet-*.jpg.
+- Dec 10: Pass 281 UNDONE at Raj's request. The vibrant CSS was moved to _to_delete/pass281-vibrant.css, and the pill-ghost JS is back to the Pass 280 version. Passes 278–280 stay.
