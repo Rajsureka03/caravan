@@ -10855,21 +10855,48 @@ function fxCuCard(x) { const e = x.ev, w = spWhen(e.start);
 // ===== Pass 259 (Raj): stream 3 = curated YouTube picks (external_items, filled by the curate-external function from the
 // official YouTube Data API), stream 4 = verified club posts (profiles.org_status = 'verified'). Both degrade to nothing
 // until SQL 259 is run / the YOUTUBE_API_KEY secret is set.
-var FXC = { yt: [], at: 0, busy: false, clubs: {}, clubAt: 0, ok: null };
+var FXC = { yt: [], live: [], mode: '', at: 0, busy: false, clubs: {}, clubAt: 0, ok: null };
 async function fxcLoad() {
+  if (!FXC.liveAt || Date.now() - FXC.liveAt > 10 * 60e3) { FXC.liveAt = Date.now(); fxLiveLoad().then(() => { if (SP.tab === 'feed') fxPaint(); }, () => {}); }   // Pass 315
   if (FXC.busy || !lvOn() || !memberUid() || Date.now() - FXC.at < 10 * 60e3) return; FXC.busy = true; FXC.at = Date.now();
   try { const sb = SITE();
     const c = await sb.rpc('clubs_verified'); if (!c.error) { const m = {}; (c.data || []).forEach(x => { m[x.id] = x.org_name; }); FXC.clubs = m; }
     const r = await sb.from('external_items').select('id,platform,kind,title,channel,channel_id,url,thumb,topic,published_at,fetched_at').order('published_at', { ascending: false }).limit(40);
-    if (r.error) { FXC.ok = false; return; } FXC.ok = true; FXC.yt = r.data || [];
+    if (r.error) { FXC.ok = false; } else { FXC.ok = true; FXC.yt = r.data || []; }
+    if (r.error) return;
     const newest = FXC.yt.reduce((m, x) => Math.max(m, Date.parse(x.fetched_at || 0)), 0);
     if (Date.now() - newest > 12 * 3600e3) sb.functions.invoke('curate-external', { body: {} }).then(x => { if (x && x.data && x.data.added) { FXC.at = 0; setTimeout(fxcLoad, 500); } }, () => {});
   } catch (x) {} finally { FXC.busy = false; try { if (SP.tab === 'feed') fxPaint(); } catch (x) {} }
 }
-function fxCurated() { const v = fxpGet(); return FXC.yt.filter(x => !v.h['yt:' + x.channel_id]).map(x => Object.assign({ _yt: true, at: Date.parse(x.published_at || 0) }, x))
+// Pass 315 (Dec 11, 2026, Raj): live creator media for international students in the US, from the site's own /api/curated-feed
+// (vetted channels + filtered YouTube search + Instagram: Caravan's account and team-picked posts; Caravan's checked list when
+// live sources fail). Every item keeps its real creator, date and a link back; nothing is restyled as a member post.
+async function fxLiveLoad() {
+  if (!/^https?:/.test(location.protocol)) return;
+  const city = fxCityKey(), r = await fetch('/api/curated-feed?limit=40&platform=all' + (city ? '&city=' + encodeURIComponent(city) : ''), { headers: { accept: 'application/json' } });
+  if (!r.ok) return; const j = await r.json(); FXC.mode = j.mode || '';
+  FXC.live = (j.items || []).filter(i => i && i.id && /^https:\/\//.test(i.originalUrl || '')).map(i => {
+    const ig = i.platform === 'instagram', code = String(i.id).split(':')[1] || '';
+    return { _live: true, id: 'yt:' + (ig ? 'ig:' : '') + code, platform: i.platform, title: String(i.title || '').slice(0, 160) || (ig ? 'Instagram post' : 'YouTube video'), channel: i.creator || (ig ? 'Instagram' : 'YouTube'),
+      channel_id: (ig ? 'ig:' : 'cf:') + (i.creator || ''), url: i.originalUrl, thumb: /^https:\/\//.test(i.thumbnailUrl || '') ? i.thumbnailUrl : '', embed: /^https:\/\//.test(i.embedUrl || '') ? i.embedUrl : '',
+      topic: (i.tags || [])[0] || '', kind: ig ? (i.isShort ? 'reel' : 'post') : i.isShort ? 'short_video' : 'video', published_at: i.publishedAt || null, origin: i.source || '' }; });
+}
+function fxCurated() { const v = fxpGet(), have = new Set(FXC.yt.map(x => x.id)); return FXC.yt.concat(FXC.live.filter(x => !have.has(x.id))).filter(x => !v.h['yt:' + x.channel_id]).map(x => Object.assign({ _yt: true, at: Date.parse(x.published_at || 0) }, x))
   .sort((a, b) => ((v.a['yt:' + b.channel_id] || 0) * 2 + (v.t['yt-' + b.topic] || 0)) - ((v.a['yt:' + a.channel_id] || 0) * 2 + (v.t['yt-' + a.topic] || 0)) || b.at - a.at); }
+function fxIgCard(x) {   // Pass 315: an Instagram post, credited to its account; Instagram's own embed loads only when tapped
+  const h = String(x.channel || '').replace(/^@/, ''), when = x.published_at ? new Date(x.published_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+  const kick = x.origin === 'seed' ? 'Saved pick' : x.origin === 'team-pick' ? 'Picked by Caravan' : 'From Instagram';
+  const art = x.thumb ? `<img src="${esc(x.thumb)}" alt="Instagram post by @${esc(h)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : `<span class="fx-ig-ph" data-missing="image">${spSvg('camera', 22)}<span>Tap to view the post</span></span>`;
+  return `<article class="fx-card fx-yt fx-ig" aria-label="Instagram post by @${esc(h)}: ${esc(x.title)}"><div class="fx-cu-h"><span class="fx-cu-k ig">${spSvg('camera', 13)}${esc(kick)}</span><button type="button" class="fx-a fx-tune" data-fxtune="${esc(x.id)}" aria-label="Tune your feed">${spSvg('more-horizontal', 18)}</button></div>
+    ${x.embed ? `<button type="button" class="fx-ig-a" data-fxig="${esc(x.embed)}" aria-label="View @${esc(h)}’s post here">${art}</button>` : `<a class="fx-ig-a" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${art}</a>`}
+    <b class="fx-cu-t">${esc(x.title)}</b><a class="fx-cu-s" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">@${esc(h)} on Instagram${when ? ' · ' + esc(when) : ''} ↗</a></article>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fxig]'); if (!b) return; e.preventDefault();
+  const u = b.dataset.fxig; if (!/^https:\/\/www\.instagram\.com\//.test(u)) return;
+  b.outerHTML = `<iframe class="fx-ig-embed" src="${esc(u)}" title="Instagram post" loading="lazy" allow="encrypted-media; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>`; }, true);
 function fxYtCard(x) {
-  const sh = x.kind === 'short_video', v = fxpGet(), why = v.a['yt:' + x.channel_id] ? 'You asked for more from ' + x.channel : v.t['yt-' + x.topic] ? 'More like videos you liked · ' + x.topic : 'Picked for students · ' + (x.topic || 'YouTube');
+  if (x.platform === 'instagram') return fxIgCard(x);
+  const sh = x.kind === 'short_video', v = fxpGet(), why = x.origin === 'seed' ? 'Saved pick' + (x.topic ? ' · ' + x.topic : '') : v.a['yt:' + x.channel_id] ? 'You asked for more from ' + x.channel : v.t['yt-' + x.topic] ? 'More like videos you liked · ' + x.topic : 'Picked for students · ' + (x.topic || 'YouTube');
   return `<article class="fx-card fx-yt${sh ? ' sh' : ''}" aria-label="${sh ? 'YouTube Short' : 'YouTube video'}: ${esc(x.title)}"><div class="fx-cu-h"><span class="fx-cu-k yt">${spSvg('play', 13)}${esc(why)}</span><button type="button" class="fx-a fx-tune" data-fxtune="${esc(x.id)}" aria-label="Tune your feed">${spSvg('more-horizontal', 18)}</button></div>
     <a class="fx-yt-a" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${x.thumb ? `<span class="fx-yt-th"><img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="fx-yt-pl" aria-hidden="true">${spSvg('play', 20)}</span>${sh ? '<span class="fx-yt-b">Short</span>' : ''}</span>` : ''}
     <b class="fx-cu-t">${esc(x.title)}</b><span class="fx-cu-s">${esc(x.channel || 'YouTube')} · on YouTube ↗</span></a></article>`;
@@ -10899,6 +10926,7 @@ function fxInterleave(posts, cu, yt) {   // a campus card after every 4 posts, a
   yt = yt || []; if (!cu.length && !yt.length) return posts; const out = []; let n = 0, ci = 0, yi = 0;
   posts.forEach(p => { out.push(p); n++; if (n % 4 === 0 && ci < Math.min(6, cu.length)) { const c = cu[ci++]; c._sec = p._sec; out.push(c); }
     if (n % 6 === 3 && yi < Math.min(6, yt.length)) { const y = yt[yi++]; y._sec = p._sec; out.push(y); } });
+  if (posts.length < 12) yt.slice(yi, yi + 30).forEach(y => { y._sec = ''; out.push(y); });   // Pass 315: few member posts yet, so live creator media fills the Feed
   return out; }
 function fxTune(id, opener) {
   const isYt = String(id).startsWith('yt:'), isCu = String(id).startsWith('cu:') || isYt, item = isYt ? fxCurated().find(x => x.id === id) : String(id).startsWith('cu:') ? fxCampus().find(x => x.id === id) : fxFind(id); if (!item) return;
@@ -22034,7 +22062,7 @@ function fxAll() {
   const local = fxStore('mine', []).map(p => Object.assign({ mine: true, local: true }, p));
   const fol = fxStore('follows', {}), likes = fxStore('likes', {});
   const rx = fxStore('rx', {}), withRx = p => { const my = rx[p.id] || [], r = Object.assign({}, p.reacts || {}); my.forEach(k => { r[k] = (r[k] || 0) + 1; }); return { my, reacts: r }; };
-  const samples = FX.rows.length >= 10 ? [] : FX_SAMPLES.map(p => Object.assign({}, p, { following: !!fol[p.who], comments: (fxStore('cm', {})[p.id] || []).length }, withRx(p)));
+  const samples = [];   // Pass 315 (Raj): no sample members or stock photos; live creator media fills the Feed instead
   const me = fxMe();
   return FX.rows.concat(local.map(p => Object.assign({ home_country: me.country, school: me.school, languages: me.languages }, p, withRx(p))), samples);
 }
@@ -22141,9 +22169,10 @@ const STK = {
 const stkUrl = (id, w) => `https://images.unsplash.com/photo-${id}?w=${w || 800}&q=70&auto=format&fit=crop`;
 const stkIdx = (cat, key) => { const L = STK[cat] || STK.any; let h = 0; for (const c of String(key || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % L.length; };
 // real: a member/listing photo URL or ''. Returns { html, stock } — the <img> only; callers put it in a .stk-media box.
-function stkImg(cat, key, alt, real) {
+function stkImg(cat, key, alt, real) {   // Pass 315 (Dec 11, 2026, Raj): never a stock photo; a real photo or a neutral tile
   const c = STK[cat] ? cat : 'any', i = stkIdx(c, key);
-  const src = real || stkUrl(STK[c][i]);
+  if (!real) return { stock: false, html: '' };
+  const src = real;
   return { stock: !real, html: `<img class="stk-img" src="${esc(src)}" alt="${esc(alt || '')}" loading="lazy" decoding="async" data-stk="${c}" data-stki="${i}" data-stkn="${real ? -1 : 0}">` };
 }
 document.addEventListener('load', e => { const t = e.target; if (t && t.classList && t.classList.contains('stk-img')) { const b = t.closest('.stk-media'); if (b) b.classList.add('ok'); } }, true);
@@ -22151,11 +22180,9 @@ document.addEventListener('error', e => {
   const t = e.target; if (!t || !t.classList || !t.classList.contains('stk-img')) return;
   const c = t.dataset.stk, L = STK[c] || STK.any, i = +t.dataset.stki || 0, n = (+t.dataset.stkn || 0) + 1; t.dataset.stkn = n;
   const box = t.closest('.stk-media');
-  if (n < L.length) { t.src = stkUrl(L[(i + n) % L.length]); if (box && n === 0 && !box.querySelector('.stk-tag')) box.insertAdjacentHTML('beforeend', '<span class="stk-tag">Stock image</span>'); return; }
-  if (n < L.length + STK.any.length) { t.src = stkUrl(STK.any[n - L.length]); return; }
   if (box) box.classList.add('ok', 'bad'); t.remove();
 }, true);
-const stkTag = s => s ? '<span class="stk-tag">Stock image</span>' : '';
+const stkTag = s => '';   // Pass 315: no stock images, so no stock tag
 
 function discCard(c) {   // Pass 159: every Discover card is a full-bleed picture with a scrim; content and buttons sit above it
   const cat = c.k === 'listings' ? (c.kind === 'home' ? 'home' : 'jobs') : c.k;
@@ -22566,6 +22593,7 @@ function fxView() {
 function fxListHtml() {
   let L = fxList();
   if (!L.length && FX.media !== 'all') return `<div class="sp-emptyst"><b>No ${FX.media === 'video' ? 'video' : 'photo'} posts here yet</b><p>${FX.media === 'video' ? 'Video posts show up here as soon as members share them.' : 'Try All, or share a photo moment.'}</p><button type="button" class="sp-link" data-fxmedia="all">Show all posts</button></div>`;
+  if (!L.length && FX.tab === 'foryou' && FX.interest === 'all' && (fxpGet().s || 'mix') === 'mix') { setTimeout(fxcLoad, 0); const Y = fxCurated(); if (Y.length) return Y.slice(0, 40).map(fxYtCard).join(''); }   // Pass 315: no member posts yet, live creator media
   if (!L.length) return `<div class="sp-emptyst"><b>${FX.tab === 'following' ? 'No one you follow has posted yet' : FX.tab === 'live' ? 'No live check-ins right now' : 'Nothing here yet'}</b><p>${FX.scope !== 'all' ? 'Try Nationwide, or be the first to check in.' : 'Be the first to check in.'}</p></div>`;
   const st = FX.tab === 'foryou' ? fxpGet().s : 'mix';
   if (st === 'series') return fxSeriesHtml();
@@ -22695,8 +22723,7 @@ document.addEventListener('click', e => {
 function fxCard(p, preview) {
   const name = p.mine ? (S.account && S.account.name) || 'You' : p.who, id = esc(p.id), media = p.media || [], dist = p.mine ? '' : fxMiTxt(p.mi);
   const stkC = p.kind === 'event' ? 'events' : p.activity === 'food' || p.kind === 'tip' ? 'food' : 'news';   // Pass 159
-  const stk = media.length ? null : stkImg(stkC, 'p' + p.id, (p.kind === 'event' ? 'Picture for an event post by ' : 'Picture for a post by ') + name, '');
-  const vid = media.length && fxMediaType(p) === 'video', heroM = media.length ? (vid ? fxVideo(p, name) : fxGallery(p, name)) : `<div class="stk-media fx-stk">${stk.html}${stkTag(true)}</div>`, banner = !media.length && p.kind === 'event' ? fxEventBanner(p, name) : '';
+  const vid = media.length && fxMediaType(p) === 'video', heroM = media.length ? (vid ? fxVideo(p, name) : fxGallery(p, name)) : '' /* Pass 315: a post without a photo is a text post */, banner = !media.length && p.kind === 'event' ? fxEventBanner(p, name) : '';
   const place = p.place_name ? p.place_name + (p.neighborhood && !p.place_name.includes(p.neighborhood) ? ', ' + p.neighborhood : '') : p.city ? p.city.replace(/, [A-Z]{2}$/, '') : '';
   const tags = fxTagsOf(p), legacy = !tags.length && FX_ACT_INT[p.activity] && FX_TAGS[FX_ACT_INT[p.activity]] ? [FX_ACT_INT[p.activity]] : [], own = p.mine && !preview && !p.sample;   // Pass 186: category pills; × for the author
   const pills = [place ? `<span class="fx-pill">${spSvg('map-pin', 13)}${esc(place)}</span>` : '', p.kind === 'event' ? `<span class="fx-pill on">${spSvg('calendar', 13)}Attending</span>` : '', p.kind === 'tip' ? `<span class="fx-pill">${spSvg('lightbulb', 13)}Local tip</span>` : '']

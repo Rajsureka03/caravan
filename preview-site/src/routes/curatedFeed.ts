@@ -62,6 +62,7 @@ const TOPIC_KEYS = Object.keys(TOPICS);
 const CAT_TOPICS: Record<string, string[]> = { food: ['food'], night: ['nightlife'], festival: ['community'], event: ['community'], meetup: ['student', 'community'] };
 
 // ---------- quality rules ----------
+const INTL = /\b(international|f-?1|j-?1|opt|cpt|h-?1b|visa|i-?20|abroad|immigrant|immigration|expat|newcomer|first (week|month|year|day) in|moving to (the )?(us|usa|u\.s\.|america)|life in (the )?(us|usa|america)|in america|indian|chinese|korean|nigerian|desi|latino|african|asian|cultur\w*|diaspora|study in (the )?(us|usa)|student|college|campus|university|grad school)\b/i;
 const CLICKBAIT = /(you won'?t believe|gone wrong|shocking|must watch|insane|prank|exposed|\bscam\b|giveaway|\bfree money\b|reaction|clickbait|!!!|\?\?\?|😱|🤯)/i;
 const EDUCATIONAL = /\b(guide|tips|how to|explained|step[- ]by[- ]step|what to know|checklist|faq|everything you need|beginner|first[- ]timers?|tutorial|walk(ing)? tour)\b/i;
 const capsRatio = (t: string) => { const L = t.replace(/[^A-Za-z]/g, ''); return L.length < 12 ? 0 : (L.replace(/[^A-Z]/g, '').length / L.length); };
@@ -107,6 +108,13 @@ export function curateFeedItems(items: FeedItem[], prefs: UserPreferences): Feed
     const tkey = norm(it.creator || '') + '|' + norm(it.title);
     if (titles.has(tkey) || titles.has('|' + norm(it.title))) continue;
     const bait = CLICKBAIT.test(it.title) || capsRatio(it.title) > 0.6;
+    // Dec 11, 2026 (Raj): vetted channels first; open YouTube search results must earn their place: no clickbait, a real
+    // thumbnail, an on-topic title, and either an international/newcomer angle or the member's own city.
+    if (it.source === 'youtube-api') {
+      if (bait || !/^https:\/\//.test(it.thumbnailUrl || '')) continue;
+      const cityHit = !!prefs.metro && norm(text).includes(norm(cityName(prefs.metro)));
+      if (!allMatched.length || !(INTL.test(text) || cityHit)) continue;
+    }
     const local = !prefs.metro ? 0.5 : it.city && (it.city === prefs.metro || metroFor(it.city) === prefs.metro) ? 1 : 0;
     const ageDays = it.publishedAt ? (now - Date.parse(it.publishedAt)) / 864e5 : 365;
     const recency = isNaN(ageDays) ? 0.3 : Math.max(0, 1 - Math.min(ageDays, 1460) / 1460);
@@ -114,6 +122,7 @@ export function curateFeedItems(items: FeedItem[], prefs: UserPreferences): Feed
     const trusted = creators.has((it.creator || '').toLowerCase().replace(/^@/, '')) ? 1 : 0;
     const edu = EDUCATIONAL.test(it.title) ? 1 : 0;
     let s = 0.40 * topicScore + 0.20 * local + 0.10 * trusted + 0.15 * recency + 0.10 * engage + 0.05 * edu - (bait ? 0.35 : 0);
+    if (it.source === 'youtube-rss' || it.source === 'team-pick' || it.source === 'ig-graph') s += 0.15;   // vetted channels / Caravan's own picks first
     s += 0.12 * dayMix(it.id) + (ageDays <= 2 ? 0.15 : ageDays <= 7 ? 0.06 : 0);
     s = Math.max(0, Math.min(1, Math.round(s * 1000) / 1000));
     ids.add(it.id); titles.add(tkey); titles.add('|' + norm(it.title));

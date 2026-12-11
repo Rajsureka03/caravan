@@ -31,3 +31,15 @@ html body .lp-seller:not(#_u):not(#_v){color:#1F2937!important;white-space:pre-l
 html body .fdp-q:not(#_u):not(#_v){margin:6px 0 4px;padding:0 0 0 10px;border-left:2px solid #D4D4D8;color:#1F2937;font-size:.875rem;line-height:1.45}
 html body .fdp-tile.fdp-ph:not(#_u):not(#_v){overflow:hidden;padding:0;background:#F4F4F5}
 html body .fdp-tile.fdp-ph img:not(#_u){width:100%;height:100%;object-fit:cover;display:block}
+
+/* Pass 315 — Feed: live creator media, no stock */
+html body .fx-ig .fx-ig-a:not(#_u):not(#_v){display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:12px;overflow:hidden}
+html body .fx-ig .fx-ig-a img:not(#_u){display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#F4F4F5}
+html body .fx-ig-ph:not(#_u):not(#_v){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:4/5;max-height:420px;background:#F4F4F5;color:#6B7280;font-size:.8125rem;font-weight:500}
+html body .fx-ig-embed:not(#_u):not(#_v){display:block;width:100%;min-height:560px;border:0;border-radius:12px;background:#FFFFFF}
+html body .fx-ig .fx-cu-s:not(#_u):not(#_v){color:#374151;text-decoration:none}
+html body .fx-ig .fx-cu-s:not(#_u):not(#_v):hover{text-decoration:underline}
+/* empty states were black boxes with dark text on the light theme */
+html body .sp .sp-emptyst:not(#_u):not(#_v){background:#FAFAFA!important;border:1px solid #E5E7EB!important;color:#4B5563!important;box-shadow:none!important}
+html body .sp .sp-emptyst b:not(#_u):not(#_v){color:#111111!important}
+html body .sp .sp-emptyst p:not(#_u):not(#_v){color:#4B5563!important}
