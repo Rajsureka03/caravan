@@ -31930,14 +31930,14 @@ function spItemCard(it, i) {   // Pass 158: Feed card shell
 // known for (its must-order item), else of its cuisine, else of its category (a burger for casual eats, a cocktail for a
 // bar). Served by /api/place-media?dish= from the dish's Wikipedia article (Commons, free licence, checked to show food),
 // credited and labelled "Representative photo" on the card so nobody takes it for that restaurant's own plate.
-const FOOD_CAT_DISH = { 'casual eats': 'Hamburger', 'coffee & bakery': 'Espresso', 'sit-down': 'Fried chicken', 'late-night bites': 'Fast food', 'dive bar': 'Beer', 'cocktail bar': 'Cocktail', 'brewery': 'Beer', 'live music': 'Beer', 'dance club': 'Cocktail', 'wine bar': 'Wine', 'bakery': 'Pastry', 'dessert': 'Ice cream', 'cafe': 'Espresso', 'coffee': 'Espresso', 'bar': 'Cocktail', 'pub': 'Beer', 'fast food': 'Fast food' };
+const FOOD_CAT_DISH = { 'coffee & bakery': 'Espresso', 'dive bar': 'Beer', 'cocktail bar': 'Cocktail', 'brewery': 'Beer', 'live music': 'Beer', 'dance club': 'Cocktail', 'wine bar': 'Wine', 'bakery': 'Pastry', 'dessert': 'Ice cream', 'cafe': 'Espresso', 'coffee': 'Espresso', 'bar': 'Cocktail', 'pub': 'Beer', 'fast food': 'Fast food' };
 function foodDishTiers(order, cuisine, kind) {
   const out = [], add = d => { d = String(d || '').replace(/^#\d+\s*/, '').trim(); if (d.length >= 3 && out.indexOf(d) < 0) out.push(d); };
   add(String(order || '').split(/\s*(?:\+|,|\/|\band\b|\bor\b|&)\s*/i)[0]);
   const c = String(cuisine || '').trim(), cl = c.toLowerCase();
   if (FOOD_CAT_DISH[cl]) add(FOOD_CAT_DISH[cl]);
   else if (c) { add(c); if (!/cuisine$/i.test(c)) add(c + ' cuisine'); }
-  add(kind === 'n' || kind === 'm' ? 'Cocktail' : 'Fast food');
+  if (kind === 'n' || kind === 'm') add('Cocktail');   // Pass 337 (Raj): never a generic dish for a restaurant whose cuisine we don't know
   return out.slice(0, 4).map(d => '/api/place-media?dish=' + encodeURIComponent(d) + '&v=2');   // Pass 332: v=2 skips day-cached misses
 }
 window.fcFoodNext = img => {   // next tier, each tried once; no tiers left -> the typographic card underneath shows
@@ -32182,12 +32182,12 @@ const FOOD_PHOTO_RULES = [
   [/wine/, 'wine'], [/beer|brewery|brewpub|\bpub\b|tavern|taproom|dive bar|live music|jazz/, 'beer'], [/cocktail|lounge|speakeasy|rooftop|\bbar\b|nightclub|dance club|club\b/, 'cocktail'],
   [/market|grocer|groceries|food hall/, 'market'],
 ];
-const FOOD_PHOTO_GENERIC = [[/fast food|late-night|casual eats/, 'burger'], [/sit-down|restaurant/, 'pasta']];   // only when nothing specific matched
+const FOOD_PHOTO_GENERIC = [];   // Pass 337 (Raj): no generic burger/pasta stand-ins; the photo must match the cuisine
 function foodPhotoKey(o) {   // the order first (the dish they're known for), then cuisine / category, then name and description
   const parts = [o.order, o.cuisine, o.name, o.desc].map(x => String(x || '').toLowerCase());
   for (const t of parts) { if (!t) continue; for (const [re, k] of FOOD_PHOTO_RULES) if (re.test(t) && FOOD_PHOTO_CRED[k]) return k; }
   for (const t of parts) { if (!t) continue; for (const [re, k] of FOOD_PHOTO_GENERIC) if (re.test(t)) return k; }
-  return o.kind === 'n' ? 'cocktail' : o.kind === 'm' ? 'beer' : 'pasta';
+  return o.kind === 'n' ? 'cocktail' : o.kind === 'm' ? 'beer' : '';   // Pass 337: unknown cuisine -> no stand-in photo (the type card shows)
 }
 const foodPhotoUrl = k => '/vendor/food/' + k + '.jpg';
 function foodPhotoCredit(k) { const c = FOOD_PHOTO_CRED[k]; return c ? `<a class="dfd-credit fp-credit" href="${esc(c[2])}" target="_blank" rel="noopener noreferrer" data-spstop title="Representative photo · ${esc(c[0])} · ${esc(c[1])}" aria-label="Photo credit: representative photo by ${esc(c[0])}, ${esc(c[1])} (Wikimedia Commons)">Representative photo · ${esc(c[0])} · ${esc(c[1])}</a>` : ''; }
@@ -32225,15 +32225,16 @@ function fdDecorate() {
 }
 new MutationObserver(() => { if (fdDecorate.p) return; fdDecorate.p = true; setTimeout(() => { fdDecorate.p = false; fdDecorate();
   const c = document.querySelector('.fc-food-card[data-fdcity]'); if (c && (!FDL.rows || FDL.city !== c.dataset.fdcity)) fdLoad(c.dataset.fdcity); }, 150); }).observe(document.documentElement, { childList: true, subtree: true });
-function fcFoodMedia(o) {   // Pass 226: the restaurant's own photo when found, else a representative photo from Caravan's library
+function fcFoodMedia(o) {   // Pass 226: the restaurant's own photo when found, else a representative photo of ITS cuisine. Pass 337: never an unrelated dish
   const it = { source: 'place', title: o.name, tags: [], extra: { order: o.order || '', cuisine: o.cuisine || '', kind: o.kind || 'r', city: o.city || '' } };
   const type = dfdFoodType(it).replace('class="dfd-ni dfd-type', 'class="dfd-ni dfd-type fc-type');
-  const pk = foodPhotoKey({ order: o.order, cuisine: o.cuisine, name: o.name, desc: o.desc, kind: o.kind }), rep = foodPhotoUrl(pk);
-  let img;
+  const pk = foodPhotoKey({ order: o.order, cuisine: o.cuisine, name: o.name, desc: o.desc, kind: o.kind }), rep = pk ? foodPhotoUrl(pk) : '';
+  const cu = String(o.cuisine || '').trim(), what = cu && !/^(restaurant|food|place)s?$/i.test(cu) ? cu + ' food' : 'food';
+  let img = '';
   if (typeof SRV === 'function' && SRV() && o.lat != null && isFinite(o.lat) && String(o.name || '').length >= 3) {
     const u = '/api/place-media?n=' + encodeURIComponent(o.name) + '&c=' + encodeURIComponent(o.city || '') + '&lat=' + (+o.lat).toFixed(o.near ? 5 : 2) + '&lng=' + (+o.lng).toFixed(o.near ? 5 : 2) + (o.near ? '&near=1' : '') + '&food=1';
-    img = `<img class="fc-food-img" src="${esc(u)}" data-fbs="${esc(JSON.stringify([rep]))}" data-fpk="${esc(pk)}" data-place="${esc(o.name)}" alt="${esc('Photo of food at ' + o.name)}" loading="lazy" decoding="async" onerror="fcFoodNext(this)">`;
-  } else img = `<img class="fc-food-img" src="${esc(rep)}" data-fpk="${esc(pk)}" data-place="${esc(o.name)}" alt="${esc('Representative photo of ' + pk.replace(/-/g, ' ') + ', not from ' + o.name)}" loading="lazy" decoding="async" onerror="this.remove()">${foodPhotoCredit(pk)}`;
+    img = `<img class="fc-food-img" src="${esc(u)}"${rep ? ` data-fbs="${esc(JSON.stringify([rep]))}"` : ''} data-fpk="${esc(pk)}" data-place="${esc(o.name)}" alt="${esc('Photo of ' + what + ' at ' + o.name)}" loading="lazy" decoding="async" onerror="fcFoodNext(this)">`;
+  } else if (rep) img = `<img class="fc-food-img" src="${esc(rep)}" data-fpk="${esc(pk)}" data-place="${esc(o.name)}" alt="${esc('Representative photo of ' + pk.replace(/-/g, ' ') + (cu ? ' (' + cu + ')' : '') + ', not from ' + o.name)}" loading="lazy" decoding="async" onerror="this.remove()">${foodPhotoCredit(pk)}`;
   return `<span class="fc-media fc-food">${type}${img}</span>`;
 }
 function fqrHtml(name, url, viaMaps) {

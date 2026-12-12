@@ -725,3 +725,9 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 ## Pass 336 (Dec 11, 2026): Market pills uniform + counts, Jobs location pill, WhatsApp card removed
 - Market (cbParts + nfBar, p === 'market'): For You is always shown as an .nf-chip.nf-fyc with its count (0 included; no niches → opens niche picker). html.sp-market class. redesign/99+156z-market-pills-jobs-location.css: all Market .nf-chip pills 34px, 0 14px, radius 9999px, 1px #CBD5E1, 13px/600, count always visible (#475569 mono); selected = #0F172A fill / white text; category dots hidden on Market for one structure.
 - Jobs: jbWaCard removed (and its CSS). Location moved out of the search box to .jb3-locrow > button.jb3-loc[data-slopen] under the search row: round pill "📍 Location: <city> | Change", opens the existing location picker (#sl-slot).
+
+## Pass 337 (Dec 11, 2026): restaurant card photos must match the restaurant's cuisine
+- Restaurant cards (Food & Nightlife near-you + curated spots via fcFoodMedia; Feed place cards via dfdMedia/foodDishTiers; deal coupons rp-cimg; venue deal cards fnv) try the restaurant's OWN photo first (/api/place-media: Google Places food photo when GOOGLE_PLACES_KEY is set, else the free-licence Wikimedia photo of that exact place; both checked server-side to show food).
+- Fallback is a labelled "Representative photo" of the restaurant's OWN cuisine/dish only. Removed generic stand-ins: pasta catch-all, sit-down → fried chicken / pasta, casual eats → hamburger, late-night/fast food → burger/"Fast food". Unknown cuisine → no photo, the type card shows.
+- Alt text: "Photo of <cuisine> food at <name>" / "Representative photo of <dish> (<cuisine>), not from <name>".
+- Audit: 54,128 restaurants in places.json; 48,629 map to a cuisine photo; 5,499 have no cuisine tag → listed in prototype-v2/docs/restaurant-images-needing-verified-photo.csv. All 47 /vendor/food photos return 200 image/jpeg live.
