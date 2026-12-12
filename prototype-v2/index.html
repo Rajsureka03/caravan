@@ -18996,6 +18996,11 @@ html body .lx-sheet:not(#_a):not(#_b) .lx-m .lx-dup { color: #b45309 !important;
 html body .lx-sheet:not(#_a):not(#_b) .lx-warn { background: #FEF3C7 !important; color: #78350F !important; }
 html body .lx-sheet:not(#_a):not(#_b) .lx-row, html body .lx-sheet:not(#_a):not(#_b) .lx-paths button { border-radius: 16px !important; }
 @media (max-width: 520px) { html body .lx-sheet:not(#_a):not(#_b) .lx-tag { display: none; } }
+/* Profile > LinkedIn: Sign In with LinkedIn row */
+.li-set .lia-st { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; font-size: var(--fs-caption); }
+.li-set .lia-go { height: 36px; padding: 0 16px; border-radius: 9999px; border: 0; background: #0A66C2; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.li-set .lia-st .ro-dim { flex-basis: 100%; }
+.ej-rec { margin-top: 4px; }
 
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
@@ -28719,6 +28724,13 @@ function lxRank(j, path) {   // deterministic: score, then name, then key
     const key = 'c:' + String(c.url || name + '|' + c.co).toLowerCase(), done = recent.find(x => x.key === key);
     if (done) s -= 50; if (coN >= 2) s -= 10;
     out.push({ key, path, source: 'my_connection', name, first: c.f || '', title: pos, company: c.co || '', url: c.url || '', same, score: Math.max(0, Math.min(100, s)), why: why.slice(0, 2), done }); });
+  if (path === 'recruiter') (LX.posted || []).forEach(P => { if (!P.recruiter_name) return; const key = 'e:' + String(P.recruiter_linkedin || P.recruiter_name + '|' + j.company).toLowerCase(), done = recent.find(x => x.key === key);
+    const uni = (lvl === 'intern' || lvl === 'entry') && /university|campus|early career/i.test(P.recruiter_title || '') ? 15 : 0;
+    out.push({ key, path, source: 'employer_listed', name: P.recruiter_name, first: String(P.recruiter_name).split(/\s+/)[0], title: P.recruiter_title || 'Recruiter', company: j.company, url: P.recruiter_linkedin || '', same: true,
+      score: Math.max(0, 70 + uni - (done ? 50 : 0) - (coN >= 2 ? 10 : 0)), why: ['Listed by ' + j.company + ' on Caravan', (P.recruiter_title || 'Recruiter') + (P.title ? ' for ' + P.title : '')], done }); });
+  if (path === 'space') (LX.space || []).forEach(L => { const key = 'm:' + L.id, done = recent.find(x => x.key === key);   // Pass 364: same field, another company (opted in)
+    out.push({ key, path, source: 'caravan_member', id: L.id, connected: !!L.connected, name: L.first_name + (L.last_initial ? ' ' + L.last_initial + '.' : ''), first: L.first_name || '', title: L.work_title || '', company: L.work_company || '', same: false,
+      score: Math.max(0, 15 + (LX_SENIOR.test(L.work_title || '') ? 0 : 10) + (L.alumni ? 15 : 0) + (L.connected ? 10 : 0) + 5 - (done ? 50 : 0)), why: ['On Caravan, open to questions', (L.work_title || 'Works') + (L.work_company ? ' at ' + L.work_company : '') + (L.alumni ? ' · your school' : '')], done }); });
   if (path === 'space') (LX.leads || []).forEach(L => { const key = 'm:' + L.id, done = recent.find(x => x.key === key);
     out.push({ key, path, source: 'caravan_member', id: L.id, connected: !!L.connected, name: L.first_name || 'Caravan member', first: L.first_name || '', title: L.title || '', company: j.company, same: true,
       score: Math.max(0, 40 + (L.alumni ? 15 : 0) + (L.connected ? 10 : 0) - (done ? 50 : 0)), why: ['On Caravan' + (L.connected ? ', your connection' : ''), L.alumni ? 'Also went to your school' : 'Works at ' + j.company], done }); });
@@ -28747,7 +28759,7 @@ function lxPaint() {
   if (LX.sel >= LX.rows.length) LX.sel = -1;
   const row = (r, i) => `<li><button type="button" class="lx-row${r.done ? ' is-done' : ''}" role="radio" aria-checked="${LX.sel === i}" data-lxpick="${i}"><span class="lx-av" aria-hidden="true">${esc(lxIni(r.name))}</span>
       <span class="lx-m"><b>${esc(r.name)}</b><small>${esc(r.title || r.company || '')}</small><em>${esc(r.why.join(' · '))}</em>${r.done ? `<em class="lx-dup">You reached out on ${esc(new Date(r.done.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</em>` : ''}</span>
-      <span class="lx-tag">${r.source === 'caravan_member' ? 'On Caravan' : 'Your connection'}</span></button></li>`;
+      <span class="lx-tag">${r.source === 'caravan_member' ? 'On Caravan' : r.source === 'employer_listed' ? 'Listed by the employer' : 'Your connection'}</span></button></li>`;
   const L = M.el.querySelector('#lx-list');
   L.innerHTML = `${LX.note ? `<p class="lx-note">${esc(LX.note)}</p>` : ''}${LX.rows.length ? '' : `<p class="lx-note">${liConns().length ? 'No one found in your connections yet.' : 'Add your LinkedIn connections above to see people you know.'} Search LinkedIn instead${LX.path === 'recruiter' ? ', or try someone in the space.' : '.'}</p>`}
     <ul class="lx-rows" role="radiogroup" aria-label="People to reach">${LX.rows.map(row).join('')}<li><button type="button" class="lx-row lx-srch" role="radio" aria-checked="${LX.sel === -2}" data-lxpick="-2"><span class="lx-av" aria-hidden="true">${spSvg('search', 16)}</span>
@@ -28782,9 +28794,10 @@ function lxComp() {
 }
 function lxOpen(j, opener) {
   const k = jobKey(j), n = liConns().length;
-  Object.assign(LX, { j, k, path: 'recruiter', rows: [], sel: -1, fmt: 'message', dirty: false, body: '', subj: '', leads: [], handed: false });
+  Object.assign(LX, { j, k, path: 'recruiter', rows: [], sel: -1, fmt: 'message', dirty: false, body: '', subj: '', leads: [], posted: [], space: [], handed: false });
   const M = rsvShell('fx-sheet lx-sheet', 'lx-h', `<h2 id="lx-h" class="fx-h2">Reach out about ${esc(roTitle(j.title))} · ${esc(j.company)}</h2><button type="button" class="fx-x" data-rsvx aria-label="Close">${spSvg('x', 18)}</button>
     <div class="rsv-body lx-b">
+      ${LIA.name ? `<p class="lx-stat">${spSvg('check', 14)}<span>LinkedIn connected as ${esc(LIA.name)}</span></p>` : LIA.on ? `<p class="lx-stat"><button type="button" class="lx-up" data-liago>Connect LinkedIn</button><span>for better matches</span></p>` : ''}
       <p class="lx-stat">${n ? `${spSvg('check', 14)}<span>Using your ${n.toLocaleString('en-US')} LinkedIn connections on this device.</span> <a href="#profile" data-lxmanage>Manage</a>`
         : `<span>Add your LinkedIn connections to see who you know at ${esc(j.company)}.</span><label class="lx-up">${spSvg('upload', 14)}<span>Upload Connections.csv</span><input type="file" accept=".csv,text/csv" data-lxup hidden></label>`}</p>
       <div class="lx-paths" role="radiogroup" aria-label="Who to reach">
@@ -28820,7 +28833,11 @@ function lxOpen(j, opener) {
       try { const x = await SITE().rpc('send_connection_request', { p_to: r.id, p_note: v.slice(0, 250) }); if (x.error) throw x.error; toast('Sent to ' + (r.first || r.name) + ' on Caravan.'); b.disabled = true; b.textContent = 'Sent ✓';
         const S2 = lxSentAll(); S2.push({ key: r.key, name: r.name, co: j.company, job: k, path: LX.path, fmt: 'caravan', at: new Date().toISOString() }); store.set('lxSent', S2.slice(-500)); }
       catch (x) { toast('Couldn’t send that on Caravan. Try again.'); } return; } });
-  if (typeof SITE === 'function' && SITE() && S.account && S.loggedIn) SITE().rpc('job_warm_leads', { p_company: j.company }).then(r => { if (!r.error && Array.isArray(r.data) && LX.j === j) { LX.leads = r.data; lxPaint(); } }, () => {});
+  if (typeof SITE === 'function' && SITE() && S.account && S.loggedIn) {
+    SITE().rpc('job_warm_leads', { p_company: j.company }).then(r => { if (!r.error && Array.isArray(r.data) && LX.j === j) { LX.leads = r.data; lxPaint(); } }, () => {});
+    SITE().rpc('job_post_recruiters', { p_company: j.company }).then(r => { if (!r.error && Array.isArray(r.data) && LX.j === j) { LX.posted = r.data; lxPaint(); } }, () => {});   // Pass 364: employer-listed
+    SITE().rpc('space_contacts', { p_title: j.title, p_company: j.company }).then(r => { if (!r.error && Array.isArray(r.data) && LX.j === j) { LX.space = r.data; lxPaint(); } }, () => {}); }
+  if (!LIA.loaded) liaLoad().then(() => { if (LX.j === j) { const h = M.el.querySelector('.lx-b'); if (h && LIA.name && !h.querySelector('[data-lianame]')) { h.insertAdjacentHTML('afterbegin', `<p class="lx-stat" data-lianame>${spSvg('check', 14)}<span>LinkedIn connected as ${esc(LIA.name)}</span></p>`); } } });
 }
 function liOutreach(j, opener) { return lxOpen(j, opener); }   // every "Reach out" entry point opens the new sheet
 // Profile: where you work (so students can find you as a warm lead)
@@ -29005,8 +29022,31 @@ function liScan() {
 function liDue() { const O = liOut(), now = Date.now(); Object.keys(O).forEach(k => { const o = O[k]; if (o.st === 'sent' && o.fu && Date.parse(o.fu) <= now) { liPutOut(k, { st: 'follow_up_due' }); toast('Follow-up due: ' + (o.who || 'your contact') + ' about ' + (o.title || 'your application') + ' at ' + (o.co || '') + '.'); } }); }
 setTimeout(() => { liSyncFlags(); liDue(); }, 4000); setInterval(() => { try { liScan(); } catch (x) {} }, 1500); setInterval(() => { try { liDue(); } catch (x) {} }, 10 * 60e3);
 // ---- Profile: optional LinkedIn connections (never asked for up front)
-function liSec() { if (!(S.account && S.loggedIn)) return ''; const n = liConns().length, at = liFlags().at;
-  return `<section class="sheet cm-sec li-set" id="li-sec"><div class="li-row"><div><h2>LinkedIn connections</h2><p class="ro-dim">${n ? n.toLocaleString('en-US') + ' on this device' + (at ? ' · added ' + esc(new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) : '') : 'Optional. Find who you know at companies you apply to.'}</p></div>
+// Pass 364: Sign In with LinkedIn (name and photo only; Caravan keeps no LinkedIn token and never sends on LinkedIn)
+const LIA = { on: null, name: null, pic: null, at: null, loaded: false };
+async function liaLoad(force) { if (LIA.loaded && !force) return LIA; LIA.loaded = true;
+  try { const r = await fetch('/api/linkedin/status'); LIA.on = r.ok ? !!(await r.json()).enabled : false; } catch (x) { LIA.on = false; }
+  try { if (memberUid() && SITE()) { const q = await SITE().from('profiles').select('linkedin_name,linkedin_picture,linkedin_linked_at').eq('id', memberUid()).maybeSingle(); if (!q.error && q.data) { LIA.name = q.data.linkedin_name; LIA.pic = q.data.linkedin_picture; LIA.at = q.data.linkedin_linked_at; } } } catch (x) {}
+  const s = document.getElementById('li-sec'); if (s) s.outerHTML = liSec(); return LIA; }
+async function liaStart(btn) { if (btn) btn.disabled = true;
+  try { const r = await fetch('/api/linkedin/start', { method: 'POST' }), j = await r.json().catch(() => ({}));
+    if (r.ok && j.url) { location.href = j.url; return; }
+    toast(j.error === 'not_configured' ? 'Connect LinkedIn switches on once Caravan’s LinkedIn app is set up.' : j.error === 'sign_in' ? 'Log in to Caravan first.' : 'Couldn’t reach LinkedIn. Try again.'); }
+  catch (x) { toast('Couldn’t reach LinkedIn. Try again.'); } if (btn) btn.disabled = false; }
+async function liaDisconnect() { try { const r = await SITE().from('profiles').update({ linkedin_sub: null, linkedin_name: null, linkedin_picture: null, linkedin_linked_at: null }).eq('id', memberUid()); if (r.error) throw r.error;
+    Object.assign(LIA, { name: null, pic: null, at: null }); toast('LinkedIn disconnected. Your outreach history stays.'); const s = document.getElementById('li-sec'); if (s) s.outerHTML = liSec(); } catch (x) { toast('Couldn’t disconnect. Try again.'); } }
+const liaLine = () => LIA.name ? `<p class="lia-st">${spSvg('check', 14)}<span>LinkedIn connected as ${esc(LIA.name)}</span> <button type="button" class="li-rm" data-liadis>Disconnect</button></p>`
+  : LIA.on ? `<p class="lia-st"><button type="button" class="lia-go" data-liago>Connect LinkedIn</button><span class="ro-dim">Caravan sees your name, photo and email. It can’t see your messages or connections and never posts or sends for you.</span></p>` : '';
+(async () => { const m = /[?&]li=([a-z0-9]+)/i.exec(location.search); if (!m) return; const st = m[1];
+  try { history.replaceState(null, '', location.pathname + location.hash); } catch (x) {}
+  if (!/^[a-f0-9]{48}$/.test(st)) { toast(st === 'cancelled' ? 'LinkedIn wasn’t connected. You can still reach out.' : st === 'busy' ? 'LinkedIn is busy. Try again in a minute.' : 'LinkedIn didn’t connect. Try again.'); return; }
+  for (let i = 0; i < 20 && !(typeof memberUid === 'function' && memberUid()); i++) await new Promise(z => setTimeout(z, 300));
+  try { const r = await fetch('/api/linkedin/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state: st }) }), j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) { Object.assign(LIA, { name: j.name, pic: j.picture, at: new Date().toISOString(), loaded: true }); toast('LinkedIn connected as ' + j.name + '.'); const s = document.getElementById('li-sec'); if (s) s.outerHTML = liSec(); }
+    else toast(j.error === 'needs_sql' ? 'LinkedIn connected, but Caravan’s database update isn’t in yet.' : 'LinkedIn didn’t connect. Try again.'); } catch (x) { toast('LinkedIn didn’t connect. Try again.'); } })();
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-liago],[data-liadis]'); if (!b) return; e.preventDefault(); if (b.hasAttribute('data-liago')) liaStart(b); else liaDisconnect(); });
+function liSec() { if (!(S.account && S.loggedIn)) return ''; const n = liConns().length, at = liFlags().at; if (!LIA.loaded) setTimeout(liaLoad, 0);
+  return `<section class="sheet cm-sec li-set" id="li-sec">${liaLine()}<div class="li-row"><div><h2>LinkedIn connections</h2><p class="ro-dim">${n ? n.toLocaleString('en-US') + ' on this device' + (at ? ' · added ' + esc(new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) : '') : 'Optional. Find who you know at companies you apply to.'}</p></div>
     <label class="li-upb">${n ? 'Replace' : 'Connect'}<input type="file" accept=".csv,text/csv" data-liup2 hidden></label>${n ? '<button type="button" class="li-rm" data-lirm>Remove</button>' : ''}</div></section>`; }
 document.addEventListener('change', e => { if (e.target && e.target.matches && e.target.matches('[data-liup2]')) liImport(e.target.files && e.target.files[0]); });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lirm]'); if (!b) return; e.preventDefault(); store.set('liConns', []); liSetFlags({ at: null }); const s = document.getElementById('li-sec'); if (s) s.outerHTML = liSec(); toast('LinkedIn connections removed from this device.'); }, true);
@@ -42402,6 +42442,9 @@ function empRoleHTML(r) {
       <div class="ej-grid">${ejF('er-pmin', 'Pay from ($)', `<input id="er-pmin" type="number" min="0" value="${r.pay_min != null ? r.pay_min : ''}">`)}${ejF('er-pmax', 'Pay to ($)', `<input id="er-pmax" type="number" min="0" value="${r.pay_max != null ? r.pay_max : ''}">`)}${sel('er-pu', 'Per', [['year', 'Year'], ['hour', 'Hour']], r.pay_unit || 'year')}</div>
       ${ejF('er-dl', 'Apply by (optional)', `<input id="er-dl" type="date" value="${esc(r.deadline || '')}">`)}
       ${EJ.ats ? ejF('er-ats', 'Job ID in ' + esc(EJ_ATS_N[EJ.ats.provider]) + ' (optional)', `<span class="ej-atsrow"><input id="er-ats" maxlength="64" value="${esc(r.ats_job_id || '')}" placeholder="${esc(EJ_ATS_JOB[EJ.ats.provider][1])}" autocomplete="off"><button type="button" class="btn ghost" data-empatsjob>Check</button></span><span id="er-atsres" class="ax-desc" role="status"></span>`, 'With an ID, every Caravan application for this role is also sent into ' + esc(EJ_ATS_N[EJ.ats.provider]) + '. ' + esc(EJ_ATS_JOB[EJ.ats.provider][0])) : ''}
+      <fieldset class="ax-f ej-rec"><legend class="ax-lab"><span>Recruiter contact (optional)</span></legend><small class="ax-desc">Shown to students who tap “Reach out” on this role, so they write to the right person on LinkedIn instead of guessing.</small>
+        <div class="ej-grid">${ejF('er-rn', 'Name', `<input id="er-rn" maxlength="80" value="${esc(r.recruiter_name || '')}" autocomplete="off">`)}${ejF('er-rt', 'Title', `<input id="er-rt" maxlength="120" value="${esc(r.recruiter_title || '')}" placeholder="University Recruiter" autocomplete="off">`)}</div>
+        ${ejF('er-rl', 'LinkedIn profile link', `<input id="er-rl" type="url" maxlength="140" value="${esc(r.recruiter_linkedin || '')}" placeholder="https://www.linkedin.com/in/…" autocomplete="off">`)}</fieldset>
       ${ejF('er-desc', 'Description <span class="ax-req">*</span>', `<textarea id="er-desc" rows="8" maxlength="8000">${esc(r.description || '')}</textarea>`, 'What the role is and who you’re looking for.')}
       <fieldset class="ax-f"><legend class="ax-lab"><span>Screening questions (up to 8)</span></legend><small class="ax-desc">Don’t ask about gender, race, religion, age, disability, veteran status or national origin.</small>
         <div id="er-qs">${(r.questions || []).map(qrow).join('')}</div><button type="button" class="btn ghost" data-empqadd>Add a question</button></fieldset>
@@ -42459,8 +42502,11 @@ function empAppHTML(a) {
 function empReadRole() {
   const v = id => (document.getElementById(id) || {}).value || '', n = id => v(id) === '' ? null : Math.max(0, parseInt(v(id), 10) || 0);
   const qs = [...document.querySelectorAll('#er-qs .ej-q')].map(d => ({ label: d.querySelector('.ej-ql').value.trim().slice(0, 300), type: d.querySelector('.ej-qt').value, required: d.querySelector('.ej-qreq').checked })).filter(q => q.label).slice(0, 8);
-  return { title: v('er-title').trim(), job_type: v('er-type'), workplace: v('er-wp'), location: v('er-loc').trim() || null, sponsorship: v('er-sp'), pay_min: n('er-pmin'), pay_max: n('er-pmax'), pay_unit: v('er-pmin') || v('er-pmax') ? v('er-pu') : null,
+  const out = { title: v('er-title').trim(), job_type: v('er-type'), workplace: v('er-wp'), location: v('er-loc').trim() || null, sponsorship: v('er-sp'), pay_min: n('er-pmin'), pay_max: n('er-pmax'), pay_unit: v('er-pmin') || v('er-pmax') ? v('er-pu') : null,
     deadline: v('er-dl') || null, description: v('er-desc').trim(), questions: qs };
+  const rn = v('er-rn').trim(), rt = v('er-rt').trim(), rl = v('er-rl').trim().replace(/\?.*$/, '');   // Pass 364: only sent when filled in (or cleared on a role that had one)
+  if (rn || rt || rl || (EJ.edit && (EJ.edit.recruiter_name || EJ.edit.recruiter_linkedin))) Object.assign(out, { recruiter_name: rn || null, recruiter_title: rt || null, recruiter_linkedin: rl || null });
+  return out;
 }
 document.addEventListener('submit', async e => {
   const f = e.target; if (!f || f.id !== 'emp-new') return; e.preventDefault();
@@ -42517,7 +42563,9 @@ document.addEventListener('click', async e => {
     q.insertAdjacentHTML('beforeend', empRoleHTML(r).match(/<div class="ej-q" data-qi="\d+">[\s\S]*?<\/div>/g).pop()); const ins = q.lastElementChild.querySelector('.ej-ql'); if (ins) ins.focus(); return; }
   if (t.dataset.empqrm != null) { const d = t.closest('.ej-q'); if (d) d.remove(); return; }
   if (t.dataset.emprole) { const st = t.dataset.emprole, R = empReadRole(), bad = document.getElementById('er-bad'), fail = m => { bad.hidden = false; bad.textContent = m; };
-    if (st !== 'closed') { if (R.title.length < 3) return fail('Add a job title.'); if (R.description.length < 40) return fail('Add a description (at least a few sentences).'); if (R.pay_min != null && R.pay_max != null && R.pay_max < R.pay_min) return fail('“Pay to” should be more than “Pay from”.'); }
+    if (st !== 'closed') { if (R.recruiter_linkedin && !/^https:\/\/(www\.)?linkedin\.com\/in\/[A-Za-z0-9_%-]{2,100}\/?$/.test(R.recruiter_linkedin)) return fail('The LinkedIn link should look like https://www.linkedin.com/in/their-name');
+      if ((R.recruiter_title || R.recruiter_linkedin) && !R.recruiter_name) return fail('Add the recruiter’s name, or clear the recruiter fields.');
+      if (R.title.length < 3) return fail('Add a job title.'); if (R.description.length < 40) return fail('Add a description (at least a few sentences).'); if (R.pay_min != null && R.pay_max != null && R.pay_max < R.pay_min) return fail('“Pay to” should be more than “Pay from”.'); }
     t.disabled = true;
     const ae = document.getElementById('er-ats');   // Pass 268
     if (ae) { const v = ae.value.trim(); if (v && !/^[A-Za-z0-9-]{1,64}$/.test(v)) { ae.focus(); return fail('The job ID can only have letters, numbers and dashes.'); } R.ats_job_id = v || null; }
@@ -42528,7 +42576,7 @@ document.addEventListener('click', async e => {
       const ver = EJ.emp && EJ.emp.status === 'verified';
       toast(st === 'live' ? (ver ? 'Role is live in the Caravan Jobs tab.' : 'Role saved as live. It appears in the Jobs tab once Caravan verifies ' + ((EJ.emp && EJ.emp.name) || 'your company') + '.') : st === 'closed' ? 'Role closed.' : 'Draft saved.', 6000);
       EJ.live = null; ejLoadLive(true).then(() => { if (typeof SP !== 'undefined' && SP.tab === 'jobs') spRefresh(); }).catch(() => {}); try { ulsInvalidate(); } catch (x) {} }
-    catch (x) { t.disabled = false; fail(ejErr(x)); } return; }
+    catch (x) { t.disabled = false; fail(/recruiter_/.test(String(x && x.message)) ? 'The recruiter contact switches on once Caravan’s database update is in. Clear those fields to save now.' : ejErr(x)); } return; }
   if (t.dataset.empapp) { const a = (EJ.apps || []).find(x => x.id === t.dataset.empapp); if (!a) return; EJ.app = a; EJ.view = 'app';
     try { const n = await SITE().from('job_application_notes').select('note').eq('application_id', a.id).maybeSingle(); EJ.notes[a.id] = (n.data && n.data.note) || ''; } catch (x) {}
     if (a.status === 'submitted') { try { const r = await SITE().rpc('application_set_status', { p_app: a.id, p_status: 'viewed' }); if (!r.error) a.status = 'viewed'; } catch (x) {} }
