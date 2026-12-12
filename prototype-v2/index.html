@@ -18660,6 +18660,92 @@ html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .nf-mode { border-radi
 /* focus rings follow the pill shape */
 html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) button:not(.fc-row):not(.jbs-card):focus-visible { border-radius: 9999px !important; }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-faceted-filters.css */
+/* Pass 341 (Dec 11, 2026, Raj): faceted filters. Option chips 11px/16px with tight padding (px 8-10, py 2), group labels
+   11px uppercase muted, sort + counts + date inputs 12px. Pressed = ink fill (#0F172A, white text 17.8:1); idle text
+   #0F172A on white; counts #475569 (7.6:1). Rows keep 12px between groups. Events uses the same, densest sizing. */
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) :is(.cb-pop-b, .nf-subs, .jbf-panel) .nf-grp { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 6px !important; margin: 0 0 12px !important; padding: 0 !important; border: 0 !important; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) :is(.cb-pop-b, .nf-subs, .jbf-panel) .nf-gl { flex: none !important; font-size: 11px !important; line-height: 16px !important; font-weight: 600 !important; letter-spacing: .06em !important; text-transform: uppercase !important; color: #64748B !important; margin: 0 !important; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) :is(.cb-pop-b, .nf-subs, .jbf-panel) .nf-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) :is(.cb-pop-b, .nf-subs, .jbf-panel) .nf-opt {
+  display: inline-flex !important; align-items: center !important; gap: 5px !important; height: auto !important; min-height: 24px !important;
+  padding: 2px 10px !important; font-size: 11px !important; line-height: 16px !important; font-weight: 500 !important; white-space: nowrap !important;
+  border-radius: 9999px !important; border: 1px solid #CBD5E1 !important; background: #FFFFFF !important; color: #0F172A !important; box-shadow: none !important; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) :is(.cb-pop-b, .nf-subs, .jbf-panel) .nf-opt .nf-oc { font: 500 11px/16px var(--mono, ui-monospace, monospace) !important; color: #475569 !important; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) :is(.cb-pop-b, .nf-subs, .jbf-panel) .nf-opt:hover:not(:disabled) { background: #F1F5F9 !important; border-color: #94A3B8 !important; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) :is(.cb-pop-b, .nf-subs, .jbf-panel) .nf-opt:focus-visible { outline: 2px solid #0F172A !important; outline-offset: 2px !important; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) :is(.cb-pop-b, .nf-subs, .jbf-panel) .nf-opt[aria-pressed="true"] { background: #0F172A !important; border-color: #0F172A !important; color: #FFFFFF !important; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) :is(.cb-pop-b, .nf-subs, .jbf-panel) .nf-opt[aria-pressed="true"] .nf-oc { color: #CBD5E1 !important; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) :is(.cb-pop-b, .nf-subs, .jbf-panel) .nf-opt:disabled { color: #94A3B8 !important; border-color: #E2E8F0 !important; background: #F8FAFC !important; cursor: not-allowed; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) :is(.cb-pop-b, .nf-subs, .jbf-panel) .nf-opt.nf-sort { font-size: 12px !important; }
+/* custom dates / price range */
+.sp .nf-range { display: flex; flex-wrap: wrap; gap: 8px; }
+.sp .nf-range label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; }
+.sp .nf-range input { height: 30px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 9999px; font-size: 12px; color: #0F172A; background: #FFFFFF; min-width: 0; max-width: 160px; }
+.sp .nf-range input:focus-visible { outline: 2px solid #0F172A; outline-offset: 1px; }
+/* Jobs: More filters drawer */
+#jb3 .jbf { margin-top: 8px; }
+#jb3 .jbf-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#jb3 .jbf-tog { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; font-size: 12px; font-weight: 600; }
+#jb3 .jbf-n { font-size: 12px; color: #475569; }
+#jb3 .jbf .cb-active { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#jb3 .jbf .cb-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; font-size: 11px; line-height: 16px; }
+#jb3 .jbf-panel { margin-top: 10px; padding: 12px; border: 1px solid #E2E8F0; border-radius: 16px; background: #FFFFFF; }
+/* Feed: recency */
+.sp .fx-filters .fx-when { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+/* Empty state: what's on */
+.sp .nf-empty .nf-eon { font-size: 12px; color: #475569; margin: 4px 0 8px; }
+.sp .nf-empty .nf-eacts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+/* Events: EventsFilterBar (compact) */
+#ev3 .ev3f { margin-top: 8px; }
+#ev3 .ev3f-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#ev3 .ev3f-tog { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; font-size: 12px; font-weight: 600; border-radius: 9999px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A; }
+#ev3 .ev3f-tog[aria-expanded="true"] { border-color: #0F172A; }
+#ev3 .ev3f-tog:focus-visible { outline: 2px solid #0F172A; outline-offset: 2px; }
+#ev3 .ev3f-n { font-size: 12px; color: #475569; }
+#ev3 .ev3f .cb-active { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#ev3 .ev3f .cb-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; font-size: 11px; line-height: 16px; border-radius: 9999px; }
+#ev3 .ev3f-panel { margin-top: 10px; padding: 12px 12px 0; border: 1px solid #E2E8F0; border-radius: 16px; background: #FFFFFF; }
+
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-signup-white.css */
+/* Pass 342 (Dec 11, 2026, Raj): the sign-up screen on white. Text #0F172A on #FFFFFF (17.8:1), labels #111827, secondary
+   and legal #475569 (7.6:1), inputs white with a #CBD5E1 border and a 2px ink focus ring, CTA solid #111827 with white text.
+   Scoped to html.sj-light (set only by joinNew) so the log-in screen and the app are untouched. */
+html.sj-light, html.sj-light body { background: #FFFFFF !important; color-scheme: light; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white { background: #FFFFFF !important; color: #0F172A !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white::before, html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white::after { display: none !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sj-card { background: #FFFFFF !important; border: 0 !important; box-shadow: none !important; color: #0F172A !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white :is(h1, .sp-word) { color: #0F172A !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sp-word span { color: #0F172A !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sj-sub { color: #475569 !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sj-back { background: #FFFFFF !important; border: 1px solid #CBD5E1 !important; color: #0F172A !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sj-back:hover { background: #F1F5F9 !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sj-f label { color: #111827 !important; font-weight: 600 !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sj-f input {
+  background: #FFFFFF !important; color: #0F172A !important; border: 1px solid #CBD5E1 !important; box-shadow: none !important; -webkit-text-fill-color: #0F172A; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sj-f input::placeholder { color: #64748B !important; -webkit-text-fill-color: #64748B; opacity: 1; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sj-f input:focus { outline: none !important; border-color: #0F172A !important; box-shadow: 0 0 0 3px rgba(15, 23, 42, .12) !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sj-f input:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important; -webkit-text-fill-color: #0F172A !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sj-pw { background: #FFFFFF !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sj-eye { background: transparent !important; color: #475569 !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sj-eye:hover { color: #0F172A !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) .sj-white #ac-go.sj-go { background: #111827 !important; color: #FFFFFF !important; border: 1px solid #111827 !important; box-shadow: none !important; background-image: none !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) .sj-white #ac-go.sj-go:hover:not(:disabled) { background: #1F2937 !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) .sj-white #ac-go.sj-go:focus-visible { outline: 2px solid #111827 !important; outline-offset: 3px !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) .sj-white #ac-go.sj-go:disabled { background: #94A3B8 !important; border-color: #94A3B8 !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sj-err { color: #B91C1C !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white :is(.sj-fine, .sj-alt) { color: #475569 !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sj-alt a { color: #0F172A !important; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sar-or { color: #64748B !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sar-or::before, html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sar-or::after { background: #E2E8F0 !important; border-color: #E2E8F0 !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sar-or span { color: #64748B !important; background: #FFFFFF !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sar-btn { background: #FFFFFF !important; border: 1px solid #CBD5E1 !important; color: #0F172A !important; box-shadow: none !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sar-btn:hover { background: #F8FAFC !important; border-color: #94A3B8 !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sar-facebook { color: #1877F2 !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sar-btn:focus-visible { outline: 2px solid #0F172A !important; outline-offset: 2px !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sj-back svg, html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sj-back svg * { color: #0F172A !important; stroke: #0F172A !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sar-facebook svg, html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sar-facebook svg * { fill: #1877F2 !important; color: #1877F2 !important; }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -19306,7 +19392,7 @@ async function caravanSignOut(msg) {
 }
 (() => { try { const m = sessionStorage.getItem('caravan2.bye'); if (m) { sessionStorage.removeItem('caravan2.bye'); setTimeout(() => { try { toast(m); } catch (x) {} }, 600); } } catch (x) {} })();
 async function sbSignedIn(user) {   // after log-in (or a saved session): this member's account + details on this device
-  await tfaGate();   // Pass 194: two-step sign-in, when it's on for this member
+  // Pass 342 (Dec 11, 2026, Raj): no WhatsApp code after signing in; the "Finish signing in" gate (Pass 194) is removed
   if (S.account && ((S.account.uid && S.account.uid !== user.id) || (S.account.email && user.email && S.account.email !== user.email))) { memberReset(); avStash(); avClear(); avReload('#home'); return; }   // Dec 1, 2026: another member was here: start clean
   const wasIn = !!S.loggedIn;
   const row = await sbPull(user.id), local = S.account && S.account.email === user.email ? S.account : null;
@@ -19542,7 +19628,7 @@ function roundPlus(n) { n = Number(n) || 0; const steps = [10, 25, 50, 100, 250,
 const root = $('#root');
 function route() {
   const page = location.hash.replace(/^#\/?/, '').split('/')[0];
-  document.documentElement.classList.remove('sp-on', 'sj-on');   // Nov 30, 2026: the Spatial shell / sign-up add these back
+  document.documentElement.classList.remove('sp-on', 'sj-on', 'sj-light');   // Nov 30, 2026: the Spatial shell / sign-up add these back
   window.scrollTo(0, 0);
   const prev = S.lastPage; S.lastPage = page;
   if (page === 'messages' && prev && prev !== 'messages') S.msgFrom = prev;
@@ -20197,18 +20283,16 @@ function joinOne() {
 }
 // Pass 69 (Dec 3, 2026, Raj): the sign-up form is three fields: name, email, password (no confirm box). School, home
 // country and US city are asked right after, on one screen the member can skip (joinOne's member view).
-function joinNew() {
-  document.documentElement.classList.add('sp-on', 'sj-on'); document.documentElement.setAttribute('data-theme', 'dark');
-  root.innerHTML = `<div class="sj sj2 sj-auth"><main class="sj-card" aria-labelledby="sj-h">
+function joinNew() {   // Pass 342 (Dec 11, 2026, Raj): white sign-up with three fields (name, email, password); no role picker, no .edu rule, no password checklist
+  document.documentElement.classList.add('sp-on', 'sj-on', 'sj-light'); document.documentElement.setAttribute('data-theme', 'dark');
+  root.innerHTML = `<div class="sj sj2 sj-auth sj-white"><main class="sj-card" aria-labelledby="sj-h">
     <div class="sj-top"><a class="sj-back" href="#welcome" aria-label="Back">${spSvg('chevron-left', 20)}</a><a class="sp-word" href="#welcome">Caravan<span>.</span></a></div>
     <h1 id="sj-h">Create your account</h1>
     <p class="sj-sub">Find events, jobs, deals and people from home near you.</p>
     <form id="acct" method="post" novalidate autocomplete="on">
       <div class="sj-f"><label for="ac-name">Full name</label><input id="ac-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="80" required placeholder="Your name"></div>
-      <fieldset class="sj-f sj-role"><legend>I’m a…</legend><div class="sj-roles">${[['current', 'Current student'], ['incoming', 'Incoming student'], ['alum', 'Alum'], ['other', 'Not a student']].map(r => `<label class="sj-rl"><input type="radio" name="role" value="${r[0]}"${r[0] === 'current' ? ' checked' : ''}><span>${r[1]}</span></label>`).join('')}</div></fieldset>
-      <div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="you@school.edu" aria-describedby="ac-emh"><p class="sj-hint" id="ac-emh">Current students: use your school email (it ends in .edu).</p></div>
-      <div class="sj-f"><label for="ac-pw">Password</label><div class="sj-pw"><input id="ac-pw" name="new-password" type="password" autocomplete="new-password" minlength="10" required placeholder="10+ characters, Aa, 1 and a symbol" aria-describedby="ac-pwh"><button type="button" class="sj-eye" id="ac-show" aria-pressed="false" aria-label="Show password">${spSvg('eye', 18)}</button></div>
-        <p class="sj-hint" id="ac-pwh"><span data-r="len">10+ characters</span> · <span data-r="up">A–Z</span> · <span data-r="low">a–z</span> · <span data-r="num">a number</span> · <span data-r="sym">a symbol</span></p></div>
+      <div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="you@example.com"></div>
+      <div class="sj-f"><label for="ac-pw">Password</label><div class="sj-pw"><input id="ac-pw" name="new-password" type="password" autocomplete="new-password" required placeholder="Create a password"><button type="button" class="sj-eye" id="ac-show" aria-pressed="false" aria-label="Show password">${spSvg('eye', 18)}</button></div></div>
       <p class="sj-err" id="ac-err" role="alert"></p>
       <button class="sp-cta big sj-go" type="submit" id="ac-go">Create account</button>
       <p class="sj-fine">By continuing, you agree to Caravan’s Terms &amp; Privacy Policy.</p>
@@ -20218,22 +20302,14 @@ function joinNew() {
   </main></div>`;
   const pw = $('#ac-pw'), sh = $('#ac-show'), err = $('#ac-err'), go = $('#ac-go');
   sh.onclick = () => { const on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; sh.innerHTML = spSvg(on ? 'eye-off' : 'eye', 18); sh.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); sh.setAttribute('aria-pressed', String(on)); };
-  pw.addEventListener('input', () => { const v = pw.value, ok = pwRules(v); document.querySelectorAll('#ac-pwh [data-r]').forEach(x => x.classList.toggle('ok', ok[x.dataset.r])); err.textContent = ''; });
-  ['#ac-name', '#ac-email'].forEach(q => $(q).addEventListener('input', () => { err.textContent = ''; }));
-  // Pass 227 (Dec 8, 2026, Raj): current students sign up with their school (.edu) email; anyone else can use any email
-  const roleOf = () => ((document.querySelector('#acct input[name="role"]:checked') || {}).value || 'current');
-  const roleHint = () => { const r = roleOf(), cur = r === 'current'; $('#ac-email').placeholder = cur ? 'you@school.edu' : 'you@example.com';
-    $('#ac-emh').textContent = cur ? 'Current students: use your school email (it ends in .edu).' : r === 'incoming' ? 'Any email works. You can add your school email later.' : 'Any email works.'; err.textContent = ''; };
-  document.querySelectorAll('#acct input[name="role"]').forEach(x => x.addEventListener('change', roleHint));
+  ['#ac-name', '#ac-email', '#ac-pw'].forEach(q => $(q).addEventListener('input', () => { err.textContent = ''; }));
   $('#acct').onsubmit = async ev => {
     ev.preventDefault(); err.textContent = '';
     const name = $('#ac-name').value.replace(/\s+/g, ' ').trim().slice(0, 80), email = $('#ac-email').value.trim().toLowerCase(), p = pw.value;
     if (name.length < 2) { err.textContent = 'Add your name.'; $('#ac-name').focus(); return; }
-    const role = roleOf();
-    if (!emailOk(email)) { err.textContent = role === 'current' ? 'Enter your school email, like name@school.edu.' : 'Enter a valid email, like name@example.com.'; $('#ac-email').focus(); return; }
-    if (role === 'current' && !/\.edu$/.test(email.split('@')[1] || '')) { err.textContent = 'Current students sign up with their school email (it ends in .edu). Not enrolled yet? Choose Incoming student.'; $('#ac-email').focus(); return; }
-    if (!pwOk(p)) { err.textContent = 'Use 10+ characters with an uppercase letter, a lowercase letter, a number and a symbol.'; pw.focus(); return; }
-    store.set('joinRole', role);
+    if (!emailOk(email)) { err.textContent = 'Enter a valid email, like name@example.com.'; $('#ac-email').focus(); return; }
+    if (!pwOk(p)) { err.textContent = 'That password is too easy to guess. Use 10 or more characters with upper- and lowercase letters, a number and a symbol.'; pw.focus(); return; }   // Supabase Auth still enforces this, so it's only said when it fails
+    store.set('joinRole', null);   // Pass 342: no role asked at sign-up (profile can say it later)
     if (SITE()) { await siteJoin(email, p, err, name); return; }
     go.disabled = true;
     try {
@@ -20518,7 +20594,6 @@ async function pkOfferMaybe() {
   const due = store.get('pkOfferDue', null); if (!due || document.getElementById('pk-offer')) return;
   if (typeof due === 'number' && Date.now() - due > 12 * 3600e3) { store.set('pkOfferDue', null); return; }   // only right after that sign-in
   if (!S.loggedIn || !S.account || !setupDone()) return;                                       // sign-up steps first
-  try { if (TFG.open) return; } catch (x) {}                                                  // two-step check still open
   const pg = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]; if (pg && pg !== 'home') return;   // wait for Home (no mid-task interruptions)
   store.set('pkOfferDue', null);
   if (store.get('pkCred', null) || store.get('pkHere', null) || pkSnoozed() || !(await pkPlatform())) return;
@@ -31440,61 +31515,9 @@ document.addEventListener('click', async e => {
 });
 
 // ---------- Pass 194: sign-in gate ----------
-// After a sign-in (or a saved session), a member with two-step sign-in on must enter a WhatsApp code before Caravan loads
-// their things. The database refuses their requests until then anyway (mfa_gate); this is the screen for it.
-const TFG = { open: false, coolUntil: 0, err: '', last4: '', rc: false, busy: false };
-async function tfaGate() {
-  const sb = SITE(); if (!sb) return;
-  let st = null; try { const r = await sb.functions.invoke('msg-2fa', { body: { action: 'status' } }); if (!r.error) st = r.data; } catch (x) {}
-  if (!st || !st.required) return;   // not on, already passed, or 2FA not deployed: carry on (the server still enforces it)
-  Object.assign(TFG, { open: true, last4: st.last4 || '', err: '', rc: false, coolUntil: st.cooldown_s ? Date.now() + st.cooldown_s * 1000 : 0 });
-  tfgPaint();
-  if (!st.cooldown_s) tfgSend();
-  return new Promise(() => {});   // never resolves: a successful code reloads the page
-}
-function tfgPaint() {
-  let el = document.getElementById('tfa-gate');
-  if (!TFG.open) { if (el) el.remove(); document.documentElement.classList.remove('tfa-gate-on'); return; }
-  const keep = document.activeElement && document.activeElement.id;
-  const html = `<div class="tfa-gate-card" role="dialog" aria-modal="true" aria-labelledby="tfg-h" aria-describedby="tfg-d">
-    <h2 id="tfg-h">Finish signing in</h2>
-    <p id="tfg-d">Two-step sign-in is on for this account. Enter the 6-digit code we sent to your WhatsApp${TFG.last4 ? ` •••• ${esc(TFG.last4)}` : ''}.</p>
-    ${TFG.rc ? `<label class="cw-f">Recovery code<input id="tfg-rc" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx" maxlength="12"></label>
-      <div class="cwp-acts"><button type="button" class="cw-btn pri" data-tfg="recovery">Use recovery code</button><button type="button" class="cw-btn ghost" data-tfg="back">Use a WhatsApp code</button></div>`
-    : `${otp6('tfg-code', { label: 'WhatsApp code', submit: '[data-tfg=verify]', err: !!TFG.err })}
-      <p class="msgi-hint otp6-help">In WhatsApp, tap <b>Copy code</b>, then come back here.</p>${otp6PasteBtn('tfg-code')}
-      <div class="cwp-acts"><button type="button" class="cw-btn pri" data-tfg="verify">Verify</button>${msgiResendBtn('data-tfg="send"', TFG.coolUntil)}</div>
-      <button type="button" class="rd-link" data-tfg="rc">No access to WhatsApp? Use a recovery code</button>`}
-    <p class="msgi-err" role="alert">${esc(TFG.err)}</p>
-    <button type="button" class="rd-link tfg-out" data-tfg="signout">Sign out</button>
-  </div>`;
-  if (!el) { el = document.createElement('div'); el.id = 'tfa-gate'; el.className = 'tfa-gate'; document.body.appendChild(el); }
-  el.innerHTML = html; document.documentElement.classList.add('tfa-gate-on');
-  const f = document.getElementById(keep && document.getElementById(keep) && el.contains(document.getElementById(keep)) ? keep : TFG.rc ? 'tfg-rc' : 'tfg-code'); if (f) f.focus();
-}
-async function tfgSend() {
-  try { const d = await tfaCall({ action: 'send', purpose: 'signin' }); TFG.coolUntil = Date.now() + (d.cooldown_s || 45) * 1000; TFG.err = ''; }
-  catch (e) { if (e.d && e.d.cooldown_s) TFG.coolUntil = Date.now() + e.d.cooldown_s * 1000; else TFG.err = MSGI_ERR[e.message] || MSGI_ERR.unavailable; }
-  tfgPaint();
-}
-document.addEventListener('click', async e => {
-  const t = e.target.closest && e.target.closest('[data-tfg]'); if (!t || !TFG.open) return;
-  e.preventDefault(); const a = t.dataset.tfg; if (TFG.busy) return;
-  if (a === 'rc') { TFG.rc = true; TFG.err = ''; tfgPaint(); return; }
-  if (a === 'back') { TFG.rc = false; TFG.err = ''; tfgPaint(); return; }
-  if (a === 'signout') { await caravanSignOut(); return; }   // Pass 211
-  TFG.busy = true; t.disabled = true;
-  try {
-    if (a === 'send') { await tfgSend(); return; }
-    if (a === 'verify') { const i = document.getElementById('tfg-code'); await tfaCall({ action: 'verify', purpose: 'signin', code: i ? i.value : '' }); location.reload(); return; }
-    if (a === 'recovery') { const i = document.getElementById('tfg-rc'); await tfaCall({ action: 'recovery', code: i ? i.value : '' }); location.reload(); return; }
-  } catch (err) {
-    const k = err.message; TFG.err = (MSGI_ERR[k] || MSGI_ERR.unavailable) + (k === 'wrong_code' && err.d && err.d.tries_left != null ? ` ${err.d.tries_left} tries left.` : '');
-    if (k === 'too_many_tries' || k === 'code_expired' || k === 'no_code_pending') TFG.coolUntil = 0;
-    tfgPaint();
-  } finally { TFG.busy = false; t.disabled = false; }
-});
-document.addEventListener('keydown', e => { if (TFG.open && e.key === 'Enter' && e.target && e.target.id === 'tfg-rc') { e.preventDefault(); const b = document.querySelector('[data-tfg=recovery]'); if (b) b.click(); } });
+// Pass 342: the sign-in WhatsApp code screen (tfaGate / tfgPaint / tfgSend and their handlers) was removed. WhatsApp is verified only
+// in Settings › Reply from WhatsApp or iMessage, for message updates. Removing a leftover overlay class, in case an old page left it on.
+document.documentElement.classList.remove('tfa-gate-on');
 
 function msgiSavedPhone() {   // Pass 167: the number saved in Profile › Phone & invites, as +E.164 when possible (Pass 189: shown on the Profile 'Phone' row only; never pre-fills WhatsApp)
   try { const P = JSON.parse(localStorage.getItem('caravan2.phone')) || {}; const u = mkUid();   // Pass 169: only this member's own number
@@ -32730,13 +32753,14 @@ function spFoodView() {
   const nearH = near.length ? `<h2 class="sp-sech sec-near">${spSvg(SPI.pin, 15)}${c.key ? 'More near you' : 'Spots near you'} <small class="sl-within">within ${SLR} mi</small> <span class="num">${near.length}</span></h2>${near.slice(0, 40).map(r => spSpotCard(r, rows.indexOf(r))).join('')}` : '';
   const none = !c.key ? `<div class="sp-note">${spSvg(SPI.spark, 16)}<p><b>No curated picks for ${esc(c.name || 'your city')} yet.</b> We’re adding cities as members join. ${near.length ? 'Here are spots near you from the map.' : 'Pick a nearby city in your profile to see picks.'}</p></div>` : '';
   const total = L.length + Math.min(near.length, 40);
+  const fFeed = FNF.ok !== false && !(nfSubOn('food').length || nfV('food').sort !== 'rel');   // Pass 341: picking a filter switches the page from the food feed to the matching spots
   return `<div class="sp-view">
     <header class="sp-fhead"><h1 class="sp-h1">Food &amp; Nightlife</h1><span class="fd-info"><button type="button" class="fd-info-b" data-fdinfo aria-label="About Food &amp; Nightlife picks and deals" aria-expanded="false" aria-describedby="fd-tip"><svg class="lucide" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button><span class="fd-tip" id="fd-tip" role="tooltip"><b>What’s coming</b>Personalized picks and partner discounts are on the way.<br><b>Today</b><b class="fd-tip-k">Deals &amp; Perks</b> shows verified student discounts.</span></span>${slLine(SLOC ? slWhere(slFar(c)) : c.key ? 'Curated for ' + where : 'Spots near ' + where)}</header>${slSlot()}${typeof hoFoodStrip === 'function' ? hoFoodStrip() : ''}
 
-    ${FNF.ok !== false && !SP.fpkPerks ? '' : (() => { const CB = cbParts('food', B.concat(B2)), act = (SP.fdp !== 'all' ? [[SP.fdp === 'food' ? 'Food' : 'Nightlife', 'data-spfdp="all"']] : []).concat(Object.keys(SP_FDX).filter(on).map(k => [SP_FDX[k], `data-spfd2="${k}"`]), SP.fpkPerks ? [] : CB.act);   // Pass 109: compact bar
+    ${(() => { const CB = cbParts('food', B.concat(B2)), act = (SP.fdp !== 'all' ? [[SP.fdp === 'food' ? 'Food' : 'Nightlife', 'data-spfdp="all"']] : []).concat(Object.keys(SP_FDX).filter(on).map(k => [SP_FDX[k], `data-spfd2="${k}"`]), SP.fpkPerks ? [] : CB.act);   // Pass 109: compact bar
       return cbBar({ p: 'food', k: SP.fpkPerks ? '' : 'fq', pills: `<span class="sp-seg cb-seg" role="group" aria-label="Food or nightlife">${seg}</span>` + fpkPerksPill() + (SP.fpkPerks ? '' : CB.pills), panel: SP.fpkPerks ? '' : CB.panel, act, n: CB.n, menu: true, count: SP.fpkPerks ? null : total, wide: spWideCtl() }); })()}
-    ${SP.fpkPerks || FNF.ok !== false ? '' : spCountLine(total, 'spot', active ? label : '', 'fd')}
-    <div class="sp-scroll"><div class="sp-rows">${SP.fpkPerks ? '' : rpTopHtml(c)}${SP.fpkPerks ? fpkPerksView(c) : FNF.ok !== false ? fnfView(c) : spSavedRail() + none + curated + nearH}${SP.fpkPerks || FNF.ok !== false ? '' : !L.length && !near.length ? nfEmpty('food') || spEmpty(active ? 'No spots match these filters' : 'No spots yet', active ? 'Turn a filter off or reset to see everything.' : 'Pick a city in your profile to see curated picks.', 'fd') : ''}</div></div></div>`;
+    ${SP.fpkPerks || fFeed ? '' : spCountLine(total, 'spot', active ? label : '', 'fd')}
+    <div class="sp-scroll"><div class="sp-rows">${SP.fpkPerks ? '' : rpTopHtml(c)}${SP.fpkPerks ? fpkPerksView(c) : fFeed ? fnfView(c) : spSavedRail() + none + curated + nearH}${SP.fpkPerks || fFeed ? '' : !L.length && !near.length ? nfEmpty('food') || spEmpty(active ? 'No spots match these filters' : 'No spots yet', active ? 'Turn a filter off or reset to see everything.' : 'Pick a city in your profile to see curated picks.', 'fd') : ''}</div></div></div>`;
 }
 // ===== Pass 201 (Dec 7, 2026, Raj): Food & Nightlife Discovery Feed (the Food page) =====
 // Same engine as Discover (feed_items + discover_feed with p_scope 'food'). No "Picked for you". Icons for this page are
@@ -34224,63 +34248,114 @@ async function nfPush(m) {
 function nfReset() { NF.mine = null; NF.loaded = ''; NF.v = {}; try { localStorage.removeItem(NF_LS); } catch (e) {} }   // account switch / log out
 
 // ---- per-page filter state + URL sync ---------------------------------------------------------------------------------
+// Pass 341 (Dec 11, 2026, Raj): faceted filters for Events, Market and Food & Nightlife. A facet is [key, label, options,
+// mode]: mode 'one' = pick one (dates), 'many' = multi-select. Options are [value, label, test(item)] and a test is true
+// only when the item's OWN data confirms it (an event with no price info is neither Free nor Paid; a listing with no
+// date is in no date window). Inside a facet the picks are OR; different facets are AND. Facets the data can't answer
+// (cover charge, 21+, open now without Google hours, takeout/delivery, ratings) are left out rather than guessed.
+const nfTxt = x => { if (x._tx) return x._tx; const k = nfKind(x);
+  const t = k === 'ev' ? x.title + ' ' + (x.desc || '') + ' ' + (x.tags || []).join(' ') + ' ' + (x.venue || '')
+    : k === 'mk' ? (x.t || '') + ' ' + (x.desc || '') + ' ' + (x.cat || '')
+    : k === 'cs' ? x.n + ' ' + (x.cat || '') + ' ' + (x.tags || []).join(' ') + ' ' + (x.desc || '') + ' ' + (x.order || '')
+    : (x.n || '') + ' ' + String(x.cu || '').replace(/[;_]/g, ' ');
+  try { Object.defineProperty(x, '_tx', { value: t.toLowerCase(), enumerable: false, configurable: true }); } catch (e) {} return t.toLowerCase(); };
+const nfHas = (x, re) => re.test(nfTxt(x));
+const nfEvT = x => Date.parse(x.start);
+const nfEvTag = (x, ...t) => (x.tags || []).some(g => t.indexOf(g) >= 0);
+const nfAgeD = x => { const t = Date.parse(x.created || x.created_at || ''); return isNaN(t) ? null : (Date.now() - t) / 864e5; };
+const nfAgeIn = d => x => { const a = nfAgeD(x); return a != null && a <= d; };
+const nfPriceN = x => x.free ? 0 : +x.p || 0;
+function nfInRange(x, v) { const r = (v && v.range) || {}, t = nfEvT(x); if (isNaN(t)) return false;
+  if (r.from && t < new Date(r.from + 'T00:00:00').getTime()) return false; if (r.to && t > new Date(r.to + 'T23:59:59').getTime()) return false; return true; }
+function nfMkCat(x) { const c = String(x.cat || '').toLowerCase(), t = nfTxt(x);
+  if (/\b(ticket|tickets|pass|passes|admission|season pass|game day)\b/.test(t)) return 'tickets';
+  if (/\b(laptop|macbook|ipad|tablet|iphone|phone|monitor|keyboard|mouse|headphones?|earbuds|airpods|speaker|tv|camera|console|ps5|xbox|switch|charger|printer|calculator|electronics?)\b/.test(t)) return 'elec';
+  if (/\b(textbooks?|books?|notes|study guide|novel)\b/.test(t)) return 'books';
+  if (c === 'clothes' || /\b(jacket|coat|shoes|sneakers|boots|dress|shirt|hoodie|jeans|bag|backpack|watch|jewelry|clothes|clothing)\b/.test(t)) return 'apparel';
+  if (['furniture', 'kitchen', 'bedding'].indexOf(c) >= 0 || /\b(desk|chair|couch|sofa|table|lamp|mattress|bed|dresser|shelf|rug|kitchen|microwave|kettle|pan|pot|bedding|fan|heater)\b/.test(t)) return 'home';
+  return 'other'; }
+const NF_CUI = [['asian', 'Asian', /\b(asian|chinese|japanese|korean|thai|vietnamese|sushi|ramen|noodles?|pho|dim sum|dumplings?|filipino|malaysian|indonesian|taiwanese|cantonese|szechuan|sichuan|hot ?pot|bubble tea|boba|poke)\b/],
+  ['mediterranean', 'Mediterranean', /\b(mediterranean|greek|gyros?|falafel|hummus|turkish|kebabs?|spanish|tapas)\b/],
+  ['vietnamese', 'Vietnamese', /\b(vietnamese|pho|banh mi|bún|bun bo)\b/],
+  ['latin', 'Mexican / Latin', /\b(mexican|latin|latino|tacos?|taqueria|burritos?|tex[- ]mex|peruvian|colombian|cuban|salvadoran|pupusas?|brazilian|venezuelan|arepas?|empanadas?)\b/],
+  ['indian', 'Indian', /\b(indian|nepal\w*|pakistani|bangladeshi|biryani|curry|tandoori|dosa|masala)\b/],
+  ['italian', 'Italian', /\b(italian|pizza|pizzeria|pasta|trattoria|osteria)\b/],
+  ['american', 'American', /\b(american|burgers?|bbq|barbecue|diner|wings|fried chicken|steak ?house|hot dogs?|southern|soul food)\b/],
+  ['mideast', 'Middle Eastern', /\b(middle eastern|lebanese|persian|iranian|arab\w*|shawarma|falafel|kebabs?|afghan|yemeni|halal cart)\b/],
+  ['ethiopian', 'Ethiopian', /\b(ethiopian|eritrean|injera)\b/]];
+const nfFoodish = x => nfKind(x) === 'cs' ? x.sec === 'food' : x.k === 'r';
+const nfCuiKnown = x => nfKind(x) === 'cs' ? true : !!String(x.cu || '').trim();
 const NF_SUB = {
-  events: [['when', 'When', [['any', 'Any time'], ['today', 'Today'], ['weekend', 'This weekend'], ['month', 'This month']]], ['cost', 'Cost', [['any', 'Any'], ['free', 'Free'], ['paid', 'Paid']]], ['where', 'Where', [['any', 'Anywhere'], ['campus', 'On campus'], ['off', 'Around town'], ['online', 'Online']]]],
-  market: [['price', 'Price', [['any', 'Any'], ['free', 'Free'], ['u25', 'Under $25'], ['25-100', '$25–100'], ['100', '$100+']]], ['cond', 'Condition', [['any', 'Any'], ['new', 'New'], ['likenew', 'Like new'], ['used', 'Used']]], ['hand', 'Handoff', [['any', 'Any'], ['pickup', 'Pickup'], ['delivery', 'Delivery']]]],
-  food: [['kind', 'Type', [['any', 'All'], ['rest', 'Restaurants'], ['cafe', 'Cafés'], ['bars', 'Bars & clubs'], ['late', 'Late-night']]], ['diet', 'Dietary', [['any', 'Any'], ['halal', 'Halal'], ['veg', 'Vegetarian'], ['vegan', 'Vegan']]], ['price', 'Price', [['any', 'Any'], ['$', '$'], ['$$', '$$'], ['$$$', '$$$']]]]
+  events: [
+    ['when', 'When', [['today', 'Today', x => spWhen(x.start).dd === 0], ['weekend', 'This weekend', x => { const w = spEvWeekend(), t = nfEvT(x); return t >= w[0] && t <= w[1]; }],
+      ['7d', 'Next 7 days', x => nfEvT(x) < Date.now() + 7 * 864e5], ['month', 'This month', x => { const n = new Date(); return nfEvT(x) < new Date(n.getFullYear(), n.getMonth() + 1, 1).getTime(); }],
+      ['custom', 'Custom dates', (x, v) => nfInRange(x, v)]], 'one'],
+    ['cat', 'Type', [['cultural', 'Cultural events', x => nfEvTag(x, 'cultural', 'international', 'language-exchange')], ['social', 'Social & hangouts', x => nfEvTag(x, 'social', 'food', 'orientation') || nfHas(x, /\b(hangout|mixer|game night|social|meet ?up)\b/)],
+      ['workshop', 'Workshops & talks', x => nfHas(x, /\b(workshops?|talks?|seminars?|lectures?|panels?|info(rmation)? sessions?|training|speaker|webinar|class)\b/)], ['sports', 'Sports & active', x => nfEvTag(x, 'sports', 'wellness')],
+      ['music', 'Music & arts', x => nfEvTag(x, 'music', 'arts')], ['network', 'Networking', x => nfEvTag(x, 'networking', 'career')]], 'many'],
+    ['access', 'Access', [['free', 'Free', x => { try { return evPrice(x).s === 'free'; } catch (e) { return x.free === true; } }], ['paid', 'Paid', x => { try { return evPrice(x).s === 'paid'; } catch (e) { return x.free === false; } }],
+      ['rsvp', 'RSVP required', x => /rsvp|register|registration|eventbrite|tickets?\b/i.test((x.url || '') + ' ' + (x.desc || ''))],
+      ['walkin', 'Open / walk-in', x => nfHas(x, /walk[- ]?ins?\b|drop[- ]?in|no rsvp|no registration|all are welcome|everyone is welcome|open to (all|everyone|the public)/)]], 'many'],
+    ['fmt', 'Format', [['inperson', 'In-person only', x => x.online === false]], 'many']],
+  market: [
+    ['listed', 'Listed', [['today', 'Today', nfAgeIn(1)], ['3d', 'Past 3 days', nfAgeIn(3)], ['7d', 'Past 7 days', nfAgeIn(7)], ['30d', 'Past 30 days', nfAgeIn(30)]], 'one'],
+    ['cat', 'Category', [['elec', 'Electronics & gear'], ['home', 'Furniture & home'], ['books', 'Books & study'], ['apparel', 'Apparel & accessories'], ['tickets', 'Tickets & passes'], ['other', 'Other']].map(o => [o[0], o[1], x => nfMkCat(x) === o[0]]), 'many'],
+    ['cond', 'Condition', [['new', 'New', /^new$/], ['likenew', 'Like new', /^like new$/], ['good', 'Good', /^good$/], ['fair', 'Fair', /^fair$/]].map(o => [o[0], o[1], x => o[2].test(String(x.cond || '').toLowerCase().trim())]), 'many'],
+    ['deal', 'Price', [['free', 'Free / trade', x => nfPriceN(x) === 0 || nfHas(x, /\b(trade|swap)\b/)]], 'many'],
+    ['hand', 'Fulfillment', [['pickup', 'Local pickup', x => !/\b(delivery only|ship only|shipping only)\b/i.test(x.desc || '')],
+      ['delivery', 'Delivery / shipping', x => x.delivery === true || /\b(deliver\w*|drop[- ]?off|can bring|ship\w*)\b/i.test((x.t || '') + ' ' + (x.desc || '')) && !/\bpickup only\b/i.test(x.desc || '')],
+      ['photo', 'Has photos', x => !!(x.ph || x.img || x.photo || (Array.isArray(x.photos) && x.photos.length))]], 'many']],
+  food: [
+    ['kind', 'Type', [['rest', 'Restaurants', x => { const cu = String(x.cu || '').toLowerCase(), cafe = nfKind(x) === 'cs' ? /coffee|bakery|caf/i.test(x.cat) : /coffee|cafe|tea|bakery|bubble/.test(cu); return nfFoodish(x) && !cafe; }],
+      ['cafe', 'Cafés', x => nfKind(x) === 'cs' ? /coffee|bakery|caf/i.test(x.cat) : /coffee|cafe|tea|bakery|bubble/.test(String(x.cu || '').toLowerCase())],
+      ['bars', 'Bars & clubs', x => !nfFoodish(x)], ['late', 'Late-night', x => nfTags(x).indexOf('late-night') >= 0 || (nfKind(x) === 'row' && x.k === 'n')]], 'one'],
+    ['cui', 'Cuisine', NF_CUI.map(c => [c[0], c[1], x => nfFoodish(x) && c[2].test(nfTxt(x))]).concat([['other', 'Other', x => nfFoodish(x) && nfCuiKnown(x) && !NF_CUI.some(c => c[2].test(nfTxt(x)))]]), 'many'],
+    ['diet', 'Dietary', [['veg', 'Vegetarian', x => nfTags(x).indexOf('vegetarian-vegan') >= 0], ['vegan', 'Vegan', x => nfHas(x, /\bvegan\b/)], ['halal', 'Halal', x => nfTags(x).indexOf('halal-food') >= 0],
+      ['gf', 'Gluten-free', x => nfHas(x, /gluten[- ]free|celiac/)]], 'many'],
+    ['venue', 'Nightlife', [['lounge', 'Lounge & cocktails', x => !nfFoodish(x) && nfHas(x, /\b(lounge|cocktails?|speakeasy|wine bar|mixology)\b/)],
+      ['music', 'Live music & DJ', x => (nfKind(x) === 'row' && x.k === 'm') || nfHas(x, /\b(live music|dj|concerts?|jazz|music venue|band)\b/)],
+      ['bars', 'Bars & pubs', x => (nfKind(x) === 'row' && x.k === 'n' && !/club/.test(nfTxt(x))) || (nfKind(x) === 'cs' && /\b(bar|pub|brewery|tavern|taproom)\b/i.test((x.cat || '') + ' ' + (x.n || '')))],
+      ['rooftop', 'Rooftop / patio', x => nfHas(x, /\b(rooftop|roof deck|patio|terrace|beer garden|biergarten)\b/)],
+      ['latefood', 'Late-night eats', x => nfFoodish(x) && (nfTags(x).indexOf('late-night') >= 0 || nfHas(x, /late[- ]night|open late|24 ?hours|after hours/))],
+      ['club', 'Dance / club', x => nfHas(x, /\b(night ?club|dance club|dance floor|club night)\b/) || (nfKind(x) === 'row' && /club/.test(nfTxt(x)))]], 'many'],
+    ['extra', 'Deals', [['deals', 'Active deals', x => { const ll = Array.isArray(x.ll) ? x.ll : null; try { return fdFind(x.n, ll ? ll[1] : null, ll ? ll[0] : null).length > 0; } catch (e) { return false; } }]], 'many'],
+    ['price', 'Price', [['$', '$'], ['$$', '$$'], ['$$$', '$$$'], ['$$$$', '$$$$']].map(o => [o[0], o[1], x => nfKind(x) === 'cs' && x.price === o[0]]), 'many']]
 };
-const NF_SORT = { events: [['rel', 'Best match'], ['new', 'Soonest'], ['near', 'Closest']], market: [['rel', 'Best match'], ['new', 'Newest'], ['price', 'Lowest price']], food: [['rel', 'Best match'], ['near', 'Closest'], ['price', 'Cheapest']] };
+const NF_SORT = { events: [['rel', 'Best match'], ['new', 'Soonest'], ['near', 'Nearby']], market: [['rel', 'Best match'], ['new', 'Newest listed'], ['price', 'Price: low to high'], ['priced', 'Price: high to low']], food: [['rel', 'Best match'], ['near', 'Closest'], ['price', 'Price: low to high']] };
 function nfV(p) { return NF.v[p] || (NF.v[p] = { fy: false, t: [], all: false, open: false, sub: {}, sort: 'rel' }); }
-const nfSubOn = p => Object.keys(nfV(p).sub).filter(k => nfV(p).sub[k] && nfV(p).sub[k] !== 'any');
+const nfSel1 = (v, k) => { const x = v.sub[k]; return Array.isArray(x) ? x : x && x !== 'any' ? [x] : []; };
+const nfPrOn = v => !!(v.pr && (v.pr[0] != null || v.pr[1] != null));
+const nfSubOn = p => { const v = nfV(p); return Object.keys(v.sub).filter(k => nfSel1(v, k).length).concat(nfPrOn(v) ? ['pr'] : []); };
 const nfActive = p => { const v = nfV(p); return v.fy || v.t.length > 0 || nfSubOn(p).length > 0 || v.sort !== 'rel'; };
 (function nfFromUrl() {   // ?tab=events&forYou=true&tags=a,b&match=all&sort=new&when=today ...
   let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
   const tab = q.get('tab'); if (!tab || !NF_PAGES[tab]) return;
   const v = nfV(tab); v.fy = q.get('forYou') === 'true'; v.t = (q.get('tags') || '').split(',').filter(s => NF_BY[s]); v.all = q.get('match') === 'all';
   const so = q.get('sort'); if (so && NF_SORT[tab].some(s => s[0] === so)) v.sort = so;
-  NF_SUB[tab].forEach(f => { const x = q.get(f[0]); if (x && f[2].some(o => o[0] === x)) v.sub[f[0]] = x; });
+  NF_SUB[tab].forEach(f => { const x = (q.get(f[0]) || '').split(',').filter(val => f[2].some(o => o[0] === val)); if (x.length) v.sub[f[0]] = f[3] === 'one' ? x.slice(0, 1) : x; });   // Pass 341: lists
+  const fr = q.get('from'), to = q.get('to'), dre = /^\d{4}-\d{2}-\d{2}$/; if ((fr && dre.test(fr)) || (to && dre.test(to))) v.range = { from: dre.test(fr || '') ? fr : '', to: dre.test(to || '') ? to : '' };
+  const a = q.get('pmin'), b = q.get('pmax'); if (a || b) v.pr = [a !== null && a !== '' && isFinite(+a) ? +a : null, b !== null && b !== '' && isFinite(+b) ? +b : null];
   if (nfSubOn(tab).length) v.open = true;
   const h = (location.hash || '').replace('#', ''); if (!h || h === 'home' || h === 'feed') { try { history.replaceState(null, '', location.pathname + location.search + '#' + tab); } catch (e) {} }
 })();
 function nfUrl() {
   let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
-  ['tab', 'forYou', 'tags', 'match', 'sort', 'when', 'cost', 'where', 'price', 'cond', 'hand', 'kind', 'diet'].forEach(k => q.delete(k));
+  ['tab', 'forYou', 'tags', 'match', 'sort', 'when', 'cost', 'where', 'price', 'cond', 'hand', 'kind', 'diet', 'cat', 'access', 'fmt', 'listed', 'deal', 'cui', 'venue', 'extra', 'from', 'to', 'pmin', 'pmax'].forEach(k => q.delete(k));
   const p = SP.tab; if (NF_PAGES[p] && nfActive(p)) { const v = nfV(p);
     q.set('tab', p); if (v.fy) q.set('forYou', 'true'); if (v.t.length) q.set('tags', v.t.join(',')); if (v.all && v.t.length > 1) q.set('match', 'all'); if (v.sort !== 'rel') q.set('sort', v.sort);
-    nfSubOn(p).forEach(k => q.set(k, v.sub[k])); }
+    NF_SUB[p].forEach(f => { const x = nfSel1(v, f[0]); if (x.length) q.set(f[0], x.join(',')); });
+    if (v.range && nfSel1(v, 'when').indexOf('custom') >= 0) { if (v.range.from) q.set('from', v.range.from); if (v.range.to) q.set('to', v.range.to); }
+    if (nfPrOn(v)) { if (v.pr[0] != null) q.set('pmin', v.pr[0]); if (v.pr[1] != null) q.set('pmax', v.pr[1]); } }
   const s = q.toString().replace(/%2C/g, ','), url = location.pathname + (s ? '?' + s : '') + location.hash;
   if (url !== location.pathname + location.search + location.hash) { try { history.replaceState(null, '', url); } catch (e) {} }
 }
 
 // ---- filtering + ranking ----------------------------------------------------------------------------------------------
-function nfSubTest(p, x) {
-  const v = nfV(p), s = v.sub, k = nfKind(x);
-  if (p === 'events') {
-    const t = Date.parse(x.start);
-    if (s.when === 'today' && spWhen(x.start).dd !== 0) return false;
-    if (s.when === 'weekend') { const w = spEvWeekend(); if (!(t >= w[0] && t <= w[1])) return false; }
-    if (s.when === 'month') { const n = new Date(), e = new Date(n.getFullYear(), n.getMonth() + 1, 1).getTime(); if (!(t < e)) return false; }
-    const free = x.free === true || spEvFree(x);
-    if (s.cost === 'free' && !free) return false; if (s.cost === 'paid' && free) return false;
-    const campus = !!x.school || /campus|engage|campuslabs|campusgroups/i.test((x.source || '') + ' ' + (x.url || ''));
-    if (s.where === 'campus' && !campus) return false; if (s.where === 'off' && (campus || x.online)) return false; if (s.where === 'online' && !x.online) return false;
-  } else if (p === 'market') {
-    const pr = x.free ? 0 : +x.p || 0;
-    if (s.price === 'free' && pr > 0) return false; if (s.price === 'u25' && !(pr < 25)) return false; if (s.price === '25-100' && !(pr >= 25 && pr <= 100)) return false; if (s.price === '100' && !(pr >= 100)) return false;
-    const c = String(x.cond || '').toLowerCase();
-    if (s.cond === 'new' && c !== 'new') return false; if (s.cond === 'likenew' && c !== 'like new') return false; if (s.cond === 'used' && !/good|fair|used/.test(c)) return false;
-    const del = x.delivery === true || /\b(deliver\w*|drop[- ]?off|can bring|ship\w*)\b/i.test((x.t || '') + ' ' + (x.desc || '')) && !/\bpickup only\b/i.test(x.desc || '');
-    if (s.hand === 'delivery' && !del) return false; if (s.hand === 'pickup' && /\b(delivery only|ship only)\b/i.test(x.desc || '')) return false;
-  } else if (p === 'food') {
-    const tags = nfTags(x), cu = String(x.cu || '').toLowerCase(), cafe = k === 'cs' ? /coffee|bakery|caf/i.test(x.cat) : /coffee|cafe|tea|bakery|bubble/.test(cu);
-    const food = k === 'cs' ? x.sec === 'food' : x.k === 'r';
-    if (s.kind === 'rest' && !(food && !cafe)) return false; if (s.kind === 'cafe' && !cafe) return false; if (s.kind === 'bars' && food) return false;
-    if (s.kind === 'late' && tags.indexOf('late-night') < 0 && !(k === 'row' && x.k === 'n')) return false;
-    const blob = k === 'cs' ? (x.tags.join(' ') + ' ' + x.desc + ' ' + x.n) : cu + ' ' + x.n;
-    if (s.diet === 'halal' && tags.indexOf('halal-food') < 0) return false;
-    if (s.diet === 'veg' && tags.indexOf('vegetarian-vegan') < 0) return false; if (s.diet === 'vegan' && !/vegan/i.test(blob)) return false;
-    if (s.price && s.price !== 'any' && !(k === 'cs' && x.price === s.price)) return false;
-  }
+function nfSubTest(p, x, skip) {   // Pass 341: OR inside a facet, AND across facets; skip = one facet left out (for counts and "relax" hints)
+  const v = nfV(p), F = NF_SUB[p]; if (!F) return true;
+  for (const f of F) { if (f[0] === skip) continue; const sel = nfSel1(v, f[0]); if (!sel.length) continue;
+    if (!sel.some(val => { const o = f[2].find(o => o[0] === val); try { return !!(o && o[2](x, v)); } catch (e) { return false; } })) return false; }
+  if (p === 'market' && skip !== 'pr' && nfPrOn(v)) { const n = nfPriceN(x); if (v.pr[0] != null && n < v.pr[0]) return false; if (v.pr[1] != null && n > v.pr[1]) return false; }
   return true;
 }
 function nfScore(p, x, mine) {   // niche overlap first (top niches count double), then a gentle per-page tiebreak
@@ -34294,6 +34369,7 @@ function nfScore(p, x, mine) {   // niche overlap first (top niches count double
 function nfApply(p, L) {
   const page = p === 'near' ? 'food' : p; if (!NF_PAGES[page] || !Array.isArray(L)) return L;
   nfInitMine(); const v = nfV(page), mine = nfMine();
+  NF.base = NF.base || {}; NF.base[page] = L;   // Pass 341: kept for live option counts and the empty-state hints
   let R = L.filter(x => nfSubTest(page, x));
   if (v.fy && mine.length) R = R.filter(x => nfTags(x).some(t => mine.indexOf(t) >= 0));
   if (v.t.length) R = R.filter(x => { const t = nfTags(x); return v.all ? v.t.every(s => t.indexOf(s) >= 0) : v.t.some(s => t.indexOf(s) >= 0); });
@@ -34302,6 +34378,7 @@ function nfApply(p, L) {
   else if (v.sort === 'new') R = page === 'events' ? by((a, b) => Date.parse(a.start) - Date.parse(b.start)) : page === 'market' ? by((a, b) => (Date.parse(b.created || 0) || 0) - (Date.parse(a.created || 0) || 0)) : R;
   else if (v.sort === 'near') R = by((a, b) => (a._mi != null ? a._mi : a.mi != null ? a.mi : 1e9) - (b._mi != null ? b._mi : b.mi != null ? b.mi : 1e9));
   else if (v.sort === 'price') R = by((a, b) => page === 'market' ? (a.free ? 0 : +a.p || 0) - (b.free ? 0 : +b.p || 0) : (a.price ? a.price.length : 9) - (b.price ? b.price.length : 9));
+  else if (v.sort === 'priced' && page === 'market') R = by((a, b) => nfPriceN(b) - nfPriceN(a));
   return R;
 }
 
@@ -34318,8 +34395,7 @@ function nfBar(p, base) {
   const fy = p === 'market' ? `<button type="button" class="nf-chip nf-fyc" ${mine.length ? `data-nffy aria-pressed="${v.fy}"` : 'data-nfedit aria-pressed="false"'} title="${mine.length ? 'Only show what matches your niches' : 'Pick your niches to fill For You'}">For You <span class="num">${fyN}</span></button>`   /* Pass 336 (Raj): Market pills look the same and always show a number, 0 included */
     : mine.length ? `<button type="button" class="nf-fy" data-nffy aria-pressed="${v.fy}" title="${nfSuggested() ? 'Suggested from your profile. Edit to save your own.' : 'Only show what matches your niches'}">For You <span class="nf-sub">My niches</span> <span class="nf-badge num" aria-label="${fyN} matches">${fyN}</span></button>`
     : p === 'market' || p === 'food' ? '' : `<button type="button" class="nf-fy nf-fy-empty" data-nfedit>${spSvg('tag', 14)} Pick your niches</button>`;   // Dec 1, 2026: not on Market / Food
-  const subs = NF_SUB[p].map(f => `<div class="nf-grp" role="group" aria-label="${f[1]}"><span class="nf-gl">${f[1]}</span>${f[2].map(o => `<button type="button" class="nf-opt" data-nfsub="${f[0]}:${esc(o[0])}" aria-pressed="${(v.sub[f[0]] || 'any') === o[0]}">${esc(o[1])}</button>`).join('')}</div>`).join('')
-    + `<div class="nf-grp" role="group" aria-label="Sort by"><span class="nf-gl">Sort</span>${NF_SORT[p].map(o => `<button type="button" class="nf-opt" data-nfsort="${o[0]}" aria-pressed="${v.sort === o[0]}">${o[1]}</button>`).join('')}</div>`;
+  const subs = nfPanel(p, base);
   return `<section class="nf-bar" aria-label="Filter by niche">
     <div class="nf-row1">${nfMobTog(p)}${fy}<div class="nf-chips" role="group" aria-label="Niches and interests">${chips || '<span class="nf-none">No niche tags here yet</span>'}</div><button type="button" class="nf-morechips" data-nfmorechips aria-expanded="${!!SP.nfAll}" hidden>${SP.nfAll ? 'Less' : 'More'}</button>
       <button type="button" class="nf-edit" data-nfedit aria-label="Edit my niches">${spSvg('pen-line', 14)}<span>Edit my niches</span></button></div>
@@ -34339,12 +34415,35 @@ function nfWhy(x) {
 const NF_REL = { 'south-asian': ['cultural-events', 'halal-food'], 'east-asian': ['cultural-events', 'southeast-asian'], 'southeast-asian': ['cultural-events', 'east-asian'], 'middle-eastern': ['cultural-events', 'halal-food'], african: ['cultural-events'], 'latin-american': ['cultural-events'], european: ['cultural-events'],
   'halal-food': ['middle-eastern', 'south-asian'], 'nightlife-clubs': ['live-music', 'late-night'], 'live-music': ['nightlife-clubs', 'cultural-events'], 'cafe-study-spots': ['study-academic'], 'study-academic': ['cafe-study-spots', 'career-networking'], 'tech-ai': ['career-networking', 'study-academic'],
   'career-networking': ['tech-ai'], 'budget-friendly': ['student-deals', 'free-stuff'], 'student-deals': ['budget-friendly'], 'free-stuff': ['budget-friendly'], 'sports-pickup': ['wellness-fitness', 'outdoors'], 'games-social': ['language-exchange', 'cultural-events'], 'language-exchange': ['games-social', 'cultural-events'] };
-function nfEmpty(p) {
+function nfPanel(p, base) {   // Pass 341: every facet as compact chips with live counts, plus custom dates (Events) and a price range (Market)
+  const v = nfV(p), B = Array.isArray(base) ? base : (NF.base && NF.base[p]) || [];
+  return NF_SUB[p].map(f => { const sel = nfSel1(v, f[0]), pool = B.filter(x => nfSubTest(p, x, f[0]));
+    const opts = f[2].map(o => { const on = sel.indexOf(o[0]) >= 0; let n = 0; for (const x of pool) { try { if (o[2](x, v)) n++; } catch (e) {} }
+      if (o[0] === 'custom') n = null;
+      return `<button type="button" class="nf-opt" data-nfsub="${f[0]}:${esc(o[0])}" aria-pressed="${on}"${!on && n === 0 ? ' disabled' : ''}>${esc(o[1])}${n == null ? '' : ` <span class="nf-oc num">${n}</span>`}</button>`; }).join('');
+    const extra = f[0] === 'when' && sel.indexOf('custom') >= 0 ? `<div class="nf-range" role="group" aria-label="Custom dates"><label>From<input type="date" data-nfrange="from" value="${esc((v.range && v.range.from) || '')}"></label><label>To<input type="date" data-nfrange="to" value="${esc((v.range && v.range.to) || '')}"></label></div>` : '';
+    const pr = p === 'market' && f[0] === 'deal' ? `<div class="nf-range" role="group" aria-label="Price range"><label>Min $<input type="number" inputmode="decimal" min="0" step="1" data-nfpr="0" value="${v.pr && v.pr[0] != null ? v.pr[0] : ''}" placeholder="0"></label><label>Max $<input type="number" inputmode="decimal" min="0" step="1" data-nfpr="1" value="${v.pr && v.pr[1] != null ? v.pr[1] : ''}" placeholder="Any"></label></div>` : '';
+    return `<div class="nf-grp nf-f-${f[0]}" role="group" aria-label="${esc(f[1])}"><span class="nf-gl">${esc(f[1])}</span><div class="nf-opts">${opts}</div>${extra}${pr}</div>`; }).join('')
+    + `<div class="nf-grp nf-f-sort" role="group" aria-label="Sort by"><span class="nf-gl">Sort</span><div class="nf-opts">${NF_SORT[p].map(o => `<button type="button" class="nf-opt nf-sort" data-nfsort="${o[0]}" aria-pressed="${v.sort === o[0]}">${o[1]}</button>`).join('')}</div></div>`;
+}
+function nfActChips(p) {   // removable chips, one per pick
+  const v = nfV(p), act = [];
+  NF_SUB[p].forEach(f => nfSel1(v, f[0]).forEach(val => { const o = f[2].find(o => o[0] === val);
+    let lab = o ? o[1] : val; if (val === 'custom' && v.range && (v.range.from || v.range.to)) lab = (v.range.from || '…') + ' – ' + (v.range.to || '…');
+    act.push([f[1] + ': ' + lab, `data-nfsub="${f[0]}:${esc(val)}"`]); }));
+  if (nfPrOn(v)) act.push(['Price: ' + (v.pr[0] != null ? '$' + v.pr[0] : '$0') + ' – ' + (v.pr[1] != null ? '$' + v.pr[1] : 'any'), 'data-nfprclr']);
+  return act;
+}
+function nfEmpty(p) {   // Pass 341: say what's on, and offer to drop the filter that removes the most
   const v = nfV(p); if (!(v.fy || v.t.length || nfSubOn(p).length)) return '';
-  const what = NF_PAGES[p][1];
-  return `<div class="sp-emptyst nf-empty"><b>Nothing matches ${v.t.length > 1 && v.all ? 'all of these niches' : 'these filters'} yet</b>
-    <p>${v.all && v.t.length > 1 ? 'Try “Match any”, or widen to related niches.' : 'Widen to related niches, or see everything.'}</p>
-    <div class="nf-eacts"><button type="button" class="sp-cta" data-nfbroaden>Broaden to related niches</button><button type="button" class="nf-ghost" data-nfclear>Show all ${esc(what)}</button></div></div>`;
+  const what = NF_PAGES[p][1], B = (NF.base && NF.base[p]) || [], act = nfActChips(p);
+  const tagOk = x => { const mine = nfMine(); if (v.fy && mine.length && !nfTags(x).some(t => mine.indexOf(t) >= 0)) return false; if (v.t.length) { const t = nfTags(x); return v.all ? v.t.every(s => t.indexOf(s) >= 0) : v.t.some(s => t.indexOf(s) >= 0); } return true; };
+  const relax = nfSubOn(p).map(k => { const f = NF_SUB[p].find(f => f[0] === k); return [k, k === 'pr' ? 'Price range' : f ? f[1] : k, B.filter(x => nfSubTest(p, x, k) && tagOk(x)).length]; });
+  if (v.fy || v.t.length) relax.push(['tags', 'Niches', B.filter(x => nfSubTest(p, x)).length]);
+  relax.sort((a, b) => b[2] - a[2]);
+  return `<div class="sp-emptyst nf-empty"><b>Nothing matches these filters yet</b>
+    ${act.length ? `<p class="nf-eon">On: ${act.map(a => esc(a[0])).join(' · ')}</p>` : ''}
+    <div class="nf-eacts">${relax.filter(r => r[2] > 0).slice(0, 3).map((r, i) => `<button type="button" class="${i ? 'nf-ghost' : 'sp-cta'}" data-nfrelax="${esc(r[0])}">Remove ${esc(r[1])} · ${r[2]} result${r[2] === 1 ? '' : 's'}</button>`).join('')}<button type="button" class="nf-ghost" data-nfclear>Show all ${esc(what)}</button></div></div>`;
 }
 function nfBroaden(p) {
   const v = nfV(p), base = v.t.length ? v.t : nfMine(), more = new Set(base);
@@ -34357,9 +34456,16 @@ function nfRefresh(focusSel) {
   const c2 = document.querySelector('.cb-pills, .nf-chips'); if (c2) c2.scrollLeft = x;
   if (focusSel) { const b = document.querySelector(focusSel); if (b) { b.focus({ preventScroll: true }); try { spPop(b); } catch (e) {} } }
 }
+document.addEventListener('change', e => {   // Pass 341: custom dates and price range
+  const i = e.target; if (!i || !i.closest || !i.closest('.sp') || !(i.hasAttribute('data-nfrange') || i.hasAttribute('data-nfpr'))) return;
+  const p = SP.tab; if (!NF_PAGES[p]) return; const v = nfV(p);
+  if (i.hasAttribute('data-nfrange')) { v.range = Object.assign({ from: '', to: '' }, v.range || {}); v.range[i.dataset.nfrange] = /^\d{4}-\d{2}-\d{2}$/.test(i.value) ? i.value : ''; }
+  else { const n = i.value === '' ? null : Math.max(0, Math.round(+i.value)); v.pr = (v.pr || [null, null]).slice(); v.pr[+i.dataset.nfpr] = n != null && isFinite(n) ? n : null; }
+  nfRefresh('[data-' + (i.hasAttribute('data-nfrange') ? 'nfrange="' + i.dataset.nfrange : 'nfpr="' + i.dataset.nfpr) + '"]');
+});
 const nfSel = (a, v) => '[' + a + '="' + (window.CSS && CSS.escape ? CSS.escape(v) : v) + '"]';
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-nftag],[data-nffy],[data-nfmode],[data-nfmine],[data-nfclear],[data-nfopen],[data-nfsub],[data-nfsort],[data-nfbroaden],[data-nfedit]');
+  const t = e.target.closest && e.target.closest('[data-nftag],[data-nffy],[data-nfmode],[data-nfmine],[data-nfclear],[data-nfopen],[data-nfsub],[data-nfsort],[data-nfbroaden],[data-nfedit],[data-nfprclr],[data-nfrelax]');
   if (!t || !t.closest('.sp') || t.closest('.nf-modal')) return; e.preventDefault(); e.stopPropagation();
   const p = SP.tab; if (!NF_PAGES[p] && !t.hasAttribute('data-nfedit')) return; const v = nfV(p), d = t.dataset;
   if (d.nftag) { const i = v.t.indexOf(d.nftag); if (i >= 0) v.t.splice(i, 1); else v.t.push(d.nftag); return nfRefresh(nfSel('data-nftag', d.nftag)); }
@@ -34368,9 +34474,14 @@ document.addEventListener('click', e => {
   if (t.hasAttribute('data-nfmine')) { v.t = []; v.all = false; v.fy = true; return nfRefresh('[data-nffy]'); }
   if (t.hasAttribute('data-nfclear')) { NF.v[p] = { fy: false, t: [], all: false, open: v.open, sub: {}, sort: 'rel' }; return nfRefresh('.nf-more'); }
   if (t.hasAttribute('data-nfopen')) { v.open = !v.open; const s = document.getElementById('nf-subs-' + p); if (s) s.hidden = !v.open; t.setAttribute('aria-expanded', String(v.open)); return; }
-  if (d.nfsub) { const [k, val] = d.nfsub.split(':'); v.sub[k] = val; return nfRefresh(nfSel('data-nfsub', d.nfsub)); }
+  if (d.nfsub) { const ix = d.nfsub.indexOf(':'), k = d.nfsub.slice(0, ix), val = d.nfsub.slice(ix + 1), f = (NF_SUB[p] || []).find(f => f[0] === k), cur = nfSel1(v, k);   // Pass 341: toggle; 'one' facets keep a single pick
+    v.sub[k] = val === 'any' ? [] : cur.indexOf(val) >= 0 ? cur.filter(x => x !== val) : f && f[3] === 'one' ? [val] : cur.concat([val]);
+    if (k === 'when' && v.sub[k].indexOf('custom') < 0) v.range = null;
+    return nfRefresh(nfSel('data-nfsub', d.nfsub)); }
+  if (t.hasAttribute('data-nfprclr')) { v.pr = null; return nfRefresh('.cb-ic'); }
   if (d.nfsort) { v.sort = d.nfsort; return nfRefresh(nfSel('data-nfsort', d.nfsort)); }
   if (t.hasAttribute('data-nfbroaden')) { nfBroaden(p); return nfRefresh('[data-nfclear], .nf-more'); }
+  if (d.nfrelax) { if (d.nfrelax === 'pr') v.pr = null; else if (d.nfrelax === 'tags') { v.t = []; v.fy = false; } else { v.sub[d.nfrelax] = []; if (d.nfrelax === 'when') v.range = null; } return nfRefresh('.cb-ic'); }
   if (t.hasAttribute('data-nfedit')) return nfModal(t);
 }, true);
 
@@ -38112,6 +38223,77 @@ function jb3Status(j) {   // Not applied · In progress · Applied <date>
 }
 const jb3Pay = j => j.wage ? '$' + Math.round(j.wage / 1000) + 'k/yr' : '—';
 const jb3Host = j => { try { return new URL(j.apply_url || j.url).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+// Pass 341 (Dec 11, 2026, Raj): Jobs facets beyond the quick chips: more role types, date posted, work mode, city, sort.
+// OR inside a facet, AND across. Only fields every job record carries are used (type, title, posted, workplace, loc,
+// states); pay filters are left out because listing pay isn't in the job records (only an employer's H-1B wage).
+const JBF_TYPE = [['coop', 'Co-op', j => /\bco-?op\b/i.test(j.title)], ['intern', 'Internship', j => j.type === 'Internship' && !/\bco-?op\b/i.test(j.title)], ['ft', 'Full-time', j => j.type === 'Full-time' && !/part[- ]time|contract|fellow/i.test(j.title)],
+  ['pt', 'Part-time', j => /part[- ]time/i.test(j.title)], ['contract', 'Contract / fellowship', j => /\b(contract(or)?|fellow(ship)?)\b/i.test(j.title)]];
+const JBF_POSTED = [['1', 'Last 24 hours', 1], ['3', 'Past 3 days', 3], ['7', 'Past 7 days', 7], ['30', 'Past 30 days', 30]];
+const JBF_MODE = [['onsite', 'On-site', 'On-site'], ['hybrid', 'Hybrid', 'Hybrid'], ['remote', 'Remote', 'Remote']];
+const JBF_SORT = [['rel', 'Relevance'], ['recent', 'Most recent']];
+const JBF = (() => { let q; try { q = new URLSearchParams(location.search); } catch (e) { q = new URLSearchParams(); }
+  const list = (k, L) => (q.get(k) || '').split(',').filter(x => L.some(o => o[0] === x));
+  return { open: false, type: list('jtype', JBF_TYPE), posted: (JBF_POSTED.find(o => o[0] === q.get('jposted')) || [''])[0], mode: list('jmode', JBF_MODE), city: String(q.get('jcity') || '').slice(0, 60), sort: q.get('jsort') === 'recent' ? 'recent' : 'rel' }; })();
+const jbfAge = j => { const t = Date.parse(j.posted || ''); return isNaN(t) ? null : (Date.now() - t) / 864e5; };
+function jbfTest(j, skip) {
+  if (skip !== 'type' && JBF.type.length && !JBF.type.some(k => JBF_TYPE.find(o => o[0] === k)[2](j))) return false;
+  if (skip !== 'posted' && JBF.posted) { const a = jbfAge(j), d = +JBF.posted; if (a == null || a > d) return false; }
+  if (skip !== 'mode' && JBF.mode.length && !JBF.mode.some(k => JBF_MODE.find(o => o[0] === k)[2] === j.workplace)) return false;
+  if (skip !== 'city' && JBF.city) { const c = JBF.city.toLowerCase(); if (((j.loc || '') + ' ' + (j.states || []).join(' ')).toLowerCase().indexOf(c) < 0) return false; }
+  return true;
+}
+function jbfUrl() { let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+  ['jtype', 'jposted', 'jmode', 'jcity', 'jsort'].forEach(k => q.delete(k));
+  if (SP.tab === 'jobs') { if (JBF.type.length) q.set('jtype', JBF.type.join(',')); if (JBF.posted) q.set('jposted', JBF.posted); if (JBF.mode.length) q.set('jmode', JBF.mode.join(',')); if (JBF.city) q.set('jcity', JBF.city); if (JBF.sort !== 'rel') q.set('jsort', JBF.sort); }
+  const s2 = q.toString().replace(/%2C/g, ','), url = location.pathname + (s2 ? '?' + s2 : '') + location.hash; if (url !== location.pathname + location.search + location.hash) { try { history.replaceState(null, '', url); } catch (e) {} } }
+const jbfOnN = () => JBF.type.length + (JBF.posted ? 1 : 0) + JBF.mode.length + (JBF.city ? 1 : 0) + (JBF.sort !== 'rel' ? 1 : 0);
+function jbfBar(n) {   // the drawer toggle, result count, active chips + Clear all, and (when open) the compact facet panel
+  const base = (DATA.jobs || []).filter(j => jb3List0Test(j)), act = [];
+  JBF.type.forEach(k => act.push(['Type: ' + JBF_TYPE.find(o => o[0] === k)[1], `data-jbf="type:${k}"`]));
+  if (JBF.posted) act.push(['Posted: ' + JBF_POSTED.find(o => o[0] === JBF.posted)[1], `data-jbf="posted:${JBF.posted}"`]);
+  JBF.mode.forEach(k => act.push(['Work mode: ' + JBF_MODE.find(o => o[0] === k)[1], `data-jbf="mode:${k}"`]));
+  if (JBF.city) act.push(['City: ' + JBF.city, 'data-jbf="city:"']);
+  if (JBF.sort !== 'rel') act.push(['Sort: Most recent', 'data-jbf="sort:rel"']);
+  const cnt = (k, test) => base.filter(j => jbfTest(j, k) && test(j)).length;
+  const grp = (k, lab, opts, on) => `<div class="nf-grp" role="group" aria-label="${lab}"><span class="nf-gl">${lab}</span><div class="nf-opts">${opts.map(o => { const c = cnt(k, o[2]), a = on(o[0]); return `<button type="button" class="nf-opt" data-jbf="${k}:${o[0]}" aria-pressed="${a}"${!a && !c ? ' disabled' : ''}>${esc(o[1])} <span class="nf-oc num">${c}</span></button>`; }).join('')}</div></div>`;
+  const panel = JBF.open ? `<div class="jbf-panel" id="jbf-panel">
+      ${grp('type', 'Role type', JBF_TYPE, k => JBF.type.indexOf(k) >= 0)}
+      ${grp('posted', 'Date posted', JBF_POSTED.map(o => [o[0], o[1], j => { const a = jbfAge(j); return a != null && a <= o[2]; }]), k => JBF.posted === k)}
+      ${grp('mode', 'Work mode', JBF_MODE.map(o => [o[0], o[1], j => j.workplace === o[2]]), k => JBF.mode.indexOf(k) >= 0)}
+      <div class="nf-grp" role="group" aria-label="City"><span class="nf-gl">City or state</span><div class="nf-range"><label><span class="sr">City or state</span><input type="search" data-jbfcity value="${esc(JBF.city)}" placeholder="e.g. Atlanta or GA" autocomplete="off"></label></div></div>
+      <div class="nf-grp" role="group" aria-label="Sort by"><span class="nf-gl">Sort</span><div class="nf-opts">${JBF_SORT.map(o => `<button type="button" class="nf-opt nf-sort" data-jbf="sort:${o[0]}" aria-pressed="${JBF.sort === o[0]}">${o[1]}</button>`).join('')}</div></div></div>` : '';
+  return `<div class="jbf" role="group" aria-label="More job filters"><div class="jbf-row"><button type="button" class="jbf-tog" data-jbftog aria-expanded="${JBF.open}" aria-controls="jbf-panel">${spSvg('list-filter', 14)}More filters${jbfOnN() ? ` <span class="nf-badge num">${jbfOnN()}</span>` : ''}</button><span class="jbf-n num" aria-live="polite">${n.toLocaleString('en-US')} result${n === 1 ? '' : 's'}</span></div>
+    ${act.length ? `<div class="cb-active" role="group" aria-label="Active filters">${act.map(a => `<button type="button" class="cb-chip" ${a[1]} aria-label="Remove ${esc(a[0])} filter">${esc(a[0])}<span aria-hidden="true">×</span></button>`).join('')}<button type="button" class="cb-chip cb-clear" data-jbfclear>Clear all</button></div>` : ''}${panel}</div>`;
+}
+function jbfEmpty() {   // zero results: what's on, and drop the most restrictive filter
+  if (!jbfOnN()) return '';
+  const base = (DATA.jobs || []).filter(j => jb3List0Test(j)), keys = [['type', 'Role type', JBF.type.length], ['posted', 'Date posted', JBF.posted], ['mode', 'Work mode', JBF.mode.length], ['city', 'City', JBF.city]].filter(k => k[2]);
+  const r = keys.map(k => [k[0], k[1], base.filter(j => jbfTest(j, k[0])).length]).sort((a, b) => b[2] - a[2]).filter(x => x[2] > 0);
+  return `<div class="sp-emptyst nf-empty"><b>No roles match these filters</b><div class="nf-eacts">${r.slice(0, 3).map((x, i) => `<button type="button" class="${i ? 'nf-ghost' : 'sp-cta'}" data-jbfrelax="${x[0]}">Remove ${esc(x[1])} · ${x[2]} role${x[2] === 1 ? '' : 's'}</button>`).join('')}<button type="button" class="nf-ghost" data-jbfclear>Clear filters</button></div></div>`;
+}
+function jbfGo(focus) { JB3.n = 80; jbfUrl(); try { spRefresh(); } catch (x) {} if (focus) { const b = document.querySelector(focus); if (b) b.focus({ preventScroll: true }); } }
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-jbf],[data-jbftog],[data-jbfclear],[data-jbfrelax]'); if (!t || !t.closest('#jb3')) return; e.preventDefault(); e.stopPropagation();
+  if (t.hasAttribute('data-jbftog')) { JBF.open = !JBF.open; return jbfGo('[data-jbftog]'); }
+  if (t.hasAttribute('data-jbfclear')) { Object.assign(JBF, { type: [], posted: '', mode: [], city: '', sort: 'rel' }); return jbfGo('[data-jbftog]'); }
+  if (t.dataset.jbfrelax) { const k = t.dataset.jbfrelax; if (k === 'type' || k === 'mode') JBF[k] = []; else JBF[k] = ''; return jbfGo('[data-jbftog]'); }
+  const ix = t.dataset.jbf.indexOf(':'), k = t.dataset.jbf.slice(0, ix), v = t.dataset.jbf.slice(ix + 1);
+  if (k === 'type' || k === 'mode') { const L = JBF[k]; JBF[k] = L.indexOf(v) >= 0 ? L.filter(x => x !== v) : L.concat([v]); }
+  else if (k === 'posted') JBF.posted = JBF.posted === v ? '' : v;
+  else if (k === 'city') JBF.city = '';
+  else if (k === 'sort') JBF.sort = v;
+  jbfGo(`[data-jbf="${t.dataset.jbf}"]`);
+}, true);
+document.addEventListener('change', e => { const i = e.target; if (!i || !i.hasAttribute || !i.hasAttribute('data-jbfcity')) return; JBF.city = String(i.value || '').trim().slice(0, 60); jbfGo('[data-jbfcity]'); });
+function jb3List0Test(j) {   // the page's own filters (view, quick chips, search) without the facets above
+  const w = JB3.q.toLowerCase().split(/\s+/).filter(Boolean), A = axApps(), sv = jb3Saved();
+  if (JB3.view === 'mine' && !A[jobKey(j)]) return false;
+  if (JB3.view === 'saved' && !sv[jobKey(j)]) return false;
+  if (JB3.ty === 'startup' ? j.source !== 'YC' : JB3.ty !== 'all' && j.type !== JB3.ty) return false;
+  if (!spjVisaOk(j, JB3.visa)) return false;
+  if (JB3.payv && !j.wage) return false;
+  return !w.length || w.every(x => (j.title + ' ' + j.company + ' ' + (j.loc || '') + ' ' + (j.cat || '')).toLowerCase().indexOf(x) >= 0);
+}
 function jb3List() {
   const w = JB3.q.toLowerCase().split(/\s+/).filter(Boolean), A = axApps(), sv = jb3Saved();
   const L = (DATA.jobs || []).filter(j => {
@@ -38120,8 +38302,10 @@ function jb3List() {
     if (JB3.ty === 'startup' ? j.source !== 'YC' : JB3.ty !== 'all' && j.type !== JB3.ty) return false;
     if (!spjVisaOk(j, JB3.visa)) return false;
     if (JB3.payv && !j.wage) return false;
+    if (!jbfTest(j)) return false;   // Pass 341
     return !w.length || w.every(x => (j.title + ' ' + j.company + ' ' + (j.loc || '') + ' ' + (j.cat || '')).toLowerCase().indexOf(x) >= 0);
   });
+  if (JBF.sort === 'recent') return L.slice().sort((a, b) => (Date.parse(b.posted || '') || 0) - (Date.parse(a.posted || '') || 0));   // Pass 341
   return JB3.view === 'discover' && !w.length ? affBlend(L, 'job', j => (DATA.jobs || []).indexOf(j), { exclude: [JB3.sel] }) : L;   // Pass 212
 }
 // ===== Pass 324 (Dec 11, 2026, Raj): job cards show short, grounded pills instead of description text =====
@@ -38500,8 +38684,9 @@ function spJobsView3() {
       <div class="jb3-locrow"><button type="button" class="jb3-loc" data-slopen aria-haspopup="dialog" aria-controls="sl-tool" aria-label="Location: ${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}. Change location">${spSvg('map-pin', 15)}<span class="jb3-loc-k">Location:</span><b>${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}</b><span class="jb3-loc-c">Change</span></button></div><div id="sl-slot" class="ev3-slslot"></div>
       <div class="ev3-chips jb3-chips" role="group" aria-label="View and filters"><span class="jb3-vw" role="tablist" aria-label="View">${[['swipe', 'Swipe'], ['discover', 'Browse'], ['mine', 'Applied'], ['saved', 'Saved']].map(v => `<button type="button" class="ev3-chip" role="tab" aria-selected="${JB3.view === v[0]}" data-jb3view="${v[0]}">${v[1]}${v[0] === 'mine' || v[0] === 'saved' ? ` <span class="mono" data-jb3vc="${v[0]}">${vc[v[0]]}</span>` : ''}</button>`).join('')}</span><span class="jb3-cdiv" aria-hidden="true"></span>
         ${[['ty', 'Internship', 'Internships'], ['ty', 'Full-time', 'Full-time'], ['ty', 'startup', 'Startups'], ['visa', 'h1b', 'H-1B employer'], ['visa', 'opt-cpt', 'OPT / CPT named'], ['payv', '1', 'H-1B wage data']].map(c => `<button type="button" class="ev3-chip" data-jb3fc="${c[0]}" data-v="${c[1]}" aria-pressed="${c[0] === 'payv' ? !!JB3.payv : JB3[c[0]] === c[1]}">${c[2]}</button>`).join('')}</div>
+      ${jbfBar(L.length)}
     </header>
-    ${ejJobsSection()}
+    ${!L.length && jbfOnN() ? jbfEmpty() : ''}${ejJobsSection()}
     ${JB3.view === 'swipe' ? jbsView() : `<div class="jb3-split${matchMedia('(min-width:1024px)').matches ? ' dock' : ''}"><div class="jb3-list" id="jb3-list" role="listbox" aria-label="Roles">${jb3ListHtml()}</div>
       <section class="jb3-pane${JB3.theatre ? ' theatre' : ''}" id="jb3-pane" aria-labelledby="jb3-h">${jb3Pane()}</section>${jbmDockHtml()}</div>`}
 </div>`;
@@ -38820,10 +39005,11 @@ function ev3List() {   // in the calendar layout: the picked day, else the month
   if (EV3.lay !== 'cal' || EV3.view === 'mine' && !EV3.day) return L;
   return EV3.day ? L.filter(e => ev3Ymd(e.start) === EV3.day) : L.filter(e => ev3Ymd(e.start).slice(0, 7) === ev3Mon0());
 }
-function ev3Base() {
+function ev3Base(noFacets) {
   const q = EV3.q.toLowerCase();
   const L = ev3All().filter(e => {
     if (EV3.view === 'mine') return !!ev3Reg(e).k;
+    if (!noFacets && !nfSubTest('events', e)) return false;   // Pass 341: the Events filter drawer (OR inside a facet, AND across)
     if (!ev3When(e, EV3.when)) return false;
     if (EV3.fmt !== 'all' && ev3Fmt(e) !== EV3.fmt) return false;
     if (EV3.cat === 'arts' ? !spEvArts(e) : EV3.cat === 'free' ? ev3Price(e) !== 'Free' : EV3.cat !== 'all' && spEvCat(e) !== EV3.cat) return false;
@@ -38834,6 +39020,7 @@ function ev3Base() {
     if (SP.intl && !evIntl(e)) return false;
     return !q || (e.title + ' ' + (e.host || '') + ' ' + (e.venue || '') + ' ' + (e.school || '') + ' ' + String(e.desc || '').slice(0, 400)).toLowerCase().indexOf(q) >= 0;
   });
+  const so = nfV('events').sort; if (!noFacets && so === 'new') return L.slice().sort((a, b) => Date.parse(a.start) - Date.parse(b.start)); if (!noFacets && so === 'near') return L.slice().sort((a, b) => (a._mi != null ? a._mi : 1e9) - (b._mi != null ? b._mi : 1e9));   // Pass 341: Soonest / Nearby
   return EV3.view === 'discover' && !q && EV3.lay !== 'cal' ? affBlend(L, 'event', e => e.id, { exclude: [EV3.sel] }) : L;   // Pass 212: matches blended near the top (list layout only; the calendar stays in date order)
 }
 const ev3Ev = id => ev3All().find(e => e.id === id) || null;
@@ -38959,7 +39146,8 @@ function ev3FeedHtml() {
 function ev3ListHtml() {
   setTimeout(evfLoad, 0);
   if (EV3.view === 'mine') { const r = ev3PlansRow('Registered'); return r ? r + '<p class="ev3-hint">Swipe sideways to move between your events.</p>' : `<div class="jb3-empty"><h3>No registered events yet</h3><p>Events you RSVP to or register for show up here.</p><button type="button" class="ev3-reset" data-ev3chip="foryou">Find something for you</button></div>`; }
-  if (EV3.lay === 'feed' && EV3.view === 'discover') return (EV3.view === 'discover' ? cevReviewBar() : '') + ev3FeedHtml();
+  if (EV3.lay === 'feed' && EV3.view === 'discover') { if (!ev3List().length && nfSubOn('events').length) return nfEmpty('events');   // Pass 341
+    return (EV3.view === 'discover' ? cevReviewBar() : '') + ev3FeedHtml(); }
   const L = ev3List(), cal = EV3.lay === 'cal' && EV3.view === 'discover', reset = ev3Filtered() ? '<button type="button" class="ev3-reset" data-ev3reset>Clear filters</button>' : '';
   return `${cal ? ev3CalHtml() : ''}${EV3.view === 'discover' ? cevReviewBar() : ''}${L.length ? `<ul class="jb3-ul">${L.slice(0, EV3.n).map(ev3Row).join('')}</ul>`
     : `<div class="jb3-empty"><h3>${EV3.view === 'mine' ? 'No registered events yet' : cal && EV3.day ? 'No events on this day' : cal ? 'No events this month' : 'No events match'}</h3><p>${EV3.view === 'mine' ? 'Events you RSVP to, register for, or save here show up in this list.' : ev3Filtered() ? (EV3.price !== 'all' ? 'No event here is confirmed ' + (EV3.price === 'free' ? 'free' : 'paid') + ' with these filters.' : 'Nothing matches your filters here.') : cal ? 'Try another day or month.' : 'Try another date, format or source.'}</p>${EV3.view !== 'mine' && EV3.price !== 'all' && !EV3.pnf ? '<button type="button" class="ev3-reset" data-ev3pnfon>Include “Price: Not found”</button> ' : ''}${EV3.view === 'mine' ? '' : reset}</div>`}
@@ -39126,6 +39314,18 @@ function ev3Pane() {
   </div>`;
 }
 // ---------- view ----------
+// Pass 341 (Dec 11, 2026, Raj): EventsFilterBar. "Filters" opens a compact drawer (11px option chips with live counts,
+// 12px sort + count): When, Type, Access, In-person only, custom dates, Sort. Active picks show as removable chips with
+// Clear all; the address keeps them (?tab=events&when=…&cat=…), so a filtered view survives reloads and shares.
+function ev3FilterBar(n) {
+  if (EV3.view !== 'discover') return '';
+  const v = nfV('events'), base = ev3Base(true); NF.base = NF.base || {}; NF.base.events = base;
+  const act = nfActChips('events'); if (v.sort !== 'rel') act.push(['Sort: ' + (NF_SORT.events.find(o => o[0] === v.sort) || ['', v.sort])[1], 'data-nfsort="rel"']);
+  const on = nfSubOn('events').length + (v.sort !== 'rel' ? 1 : 0);
+  return `<div class="ev3f" role="group" aria-label="Event filters"><div class="ev3f-row"><button type="button" class="ev3f-tog" data-nfopen aria-expanded="${!!v.open}" aria-controls="nf-subs-events">${spSvg('list-filter', 13)}Filters${on ? ` <span class="nf-badge num">${on}</span>` : ''}</button><span class="ev3f-n num" aria-live="polite">${n.toLocaleString('en-US')} event${n === 1 ? '' : 's'}</span></div>
+    ${act.length ? `<div class="cb-active" role="group" aria-label="Active filters">${act.map(a => `<button type="button" class="cb-chip" ${a[1]} aria-label="Remove ${esc(a[0])} filter">${esc(a[0])}<span aria-hidden="true">×</span></button>`).join('')}<button type="button" class="cb-chip cb-clear" data-nfclear>Clear all</button></div>` : ''}
+    <div class="nf-subs ev3f-panel" id="nf-subs-events"${v.open ? '' : ' hidden'}>${nfPanel('events', base)}</div></div>`;
+}
 function spEventsView3() {
   try { jb3Fonts(); } catch (x) {} setTimeout(() => { try { ev3Spot(false); } catch (x) {} }, 0);   // Pass 206: spotlight on first render / deep links
   const L = ev3List(); if (!EV3.sel && !EV3.closed && L.length && !matchMedia('(max-width: 899px)').matches) EV3.sel = L[0].id;
@@ -39139,7 +39339,7 @@ function spEventsView3() {
       ${EV3.lay === 'cal' && EV3.view === 'discover' ? `<div class="jb3-fx ev3-calf">${sel('when', EV3_WHEN, 'Date')}${sel('fmt', EV3_FMT, 'Format')}${sel('cat', EV3_CAT, 'Category')}${sel('src', EV3_SRC, 'Source')}${sel('cul', EV3_CUL, 'Culture')}${sel('loc', EV3_LOC, 'Location')}
         <label class="jb3-tog"><input type="checkbox" data-ev3intl${SP.intl ? ' checked' : ''}><span>International &amp; H-1B</span></label></div>`
       : `<div class="ev3-chips" role="group" aria-label="Show">${[['foryou', 'For you'], ['mine', 'Registered' + (mineN ? ' ' + mineN : '')]].concat(EV3_CHIPS.filter(c => c[0] !== 'foryou')).map(c => { const on = c[0] === 'mine' ? EV3.view === 'mine' : EV3.view === 'discover' && EV3.chip === c[0]; return `<button type="button" class="ev3-chip" data-ev3chip="${c[0]}" aria-pressed="${on}">${esc(c[1])}</button>`; }).join('')}</div>
-      ${EV3.view === 'discover' ? `<div class="ev3-wkrow"><button type="button" class="ev3-wkp" data-ev3strip aria-expanded="${EV3.strip}">${spSvg('calendar', 12)}This week${spSvg('chevron-down', 12)}</button>${ev3PriceCtl()}</div>${EV3.strip ? ev3Strip() : ''}` : ''}`}
+      ${EV3.view === 'discover' ? `<div class="ev3-wkrow"><button type="button" class="ev3-wkp" data-ev3strip aria-expanded="${EV3.strip}">${spSvg('calendar', 12)}This week${spSvg('chevron-down', 12)}</button></div>${EV3.strip ? ev3Strip() : ''}${ev3FilterBar(L.length)}` : ''}`}
     </header>
     <div class="jb3-split"><div class="jb3-list" id="ev3-list" role="listbox" aria-label="Events">${ev3ListHtml()}</div>
       <section class="jb3-pane" id="ev3-pane" aria-labelledby="ev3-h">${ev3Pane()}</section></div></div>`;   // Pass 222: no "Post it on Caravan" link at the bottom of Events (the header's "Post an event" stays)
@@ -39572,6 +39772,7 @@ function fxList() {
   if (FX.scope === 'nearby') L = L.filter(p => p.mine || (p.mi != null && p.mi <= 25));
   else if (FX.scope === 'city') L = L.filter(p => p.mine || (ck && p.city === ck) || (p.mi != null && p.mi <= 40));
   if (FX.interest !== 'all') L = L.filter(p => fxCats(p).indexOf(FX.interest) >= 0);
+  if (FX.when && FX.when !== 'any') { const lim = { today: new Date(new Date().setHours(0, 0, 0, 0)).getTime(), '24h': Date.now() - 864e5, week: Date.now() - 7 * 864e5 }[FX.when]; if (lim) L = L.filter(p => (p.at || 0) >= lim); }   // Pass 341: recency
   if (FX.tab === 'foryou') { const H = fxpGet().h; L = L.filter(p => !H[fxpSrc(p)]); return fxnRank(L); }   // Pass 233: your network first (Pass 258: minus hidden sources)
   return L.sort((a, b) => (b.at || 0) - (a.at || 0));
 }
@@ -40083,7 +40284,8 @@ function fxView() {
       <span class="fx-mseg" role="group" aria-label="Post type">${[['all', 'All', 'layout-grid'], ['image', 'Photos', 'image'], ['video', 'Videos', 'video']].map(t => `<button type="button" data-fxmedia="${t[0]}" aria-pressed="${FX.media === t[0]}">${t[1]}</button>`).join('')}</span><span class="fx-sep" aria-hidden="true"></span>
       ${FX_INT.map(t => `<button type="button" data-fxint="${t[0]}" aria-pressed="${FX.interest === t[0]}">${t[1]}</button>`).join('')}
       <span class="fx-sep" aria-hidden="true"></span>
-      ${[['nearby', 'Nearby'], ['city', 'My city'], ['all', 'Everywhere']].map(s => `<button type="button" class="fx-sc" data-fxscope="${s[0]}" aria-pressed="${FX.scope === s[0]}">${s[1]}</button>`).join('')}</div>
+      ${[['nearby', 'Nearby'], ['city', 'My city'], ['all', 'Everywhere']].map(s => `<button type="button" class="fx-sc" data-fxscope="${s[0]}" aria-pressed="${FX.scope === s[0]}">${s[1]}</button>`).join('')}
+      <span class="fx-sep" aria-hidden="true"></span><span class="fx-when" role="group" aria-label="Posted">${[['any', 'Any time'], ['today', 'Today'], ['24h', 'Past 24 hours'], ['week', 'This week']].map(w => `<button type="button" data-fxwhen="${w[0]}" aria-pressed="${(FX.when || 'any') === w[0]}">${w[1]}</button>`).join('')}</span></div>
 <div class="fx-list" id="fx-list">${fxListHtml()}</div></div>
     <aside class="fx-rail" id="fx-rail" aria-label="Faces of Caravan">${fxRail()}</aside></div></div>`;
 }
@@ -40111,6 +40313,17 @@ function fxListHtml0(L) {
     L.slice(0, 80).forEach(p => { if (p._sec && p._sec !== last) { last = p._sec; h += fxnDivider(p._sec); } h += fxCard(p); }); return h; }
   return L.slice(0, 80).map(p => fxCard(p)).join('');
 }
+// Pass 341: Feed recency + the Feed's filters in the address (?ftab=&fmedia=&ftopic=&fscope=&fwhen=), so a filtered Feed survives a reload or a share
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-fxwhen]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+  FX.when = t.dataset.fxwhen; document.querySelectorAll('[data-fxwhen]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fxwhen === FX.when))); fxPaint(); }, true);
+function fxUrl() { let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+  ['ftab', 'fmedia', 'ftopic', 'fscope', 'fwhen'].forEach(k => q.delete(k));
+  if (SP.tab === 'feed') { if (FX.tab !== 'foryou') q.set('ftab', FX.tab); if (FX.media !== 'all') q.set('fmedia', FX.media); if (FX.interest !== 'all') q.set('ftopic', FX.interest); if (FX.scope !== 'all') q.set('fscope', FX.scope); if (FX.when && FX.when !== 'any') q.set('fwhen', FX.when); }
+  const s2 = q.toString(), url = location.pathname + (s2 ? '?' + s2 : '') + location.hash; if (url !== location.pathname + location.search + location.hash) { try { history.replaceState(null, '', url); } catch (e) {} } }
+(function fxFromUrl() { let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+  const ok = (k, L) => { const x = q.get(k); return x && L.indexOf(x) >= 0 ? x : null; };
+  FX.tab = ok('ftab', ['discover', 'foryou', 'following', 'live']) || FX.tab; FX.media = ok('fmedia', ['all', 'image', 'video']) || FX.media;
+  FX.interest = ok('ftopic', FX_INT.map(t => t[0])) || FX.interest; FX.scope = ok('fscope', ['nearby', 'city', 'all']) || FX.scope; FX.when = ok('fwhen', ['any', 'today', '24h', 'week']) || 'any'; })();
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-fxmedia]'); if (!t) return; e.preventDefault(); e.stopPropagation();
   FX.media = t.dataset.fxmedia; document.querySelectorAll('[data-fxmedia]').forEach(b => { if (b.closest('.fx-mseg')) b.setAttribute('aria-pressed', String(b.dataset.fxmedia === FX.media)); }); fxPaint(); }, true);
 document.addEventListener('click', async e => {   // Pass 186: the author removes a category pill (optimistic, rolls back on error)
@@ -40123,7 +40336,7 @@ document.addEventListener('click', async e => {   // Pass 186: the author remove
   try { const r = await SITE().rpc('feed_post_remove_tag', { p_post: id, p_tag: k }); if (r.error) throw r.error; if (Array.isArray(r.data)) setTags(r.data.filter(x => FX_TAGS[x])); }
   catch (x) { setTags(before); fxPaint(); toast('Couldn’t remove that tag. Try again.'); }
 }, true);
-function fxPaint() { const l = document.getElementById('fx-list'); if (l) { l.innerHTML = fxListHtml(); const s = document.getElementById('fx-strip'); if (s) s.innerHTML = fxStrip(); } else if (SP.tab === 'feed') spRefresh(); }
+function fxPaint() { try { fxUrl(); } catch (x) {} const l = document.getElementById('fx-list'); if (l) { l.innerHTML = fxListHtml(); const s = document.getElementById('fx-strip'); if (s) s.innerHTML = fxStrip(); } else if (SP.tab === 'feed') spRefresh(); }
 // ===== Pass 327 (Dec 11, 2026, Raj): engagement-weighted Feed curation (For You · Mix) =====
 // A session starts in the default order. As the member engages, affinity builds per topic (cat:*), format (fmt:*) and source
 // (src:*), stored on this device with a 4-day half-life, and only cards BELOW the visible part of the list are re-ordered
@@ -41900,14 +42113,13 @@ function cbParts(p, base) {   // the niche filter pieces from nfBar, split into 
   const fy = p === 'market' ? `<button type="button" class="nf-chip nf-fyc" ${mine.length ? `data-nffy aria-pressed="${v.fy}"` : 'data-nfedit aria-pressed="false"'} title="${mine.length ? 'Only show what matches your niches' : 'Pick your niches to fill For You'}">For You <span class="num">${fyN}</span></button>`   /* Pass 336 (Raj): Market pills look the same and always show a number, 0 included */
     : mine.length ? `<button type="button" class="nf-fy" data-nffy aria-pressed="${v.fy}" title="Only show what matches your niches">For You <span class="nf-badge num" aria-label="${fyN} matches">${fyN}</span></button>`
     : p === 'events' ? `<button type="button" class="nf-fy nf-fy-empty" data-nfedit>${spSvg('tag', 14)} Pick your niches</button>` : '';
-  const subs = NF_SUB[p].map(f => `<div class="nf-grp" role="group" aria-label="${f[1]}"><span class="nf-gl">${f[1]}</span>${f[2].map(o => `<button type="button" class="nf-opt" data-nfsub="${f[0]}:${esc(o[0])}" aria-pressed="${(v.sub[f[0]] || 'any') === o[0]}">${esc(o[1])}</button>`).join('')}</div>`).join('')
-    + `<div class="nf-grp" role="group" aria-label="Sort by"><span class="nf-gl">Sort</span>${NF_SORT[p].map(o => `<button type="button" class="nf-opt" data-nfsort="${o[0]}" aria-pressed="${v.sort === o[0]}">${o[1]}</button>`).join('')}</div>`
+  const subs = nfPanel(p, base)
     + `<div class="nf-grp cb-tools">${v.t.length > 1 ? `<div class="nf-mode" role="group" aria-label="Match"><button type="button" data-nfmode="any" aria-pressed="${!v.all}">Match any</button><button type="button" data-nfmode="all" aria-pressed="${v.all}">Match all</button></div>` : ''}
         ${mine.length && (v.t.length || !v.fy) ? `<button type="button" class="sp-link nf-mine" data-nfmine>Reset to my niches</button>` : ''}<button type="button" class="sp-link" data-nfedit>${p === 'events' ? 'Edit my niches' : 'Edit niches'}</button></div>`;
   const act = [];
   if (v.fy) act.push(['For You', 'data-nffy']);
   v.t.forEach(s => act.push([(NF_BY[s] || { short: s }).short, `data-nftag="${esc(s)}"`]));
-  NF_SUB[p].forEach(f => { const val = v.sub[f[0]]; if (val && val !== 'any') { const o = f[2].find(o => o[0] === val); act.push([f[1] + ': ' + (o ? o[1] : val), `data-nfsub="${f[0]}:any"`]); } });
+  nfActChips(p).forEach(a => act.push(a));   // Pass 341
   if (v.sort !== 'rel') { const o = NF_SORT[p].find(o => o[0] === v.sort); act.push(['Sort: ' + (o ? o[1] : v.sort), 'data-nfsort="rel"']); }
   return { pills: fy + chips, panel: subs, act, n: nfSubOn(p).length + (v.sort !== 'rel' ? 1 : 0) };
 }
@@ -42444,7 +42656,7 @@ function spPage(page) {
   const mfPrev = SP.tab; if (map[page]) SP.tab = map[page]; if (SP.tab !== mfPrev) mfAuto();
   S.page = { feed: 'home', pulse: 'home', events: 'events', market: 'market', food: 'food', connect: 'connect', messages: 'messages', profile: 'profile' }[SP.tab];
   document.documentElement.classList.add('sp-on'); document.documentElement.setAttribute('data-theme', 'dark');
-  document.documentElement.classList.remove('cv-night'); document.documentElement.classList.toggle('sp-jobs', SP.tab === 'jobs'); document.documentElement.classList.toggle('sp-market', SP.tab === 'market');   // Pass 335: Jobs-only styles   // Pass 331 (Raj): Feed + Events back on the app's light surfaces (night styles stay scoped to html.cv-night, unused)
+  document.documentElement.classList.remove('cv-night'); document.documentElement.classList.toggle('sp-jobs', SP.tab === 'jobs'); document.documentElement.classList.toggle('sp-events', SP.tab === 'events'); try { if (typeof jbfUrl === 'function') jbfUrl(); if (typeof fxUrl === 'function') fxUrl(); } catch (x) {} document.documentElement.classList.toggle('sp-market', SP.tab === 'market');   // Pass 335: Jobs-only styles   // Pass 331 (Raj): Feed + Events back on the app's light surfaces (night styles stay scoped to html.cv-night, unused)
   document.documentElement.classList.toggle('sp-light', ['feed', 'jobs', 'events', 'market', 'food', 'connect', 'profile', 'messages'].indexOf(SP.tab) >= 0);   // Pass 130: + Profile/settings, Messages   // Pass 124 (+ Connect, Pass 126): light mode on these pages
   const ae = document.activeElement, keepQ = ae && ae.id === 'sp-q' ? ae.value : null;
   if (spPage.last !== undefined && page !== spPage.last) { SP.menu = false; if (page !== 'messages') layersClose(null); } spPage.last = page;
