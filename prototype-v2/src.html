@@ -11291,6 +11291,142 @@ function roOpen(j, opener) {
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-roopen]'); if (!t) return; e.preventDefault(); e.stopPropagation();
   const j = (DATA.jobs || []).find(x => jobKey(x) === t.dataset.roopen); if (j) liOutreach(j, t); }, true);
+// ===== Pass 364 (Dec 12, 2026, Raj): LinkedIn outreach from the job board (Claude Doc "LinkedIn outreach from the job board").
+// Two paths (Recruiter / Someone in the space), ranked people, a composer with LinkedIn's limits, Copy & open LinkedIn, then
+// "I sent it". Caravan never sends anything to LinkedIn. Connections.csv is ranked here on the device and never uploaded.
+const LX_LIM = { connection_note: 200, message: 8000, inmail: 1900 };
+const LX_FMT = [['connection_note', 'Connection note'], ['message', 'Message'], ['inmail', 'InMail']];
+const LX_REC = /recruit|talent|sourcer|people partner|university relations|campus|early career|hiring manager/i;
+const LX_SENIOR = /\b(director|vp|vice president|head|chief|principal)\b/i;
+const LX = { j: null, k: '', path: 'recruiter', rows: [], note: '', sel: -1, fmt: 'message', dirty: false, leads: [], M: null, handed: false };
+const lxSentAll = () => store.get('lxSent', []) || [];
+const lxCap = () => { try { const v = AGL && AGL.prof && AGL.prof.settings && AGL.prof.settings.linkedin_daily_cap; if (v != null) return +v; } catch (x) {} return 10; };
+const lxToday = () => { const d = new Date().toDateString(); return lxSentAll().filter(x => new Date(x.at).toDateString() === d).length; };
+function lxLevel(j) { const t = String((j.title || '') + ' ' + (j.type || '')).toLowerCase(); return /intern|co-?op/.test(t) ? 'intern' : /new grad|entry|junior|graduate/.test(t) ? 'entry' : /senior|staff|lead|principal/.test(t) ? 'senior' : 'mid'; }
+function lxMe() { const m = (typeof CW === 'object' && CW && CW.me) || {}; const nm = String(m.first_name || (S.account && S.account.name) || '').trim().split(/\s+/)[0];
+  return { first: nm, school: String(m.school || '').trim(), degree: String(m.degree || '').trim(), field: String(m.major || '').trim() }; }
+function lxWho(me) { if (!me.school) return ''; const d = me.degree && !/student/i.test(me.degree) ? me.degree + ' ' : ''; return (/^[aeiou]/i.test(d || 'student') ? 'an ' : 'a ') + d + 'student at ' + me.school; }
+function lxSearchUrl(j, path, name) { const lvl = lxLevel(j);
+  const q = name ? name + ' ' + j.company : path === 'recruiter' ? j.company + (lvl === 'intern' || lvl === 'entry' ? ' university recruiter' : ' recruiter') : roTitle(j.title) + ' ' + j.company;
+  return 'https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(q); }
+function lxRank(j, path) {   // deterministic: score, then name, then key
+  const now = Date.now(), sent = lxSentAll(), recent = sent.filter(x => now - Date.parse(x.at) < 30 * 864e5);
+  const coN = sent.filter(x => now - Date.parse(x.at) < 14 * 864e5 && liSameCo(x.co, j.company)).length, lvl = lxLevel(j);
+  const jf = liFns(j.title + ' ' + (j.cat || '')).filter(f => f !== 'people'), jw = new Set(liWords(j.title)); let out = [];
+  liConns().forEach(c => { const pos = c.pos || '', same = liSameCo(c.co, j.company), name = (c.f + ' ' + c.l).trim(); if (!name) return; let s = 0; const why = [];
+    if (path === 'recruiter') { if (!same || !LX_REC.test(pos)) return; s += 30;
+      why.push((/university|campus|early career/i.test(pos) ? 'University recruiter' : /hiring manager/i.test(pos) ? 'Hiring manager' : 'Recruiter') + ' at ' + (c.co || j.company));
+      if ((lvl === 'intern' || lvl === 'entry') && /university|campus|early career/i.test(pos)) s += 15; }
+    else { if (LX_REC.test(pos)) return; const cf = liFns(pos); if (!(jf.some(f => cf.indexOf(f) >= 0) || liWords(pos).some(w => jw.has(w)))) return;
+      s += same ? 35 : 15; if (!LX_SENIOR.test(pos)) s += 10; why.push(same ? (pos || 'Works') + ' at ' + (c.co || j.company) : 'Same role at ' + (c.co || 'another company')); }
+    s += 20; why.unshift('Your 1st-degree connection');
+    const key = 'c:' + String(c.url || name + '|' + c.co).toLowerCase(), done = recent.find(x => x.key === key);
+    if (done) s -= 50; if (coN >= 2) s -= 10;
+    out.push({ key, path, source: 'my_connection', name, first: c.f || '', title: pos, company: c.co || '', url: c.url || '', same, score: Math.max(0, Math.min(100, s)), why: why.slice(0, 2), done }); });
+  if (path === 'space') (LX.leads || []).forEach(L => { const key = 'm:' + L.id, done = recent.find(x => x.key === key);
+    out.push({ key, path, source: 'caravan_member', id: L.id, connected: !!L.connected, name: L.first_name || 'Caravan member', first: L.first_name || '', title: L.title || '', company: j.company, same: true,
+      score: Math.max(0, 40 + (L.alumni ? 15 : 0) + (L.connected ? 10 : 0) - (done ? 50 : 0)), why: ['On Caravan' + (L.connected ? ', your connection' : ''), L.alumni ? 'Also went to your school' : 'Works at ' + j.company], done }); });
+  if (path === 'space' && out.some(r => r.same)) out = out.filter(r => r.same);   // peers elsewhere only when no one is at the company
+  out = out.filter(r => r.score >= 20 || r.done).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name) || a.key.localeCompare(b.key));
+  return out.slice(0, 5);
+}
+function lxDraft(j, r, path, fmt) {
+  const me = lxMe(), who = lxWho(me), role = roTitle(j.title), co = j.company, F = r && r.first ? r.first : '', hi = F ? 'Hi ' + F + ',' : 'Hi there,';
+  const area = r && r.source !== 'search' && r.title ? r.title.replace(/\s+at\s+.*$/i, '').trim() : '', sign = me.first ? '\n' + me.first : '';
+  if (path === 'recruiter') {
+    if (fmt === 'connection_note') return `${hi} I’m ${who ? who + ' ' : ''}applying for the ${role} role at ${co}. I’d love to connect and ask a quick question about the team.`;
+    return `${hi}\n\nI just applied for the ${role} role at ${co}.${who ? ' I’m ' + who + (me.field ? ', studying ' + me.field : '') + '.' : ''}\n\nCould you tell me how the team is thinking about timing for this role?\n\nThanks for your time,${sign}`; }
+  if (fmt === 'connection_note') return `${hi} I’m exploring ${me.field ? me.field + ' ' : ''}roles like ${role} at ${co}.${area ? ' Your work as ' + area + ' caught my eye.' : ''} Could I ask you two quick questions about it?`;
+  return `${hi}\n\nI’m ${who ? who + ' ' : ''}looking at ${role} roles.${area ? ' I saw you work as ' + area + (r && r.company ? ' at ' + r.company : '') + '.' : ''}\n\nWould you be open to a 15-minute chat about what the day-to-day looks like and what you wish you’d known starting out? Happy to work around your schedule.\n\nThanks,${sign}`;
+}
+const lxSubject = (j, r, path) => path === 'recruiter' ? 'Question about the ' + roTitle(j.title) + ' role' : 'Quick question about your work at ' + ((r && r.company) || j.company);
+const lxIni = n => String(n || '?').split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
+function lxCur() { return LX.sel >= 0 ? LX.rows[LX.sel] : LX.sel === -2 ? { key: 's:' + LX.path + ':' + liCo(LX.j.company), source: 'search', name: '', first: '', company: LX.j.company, url: lxSearchUrl(LX.j, LX.path) } : null; }
+function lxPaint() {
+  const M = LX.M; if (!M || !document.body.contains(M.el)) return; const j = LX.j;
+  const rc = lxRank(j, 'recruiter').length, sc = lxRank(j, 'space').length;
+  M.el.querySelectorAll('[data-lxpath]').forEach(b => { const on = b.dataset.lxpath === LX.path; b.setAttribute('aria-checked', String(on)); const n = b.querySelector('.lx-n'), c = b.dataset.lxpath === 'recruiter' ? rc : sc; n.textContent = c ? c + ' found' : 'Search'; });
+  LX.rows = lxRank(j, LX.path); LX.note = '';
+  if (LX.path === 'recruiter' && !LX.rows.length) { const sp = lxRank(j, 'space').filter(r => r.same); if (sp.length) { LX.rows = sp; LX.note = 'No recruiter found. Someone on the team can point you to one.'; } }
+  if (LX.sel >= LX.rows.length) LX.sel = -1;
+  const row = (r, i) => `<li><button type="button" class="lx-row${r.done ? ' is-done' : ''}" role="radio" aria-checked="${LX.sel === i}" data-lxpick="${i}"><span class="lx-av" aria-hidden="true">${esc(lxIni(r.name))}</span>
+      <span class="lx-m"><b>${esc(r.name)}</b><small>${esc(r.title || r.company || '')}</small><em>${esc(r.why.join(' · '))}</em>${r.done ? `<em class="lx-dup">You reached out on ${esc(new Date(r.done.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</em>` : ''}</span>
+      <span class="lx-tag">${r.source === 'caravan_member' ? 'On Caravan' : 'Your connection'}</span></button></li>`;
+  const L = M.el.querySelector('#lx-list');
+  L.innerHTML = `${LX.note ? `<p class="lx-note">${esc(LX.note)}</p>` : ''}${LX.rows.length ? '' : `<p class="lx-note">${liConns().length ? 'No one found in your connections yet.' : 'Add your LinkedIn connections above to see people you know.'} Search LinkedIn instead${LX.path === 'recruiter' ? ', or try someone in the space.' : '.'}</p>`}
+    <ul class="lx-rows" role="radiogroup" aria-label="People to reach">${LX.rows.map(row).join('')}<li><button type="button" class="lx-row lx-srch" role="radio" aria-checked="${LX.sel === -2}" data-lxpick="-2"><span class="lx-av" aria-hidden="true">${spSvg('search', 16)}</span>
+      <span class="lx-m"><b>${LX.path === 'recruiter' ? 'Search LinkedIn for ' + esc(j.company) + ' recruiters' : 'Search LinkedIn for ' + esc(roTitle(j.title)) + ' at ' + esc(j.company)}</b><small>Opens LinkedIn’s people search in your account</small></span></button></li></ul>`;
+  lxComp();
+}
+function lxComp() {
+  const M = LX.M, j = LX.j, C = M.el.querySelector('#lx-comp'), r = lxCur(); if (!r) { C.innerHTML = ''; C.hidden = true; return; } C.hidden = false;
+  if (r.source === 'caravan_member') { if (!LX.dirty) LX.body = lxDraft(j, r, LX.path, 'message');
+    C.innerHTML = `<label class="lx-lab" for="lx-msg">Message to ${esc(r.first || r.name)} on Caravan</label><textarea id="lx-msg" rows="6">${esc(LX.body)}</textarea>
+      <button type="button" class="ro-go" data-lxcv>${r.connected ? 'Send on Caravan' : 'Send connection request on Caravan'}</button><p class="ro-dim">${esc(r.first || r.name)} is on Caravan, so this goes in Caravan Messages, not LinkedIn.</p>`;
+    C.querySelector('#lx-msg').addEventListener('input', e => { LX.dirty = true; LX.body = e.target.value; }); return; }
+  if (!LX.dirty) { LX.body = lxDraft(j, r, LX.path, LX.fmt); LX.subj = lxSubject(j, r, LX.path); }
+  const now = Date.now(), sent = lxSentAll(), coN = sent.filter(x => now - Date.parse(x.at) < 14 * 864e5 && liSameCo(x.co, j.company)).length, cap = lxCap(), used = lxToday();
+  const warn = r.done ? `You reached out to ${esc(r.name)} on ${esc(new Date(r.done.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}. Send another?` : coN >= 2 ? `You’ve reached out to ${coN} people at ${esc(j.company)} in the last two weeks.` : '';
+  C.innerHTML = `<div class="lx-fmt" role="radiogroup" aria-label="Format">${LX_FMT.map(f => `<button type="button" role="radio" aria-checked="${LX.fmt === f[0]}" data-lxfmt="${f[0]}">${f[1]}</button>`).join('')}</div>
+    <p class="lx-fhint">${LX.fmt === 'connection_note' ? 'Up to 200 characters. Free LinkedIn accounts get a few notes like this a month.' : LX.fmt === 'message' ? 'For people you’re already connected with on LinkedIn.' : 'LinkedIn Premium. Subject up to 200 characters, message up to 1,900.'}</p>
+    <input id="lx-subj" maxlength="200" aria-label="InMail subject" placeholder="Subject" value="${esc(LX.subj || '')}"${LX.fmt === 'inmail' ? '' : ' hidden'}>
+    <textarea id="lx-msg" rows="${LX.fmt === 'connection_note' ? 4 : 8}" aria-label="Your note" aria-describedby="lx-cnt">${esc(LX.body)}</textarea>
+    <div class="lx-meta"><small id="lx-cnt"></small><button type="button" class="ro-regen" data-lxregen${LX.dirty ? '' : ' hidden'}>Reset to the suggested note</button></div>
+    ${warn ? `<p class="lx-warn" role="status">${warn}</p>` : ''}
+    <button type="button" class="ro-go" data-lxgo>Copy note and open LinkedIn</button>
+    <div class="lx-did"${LX.handed ? '' : ' hidden'} role="group" aria-label="Did you send it?"><span>Did you send it?</span><button type="button" class="lx-yes" data-lxsent>I sent it</button><button type="button" class="lx-no" data-lxnot>Not yet</button><a class="lx-open" href="${esc(r.url || lxSearchUrl(j, LX.path, r.name))}" target="_blank" rel="noopener noreferrer" hidden>Open LinkedIn</a></div>
+    <p class="ro-dim">Caravan never sends for you. Paste the note on LinkedIn and press Send. ${used}/${cap} sent today.</p>`;
+  const ta = C.querySelector('#lx-msg'), sj = C.querySelector('#lx-subj');
+  const cnt = () => { const lim = LX_LIM[LX.fmt], n = ta.value.trim().length, over = n > lim, capd = lxToday() >= lxCap(); const c = C.querySelector('#lx-cnt');
+    c.textContent = n.toLocaleString('en-US') + ' / ' + lim.toLocaleString('en-US') + (over && LX.fmt === 'connection_note' ? ' · Shorten to send as a connection note' : over ? ' · Too long' : ''); c.classList.toggle('over', over);
+    const g = C.querySelector('[data-lxgo]'); g.disabled = over || capd || !ta.value.trim(); if (capd) g.textContent = 'You’ve reached today’s limit of ' + lxCap() + '. More tomorrow.'; };
+  ta.addEventListener('input', () => { LX.dirty = true; LX.body = ta.value; const rg = C.querySelector('[data-lxregen]'); if (rg) rg.hidden = false; cnt(); });
+  if (sj) sj.addEventListener('input', () => { LX.subj = sj.value; });
+  cnt();
+}
+function lxOpen(j, opener) {
+  const k = jobKey(j), n = liConns().length;
+  Object.assign(LX, { j, k, path: 'recruiter', rows: [], sel: -1, fmt: 'message', dirty: false, body: '', subj: '', leads: [], handed: false });
+  const M = rsvShell('fx-sheet lx-sheet', 'lx-h', `<h2 id="lx-h" class="fx-h2">Reach out about ${esc(roTitle(j.title))} · ${esc(j.company)}</h2><button type="button" class="fx-x" data-rsvx aria-label="Close">${spSvg('x', 18)}</button>
+    <div class="rsv-body lx-b">
+      <p class="lx-stat">${n ? `${spSvg('check', 14)}<span>Using your ${n.toLocaleString('en-US')} LinkedIn connections on this device.</span> <a href="#profile" data-lxmanage>Manage</a>`
+        : `<span>Add your LinkedIn connections to see who you know at ${esc(j.company)}.</span><label class="lx-up">${spSvg('upload', 14)}<span>Upload Connections.csv</span><input type="file" accept=".csv,text/csv" data-lxup hidden></label>`}</p>
+      <div class="lx-paths" role="radiogroup" aria-label="Who to reach">
+        <button type="button" role="radio" data-lxpath="recruiter" aria-checked="true"><b>Recruiter or hiring manager</b><span>Ask about the role, timing and sponsorship</span><i class="lx-n"></i></button>
+        <button type="button" role="radio" data-lxpath="space" aria-checked="false"><b>Someone in the space</b><span>Get a practitioner’s view of the team and work</span><i class="lx-n"></i></button></div>
+      <div id="lx-list"></div><div id="lx-comp" hidden></div></div>`, opener);
+  LX.M = M; lxPaint();
+  M.el.addEventListener('change', async e => { if (!e.target.matches('[data-lxup]')) return; const got = await liImport(e.target.files && e.target.files[0]); if (got) { M.close(); setTimeout(() => lxOpen(j, opener), 120); } });
+  M.el.addEventListener('click', async e => { const b = e.target.closest('button, a'); if (!b || !M.el.contains(b)) return;
+    if (b.dataset.lxpath) { LX.path = b.dataset.lxpath; LX.sel = -1; LX.dirty = false; LX.handed = false; lxPaint(); return; }
+    if (b.dataset.lxpick != null) { LX.sel = +b.dataset.lxpick; LX.dirty = false; LX.handed = false; const r = lxCur(); LX.fmt = r && r.source === 'my_connection' ? 'message' : 'connection_note';
+      M.el.querySelectorAll('[data-lxpick]').forEach(x => x.setAttribute('aria-checked', String(+x.dataset.lxpick === LX.sel))); lxComp(); const c = M.el.querySelector('#lx-comp'); if (c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    if (b.dataset.lxfmt) { const keep = LX.dirty; LX.fmt = b.dataset.lxfmt; if (!keep) LX.dirty = false; lxComp(); return; }
+    if (b.hasAttribute('data-lxregen')) { LX.dirty = false; lxComp(); return; }
+    if (b.hasAttribute('data-lxmanage')) { M.close(); return; }
+    if (b.hasAttribute('data-lxgo')) { const r = lxCur(); if (!r) return; const body = (M.el.querySelector('#lx-msg') || {}).value.trim(); if (!body) return;
+      if (body.length > LX_LIM[LX.fmt] || lxToday() >= lxCap()) return;
+      const text = LX.fmt === 'inmail' && LX.subj ? LX.subj + '\n\n' + body : body; let ok = true; try { await navigator.clipboard.writeText(text); } catch (x) { ok = false; }
+      const url = r.source === 'search' ? r.url : r.url || lxSearchUrl(j, LX.path, r.name), w = window.open(url, '_blank', 'noopener');
+      LX.handed = true; b.textContent = ok ? 'Copied. Paste it on LinkedIn' : 'LinkedIn opened. Copy the note from the box';
+      const d = M.el.querySelector('.lx-did'); if (d) { d.hidden = false; const o = d.querySelector('.lx-open'); if (o) o.hidden = !!w; }
+      try { liPutOut(k, { st: 'opened', co: j.company, title: j.title, who: r.name || null, pos: r.title || null }); } catch (x) {}
+      try { jbsLog(j, LX.path === 'recruiter' ? 'job_outreach_hm' : 'job_outreach_conn'); } catch (x) {} return; }
+    if (b.hasAttribute('data-lxnot')) { LX.handed = false; const d = M.el.querySelector('.lx-did'); if (d) d.hidden = true; const g = M.el.querySelector('[data-lxgo]'); if (g) g.textContent = 'Copy note and open LinkedIn'; return; }
+    if (b.hasAttribute('data-lxsent')) { const r = lxCur(); if (!r) return; const body = (M.el.querySelector('#lx-msg') || {}).value.trim();
+      const S2 = lxSentAll(); S2.push({ key: r.key, name: r.name || (LX.path === 'recruiter' ? j.company + ' recruiter' : 'Someone at ' + j.company), co: j.company, job: k, path: LX.path, fmt: LX.fmt, at: new Date().toISOString() }); store.set('lxSent', S2.slice(-500));
+      try { liPutOut(k, { st: 'sent', who: r.name || null, pos: r.title || null, fuD: '5', fu: new Date(Date.now() + 5 * 864e5).toISOString() }); } catch (x) {}
+      if (typeof agOn === 'function' && agOn()) { try { await agOutreachSent({ entity_type: 'job', entity_id: k, target_name: r.name || (LX.path === 'recruiter' ? 'Recruiter' : 'Someone in the space'), target_position: r.title || undefined, company: j.company || undefined, role_title: j.title || undefined, target_url: r.url || lxSearchUrl(j, LX.path, r.name), draft: body, note_type: LX.fmt === 'connection_note' ? 'invite' : 'message' }, b); } catch (x) {} }
+      else { b.textContent = 'Logged ✓'; b.disabled = true; toast('Logged. Caravan will remind you to follow up in 5 days.'); }
+      const no = M.el.querySelector('[data-lxnot]'); if (no) no.hidden = true; return; }
+    if (b.hasAttribute('data-lxcv')) { const r = lxCur(); if (!r) return; const v = (M.el.querySelector('#lx-msg') || {}).value.trim(); if (!v) return;
+      if (r.connected) { M.close(); cwMessage(r.id, v); return; }
+      try { const x = await SITE().rpc('send_connection_request', { p_to: r.id, p_note: v.slice(0, 250) }); if (x.error) throw x.error; toast('Sent to ' + (r.first || r.name) + ' on Caravan.'); b.disabled = true; b.textContent = 'Sent ✓';
+        const S2 = lxSentAll(); S2.push({ key: r.key, name: r.name, co: j.company, job: k, path: LX.path, fmt: 'caravan', at: new Date().toISOString() }); store.set('lxSent', S2.slice(-500)); }
+      catch (x) { toast('Couldn’t send that on Caravan. Try again.'); } return; } });
+  if (typeof SITE === 'function' && SITE() && S.account && S.loggedIn) SITE().rpc('job_warm_leads', { p_company: j.company }).then(r => { if (!r.error && Array.isArray(r.data) && LX.j === j) { LX.leads = r.data; lxPaint(); } }, () => {});
+}
+function liOutreach(j, opener) { return lxOpen(j, opener); }   // every "Reach out" entry point opens the new sheet
 // Profile: where you work (so students can find you as a warm lead)
 function woSum(w) { return w.ti && w.co ? w.ti + ' at ' + w.co : w.co || w.ti || 'Not set'; }
 function woSec() {   // Pass 251: collapsible; opens itself when the Reach out sheet sent the member here, or on #profile/work
@@ -11419,7 +11555,7 @@ async function liImport(file) {
 }
 // ---- outreach panel + agent
 const LI_ST = [['draft_ready', 'Draft ready'], ['opened', 'Copied / opened'], ['sent', 'Sent'], ['follow_up_due', 'Follow-up due']];
-function liOutreach(j, opener) {
+function liOutreachOld(j, opener) {   // Pass 364: replaced by lxOpen; kept for reference
   const k = jobKey(j), R = liRank(j), O = liOut()[k] || {}, has = liConns().length > 0;
   const st = { k, j, R, i: Math.max(0, R.findIndex(c => (c.f + ' ' + c.l) === O.who)), tone: 'default', dirty: false };
   if (!O.st) liPutOut(k, { st: 'draft_ready', co: j.company, title: j.title });

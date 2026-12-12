@@ -1,0 +1,56 @@
+/* Pass 364 (Dec 12, 2026, Raj): LinkedIn outreach sheet (Recruiter / Someone in the space, people, composer). */
+.lx-sheet .lx-b { display: flex; flex-direction: column; gap: 12px; }
+.lx-sheet .lx-stat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; font-size: var(--fs-caption); color: var(--sp-mute, #5f6368); }
+.lx-sheet .lx-stat a { font-weight: 600; color: inherit; text-decoration: underline; }
+.lx-sheet .lx-up { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 9999px; border: 1px solid rgba(127,127,127,.35); font-weight: 600; cursor: pointer; color: var(--sp-ink, #111); }
+.lx-sheet .lx-paths { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lx-sheet .lx-paths button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border-radius: 14px; border: 1px solid rgba(127,127,127,.3); background: transparent; text-align: left; cursor: pointer; color: var(--sp-ink, #111); font: inherit; }
+.lx-sheet .lx-paths button[aria-checked="true"] { border: 2px solid var(--sp-ink, #111); padding: 11px; }
+.lx-sheet .lx-paths b { font-size: var(--fs-meta); font-weight: 600; }
+.lx-sheet .lx-paths span { font-size: var(--fs-caption); opacity: .72; line-height: 1.35; }
+.lx-sheet .lx-paths .lx-n { font-style: normal; font-size: var(--fs-caption); font-weight: 600; margin-top: 2px; }
+.lx-sheet .lx-note { margin: 0 0 6px; font-size: var(--fs-caption); opacity: .8; }
+.lx-sheet .lx-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.lx-sheet .lx-row { width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 10px; border-radius: 12px; border: 1px solid rgba(127,127,127,.25); background: transparent; text-align: left; cursor: pointer; color: var(--sp-ink, #111); font: inherit; }
+.lx-sheet .lx-row[aria-checked="true"] { border: 2px solid var(--sp-ink, #111); padding: 9px; }
+.lx-sheet .lx-av { flex: none; width: 36px; height: 36px; border-radius: 9999px; display: grid; place-items: center; background: rgba(127,127,127,.14); font-size: var(--fs-caption); font-weight: 600; }
+.lx-sheet .lx-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lx-sheet .lx-m b { font-size: var(--fs-meta); font-weight: 600; }
+.lx-sheet .lx-m small, .lx-sheet .lx-m em { font-size: var(--fs-caption); font-style: normal; opacity: .72; }
+.lx-sheet .lx-m .lx-dup { color: #b45309; opacity: 1; }
+.lx-sheet .lx-tag { flex: none; font-size: var(--fs-caption); padding: 2px 8px; border-radius: 9999px; background: rgba(127,127,127,.12); }
+.lx-sheet .lx-fmt { display: flex; gap: 6px; flex-wrap: wrap; }
+.lx-sheet .lx-fmt button { height: 32px; padding: 0 12px; border-radius: 9999px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: var(--sp-ink, #111); font: inherit; font-size: var(--fs-caption); font-weight: 600; cursor: pointer; }
+.lx-sheet .lx-fmt button[aria-checked="true"] { background: var(--sp-ink, #111); color: #fff; border-color: transparent; }
+.lx-sheet .lx-fhint { margin: 0; font-size: var(--fs-caption); opacity: .72; }
+.lx-sheet #lx-comp { display: flex; flex-direction: column; gap: 8px; }
+.lx-sheet #lx-comp[hidden] { display: none; }
+.lx-sheet #lx-subj, .lx-sheet #lx-msg { width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid rgba(127,127,127,.35); padding: 10px 12px; font: inherit; font-size: var(--fs-body); }
+.lx-sheet .lx-meta { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.lx-sheet #lx-cnt { font-size: var(--fs-caption); opacity: .72; }
+.lx-sheet #lx-cnt.over { color: #b91c1c; opacity: 1; font-weight: 600; }
+.lx-sheet .lx-warn { margin: 0; padding: 8px 10px; border-radius: 10px; background: rgba(245,158,11,.12); font-size: var(--fs-caption); }
+.lx-sheet .ro-go { border-radius: 9999px; }
+.lx-sheet .ro-go:disabled { opacity: .5; cursor: not-allowed; }
+.lx-sheet .lx-did { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--fs-meta); font-weight: 600; }
+.lx-sheet .lx-did[hidden] { display: none; }
+.lx-sheet .lx-did button { height: 34px; padding: 0 14px; border-radius: 9999px; font: inherit; font-size: var(--fs-caption); font-weight: 600; cursor: pointer; }
+.lx-sheet .lx-yes { background: var(--sp-ink, #111); color: #fff; border: 0; }
+.lx-sheet .lx-no { background: transparent; border: 1px solid rgba(127,127,127,.35); color: var(--sp-ink, #111); }
+.lx-sheet .lx-lab { font-size: var(--fs-caption); font-weight: 600; }
+/* The sheet is a white card on every page (the shared sheet card is dark by default). */
+html body .lx-sheet:not(#_a):not(#_b) .rsv-card { background: #fff !important; color: #111 !important; }
+html body .lx-sheet:not(#_a):not(#_b) .rsv-card .fx-h2 { color: #111 !important; }
+html body .lx-sheet:not(#_a):not(#_b) .fx-x { color: #111 !important; background: rgba(0,0,0,.06) !important; }
+html body .lx-sheet:not(#_a):not(#_b) .rsv-card textarea, html body .lx-sheet:not(#_a):not(#_b) .rsv-card input:not([type=file]) { background: #fff !important; color: #111 !important; border: 1px solid rgba(0,0,0,.18) !important; }
+html body .lx-sheet:not(#_a):not(#_b) .ro-dim, html body .lx-sheet:not(#_a):not(#_b) .lx-stat { color: #5f6368 !important; }
+html body .lx-sheet:not(#_a):not(#_b) .lx-paths button, html body .lx-sheet:not(#_a):not(#_b) .lx-row, html body .lx-sheet:not(#_a):not(#_b) .lx-fmt button, html body .lx-sheet:not(#_a):not(#_b) .lx-no, html body .lx-sheet:not(#_a):not(#_b) .lx-up { color: #111 !important; background: #fff !important; border-color: rgba(0,0,0,.16) !important; }
+html body .lx-sheet:not(#_a):not(#_b) .lx-paths button[aria-checked="true"], html body .lx-sheet:not(#_a):not(#_b) .lx-row[aria-checked="true"] { border-color: #111 !important; background: rgba(0,0,0,.03) !important; }
+html body .lx-sheet:not(#_a):not(#_b) .lx-fmt button[aria-checked="true"], html body .lx-sheet:not(#_a):not(#_b) .lx-yes { background: #111 !important; color: #fff !important; border-color: #111 !important; }
+html body .lx-sheet:not(#_a):not(#_b) .ro-go { background: #0B0B0D !important; color: #fff !important; }
+html body .lx-sheet:not(#_a):not(#_b) .ro-regen { color: #111 !important; background: transparent !important; text-decoration: underline; border: 0; font-size: var(--fs-caption); cursor: pointer; }
+html body .lx-sheet:not(#_a):not(#_b) .lx-av, html body .lx-sheet:not(#_a):not(#_b) .lx-tag { background: rgba(0,0,0,.06) !important; color: #111 !important; }
+html body .lx-sheet:not(#_a):not(#_b) .lx-m .lx-dup { color: #b45309 !important; }
+html body .lx-sheet:not(#_a):not(#_b) .lx-warn { background: #FEF3C7 !important; color: #78350F !important; }
+html body .lx-sheet:not(#_a):not(#_b) .lx-row, html body .lx-sheet:not(#_a):not(#_b) .lx-paths button { border-radius: 16px !important; }
+@media (max-width: 520px) { html body .lx-sheet:not(#_a):not(#_b) .lx-tag { display: none; } }
