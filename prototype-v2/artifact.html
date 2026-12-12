@@ -42322,8 +42322,8 @@ function spPage(page) {
   const mfPrev = SP.tab; if (map[page]) SP.tab = map[page]; if (SP.tab !== mfPrev) mfAuto();
   S.page = { feed: 'home', pulse: 'home', events: 'events', market: 'market', food: 'food', connect: 'connect', messages: 'messages', profile: 'profile' }[SP.tab];
   document.documentElement.classList.add('sp-on'); document.documentElement.setAttribute('data-theme', 'dark');
-  document.documentElement.classList.toggle('cv-night', SP.tab === 'feed' || SP.tab === 'events');   // Pass 328: Night editorial (DESIGN.md), Feed first
-  document.documentElement.classList.toggle('sp-light', ['jobs', 'market', 'food', 'connect', 'profile', 'messages'].indexOf(SP.tab) >= 0);   // Pass 130: + Profile/settings, Messages   // Pass 124 (+ Connect, Pass 126): light mode on these pages
+  document.documentElement.classList.remove('cv-night');   // Pass 331 (Raj): Feed + Events back on the app's light surfaces (night styles stay scoped to html.cv-night, unused)
+  document.documentElement.classList.toggle('sp-light', ['feed', 'jobs', 'events', 'market', 'food', 'connect', 'profile', 'messages'].indexOf(SP.tab) >= 0);   // Pass 130: + Profile/settings, Messages   // Pass 124 (+ Connect, Pass 126): light mode on these pages
   const ae = document.activeElement, keepQ = ae && ae.id === 'sp-q' ? ae.value : null;
   if (spPage.last !== undefined && page !== spPage.last) { SP.menu = false; if (page !== 'messages') layersClose(null); } spPage.last = page;
   if (page === 'student' || page === 'people') { try { history.replaceState(null, '', location.pathname + location.search + '#connect'); } catch (x) {} }   // old Student / People links land on Connect

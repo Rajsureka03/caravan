@@ -4,8 +4,10 @@ Chosen by Raj on Dec 11, 2026 (direction A, with a floating glass dock). This fi
 screen in `prototype-v2/`. Tokens live in `redesign/99…151-night-tokens.css` as CSS variables; screens only use the
 variables, never raw hex. The previous Par Avion system is kept in `DESIGN-par-avion-2026-11.md` for reference.
 
-Rollout: one view at a time. Done: **Feed** (Pass 328), **Events** (Pass 329). Next: Jobs, Market, Food, Connect, then drawers.
-A view is "night" when `html.cv-night` is set (today: Feed and Events).
+**Status (Pass 331, Dec 11, 2026, Raj): paused.** Every view, Feed and Events included, is back on the app's light surface
+system (`html.sp-light`). `html.cv-night` is never set, so the night styles in `redesign/99…151-night-tokens.css` and
+`99…152-night-events.css` are inert. Still in force app-wide from this system: Plus Jakarta Sans for UI, JetBrains Mono
+for metadata, -0.02em on page titles.
 
 ## 1. Colour
 

@@ -1338,3 +1338,9 @@ Raj chose: Food page › Videos tab (Feed › Food & comforts links to it) · di
 - Codes are only those written in the source text (fnvCode regex on the verbatim quote/details/how/terms; stop-words rejected). No logo/description fields exist in the data, so none are invented.
 - Expiry: rdKeep0 now requires active !== false and valid_until end-of-day > now (was a 1-day grace); RD_COLS adds active. 30 s tick re-renders when an offer passes its end. Test ~/t/t330.py: 2 codes on one card, Copy → clipboard, expired + inactive never shown, ENTREE15 removed at midnight via fake clock.
 - Sources today: Instagram posts + campus/web perks pages (no Google-sourced deals in the data yet).
+
+## Pass 331 (2026-12-11) — Feed + Events back on the light surface system
+- spPage: html.cv-night is always removed; feed and events are back in the sp-light list (same surfaces as Jobs/Market/Food/Connect: tinted light ground, white glass cards, hairlines; event/job details solid white).
+- Night CSS (99…151 tokens, 99…152 events) left in place but inert (scoped to html.cv-night). Fonts from Pass 328 (Plus Jakarta Sans / JetBrains Mono) stay app-wide.
+- Audit (t331.py, 390 + 1280, list + open event): no dark containers; remaining dark fills are small controls only (active pill/chip, primary CTA, avatar, + and send buttons), same as other light pages.
+- Intentionally dark: video players/embeds, YouTube thumbnail placeholder, transition overlays (ghost lens, handshake pill), Ask Caravan full-screen panel, modal scrims.
