@@ -18757,6 +18757,18 @@ html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sar-facebook svg, html.sj-li
 .env .lnav a.go, .env .lnav .btn.small { white-space: nowrap; }
 @media (max-width: 480px) { .env .lnav a.btn.small[href="#start"] { display: none !important; } }   /* the hero button is right below */
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-signup-convert.css */
+/* Pass 344 (Dec 11, 2026, Raj): sign-up conversion pass (screen 2). Normal word/letter spacing (labels and subtitle were
+   running words together), labelled full-width Google / Facebook buttons, a one-tap email typo fix, tighter rhythm. */
+html.sj-light .sj-white :is(h1, .sj-sub, label, .sj-fine, .sj-alt, .sar-or span, input, .sj-fix) { letter-spacing: normal !important; word-spacing: normal !important; }
+html.sj-light .sj-white h1 { letter-spacing: -0.01em !important; }
+html.sj-light .sj-white .sj-fix { margin: 6px 0 0; font-size: 13px; color: #475569; min-height: 0; }
+html.sj-light .sj-white .sj-fix:empty { display: none; }
+html.sj-light .sj-white .sj-fixb { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: #0F172A; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sar.sar-lab { display: flex !important; flex-direction: column !important; gap: 10px !important; align-items: stretch !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c):not(#_d) .sj-white .sar.sar-lab .sar-btn { width: 100% !important; height: 48px !important; border-radius: 9999px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 10px !important; font-size: 15px !important; font-weight: 600 !important; color: #0F172A !important; padding: 0 16px !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c):not(#_d) .sj-white .sar.sar-lab .sar-btn span { color: #0F172A !important; }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -20301,18 +20313,22 @@ function joinNew() {   // Pass 342 (Dec 11, 2026, Raj): white sign-up with three
     <p class="sj-sub">Find events, jobs, deals and people from home near you.</p>
     <form id="acct" method="post" novalidate autocomplete="on">
       <div class="sj-f"><label for="ac-name">Full name</label><input id="ac-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="80" required placeholder="Your name"></div>
-      <div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="you@example.com"></div>
+      <div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="you@example.com" aria-describedby="ac-emfix"><p class="sj-fix" id="ac-emfix" aria-live="polite"></p></div>
       <div class="sj-f"><label for="ac-pw">Password</label><div class="sj-pw"><input id="ac-pw" name="new-password" type="password" autocomplete="new-password" required placeholder="Create a password"><button type="button" class="sj-eye" id="ac-show" aria-pressed="false" aria-label="Show password">${spSvg('eye', 18)}</button></div></div>
       <p class="sj-err" id="ac-err" role="alert"></p>
       <button class="sp-cta big sj-go" type="submit" id="ac-go">Create account</button>
       <p class="sj-fine">By continuing, you agree to Caravan’s Terms &amp; Privacy Policy.</p>
     </form>
-    ${socialAuthRow()}
+    ${socialAuthRow(true)}
     <p class="sj-alt">Already have an account? <a href="#login">Sign in</a></p>
   </main></div>`;
   const pw = $('#ac-pw'), sh = $('#ac-show'), err = $('#ac-err'), go = $('#ac-go');
   sh.onclick = () => { const on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; sh.innerHTML = spSvg(on ? 'eye-off' : 'eye', 18); sh.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); sh.setAttribute('aria-pressed', String(on)); };
   ['#ac-name', '#ac-email', '#ac-pw'].forEach(q => $(q).addEventListener('input', () => { err.textContent = ''; }));
+  // Pass 344: catch common email typos (gmial.com, hotmal.com…) and offer the fix in one tap
+  const emFix = () => { const em = $('#ac-email'), box = $('#ac-emfix'), sug = emailSuggest(em.value.trim().toLowerCase()); box.innerHTML = sug ? `Did you mean <button type="button" class="sj-fixb" data-emfix="${esc(sug)}">${esc(sug)}</button>?` : ''; };
+  $('#ac-email').addEventListener('blur', emFix); $('#ac-email').addEventListener('input', () => { if ($('#ac-emfix').textContent) emFix(); });
+  $('#ac-emfix').addEventListener('click', e => { const b = e.target.closest('[data-emfix]'); if (!b) return; $('#ac-email').value = b.dataset.emfix; $('#ac-emfix').innerHTML = ''; pw.focus(); });
   $('#acct').onsubmit = async ev => {
     ev.preventDefault(); err.textContent = '';
     const name = $('#ac-name').value.replace(/\s+/g, ' ').trim().slice(0, 80), email = $('#ac-email').value.trim().toLowerCase(), p = pw.value;
@@ -20333,6 +20349,11 @@ function joinNew() {   // Pass 342 (Dec 11, 2026, Raj): white sign-up with three
   if (matchMedia('(pointer: fine)').matches) $('#ac-name').focus();
 }
 
+// Pass 344: one-tap fix for common email-domain typos on sign-up (only suggests a well-known provider within 2 edits)
+const EMAIL_DOMS = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'icloud.com', 'live.com', 'aol.com', 'protonmail.com', 'msn.com', 'me.com'];
+function emailSuggest(e) { const m = /^([^\s@]+)@([^\s@]+)$/.exec(e || ''); if (!m) return ''; const d = m[2]; if (EMAIL_DOMS.indexOf(d) >= 0 || /\.edu$/.test(d)) return '';
+  const lev = (a, b) => { const r = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let p = r[0]; r[0] = i; for (let j = 1; j <= b.length; j++) { const t = r[j]; r[j] = Math.min(r[j] + 1, r[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return r[b.length]; };
+  let best = '', bd = 3; EMAIL_DOMS.forEach(x => { const k = lev(d, x); if (k < bd) { bd = k; best = x; } }); return best && bd <= 2 ? m[1] + '@' + best : ''; }
 // ================= ACCOUNT =================
 const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 // Nov 20, 2026: "Forgot password?". Website: Supabase emails a reset link that returns to Caravan with a recovery session
@@ -20640,9 +20661,9 @@ async function pkOfferAct(k) {
 }
 addEventListener('hashchange', () => { const el = document.getElementById('pk-offer'); if (el && !el.querySelector('[aria-busy]') && !/^#?\/?(home)?$/.test(location.hash)) el.remove(); setTimeout(pkOfferMaybe, 900); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('pk-offer') && !document.querySelector('#pk-offer [aria-busy]')) { const a = document.activeElement; if (a && a.closest && a.closest('#pk-offer')) pkOfferClose(true); } });
-function socialAuthRow() {
+function socialAuthRow(labelled) {   // Pass 344: labelled = full-width "Continue with Google" buttons (sign-up)
   return `<div class="ac-or sar-or" role="separator"><span>or continue with</span></div>
-  <div class="sar" role="group" aria-label="Continue with another account">${['google', 'facebook'].map(p => `<button type="button" class="sar-btn sar-${p}" data-sso="${p}" aria-label="Continue with ${SSO_N[p]}" title="Continue with ${SSO_N[p]}">${SAR_IC[p]}</button>`).join('')}</div>`;
+  <div class="sar${labelled ? ' sar-lab' : ''}" role="group" aria-label="Continue with another account">${['google', 'facebook'].map(p => `<button type="button" class="sar-btn sar-${p}" data-sso="${p}" aria-label="Continue with ${SSO_N[p]}" title="Continue with ${SSO_N[p]}">${SAR_IC[p]}${labelled ? `<span>Continue with ${SSO_N[p]}</span>` : ''}</button>`).join('')}</div>`;
 }
 function ssoBusy(btn) { document.querySelectorAll('[data-sso]').forEach(b => { b.disabled = true; }); btn.setAttribute('aria-busy', 'true'); btn.innerHTML = '<span class="sar-spin" aria-hidden="true"></span>'; }
 function ssoIdle(btn, label) { document.querySelectorAll('[data-sso]').forEach(b => { b.disabled = false; }); btn.removeAttribute('aria-busy'); btn.innerHTML = label; }

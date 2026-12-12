@@ -765,3 +765,8 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - Phones: hero order h → c → stamps, so the promise + CTA are above the fold; nav "Get started" hidden under 480px (hero button right below). Desktop h1 clamp(48px, 5vw, 72px).
 - "New look" preview switch hidden for everyone (SHOW_PANEL = false); effects keep their saved setting.
 - redesign/99+160z-landing-convert.css.
+
+## Pass 344 (Dec 11, 2026): sign-up conversion pass (screen 2 of 13)
+- Social sign-in stays at the bottom but is now labelled, full-width "Continue with Google" / "Continue with Facebook" (socialAuthRow(true), sign-up only; log-in keeps the icon row).
+- One-tap email typo fix (emailSuggest: gmail/yahoo/outlook/hotmail/icloud/… within 2 edits; never for .edu): "Did you mean raj@gmail.com?" under the email field.
+- Normal word/letter spacing on the white sign-up (labels and subtitle were running words together). redesign/99+161z-signup-convert.css.
