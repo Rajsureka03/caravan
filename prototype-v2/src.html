@@ -15268,7 +15268,7 @@ function spMarketView() {
       action: `<button type="button" class="cb-act" data-spmpost="sell">${spSvg(SPI.plus, 15)}<span>Sell</span></button>`, wide: spWideCtl() })}${mkReviewBar()}`;
   if (!isMine) return `<div class="sp-view mkv-all">${head}
     ${spCountLine(L.length, 'listing', '', 'mk')}
-    <div class="sp-scroll"><div class="sp-rows sp-rows-mk mk-railwrap">${L.length ? mkRails(L, all) : nfEmpty('market') || (all.length ? spEmpty('Nothing matches that', 'Try another search or category.', 'mk') : spEmpty('No listings yet', 'Be the first to sell something. Add a photo and a line about it, and it shows here after a quick check.', 'mk'))}</div></div></div>`;
+    <div class="sp-scroll"><div class="sp-rows sp-rows-mk mk-railwrap">${L.length ? mkRails(L, all) : nfEmpty('market') || (all.length ? spEmpty('Nothing matches that', 'Try another search or category.', 'mk') : spEmpty('No listings near you yet', 'Moving out, upgrading or have something you no longer need? List it in under a minute: a photo, a price and a line about it.', 'mk', '<button type="button" class="sp-cta" data-spmpost="sell">List an item</button>'))}</div></div></div>`;
   const others = ulsSec({ hideEmpty: true, marketOnlyNotLive: true, items: mine });
   const loading = ULS.busy && ULS.items === null && !mine.live.length;
   const sec = (h, n, body) => n ? `<section class="mkv-sec" aria-labelledby="mkv-h-${h[0]}"><h2 class="mkv-h" id="mkv-h-${h[0]}">${esc(h)} <span class="num">${n}</span></h2>${body}</section>` : '';
@@ -15988,7 +15988,7 @@ function spStudentView() {
 function spCountLine(n, noun, label, k) {
   return `<p class="sp-count" aria-live="polite"><span class="num">${n}</span> ${noun}${n === 1 ? '' : 's'}${label ? ` · <b>${esc(label)}</b> <button type="button" class="sp-link" data-spreset="${k}">Reset</button>` : ''}</p>`;
 }
-const spEmpty = (h, p, k) => `<div class="sp-emptyst"><b>${esc(h)}</b><p>${esc(p)}</p><button type="button" class="sp-cta" data-spreset="${k}">Show all</button></div>`;
+const spEmpty = (h, p, k, cta) => `<div class="sp-emptyst"><b>${esc(h)}</b><p>${esc(p)}</p>${cta || `<button type="button" class="sp-cta" data-spreset="${k}">Show all</button>`}</div>`;   // Pass 350: cta overrides the default "Show all"
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-spreset],[data-spfdp],[data-spfd2],[data-spstk],[data-spfty]'); if (!t || !t.closest('.sp')) return;
   const d = t.dataset, again = sel => { const b = document.querySelector(sel); if (b) { b.focus({ preventScroll: true }); spPop(b); } };

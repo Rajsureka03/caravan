@@ -1,0 +1,5 @@
+/* Pass 350 (Dec 12, 2026, Raj): Market screen. The sell button says "Sell" on every screen size (it was a bare "+" on
+   phones), and an empty market asks for the first listing instead of offering "Show all". */
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cb-menu[data-cb="market"] .cb-row > .cb-act { width: auto !important; min-width: 0 !important; padding: 0 14px !important; gap: 6px !important; border-radius: 9999px !important; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cb-menu[data-cb="market"] .cb-row > .cb-act span { display: inline !important; font-weight: 600; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cb-menu[data-cb="market"] .cb-row > .cb-act > span { position: static !important; width: auto !important; height: auto !important; overflow: visible !important; clip: auto !important; }

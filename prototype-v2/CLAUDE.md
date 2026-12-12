@@ -798,3 +798,8 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - Location pill moved into the More filters row (jbfBar(n, lead)): location · More filters · count on one row that scrolls sideways on phones.
 - Swipe view: the deck comes first; "Apply with Caravan" (employer-posted roles) follows it. Browse view unchanged.
 - redesign/99+165z-jobs-convert.css.
+
+## Pass 350 (Dec 12, 2026): Market conversion pass (screen 7 of 13)
+- The sell button reads "+ Sell" on every screen size (phones showed a bare red "+").
+- Empty market (no listings at all): "No listings near you yet" + a "List an item" button (data-spmpost="sell") instead of "Show all". spEmpty(h, p, k, cta) takes an optional CTA; filtered-empty states keep "Show all".
+- redesign/99+166z-market-convert.css.
