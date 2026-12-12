@@ -3283,7 +3283,7 @@ async function siteLogin(email, p, err) {
   const sb = SITE(), go = $('#ac-go'); go.disabled = true; go.innerHTML = '<span class="sj-spin" aria-hidden="true"></span>Signing in…';
   try {
     const { data, error } = await sb.auth.signInWithPassword({ email, password: p });
-    if (error) { err.innerHTML = /confirm/i.test(error.message) ? 'Confirm your email first: open the link we sent to ' + esc(email) + ', then log in.' : 'That email and password don’t match a Caravan account. If you signed up with Google or Apple, use that button below. New here? <a href="#start">Create an account</a>.'; $('#ac-pw').select(); return; }
+    if (error) { err.innerHTML = /confirm/i.test(error.message) ? 'Confirm your email first: open the link we sent to ' + esc(email) + ', then log in.' : 'That email and password don’t match a Caravan account. <a href="#reset">Reset your password</a>, or use the Google button below if you signed up with Google. New here? <a href="#start">Create an account</a>.'; $('#ac-pw').select(); return; }
     await sbSignedIn(data.user); store.set('joined', null); acRemember(email, p); store.set('pkOfferDue', Date.now()); toast('Welcome back, ' + S.account.name + '.');
     location.hash = !setupDone() ? '#start' : (S.after || '#home'); S.after = null;
   } catch (x) { err.textContent = 'Couldn’t reach Caravan. Check your internet connection and try again.'; }
@@ -3588,20 +3588,20 @@ function acJoinedNote() {
 }
 function account(mode) {
   const o = origin(), c = city(), a = o && (c || S.here) ? area() : null, join = mode === 'join';
-  if (!join) { document.documentElement.classList.add('sp-on', 'sj-on'); document.documentElement.setAttribute('data-theme', 'dark'); root.innerHTML = `<div class="sj sj2 sj-auth"><main class="sj-card" aria-labelledby="sj-h">
+  if (!join) { document.documentElement.classList.add('sp-on', 'sj-on', 'sj-light'); document.documentElement.setAttribute('data-theme', 'dark'); root.innerHTML = `<div class="sj sj2 sj-auth sj-white sj-login"><main class="sj-card" aria-labelledby="sj-h">   <!-- Pass 346: sign-in on the same white system as sign-up -->
     <div class="sj-top"><a class="sj-back" href="#welcome" aria-label="Back">${spSvg('chevron-left', 20)}</a><a class="sp-word" href="#welcome">Caravan<span>.</span></a></div>
     <h1 id="sj-h">Welcome back</h1>
     <p class="sj-sub">Sign in to pick up where you left off.</p>${acJoinedNote()}
     <div class="pk-row" id="pk-row" hidden><button type="button" class="pk-btn" id="pk-go">${pkIcon()}<span>Sign in with Face ID</span></button><div class="ac-or pk-or" role="separator"><span>or use your email</span></div><button type="button" class="pk-alt" id="pk-alt">Use email and password instead</button></div><p class="pk-msg" id="pk-msg" role="status" aria-live="polite"></p>
     <form id="acct" method="post" novalidate autocomplete="on">
-      <div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" name="email" type="email" autocomplete="username webauthn" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="you@school.edu"></div>
+      <div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" name="email" type="email" autocomplete="username webauthn" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="you@example.com" aria-describedby="ac-emfix"><p class="sj-fix" id="ac-emfix" aria-live="polite"></p></div>
       <div class="sj-f"><div class="sj-lrow"><label for="ac-pw">Password</label><a class="sj-link sj-forgot" href="#reset">Forgot password?</a></div>
         <div class="sj-pw"><input id="ac-pw" name="password" type="password" autocomplete="current-password" required placeholder="Your password"><button type="button" class="sj-eye" id="ac-show" aria-pressed="false" aria-label="Show password">${spSvg('eye', 18)}</button></div></div>
       <p class="sj-err" id="ac-err" role="alert"></p>
       <button class="sp-cta big sj-go" type="submit" id="ac-go">Sign in</button>
     </form>
-    ${socialAuthRow()}
-    <p class="sj-alt">Don’t have an account? <a href="#start">Sign up</a></p>
+    ${socialAuthRow(true)}
+    <p class="sj-alt">New to Caravan? <a href="#start">Create a free account</a></p>
   </main></div>`; } else
   root.innerHTML = `
   <div class="ob">
@@ -3634,6 +3634,11 @@ function account(mode) {
     </div>
   </div>`;
   const pw = $('#ac-pw'), sh = $('#ac-show'), err = $('#ac-err');
+  if (!join && $('#ac-emfix')) {   // Pass 346: same one-tap email typo fix as sign-up
+    const emFix = () => { const sug = emailSuggest($('#ac-email').value.trim().toLowerCase()); $('#ac-emfix').innerHTML = sug ? `Did you mean <button type="button" class="sj-fixb" data-emfix="${esc(sug)}">${esc(sug)}</button>?` : ''; };
+    $('#ac-email').addEventListener('blur', emFix); $('#ac-email').addEventListener('input', () => { if ($('#ac-emfix').textContent) emFix(); });
+    $('#ac-emfix').addEventListener('click', e => { const b = e.target.closest('[data-emfix]'); if (!b) return; $('#ac-email').value = b.dataset.emfix; $('#ac-emfix').innerHTML = ''; pw.focus(); });
+    if (matchMedia('(pointer: fine)').matches) setTimeout(() => { const e = $('#ac-email'); if (e && !e.value) e.focus(); }, 0); }
   sh.onclick = () => { const on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; sh.innerHTML = spSvg(on ? 'eye-off' : 'eye', 18); sh.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); sh.setAttribute('aria-pressed', String(on)); };
   $('#acct').onsubmit = async ev => {
     ev.preventDefault(); err.textContent = '';

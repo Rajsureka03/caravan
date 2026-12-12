@@ -775,3 +775,9 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - Tokens in redesign/99+162z-type-scale.css (px, because the html root isn't 16px): --fs/--lh/--fw(/--ls) for display 24, h2 18, h3 16, body 14, meta 13, caption 12. --font-sans = Plus Jakarta Sans; --font-code = JetBrains Mono (code/pre/kbd/samp only). Old font vars (--fig, --display, --body, --mono, …) point at --font-sans.
 - Codemod (~/t/typo/codemod.py, backups in _local_archive/pre345/): every font-size in src.html <style> + inline styles, redesign/*.css and the Culture CSS in culture/culture3d.js snapped to the nearest tier (ties toward 14px); font shorthands expanded; line-height/weight/tracking set to the tier in the same rule. Report: prototype-v2/docs/typography-audit-pass345.md.
 - Note: display is 24px everywhere, including the landing hero headline (was 48-72px).
+
+## Pass 346 (Dec 12, 2026): sign-in conversion pass (screen 3 of 13)
+- Sign-in (account('login') site markup) moved to the white system of sign-up (html.sj-light + .sj-white.sj-login): white surfaces, dark CTA, labelled "Continue with Google / Facebook".
+- Email placeholder you@example.com; same one-tap email typo fix (emailSuggest); email field focused on desktop.
+- Wrong password message now links "Reset your password" first; footer "New to Caravan? Create a free account". Passkey (Face ID) button and notes restyled for white.
+- Note: the headless test machine has no web fonts, so its screenshots squeeze word spaces; phones render normally.
