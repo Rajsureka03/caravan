@@ -8614,7 +8614,7 @@ function ffBar(shown, total) {
 
 // ===== Real student deals (Nov 28, 2026, Raj) =====
 const RD = { items: null, busy: false, at: 0, err: false };
-const RD_COLS = 'id,restaurant,title,details,address,lat,lon,terms,per_student,valid_until,url,source_url,source_name,checked,school_key,cats,how,kind,metadata,thumb,ig_handle,posted_at';
+const RD_COLS = 'id,restaurant,title,details,address,lat,lon,terms,per_student,valid_until,active,url,source_url,source_name,checked,school_key,cats,how,kind,metadata,thumb,ig_handle,posted_at';
 const RD_COLS77 = RD_COLS + ',accepts_all_listed_schools,eligibility_review,deal_eligible_schools(school_unitid)';   /* Pass 77 */
 function rdLoad() {
   const sb = SITE(); if (RD.busy || (RD.items && Date.now() - RD.at < 10 * 60e3)) return;
@@ -8630,7 +8630,7 @@ function rdLoad() {
 
 const RD_OK = new Set(["001af243","00a23943","0288b899","028fd4af","02ee1d7a","033fdac3","03e54f68","0403995e","04482b2f","046d978e","04fda3d3","05408ec1","058b0bd1","063df973","066389fd","06c9af9b","06e424a2","071b9b65","0784c05d","07a4065b","07a75657","08370ca5","087ac2c1","08aaf177","0a4fd59e","0cd7d31e","0d47c881","0d6ab184","0d71bdb1","0f6fc843","10636af4","1189dedb","12dca7ff","14f45ce0","15110bf0","15829751","1754cef3","1929a21f","19def891","1a2320ea","1b31f9aa","1b364540","1c61b848","1d4f0e19","1db88918","1ebc22f7","1fe47b77","202ece12","210b207b","237e281d","23b28a5d","249cd4b8","25032012","2625191a","26552787","26c677c9","2817a85c","286de353","29e1c0e2","2a4dc848","2b35f25e","2bd1275e","2e1f7344","2e461e48","2e873dc6","2ea8db8c","2f90f50f","31386e5f","3208fc88","32a71036","32b5b307","333918bb","33777a15","34c57f5e","34da3d91","35e018a3","399774fa","3a340ebb","3a4312df","3a508570","3a62ea0c","3a9119cf","3b2968fa","3c2ae1fe","3ca045da","3cb667bd","3cfa6407","3d18e858","3da27f69","3e5390a9","3e671b42","3f38dea0","3f4e405f","40893ff9","408f1b3e","40b668ee","41cafe04","440d3953","44940e25","473ede34","47ad03e7","486d8615","4876ac2d","48c82381","4907d3c7","49f11e6b","4a07a34f","4a509492","4a7d9495","4abe8f4e","4acafdd0","4bf2abb3","4ca2c815","4cc40255","4cce8824","4d2e9720","4d33bc98","4d6a4f1e","4e06ed4e","4e6c02c4","4eb005a5","4ebe0019","4edb144c","4f8e9617","4fb5fedb","4ffa270b","5003b6b4","500fe6aa","50b706c6","52e808c7","5327cc5f","53577fb7","53b70a4a","5438621a","55e5458a","566e7d57","573355cd","5a13b150","5b35b8a9","5d05cbf5","5def19c0","5df84a64","5eef9be7","5f27c77a","5f8b4e25","60bd02db","6195c724","61aac128","61c0ccad","61fe1e2e","62cbeb36","64088e12","6443282b","64869dde","64c36bfd","65061eaf","65066e5e","66c6c0b9","66ffecf8","67076243","670f97ec","67b6e97e","67edcbfe","6880b9d2","68d18e0c","6902f7ec","69919231","6a6efae9","6aa4776a","6b8c61cd","6babc53c","6d895790","6ee58dd0","6f50f3ea","707b0d41","70ccedc7","71017f78","71639c3e","72f792ba","73150b43","733e1158","748c42a7","74daa991","75f3d4f4","77e63b57","78f61928","799dd7dd","7a07f2fe","7b86c69e","7c6e4c48","7d5fba2b","80ee958a","822c674e","837d7584","8418e4d2","85a6c8d7","86456791","869f71f1","86ff7aaa","88855037","88cb97af","890c2b43","8928fca0","89821185","899dcdb8","89a9c693","89cd83e8","89e7ec11","8ae5b8f3","8bbf8191","8c120ee9","8d94a9df","8ec82001","8eedaf8d","8ef17e54","8ffbdb9a","9012d048","9031fa61","9163b158","918299e6","92505dad","929c77f0","931183e0","9451a46d","94ab72a8","9695eed8","9741fce5","978685d5","97b9aa76","97ce3c3a","9803107a","980914eb","984a8dfb","9a2b9c5e","9d3f1753","9d883bff","9e592c69","9f8a9346","9fafa253","a1054c43","a18a0809","a1c42822","a23bca1a","a2c0c842","a3c878ab","a3e8e657","a4197983","a4938ecc","a5711d99","a6ac1c18","a712b205","a78f1758","a7a6ee7e","a8af15bb","aa155b9c","aa6c3bf1","aaae5394","aae645d9","ab71ce01","ac4ada60","ad9ea678","aef96f4f","af03a233","afcc7e1c","b02781e6","b092b99d","b1a32902","b1fee252","b2e67609","b3fa8f8b","b479936a","b48a8687","b4f55edf","b534aee6","b5592f10","b86562d3","ba69a099","bb16dfaa","bf2a7e0f","bf3f0367","bf6e0416","bf82e5ec","c07902b5","c28d1a2e","c2f8c409","c3d1b3cc","c3f80214","c406a015","c585229a","c5f2af97","c6292dc6","c6f21bd7","c74a01bf","c7af43af","c8277f2c","c86e46a6","c87dc9eb","c8a9c2b7","caf71db5","cb2d53ae","ce572c60","cf234791","d01fdad5","d098fd2d","d0a220de","d0b5afa7","d1e6f2ec","d3c59fcd","d41d148c","d45951f6","d4920601","d496f564","d4c7438e","d565a7f8","d5c9df7b","d612f24c","d646fdde","d7bc43cb","d8082156","d9c53a7c","d9db65a4","da1ff381","da49c783","dc31803c","dccbcf03","dd6ec8aa","dd808da6","dd98488a","de573257","dea68000","df481b44","dfb6c53f","dfd11ecc","e061dc24","e0cb7fe8","e1f636dc","e22e1a38","e2d6fe98","e3144df7","e38095f3","e45b9b31","e476c2f0","e4d5316b","e51a8f53","e5e22456","e70fa44b","e8038fd2","e83a03fc","e85c9532","e8ecaf31","e92fb6c8","e99e9c67","e9f6cfb7","e9fbc3c8","eb88228a","ec18b7db","ed2b182d","ee09a2c4","ee18ae4f","ee630bf5","ef120e68","f0b244f8","f0f33156","f20635ae","f2518f23","f2afe731","f30d7164","f3268677","f34c9716","f35a193e","f3ba35fd","f539b774","f5de1af8","f6ecef98","f71efd58","f8273089","f9b14a93","faa0589c","faf8f498","fc1181ce","fc89b303","fd0478b2","fd0fdd12","fd6e9473","fe7d6843","fe82ea19","fe9ba8d0","fefb87b4","ff116329","ff1a269b","ff2a2c53"]);
 const rdKeep = L => schFilter(rdKeep0(L));   /* Pass 77: Student ID scope */
-const rdKeep0 = L => (L || []).filter(d => (d.kind === 'partner' || RD_OK.has(String(d.id).slice(0, 8))) && (!d.valid_until || Date.parse(d.valid_until) >= Date.now() - 864e5));
+const rdKeep0 = L => (L || []).filter(d => (d.kind === 'partner' || RD_OK.has(String(d.id).slice(0, 8))) && d.active !== false && (!d.valid_until || Date.parse(d.valid_until + 'T23:59:59') > Date.now()));   // Pass 330: inactive or past the end of valid_until = gone
 function rdNear() {   // deals nearest the place the member is exploring from
   const at = npAnchor().pick, L = rdKeep(RD.items).filter(d => typeof d.lat === 'number' && typeof d.lon === 'number');
   if (!at || !at.ll) return { near: [], far: null };
@@ -15677,7 +15677,7 @@ function spFoodView() {
 // style ("GT", "UGA"), never a school's official logo. One primary button + up to two icon buttons per card:
 //   venue: View menu · Map · Save     event: Details · Map · Save     listing: View listing · Save     video: View spot · Open post · Save
 const FNF = { src: 'all', tags: [], q: '', asOf: null, next: null, lastV: null, items: [], shelves: null, busy: false, ok: null, err: '', seq: 0 };
-const FNF_SRC = [['all', 'All'], ['place', 'Food & drink'], ['event', 'Events'], ['video', 'Videos'], ['market', 'Pop-ups & listings']];
+const FNF_SRC = [['all', 'All'], ['place', 'Food & drink'], ['deals', 'Deals'], ['event', 'Events'], ['video', 'Videos'], ['market', 'Pop-ups & listings']];   // Pass 330: + Deals
 const FNF_TAGS = [['late-night', 'Late night'], ['nightlife', 'Nightlife'], ['coffee', 'Coffee'], ['free-food', 'Free food'], ['halal', 'Halal'], ['vegetarian', 'Vegetarian'], ['music', 'Live music'], ['dessert', 'Dessert']];
 const FNF_SHELF = [['late', 'Late-night spots nearby', 'moon'], ['videos', 'Trending food videos', 'play'], ['drops', 'Campus food drops', 'tag']];
 const FNF_SPRITE = `<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
@@ -15776,6 +15776,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   spRefresh(); }, true);
 function fnfBody() {
   if (FNF.src === 'video') return ffBody();   // Pass 316: Food feed
+  if (FNF.src === 'deals') return fnvDealsBody();   // Pass 330: venue deal cards
   if (FNF.ok === false) return null;   // the classic Food page renders instead (see spFoodView)
   if (FNF.ok === null && FNF.busy) return dfdSkel();
   const sh = FNF.shelves && FNF.src === 'all' && !FNF.q ? FNF_SHELF.map(s => { const L = FNF.shelves[s[0]] || []; return L.length ? `<section class="dfd-shelf" aria-labelledby="fnf-sh-${s[0]}"><div class="dfd-shh"><h3 id="fnf-sh-${s[0]}">${fi(s[2], 16)}${esc(s[1])}</h3>
@@ -15911,6 +15912,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-fnfsrc],[data-fnftag],[data-fnfclear],[data-fnfscroll],[data-fnfplay],[data-fnfopen],[data-fnfsave]'); if (!t || !t.closest('#fnf')) return;
   e.preventDefault(); e.stopPropagation();
   const pills = () => { document.querySelectorAll('[data-fnfsrc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fnfsrc === FNF.src))); document.querySelectorAll('[data-fnftag]').forEach(b => b.setAttribute('aria-pressed', String(FNF.tags.indexOf(b.dataset.fnftag) >= 0))); };
+  if (t.dataset.fnfsrc === 'deals') { FNF.src = 'deals'; pills(); const bd = document.getElementById('fnf-body'); if (bd) bd.innerHTML = fnfBody(); return; }   // Pass 330
   if (t.dataset.fnfsrc) { FNF.src = t.dataset.fnfsrc; pills(); return fnfLoad(false); }
   if (t.dataset.fnftag) { const k = t.dataset.fnftag, i = FNF.tags.indexOf(k); if (i >= 0) FNF.tags.splice(i, 1); else FNF.tags.push(k); pills(); return fnfLoad(false); }
   if (t.hasAttribute('data-fnfclear')) { FNF.src = 'all'; FNF.tags = []; FNF.q = ''; const q = document.getElementById('fnf-q'); if (q) q.value = ''; pills(); return fnfLoad(false); }
@@ -17539,6 +17541,70 @@ function fpkDealCard(d) {   // Pass 314 (Dec 11, 2026, Raj): merchant-first. Onl
       <p class="fdp-meta">${by}</p></div>
     <div class="fdp-side"><span class="num fdp-mi">${d.mi < 0.1 ? '<0.1' : d.mi.toFixed(1)} mi</span><button type="button" class="fdp-btn" data-rdmenu="${esc(d.id)}">Menu</button><a class="sp-go" href="${esc(maps)}" target="_blank" rel="noopener" data-spstop aria-label="Directions to ${esc(d.restaurant)}"><span class="sp-go-s">Go</span><span class="sp-go-l">Directions</span></a></div></article>`;
 }
+// ===== Pass 330 (Dec 11, 2026, Raj): Food & Nightlife venue deal cards =====
+// In-venue specials are grouped per venue: a docked header band (monogram badge, name, kind, address + distance), the
+// venue's own photo when a source supplied one (an Instagram post; never stock), and a docked coupon stack showing EVERY
+// active offer on the outside of the card, each with its source tag and, when the source text states a code, the code
+// with one-click Copy. Grounding: codes are only ones written in the source text (never generated); there is no logo or
+// description field in the data, so neither is invented. Expiry: a deal shows only while active !== false and, when it
+// has a valid_until date, until the end of that day; a 30-second tick re-checks and removes offers that pass.
+const FNV_STOP = new Set(['in', 'at', 'on', 'the', 'for', 'and', 'or', 'online', 'store', 'app', 'when', 'to', 'is', 'will', 'below', 'above', 'here', 'from', 'with', 'required', 'valid']);
+function fnvCode(d) {   // a code only if the source text itself states one ("use code WAFFLE", "promo code MASON")
+  const M = d.metadata || {}, txt = [M.verbatim && M.quote ? M.quote : '', d.details, d.how, d.terms].filter(Boolean).join(' ');
+  const m = txt.match(/\b(?:promo|coupon|discount|offer)?\s*code\s*[:\-–]?\s*["“'‘]?([A-Za-z0-9][A-Za-z0-9&_\-]{2,23})["”'’]?/i);
+  if (!m) return '';
+  const c = m[1].replace(/[.,;]+$/, ''); if (FNV_STOP.has(c.toLowerCase()) || !/[A-Z0-9]/.test(c)) return '';
+  return c;
+}
+const fnvEnd = d => d.valid_until ? Date.parse(d.valid_until + 'T23:59:59') : Infinity;   // valid through the end of that day
+const fnvLive = (d, now) => d.active !== false && fnvEnd(d) > now;
+function fnvPlatform(d) { return d.kind === 'instagram' ? { k: 'instagram', t: 'Instagram' } : /google/i.test(d.source_name || '') ? { k: 'google', t: 'Google' } : { k: 'web', t: 'Web page' }; }
+function fnvVenues(L, now) {   // group deals into venues, prune expired/inactive offers, drop venues left with none
+  const by = new Map();
+  (L || []).forEach(d => { if (!fnvLive(d, now)) return;
+    const name = String(d.restaurant || '').replace(/\s*\([^)]*\)\s*$/, '').trim() || 'Venue';
+    const k = name.toLowerCase() + '|' + (typeof d.lat === 'number' ? d.lat.toFixed(3) + ',' + d.lon.toFixed(3) : String(d.address || '').toLowerCase());
+    let v = by.get(k); if (!v) { v = { id: k, name, full: d.restaurant, address: d.address || '', mi: d.mi, cats: [], deals: [], img: '', imgAlt: '', first: d }; by.set(k, v); }
+    v.mi = Math.min(v.mi == null ? Infinity : v.mi, d.mi == null ? Infinity : d.mi);
+    (d.cats || []).forEach(c => { if (v.cats.indexOf(c) < 0) v.cats.push(c); });
+    if (!v.img && d.kind === 'instagram' && /^https:\/\//.test(d.thumb || '')) { v.img = d.thumb; v.imgAlt = 'Photo from @' + String(d.ig_handle || '').replace(/[^\w.]/g, '') + '’s Instagram post'; }
+    const code = fnvCode(d);
+    if (!v.deals.some(x => x.title === d.title && x.code === code)) v.deals.push({ id: d.id, d, code, title: d.title || (d.kind === 'instagram' ? 'Offer in their Instagram post' : 'Student discount'), plat: fnvPlatform(d), times: fpkTimeTags(d), end: fnvEnd(d) });
+  });
+  const out = [...by.values()].filter(v => v.deals.length);
+  out.forEach(v => v.deals.sort((a, b) => (b.code ? 1 : 0) - (a.code ? 1 : 0) || a.end - b.end));
+  return out.sort((a, b) => (a.mi || 0) - (b.mi || 0));
+}
+const fnvNight = v => v.cats.some(c => /bar|night|club|lounge|brew|pub/i.test(c)) || v.deals.some(x => /happy hour|cocktail|beer|wine|drinks?\b/i.test(x.title));
+function fnvMono(n) { const w = String(n).replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).filter(Boolean); return ((w[0] || '?')[0] + (w[1] ? w[1][0] : (w[0] || '')[1] || '')).toUpperCase(); }
+function fnvCard(v) {
+  const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v.full + ' ' + (v.address || ''));
+  const kind = fnvNight(v) ? 'Nightlife' : 'Food', addr = String(v.address || '').split(',').slice(0, 2).join(',');
+  const row = x => { const src = typeof safeUrl === 'function' ? safeUrl(x.d.source_url || x.d.url) : '';
+    const exp = isFinite(x.end) ? new Date(x.end).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+    return `<li class="fnv-c${x.code ? ' has-code' : ''}"><div class="fnv-ct"><b>${esc(x.title)}</b><span class="fnv-cm">${src ? `<a class="fnv-src fnv-${x.plat.k}" href="${esc(src)}" target="_blank" rel="noopener" data-spstop>${esc(x.plat.t)}</a>` : `<span class="fnv-src fnv-${x.plat.k}">${esc(x.plat.t)}</span>`}${x.times.slice(0, 2).map(t => `<span>${esc(t)}</span>`).join('')}${exp ? `<span class="num">until ${esc(exp)}</span>` : ''}</span></div>
+      ${x.code ? `<div class="fnv-code"><code class="num">${esc(x.code)}</code><button type="button" class="fnv-copy" data-fnvcopy="${esc(x.code)}" aria-label="Copy code ${esc(x.code)}">Copy</button></div>` : `<span class="fnv-show">Show at venue</span>`}</li>`; };
+  return `<article class="fnv" aria-label="${esc(v.name)}: ${v.deals.length} offer${v.deals.length === 1 ? '' : 's'}">
+    <header class="fnv-h"><span class="fnv-badge" aria-hidden="true">${esc(fnvMono(v.name))}</span><div class="fnv-ht"><h3>${esc(v.name)}</h3><p><span>${kind}</span>${addr ? `<span>${esc(addr)}</span>` : ''}${v.mi != null && isFinite(v.mi) ? `<span class="num">${v.mi < 0.1 ? '<0.1' : v.mi.toFixed(1)} mi</span>` : ''}</p></div></header>
+    ${v.img ? `<div class="fnv-media"><img src="${esc(v.img)}" alt="${esc(v.imgAlt)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>` : ''}
+    <ul class="fnv-cs" aria-label="Active offers">${v.deals.map(row).join('')}</ul>
+    <footer class="fnv-f"><button type="button" class="fdp-btn" data-rdmenu="${esc(v.first.id)}">Menu</button><a class="sp-go" href="${esc(maps)}" target="_blank" rel="noopener" data-spstop aria-label="Directions to ${esc(v.name)}"><span class="sp-go-s">Go</span><span class="sp-go-l">Directions</span></a></footer></article>`;
+}
+document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-fnvcopy]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const c = b.dataset.fnvcopy; let ok = false; try { await navigator.clipboard.writeText(c); ok = true; } catch (x) {}
+  b.textContent = ok ? 'Copied' : 'Select'; b.classList.toggle('on', ok); if (!ok) { const r = document.createRange(), el = b.previousElementSibling; if (el) { r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } }
+  clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('on'); }, 1600); }, true);
+setInterval(() => {   // live expiry: re-render when an offer on screen passes its end
+  try { if (SP.tab !== 'food' || !document.querySelector('.fnv')) return; const now = Date.now();
+    if ((RD.items || []).some(d => fnvEnd(d) <= now && fnvEnd(d) > now - 31e3)) { const b = document.getElementById('fnf-body'); if (b && FNF.src === 'deals') b.innerHTML = fnfBody(); else spRefresh(); } } catch (x) {}
+}, 30e3);
+function fnvDealsBody() {
+  let N = { near: [], far: null }; try { rdLoad(); N = rdNear(); } catch (x) {}
+  if (!RD.items) { fnvWait(); return '<p class="fdp-empty" role="status">Loading deals…</p>'; }
+  const V = fnvVenues(N.near.filter(d => d.kind !== 'partner'), Date.now());
+  return V.length ? `<div class="fnv-grid">${V.map(fnvCard).join('')}</div>` : `<div class="sp-emptyst"><b>No active deals near you</b><p>Offers leave this list as soon as they expire.</p></div>`;
+}
+function fnvWait() { if (fnvWait.t) return; fnvWait.t = setInterval(() => { if (RD.items || RD.err) { clearInterval(fnvWait.t); fnvWait.t = 0; const b = document.getElementById('fnf-body'); if (b && FNF.src === 'deals') b.innerHTML = fnfBody(); } }, 500); }
 function fpkPerksView(c) {   // Pass 76: partner deals (claim in app) first, then in-venue specials; one filter for both
   let N = { near: [], far: null }; try { rdLoad(); N = rdNear(); } catch (x) {}
   try { fpcLoad(); } catch (x) {}
@@ -17547,7 +17613,7 @@ function fpkPerksView(c) {   // Pass 76: partner deals (claim in app) first, the
   const pSec = f === 'venue' ? '' : `<h2 class="sp-sech sec-deal">${spSvg('ticket', 15)}Caravan partner deals <span class="num">${P.length}</span><em>Claim in app</em></h2>`
     + (P.length ? P.map(fpkPartnerCard).join('') : '<p class="fdp-empty">No Caravan partner deals near you yet. Partners are added as restaurants join.</p>');
   const vSec = f === 'partner' ? '' : `<h2 class="sp-sech sec-deal">${spSvg(SPI.tag, 15)}In-venue specials <span class="num">${V.length}</span><em>Show at the venue</em></h2>`
-    + (V.length ? V.map(fpkDealCard).join('') : RD.busy || !RD.items ? '<p class="fdp-empty">Loading discounts…</p>'
+    + (V.length ? `<div class="fnv-grid">${fnvVenues(V, Date.now()).map(fnvCard).join('')}</div>` : RD.busy || !RD.items ? '<p class="fdp-empty">Loading discounts…</p>'
       : `<p class="fdp-empty">No verified discounts within 15 miles yet${N.far ? ` (nearest: ${N.far.toFixed(0)} mi)` : ''}.</p>`);
   return schScopeBar(all.length) + (P.length ? '' : fpkCallout(c)) + seg + pSec + vSec;
 }
