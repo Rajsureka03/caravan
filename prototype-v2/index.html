@@ -18907,6 +18907,16 @@ html.sp-on .sp-inbox:not(#_a):not(#_b):not(#_c) #mdock .mdw-go { margin-top: 12p
   html.sp-on .sp-inbox-h:not(#_a):not(#_b):not(#_c) .sp-newmsg { grid-column: 2; grid-row: 1; margin: 0 !important; height: 40px !important; padding: 0 16px !important; border-radius: 9999px !important; }
 }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-profile-convert.css */
+/* Pass 354 (Dec 12, 2026, Raj): Profile. A profile-strength meter with one "Finish profile" action; zero counts hidden. */
+html.sp-on .sp-prof .pf-meter { display: grid; grid-template-columns: 1fr auto; gap: 10px 14px; align-items: center; padding: 14px 16px; margin: 0 0 14px; border-radius: 16px; background: var(--sp-card, #fff); border: 1px solid var(--sp-line, rgba(0,0,0,.08)); }
+html.sp-on .sp-prof .pf-meter-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+html.sp-on .sp-prof .pf-meter-t b { font-size: var(--fs-body); font-weight: 600; }
+html.sp-on .sp-prof .pf-meter-t span { font-size: var(--fs-caption); opacity: .72; }
+html.sp-on .sp-prof .pf-meter-bar { grid-column: 1 / -1; grid-row: 2; height: 6px; border-radius: 9999px; background: rgba(127,127,127,.18); overflow: hidden; }
+html.sp-on .sp-prof .pf-meter-bar i { display: block; height: 100%; border-radius: inherit; background: var(--sp-acc, #E9B949); }
+html.sp-on .sp-prof:not(#_a):not(#_b) .pf-meter-go { grid-column: 2; grid-row: 1; height: 36px; padding: 0 16px; border-radius: 9999px !important; border: 0; background: var(--sp-ink, #111) !important; color: var(--sp-on-ink, #fff) !important; font-size: var(--fs-caption) !important; font-weight: 600; cursor: pointer; white-space: nowrap; }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -22905,7 +22915,8 @@ const TAGGED_SAMPLES = [
   { id: 'tg2', by: 'Mateo G.', day: 9, prompt: 'Food here', lm: 'chichen', likes: 27, ev: { t: 'Taco night on Buford Hwy' }, with: [], cap: 'Took the new crew for al pastor. Verdict: the green salsa wins.' },
   { id: 'tg3', by: 'Rana H.', day: 15, prompt: 'New friends', lm: 'baalbek', likes: 18, ev: { t: 'Dabke for beginners' }, with: ['Linh T.'], cap: 'First dabke class. Two left feet, zero regrets.' }
 ];
-const jTagged = () => { const hid = store.get('untag', {}); return TAGGED_SAMPLES.filter(t => !hid[t.id]).map(t => Object.assign({ sample: true, tagged: true, o: (PEOPLE.find(p => p.n === t.by) || {}).o, city: 'Atlanta' }, t)); };
+const jTagged = () => { if (SITE()) return [];   // Pass 354: sample tags never show on the live site as if real people tagged you
+  const hid = store.get('untag', {}); return TAGGED_SAMPLES.filter(t => !hid[t.id]).map(t => Object.assign({ sample: true, tagged: true, o: (PEOPLE.find(p => p.n === t.by) || {}).o, city: 'Atlanta' }, t)); };
 const jFind = id => myJournal().find(e => e.id === id) || jTagged().find(e => e.id === id);
 const REEL_SAMPLES = [
   { id: 's1', by: 'Ananya R.', day: 12, prompt: 'First week', lm: 'taj', likes: 842, cap: 'Opened my first US bank account, got lost on the train twice, and found chai that almost tastes like home.' },
@@ -33272,6 +33283,8 @@ function spMessagesView() {   // desktop: list + thread side by side; phones: th
       <button type="button" class="sp-cta sp-newmsg" data-lvnew>${spSvg(SPI.plus, 15)}New message</button></header>
     <div class="sp-inbox-pane">${box}</div></div>`;
 }
+document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-pfnext]'); if (!g) return; e.preventDefault();   // Pass 354: open the first empty detail row
+  const v = document.querySelector('.pf-rows .pf-row-v.empty'); const r = v && v.closest('.pf-row'); if (r) { r.scrollIntoView({ block: 'center', behavior: 'smooth' }); r.click(); } });
 document.addEventListener('click', async e => {
   const t = e.target.closest && e.target.closest('[data-lvnew],[data-lvto],[data-mdwfull],[data-msgtoggle]'); if (!t) return;
   if (t.hasAttribute('data-msgtoggle') && SPX() && SP.tab === 'messages') { e.preventDefault(); e.stopImmediatePropagation(); if (S.panelThread && matchMedia('(max-width: 767px)').matches) { S.panelThread = false; msgRerender(null); } const h = document.querySelector('.mdw-list'); if (h) h.scrollTop = 0; return; }
@@ -34251,7 +34264,8 @@ function pfLayout() {
   const badges = id.querySelector('.pf-badges');
   const tier = $('.pp-tier-bronze, [class*="pp-tier-"]'); if (tier) { const b = document.createElement('span'); b.className = 'pf-badge tier'; b.textContent = tier.textContent.trim(); badges.appendChild(b); }
   try { const vb = msgiHeroBadge(); if (vb) badges.insertAdjacentHTML('beforeend', vb); } catch (x) {}   // Pass 167
-  const quick = $('nav.mquick'); if (quick) { quick.className = 'pf-counts'; quick.setAttribute('aria-label', 'Your activity'); badges.appendChild(quick); }
+  const quick = $('nav.mquick'); if (quick) { quick.querySelectorAll('a').forEach(a => { const b = a.querySelector('b'); if (b && b.textContent.trim() === '0') a.remove(); });   // Pass 354: no row of zeros
+    if (!quick.querySelector('a')) quick.remove(); else { quick.className = 'pf-counts'; quick.setAttribute('aria-label', 'Your activity'); badges.appendChild(quick); } }
   hero.append(av, id);
   // ---- tab bar ----
   const tabs = document.createElement('div'); tabs.className = 'pf-tabs'; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Profile and settings');
@@ -34264,7 +34278,10 @@ function pfLayout() {
   const form = $('#prof-form'), A2 = S.account || {}, ph = (() => { try { return msgiSavedPhone(); } catch (x) { return ''; } })();
   const row = (attrs, ic, label, val, empty) => `<button type="button" class="pf-row" ${attrs}><span class="pf-row-ic" aria-hidden="true">${spSvg(ic, 18)}</span><span class="pf-row-m"><span class="pf-row-l">${label}</span><span class="pf-row-v${val ? '' : ' empty'}">${esc(val || empty)}</span></span><span class="pf-row-chev" aria-hidden="true">${spSvg('chevron-right', 16)}</span></button>`;
   const rows = document.createElement('div'); rows.className = 'pf-rows';
-  rows.innerHTML = `<div class="pf-grp" role="group" aria-label="Your details">${row('data-pfedit="pf-name"', 'user', 'Name', A2.name, 'Add your name')}${row('data-pfedit="pf-about"', 'info', 'About', A2.about, 'Add a few words about you')}${row('data-pfedit="pf-langs"', 'languages', 'Languages', (A2.langs || []).join(', '), 'Add the languages you speak')}${row('data-pfphone', 'smartphone', 'Phone number', ph, 'Add your number')}</div>`;
+  const pfDone = [A2.name, A2.about, (A2.langs || []).length ? 1 : '', ph].filter(Boolean).length;   // Pass 354: profile strength, from the four detail rows
+  const pfMiss = [[A2.about, 'an about line'], [(A2.langs || []).length, 'your languages'], [ph, 'your number']].filter(x => !x[0]).map(x => x[1]);
+  const pfMeter = pfDone < 4 ? `<div class="pf-meter" role="group" aria-label="Profile strength"><div class="pf-meter-t"><b>Your profile is ${pfDone * 25}% done</b><span>People see it before they say hi. Add ${esc(pfMiss.slice(0, 2).join(' and ') || 'your name')}.</span></div><div class="pf-meter-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pfDone * 25}"><i style="width:${pfDone * 25}%"></i></div><button type="button" class="pf-meter-go" data-pfnext>Finish profile</button></div>` : '';
+  rows.innerHTML = `${pfMeter}<div class="pf-grp" role="group" aria-label="Your details">${row('data-pfedit="pf-name"', 'user', 'Name', A2.name, 'Add your name')}${row('data-pfedit="pf-about"', 'info', 'About', A2.about, 'Add a few words about you')}${row('data-pfedit="pf-langs"', 'languages', 'Languages', (A2.langs || []).join(', '), 'Add the languages you speak')}${row('data-pfphone', 'smartphone', 'Phone number', ph, 'Add your number')}</div>`;
   pProf.appendChild(rows);
   if (form) { form.hidden = true; form.classList.add('pf-editform'); const acts = form.querySelector('.prof-acts'); if (acts && !acts.querySelector('[data-pfeditx]')) acts.insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost" data-pfeditx>Cancel</button>'); pProf.appendChild(form); }
   const reach = document.createElement('div'); reach.className = 'pf-reach'; reach.setAttribute('aria-label', 'Phone and invites'); reach.setAttribute('role', 'group');
@@ -41467,7 +41484,7 @@ async function agLearnLoad(force) {
   catch (x) { AGL.err = 'Couldn’t load this right now.'; }
   agLearnPaint();
 }
-function agLearnPaint() { const b = document.getElementById('agl-body'); if (b) b.innerHTML = agLearnBody(); }
+function agLearnPaint() { const b = document.getElementById('agl-body'); if (b) b.innerHTML = agLearnBody(); const sec = document.getElementById('agl-sec'); if (sec) sec.hidden = !!(AGL.err && !AGL.prof); }   // Pass 354: no error card at the top of Settings
 document.addEventListener('change', async e => { const t = e.target; if (!t || !t.id || !/^agl-/.test(t.id)) return;
   const map = { 'agl-pause': ['learning_paused', t.checked], 'agl-mute': ['nudges_muted', t.checked], 'agl-npd': ['max_nudges_per_day', +t.value], 'agl-cap': ['linkedin_daily_cap', +t.value] }, m = map[t.id]; if (!m) return;
   const msg = document.getElementById('agl-msg');
