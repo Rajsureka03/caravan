@@ -8973,7 +8973,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.g
 // Drawer form on <body>. Listings are saved in this browser for the prototype and wait for a Caravan team check
 // before anyone else sees them (same moderation as student events). Caravan never handles payments.
 const LCATS = [['furniture', 'Furniture', 'box'], ['kitchen', 'Kitchen', 'pot'], ['bedding', 'Bed & bedding', 'bed'], ['clothes', 'Clothes & winter gear', 'coat'],
-  ['bikes', 'Bikes & getting around', 'bike'], ['electronics', 'Electronics', 'box'], ['books', 'Books & study', 'box'], ['other', 'Something else', 'box']];
+  ['bikes', 'Bikes & getting around', 'bike'], ['electronics', 'Computers & tech', 'box'], ['books', 'Textbooks & study', 'box'], ['food', 'Food', 'box'], ['housing', 'Apartments & housing', 'box'], ['other', 'Something else', 'box']];   // Pass 368: + Food, Apartments & housing
 const LCOND = ['New', 'Like new', 'Good', 'Fair'];
 const LKIND = [['single', 'One item'], ['move-in', 'Move-in bundle'], ['move-out', 'Move-out bundle']];
 const LST = { draft: null, editId: null, opener: null };
@@ -15019,13 +15019,17 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 document.addEventListener('keydown', e => { const t = e.target; if (!t || !t.classList || !t.classList.contains('mk-track') || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
   e.preventDefault(); t.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * Math.max(240, t.clientWidth * 0.85), behavior: 'smooth' }); });
 function spItemCard(it, i) {   // Pass 158: Feed card shell
+  if (it.draft) { const ph0 = spPhoto(it);   // Pass 368: a draft on this device
+    return fcCard({ cls: 'fc-mk fc-draft', attrs: `data-mkdropen="${esc(it.did)}" tabindex="0" role="button" aria-label="Draft: ${esc(it.t || 'Untitled')}. Finish listing"`, av: gAv('You'), title: esc(it.t || 'Untitled draft'), sub: 'Draft · only you can see it',
+      side: mkModeOf(it) === 'swap' ? 'Swap' : it.free ? 'Free' : it.p ? '$' + esc(String(it.p)) : '', body: esc(spItemDesc(it)), media: ph0 ? { img: esc(ph0), label: '' } : null, mediaHtml: ph0 ? '' : '<span class="fc-media fc-nophoto" data-missing="image"><span>No photo yet</span></span>',
+      pills: [{ t: 'Draft', k: 'st' }, esc(spCatName(it))], acts: `<button type="button" class="fc-btn pri" data-mkdropen="${esc(it.did)}">Finish listing</button><button type="button" class="fc-btn" data-mkdrdel="${esc(it.did)}">Delete draft</button>` }); }
   const ph = spPhoto(it), mine = spMineItem(it), cat = spCatName(it); let a = null; try { a = lpOf(it); } catch (x) {}
   const body = (a && a.tagline) || spItemDesc(it);
   return fcCard({ cls: 'fc-mk', attrs: `data-spopen="item:${i}" tabindex="0" aria-label="${esc(it.t)}, ${it.free ? 'free' : '$' + it.p}"`,
     av: gAv(mine ? 'You' : it.by || 'Seller'), title: esc(it.t) + (it.sample ? ' <span class="spf-sample">Sample</span>' : ''), sub: esc(mine ? 'Your listing' : (it.by || 'Seller') + ' · Pay in person'),
-    side: (it.free ? 'Free' : '$' + esc(String(it.p))) + (it.was ? ` <s>$${esc(String(it.was))}</s>` : ''),
+    side: (mkModeOf(it) === 'swap' ? 'Swap' : it.free ? 'Free' : '$' + esc(String(it.p))) + (it.was ? ` <s>$${esc(String(it.was))}</s>` : ''),
     body: body ? esc(body) : '',
-    media: ph ? { img: esc(ph), label: '' } : null, mediaHtml: ph ? '' : '<span class="fc-media fc-nophoto" data-missing="image"><span>No photo from the seller yet</span></span>',
+    media: ph ? { img: esc(ph), label: (it.photos || []).length > 1 ? (it.photos || []).length + ' photos' : '' } : null, mediaHtml: ph ? '' : '<span class="fc-media fc-nophoto" data-missing="image"><span>No photo from the seller yet</span></span>',
     pills: [it.cond ? esc(it.cond) : '', esc(cat), it.area ? esc(it.area) : 'Near campus', (() => { const t = Date.parse(it.created || it.created_at || '') || 0, g = t ? spAgo(t) : ''; return g ? 'Listed ' + (g === 'now' ? 'just now' : /\d[mhd]$/.test(g) ? g + ' ago' : g) : ''; })(), mine ? { t: it.status === 'pending' ? 'In review' : it.status === 'changes' ? 'Needs changes' : 'Your listing', k: 'st' } : ''],
     acts: mksBar(it) + (mine ? '' : `<button type="button" class="fc-btn pri" data-spmsg="${i}">Message</button>`), extra: (nfWhy(it) || '') + mksThread(it) });
 }
@@ -15451,7 +15455,9 @@ function spMarketView() {
   if (!MKV_IN) { let u = ''; try { u = new URLSearchParams(location.search).get('mk') || ''; } catch (x) {} mkvSet(u === 'mine' ? 'mine' : 'all'); }   // fresh entry: All active listings
   MKV_IN = true;
   if (SITE() && lvOn() && mkUid() && ULS.dirty && !ULS.busy) setTimeout(ulsLoad, 0);   // so My listings has its count ready
-  const all = spItems(), active = all.filter(it => it.status !== 'sold' && it.status !== 'removed'), B = spMkFilter(active), L = nfApply('market', B), mine = mkvMineParts(all);
+  const all = spItems(), drafts = mkDraftItems(), active = all.filter(it => it.status !== 'sold' && it.status !== 'removed').concat(drafts), B = spMkFilter(active), mine = mkvMineParts(all);   // Pass 368: drafts only show under the Draft filter
+  let L = nfApply('market', B); if (nfSel1(nfV('market'), 'status').indexOf('draft') < 0) L = L.filter(x => !x.draft);
+  const myDr = spMkFilter(drafts); mine.n += myDr.length;
   const CB = cbParts('market', SP.mkView === 'mine' ? mine.live : B);   // Pass 109: compact bar
   const isMine = SP.mkView === 'mine';
   const head = `${spH1()}${mkvToggle(L.length, (ULS.busy && ULS.items === null) ? null : mine.n)}${cbBar({ p: 'market', k: 'mq', pills: CB.pills, panel: CB.panel, act: CB.act, n: CB.n, menu: true, pillsOut: true, count: isMine ? mine.n : L.length,
@@ -15463,9 +15469,10 @@ function spMarketView() {
   const loading = ULS.busy && ULS.items === null && !mine.live.length;
   const sec = (h, n, body) => n ? `<section class="mkv-sec" aria-labelledby="mkv-h-${h[0]}"><h2 class="mkv-h" id="mkv-h-${h[0]}">${esc(h)} <span class="num">${n}</span></h2>${body}</section>` : '';
   const liveSec = sec('Live on the Market', mine.live.length, `<div class="sp-rows sp-rows-mk">${mine.live.map(it => spItemCard(it, all.indexOf(it))).join('')}</div>`);
-  const none = !loading && !liveSec && !others;
+  const drSec = sec('Drafts', myDr.length, `<div class="sp-rows sp-rows-mk">${myDr.map(it => spItemCard(it, -1)).join('')}</div>`);   // Pass 368
+  const none = !loading && !liveSec && !others && !drSec;
   return `<div class="sp-view mkv-mine">${head}
-    <div class="sp-scroll">${loading ? '<div class="sp-rows sp-rows-mk mkv-skel" aria-hidden="true"><i></i><i></i><i></i></div><p class="sr" role="status">Loading your listings…</p>' : ''}${liveSec}${others}
+    <div class="sp-scroll">${loading ? '<div class="sp-rows sp-rows-mk mkv-skel" aria-hidden="true"><i></i><i></i><i></i></div><p class="sr" role="status">Loading your listings…</p>' : ''}${liveSec}${drSec}${others}
     ${none ? `<div class="mkv-none"><b>${SP.mq ? 'None of your listings match “' + esc(SP.mq) + '”' : 'You haven’t listed anything yet'}</b><p>${!lvOn() ? 'Sign in to see listings you post from any device. ' : ''}${SP.mq ? 'Try another search.' : 'Sell or give away something in one line, and it shows up here.'}</p>
       <div class="mkv-none-a">${SP.mq ? '' : `<button type="button" class="sp-cta" data-spmpost="sell">${spSvg(SPI.plus, 15)}Sell something</button>`}<button type="button" class="sp-sec" data-mkv="all">Back to all listings</button></div></div>` : ''}</div></div>`;
 }
@@ -17413,6 +17420,7 @@ const nfPriceN = x => x.free ? 0 : +x.p || 0;
 function nfInRange(x, v) { const r = (v && v.range) || {}, t = nfEvT(x); if (isNaN(t)) return false;
   if (r.from && t < new Date(r.from + 'T00:00:00').getTime()) return false; if (r.to && t > new Date(r.to + 'T23:59:59').getTime()) return false; return true; }
 function nfMkCat(x) { const c = String(x.cat || '').toLowerCase(), t = nfTxt(x);
+  if (c === 'food') return 'food'; if (c === 'housing' || c === 'sublease') return 'housing'; if (c === 'books') return 'books'; if (c === 'electronics') return 'elec';   // Pass 368: the seller's category wins
   if (/\b(ticket|tickets|pass|passes|admission|season pass|game day)\b/.test(t)) return 'tickets';
   if (/\b(laptop|macbook|ipad|tablet|iphone|phone|monitor|keyboard|mouse|headphones?|earbuds|airpods|speaker|tv|camera|console|ps5|xbox|switch|charger|printer|calculator|electronics?)\b/.test(t)) return 'elec';
   if (/\b(textbooks?|books?|notes|study guide|novel)\b/.test(t)) return 'books';
@@ -17444,9 +17452,12 @@ const NF_SUB = {
     ['fmt', 'Format', [['inperson', 'In-person only', x => x.online === false]], 'many']],
   market: [
     ['listed', 'Listed', [['today', 'Today', nfAgeIn(1)], ['3d', 'Past 3 days', nfAgeIn(3)], ['7d', 'Past 7 days', nfAgeIn(7)], ['30d', 'Past 30 days', nfAgeIn(30)]], 'one'],
-    ['cat', 'Category', [['elec', 'Electronics & gear'], ['home', 'Furniture & home'], ['books', 'Books & study'], ['apparel', 'Apparel & accessories'], ['tickets', 'Tickets & passes'], ['other', 'Other']].map(o => [o[0], o[1], x => nfMkCat(x) === o[0]]), 'many'],
+    ['cat', 'Category', [['food', 'Food'], ['housing', 'Apartments & housing'], ['books', 'Textbooks & study'], ['elec', 'Computers & tech'], ['home', 'Furniture & home'], ['apparel', 'Apparel & accessories'], ['tickets', 'Tickets & passes'], ['other', 'Other']].map(o => [o[0], o[1], x => nfMkCat(x) === o[0]]), 'many'],   // Pass 368
     ['cond', 'Condition', [['new', 'New', /^new$/], ['likenew', 'Like new', /^like new$/], ['good', 'Good', /^good$/], ['fair', 'Fair', /^fair$/]].map(o => [o[0], o[1], x => o[2].test(String(x.cond || '').toLowerCase().trim())]), 'many'],
-    ['deal', 'Price', [['free', 'Free / trade', x => nfPriceN(x) === 0 || nfHas(x, /\b(trade|swap)\b/)]], 'many'],
+    ['deal', 'Listing type & price', [['sale', 'For sale', x => mkModeOf(x) === 'sale'], ['free', 'Free / giveaway', x => mkModeOf(x) === 'free'], ['swap', 'Swap / trade', x => mkModeOf(x) === 'swap']], 'many'],   // Pass 368
+    ['src', 'Photo source', [['google_photos', 'Google Photos', x => mkSrcs(x).indexOf('google_photos') >= 0], ['camera_roll', 'Camera roll', x => mkSrcs(x).indexOf('camera_roll') >= 0]], 'many'],
+    ['scope', 'Seller', [['founder', 'Founder feed', x => mkIsFounder(x)], ['members', 'Onboarded members', x => !mkIsFounder(x)]], 'one'],
+    ['status', 'Status', [['ready', 'Ready', x => mkStatusOf(x) === 'ready'], ['review', 'Needs review', x => mkStatusOf(x) === 'review'], ['draft', 'Draft', x => mkStatusOf(x) === 'draft']], 'many'],
     ['hand', 'Fulfillment', [['pickup', 'Local pickup', x => !/\b(delivery only|ship only|shipping only)\b/i.test(x.desc || '')],
       ['delivery', 'Delivery / shipping', x => x.delivery === true || /\b(deliver\w*|drop[- ]?off|can bring|ship\w*)\b/i.test((x.t || '') + ' ' + (x.desc || '')) && !/\bpickup only\b/i.test(x.desc || '')],
       ['photo', 'Has photos', x => !!(x.ph || x.img || x.photo || (Array.isArray(x.photos) && x.photos.length))]], 'many']],
@@ -17485,7 +17496,7 @@ const nfActive = p => { const v = nfV(p); return v.fy || v.t.length > 0 || nfSub
 })();
 function nfUrl() {
   let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
-  ['tab', 'forYou', 'tags', 'match', 'sort', 'when', 'cost', 'where', 'price', 'cond', 'hand', 'kind', 'diet', 'cat', 'access', 'fmt', 'listed', 'deal', 'cui', 'venue', 'extra', 'from', 'to', 'pmin', 'pmax'].forEach(k => q.delete(k));
+  ['tab', 'forYou', 'tags', 'match', 'sort', 'when', 'cost', 'where', 'price', 'cond', 'hand', 'kind', 'diet', 'cat', 'access', 'fmt', 'listed', 'deal', 'src', 'scope', 'status', 'cui', 'venue', 'extra', 'from', 'to', 'pmin', 'pmax'].forEach(k => q.delete(k));
   const p = SP.tab; if (NF_PAGES[p] && nfActive(p)) { const v = nfV(p);
     q.set('tab', p); if (v.fy) q.set('forYou', 'true'); if (v.t.length) q.set('tags', v.t.join(',')); if (v.all && v.t.length > 1) q.set('match', 'all'); if (v.sort !== 'rel') q.set('sort', v.sort);
     NF_SUB[p].forEach(f => { const x = nfSel1(v, f[0]); if (x.length) q.set(f[0], x.join(',')); });
@@ -18071,13 +18082,149 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 // Sell opens a form (photo, title, price or free, category, condition, description). Signed-in members submit it to
 // Supabase (submit_listing → "pending"); the seller sees "In review" until the Caravan team approves it, then everyone
 // sees it. Signed out, the listing is kept on this device and the member is asked to sign in to share it.
+// ===== Pass 368 (Dec 12, 2026, Raj): dual-source Marketplace — Google Photos or camera roll, category schemas, multi-facet filters =====
+// Spec: the Claude Doc "Caravan Marketplace — dual-source feed and filters". At launch the founder's own listings are the
+// Founder feed (source_mode "bootstrap_owner", MK_FOUNDERS). Every member adds photos from Google Photos (Picker API: only the
+// photos they pick, never their library) or their camera roll, or both, up to MK_MAXPH per listing. Every photo is redrawn on a
+// canvas before upload (photoPrep), so EXIF, GPS and camera data never leave the device. Screenshots are skipped, blurry photos
+// are flagged, and every shared listing still goes through the Caravan team's review queue before anyone else sees it.
+const MK_FOUNDERS = ['e2fe2d45-7d92-4a99-81b3-0de8bffefa41'];   // the founder's public member id (no secret)
+const MK_SRC = { google_photos: 'Google Photos', camera_roll: 'Camera roll' };
+const MK_MODES = [['sale', 'For sale'], ['free', 'Free'], ['swap', 'Swap']];
+const MK_MAXPH = 6;
+const mkSchemaKey = cat => cat === 'food' ? 'food' : cat === 'housing' || cat === 'sublease' ? 'apartment' : cat === 'books' ? 'textbook' : cat === 'electronics' ? 'tech' : 'generic';
+// field: [key, label, type (text|date|select|check), required, placeholder, options]
+const MK_SCHEMA = {
+  food: { cond: false, price: 'Price', fields: [['made', 'Made or bought on', 'date', true], ['allergens', 'Ingredients and allergens', 'text', true, 'e.g. contains peanuts · vegetarian'], ['window', 'Pickup window', 'text', true, 'e.g. today 5–8 pm']] },
+  apartment: { cond: false, price: 'Rent per month', fields: [['movein', 'Move-in date', 'date', true], ['beds', 'Bedrooms', 'select', true, '', ['Studio', '1', '2', '3', '4+']], ['lease', 'Lease ends', 'date', false], ['furnished', 'Furnished', 'check', false]] },
+  textbook: { cond: true, price: 'Price', fields: [['course', 'Course code', 'text', false, 'e.g. CS 1331'], ['isbn', 'ISBN', 'text', false, '10 or 13 digits'], ['edition', 'Edition', 'text', false, 'e.g. 5th']] },
+  tech: { cond: true, price: 'Price', fields: [['model', 'Brand and model', 'text', true, 'e.g. MacBook Air M2'], ['specs', 'Key specs', 'text', false, 'e.g. 16 GB RAM · 512 GB'], ['charger', 'Charger included', 'check', false]] },
+  generic: { cond: true, price: 'Price', fields: [] } };
+const MK_ALLF = [...new Map(Object.values(MK_SCHEMA).flatMap(s => s.fields).map(f => [f[0], f])).values()];
+const mkModeOf = x => x.mode === 'swap' || x.mode === 'free' || x.mode === 'sale' ? x.mode : x.free || +x.p === 0 ? 'free' : 'sale';
+const mkSrcs = x => Array.isArray(x.srcs) ? x.srcs : [];
+const mkIsFounder = x => { const id = x.sellerId || (x.draft || !x.remote ? mkUid() : null); return !!id && MK_FOUNDERS.indexOf(id) >= 0; };
+const mkStatusOf = x => x.draft ? 'draft' : x.status === 'pending' || x.status === 'changes' ? 'review' : 'ready';
+const mkPhotoCount = () => ((SP.drw && SP.drw.p && SP.drw.p.photos) || []).length;
+// ---- drafts: kept on this device only (store "mkDrafts"), reopened from My listings or the Draft filter ----
+const mkDrafts = () => { const L = store.get('mkDrafts', []); return Array.isArray(L) ? L : []; };
+function mkDraftItems() {
+  return mkDrafts().map(dr => { const p = dr.p || {}, sk = mkSchemaKey(p.cat), mode = sk === 'apartment' ? 'sale' : p.mode || 'sale', price = mode === 'sale' ? +String(p.p || '').replace(/[$,\s]/g, '') || 0 : 0;
+    return { draft: true, did: dr.id, id: 'dr:' + dr.id, t: String(p.t || '').trim(), p: price, free: mode === 'free', mode, cat: p.cat || 'other', cond: p.cond || '', desc: String(p.desc || ''), area: String(p.area || ''),
+      photos: (p.photos || []).map(f => f.url).filter(Boolean), srcs: [...new Set((p.photos || []).map(f => f.src).filter(Boolean))], fx: p.fx || {}, by: 'You', created: new Date(dr.at || Date.now()).toISOString(), status: 'draft' }; });
+}
+function mkStoreSet(L) { try { store.set('mkDrafts', L); const b = store.get('mkDrafts', null); return Array.isArray(b) && b.length === L.length && (!L[0] || (b[0] && b[0].id === L[0].id && JSON.stringify(b[0]).length === JSON.stringify(L[0]).length)); } catch (x) { return false; } }
+function mkDraftSave(p) {
+  const L = mkDrafts(), id = p.draftId || 'd' + Date.now().toString(36), rec = { id, at: Date.now(), p: Object.assign({}, p, { draftId: id }) }, rest = L.filter(x => x.id !== id);
+  if (mkStoreSet([rec].concat(rest).slice(0, 12))) return { id };
+  rec.p = Object.assign({}, rec.p, { photos: [] }); return mkStoreSet([rec].concat(rest).slice(0, 12)) ? { id, noPhotos: true } : null;
+}
+const mkDraftDel = id => mkStoreSet(mkDrafts().filter(x => x.id !== id));
+// ---- photo curation: skip screenshots, flag blurry / small / dark (photoPrep), group up to MK_MAXPH photos ----
+async function mkHasExif(f) { try { const b = new Uint8Array(await f.slice(0, 131072).arrayBuffer()); for (let i = 0; i < b.length - 5; i++) if (b[i] === 0x45 && b[i + 1] === 0x78 && b[i + 2] === 0x69 && b[i + 3] === 0x66 && b[i + 4] === 0 && b[i + 5] === 0) return true; } catch (x) {} return false; }
+async function mkLooksShot(f, m) {   // a screen capture (or a meme saved from one), not a photo of a thing
+  const name = String((m && m.name) || f.name || '');
+  if (/screen ?shot|screenshot|screen[_ -]?recording|captura de pantalla|bildschirmfoto|capture d.?écran/i.test(name)) return true;
+  if (m && m.src === 'google_photos') return /png/i.test(m.mime || f.type || '') && !m.camera;
+  return /png/i.test(f.type || '') && !(await mkHasExif(f));
+}
+async function mkAddPhotos(files, src, metas) {
+  const d = SP.drw; if (!d || d.k !== 'sell') return; mkRead(); const p = d.p; let shots = 0, bad = 0, over = 0; const add = [];
+  for (let i = 0; i < files.length; i++) {
+    if ((p.photos || []).length + add.length >= MK_MAXPH) { over = files.length - i; break; }
+    const f = files[i], m = metas ? metas[i] : null;
+    try { if (await mkLooksShot(f, m)) { shots++; continue; } const r = await photoPrep(f, 0, 0); add.push({ url: r.url, src, warn: r.warn || '' }); } catch (x) { bad++; }
+  }
+  try { store.set('mkSrc', src); } catch (x) {}
+  if (SP.drw === d) { mkRead(); p.photos = (p.photos || []).concat(add); SP.photo = (p.photos[0] || {}).url || null; spDrw(); }
+  const msg = [shots ? `Skipped ${shots} screenshot${shots === 1 ? '' : 's'}. Buyers need a photo of the item itself.` : '', bad ? `${bad === 1 ? 'One file wasn’t a photo' : bad + ' files weren’t photos'} we can use.` : '',
+    over ? `A listing holds ${MK_MAXPH} photos, so ${over} ${over === 1 ? 'was' : 'were'} left out.` : ''].filter(Boolean).join(' ');
+  if (msg) toast(msg); else if (add.some(a => a.warn === 'blurry')) toast('One photo looks blurry. A sharp photo sells faster.');
+}
+// ---- Google Photos (Picker API through /api/gphotos; the Google token stays in this tab's memory) ----
+const GP = { cfg: null, loading: false, tok: null, exp: 0, sid: null, uri: '', st: null, err: '', poll: 3000, until: 0, polling: false };
+const GP_SCOPE = 'https://www.googleapis.com/auth/photospicker.mediaitems.readonly';
+function gpScript() { return new Promise((ok, no) => { if (window.google && google.accounts && google.accounts.oauth2) return ok(); const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => ok(); s.onerror = () => no(new Error('gsi')); document.head.appendChild(s); }); }
+async function gpPrep() {
+  if (GP.cfg || GP.loading) return; GP.loading = true;
+  try { const r = await fetch('/api/gphotos/config'); GP.cfg = r.ok ? await r.json() : { enabled: false }; } catch (x) { GP.cfg = { enabled: false }; }
+  GP.loading = false; if (GP.cfg.enabled) { try { await gpScript(); } catch (x) {} } gpRepaint();
+}
+async function gpAuthH() { const h = { 'content-type': 'application/json', 'x-goog-token': GP.tok || '' }; try { const s = await SITE().auth.getSession(), t = s && s.data && s.data.session && s.data.session.access_token; if (t) h.authorization = 'Bearer ' + t; } catch (x) {} return h; }
+async function gpFetch(path, opt) { return fetch('/api/gphotos/' + path, Object.assign({}, opt || {}, { headers: await gpAuthH() })); }
+function gpPanel() {
+  const a = (cls, l) => `<a class="${cls}" href="${esc(GP.uri)}" target="_blank" rel="noopener" data-gpopen>${l}</a>`, x = '<button type="button" class="sp-sec" data-gpcancel>Cancel</button>';
+  if (GP.st === 'pick') return `<p><b>Pick up to ${MK_MAXPH - mkPhotoCount()} photos in Google Photos.</b> Caravan only gets the photos you pick, never the rest of your library.</p><div class="mkf-gpa">${a('sp-cta', 'Open Google Photos ↗')}${x}</div>`;
+  if (GP.st === 'wait') return `<p role="status">Waiting for your picks in Google Photos. Tap Done there, then come back to this tab.</p><div class="mkf-gpa">${a('sp-sec', 'Reopen Google Photos ↗')}${x}</div>`;
+  if (GP.st === 'busy') return '<p role="status">Connecting to Google Photos…</p>';
+  if (GP.st === 'load') return '<p role="status">Adding your photos from Google Photos…</p>';
+  return GP.err ? `<p class="mkf-gperr" role="alert">${esc(GP.err)}</p>` : '';
+}
+function gpRepaint() {
+  const b = document.querySelector('[data-mkgp]'); if (b) { if (GP.cfg && GP.cfg.enabled) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true'); }
+  const el = document.getElementById('mk-gp'); if (el) el.innerHTML = gpPanel();
+}
+function gpEnd() { const sid = GP.sid; GP.sid = null; GP.st = null; if (sid && GP.tok) gpFetch('session?id=' + encodeURIComponent(sid), { method: 'DELETE' }).catch(() => {}); gpRepaint(); }
+function gpStart() {
+  GP.err = '';
+  if (!(mkUid() && SITE())) { toast('Sign in to add photos from Google Photos. Your camera roll works now.'); return; }
+  if (!GP.cfg) { gpPrep(); toast('Google Photos is loading. Tap it again in a second.'); return; }
+  if (!GP.cfg.enabled) { toast('Google Photos switches on once Caravan’s Google app is set up. Use your camera roll for now.'); return; }
+  if (!(window.google && google.accounts && google.accounts.oauth2)) { gpScript().catch(() => {}); toast('Google Photos is loading. Tap it again in a second.'); return; }
+  if (mkPhotoCount() >= MK_MAXPH) { toast(`This listing already has ${MK_MAXPH} photos. Remove one to add another.`); return; }
+  if (GP.sid) { gpEnd(); }
+  if (GP.tok && Date.now() < GP.exp - 6e4) { gpSession(); return; }
+  const c = google.accounts.oauth2.initTokenClient({ client_id: GP.cfg.clientId, scope: GP_SCOPE,
+    callback: r => { if (r && r.access_token) { GP.tok = r.access_token; GP.exp = Date.now() + (+r.expires_in || 3600) * 1e3; gpSession(); } else { GP.st = null; GP.err = 'Google Photos wasn’t connected. Try again, or use your camera roll.'; gpRepaint(); } },
+    error_callback: () => { GP.st = null; GP.err = 'The Google window closed before you finished. Try again, or use your camera roll.'; gpRepaint(); } });
+  GP.st = 'busy'; gpRepaint(); c.requestAccessToken();
+}
+async function gpSession() {
+  GP.st = 'busy'; gpRepaint();
+  try { const r = await gpFetch('session', { method: 'POST', body: JSON.stringify({ max: MK_MAXPH - mkPhotoCount() }) }), j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.id) throw new Error(j.error || 'session');
+    GP.sid = j.id; GP.uri = String(j.pickerUri || '').replace(/\/+$/, '') + '/autoclose'; GP.poll = Math.max(2000, +j.poll || 3000); GP.until = Date.now() + Math.min(20 * 60e3, +j.timeout || 15 * 60e3); GP.st = 'pick'; gpRepaint();
+  } catch (x) { const m = String(x && x.message); if (m === 'auth') GP.tok = null; GP.st = null;
+    GP.err = m === 'no_photos_account' ? 'That Google account doesn’t have Google Photos turned on.' : m === 'sign_in' ? 'Sign in to Caravan again, then try Google Photos.' : 'Couldn’t reach Google Photos. Try again, or use your camera roll.'; gpRepaint(); }
+}
+async function gpPoll() {
+  if (GP.polling) return; GP.polling = true;
+  try { while (GP.sid && (GP.st === 'wait' || GP.st === 'pick')) {
+      if (!SP.drw || SP.drw.k !== 'sell') { gpEnd(); break; }
+      if (Date.now() > GP.until) { GP.err = 'Google Photos timed out. Tap it again when you’re ready.'; gpEnd(); break; }
+      await new Promise(z => setTimeout(z, GP.poll)); if (!GP.sid) break;
+      const r = await gpFetch('session?id=' + encodeURIComponent(GP.sid)).catch(() => null); if (!r) continue;
+      if (r.status === 401) { GP.tok = null; GP.err = 'Your Google sign-in expired. Tap Google Photos again.'; gpEnd(); break; }
+      const j = await r.json().catch(() => ({})); if (r.ok && j.set) { await gpTake(); break; } }
+  } finally { GP.polling = false; }
+}
+async function gpTake() {
+  const sid = GP.sid; GP.st = 'load'; gpRepaint();
+  try { const r = await gpFetch('items?id=' + encodeURIComponent(sid)), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error('items');
+    const all = j.items || [], pics = all.filter(it => it.type !== 'VIDEO' && /^image\//.test(it.mime || 'image/')).slice(0, MK_MAXPH), files = [], metas = [];
+    for (const it of pics) { try { const m = await gpFetch('media', { method: 'POST', body: JSON.stringify({ url: it.url }) }); if (!m.ok) continue; files.push(await m.blob()); metas.push({ src: 'google_photos', name: it.name, mime: it.mime, camera: !!it.camera }); } catch (x) {} }
+    gpEnd();
+    if (!files.length) { GP.err = all.length ? 'None of those could be added. Pick photos, not videos.' : 'No photos were picked.'; gpRepaint(); return; }
+    await mkAddPhotos(files, 'google_photos', metas);
+    if (all.length > pics.length) toast('Videos were left out. Listings use photos.');
+  } catch (x) { GP.err = 'Couldn’t add your Google Photos. Try again.'; gpEnd(); }
+}
+function mkFactsHtml(it) {
+  const sk = mkSchemaKey(it.cat), fx = it.fx || {}, day = v => { const t = Date.parse(v); return isNaN(t) ? v : new Date(v + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+  const rows = MK_SCHEMA[sk].fields.filter(f => fx[f[0]]).map(f => [f[1], f[2] === 'check' ? 'Yes' : f[2] === 'date' ? day(String(fx[f[0]])) : String(fx[f[0]])]);
+  if (mkModeOf(it) === 'swap') rows.unshift(['Swap for', it.swapFor || 'Open to offers']);
+  const src = mkSrcs(it).map(s => MK_SRC[s]).filter(Boolean);
+  return (rows.length ? `<dl class="sp-facts mk-facts">${rows.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>` : '')
+    + (src.length || mkIsFounder(it) ? `<p class="sp-fine mk-prov">${[src.length ? 'Photos from ' + src.join(' and ') : '', mkIsFounder(it) ? 'From the founder feed' : ''].filter(Boolean).join(' · ')}</p>` : '');
+}
 const MKR = { rows: [], at: 0, busy: false, team: null, queue: [] };
 const mkUid = () => { try { return typeof memberUid === 'function' ? memberUid() : null; } catch (x) { return null; } };
 function mkMap(r) {
   const d = r.details || {}, media = Array.isArray(r.media) ? r.media : [], price = (+r.price_cents || 0) / 100, uid = mkUid();
-  return { id: 'ml:' + r.id, rid: r.id, t: r.title, p: price, free: !!d.free || price === 0, cat: d.cat || 'other', cond: d.cond || '', desc: r.description || '', area: d.area || r.school || '',
+  return { id: 'ml:' + r.id, rid: r.id, t: r.title, p: price, free: d.mode === 'swap' ? false : !!d.free || price === 0, cat: d.cat || 'other', cond: d.cond || '', desc: r.description || '', area: d.area || r.school || '',
     photos: media.filter(m => m && m.type === 'image' && m.url && (!r.seller_id || String(m.id || '').indexOf(r.seller_id + '/') === 0 || String(m.url).indexOf('/market-media/' + r.seller_id + '/') > 0)).map(m => m.url),   // Pass 314: only photos the seller uploaded
-    by: r.seller_first || 'Member', created: r.created_at, status: r.status, sellerId: r.seller_id, remote: true, mineRemote: !!uid && r.seller_id === uid, ai: null };
+    by: r.seller_first || 'Member', created: r.created_at, status: r.status, sellerId: r.seller_id, remote: true, mineRemote: !!uid && r.seller_id === uid, ai: null,
+    mode: d.mode || undefined, swapFor: d.swap_for || '', fx: d.f && typeof d.f === 'object' ? d.f : {}, srcs: Array.isArray(d.src) ? d.src.filter(x => MK_SRC[x]) : [], flags: Array.isArray(d.flags) ? d.flags : [] };   // Pass 368
 }
 async function mkLoad(force) {
   if (MKR.busy || (!force && Date.now() - MKR.at < 60e3)) return; MKR.busy = true;
@@ -18101,81 +18248,121 @@ function mkMerge(L) {   // shared listings first; local copies of listings that 
   const ids = new Set(MKR.rows.map(r => r.rid));
   return MKR.rows.filter(r => r.status === 'live' || r.mineRemote).concat((L || []).filter(x => !(x.rid && ids.has(x.rid))));
 }
-function mkFormHtml(p) {
-  p = p || {}; const ph = p.photo || SP.photo || '', signed = !!(mkUid() && SITE());
-  return `<p class="sp-kicker">${signed ? 'New listing · checked by our team' : 'New listing'}</p><h2 id="sp-drw-h">Sell something</h2>
+function mkFormHtml(p) {   // Pass 368: photo source picker, grouped photos, listing type, category fields, photo privacy check
+  p = p || {}; if (!Array.isArray(p.photos)) p.photos = (p.photo || SP.photo) ? [{ url: p.photo || SP.photo, src: 'camera_roll', warn: '' }] : [];
+  const signed = !!(mkUid() && SITE()), sk = mkSchemaKey(p.cat), S0 = MK_SCHEMA[sk], fx = p.fx || {}, last = store.get('mkSrc', ''), mode = sk === 'apartment' ? 'sale' : p.mode || (p.free ? 'free' : 'sale'), n = p.photos.length;
+  setTimeout(gpPrep, 0);
+  const gpOn = !!(GP.cfg && GP.cfg.enabled);
+  const srcB = (k, attr, label, ic, off) => `<button type="button" class="mkf-srcb${last === k ? ' last' : ''}" ${attr}${off ? ' aria-disabled="true"' : ''}>${spSvg(ic, 16)}<span>${label}</span></button>`;
+  const warnL = { blurry: 'Looks blurry', small: 'Small photo', dark: 'Very dark' };
+  const phs = p.photos.map((f, i) => `<li class="mkf-phi"><img src="${esc(f.url)}" alt="Photo ${i + 1}${i === 0 ? ' (cover)' : ''}"><span class="mkf-phsrc">${esc(MK_SRC[f.src] || 'Photo')}</span>${f.warn ? `<span class="mkf-phw">${esc(warnL[f.warn] || '')}</span>` : ''}<button type="button" class="mkf-phx" data-mkphx="${i}" aria-label="Remove photo ${i + 1}">×</button></li>`).join('');
+  const field = f => { const k = f[0], lab = f[1], type = f[2], v = fx[k], id = 'mk-x-' + k, opt = f[3] ? '' : ' <em class="mkf-n">optional</em>';
+    if (type === 'check') return `<label class="mkf-chk"><input type="checkbox" id="${id}"${v ? ' checked' : ''}><span>${esc(lab)}</span></label>`;
+    if (type === 'select') return `<label class="mkf-f"><span>${esc(lab)}${opt}</span><select id="${id}"><option value=""${v ? '' : ' selected'} disabled>Choose</option>${f[5].map(o => `<option${v === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+    return `<label class="mkf-f"><span>${esc(lab)}${opt}</span><input id="${id}" type="${type === 'date' ? 'date' : 'text'}" maxlength="80" value="${esc(v || '')}"${f[4] ? ` placeholder="${esc(f[4])}"` : ''}></label>`; };
+  return `<p class="sp-kicker">${signed ? 'New listing · checked by our team' : 'New listing'}</p><h2 id="sp-drw-h">${p.draftId ? 'Finish your listing' : 'Sell something'}</h2>
   <form class="mkf" id="mk-form" novalidate autocomplete="off">
-    <div class="mkf-ph"><button type="button" class="mkf-phb${ph ? ' on' : ''}" data-mkphoto aria-label="${ph ? 'Change photo' : 'Add a photo'}">${ph ? `<img src="${esc(ph)}" alt="Your photo">` : spSvg(SPI.cam, 22) + '<span>Add a photo</span>'}</button>
-      <input type="file" id="mk-file" accept="image/*" hidden><p class="mkf-hint">A clear photo is required to share it with everyone.</p></div>
-    <label class="mkf-f"><span>What are you selling?</span><input id="mk-t" name="t" maxlength="90" value="${esc(p.t || '')}" required></label>
-    <div class="mkf-row"><label class="mkf-f"><span>Price</span><span class="mkf-money"><b>$</b><input id="mk-p" name="p" inputmode="decimal" maxlength="7" value="${p.free ? '' : esc(p.p ? String(p.p) : '')}"${p.free ? ' disabled' : ''}></span></label>
-      <label class="mkf-free"><input type="checkbox" id="mk-free" name="free"${p.free ? ' checked' : ''}><span>Free</span></label></div>
+    <div class="mkf-photos"><div class="mkf-src" role="group" aria-label="Add photos from">${srcB('camera_roll', 'data-mkphoto', 'Camera roll', SPI.cam)}${srcB('google_photos', 'data-mkgp', 'Google Photos', 'image', !gpOn)}</div>
+      <input type="file" id="mk-file" accept="image/*" multiple hidden>
+      ${n ? `<ul class="mkf-phs" aria-label="Photos in this listing">${phs}</ul>` : ''}
+      <div class="mkf-gp" id="mk-gp" aria-live="polite">${gpPanel()}</div>
+      <p class="mkf-hint">${n ? `${n} of ${MK_MAXPH} photos · the first one is the cover.` : `Add up to ${MK_MAXPH} photos of the item. Screenshots are skipped.`} Location and camera details are removed from every photo.</p></div>
+    <label class="mkf-f"><span>What are you listing?</span><input id="mk-t" name="t" maxlength="90" value="${esc(p.t || '')}" required></label>
     <div class="mkf-row"><label class="mkf-f"><span>Category</span><select id="mk-cat" name="cat" required><option value=""${p.cat ? '' : ' selected'} disabled>Choose a category</option>${LCATS.map(c => `<option value="${c[0]}"${p.cat === c[0] ? ' selected' : ''}>${esc(c[1])}</option>`).join('')}</select></label>
-      <label class="mkf-f"><span>Condition</span><select id="mk-cond" name="cond" required><option value=""${p.cond ? '' : ' selected'} disabled>Choose condition</option>${LCOND.map(c => `<option${p.cond === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label></div>
+      ${S0.cond ? `<label class="mkf-f"><span>Condition</span><select id="mk-cond" name="cond" required><option value=""${p.cond ? '' : ' selected'} disabled>Choose condition</option>${LCOND.map(c => `<option${p.cond === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>` : ''}</div>
+    ${S0.fields.length ? `<div class="mkf-xs">${S0.fields.map(field).join('')}</div>` : ''}
+    ${sk === 'apartment' ? '' : `<div class="mkf-mode" role="radiogroup" aria-label="Listing type">${MK_MODES.map(m => `<label class="mkf-modeb"><input type="radio" name="mk-mode" value="${m[0]}"${mode === m[0] ? ' checked' : ''}><span>${m[1]}</span></label>`).join('')}</div>`}
+    ${mode === 'sale' ? `<label class="mkf-f"><span>${esc(S0.price)}</span><span class="mkf-money"><b>$</b><input id="mk-p" name="p" inputmode="decimal" maxlength="7" value="${esc(p.p ? String(p.p) : '')}"></span></label>` : ''}
+    ${mode === 'swap' ? `<label class="mkf-f"><span>What would you swap it for?</span><input id="mk-swap" maxlength="80" value="${esc(p.swap || '')}" placeholder="e.g. a desk lamp, or open to offers"></label>` : ''}
     <label class="mkf-f"><span>Description <em class="mkf-n" id="mk-dn">${(p.desc || '').length}/15+</em></span><textarea id="mk-d" name="desc" rows="3" maxlength="1500">${esc(p.desc || '')}</textarea></label>
-    <label class="mkf-f"><span>Pickup area</span><input id="mk-area" name="area" maxlength="60" required value="${esc(p.area || '')}"></label>
+    <label class="mkf-f"><span>${sk === 'apartment' ? 'Neighborhood' : 'Pickup area'}</span><input id="mk-area" name="area" maxlength="60" required value="${esc(p.area || '')}"${sk === 'apartment' ? ' placeholder="e.g. Midtown, near the student center"' : ''}></label>
+    ${sk === 'apartment' ? '<p class="mkf-hint">Keep the street address out. Share it in messages once you’ve talked.</p>' : ''}
+    <label class="mkf-chk mkf-priv"><input type="checkbox" id="mk-priv"${p.priv ? ' checked' : ''}><span>My photos show the item, not people’s faces, IDs, documents or a house number.</span></label>
     <div class="lp-prev" id="lp-prev" aria-live="polite"></div>
     <p class="sp-err" id="mk-err" role="alert"></p>
-    <div class="sp-drw-acts"><button type="submit" class="sp-cta big" id="mk-go">${signed ? 'Submit listing' : 'Save listing'}</button><button type="button" class="sp-sec" data-spclose>Cancel</button></div>
-    ${signed ? '<p class="sp-fine">The Caravan team checks new listings, usually within a day. Payment happens in person.</p>' : '<p class="sp-fine">You’re signed out, so this stays on this device. Sign in to share it with every member.</p>'}
+    <div class="sp-drw-acts"><button type="submit" class="sp-cta big" id="mk-go">${signed ? 'Submit listing' : 'Save listing'}</button><button type="button" class="sp-sec" data-mkdraft>Save draft</button><button type="button" class="sp-sec" data-spclose>Cancel</button></div>
+    ${signed ? '<p class="sp-fine">The Caravan team checks every new listing, usually within a day, before anyone else sees it. Payment happens in person.</p>' : '<p class="sp-fine">You’re signed out, so this stays on this device. Sign in to share it with every member.</p>'}
   </form>`;
 }
 function mkRead() {   // keep what the member typed across re-renders
   const g = id => document.getElementById(id), d = SP.drw; if (!d || d.k !== 'sell' || !g('mk-form')) return d && d.p || {};
-  d.p = Object.assign(d.p || {}, { t: g('mk-t').value, p: g('mk-p').value, free: g('mk-free').checked, cat: g('mk-cat').value, cond: g('mk-cond').value, desc: g('mk-d').value, area: g('mk-area').value });
-  return d.p;
+  const p = d.p = d.p || {}, fx = Object.assign({}, p.fx || {}), m = document.querySelector('#mk-form input[name="mk-mode"]:checked');
+  MK_ALLF.forEach(f => { const el = g('mk-x-' + f[0]); if (el) fx[f[0]] = f[2] === 'check' ? el.checked : el.value; });
+  Object.assign(p, { t: g('mk-t').value, cat: g('mk-cat').value || p.cat || '', desc: g('mk-d').value, area: g('mk-area').value, fx, priv: g('mk-priv') ? g('mk-priv').checked : !!p.priv });
+  if (g('mk-cond')) p.cond = g('mk-cond').value; if (g('mk-p')) p.p = g('mk-p').value; if (g('mk-swap')) p.swap = g('mk-swap').value; if (m) p.mode = m.value;
+  if (mkSchemaKey(p.cat) === 'apartment') p.mode = 'sale';
+  p.free = p.mode === 'free';
+  return p;
 }
 function mkCheck(p) {
-  const t = String(p.t || '').trim(), price = String(p.p || '').replace(/[$,\s]/g, ''), desc = String(p.desc || '').trim();
-  if (t.length < 3) return ['mk-t', 'Add what you’re selling.'];
+  const t = String(p.t || '').trim(), sk = mkSchemaKey(p.cat), S0 = MK_SCHEMA[sk], mode = sk === 'apartment' ? 'sale' : p.mode || 'sale', price = String(p.p || '').replace(/[$,\s]/g, ''), desc = String(p.desc || '').trim(), fx = p.fx || {};
+  if (t.length < 3) return ['mk-t', 'Add what you’re listing.'];
   if (!p.cat) return ['mk-cat', 'Choose a category.'];
-  if (!p.cond) return ['mk-cond', 'Choose the condition.'];
-  if (!p.free && !(+price > 0)) return ['mk-p', 'Add a price, or tick Free.'];
-  if (!p.free && +price > 5000) return ['mk-p', 'Prices above $5,000 aren’t allowed on Caravan.'];
+  if (S0.cond && !p.cond) return ['mk-cond', 'Choose the condition.'];
+  for (const f of S0.fields) if (f[3] && f[2] !== 'check' && !String(fx[f[0]] || '').trim()) return ['mk-x-' + f[0], 'Add the ' + f[1].toLowerCase() + '.'];
+  if (sk === 'textbook') { const isbn = String(fx.isbn || '').replace(/[\s-]/g, '');
+    if (!String(fx.course || '').trim() && !isbn) return ['mk-x-course', 'Add the course code or the ISBN so classmates can find it.'];
+    if (isbn && !/^(\d{9}[\dXx]|\d{13})$/.test(isbn)) return ['mk-x-isbn', 'An ISBN has 10 or 13 digits.']; }
+  if (sk === 'food') { const dt = Date.parse(String(fx.made || '') + 'T12:00:00');
+    if (!isNaN(dt) && dt > Date.now() + 864e5) return ['mk-x-made', 'The made-on date can’t be in the future.'];
+    if (!isNaN(dt) && Date.now() - dt > 3.5 * 864e5) return ['mk-x-made', 'Food made more than 3 days ago can’t be listed.']; }
+  if (mode === 'sale' && !(+price > 0)) return ['mk-p', sk === 'apartment' ? 'Add the rent per month.' : 'Add a price, or choose Free or Swap.'];
+  if (mode === 'sale' && +price > 5000) return ['mk-p', 'Prices above $5,000 aren’t allowed on Caravan.'];
+  if (mode === 'swap' && String(p.swap || '').trim().length < 2) return ['mk-swap', 'Say what you’d swap it for, or “open to offers”.'];
   if (/(venmo|zelle|cash ?app|paypal|wire|western union|gift ?card|deposit)/i.test(t + ' ' + desc)) return ['mk-d', 'Leave payment apps and deposits out. Payment happens in person.'];
   if (desc.length < 15) return ['mk-d', 'Add a short description (15+ characters): size, condition, pickup.'];
-  if (String(p.area || '').trim().length < 2) return ['mk-area', 'Add a pickup area, like “Midtown” or “by the student center”.'];   // Pass 64a: location is required
+  if (String(p.area || '').trim().length < 2) return ['mk-area', sk === 'apartment' ? 'Add the neighborhood, like “Midtown”.' : 'Add a pickup area, like “Midtown” or “by the student center”.'];
   return null;
 }
 const mkBlob = url => fetch(url).then(r => r.blob());
 async function mkSubmit() {
   const p = mkRead(), err = document.getElementById('mk-err'), go = document.getElementById('mk-go'), bad = mkCheck(p);
   if (bad) { if (err) err.textContent = bad[1]; const f = document.getElementById(bad[0]); if (f) f.focus(); return; }
-  const ph = p.photo || SP.photo || '', price = p.free ? 0 : Math.round(+String(p.p).replace(/[$,\s]/g, '') * 100) / 100;
-  const rec = { t: String(p.t).trim().slice(0, 90), cat: p.cat || 'other', cond: p.cond || 'Good', p: price, free: !!p.free, desc: String(p.desc).trim(), area: String(p.area || '').trim() };
+  const photos = (p.photos || []).filter(f => f && f.url), ph = photos.length ? photos[0].url : '', sk = mkSchemaKey(p.cat), mode = sk === 'apartment' ? 'sale' : p.mode || 'sale';
+  const price = mode === 'sale' ? Math.round(+String(p.p).replace(/[$,\s]/g, '') * 100) / 100 : 0, fx = {};
+  MK_SCHEMA[sk].fields.forEach(f => { const v = (p.fx || {})[f[0]]; if (f[2] === 'check' ? v : String(v || '').trim()) fx[f[0]] = f[2] === 'check' ? true : String(v).trim().slice(0, 80); });
+  const srcs = [...new Set(photos.map(f => f.src).filter(s => MK_SRC[s]))], flags = [...new Set(photos.map(f => f.warn).filter(Boolean).map(w => w + '_photo'))];
+  const rec = { t: String(p.t).trim().slice(0, 90), cat: p.cat || 'other', cond: MK_SCHEMA[sk].cond ? p.cond || 'Good' : '', p: price, free: mode === 'free', mode, swap: mode === 'swap' ? String(p.swap || '').trim().slice(0, 80) : '', desc: String(p.desc).trim(), area: String(p.area || '').trim(), fx, srcs };
   const sb = SITE(), uid = mkUid();
   if (!sb || !uid) {   // signed out: keep it on this device
-    const loc = Object.assign({ id: 'my' + Date.now().toString(36), kind: 'single', photos: ph ? [ph] : [], status: 'live', created: new Date().toISOString(), updated: new Date().toISOString(), via: 'spatial' }, rec);
-    S.mine = S.mine || []; S.mine.unshift(loc); if (!saveMine()) { S.mine.shift(); if (err) err.textContent = 'This browser is out of storage for photos. Try without the photo.'; return; }
+    const loc = Object.assign({ id: 'my' + Date.now().toString(36), kind: 'single', photos: photos.map(f => f.url), status: 'live', created: new Date().toISOString(), updated: new Date().toISOString(), via: 'spatial' }, rec);
+    S.mine = S.mine || []; S.mine.unshift(loc); if (!saveMine()) { S.mine.shift(); if (err) err.textContent = 'This browser is out of storage for photos. Try with fewer photos.'; return; }
+    if (p.draftId) mkDraftDel(p.draftId);
     SP.photo = null; SP.drw = null; spDrw(); toast('Saved on this device. Sign in to share it with everyone.'); if (location.hash !== '#market') location.hash = '#market'; else spRefresh(); return;
   }
   if (!ph) { if (err) err.textContent = 'Add a photo so buyers can see it.'; const b = document.querySelector('[data-mkphoto]'); if (b) b.focus(); return; }
-  const vsig = lpSig(rec) + '|' + ph.length + ph.slice(-48);   // Pass 61: does the photo match the title?
+  if (!p.priv) { if (err) err.textContent = 'Tick the photo check: no faces, IDs, documents or house numbers.'; const b = document.getElementById('mk-priv'); if (b) b.focus(); return; }
+  const vsig = lpSig(rec) + '|' + ph.length + ph.slice(-48);   // Pass 61: does the cover photo match the title?
   if (SP.lvOk !== vsig) { if (SP.lvFor !== vsig) { if (go) { go.disabled = true; go.textContent = 'Checking your photo…'; } const v = await lvCheck(rec, ph); SP.lvFor = vsig;
       SP.lvBad = v && v.ai_passed === false ? v : null; SP.lvGate = v && v.ai_passed !== false ? v : null; if (go) { go.disabled = false; go.textContent = 'Submit listing'; } }
     if (SP.lvBad) { lvShow(SP.lvBad); if (err) err.textContent = ''; return; } }
   const lsig = lpSig(rec);   // Pass 60: pills + tagline from the notes, once per version of the listing
   if (SP.lpFor !== lsig) { if (go) { go.disabled = true; go.textContent = 'Tidying it up…'; } SP.lpAi = await lpParse(rec); SP.lpFor = lsig; lpPreview(SP.lpAi);
     if (go) { go.disabled = false; go.textContent = 'Submit listing'; }
-  }   // Pass 64a: exception-only. A complete listing is never stopped for "buyers usually ask" details.
-  if (go) { go.disabled = true; go.textContent = 'Submitting…'; } if (err) err.textContent = '';
+  }
+  if (go) { go.disabled = true; go.textContent = photos.length > 1 ? 'Uploading photos…' : 'Submitting…'; } if (err) err.textContent = '';
   try {
-    const path = uid + '/' + Date.now().toString(36) + '.jpg', blob = await mkBlob(ph);
-    const up = await sb.storage.from('market-media').upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: false }); if (up.error) throw up.error;
-    const url = sb.storage.from('market-media').getPublicUrl(path).data.publicUrl;
-    const r = await sb.rpc('submit_listing', { p: { kind: 'item', title: rec.t, description: rec.desc, price_cents: Math.round(rec.p * 100), seller_first: firstName((S.account && S.account.name) || ''),
-      details: { cat: rec.cat, cond: rec.cond, area: rec.area, free: rec.free }, media: [{ id: path, type: 'image', url }], ai: lvAi(SP.lpAi, SP.lvGate) } });
+    const stamp = Date.now().toString(36), media = [];
+    for (let i = 0; i < photos.length; i++) {
+      const path = uid + '/' + stamp + (i ? '-' + i : '') + '.jpg', blob = await mkBlob(photos[i].url);
+      const up = await sb.storage.from('market-media').upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: false }); if (up.error) throw up.error;
+      media.push({ id: path, type: 'image', url: sb.storage.from('market-media').getPublicUrl(path).data.publicUrl, src: photos[i].src });
+    }
+    if (go) go.textContent = 'Submitting…';
+    const details = { cat: rec.cat, cond: rec.cond, area: rec.area, free: rec.free, mode, swap_for: rec.swap || undefined, schema: sk, f: fx, src: srcs, source_mode: MK_FOUNDERS.indexOf(uid) >= 0 ? 'bootstrap_owner' : 'member', flags };
+    const r = await sb.rpc('submit_listing', { p: { kind: 'item', title: rec.t, description: rec.desc, price_cents: Math.round(rec.p * 100), seller_first: firstName((S.account && S.account.name) || ''), details, media, ai: lvAi(SP.lpAi, SP.lvGate) } });
     if (r.error) throw r.error;
     lvNotifyTeam(sb, r.data);   // Pass 64a: Stage 2, email the Caravan team the listing with signed Approve / Reject links
-    MKR.rows.unshift(mkMap({ id: r.data, seller_id: uid, seller_first: firstName((S.account && S.account.name) || ''), title: rec.t, description: rec.desc, price_cents: Math.round(rec.p * 100), details: { cat: rec.cat, cond: rec.cond, area: rec.area, free: rec.free }, media: [{ type: 'image', url }], status: 'pending', created_at: new Date().toISOString(), ai: SP.lpAi || null }));
+    MKR.rows.unshift(mkMap({ id: r.data, seller_id: uid, seller_first: firstName((S.account && S.account.name) || ''), title: rec.t, description: rec.desc, price_cents: Math.round(rec.p * 100), details, media, status: 'pending', created_at: new Date().toISOString(), ai: SP.lpAi || null }));
+    if (p.draftId) mkDraftDel(p.draftId);
     SP.lpAi = null; SP.lpFor = null; SP.lvFor = null; SP.lvBad = null; SP.lvOk = null; SP.lvGate = null;
     if (SP.drw && SP.drw.ho && typeof hoMark === 'function') hoMark(SP.drw.ho, 'submitted');   // Pass 270
     SP.photo = null; SP.drw = null; spDrw(); toast('Submitted! It shows to everyone once the Caravan team approves it.');
     if (location.hash !== '#market') location.hash = '#market'; else spRefresh(); mkLoad(true);
   } catch (e) {
     const m = String((e && (e.message || e.error_description)) || e);
-    const say = /too_many_today/.test(m) ? 'That’s 10 listings today. Try again tomorrow.' : /photo_required|bad_media/.test(m) ? 'The photo didn’t upload. Try another photo.'
-      : /not_signed_in|JWT/.test(m) ? 'Your session ended. Sign in again, then submit.' : /not_verified/.test(m) ? 'Sharing isn’t switched on for your account yet. Your listing details are kept here; try again soon.'
+    const say = /too_many_today/.test(m) ? 'That’s 10 listings today. Try again tomorrow, or save this as a draft.' : /photo_required|bad_media/.test(m) ? 'A photo didn’t upload. Try again, or remove that photo.'
+      : /not_signed_in|JWT/.test(m) ? 'Your session ended. Sign in again, then submit.' : /not_verified/.test(m) ? 'Sharing isn’t switched on for your account yet. Save it as a draft and try again soon.'
       : /check constraint|violates/.test(m) ? 'Something in the listing is too short or too long. Check the title and description.' : 'Couldn’t submit right now. Check your connection and try again.';
     if (err) err.textContent = say; if (go) { go.disabled = false; go.textContent = 'Submit listing'; }
   }
@@ -18210,9 +18397,34 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', async e => {
   if (e.target.id === 'mk-free') { const p = document.getElementById('mk-p'); if (p) { p.disabled = e.target.checked; if (e.target.checked) p.value = ''; } return; }
   if (e.target.id !== 'mk-file' || !e.target.files[0]) return;
-  try { const r = await photoPrep(e.target.files[0], 0, 0); mkRead(); SP.drw.p.photo = r.url; SP.photo = r.url; spDrw(); } catch (x) { toast('That file isn’t a photo we can use. Try a JPG or PNG.'); }
+  const fs = [...e.target.files]; e.target.value = ''; mkAddPhotos(fs, 'camera_roll');   // Pass 368: several photos, screenshots skipped
 }, true);
 document.addEventListener('input', e => { if (e.target.id === 'mk-d') { const n = document.getElementById('mk-dn'); if (n) n.textContent = e.target.value.trim().length + '/15+'; } if (/^mk-/.test(e.target.id || '')) { const er = document.getElementById('mk-err'); if (er) er.textContent = ''; } });
+// Pass 368: photo, Google Photos, draft and form-shape handlers for the Sell form
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-mkphx],[data-mkgp],[data-gpopen],[data-gpcancel],[data-mkdraft],[data-mkdrdel],[data-mkdropen]'); if (!t) return;
+  if (t.hasAttribute('data-gpopen')) { e.stopPropagation(); setTimeout(() => { if (GP.sid) { GP.st = 'wait'; gpRepaint(); gpPoll(); } }, 0); return; }   // the link opens Google Photos itself
+  e.preventDefault(); e.stopPropagation();
+  if (t.hasAttribute('data-mkphx')) { mkRead(); const d = SP.drw; if (d && d.p && d.p.photos) { d.p.photos.splice(+t.dataset.mkphx, 1); SP.photo = (d.p.photos[0] || {}).url || null; d.p.photo = SP.photo; spDrw(); } return; }
+  if (t.hasAttribute('data-mkgp')) { mkRead(); gpStart(); return; }
+  if (t.hasAttribute('data-gpcancel')) { GP.err = ''; gpEnd(); return; }
+  if (t.hasAttribute('data-mkdraft')) { const p = mkRead(), err = document.getElementById('mk-err');
+    if (String(p.t || '').trim().length < 2 && !(p.photos || []).length) { if (err) err.textContent = 'Add a title or a photo first.'; return; }
+    const r = mkDraftSave(p); if (!r) { if (err) err.textContent = 'This browser is out of space for drafts. Delete an old draft and try again.'; return; }
+    if (GP.sid) gpEnd(); SP.photo = null; SP.drw = null; spDrw();
+    toast(r.noPhotos ? 'Draft saved without its photos (this browser is out of space). Add them again when you finish.' : 'Draft saved on this device. Find it in My listings.'); spRefresh(); return; }
+  if (t.hasAttribute('data-mkdrdel')) { if (t.dataset.armed !== '1') { t.dataset.armed = '1'; t.textContent = 'Tap again to delete'; setTimeout(() => { if (t.isConnected) { t.dataset.armed = ''; t.textContent = 'Delete draft'; } }, 4000); return; }
+    mkDraftDel(t.dataset.mkdrdel); toast('Draft deleted.'); spRefresh(); return; }
+  if (t.hasAttribute('data-mkdropen')) { const dr = mkDrafts().find(x => x.id === t.dataset.mkdropen); if (!dr) { spRefresh(); return; }
+    SP.back = t; SP.photo = null; SP.drw = { k: 'sell', id: null, p: JSON.parse(JSON.stringify(dr.p || {})) }; spDrw(); return; }
+}, true);
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('article[data-mkdropen]')) { e.preventDefault(); e.target.click(); } });
+document.addEventListener('change', e => {   // the category and listing type decide which fields show
+  const el = e.target; if (!el || !el.closest || !el.closest('#mk-form') || (!e.isTrusted && el.dataset.hoSet === '1')) return;   // a handoff prefill doesn't re-render
+  if (el.id !== 'mk-cat' && el.name !== 'mk-mode') return;
+  const id = el.id, val = el.value; mkRead(); spDrw();
+  const back = id ? document.getElementById(id) : document.querySelector(`#mk-form input[name="mk-mode"][value="${val}"]`); if (back) back.focus({ preventScroll: true });
+}, true);
 document.addEventListener('submit', e => { if (e.target.id !== 'mk-form') return; e.preventDefault(); e.stopPropagation(); mkSubmit(); }, true);
 
 // ===== Dec 1, 2026 (Raj): a search box on Feed, Events, Market and Food & Nightlife =====
@@ -24078,7 +24290,7 @@ const hoYmd = iso => { const d = new Date(iso), p = n => String(n).padStart(2, '
 const hoHm = iso => { const d = new Date(iso), p = n => String(n).padStart(2, '0'); return isNaN(d) ? '' : p(d.getHours()) + ':' + p(d.getMinutes()); };
 const hoDay = ymd => { const d = new Date(ymd + 'T12:00'); return isNaN(d) ? ymd : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
 const HO_MAP = {
-  listing: [{ k: 't', els: ['#mk-t'], label: 'Item' }, { k: 'p', els: ['#mk-p'], label: 'Price', skip: s => s.free, show: s => '$' + s.p }, { k: 'free', els: ['#mk-free'], label: 'Price', show: () => 'Free' },
+  listing: [{ k: 't', els: ['#mk-t'], label: 'Item' }, { k: 'p', els: ['#mk-p'], label: 'Price', skip: s => s.free, show: s => '$' + s.p }, { k: 'free', els: ['#mk-form input[name="mk-mode"][value="free"]'], wrap: '.mkf-mode', label: 'Price', show: () => 'Free' },
     { k: 'cat', els: ['#mk-cat'], label: 'Category', show: s => (LCATS.find(c => c[0] === s.cat) || [0, s.cat])[1] }, { k: 'cond', els: ['#mk-cond'], label: 'Condition' },
     { k: 'desc', els: ['#mk-d'], label: 'Details', show: s => s.desc.length > 40 ? s.desc.slice(0, 38) + '…' : s.desc }, { k: 'area', els: ['#mk-area'], label: 'Pickup' }],
   event: [{ k: 'title', els: ['#evf-title'], label: 'Event' }, { k: 'cat', els: ['#evf-cat'], label: 'Type', show: s => (EVF_CATS.find(c => c[0] === s.cat) || [0, s.cat])[1] },
@@ -25610,8 +25822,8 @@ function spDrw() {
   else if (d.k === 'item') { const it = spItems()[+d.id]; if (!it) { SP.drw = null; host.innerHTML = ''; return; } const ph = spPhoto(it), mine = spMineItem(it), cat = spCatName(it); title = it.t;
     const ex = spPhotoEx(it);
     h = `<div class="sp-drw-img"${ph ? ` style="--img:url('${esc(ph)}')"` : ''}>${ph ? (ex ? '<i class="sp-exb">Example photo</i>' : '') : ''}</div>${ex ? `<p class="sp-phcred">Example photo, not the actual item · <a href="${esc(ex.url)}" target="_blank" rel="noopener">${esc(ex.by)}</a> · ${esc(ex.lic)} · ${esc(ex.site || 'Wikimedia Commons')}</p>` : ''}
-      <p class="sp-kicker"><span class="sp-price static num">${it.free ? 'Free' : '$' + esc(String(it.p))}</span>${it.was ? `<s class="num sp-dim">$${esc(String(it.was))}</s>` : ''}</p>
-      <h2 id="sp-drw-h">${esc(it.t)}</h2><p class="sp-meta"><span>${esc([it.cond, cat, it.area].filter(Boolean).join(' · '))}</span></p>${lpBlock(it)}
+      <p class="sp-kicker"><span class="sp-price static num">${mkModeOf(it) === 'swap' ? 'Swap' : it.free ? 'Free' : '$' + esc(String(it.p))}</span>${it.was ? `<s class="num sp-dim">$${esc(String(it.was))}</s>` : ''}</p>
+      <h2 id="sp-drw-h">${esc(it.t)}</h2><p class="sp-meta"><span>${esc([it.cond, cat, it.area].filter(Boolean).join(' · '))}</span></p>${mkFactsHtml(it)}${(it.photos || []).length > 1 ? `<div class="mk-drw-phs">${it.photos.slice(1, 6).map(u => `<img src="${esc(typeof u === 'string' ? u : u.url || '')}" alt="" loading="lazy">`).join('')}</div>` : ''}${lpBlock(it)}
       <div class="sp-drw-acts">${mine ? '<p class="sp-dim">This is your listing.</p>' : `<button type="button" class="sp-cta big" data-spmsg="${esc(String(d.id))}">Message ${esc(firstName(it.by || 'seller'))}</button>`}</div>
       <p class="sp-fine">Meet in a public place and pay in person.</p>`; }
   else if (d.k === 'spot') { const r = spRows()[+d.id]; if (!r) { SP.drw = null; host.innerHTML = ''; return; } const v = spDeal(r.n); title = r.n;
