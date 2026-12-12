@@ -17221,7 +17221,7 @@ function pfLayout() {
   pProf.appendChild(rows);
   if (form) { form.hidden = true; form.classList.add('pf-editform'); const acts = form.querySelector('.prof-acts'); if (acts && !acts.querySelector('[data-pfeditx]')) acts.insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost" data-pfeditx>Cancel</button>'); pProf.appendChild(form); }
   const reach = document.createElement('div'); reach.className = 'pf-reach'; reach.setAttribute('aria-label', 'Phone and invites'); reach.setAttribute('role', 'group');
-  [$('#nt-pf'), $('#msgi-sec')].forEach(n => { if (n) reach.appendChild(n); }); pCon.appendChild(reach);   // Pass 367: phone + messaging apps live in Contacts { const iv = $('#invite'); if (iv) iv.classList.add('pf-gone'); }   // Pass 231: invites moved to Settings › Invitations
+  [$('#nt-pf'), $('#msgi-sec')].forEach(n => { if (n) reach.appendChild(n); }); pCon.appendChild(reach); { const iv = $('#invite'); if (iv) iv.classList.add('pf-gone'); }   // Pass 367: phone + messaging apps live in Contacts. Pass 231: invites moved to Invitations
   // Settings: appearance, feed, alerts, event accounts (Eventbrite, campus feeds, Meetup & Campus Labs), account
   // Pass 367 (Raj): Contacts = email/mobile/WhatsApp preferences, phone, messaging apps, alerts; Profile & Appearance = details,
   // theme, feed and invitations; Security = sign-in and devices, Face ID, account
