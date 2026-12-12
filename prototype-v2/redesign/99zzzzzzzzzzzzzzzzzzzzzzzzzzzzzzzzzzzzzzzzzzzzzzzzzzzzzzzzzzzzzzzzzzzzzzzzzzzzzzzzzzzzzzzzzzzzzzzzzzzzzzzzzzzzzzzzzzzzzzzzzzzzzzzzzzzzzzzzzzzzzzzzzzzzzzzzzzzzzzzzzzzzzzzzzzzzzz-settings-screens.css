@@ -1,0 +1,41 @@
+/* Pass 367 (Dec 12, 2026, Raj): Settings as four screens (Passport, Profile & Appearance, Contacts, Security), opened from the profile icon. */
+.sp-menu .sp-menu-h { margin: 6px 12px 2px; font-size: var(--fs-caption); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; opacity: .6; }
+.sp-menu .sp-menu-set { display: flex !important; align-items: center; gap: 10px; }
+.sp-menu .sp-menu-st { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.sp-menu .sp-menu-st b { font-weight: 600; font-size: var(--fs-meta); }
+.sp-menu .sp-menu-st small { font-size: var(--fs-caption); opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* tabs carry a one-line status */
+.pf-tabs [role="tab"] { display: inline-flex !important; flex-direction: column; align-items: flex-start; gap: 1px; height: auto !important; min-height: 44px; padding-top: 6px !important; padding-bottom: 6px !important; line-height: 1.2 !important; }
+.pf-tabs .pft-l { font-weight: 600; white-space: nowrap; }
+.pf-tabs .pft-s { font-size: var(--fs-caption); opacity: .65; font-weight: 400; white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.pf-tabs .pft-dirty { font-style: normal; font-size: var(--fs-caption); font-weight: 600; color: #b45309; }
+.pf-tabs .pft-dirty[hidden] { display: none; }
+@media (max-width: 640px) { .pf-tabs .pft-s { display: none; } .pf-tabs [role="tab"] { min-height: 38px; } }
+/* Passport design */
+.pp-design .ppd-lead { margin: 0 0 12px; font-size: var(--fs-caption); opacity: .75; }
+.pp-design .ppd-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.pp-design .ppd-lab { font-size: var(--fs-caption); font-weight: 600; }
+.pp-design .ppd-fins, .pp-design .ppd-show, .pp-design .ppd-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.pp-design .ppd-fin, .pp-design .ppd-btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 9999px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; font-size: var(--fs-caption); font-weight: 600; cursor: pointer; }
+.pp-design .ppd-fin[aria-checked="true"] { border: 2px solid currentColor; padding: 0 13px; }
+.pp-design .ppd-fin i { width: 14px; height: 14px; border-radius: 9999px; border: 1px solid rgba(0,0,0,.2); background: #F3E9D2; }
+.pp-design .ppd-fin-midnight i { background: #1E2A4A; } .pp-design .ppd-fin-forest i { background: #2F6B4F; } .pp-design .ppd-fin-sand i { background: #D9B77E; }
+.pp-design .ppd-chk { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 9999px; border: 1px solid rgba(127,127,127,.3); font-size: var(--fs-caption); cursor: pointer; }
+.pp-design .ppd-share .ro-dim { margin: 0; font-size: var(--fs-caption); }
+.ppw.pp-fin-midnight .pp-page { box-shadow: inset 0 0 0 2000px rgba(30,42,74,.14) !important; }
+.ppw.pp-fin-forest .pp-page { box-shadow: inset 0 0 0 2000px rgba(47,107,79,.13) !important; }
+.ppw.pp-fin-sand .pp-page { box-shadow: inset 0 0 0 2000px rgba(217,183,126,.20) !important; }
+.ppw.pp-fin-midnight .pp-cover { filter: hue-rotate(200deg) saturate(.8); } .ppw.pp-fin-forest .pp-cover { filter: hue-rotate(95deg) saturate(.9); } .ppw.pp-fin-sand .pp-cover { filter: sepia(.6) saturate(1.2); }
+/* Security */
+.sec-sess .sec-dl { margin: 0 0 12px; display: grid; gap: 10px; }
+.sec-sess .sec-dl div { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sec-sess dt { font-size: var(--fs-caption); opacity: .7; } .sec-sess dd { margin: 0; font-size: var(--fs-meta); font-weight: 600; text-align: right; }
+.sec-sess .sec-reveal { border: 0; background: none; color: inherit; text-decoration: underline; font: inherit; font-size: var(--fs-caption); cursor: pointer; padding: 0 0 0 6px; }
+.sec-sess .sec-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.sec-sess .sec-btn { height: 38px; padding: 0 16px; border-radius: 9999px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; font-size: var(--fs-caption); font-weight: 600; cursor: pointer; }
+.sec-sess .sec-btn.armed { border-color: #b91c1c; color: #b91c1c; }
+.sec-sess .sec-msg { margin: 10px 0 0; font-size: var(--fs-caption); min-height: 1em; }
+html.sp-light body .sec-sess:not(#_a):not(#_b) { background: #fff !important; color: #111 !important; border: 1px solid rgba(0,0,0,.08) !important; box-shadow: none !important; }
+html.sp-light body .sec-sess:not(#_a):not(#_b) dt { color: #5f6368 !important; opacity: 1; }
+html.sp-light body .sec-sess:not(#_a):not(#_b) .sec-btn { color: #111 !important; background: #fff !important; }
+html.sp-light body .sec-sess:not(#_a):not(#_b) .sec-btn.armed { color: #b91c1c !important; border-color: #b91c1c !important; }

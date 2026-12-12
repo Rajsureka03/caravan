@@ -10395,21 +10395,24 @@ document.addEventListener('click', e => {
 // or hides the block on this page (Feed's switch also turns ranking off); the chevron opens it, one at a time per page.
 // Off never deletes anything. Saved on this device ('pfBlocks'); "Reset layout" restores the defaults.
 const PB_DEFS = [
-  { id: 'cm', page: 'settings', sel: '#cm-sec', name: 'Communication', sum: 'Email · Mobile · WhatsApp', t: 'switch', on: true },
-  { id: 'iv', page: 'settings', sel: '#iv-sec', name: 'Invitations', sum: 'Invite people you trust', t: 'switch', on: true },
-  { id: 'fxn', page: 'settings', sel: '#fxn-sec', name: 'Feed', sum: 'Connections first', t: 'switch', on: true },
-  { id: 'alerts', page: 'settings', sel: '#al-card', name: 'Arrival alerts', sum: 'Event and deal pings', t: 'switch', on: true },
-  { id: 'topics', page: 'settings', sel: '.cf-prof', name: 'Feed topics', sum: 'Pinned and muted topics', t: 'switch', on: true },
-  { id: 'events', page: 'settings', sel: '#er-sec', name: 'Event accounts', sum: 'Eventbrite · Meetup · campus', t: 'switch', on: false },
-  { id: 'faceid', page: 'settings', sel: '#pk-sec', name: 'Face ID sign-in', sum: 'Sign in with Face ID', t: 'switch', on: true },
-  { id: 'theme', page: 'settings', sel: '.prof-theme', name: 'Appearance', sum: 'Theme · accent · density', t: 'none', on: true },
-  { id: 'account', page: 'settings', sel: '.sp-prof-acct', name: 'Account', sum: 'Email · Log out', t: 'none', on: true },
+  { id: 'cm', page: 'contacts', sel: '#cm-sec', name: 'Communication', sum: 'Email · Mobile · WhatsApp', t: 'switch', on: true },
+  { id: 'iv', page: 'profile', sel: '#iv-sec', name: 'Invitations', sum: 'Invite people you trust', t: 'switch', on: true },
+  { id: 'fxn', page: 'profile', sel: '#fxn-sec', name: 'Feed', sum: 'Connections first', t: 'switch', on: true },
+  { id: 'alerts', page: 'contacts', sel: '#al-card', name: 'Arrival alerts', sum: 'Event and deal pings', t: 'switch', on: true },
+  { id: 'topics', page: 'profile', sel: '.cf-prof', name: 'Feed topics', sum: 'Pinned and muted topics', t: 'switch', on: true },
+  { id: 'events', page: 'profile', sel: '#er-sec', name: 'Event accounts', sum: 'Eventbrite · Meetup · campus', t: 'switch', on: false },
+  { id: 'faceid', page: 'security', sel: '#pk-sec', name: 'Face ID sign-in', sum: 'Sign in with Face ID', t: 'switch', on: true },
+  { id: 'theme', page: 'profile', sel: '.prof-theme', name: 'Appearance', sum: 'App theme · accent · density (the whole app, not your pass)', t: 'none', on: true },
+  { id: 'account', page: 'security', sel: '.sp-prof-acct', name: 'Account', sum: 'Email · Log out', t: 'none', on: true },
+  { id: 'secsess', page: 'security', sel: '#sec-sess', name: 'Sign-in and devices', sum: 'Password · other devices', t: 'none', on: true, x: true },
+  { id: 'ppdesign', page: 'passport', sel: '#pp-design', name: 'Passport design', sum: 'Finish · what shows on your pass · sharing', t: 'none', on: true, x: true },
   { id: 'details', page: 'profile', sel: '.pf-rows', name: 'Your details', sum: 'Name · about · languages', t: 'locked', on: true, x: true },
-  { id: 'phone', page: 'profile', sel: '#nt-pf', name: 'Phone number', sum: 'For texts and sign-in', t: 'switch', on: true },
-  { id: 'msg', page: 'profile', sel: '#msgi-sec', name: 'Messaging apps', sum: 'WhatsApp · iMessage links', t: 'switch', on: true },
+  { id: 'phone', page: 'contacts', sel: '#nt-pf', name: 'Phone number', sum: 'For texts and sign-in', t: 'switch', on: true },
+  { id: 'msg', page: 'contacts', sel: '#msgi-sec', name: 'Messaging apps', sum: 'WhatsApp · iMessage links', t: 'switch', on: true },
   { id: 'passport', page: 'passport', sel: '#pfp-passport section.ppw', name: 'Passport', sum: 'Stamps and badges', t: 'switch', on: true, x: true },
   { id: 'uni', page: 'uni', sel: '#pfu-sec', name: 'University', sum: 'Your school', t: 'switch', on: true, x: true }
 ];
+{ const PB_ORDER = ['ppdesign', 'passport', 'details', 'theme', 'fxn', 'topics', 'events', 'iv', 'cm', 'phone', 'msg', 'alerts', 'secsess', 'faceid', 'account', 'uni']; PB_DEFS.sort((x, y) => PB_ORDER.indexOf(x.id) - PB_ORDER.indexOf(y.id)); }   // Pass 367
 const PBK = { open: {}, undo: {}, t: 0 };
 const pbState = () => Object.assign({ on: {}, v: 1 }, store.get('pfBlocks', {}));
 const pbOn = d => { if (d.t !== 'switch') return true; const v = pbState().on[d.id]; return v == null ? d.on : !!v; };
@@ -10436,16 +10439,16 @@ function pbSync(d) {
   const sec = document.querySelector(`[data-pb="${d.id}"]`); if (!sec) return;
   const on = pbOn(d), open = on && (d.x || PBK.open[d.page] === d.id), b = sec.querySelector('.pb-b');
   sec.querySelector('.pb-hw').innerHTML = pbHead(d); sec.classList.toggle('off', !on); sec.classList.toggle('open', open); b.hidden = !open;
-  if (['profile', 'settings'].indexOf(d.page) >= 0) { const page = document.getElementById('pfp-' + d.page); if (page) { const any = PB_DEFS.some(x => x.page === d.page && x.t === 'switch' && pbOn(x) && document.querySelector(`[data-pb="${x.id}"]`));
+  if (['profile', 'contacts', 'security'].indexOf(d.page) >= 0) { const page = document.getElementById('pfp-' + d.page); if (page) { const any = PB_DEFS.some(x => x.page === d.page && x.t === 'switch' && pbOn(x) && document.querySelector(`[data-pb="${x.id}"]`));
     let e = page.querySelector('.pb-empty'); if (!any && d.page === 'profile') { if (!e) page.insertAdjacentHTML('beforeend', '<p class="pb-empty">Turn on a section to show it here.</p>'); } else if (e) e.remove(); } }
 }
 function pbScan() {
-  if (!document.getElementById('pfp-settings') && !document.getElementById('pfp-profile')) return;
+  if (!document.getElementById('pfp-profile')) return;
   PB_DEFS.forEach(pbWrapOne);
-  ['settings', 'profile'].forEach(pg => { const L = PB_DEFS.filter(x => x.page === pg).map(x => document.querySelector(`[data-pb="${x.id}"]`)).filter(Boolean); if (L.length < 2) return;
+  ['profile', 'contacts', 'security'].forEach(pg => { const L = PB_DEFS.filter(x => x.page === pg).map(x => document.querySelector(`[data-pb="${x.id}"]`)).filter(Boolean); if (L.length < 2) return;
     const par = L[0].parentNode; if (L.some(x => x.parentNode !== par)) return; let ok = true; for (let i = 1; i < L.length; i++) if (L[i - 1].compareDocumentPosition(L[i]) & Node.DOCUMENT_POSITION_PRECEDING) ok = false;
     if (!ok) { const anchor = L[L.length - 1].nextSibling; L.forEach(x => par.insertBefore(x, anchor)); } });
-  const set = document.getElementById('pfp-settings'); if (set && !set.querySelector('.pb-reset')) set.insertAdjacentHTML('beforeend', '<p class="pb-reset"><button type="button" class="pb-undo-b" data-pbreset>Reset layout</button></p>');
+  const set = document.getElementById('pfp-profile'); if (set && !set.querySelector('.pb-reset')) set.insertAdjacentHTML('beforeend', '<p class="pb-reset"><button type="button" class="pb-undo-b" data-pbreset>Reset layout</button></p>');
 }
 function pbSet(id, on, openIt) {
   const d = PB_DEFS.find(x => x.id === id); if (!d) return; const st = pbState(); st.on[id] = !!on; store.set('pfBlocks', st);
@@ -17028,7 +17031,15 @@ document.addEventListener('submit', async e => {
 // Passport | Profile (name, about, languages, phone, WhatsApp + invites) | Settings (preferences + event accounts + account)
 // | University (last; inline typeahead editor over the sign-up SCHOOLS list). The tab is kept in the address (?pt=).
 // "Where you live" (city / hometown route) is not shown anywhere on this page. Older links to 'reach' land on Profile.
-const PF_TABS = [['passport', 'Passport'], ['profile', 'Profile'], ['settings', 'Settings'], ['uni', 'University']];
+const PF_TABS = [['passport', 'Passport'], ['profile', 'Profile & Appearance'], ['contacts', 'Contacts'], ['security', 'Security'], ['uni', 'University']];   // Pass 367 (Raj): Settings split into four screens
+const PF_SLUG = { passport: 'passport', profile: 'profile-appearance', contacts: 'contacts', security: 'security', uni: 'university' };
+let PF_FORCE = null;
+function pfSums() {   // one-line status per screen (profile menu + tab bar)
+  const A = S.account || {}; let ph = ''; try { ph = msgiSavedPhone(); } catch (x) {}
+  const n = (S.stamps || []).length, done = [A.name, A.about, (A.langs || []).length ? 1 : '', ph].filter(Boolean).length;
+  let fid = false; try { fid = !!(store.get('pkOn', false) || store.get('passkey', null)); } catch (x) {}
+  return { passport: n ? n + (n === 1 ? ' stamp' : ' stamps') : 'Design your pass', profile: done < 4 ? 'Profile ' + done * 25 + '% done' : 'Profile complete', contacts: ph ? 'Phone added' : 'Add a phone number', security: fid ? 'Face ID on' : 'Sign-in and devices', uni: ((S.uni || [])[0] || {}).n || 'Add your school' };
+}
 // Pass 197 (Dec 7, 2026, Raj): the University tab shows the saved college's own site icon (served by Caravan's
 // /api/school-icon, cached; the browser never contacts the school). The cap icon fills the same 18 px slot until the
 // icon loads, and stays if there's no school, no .edu site, no icon, or the image fails. Follows S.uni[0], so it is
@@ -17052,13 +17063,70 @@ function pfUniTabPaint() {
 // load / error don't bubble, so listen in the capture phase. A tiny or failed image keeps the cap icon.
 document.addEventListener('load', e => { const i = e.target; if (!i || !i.classList || !i.classList.contains('pft-logo')) return; if (i.naturalWidth < 8) { i.remove(); return; } i.parentElement && i.parentElement.classList.add('has-logo'); }, true);
 document.addEventListener('error', e => { const i = e.target; if (i && i.classList && i.classList.contains('pft-logo')) i.remove(); }, true);
+// ---- Pass 367 (Dec 12, 2026, Raj): Passport design (the pass on Caravan, not a travel document) ----
+const PP_FIN = [['classic', 'Classic'], ['midnight', 'Midnight'], ['forest', 'Forest'], ['sand', 'Sand']];
+const PP_FIELDS = [['nat', 'Nationality', 'Home country'], ['base', 'Based in', 'City'], ['cls', 'Class', 'Class'], ['pow', 'Special powers', 'Languages'], ['quest', 'Current quest', 'Current quest'], ['fuel', 'Fuel source', 'Fuel source']];
+const ppDesign = () => Object.assign({ fin: 'classic', hide: [] }, store.get('ppDesign', {}));
+function ppDesignSec() { const d = ppDesign();
+  return `<section class="sheet pp-design" id="pp-design" aria-label="Passport design"><p class="ppd-lead">Your Caravan passport is your pass on Caravan: stamps from events, your tier and a few fun facts. Choose how it looks and what it shows.</p>
+    <div class="ppd-row"><span class="ppd-lab" id="ppd-fin-l">Finish</span><div class="ppd-fins" role="radiogroup" aria-labelledby="ppd-fin-l">${PP_FIN.map(f => `<button type="button" role="radio" class="ppd-fin ppd-fin-${f[0]}" data-ppfin="${f[0]}" aria-checked="${d.fin === f[0]}"><i aria-hidden="true"></i>${f[1]}</button>`).join('')}</div></div>
+    <div class="ppd-row"><span class="ppd-lab" id="ppd-show-l">Shows on your pass</span><div class="ppd-show" role="group" aria-labelledby="ppd-show-l">${PP_FIELDS.map(f => `<label class="ppd-chk"><input type="checkbox" data-ppshow="${f[0]}"${d.hide.indexOf(f[0]) < 0 ? ' checked' : ''}><span>${f[2]}</span></label>`).join('')}</div></div>
+    <div class="ppd-row ppd-share"><span class="ppd-lab">Share</span><div class="ppd-acts"><button type="button" class="ppd-btn" data-ppdo="share">Share my card</button><button type="button" class="ppd-btn" data-ppdo="save">Save as image</button></div>
+      <p class="ro-dim">Your name and photo always show. Sharing makes an image of the card; Caravan doesn’t publish it anywhere.</p></div></section>`; }
+function ppDesignApply() { const d = ppDesign(), w = document.querySelector('#pfp-passport section.ppw'); if (!w) return;
+  PP_FIN.forEach(f => w.classList.toggle('pp-fin-' + f[0], d.fin === f[0]));
+  const byDt = {}; PP_FIELDS.forEach(f => { byDt[f[1].toLowerCase()] = f[0]; });
+  w.querySelectorAll('.pp-fields > div, .pp-fun > div').forEach(r => { const dt = r.querySelector('dt'); if (!dt) return; const k = byDt[String(dt.firstChild && dt.firstChild.textContent || dt.textContent).trim().toLowerCase()]; if (k) r.hidden = d.hide.indexOf(k) >= 0; }); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ppfin],[data-ppdo]'); if (!b) return;
+  if (b.dataset.ppfin) { const d = ppDesign(); d.fin = b.dataset.ppfin; store.set('ppDesign', d); document.querySelectorAll('[data-ppfin]').forEach(x => x.setAttribute('aria-checked', String(x.dataset.ppfin === d.fin))); ppDesignApply(); return; }
+  const k = b.dataset.ppdo === 'share' ? '[data-mcshare]' : '[data-mcsave]', t = document.querySelector('#pfp-passport ' + k) || document.querySelector(k);
+  if (t) t.click(); else toast('Open your passport first, then try again.'); });
+document.addEventListener('change', e => { const c = e.target; if (!c || !c.matches || !c.matches('[data-ppshow]')) return; const d = ppDesign(), k = c.dataset.ppshow;
+  d.hide = d.hide.filter(x => x !== k); if (!c.checked) d.hide.push(k); store.set('ppDesign', d); ppDesignApply(); });
+// ---- Pass 367: Security › Sign-in and devices (real account data only; sensitive actions ask twice) ----
+function secSessSec() { return `<section class="sheet sec-sess" id="sec-sess" aria-label="Sign-in and devices"><dl class="sec-dl">
+    <div><dt>Signed in as</dt><dd><span id="sec-email">…</span> <button type="button" class="sec-reveal" data-secreveal aria-pressed="false">Show</button></dd></div>
+    <div><dt>Sign-in method</dt><dd id="sec-method">…</dd></div><div><dt>Last sign-in</dt><dd id="sec-last">…</dd></div><div><dt>Member since</dt><dd id="sec-created">…</dd></div></dl>
+    <div class="sec-acts"><button type="button" class="sec-btn" data-secdo="reset">Email me a password reset link</button><button type="button" class="sec-btn" data-secdo="others">Sign out of other devices</button></div>
+    <p class="sec-msg ro-dim" role="status" id="sec-msg"></p></section>`; }
+const SEC = { email: '', shown: false, arm: null, t: 0 };
+const secMask = m => { const [u, d] = String(m || '').split('@'); return u && d ? u.slice(0, 1) + '•••' + (u.length > 3 ? u.slice(-1) : '') + '@' + d : m || 'Not signed in'; };
+async function secSessLoad() { const sb = typeof SITE === 'function' ? SITE() : null, el = id => document.getElementById(id); if (!el('sec-sess')) return;
+  if (!sb) { el('sec-email').textContent = secMask((S.account || {}).email); ['sec-method', 'sec-last', 'sec-created'].forEach(i => { el(i).textContent = 'On this device'; }); el('sec-sess').querySelector('.sec-acts').hidden = true; return; }
+  try { const r = await sb.auth.getUser(), u = r.data && r.data.user; if (!u) throw 0; SEC.email = u.email || '';
+    el('sec-email').textContent = SEC.shown ? SEC.email : secMask(SEC.email);
+    const prov = [...new Set((u.identities || []).map(i => i.provider))].map(p => ({ email: 'Email and password', google: 'Google', facebook: 'Facebook', apple: 'Apple' }[p] || p));
+    el('sec-method').textContent = prov.join(' · ') || 'Email';
+    const f = t => t ? new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
+    el('sec-last').textContent = f(u.last_sign_in_at); el('sec-created').textContent = u.created_at ? new Date(u.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '—';
+    const rs = document.querySelector('[data-secdo="reset"]'); if (rs && !(u.identities || []).some(i => i.provider === 'email')) rs.hidden = true;   // social sign-in only: no password to reset
+  } catch (x) { el('sec-email').textContent = secMask((S.account || {}).email); } }
+document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-secdo],[data-secreveal]'); if (!b) return; const msg = document.getElementById('sec-msg');
+  if (b.hasAttribute('data-secreveal')) { SEC.shown = !SEC.shown; b.setAttribute('aria-pressed', String(SEC.shown)); b.textContent = SEC.shown ? 'Hide' : 'Show'; const m = document.getElementById('sec-email'); if (m) m.textContent = SEC.shown ? SEC.email : secMask(SEC.email); return; }
+  const k = b.dataset.secdo;
+  if (SEC.arm !== k) { SEC.arm = k; clearTimeout(SEC.t); SEC.t = setTimeout(() => { SEC.arm = null; document.querySelectorAll('[data-secdo]').forEach(x => x.classList.remove('armed')); if (msg) msg.textContent = ''; }, 6000);
+    document.querySelectorAll('[data-secdo]').forEach(x => x.classList.toggle('armed', x === b));
+    if (msg) msg.textContent = k === 'reset' ? 'Tap again to send a reset link to ' + secMask(SEC.email) + '.' : 'Tap again to sign out everywhere except this device.'; return; }
+  SEC.arm = null; b.classList.remove('armed'); b.disabled = true;
+  try { const sb = SITE();
+    if (k === 'reset') { const r = await sb.auth.resetPasswordForEmail(SEC.email, { redirectTo: location.origin + '/#reset' }); if (r.error) throw r.error; if (msg) msg.textContent = 'Sent. Check ' + secMask(SEC.email) + ' for the link.'; }
+    else { const r = await sb.auth.signOut({ scope: 'others' }); if (r.error) throw r.error; if (msg) msg.textContent = 'Signed out of every other device. This one stays signed in.'; } }
+  catch (x) { if (msg) msg.textContent = /rate|seconds/i.test(String(x && x.message)) ? 'Please wait a minute, then try again.' : 'That didn’t go through. Try again.'; }
+  b.disabled = false; });
+// ---- Pass 367: unsaved profile edits are kept when you switch screens; the tab says so ----
+function pfDirtyWatch(form) { if (!form || form.dataset.dw) return; form.dataset.dw = '1'; const mark = on => { const t = document.querySelector('#pft-profile .pft-dirty'); if (t) t.hidden = !on; form.dataset.dirty = on ? '1' : ''; };
+  form.addEventListener('input', () => mark(true)); form.addEventListener('submit', () => mark(false)); form.addEventListener('click', e => { if (e.target.closest('[data-pfeditx]')) mark(false); }); }
+// ---- Pass 367: profile menu → straight to a settings screen ----
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-pfdest]'); if (!a) return; e.preventDefault();
+  const d = a.dataset.pfdest; PF_FORCE = d; SP.pft = d; SP.menu = false;
+  if (SP.tab === 'profile' && document.querySelector('.pf-tabs')) { spPage('profile'); setTimeout(() => pfShow(d, true), 0); } else location.hash = '#settings/' + PF_SLUG[d]; }, true);
 const pfTabFromUrl = () => { try { const v = new URLSearchParams(location.search).get('pt'); return PF_TABS.some(t => t[0] === v) ? v : null; } catch (x) { return null; } };
 function pfShow(t, focus) {
-  if (t === 'reach') t = 'profile';
+  if (t === 'reach') t = 'contacts'; if (t === 'settings') t = 'profile';   // Pass 367: old links
   if (!PF_TABS.some(x => x[0] === t)) t = 'profile'; SP.pft = t;
   document.querySelectorAll('.pf-tabs [role="tab"]').forEach(b => { const on = b.dataset.pft === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on) { if (focus) b.focus(); try { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (x) {} } });
   document.querySelectorAll('.pf-panel').forEach(p => { p.hidden = p.dataset.pfp !== t; });
-  try { const u = new URL(location.href); if (u.searchParams.get('pt') !== t) { u.searchParams.set('pt', t); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (x) {}
+  try { const u = new URL(location.href); u.searchParams.set('pt', t); const h = SP.tab === 'profile' ? '#settings/' + PF_SLUG[t] : u.hash; if (u.searchParams.get('pt') !== new URL(location.href).searchParams.get('pt') || h !== location.hash) history.replaceState(history.state, '', u.pathname + u.search + h); } catch (x) {}
 }
 // ---- University tab: shows the school from sign-up; Edit opens an inline typeahead over SCHOOLS ----
 const PFU = { editing: false, q: '', hits: [], act: -1, pick: null };
@@ -17137,11 +17205,11 @@ function pfLayout() {
   hero.append(av, id);
   // ---- tab bar ----
   const tabs = document.createElement('div'); tabs.className = 'pf-tabs'; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Profile and settings');
-  tabs.innerHTML = PF_TABS.map(t => `<button type="button" role="tab" id="pft-${t[0]}" data-pft="${t[0]}" aria-controls="pfp-${t[0]}" aria-selected="false" tabindex="-1">${t[1]}</button>`).join('');   // Pass 200 (Raj): no logo on the University pill; it stays in the card
+  const sums = pfSums(); tabs.innerHTML = PF_TABS.map(t => `<button type="button" role="tab" id="pft-${t[0]}" data-pft="${t[0]}" aria-controls="pfp-${t[0]}" aria-selected="false" tabindex="-1"><span class="pft-l">${t[1]}</span><small class="pft-s">${esc(sums[t[0]] || '')}</small><i class="pft-dirty" hidden>Unsaved</i></button>`).join('');   // Pass 200 (Raj): no logo on the University pill; it stays in the card
   const panel = (k, cls, h) => { const p = document.createElement('div'); p.className = 'pf-panel ' + (cls || ''); p.id = 'pfp-' + k; p.dataset.pfp = k; p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 'pft-' + k); p.tabIndex = 0; if (h) p.innerHTML = `<h2 class="sr">${h}</h2>`; return p; };
-  const pPass = panel('passport'), pProf = panel('profile', '', 'Profile'), pSet = panel('settings', '', 'Preferences and settings'), pUni = panel('uni');
+  const pPass = panel('passport', '', 'Passport'), pProf = panel('profile', '', 'Profile and appearance'), pCon = panel('contacts', '', 'Contacts'), pSec = panel('security', '', 'Security'), pUni = panel('uni');   // Pass 367
   // Passport
-  const pp = $('section.ppw'); if (pp) pPass.appendChild(pp);
+  pPass.insertAdjacentHTML('beforeend', ppDesignSec()); const pp = $('section.ppw'); if (pp) pPass.appendChild(pp); setTimeout(ppDesignApply, 0);   // Pass 367: pass design first
   // Profile: detail rows (open the edit form) + phone number + WhatsApp + invites
   const form = $('#prof-form'), A2 = S.account || {}, ph = (() => { try { return msgiSavedPhone(); } catch (x) { return ''; } })();
   const row = (attrs, ic, label, val, empty) => `<button type="button" class="pf-row" ${attrs}><span class="pf-row-ic" aria-hidden="true">${spSvg(ic, 18)}</span><span class="pf-row-m"><span class="pf-row-l">${label}</span><span class="pf-row-v${val ? '' : ' empty'}">${esc(val || empty)}</span></span><span class="pf-row-chev" aria-hidden="true">${spSvg('chevron-right', 16)}</span></button>`;
@@ -17153,10 +17221,16 @@ function pfLayout() {
   pProf.appendChild(rows);
   if (form) { form.hidden = true; form.classList.add('pf-editform'); const acts = form.querySelector('.prof-acts'); if (acts && !acts.querySelector('[data-pfeditx]')) acts.insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost" data-pfeditx>Cancel</button>'); pProf.appendChild(form); }
   const reach = document.createElement('div'); reach.className = 'pf-reach'; reach.setAttribute('aria-label', 'Phone and invites'); reach.setAttribute('role', 'group');
-  [$('#nt-pf'), $('#msgi-sec')].forEach(n => { if (n) reach.appendChild(n); }); pProf.appendChild(reach); { const iv = $('#invite'); if (iv) iv.classList.add('pf-gone'); }   // Pass 231: invites moved to Settings › Invitations
+  [$('#nt-pf'), $('#msgi-sec')].forEach(n => { if (n) reach.appendChild(n); }); pCon.appendChild(reach);   // Pass 367: phone + messaging apps live in Contacts { const iv = $('#invite'); if (iv) iv.classList.add('pf-gone'); }   // Pass 231: invites moved to Settings › Invitations
   // Settings: appearance, feed, alerts, event accounts (Eventbrite, campus feeds, Meetup & Campus Labs), account
-  pSet.insertAdjacentHTML('beforeend', cmSec() + ivSec() + fxnSec() + (typeof agSec === 'function' ? agSec() : '')); setTimeout(cmLoad, 0);   // Pass 231: Communication + Invitations first
-  [$('.prof-theme'), $('.cf-prof'), $('#al-card'), $('#er-sec'), $('#pk-sec'), $('.sp-prof-acct')].forEach(n => { if (n) pSet.appendChild(n); });   // Pass 221: Face ID sign-in lives in Settings only
+  // Pass 367 (Raj): Contacts = email/mobile/WhatsApp preferences, phone, messaging apps, alerts; Profile & Appearance = details,
+  // theme, feed and invitations; Security = sign-in and devices, Face ID, account
+  pCon.insertAdjacentHTML('afterbegin', cmSec()); setTimeout(cmLoad, 0);
+  pProf.insertAdjacentHTML('beforeend', ivSec() + fxnSec() + (typeof agSec === 'function' ? agSec() : ''));
+  [$('.prof-theme'), $('.cf-prof'), $('#er-sec')].forEach(n => { if (n) pProf.appendChild(n); });
+  { const al = $('#al-card'); if (al) pCon.appendChild(al); }
+  pSec.insertAdjacentHTML('beforeend', secSessSec()); setTimeout(secSessLoad, 0);
+  [$('#pk-sec'), $('.sp-prof-acct')].forEach(n => { if (n) pSec.appendChild(n); });
   // University (last)
   Object.assign(PFU, { editing: false, q: '', hits: [], act: -1, pick: null }); pUni.insertAdjacentHTML('beforeend', pfUniSec());
   // leftovers hidden (kept in the DOM): the old card (incl. "Change where you're from or live"), page head, duplicate buttons
@@ -17164,11 +17238,12 @@ function pfLayout() {
   inner.querySelectorAll('#prof-form .prof-logout').forEach(n => n.classList.add('pf-gone'));
   const hint = form && form.querySelector('#pf-name') && form.querySelector('#pf-name').closest('.field'); if (hint) { const s = hint.querySelector('.hint'); if (s) s.classList.add('pf-gone'); }
   const lh = form && form.querySelector('#pf-langs') && form.querySelector('#pf-langs').closest('.field'); if (lh) { const s = lh.querySelector('.hint'); if (s) s.classList.add('pf-gone'); const i = lh.querySelector('input'); if (i && !i.placeholder) i.placeholder = 'e.g. English, Hindi'; }
-  prof.prepend(hero, tabs, pPass, pProf, pSet, pUni); prof.classList.add('pf-on', 'editing');
+  prof.prepend(hero, tabs, pPass, pProf, pCon, pSec, pUni); prof.classList.add('pf-on', 'editing');
   // the phone block is added a moment later (and re-drawn when it checks your number): keep it first in Phone & invites
   const mo = new MutationObserver(() => { const n = inner.querySelector('#nt-pf'); if (n && n.parentNode !== reach && !n.closest('[data-pb]')) reach.prepend(n); if (!document.body.contains(inner)) mo.disconnect(); });
   mo.observe(inner, { childList: true, subtree: true });
-  pfShow(S.toStamps ? 'passport' : pfTabFromUrl() || SP.pft || 'profile');
+  pfShow(S.toStamps ? 'passport' : PF_FORCE || pfTabFromUrl() || SP.pft || 'profile'); PF_FORCE = null;
+  pfDirtyWatch(form);
 }
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-pft],[data-pfedit],[data-pfeditx],[data-pfphone],[data-pfgo]');
@@ -25287,7 +25362,7 @@ function spShell() {
     <nav class="sp-dock" aria-label="Sections"><span class="sp-ind" aria-hidden="true"></span><a href="#ask" class="sp-dock-ask" data-askfab role="button" aria-label="Ask Caravan AI">${gIc('ask')}<span class="sp-l-long">Ask</span><span class="sp-l-short">Ask</span></a>${SP_TABS.map(t => `<a href="#${t[1]}" class="sp-tab-${t[0]}" data-sptab="${t[0]}" aria-label="${esc(t[2])}"${SP.tab === t[0] ? ' aria-current="page"' : ''}>${gIc(t[0])}<span class="sp-l-long">${t[2]}</span><span class="sp-l-short">${t[3]}</span></a>`).join('')}</nav>
     <div class="sp-acts">${fsBtn2()}${cwIcon()}${cvBellBtn()}<button type="button" class="sp-ib" data-msgtoggle aria-expanded="false" aria-label="Messages${u ? ', ' + u + ' unread' : ''}">${spSvg(SPI.msg, 18)}${u ? `<span class="sp-badge num">${u}</span>` : ''}</button>
       <button type="button" class="sp-ib sp-me" data-spmenu aria-expanded="${SP.menu}" aria-haspopup="menu" aria-label="Account">${esc(initials(nm))}</button>
-      ${SP.menu ? `<div class="sp-menu" role="menu"><button type="button" class="sp-menu-x" data-spmenux aria-label="Close menu">${spSvg('x', 16)}</button><p><b>${esc(nm)}</b><span>${esc(S.account && S.account.email || '')}</span></p><a role="menuitem" class="sp-menu-a" href="#profile" aria-label="Profile">${gIc('profile', 20)}Profile &amp; settings</a><button type="button" role="menuitem" class="sp-menu-a" data-empopen>For employers</button><a role="menuitem" class="sp-menu-a" href="#messages">Messages${typeof unread === 'function' && unread() ? ` <span class="sp-badge-in num">${unread()}</span>` : ''}</a>${instItem()}<button type="button" role="menuitem" data-logout>Log out</button></div>` : ''}</div></header>
+      ${SP.menu ? `<div class="sp-menu" role="menu"><button type="button" class="sp-menu-x" data-spmenux aria-label="Close menu">${spSvg('x', 16)}</button><p><b>${esc(nm)}</b><span>${esc(S.account && S.account.email || '')}</span></p><p class="sp-menu-h">Settings</p>${(() => { const sm = pfSums(); return [['passport', 'Passport', 'id-card'], ['profile', 'Profile & Appearance', 'user'], ['contacts', 'Contacts', 'smartphone'], ['security', 'Security', 'lock']].map(x => `<a role="menuitem" class="sp-menu-a sp-menu-set" href="#settings/${PF_SLUG[x[0]]}" data-pfdest="${x[0]}">${spSvg(x[2], 18)}<span class="sp-menu-st"><b>${esc(x[1])}</b><small>${esc(sm[x[0]])}</small></span></a>`).join(''); })()}<button type="button" role="menuitem" class="sp-menu-a" data-empopen>For employers</button><a role="menuitem" class="sp-menu-a" href="#messages">Messages${typeof unread === 'function' && unread() ? ` <span class="sp-badge-in num">${unread()}</span>` : ''}</a>${instItem()}<button type="button" role="menuitem" data-logout>Log out</button></div>` : ''}</div></header>
   <main class="sp-main has-dock${S.msgOpen ? ' dock-open' : ''}" id="main"><div id="sp-view">${spView()}</div>${msgDock()}</main>
   <div id="sp-ans" class="sp-ans" role="region" aria-live="polite" aria-label="Caravan AI" hidden></div>
   <form class="sp-cmd" id="sp-cmd" role="search" autocomplete="off"><span class="sp-cmd-ic">${spSvg(SPI.spark, 18)}</span><label class="sr" for="sp-q">Ask Caravan AI</label>
@@ -25743,6 +25818,7 @@ addEventListener('resize', () => { if (document.querySelector('.sp-dock')) spInd
 function spPage(page) {
   try { botLoad(); } catch (x) {}
   const map = { home: 'feed', feed: 'feed', pulse: 'feed', events: 'events', market: 'market', food: 'food', jobs: 'jobs', services: 'market', student: 'connect', profile: 'profile', connect: 'connect', people: 'connect' };
+  if (page === 'settings') { const sub = (location.hash.split('/')[1] || ''); PF_FORCE = { passport: 'passport', 'profile-appearance': 'profile', profile: 'profile', contacts: 'contacts', security: 'security', university: 'uni' }[sub] || PF_FORCE || 'profile'; SP.pft = PF_FORCE; page = 'profile'; }   // Pass 367: /#settings/<screen>
   if (page === 'passport') { page = 'profile'; SP.pft = 'passport'; S.toStamps = true; setTimeout(() => { S.toStamps = false; }, 0); }   // Pass 355: #passport links (profile count, 'Attend an event') opened Home
   if (page === 'messages') { S.msgOpen = false; if (SP.tab !== 'messages') { SP.wide = false; S.panelThread = false; } SP.tab = 'messages'; }
   else if (!map[page]) { try { history.replaceState(null, '', location.pathname + location.search + '#home'); } catch (x) {} page = 'home'; }
