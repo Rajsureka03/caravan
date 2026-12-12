@@ -18925,6 +18925,20 @@ html.sp-on .sp-prof .pp-next b { font-size: var(--fs-body); font-weight: 600; }
 html.sp-on .sp-prof .pp-next span { font-size: var(--fs-caption); opacity: .72; }
 html.sp-on .sp-prof:not(#_a):not(#_b) .pp-next-go { flex: none; display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 9999px; background: var(--sp-ink, #111) !important; color: var(--sp-on-ink, #fff) !important; font-size: var(--fs-caption) !important; font-weight: 600; text-decoration: none !important; white-space: nowrap; }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-employers-convert.css */
+/* Pass 356 (Dec 12, 2026, Raj): Employers. Say what an employer gets before the form; one clear first-role action. */
+#emp .ej-why { list-style: none; margin: 4px 0 18px; padding: 0; display: grid; gap: 10px; }
+#emp .ej-why li { display: flex; gap: 12px; align-items: flex-start; }
+#emp .ej-why-ic { flex: none; width: 32px; height: 32px; border-radius: 9999px; display: grid; place-items: center; background: rgba(127,127,127,.12); }
+#emp .ej-why li > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+#emp .ej-why b { font-size: var(--fs-meta); font-weight: 600; }
+#emp .ej-why small { font-size: var(--fs-caption); opacity: .72; }
+#emp .ej-next { margin-top: 8px; }
+#emp .ej-first { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; border-radius: 16px; border: 1px dashed rgba(127,127,127,.35); }
+#emp .ej-first b { font-size: var(--fs-body); font-weight: 600; }
+#emp .ej-first span { font-size: var(--fs-caption); opacity: .72; }
+#emp .ej-first .btn { margin-top: 6px; border-radius: 9999px; }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -42155,17 +42169,19 @@ function empPaint() {
   if (EJ.view === 'app' && EJ.app) { box.innerHTML = empAppHTML(EJ.app); return; }
   box.innerHTML = `${team}<div class="ej-emph"><b>${esc(E.name)}</b>${EJ.emps.length > 1 ? `<select id="emp-sw" aria-label="Company">${EJ.emps.map(x => `<option value="${esc(x.id)}"${x.id === E.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : ''}</div>${status}
     <div class="ax-steps ej-tabs" role="tablist">${[['roles', 'Roles'], ['apps', 'Applicants'], ['ats', 'Hiring system']].map(t => `<button type="button" role="tab" data-empview="${t[0]}" aria-selected="${EJ.view === t[0]}">${t[1]}${t[0] === 'apps' ? ` <span class="num">${(EJ.apps || []).length}</span>` : ''}</button>`).join('')}</div>
-    ${EJ.view === 'ats' ? empAtsHTML() : EJ.view === 'apps' ? empAppsHTML() : `<div class="ax-foot ej-left"><button type="button" class="btn" data-empnew>Post a role</button></div>
+    ${EJ.view === 'ats' ? empAtsHTML() : EJ.view === 'apps' ? empAppsHTML() : `${(EJ.roles || []).length ? '<div class="ax-foot ej-left"><button type="button" class="btn" data-empnew>Post a role</button></div>' : ''}
       ${(EJ.roles || []).length ? `<ul class="ej-list">${EJ.roles.map(r => `<li><span><b>${esc(r.title)}</b><small>${esc([r.job_type, r.location, r.workplace].filter(Boolean).join(' · '))} · ${counts(r.id)} ${counts(r.id) === 1 ? 'applicant' : 'applicants'}</small></span>
-        <i class="ej-pill s-${esc(r.status)}">${esc({ draft: 'Draft', live: 'Live', closed: 'Closed' }[r.status])}</i><button type="button" class="sp-link" data-empedit="${esc(r.id)}">Edit</button></li>`).join('')}</ul>` : '<p class="ej-empty">No roles yet.</p>'}`}`;
+        <i class="ej-pill s-${esc(r.status)}">${esc({ draft: 'Draft', live: 'Live', closed: 'Closed' }[r.status])}</i><button type="button" class="sp-link" data-empedit="${esc(r.id)}">Edit</button></li>`).join('')}</ul>` : `<div class="ej-empty ej-first"><b>Post your first role</b><span>${E.status === 'verified' ? 'It shows in Caravan Jobs as soon as you publish.' : 'Draft it now. It goes live in Caravan Jobs once you’re verified.'}</span><button type="button" class="btn" data-empnew>Post a role</button></div>`}`}`;   // Pass 356
 }
 function empSignupHTML() {
   const i = (id, label, t, req, ph, hint) => ejF(id, label + (req ? ' <span class="ax-req" aria-hidden="true">*</span>' : ''), `<input id="${id}" type="${t || 'text'}"${ph ? ` placeholder="${esc(ph)}"` : ''}>`, hint);
-  return `<h3 class="ax-h3">Set up your company</h3><p class="ax-desc">Post roles for international students. We verify every company before its roles go live.</p>
+  const why = [['users', 'Reach students looking for visa-friendly roles', 'Your roles show in Caravan Jobs with your H-1B or OPT/CPT support marked.'], ['file-text', 'Applications arrive complete', 'Résumé, profile and answers to your screening questions, in one place.'], ['repeat-2', 'Keep your hiring system', 'Optionally send every application into Greenhouse, Lever or Ashby.']];   // Pass 356: say what an employer gets before asking for anything
+  return `<h3 class="ax-h3">Hire international students on Caravan</h3><p class="ax-desc">Set up your company in about a minute. We verify every company before its roles go live.</p>
+    <ul class="ej-why">${why.map(w => `<li><span class="ej-why-ic" aria-hidden="true">${spSvg(w[0], 16)}</span><span><b>${w[1]}</b><small>${w[2]}</small></span></li>`).join('')}</ul>
     <form id="emp-new" class="ax-form" novalidate>${i('emp-name', 'Company name', 'text', 1)}${i('emp-web', 'Company website', 'url', 0, 'https://')}${i('emp-mail', 'Your work email', 'email', 1, '', 'Helps us verify you.')}${i('emp-city', 'Headquarters city')}
       ${ejF('emp-about', 'About the company', '<textarea id="emp-about" rows="3" maxlength="1200"></textarea>')}
       <label class="ax-ok"><input type="checkbox" id="emp-h1b"> We sponsor H-1B visas</label><label class="ax-ok"><input type="checkbox" id="emp-opt"> We hire candidates on OPT / CPT</label>
-      <p class="ax-warn" id="emp-bad" role="alert" hidden></p><div class="ax-foot"><button type="submit" class="btn">Create company account</button></div></form>`;
+      <p class="ax-warn" id="emp-bad" role="alert" hidden></p><div class="ax-foot"><button type="submit" class="btn">Create company account</button></div><p class="ax-desc ej-next">Next: post your first role. You can draft roles while we verify you.</p></form>`;
 }
 function empRoleHTML(r) {
   r = r || { title: '', job_type: 'Full-time', workplace: 'On-site', location: '', description: '', pay_min: null, pay_max: null, pay_unit: 'year', sponsorship: 'h1b', questions: [], deadline: '', status: 'draft' };

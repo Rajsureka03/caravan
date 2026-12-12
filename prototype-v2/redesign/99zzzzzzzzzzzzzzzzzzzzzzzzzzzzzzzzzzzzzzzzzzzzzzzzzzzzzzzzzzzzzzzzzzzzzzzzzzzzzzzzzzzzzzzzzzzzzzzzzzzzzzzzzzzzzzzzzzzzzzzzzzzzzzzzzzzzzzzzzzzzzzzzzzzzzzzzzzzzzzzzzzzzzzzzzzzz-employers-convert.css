@@ -1,0 +1,12 @@
+/* Pass 356 (Dec 12, 2026, Raj): Employers. Say what an employer gets before the form; one clear first-role action. */
+#emp .ej-why { list-style: none; margin: 4px 0 18px; padding: 0; display: grid; gap: 10px; }
+#emp .ej-why li { display: flex; gap: 12px; align-items: flex-start; }
+#emp .ej-why-ic { flex: none; width: 32px; height: 32px; border-radius: 9999px; display: grid; place-items: center; background: rgba(127,127,127,.12); }
+#emp .ej-why li > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+#emp .ej-why b { font-size: var(--fs-meta); font-weight: 600; }
+#emp .ej-why small { font-size: var(--fs-caption); opacity: .72; }
+#emp .ej-next { margin-top: 8px; }
+#emp .ej-first { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; border-radius: 16px; border: 1px dashed rgba(127,127,127,.35); }
+#emp .ej-first b { font-size: var(--fs-body); font-weight: 600; }
+#emp .ej-first span { font-size: var(--fs-caption); opacity: .72; }
+#emp .ej-first .btn { margin-top: 6px; border-radius: 9999px; }
