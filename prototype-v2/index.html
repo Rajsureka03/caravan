@@ -19151,6 +19151,10 @@ html.sp-on body .sp .ak .ak-chat li:not(#_x):not(#_y){display:block !important;f
 html.sp-on body .sp .ak-doms:not(#_x){display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 html.sp-on body .sp .ak-doms .af-opt.on:not(#_x):not(#_y){background:#212529 !important;color:#FFFFFF !important;border-color:#212529 !important}
 html.sp-on body .sp .ak-more:not(#_x){margin-top:10px}
+/* Pass 373 (Dec 12, 2026, Raj): the Ask box stays put. It sticks above the bottom tab bar while the chat and results grow,
+   so it never drops off the screen. */
+html.sp-on body .sp .ak .ak-form:not(#_x):not(#_y){position:sticky;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:30;margin:0 -6px 12px;padding:8px 6px;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 8px 28px rgba(33,37,41,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.sp-on body .sp .ak:not(#_x):not(#_y){padding-bottom:180px}
 
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
@@ -33758,7 +33762,7 @@ function spAskView() {
   const qs = (AK.qs || []).map(q => `<div class="ak-q" role="group" aria-label="${esc(q[1])}"><p>${esc(q[1])}</p><div class="ak-opts">${q[2].map(o => `<button type="button" class="af-opt" data-akans="${q[0]}|${esc(o[0])}|${esc(o[1])}">${esc(o[1])}</button>`).join('')}</div></div>`).join('');
   return `<div class="sp-view ak" id="ak">
     <header class="ak-head"><h1>Ask Caravan AI</h1><p>Say what you’re looking for: a city, your culture or community, H-1B needs, a budget, or dates. Caravan shows only what matches.</p></header>
-    ${AK.turns.length ? `<ol class="ak-chat" aria-live="polite">${AK.turns.slice(-8).map(t => `<li class="ak-${t.role}"><span class="sr">${t.role === 'user' ? 'You' : 'Ask Caravan AI'}: </span>${esc(t.text)}</li>`).join('')}</ol>` : ''}
+    ${AK.turns.length ? `<ol class="ak-chat" aria-live="polite">${AK.turns.slice(-4).map(t => `<li class="ak-${t.role}"><span class="sr">${t.role === 'user' ? 'You' : 'Ask Caravan AI'}: </span>${esc(t.text)}</li>`).join('')}</ol>` : ''}
     ${qs ? `<div class="ak-qs">${qs}</div>` : ''}
     <form class="ak-form" id="ak-form"><label class="sr" for="ak-in">Ask Caravan AI</label><input id="ak-in" type="text" maxlength="300" autocomplete="off" placeholder="${akHasAny() ? 'Refine: another city, “only jobs”, “under $50”, “with H-1B”…' : 'e.g. Indian events and H-1B jobs in Atlanta this weekend'}"><button type="submit" class="sp-cta">Send</button></form>
     ${AK.res ? `<div class="ak-doms" role="group" aria-label="Sections to show">${AK_DOM.map(d => { const on = (AK.doms || AK_DOM.map(x => x[0])).indexOf(d[0]) >= 0; return `<button type="button" class="af-opt${on ? ' on' : ''}" data-akdom="${d[0]}" aria-pressed="${on}">${d[1]}</button>`; }).join('')}</div>` : ''}
@@ -43916,7 +43920,14 @@ async function spCommand(raw) {
   try { await cbAsk(q); } catch (x) {} finally { CB.sink = null; spAnsRender(); if (CB.nav) { const h = CB.nav; CB.nav = null; if (location.hash !== h) location.hash = h; } }
 }
 // ---------- render + events ----------
-function spRefresh() { const v = document.getElementById('sp-view'); if (!v) return; const sc = v.querySelector('.sp-scroll, .sp-pulse'), y = sc ? sc.scrollTop : 0; v.innerHTML = spView(); if (SP.tab === 'profile') try { pfLayout(); } catch (x) {} const s2 = v.querySelector('.sp-scroll, .sp-pulse'); if (s2) s2.scrollTop = y; }
+function spRefresh() { const v = document.getElementById('sp-view'); if (!v) return; const sc = v.querySelector('.sp-scroll, .sp-pulse'), y = sc ? sc.scrollTop : 0;
+  // Pass 373 (Raj): a redraw (events arriving, a listing loading) must never drop what the member is typing. Any text box
+  // in the page keeps its text, focus and cursor across the redraw.
+  const ae = document.activeElement, keep = ae && ae.id && v.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && !/^(checkbox|radio|file|submit|button)$/i.test(ae.type || '') ? { id: ae.id, val: ae.value, a: ae.selectionStart, b: ae.selectionEnd } : null;
+  const typed = [...v.querySelectorAll('input[id][type=text], input[id][type=search], input[id]:not([type]), textarea[id]')].map(el => [el.id, el.value]).filter(x => x[1]);
+  v.innerHTML = spView();
+  typed.forEach(([id, val]) => { const el = document.getElementById(id); if (el && !el.value) el.value = val; });
+  if (keep) { const el = document.getElementById(keep.id); if (el) { if (el.value !== keep.val) el.value = keep.val; try { el.focus({ preventScroll: true }); if (keep.a != null) el.setSelectionRange(keep.a, keep.b); } catch (x) {} } } if (SP.tab === 'profile') try { pfLayout(); } catch (x) {} const s2 = v.querySelector('.sp-scroll, .sp-pulse'); if (s2) s2.scrollTop = y; }
 // ===== Pass 113 (Dec 4, 2026, Raj): spatial feel for Events, Market, Food & Nightlife and Jobs =====
 // No new library: the same effects the brief asked of Framer Motion, written in plain JS + CSS (99zzzz-spatial.css).
 // • cards tilt toward a mouse/trackpad pointer with a soft sheen (phones get a light press instead)
@@ -44018,7 +44029,9 @@ function spPage(page) {
   if (spPage.last !== undefined && (map[page] || page) !== (map[spPage.last] || spPage.last)) { SP.menu = false;   // Pass 367: #feed and home are the same page (the menu closed itself on Feed)
     if (page !== 'messages') layersClose(null); } spPage.last = page;
   if (page === 'student' || page === 'people') { try { history.replaceState(null, '', location.pathname + location.search + '#connect'); } catch (x) {} }   // old Student / People links land on Connect
+  const akKeep = ae && ae.id === 'ak-in' ? { v: ae.value, a: ae.selectionStart } : null;   // Pass 373: the Ask box survives a full redraw too
   root.innerHTML = spShell(); bindApp(); spBind(); spAnsRender(); spDrw(); spInd(); if (lvOn()) { cwLoad(); erLoad(); try { nfLoad(); } catch (x) {} } try { nfUrl(); } catch (x) {} if (SP.tab === 'profile') pfLayout(); if (CW.openOnLoad) { CW.openOnLoad = false; setTimeout(() => cwOpen(), 0); } if (SP.tab === 'feed') spFeedAfter(); if (SP.tab === 'messages' || S.msgOpen) { try { lvMarkRead(); } catch (x) {} }
+  if (akKeep) { const i = document.getElementById('ak-in'); if (i) { i.value = akKeep.v; try { i.focus({ preventScroll: true }); i.setSelectionRange(akKeep.a, akKeep.a); } catch (x) {} } }
   if (keepQ != null) { const i = document.getElementById('sp-q'); if (i) { i.value = keepQ; i.focus({ preventScroll: true }); } }
   try { cvtAfter(mfPrev); } catch (x) {}   // Pass 319: app-switch transition
 }

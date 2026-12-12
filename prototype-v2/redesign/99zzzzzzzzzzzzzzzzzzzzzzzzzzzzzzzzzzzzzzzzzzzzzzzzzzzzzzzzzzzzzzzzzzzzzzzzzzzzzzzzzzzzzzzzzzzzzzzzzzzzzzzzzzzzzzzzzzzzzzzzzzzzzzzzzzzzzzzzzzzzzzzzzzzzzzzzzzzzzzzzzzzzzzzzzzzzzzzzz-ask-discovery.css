@@ -30,3 +30,7 @@ html.sp-on body .sp .ak .ak-chat li:not(#_x):not(#_y){display:block !important;f
 html.sp-on body .sp .ak-doms:not(#_x){display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 html.sp-on body .sp .ak-doms .af-opt.on:not(#_x):not(#_y){background:#212529 !important;color:#FFFFFF !important;border-color:#212529 !important}
 html.sp-on body .sp .ak-more:not(#_x){margin-top:10px}
+/* Pass 373 (Dec 12, 2026, Raj): the Ask box stays put. It sticks above the bottom tab bar while the chat and results grow,
+   so it never drops off the screen. */
+html.sp-on body .sp .ak .ak-form:not(#_x):not(#_y){position:sticky;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:30;margin:0 -6px 12px;padding:8px 6px;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 8px 28px rgba(33,37,41,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.sp-on body .sp .ak:not(#_x):not(#_y){padding-bottom:180px}
