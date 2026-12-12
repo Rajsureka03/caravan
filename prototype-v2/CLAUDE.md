@@ -792,3 +792,9 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - One control row under the chips: location pill (data-slopen, out of the search box) · This week · Filters · count (ev3FilterBar(n, lead)); the separate "This week" row is gone.
 - Event cards: full titles (2-line clamp, no "…" after 20 characters), the price tag is a small 64px caption that wraps instead of squeezing the title, and the source pill is dropped when it repeats the host line.
 - redesign/99+164z-events-convert.css.
+
+## Pass 349 (Dec 12, 2026): Jobs conversion pass (screen 6 of 13)
+- Title "Visa-friendly jobs" (was "Campus & Local Opportunities"); count kept.
+- Location pill moved into the More filters row (jbfBar(n, lead)): location · More filters · count on one row that scrolls sideways on phones.
+- Swipe view: the deck comes first; "Apply with Caravan" (employer-posted roles) follows it. Browse view unchanged.
+- redesign/99+165z-jobs-convert.css.

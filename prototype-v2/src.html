@@ -21123,7 +21123,7 @@ function jbfUrl() { let q; try { q = new URLSearchParams(location.search); } cat
   if (SP.tab === 'jobs') { if (JBF.type.length) q.set('jtype', JBF.type.join(',')); if (JBF.posted) q.set('jposted', JBF.posted); if (JBF.mode.length) q.set('jmode', JBF.mode.join(',')); if (JBF.city) q.set('jcity', JBF.city); if (JBF.sort !== 'rel') q.set('jsort', JBF.sort); }
   const s2 = q.toString().replace(/%2C/g, ','), url = location.pathname + (s2 ? '?' + s2 : '') + location.hash; if (url !== location.pathname + location.search + location.hash) { try { history.replaceState(null, '', url); } catch (e) {} } }
 const jbfOnN = () => JBF.type.length + (JBF.posted ? 1 : 0) + JBF.mode.length + (JBF.city ? 1 : 0) + (JBF.sort !== 'rel' ? 1 : 0);
-function jbfBar(n) {   // the drawer toggle, result count, active chips + Clear all, and (when open) the compact facet panel
+function jbfBar(n, lead) {   // Pass 349: lead = the location pill, so location + filters + count share one row   // the drawer toggle, result count, active chips + Clear all, and (when open) the compact facet panel
   const base = (DATA.jobs || []).filter(j => jb3List0Test(j)), act = [];
   JBF.type.forEach(k => act.push(['Type: ' + JBF_TYPE.find(o => o[0] === k)[1], `data-jbf="type:${k}"`]));
   if (JBF.posted) act.push(['Posted: ' + JBF_POSTED.find(o => o[0] === JBF.posted)[1], `data-jbf="posted:${JBF.posted}"`]);
@@ -21138,7 +21138,7 @@ function jbfBar(n) {   // the drawer toggle, result count, active chips + Clear 
       ${grp('mode', 'Work mode', JBF_MODE.map(o => [o[0], o[1], j => j.workplace === o[2]]), k => JBF.mode.indexOf(k) >= 0)}
       <div class="nf-grp" role="group" aria-label="City"><span class="nf-gl">City or state</span><div class="nf-range"><label><span class="sr">City or state</span><input type="search" data-jbfcity value="${esc(JBF.city)}" placeholder="e.g. Atlanta or GA" autocomplete="off"></label></div></div>
       <div class="nf-grp" role="group" aria-label="Sort by"><span class="nf-gl">Sort</span><div class="nf-opts">${JBF_SORT.map(o => `<button type="button" class="nf-opt nf-sort" data-jbf="sort:${o[0]}" aria-pressed="${JBF.sort === o[0]}">${o[1]}</button>`).join('')}</div></div></div>` : '';
-  return `<div class="jbf" role="group" aria-label="More job filters"><div class="jbf-row"><button type="button" class="jbf-tog" data-jbftog aria-expanded="${JBF.open}" aria-controls="jbf-panel">${spSvg('list-filter', 14)}More filters${jbfOnN() ? ` <span class="nf-badge num">${jbfOnN()}</span>` : ''}</button><span class="jbf-n num" aria-live="polite">${n.toLocaleString('en-US')} result${n === 1 ? '' : 's'}</span></div>
+  return `<div class="jbf" role="group" aria-label="More job filters"><div class="jbf-row">${lead || ''}<button type="button" class="jbf-tog" data-jbftog aria-expanded="${JBF.open}" aria-controls="jbf-panel">${spSvg('list-filter', 14)}More filters${jbfOnN() ? ` <span class="nf-badge num">${jbfOnN()}</span>` : ''}</button><span class="jbf-n num" aria-live="polite">${n.toLocaleString('en-US')} result${n === 1 ? '' : 's'}</span></div>
     ${act.length ? `<div class="cb-active" role="group" aria-label="Active filters">${act.map(a => `<button type="button" class="cb-chip" ${a[1]} aria-label="Remove ${esc(a[0])} filter">${esc(a[0])}<span aria-hidden="true">×</span></button>`).join('')}<button type="button" class="cb-chip cb-clear" data-jbfclear>Clear all</button></div>` : ''}${panel}</div>`;
 }
 function jbfEmpty() {   // zero results: what's on, and drop the most restrictive filter
@@ -21554,16 +21554,16 @@ function spJobsView3() {
   const vc = { mine: Object.keys(axApps()).length, saved: Object.keys(jb3Saved()).length };
   return `<div class="sp-view jb3" id="jb3">
     <header class="jb3-bar">
-      <h1 class="jb3-title">Campus &amp; Local Opportunities <span class="mono"><span data-jb3count>${!L.length && jobsPending() ? '…' : L.length.toLocaleString('en-US')}</span> OPEN ROLES</span></h1>
+      <h1 class="jb3-title">Visa-friendly jobs <span class="mono"><span data-jb3count>${!L.length && jobsPending() ? '…' : L.length.toLocaleString('en-US')}</span> OPEN ROLES</span></h1>
       <div class="ev3-find jb3-find" role="search"><label class="ev3-qs"><span class="sr">Search roles</span>${spSvg('search', 15)}<input id="jb3-q" type="search" value="${esc(JB3.q)}" placeholder="Search roles, companies" autocomplete="off"></label>
         <button type="button" class="ev3-plus" data-empopen aria-label="Hiring? Post a role" title="Hiring an international student? Post a role">${spSvg(SPI.plus, 18)}</button></div>
-      <div class="jb3-locrow"><button type="button" class="jb3-loc" data-slopen aria-haspopup="dialog" aria-controls="sl-tool" aria-label="Location: ${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}. Change location">${spSvg('map-pin', 15)}<span class="jb3-loc-k">Location:</span><b>${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}</b><span class="jb3-loc-c">Change</span></button></div><div id="sl-slot" class="ev3-slslot"></div>
+<div id="sl-slot" class="ev3-slslot"></div>
       <div class="ev3-chips jb3-chips" role="group" aria-label="View and filters"><span class="jb3-vw" role="tablist" aria-label="View">${[['swipe', 'Swipe'], ['discover', 'Browse'], ['mine', 'Applied'], ['saved', 'Saved']].map(v => `<button type="button" class="ev3-chip" role="tab" aria-selected="${JB3.view === v[0]}" data-jb3view="${v[0]}">${v[1]}${v[0] === 'mine' || v[0] === 'saved' ? ` <span class="mono" data-jb3vc="${v[0]}">${vc[v[0]]}</span>` : ''}</button>`).join('')}</span><span class="jb3-cdiv" aria-hidden="true"></span>
         ${[['ty', 'Internship', 'Internships'], ['ty', 'Full-time', 'Full-time'], ['ty', 'startup', 'Startups'], ['visa', 'h1b', 'H-1B employer'], ['visa', 'opt-cpt', 'OPT / CPT named'], ['payv', '1', 'H-1B wage data']].map(c => `<button type="button" class="ev3-chip" data-jb3fc="${c[0]}" data-v="${c[1]}" aria-pressed="${c[0] === 'payv' ? !!JB3.payv : JB3[c[0]] === c[1]}">${c[2]}</button>`).join('')}</div>
-      ${jbfBar(L.length)}
+      ${jbfBar(L.length, `<button type="button" class="jb3-loc" data-slopen aria-haspopup="dialog" aria-controls="sl-tool" aria-label="Location: ${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}. Change location">${spSvg('map-pin', 15)}<span class="jb3-loc-k">Location:</span><b>${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}</b><span class="jb3-loc-c">Change</span></button>`)}
     </header>
-    ${!L.length && jbfOnN() ? jbfEmpty() : ''}${ejJobsSection()}
-    ${JB3.view === 'swipe' ? jbsView() : `<div class="jb3-split${matchMedia('(min-width:1024px)').matches ? ' dock' : ''}"><div class="jb3-list" id="jb3-list" role="listbox" aria-label="Roles">${jb3ListHtml()}</div>
+    ${!L.length && jbfOnN() ? jbfEmpty() : ''}${JB3.view === 'swipe' ? '' : ejJobsSection()}
+    ${JB3.view === 'swipe' ? jbsView() + ejJobsSection() : `<div class="jb3-split${matchMedia('(min-width:1024px)').matches ? ' dock' : ''}"><div class="jb3-list" id="jb3-list" role="listbox" aria-label="Roles">${jb3ListHtml()}</div>
       <section class="jb3-pane${JB3.theatre ? ' theatre' : ''}" id="jb3-pane" aria-labelledby="jb3-h">${jb3Pane()}</section>${jbmDockHtml()}</div>`}
 </div>`;
 }

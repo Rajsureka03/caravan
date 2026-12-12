@@ -1,0 +1,7 @@
+/* Pass 349 (Dec 12, 2026, Raj): Jobs screen. Title says the value ("Visa-friendly jobs"), location + More filters + count
+   share one row, and in Swipe the deck comes first (the Caravan-posted roles follow it). */
+#jb3 .jbf-row { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+#jb3 .jbf-row::-webkit-scrollbar { display: none; }
+#jb3 .jbf-row > * { flex: 0 0 auto; }
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 .jbf-row button.jb3-loc { height: 30px !important; }
+#jb3 .jbs + .ej, #jb3 .jbs ~ section { margin-top: 16px; }
