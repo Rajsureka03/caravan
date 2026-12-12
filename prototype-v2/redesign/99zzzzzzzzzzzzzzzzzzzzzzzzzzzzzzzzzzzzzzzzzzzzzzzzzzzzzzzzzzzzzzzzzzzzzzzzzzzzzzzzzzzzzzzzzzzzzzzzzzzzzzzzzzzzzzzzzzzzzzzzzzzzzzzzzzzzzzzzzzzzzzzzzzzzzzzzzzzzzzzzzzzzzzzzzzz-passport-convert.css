@@ -1,0 +1,6 @@
+/* Pass 355 (Dec 12, 2026, Raj): Passport. With no stamps yet, one clear next step sits above the book. */
+html.sp-on .sp-prof .pp-next { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; margin: 0 0 14px; border-radius: 16px; background: var(--sp-card, #fff); border: 1px solid var(--sp-line, rgba(0,0,0,.08)); }
+html.sp-on .sp-prof .pp-next > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+html.sp-on .sp-prof .pp-next b { font-size: var(--fs-body); font-weight: 600; }
+html.sp-on .sp-prof .pp-next span { font-size: var(--fs-caption); opacity: .72; }
+html.sp-on .sp-prof:not(#_a):not(#_b) .pp-next-go { flex: none; display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 9999px; background: var(--sp-ink, #111) !important; color: var(--sp-on-ink, #fff) !important; font-size: var(--fs-caption) !important; font-weight: 600; text-decoration: none !important; white-space: nowrap; }

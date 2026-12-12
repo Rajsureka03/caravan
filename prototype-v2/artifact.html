@@ -18912,6 +18912,14 @@ html.sp-on .sp-prof .pf-meter-bar { grid-column: 1 / -1; grid-row: 2; height: 6p
 html.sp-on .sp-prof .pf-meter-bar i { display: block; height: 100%; border-radius: inherit; background: var(--sp-acc, #E9B949); }
 html.sp-on .sp-prof:not(#_a):not(#_b) .pf-meter-go { grid-column: 2; grid-row: 1; height: 36px; padding: 0 16px; border-radius: 9999px !important; border: 0; background: var(--sp-ink, #111) !important; color: var(--sp-on-ink, #fff) !important; font-size: var(--fs-caption) !important; font-weight: 600; cursor: pointer; white-space: nowrap; }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-passport-convert.css */
+/* Pass 355 (Dec 12, 2026, Raj): Passport. With no stamps yet, one clear next step sits above the book. */
+html.sp-on .sp-prof .pp-next { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; margin: 0 0 14px; border-radius: 16px; background: var(--sp-card, #fff); border: 1px solid var(--sp-line, rgba(0,0,0,.08)); }
+html.sp-on .sp-prof .pp-next > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+html.sp-on .sp-prof .pp-next b { font-size: var(--fs-body); font-weight: 600; }
+html.sp-on .sp-prof .pp-next span { font-size: var(--fs-caption); opacity: .72; }
+html.sp-on .sp-prof:not(#_a):not(#_b) .pp-next-go { flex: none; display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 9999px; background: var(--sp-ink, #111) !important; color: var(--sp-on-ink, #fff) !important; font-size: var(--fs-caption) !important; font-weight: 600; text-decoration: none !important; white-space: nowrap; }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -21656,7 +21664,7 @@ function passportBook() {
         ${S.stamps.length ? '' : `<p class="pp-empty">No stamps yet. Register for an event and its stamp lands here. <a href="#events">Find an event</a></p>`}
         <div class="pp-souvs" aria-hidden="true">${souv.map(s => ppSouvHTML(s)).join('')}</div>
       </div>
-      ${ppmGrid('event')}
+      ${S.stamps.length ? ppmGrid('event') : ''}
       <div class="pp-tools"><button type="button" class="btn small pp-mode" data-ppmode aria-pressed="false">${PP_IC.stamp}Stamp my passport!</button><button type="button" class="pp-snd" data-ppsound aria-pressed="${!!store.get('ppsound', false)}" aria-label="Stamp sound">${PP_IC.snd}</button><button type="button" class="rd-link pp-clear" data-ppclear${souv.length ? '' : ' hidden'}>Clear souvenirs</button></div>`;
   const tiles = [[cults + '/9', 'Cultures collected', 0, cults / 9], [regsN, 'Events registered', 1], [jn, 'Journal moments', 2], [(S.stamps || []).length, 'Stamps collected', 3]];   // Pass 189: no invite count (invites aren't kept)
   const quests = `<div class="pp-pagehead"><span>Side quests · Fun facts</span><span>${esc(o.hi)}</span></div>${ppDoodle('cup', 'd3')}${ppDoodle('star', 'd4')}
@@ -21665,7 +21673,8 @@ function passportBook() {
       ${A.about ? `<p class="pp-about">“${esc(A.about)}”</p>` : ''}
       ${(A.looking || []).length ? `<div class="pp-tags">${A.looking.map(l => `<span>${esc(l)}</span>`).join('')}</div>` : ''}`;
   const memN = memItems().length, mems = `<div class="pp-pagehead"><span>Memories · Souvenirs</span><span>${memN} ${memN === 1 ? 'moment' : 'moments'}</span></div>${ppDoodle('star', 'd2')}<div class="pp-memw">${ppmGrid('')}${memBody()}</div>`;
-  return `<section class="ppw${open ? ' is-open' : ''}" aria-label="Your Caravan passport">
+  const ppNext = S.stamps.length ? '' : `<div class="pp-next"><div><b>Earn your first stamp</b><span>Register for an event and its culture stamps your passport.</span></div><a class="pp-next-go" href="#events">Find an event</a></div>`;   // Pass 355: the next step sits above the book, not on page 2
+  return `<section class="ppw${open ? ' is-open' : ''}" aria-label="Your Caravan passport">${ppNext}
     <div class="pp${open ? ' open' : ''}">${cover}
       <div class="pp-pages"><div class="pp-track" tabindex="0" aria-label="Passport pages">${pg(0, 'pp-bio', 'Identity page', bio)}${pg(1, 'pp-visa', 'Visa stamps page', visa, ' id="stamps" tabindex="-1"')}${pg(2, 'pp-quests', 'Side quests page', quests)}${pg(3, 'pp-mem', 'Memories page', mems)}</div><span class="pp-spine" aria-hidden="true"></span></div>
     </div>
@@ -42858,6 +42867,7 @@ addEventListener('resize', () => { if (document.querySelector('.sp-dock')) spInd
 function spPage(page) {
   try { botLoad(); } catch (x) {}
   const map = { home: 'feed', feed: 'feed', pulse: 'feed', events: 'events', market: 'market', food: 'food', jobs: 'jobs', services: 'market', student: 'connect', profile: 'profile', connect: 'connect', people: 'connect' };
+  if (page === 'passport') { page = 'profile'; SP.pft = 'passport'; S.toStamps = true; setTimeout(() => { S.toStamps = false; }, 0); }   // Pass 355: #passport links (profile count, 'Attend an event') opened Home
   if (page === 'messages') { S.msgOpen = false; if (SP.tab !== 'messages') { SP.wide = false; S.panelThread = false; } SP.tab = 'messages'; }
   else if (!map[page]) { try { history.replaceState(null, '', location.pathname + location.search + '#home'); } catch (x) {} page = 'home'; }
   if (map[page] && map[page] !== SP.tab) SP.wide = false;   // Nov 30, 2026: every page opens Compact
