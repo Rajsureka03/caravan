@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2716%27 fill=%27%23212529%27/%3E%3Cpath d=%27M6 21.5c3.2-4.6 6.5-7 10-7s6.8 2.4 10 7%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272.75%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <meta name="apple-mobile-web-app-title" content="Caravan">
@@ -23025,7 +23025,7 @@ function fxeBump(card, w) {
   fxeSave(st); if (w >= FXE_W.mid || w < 0) FXE.session = true; fxeSchedule();   // dwell alone never starts re-ordering
 }
 function fxeBar() {   // transparency + reversibility, quiet until something is prioritized
-  const st = fxeLoad(), top = fxeTop(st, 3);
+  const st = fxeLoad(), all = fxeTop(st, 6), cats = all.filter(k => k.startsWith('cat:')).slice(0, 3), top = cats.length ? cats : all.slice(0, 2);   // topics first
   if (!top.length && !st.off) return '';
   return `<div class="fxe-bar" id="fxe-bar" role="status">${st.off ? '<span>Default order</span>' : `<span>More of: <b>${top.map(k => esc(FXE_LAB(k))).filter(Boolean).join(', ')}</b></span>`}
     <span class="fxe-acts"><button type="button" data-fxeoff aria-pressed="${st.off}">${st.off ? 'Curate again' : 'Default order'}</button><button type="button" data-fxereset>Reset</button></span></div>`;
@@ -25307,7 +25307,8 @@ function spPage(page) {
   const mfPrev = SP.tab; if (map[page]) SP.tab = map[page]; if (SP.tab !== mfPrev) mfAuto();
   S.page = { feed: 'home', pulse: 'home', events: 'events', market: 'market', food: 'food', connect: 'connect', messages: 'messages', profile: 'profile' }[SP.tab];
   document.documentElement.classList.add('sp-on'); document.documentElement.setAttribute('data-theme', 'dark');
-  document.documentElement.classList.toggle('sp-light', ['feed', 'jobs', 'events', 'market', 'food', 'connect', 'profile', 'messages'].indexOf(SP.tab) >= 0);   // Pass 130: + Profile/settings, Messages   // Pass 124 (+ Connect, Pass 126): light mode on these pages
+  document.documentElement.classList.toggle('cv-night', SP.tab === 'feed');   // Pass 328: Night editorial (DESIGN.md), Feed first
+  document.documentElement.classList.toggle('sp-light', ['jobs', 'events', 'market', 'food', 'connect', 'profile', 'messages'].indexOf(SP.tab) >= 0);   // Pass 130: + Profile/settings, Messages   // Pass 124 (+ Connect, Pass 126): light mode on these pages
   const ae = document.activeElement, keepQ = ae && ae.id === 'sp-q' ? ae.value : null;
   if (spPage.last !== undefined && page !== spPage.last) { SP.menu = false; if (page !== 'messages') layersClose(null); } spPage.last = page;
   if (page === 'student' || page === 'people') { try { history.replaceState(null, '', location.pathname + location.search + '#connect'); } catch (x) {} }   // old Student / People links land on Connect

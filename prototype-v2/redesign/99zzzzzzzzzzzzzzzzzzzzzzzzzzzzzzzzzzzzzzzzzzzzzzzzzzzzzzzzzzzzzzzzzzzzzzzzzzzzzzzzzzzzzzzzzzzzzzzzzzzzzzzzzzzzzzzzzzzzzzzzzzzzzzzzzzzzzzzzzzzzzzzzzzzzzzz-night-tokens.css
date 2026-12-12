@@ -1,0 +1,73 @@
+/* Pass 328 (Dec 11, 2026, Raj): "Night editorial" design tokens (see prototype-v2/DESIGN.md) + the Feed, the first view on it.
+   Every night view is scoped to html.cv-night. Only transform / opacity / clip-path animate. */
+:root{
+  --cv-canvas:#0A0A0C; --cv-s1:#121216; --cv-s2:#18181E; --cv-line:rgba(255,255,255,.06); --cv-line-2:rgba(255,255,255,.10);
+  --cv-ink:#ECECEF; --cv-ink-2:#A3A3AD; --cv-ink-3:#6E6E78; --cv-accent:#FF6B00; --cv-accent-ink:#1A0B00; --cv-accent-soft:rgba(255,107,0,.14);
+  --cv-ok:#3DD68C; --cv-warn:#F5B544; --cv-glass:rgba(255,255,255,.03);
+  --cv-font:"Plus Jakarta Sans",ui-sans-serif,"Segoe UI Variable",sans-serif; --cv-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --cv-1:4px; --cv-2:8px; --cv-3:12px; --cv-4:16px; --cv-5:20px; --cv-6:24px; --cv-7:32px; --cv-8:48px;
+  --cv-r-ctl:10px; --cv-r-card:18px; --cv-r-sheet:24px;
+  --cv-spring:linear(0, .09, .29, .51, .70, .84, .93, .98, 1.01, 1.02, 1.02, 1.01, 1.005, 1);
+  --cv-ease:cubic-bezier(.22,1,.36,1);
+}
+/* type everywhere: Plus Jakarta Sans for UI, JetBrains Mono for metadata */
+html:not(#_a):not(#_b), html body:not(#_a):not(#_b), html body .sp:not(#_a):not(#_b){ --fig:var(--cv-font) !important; --display:var(--cv-font) !important; --body:var(--cv-font) !important; font-family:var(--cv-font) !important; }
+html body :is(.num, .mono, time, .fc-side, .spf-time, .fx-ago):not(#_a):not(#_b):not(#_c):not(#_d){ font-family:var(--cv-mono) !important; letter-spacing:0; font-feature-settings:"tnum" 1; }
+html body .sp-h1:not(#_a):not(#_b){ letter-spacing:-0.02em; }
+
+/* ---------- Feed (html.cv-night) ---------- */
+html.cv-night body:not(#_a), html.cv-night body .sp:not(#_a), html.cv-night body #main:not(#_a), html.cv-night body #sp-view:not(#_a), html.cv-night body .sp-view:not(#_a), html.cv-night body .sp-scroll:not(#_a){ background:var(--cv-canvas) !important; color:var(--cv-ink); }
+html.cv-night body .sp-top:not(#_a):not(#_b):not(#_c){ background:rgba(10,10,12,.72) !important; -webkit-backdrop-filter:blur(14px) saturate(1.4); backdrop-filter:blur(14px) saturate(1.4); border-bottom:1px solid var(--cv-line) !important; box-shadow:none !important; color:var(--cv-ink); }
+html.cv-night body .sp-top :is(.sp-word, .sp-ib, button, a):not(#_a):not(#_b){ color:var(--cv-ink); }
+html.cv-night body .sp-top .sp-ib:not(#_a):not(#_b){ background:transparent !important; border:1px solid var(--cv-line) !important; box-shadow:none !important; }
+html.cv-night body .sp-top .sp-me:not(#_a):not(#_b){ background:var(--cv-s2) !important; color:var(--cv-ink) !important; }
+/* floating glass dock, saffron active indicator */
+html.cv-night body .sp-dock:not(#_a):not(#_b):not(#_c):not(#_d){ background:var(--cv-glass) !important; -webkit-backdrop-filter:blur(14px) saturate(1.4) !important; backdrop-filter:blur(14px) saturate(1.4) !important; border:1px solid var(--cv-line-2) !important; box-shadow:0 12px 32px -18px rgba(0,0,0,.8) !important; }
+html.cv-night body .sp-dock a:not(#_a):not(#_b){ color:var(--cv-ink-2) !important; }
+html.cv-night body .sp-dock a[aria-current="page"]:not(#_a):not(#_b){ color:var(--cv-ink) !important; }
+html.cv-night body .sp-dock a[aria-current="page"] svg:not(#_a){ color:var(--cv-accent); fill:var(--cv-accent-soft); }
+html.cv-night body .sp-dock .sp-ind:not(#_a):not(#_b){ background:var(--cv-accent) !important; box-shadow:none !important; }
+/* icons: 1.5px line when inactive */
+html.cv-night body svg.lucide:not(#_a){ stroke-width:1.5; }
+/* feed chrome: tabs, filters, language row */
+html.cv-night body #sp-view :is(h1, h2, h3, .fc-t, .fx-hero b):not(#_a){ color:var(--cv-ink); }
+html.cv-night body #sp-view :is(p, small, .fx-sub, .fc-sub, .cwc-sub):not(#_a){ color:var(--cv-ink-2); }
+html.cv-night body #sp-view :is(.fx-tab, [data-fxtab], [data-fxint], [data-fxmedia], [data-fxscope], [data-fxstream], [data-fxpick], .flang, .flang select, .spf-pill, .fx-chip):not(#_a):not(#_b){ background:transparent !important; color:var(--cv-ink-2) !important; border:1px solid var(--cv-line) !important; box-shadow:none !important; }
+html.cv-night body #sp-view :is([data-fxtab], [data-fxint], [data-fxmedia], [data-fxscope], [data-fxstream])[aria-pressed="true"]:not(#_a):not(#_b), html.cv-night body #sp-view :is([data-fxtab], [data-fxint], [data-fxmedia], [data-fxscope], [data-fxstream])[aria-selected="true"]:not(#_a):not(#_b){ background:var(--cv-accent-soft) !important; color:var(--cv-ink) !important; border-color:rgba(255,107,0,.45) !important; }
+/* cards: one surface step + hairline, no shadow; media posts bleed to the card edge */
+html.cv-night body #fx-list > :is(.fx-card, article):not(#_a):not(#_b):not(#_c){ background:var(--cv-s1) !important; border:1px solid var(--cv-line) !important; box-shadow:none !important; border-radius:var(--cv-r-card) !important; color:var(--cv-ink); }
+html.cv-night body #fx-list > :is(.fx-card, article):hover:not(#_a):not(#_b):not(#_c){ border-color:var(--cv-line-2) !important; }
+html.cv-night body #fx-list .fx-yt:not(#_a):not(#_b){ padding:0 !important; overflow:hidden; }
+html.cv-night body #fx-list .fx-yt .fx-cu-h:not(#_a){ padding:10px 12px 6px; }
+html.cv-night body #fx-list .fx-yt :is(.fx-yt-a, .fx-ig-a):not(#_a){ padding:0 12px 12px; }
+html.cv-night body #fx-list .fx-yt .fx-yt-th:not(#_a):not(#_b){ border-radius:12px; }
+html.cv-night body #fx-list :is(.fx-cu-t, .fx-msg, b):not(#_a){ color:var(--cv-ink); }
+html.cv-night body #fx-list :is(.fx-cu-s, .fx-cu-k, .fx-idl, small):not(#_a){ color:var(--cv-ink-3); }
+html.cv-night body #fx-list :is(.fx-pill, .jpx, .fc-pill):not(#_a):not(#_b){ background:var(--cv-s2) !important; color:var(--cv-ink-2) !important; border:1px solid var(--cv-line) !important; }
+html.cv-night body #fx-list :is(.fx-a, .fx-rx):not(#_a):not(#_b){ color:var(--cv-ink-2) !important; background:transparent !important; }
+html.cv-night body #fx-list :is(.fx-rx[aria-pressed="true"], .fx-a[aria-pressed="true"]):not(#_a):not(#_b){ color:var(--cv-accent) !important; }
+html.cv-night body #sp-view :is(.sp-emptyst, .fxe-bar):not(#_a):not(#_b){ background:transparent !important; color:var(--cv-ink-2) !important; border-color:var(--cv-line) !important; box-shadow:none !important; }
+html.cv-night body #sp-view .sp-emptyst b:not(#_a){ color:var(--cv-ink) !important; }
+html.cv-night body .fxe-bar b:not(#_a), html.cv-night body .fxe-acts button:not(#_a):not(#_b){ color:var(--cv-ink) !important; }
+/* primary CTA = saffron (only) */
+html.cv-night body :is(.fx-post-go, .sp-fab, [data-fxnew].pri, .fx-new):not(#_a):not(#_b){ background:var(--cv-accent) !important; color:var(--cv-accent-ink) !important; border-color:transparent !important; box-shadow:none !important; }
+/* Ask bar */
+html.cv-night body #sp-cmd:not(#_a):not(#_b):not(#_c):not(#_d){ background:rgba(18,18,22,.78) !important; border:1px solid var(--cv-line-2) !important; color:var(--cv-ink) !important; }
+html.cv-night body #sp-cmd input:not(#_a):not(#_b){ color:var(--cv-ink) !important; background:transparent !important; }
+/* progressive disclosure: tune/share appear on hover or focus (hover-capable screens only) */
+@media (hover:hover) and (pointer:fine){
+  html.cv-night body #fx-list > article :is(.fx-tune, [data-fxshare]):not(#_a):not(#_b){ opacity:0; transition:opacity .16s var(--cv-ease); }
+  html.cv-night body #fx-list > article:is(:hover, :focus-within) :is(.fx-tune, [data-fxshare]):not(#_a):not(#_b){ opacity:1; }
+}
+/* motion: press + staggered entry */
+html.cv-night body .sp :is(button, [role="button"], .sp-dock a):not(#_a){ transition:transform .32s var(--cv-spring); }
+html.cv-night body .sp :is(button, [role="button"], .sp-dock a):active:not(#_a){ transform:scale(.97); transition-duration:.08s; }
+@keyframes cvRise{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+html.cv-night body #fx-list > :is(article, .fx-card):nth-child(-n+10):not(#_a){ animation:cvRise .25s var(--cv-ease) both; }
+html.cv-night body #fx-list > :nth-child(2){ animation-delay:30ms; } html.cv-night body #fx-list > :nth-child(3){ animation-delay:60ms; } html.cv-night body #fx-list > :nth-child(4){ animation-delay:90ms; } html.cv-night body #fx-list > :nth-child(5){ animation-delay:120ms; }
+html.cv-night body #fx-list > :nth-child(6){ animation-delay:150ms; } html.cv-night body #fx-list > :nth-child(7){ animation-delay:180ms; } html.cv-night body #fx-list > :nth-child(8){ animation-delay:210ms; } html.cv-night body #fx-list > :nth-child(9){ animation-delay:240ms; } html.cv-night body #fx-list > :nth-child(10){ animation-delay:270ms; }
+@media (prefers-reduced-motion: reduce){ html.cv-night body #fx-list > *{ animation:none !important; } html.cv-night body .sp :is(button, [role="button"], .sp-dock a):active:not(#_a){ transform:none; } }
+
+/* wordmark + logo readable on obsidian */
+html.cv-night body .sp-top :is(.sp-word, .sp-word *, .sp-logo, .sp-logo *):not(#_a):not(#_b):not(#_c){ color:var(--cv-ink) !important; }
+html.cv-night body .sp-top .sp-word svg :is(path, circle):not(#_a){ stroke:currentColor; }
