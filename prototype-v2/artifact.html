@@ -42910,9 +42910,9 @@ function spBind() {
       if (!i) { spCommand(qc.dataset.spq); return; }
       SP.ans = null; spAnsRender(); document.documentElement.classList.remove('sp-askmin');
       i.value = txt; i.dispatchEvent(new Event('input', { bubbles: true }));
-      // Pass 107 (Dec 4, 2026, Raj): on phones don't pop the keyboard; the text sits in the bar and Go is one tap away
-      if (touchUI() && innerWidth <= 760) { i.blur(); const g = document.querySelector('#sp-cmd .sp-send'); if (g) g.classList.add('sp-send-hi'); }
-      else { i.focus({ preventScroll: true }); try { i.setSelectionRange(txt.length, txt.length); } catch (x) {} }
+      // Pass 359 (Dec 12, 2026, Raj): one tap sends the suggestion (was: fill the bar, then tap Go). The text stays in the bar.
+      i.blur(); const f = document.getElementById('sp-cmd'); ASK_NAV = Date.now();
+      if (f && f.requestSubmit) f.requestSubmit(); else spCommand(txt);
       return; }
     const t = e.target.closest('[data-spmenux],[data-sptab],[data-spgo],[data-spopen],[data-spclose],[data-spmsg],[data-spchip],[data-spevf],[data-spmkc],[data-spmenu],[data-spclassic],[data-spansx],[data-sppost],[data-spphoto],[data-spclearq],[data-spstop]'); if (!t) { if (SP.menu && !e.target.closest('.sp-menu')) { SP.menu = false; spPage(S.page); } return; }
     if (t.hasAttribute('data-spstop')) return;   // Directions link: open, don't open the card

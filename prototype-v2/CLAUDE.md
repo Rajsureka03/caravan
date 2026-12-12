@@ -822,3 +822,5 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - **Pass 357 (Dec 12, 2026):** /api/place-media?gdiag=1 reports whether GOOGLE_PLACES_KEY is set on the live worker and, if so, Google’s HTTP status/reason for one test search (never the key; uses 1 of the 150 daily searches). First check after Raj ran Set Google Places Key.command: key not set on the worker.
 
 - **Pass 358 (Dec 12, 2026) — Ask Caravan AI fixed:** two server problems stopped every answer. (1) The Anthropic account behind ANTHROPIC_API_KEY has no credit ("credit balance is too low"), so the main agent (/api/caravan-agent/run) fails; guide.ts now falls back to Cloudflare Workers AI when Claude is unavailable. (2) The page sends 31 tools and /api/guide refused more than 30 (400 bad_tools), so the fallback failed too; the cap is now 60. Verified live, signed in: "Cheap eats near Atlanta" opened Food with 45 spots. Suggestion chips still fill the bar and wait for Go (Pass 104/107, Raj).
+
+- **Pass 359 (Dec 12, 2026, Raj):** Ask Caravan AI suggestion chips send on one tap (requestSubmit on #sp-cmd); replaces Pass 104/107 fill-then-Go.
