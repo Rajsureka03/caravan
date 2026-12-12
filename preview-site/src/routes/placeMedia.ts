@@ -21,7 +21,7 @@
  *
  * food=1 (Pass 209, food cards): the photo must SHOW FOOD OR DRINK. Each candidate is checked once with Workers AI image
  * classification (@cf/microsoft/resnet-50, binding "AI"): one of its top 3 labels must be a food / drink / dish label.
- * Google: up to the first 6 photos of the place are checked in order and the first food photo is used; only the photo's
+ * Google: up to the first 2 photos (Pass 338; was 6) of the place are checked in order and the first food photo is used; only the photo's
  * position (a number) is remembered, per Google place ID, for 30 days (place IDs may be stored; the photo itself never is).
  * Wikimedia: a lead image that is a building or a room is refused for food cards. No food photo -> 404 -> the card's
  * typographic fallback.
@@ -32,7 +32,26 @@
  * "Representative photo" on the card: it is a real photo of the dish, not of that restaurant's plate. Cached 7 days.
  */
 type FetchFn = (u: string, init?: RequestInit) => Promise<Response>;
-export type PlaceMediaEnv = { GOOGLE_PLACES_KEY?: string; AI?: { run(model: string, input: Record<string, unknown>): Promise<any> } };
+type Bucket = { get(k: string): Promise<{ text(): Promise<string> } | null>; put(k: string, v: string): Promise<unknown> };
+export type PlaceMediaEnv = { GOOGLE_PLACES_KEY?: string; AI?: { run(model: string, input: Record<string, unknown>): Promise<any> }; SHARE_BUCKET?: Bucket };
+
+/* Pass 338 (Dec 11, 2026, Raj): keep Google Places inside its FREE monthly usage. Google's free caps (Places API (New)):
+ * Text Search Pro 5,000 / month (our search asks for photos, a Pro field) and Place Details Photos 1,000 / month.
+ * Caravan counts every call it makes in R2 (quota/google/<day|month>/<kind>) and stops BEFORE the caps, with a margin:
+ * at most 150 searches and 30 photos a day, and 4,500 searches / 900 photos a month. Over the limit (or no counter
+ * storage) -> Google is skipped and the card falls back to Wikimedia / the labelled cuisine photo. */
+export const GQ = { search: { day: 150, month: 4500 }, photo: { day: 30, month: 900 } } as const;
+export async function gSpend(env: PlaceMediaEnv, kind: 'search' | 'photo', now = new Date()): Promise<boolean> {
+  const b = env.SHARE_BUCKET; if (!b) return false;   // can't count -> don't spend
+  const d = now.toISOString().slice(0, 10), m = d.slice(0, 7), kd = `quota/google/${d}/${kind}`, km = `quota/google/${m}/${kind}`;
+  try {
+    const [od, om] = await Promise.all([b.get(kd), b.get(km)]);
+    const nd = od ? Number(await od.text()) || 0 : 0, nm = om ? Number(await om.text()) || 0 : 0;
+    if (nd >= GQ[kind].day || nm >= GQ[kind].month) return false;
+    await Promise.all([b.put(kd, String(nd + 1)), b.put(km, String(nm + 1))]);
+    return true;
+  } catch { return false; }
+}
 type Found = { kind: 'bytes'; body: ArrayBuffer; type: string; credit: string; license: string; link: string; source: string }
   | { kind: 'redirect'; url: string; credit: string; license: string; link: string; source: string };
 
@@ -129,13 +148,15 @@ async function commonsPhoto(f: FetchFn, env: PlaceMediaEnv, file: string, food: 
   return { kind: 'bytes', body, type, credit: `Photo: ${artist}`, license: lic, link: String(info.descriptionurl || ''), source: 'wikimedia' };
 }
 
-async function googlePhotoUri(f: FetchFn, key: string, photoName: string): Promise<string> {
+async function googlePhotoUri(f: FetchFn, key: string, photoName: string, env: PlaceMediaEnv = {}): Promise<string> {
+  if (!(await gSpend(env, 'photo'))) throw new Error('quota');   // Pass 338: free-tier guard
   const m = await f(`https://places.googleapis.com/v1/${photoName}/media?maxWidthPx=960&skipHttpRedirect=true`, { headers: { 'x-goog-api-key': key }, signal: AbortSignal.timeout(6000) });
   if (m.status === 429) throw new Error('rate_limited'); if (!m.ok) return '';
   const md: any = await m.json().catch(() => null); return md && /^https:\/\//.test(md.photoUri || '') ? md.photoUri : '';
 }
-async function fromGoogle(f: FetchFn, env: PlaceMediaEnv, name: string, city: string, lat: number, lng: number, food: boolean, cache: Cache | null): Promise<Found | null> {
+async function fromGoogle(f: FetchFn, env: PlaceMediaEnv, name: string, city: string, lat: number, lng: number, food: boolean, cache: Cache | null, metaOnly = false): Promise<Found | null> {
   const key = env.GOOGLE_PLACES_KEY || '';
+  if (!(await gSpend(env, 'search'))) return null;   // Pass 338: free-tier guard
   const r = await f('https://places.googleapis.com/v1/places:searchText', { method: 'POST', signal: AbortSignal.timeout(6000),
     headers: { 'content-type': 'application/json', 'x-goog-api-key': key, 'x-goog-fieldmask': 'places.id,places.displayName,places.photos,places.googleMapsUri' },
     body: JSON.stringify({ textQuery: name + (city ? ', ' + city : ''), maxResultCount: 1, locationBias: { circle: { center: { latitude: lat, longitude: lng }, radius: 20000 } } }) });
@@ -150,8 +171,8 @@ async function fromGoogle(f: FetchFn, env: PlaceMediaEnv, name: string, city: st
     if (hit) pick = Number(await hit.text());
     else {
       pick = -1; let unknown = false;
-      for (let i = 0; i < Math.min(6, p.photos.length); i++) {
-        const uri = await googlePhotoUri(f, key, p.photos[i].name); if (!uri) continue;
+      for (let i = 0; i < Math.min(2, p.photos.length); i++) {   // Pass 338: 2, not 6 (each look is a billed photo)
+        const uri = await googlePhotoUri(f, key, p.photos[i].name, env); if (!uri) continue;
         const b = await f(uri, { signal: AbortSignal.timeout(6000) }).then(x => x.ok ? x.arrayBuffer() : null).catch(() => null);   // looked at, not kept
         if (!b) continue;
         const ok = await looksLikeFood(env, b);
@@ -163,8 +184,9 @@ async function fromGoogle(f: FetchFn, env: PlaceMediaEnv, name: string, city: st
     }
     if (pick < 0 || pick >= p.photos.length) return null;
   }
-  const ph = p.photos[pick], uri = await googlePhotoUri(f, key, ph.name); if (!uri) return null;
-  const by = ((ph.authorAttributions || [])[0] || {}).displayName || '';
+  const ph = p.photos[pick], by = ((ph.authorAttributions || [])[0] || {}).displayName || '';
+  if (metaOnly) return { kind: 'redirect', url: '', credit: by ? `Photo: ${by} · Google` : 'Photo: Google', license: 'Google Maps', link: p.googleMapsUri || '', source: 'google' };   // credit only: no photo call
+  const uri = await googlePhotoUri(f, key, ph.name, env); if (!uri) return null;
   return { kind: 'redirect', url: uri, credit: by ? `Photo: ${by} · Google` : 'Photo: Google', license: 'Google Maps', link: p.googleMapsUri || '', source: 'google' };
 }
 
@@ -181,7 +203,7 @@ export async function handlePlaceMedia(req: Request, env: PlaceMediaEnv, url: UR
   // Google tier (live, never cached; same-site only so others can't spend the key)
   if (env.GOOGLE_PLACES_KEY) {
     const site = req.headers.get('sec-fetch-site'), same = !site || site === 'same-origin' || site === 'same-site';
-    if (same) { try { const g = await fromGoogle(f, env, name, city, lat, lng, food, cache);
+    if (same) { try { const g = await fromGoogle(f, env, name, city, lat, lng, food, cache, meta);
       if (g && g.kind === 'redirect') return meta ? json({ ok: true, source: g.source, credit: g.credit, license: g.license, link: g.link }, 200, 0)
         : new Response(null, { status: 302, headers: { location: g.url, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } }); } catch { /* fall through to Wikimedia */ } }
   }

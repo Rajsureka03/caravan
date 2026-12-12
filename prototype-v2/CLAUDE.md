@@ -731,3 +731,9 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - Fallback is a labelled "Representative photo" of the restaurant's OWN cuisine/dish only. Removed generic stand-ins: pasta catch-all, sit-down → fried chicken / pasta, casual eats → hamburger, late-night/fast food → burger/"Fast food". Unknown cuisine → no photo, the type card shows.
 - Alt text: "Photo of <cuisine> food at <name>" / "Representative photo of <dish> (<cuisine>), not from <name>".
 - Audit: 54,128 restaurants in places.json; 48,629 map to a cuisine photo; 5,499 have no cuisine tag → listed in prototype-v2/docs/restaurant-images-needing-verified-photo.csv. All 47 /vendor/food photos return 200 image/jpeg live.
+
+## Pass 338 (Dec 11, 2026): Google Places free-tier guard
+- placeMedia.ts gSpend(): R2 counters quota/google/<YYYY-MM-DD|YYYY-MM>/<search|photo> (SHARE_BUCKET). Caps GQ: 150 searches + 30 photos a day, 4,500 / 900 a month (Google free: Text Search Pro 5,000, Place Details Photos 1,000). No bucket or over cap -> Google skipped -> Wikimedia / labelled cuisine photo.
+- Food-photo check looks at 2 photos (was 6). meta=1 (credit) does the search only, no photo call.
+- "Set Google Places Key.command": Raj pastes the key into `wrangler secret put GOOGLE_PLACES_KEY` himself.
+- test/googleQuota.test.ts (4 tests); vitest 62/62.
