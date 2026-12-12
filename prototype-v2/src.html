@@ -1955,13 +1955,15 @@ const DATA = /*__DATA__*/null;
 const TOPO = /*__TOPO__*/null;
 const GEO = /*__GEO__*/null;
 let SCHOOLS_RAW = /*__SCHOOLS__*/null;
+// Pass 376 (Raj): hashed data files (/d/...) retry past the browser cache once, so a cached error never sticks.
+const dJson = u => fetch(u).then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(() => fetch(u, { cache: 'reload' }).then(r => r.ok ? r.json() : null)).catch(() => null);
 let PLACES_RAW = /*__PLACES__*/null;   // make_places.py: OpenStreetMap places per Caravan city
 // Pass 294 (Dec 11, 2026): on the website the 5 MB OpenStreetMap places file is a separate, cached file
 // (window.CARAVAN_PLACES_URL, set by caravan-site/build.sh). It loads after the page is idle, or straight away when a
 // screen needs it; every user of PLACES_RAW already copes with null ("Places for this city aren't loaded yet").
 function placesLoad() {
   if (PLACES_RAW || !window.CARAVAN_PLACES_URL) return Promise.resolve(PLACES_RAW);
-  return placesLoad.p || (placesLoad.p = fetch(window.CARAVAN_PLACES_URL).then(r => r.ok ? r.json() : null).then(j => {
+  return placesLoad.p || (placesLoad.p = dJson(window.CARAVAN_PLACES_URL).then(j => {
     if (!j) { placesLoad.p = null; return null; }
     PLACES_RAW = j;
     if (document.querySelector('.nearyou')) { const y = window.scrollY; try { route(); } catch (x) {} window.scrollTo(0, y); }
@@ -2939,7 +2941,7 @@ function viewRefresh() {   // redraw the current screen after late data arrives,
 }
 function schoolsLoad() {
   if (SCHOOLS.length || !window.CARAVAN_SCHOOLS_URL) return Promise.resolve(SCHOOLS);
-  return schoolsLoad.p || (schoolsLoad.p = fetch(window.CARAVAN_SCHOOLS_URL).then(r => r.ok ? r.json() : null).then(j => {
+  return schoolsLoad.p || (schoolsLoad.p = dJson(window.CARAVAN_SCHOOLS_URL).then(j => {
     if (!j) { schoolsLoad.p = null; return SCHOOLS; }
     SCHOOLS_RAW = j; schoolsFill(j); if (document.readyState !== 'loading') viewRefresh(); return SCHOOLS; })
     .catch(() => { schoolsLoad.p = null; return SCHOOLS; }));
@@ -2950,7 +2952,7 @@ schoolsLoad();
 // which already cope with them missing, so they load in parallel and the screen redraws once when they land.
 function refLoad() {
   if (refLoad.p) return refLoad.p;
-  const get = u => u ? fetch(u).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
+  const get = u => u ? dJson(u) : Promise.resolve(null);
   return (refLoad.p = Promise.all([FLAGS ? null : get(window.CARAVAN_FLAGS_URL), GEO && GEO.cities ? null : get(window.CARAVAN_GEOCITIES_URL)]).then(([f, c]) => {
     let ch = false; if (f && !FLAGS) { FLAGS = f; ch = true; } if (c && GEO && !GEO.cities) { GEO.cities = c; ch = true; }
     if (!f && window.CARAVAN_FLAGS_URL && !FLAGS || !c && window.CARAVAN_GEOCITIES_URL && GEO && !GEO.cities) refLoad.p = null;   // try again next time
@@ -2963,7 +2965,7 @@ if (window.CARAVAN_FLAGS_URL || window.CARAVAN_GEOCITIES_URL) refLoad();
 const jobsPending = () => !!(window.CARAVAN_JOBS_URL && DATA && Array.isArray(DATA.jobs) && !DATA.jobs.length && !jobsLoad.done);
 function jobsLoad() {
   if (!jobsPending()) return Promise.resolve(DATA && DATA.jobs);
-  return jobsLoad.p || (jobsLoad.p = fetch(window.CARAVAN_JOBS_URL).then(r => r.ok ? r.json() : null).then(j => {
+  return jobsLoad.p || (jobsLoad.p = dJson(window.CARAVAN_JOBS_URL).then(j => {
     if (!Array.isArray(j)) { jobsLoad.p = null; return DATA.jobs; }
     if (!DATA.jobs.length) j.forEach(x => DATA.jobs.push(x));
     jobsLoad.done = true; if (document.readyState !== 'loading') viewRefresh(); return DATA.jobs; })
@@ -2976,7 +2978,7 @@ jobsLoad();
 const eventsPending = () => !!(window.CARAVAN_EVENTS_URL && !eventsLoad.done);
 function eventsLoad() {
   if (!window.CARAVAN_EVENTS_URL || eventsLoad.done) return Promise.resolve();
-  return eventsLoad.p || (eventsLoad.p = fetch(window.CARAVAN_EVENTS_URL).then(r => r.ok ? r.json() : null).then(j => {
+  return eventsLoad.p || (eventsLoad.p = dJson(window.CARAVAN_EVENTS_URL).then(j => {
     if (!j || typeof j !== 'object') { eventsLoad.p = null; return; }
     Object.keys(j).forEach(k => { const c = DATA && DATA.cities && DATA.cities[k]; if (!c) return; c.ev = c.ev || {};
       Object.keys(j[k] || {}).forEach(r => { const L = c.ev[r] || (c.ev[r] = []); if (!L.length) (j[k][r] || []).forEach(e => L.push(e)); }); });
@@ -16088,12 +16090,12 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 // the records (no group directory is invented). Jobs carry an H-1B label: Confirmed (the posting says it sponsors),
 // Likely (the employer has U.S. H-1B filings, or the posting names OPT/CPT) or Unverified — confirm with employer.
 // window.askCaravanState() returns the current state in the AskCaravan JSON contract.
-const AK_DOM = [['events', 'Events'], ['jobs', 'Jobs'], ['market', 'Marketplace'], ['food', 'Food'], ['community', 'Community']];
+const AK_DOM = [['events', 'Events'], ['jobs', 'Jobs'], ['market', 'Market'], ['food', 'Food'], ['community', 'Connection']];   // Pass 377: Market, Connection
 const AK_DRE = { events: /\b(events?|meet ?ups?|parties|party|festivals?|celebrations?|workshops?|things to do|happening|concerts?|mixers?|orientation|gatherings?|hangouts?)\b/,
   jobs: /\b(jobs?|internships?|interns?|roles?|careers?|hiring|positions?|employment|h-?1b|sponsors?|sponsorship|opt|cpt|full[- ]time|part[- ]time|co-?ops?|new grad)\b/,
   market: /\b(market(?:place)?|buy|buying|sell|selling|for sale|listings?|furniture|desks?|chairs?|textbooks?|laptops?|sublease|sublet|housing|apartments?|rooms?|bikes?|used|second[- ]hand|essentials)\b/,
   food: /\b(food|eat|eating|restaurants?|dinner|lunch|brunch|breakfast|grocer(?:y|ies)?|cuisine|cafes?|coffee|boba|bars?|drinks|nightlife|halal|vegan|vegetarian|snacks?|dessert)\b/,
-  community: /\b(community|communities|groups?|clubs?|associations?|societ(?:y|ies)|organizations?|orgs?|meet people|make friends|friends|peers?|newcomers?|alumni|buddy|network(?:ing)? group|support)\b/ };
+  community: /\b(connections?|connect|roommates?|study buddy|study buddies|mentors?|community|communities|groups?|clubs?|associations?|societ(?:y|ies)|organizations?|orgs?|meet people|make friends|friends|peers?|newcomers?|alumni|buddy|network(?:ing)? group|support)\b/ };
 const AK = { lim: {}, turns: [], doms: null, city: null, F: { events: [], jobs: [], market: [], food: [], community: [] }, qs: [], asked: false, res: null };
 const akHasAny = () => AK.turns.some(t => t.role === 'user');
 function akMerge(p, add, replaceKw) {   // a new filter of a kind replaces the old one of that kind
@@ -16145,7 +16147,7 @@ function akQs() {
   const D = AK.doms || [];
   if ((!AK.doms || D.indexOf('events') >= 0) && !AK.F.events.some(f => f.k === 'when')) Q.push(['when', 'When?', [['today', 'Today'], ['weekend', 'This weekend'], ['week', 'Next 7 days'], ['month', 'Next 30 days']]]);
   if ((!AK.doms || D.indexOf('jobs') >= 0) && !AK.F.jobs.some(f => f.k === 'visa') && !AK.visaAsked) Q.push(['visa', 'Do you need H-1B sponsorship?', [['h1b', 'Yes, H-1B'], ['opt-cpt', 'OPT / CPT'], ['none', 'Not needed']]]);
-  return Q.slice(0, 3);
+  return Q.slice(0, 2);   // Pass 377: at most 2 questions
 }
 // ---- pools per domain ----
 function akEvPool() { return AK.city ? afEvPool().filter(e => e._city === AK.city) : (typeof spEvents === 'function' ? spEvents() : []); }
@@ -16167,7 +16169,7 @@ function akRun() {
   const why = (p, L, fs, name) => { const run = afRun(p, L, fs); if (!run.R.length && fs.length) { let best = null; fs.forEach((f, i) => { const n = afRun(p, L, fs.filter((_, j) => j !== i)).R.length; if (n && (!best || n > best.n)) best = { f, n }; }); if (best) notes.push(`No ${name} match all of that; “${best.f.label}” ruled out ${best.n}.`); else notes.push(`No ${name} match${AK.city ? ' in ' + AK.city : ''}.`); }
     else if (run.ex.missing_required_fields) notes.push(`${run.ex.missing_required_fields} more ${run.ex.missing_required_fields === 1 ? name.replace(/s$/, '').replace(/ies$/, 'y') : name} left out because ${run.ex.missing_required_fields === 1 ? 'it doesn’t' : 'they don’t'} state something you asked for.`); return run.R; };
   AK.tot = {};
-  if (D.indexOf('events') >= 0) R.events = why('events', akEvPool(), AK.F.events, 'events').sort((a, b) => Date.parse(a.start) - Date.parse(b.start)); AK.tot = AK.tot || {}; AK.tot.events = R.events.length; R.events = R.events.slice(0, AK.lim.events || 12);
+  if (D.indexOf('events') >= 0) { R.events = why('events', akEvPool(), AK.F.events, 'events').sort((a, b) => Date.parse(a.start) - Date.parse(b.start)); AK.tot = AK.tot || {}; AK.tot.events = R.events.length; R.events = R.events.slice(0, AK.lim.events || 12); }   // Pass 377: braces ("only jobs" crashed)
   if (D.indexOf('jobs') >= 0) { const fs = AK.F.jobs.concat(AK.city ? [{ k: 'city', v: AK.city.split(', ')[0].toLowerCase(), label: AK.city }] : []), rank = { Confirmed: 0, 'Likely/Opt-to-H1B': 1, Unverified: 2 };
     R.jobs = why('jobs', akJobPool(), fs, 'jobs').sort((a, b) => rank[akH1b(a)] - rank[akH1b(b)] || (Date.parse(b.posted || '') || 0) - (Date.parse(a.posted || '') || 0)); AK.tot.jobs = R.jobs.length; R.jobs = R.jobs.slice(0, AK.lim.jobs || 12); }
   if (D.indexOf('market') >= 0) { let L = []; try { L = spItems().filter(it => it.status === 'live' || it.mineRemote); } catch (x) {}
@@ -16175,9 +16177,12 @@ function akRun() {
   if (D.indexOf('food') >= 0) { const P = akFoodPool(); if (!P.key && !P.near.length) { notes.push('No food picks for ' + (AK.city || 'your city') + ' yet.'); R.food = []; }
     else { R.food = why('food', P.cur.concat(P.near), AK.F.food, 'food spots'); AK.tot.food = R.food.length; R.food = R.food.slice(0, AK.lim.food || 12); } R.foodKey = P.key; }
   if (D.indexOf('community') >= 0) { const pool = AK.city ? afEvPool().filter(e => e._city === AK.city) : (typeof spEvents === 'function' ? spEvents() : []);
-    R.community = why('events', akCommunity(pool), AK.F.community, 'community groups').sort((a, b) => b.n - a.n); AK.tot.community = R.community.length; R.community = R.community.slice(0, AK.lim.community || 12); }
+    R.community = why('events', akCommunity(pool), AK.F.community, 'connection groups').sort((a, b) => b.n - a.n); AK.tot.community = R.community.length; R.community = R.community.slice(0, AK.lim.community || 12); }
+  // Pass 377: "feed" = the top matches across the sections shown (only when more than one section is on)
+  R.feed = []; const shown = AK_DOM.map(d => d[0]).filter(d => (R[d] || []).length);
+  if (shown.length > 1) for (let k = 0; k < 2; k++) shown.forEach(d => { const x = (R[d] || [])[k]; if (x && R.feed.length < 6) R.feed.push({ d, x }); });
   AK.res = R; AK.qs = akQs().filter(q => q[0] !== 'dom');
-  const NOUN = { events: ['event', 'events'], jobs: ['job', 'jobs'], market: ['Marketplace listing', 'Marketplace listings'], food: ['food spot', 'food spots'], community: ['community group', 'community groups'] };
+  const NOUN = { events: ['event', 'events'], jobs: ['job', 'jobs'], market: ['Marketplace listing', 'Marketplace listings'], food: ['food spot', 'food spots'], community: ['connection group', 'connection groups'] };
   const tot = d => (AK.tot[d] != null ? AK.tot[d] : (R[d] || []).length), cnt = AK_DOM.filter(d => R[d[0]]).map(d => `${tot(d[0])} ${NOUN[d[0]][tot(d[0]) === 1 ? 0 : 1]}`).join(', ');
   const focus = [AK.city || 'your area'].concat([...new Set([].concat(...D.map(d => AK.F[d] || [])).map(f => f.label))]).join(' · ');   // only what applies to the sections shown
   akReply(`For ${focus}: ${cnt}.${notes.length ? ' ' + notes.slice(0, 3).join(' ') : ''}`);
@@ -16188,13 +16193,21 @@ function akPrefs() {
   return { city: AK.city || null, cultural_or_demographic_focus: cult ? cult.label : null, h1b_or_visa_requirement: visa ? (visa.v === 'h1b' ? 'H-1B sponsorship required' : 'OPT / CPT named') : null, other_constraints: other };
 }
 function akReply(text, noFeed) { AK.turns.push({ role: 'ai', text }); if (noFeed) AK.res = null; if (SP.tab === 'ask') { spRefresh(); setTimeout(() => { const i = document.getElementById('ak-in'); if (i) i.focus({ preventScroll: true }); const c = document.querySelector('.ak-chat'); if (c) c.scrollTop = c.scrollHeight; }, 30); } }
-window.askCaravanState = () => { const R = AK.res || {}, fit = (x, p) => AK.F[p].filter(f => afTest(p === 'community' ? 'events' : p, f, x) === true).map(f => f.label).join(' · ') || 'Matches your request';
-  return { chat_reply: (AK.turns.filter(t => t.role === 'ai').slice(-1)[0] || {}).text || '', clarifying_questions: (AK.qs || []).map(q => q[1]), active_preferences: akPrefs(),
-    feed: { events: (R.events || []).map(e => ({ id: e.id, title: e.title, date_or_schedule: e.start, location_or_mode: ev3Where(e), demographic_or_cultural_fit: (AK.F.events.find(f => f.k === 'cult') || {}).label || 'General', match_reason: fit(e, 'events') })),
-      jobs: (R.jobs || []).map(j => ({ id: j.id || jobKey(j), title: j.title, company: j.company, h1b_sponsorship_status: akH1b(j), location_or_mode: [j.loc, j.workplace].filter(Boolean).join(' · '), compensation_or_notes: j.payMin != null ? '$' + j.payMin + (j.payMax ? '–$' + j.payMax : '') + ' per ' + j.payUnit : 'Pay not stated', match_reason: fit(j, 'jobs') })),
-      marketplace: (R.market || []).map(m => ({ id: m.id, title: m.t, category: spCatName(m), price_or_terms: mkModeOf(m) === 'swap' ? 'Swap' : m.free ? 'Free' : '$' + m.p, location_or_window: m.area || '', match_reason: fit(m, 'market') })),
-      food: (R.food || []).map(x => ({ id: x.id || x.n, name: x.n, cuisine_or_type: x.cat || (typeof npLabel === 'function' ? npLabel(x.cu) : ''), location_or_area: x.area || x.addr || '', price_or_dietary_notes: [x.price, (x.tags || []).filter(t => /halal|veg|vegan|gluten/i.test(t)).join(', ')].filter(Boolean).join(' · '), match_reason: fit(x, 'food') })),
-      community: (R.community || []).map(g => ({ id: g.id, name: g.name, focus_or_demographic: (AK.F.community.find(f => f.k === 'cult') || {}).label || 'Student organization', meeting_format_or_location: ev3Where(g.next), match_reason: `Hosts ${g.n} upcoming event${g.n === 1 ? '' : 's'}; next: ${g.next.title}` })) } }; };
+window.askCaravanState = () => {   // Pass 377: the single-page contract (page / search_query / needs_clarification / compiled_sections)
+  const R = AK.res || {}, pr = akPrefs(), q = (AK.turns.filter(t => t.role === 'user').slice(-1)[0] || {}).text || '';
+  const fit = (x, p) => AK.F[p].filter(f => afTest(p === 'community' ? 'events' : p, f, x) === true).map(f => f.label).join(' · ') || 'Matches your search';
+  const ev = e => ({ id: e.id, title: e.title, summary: String(e.desc || '').replace(/\s+/g, ' ').slice(0, 160), location_or_mode: ev3Where(e) + (e._city ? ' · ' + e._city : ''), meta_tag: spWhen(e.start).day + ' · ' + evPrice(e).t, match_reason: fit(e, 'events') });
+  const jb = j => ({ id: j.id || jobKey(j), title: j.title + ' · ' + j.company, summary: (j.type || '') + (j.payMin != null ? ' · $' + j.payMin + ' per ' + j.payUnit : ' · Pay not stated'), location_or_mode: [j.loc, j.workplace].filter(Boolean).join(' · '), meta_tag: 'H-1B: ' + (akH1b(j) === 'Unverified' ? 'Unverified in record' : akH1b(j)), match_reason: fit(j, 'jobs') });
+  const mk = m => ({ id: m.id, title: m.t, summary: String(m.desc || '').slice(0, 160), location_or_mode: m.area || '', meta_tag: (mkModeOf(m) === 'swap' ? 'Swap' : m.free ? 'Free' : '$' + m.p) + ' · ' + spCatName(m), match_reason: fit(m, 'market') });
+  const fd = x => ({ id: x.id || x.n, title: x.n, summary: x.desc || (typeof npLabel === 'function' ? npLabel(x.cu) : '') || '', location_or_mode: x.area || x.addr || '', meta_tag: [x.cat, x.price].filter(Boolean).join(' · '), match_reason: fit(x, 'food') });
+  const cn = g => ({ id: g.id, title: g.name, summary: 'Hosts ' + g.n + ' upcoming event' + (g.n === 1 ? '' : 's') + '; next: ' + g.next.title, location_or_mode: ev3Where(g.next), meta_tag: 'Organization', match_reason: fit(g, 'community') });
+  const MAP = { events: ev, jobs: jb, market: mk, food: fd, community: cn };
+  const vague = !AK.res && akHasAny();
+  return { page: 'askcaravan_single_page', search_query: q, needs_clarification: vague, clarifying_questions: vague ? (AK.qs || []).map(x => x[1]).slice(0, 2) : [],
+    status_message: (AK.turns.filter(t => t.role === 'ai').slice(-1)[0] || {}).text || '',
+    active_filters: { city: pr.city, cultural_or_demographic: pr.cultural_or_demographic_focus, visa_or_h1b: pr.h1b_or_visa_requirement, keywords: [].concat(...Object.values(AK.F).map(L => L.filter(f => f.k === 'kw').map(f => f.v))).filter((v, i, a) => a.indexOf(v) === i) },
+    compiled_sections: { feed: (R.feed || []).map(f => Object.assign(MAP[f.d](f.x), { meta_tag: { events: 'Event', jobs: 'Job', market: 'Market', food: 'Food', community: 'Connection' }[f.d] })), events: (R.events || []).map(ev), jobs: (R.jobs || []).map(jb), market: (R.market || []).map(mk), food: (R.food || []).map(fd), connection: (R.community || []).map(cn) } };
+};
 // ---- the page ----
 function akCard(title, lines, act) { return `<article class="ak-card"><h3>${title}</h3>${lines.filter(Boolean).map((l, i) => `<p class="${i === 0 ? 'ak-meta' : 'ak-why'}">${l}</p>`).join('')}${act ? `<div class="ak-act">${act}</div>` : ''}</article>`; }
 function akFeedHtml() {
@@ -16203,16 +16216,20 @@ function akFeedHtml() {
   const ext = (u, l) => /^https:\/\//.test(u || '') ? `<a class="sp-sec" href="${esc(u)}" target="_blank" rel="noopener">${l} ↗</a>` : '';
   const sec = (k, h, L, card) => { if (!L) return ''; const T = (AK.tot || {})[k] != null ? AK.tot[k] : L.length; return `<section class="ak-sec" aria-labelledby="ak-h-${k}"><h2 id="ak-h-${k}">${h} <span class="num">${T}</span></h2>${L.length ? `<div class="ak-grid">${L.map(card).join('')}</div>${T > L.length ? `<button type="button" class="sp-sec ak-more" data-akmore="${k}">Show ${Math.min(24, T - L.length)} more ${h.toLowerCase()}</button>` : ''}` : `<p class="ak-none">Nothing here matches your request yet.</p>`}</section>`; };
   const items = (() => { try { return spItems(); } catch (x) { return []; } })(), rows = (() => { try { return spRows(); } catch (x) { return []; } })(), cOwn = (spcCity() || {}).key;
-  return akPackHtml() + sec('events', 'Events', R.events, e => { const w = spWhen(e.start), P = evPrice(e), hosted = typeof rsvFree === 'function' && rsvFree(e);
+  const TAG = { events: 'Event', jobs: 'Job', market: 'Market', food: 'Food', community: 'Connection' };
+  const nm = (d, x) => d === 'events' ? x.title : d === 'jobs' ? x.title + ' · ' + x.company : d === 'market' ? x.t : d === 'food' ? x.n : x.name;
+  const sub = (d, x) => d === 'events' ? spWhen(x.start).day + ' · ' + ev3Where(x) : d === 'jobs' ? [x.loc, x.workplace].filter(Boolean).join(' · ') + ' · H-1B: ' + (akH1b(x) === 'Unverified' ? 'Unverified in record' : akH1b(x)) : d === 'market' ? (x.free ? 'Free' : '$' + x.p) + (x.area ? ' · ' + x.area : '') : d === 'food' ? (x.cat || 'Spot') + (x.area ? ' · ' + x.area : '') : x.n + ' upcoming event' + (x.n === 1 ? '' : 's');
+  const feed = (R.feed || []).length ? `<section class="ak-sec ak-top" aria-labelledby="ak-h-feed"><h2 id="ak-h-feed">Top matches</h2><ul class="ak-toplist">${R.feed.map(f => `<li><span class="ak-tag">${TAG[f.d]}</span><b>${esc(nm(f.d, f.x))}</b><span>${esc(sub(f.d, f.x))}</span></li>`).join('')}</ul></section>` : '';
+  return akPackHtml() + feed + sec('events', 'Events', R.events, e => { const w = spWhen(e.start), P = evPrice(e), hosted = typeof rsvFree === 'function' && rsvFree(e);
       return akCard(esc(e.title), [`${esc(w.day + ' · ' + w.time)} · ${esc(ev3Where(e))}${e._city && e._city !== cOwn ? ' · ' + esc(e._city) : ''} · ${esc(P.t)}`, fit(e, 'events') ? 'Why: ' + esc(fit(e, 'events')) : ''], (hosted ? `<button type="button" class="sp-cta sm" data-akreg="${esc(e.id)}">RSVP</button>` : '') + ext(e.url, 'Event page')); })
     + sec('jobs', 'Jobs', R.jobs, j => { const s = akH1b(j);
-      return akCard(esc(j.title), [`${esc(j.company)} · ${esc([j.loc, j.workplace].filter(Boolean).join(' · '))} · ${esc(j.type || '')}`, `H-1B: ${s === 'Unverified' ? 'Unverified — confirm with employer' : s === 'Confirmed' ? 'Confirmed by the posting' : 'Likely (employer has H-1B filings or names OPT/CPT)'}${j.payMin != null ? ' · $' + j.payMin.toLocaleString('en-US') + ' per ' + esc(j.payUnit) : ' · Pay not stated'}`, fit(j, 'jobs') ? 'Why: ' + esc(fit(j, 'jobs')) : ''], ext(j.apply_url, 'Apply')); })
-    + sec('market', 'Marketplace', R.market, m => { const i = items.indexOf(m);
+      return akCard(esc(j.title), [`${esc(j.company)} · ${esc([j.loc, j.workplace].filter(Boolean).join(' · '))} · ${esc(j.type || '')}`, `H-1B: ${s === 'Unverified' ? 'Unverified in record — confirm with employer' : s === 'Confirmed' ? 'Confirmed by the posting' : 'Likely (employer has H-1B filings or names OPT/CPT)'}${j.payMin != null ? ' · $' + j.payMin.toLocaleString('en-US') + ' per ' + esc(j.payUnit) : ' · Pay not stated'}`, fit(j, 'jobs') ? 'Why: ' + esc(fit(j, 'jobs')) : ''], ext(j.apply_url, 'Apply')); })
+    + sec('market', 'Market', R.market, m => { const i = items.indexOf(m);
       return akCard(esc(m.t), [`${mkModeOf(m) === 'swap' ? 'Swap' : m.free ? 'Free' : '$' + esc(String(m.p))} · ${esc(spCatName(m))}${m.cond ? ' · ' + esc(m.cond) : ''}${m.area ? ' · ' + esc(m.area) : ''}`, fit(m, 'market') ? 'Why: ' + esc(fit(m, 'market')) : ''], i >= 0 ? `<button type="button" class="sp-sec" data-spopen="item:${i}">View listing</button>` : ''); })
     + sec('food', 'Food', R.food, x => { const cs = nfKind(x) === 'cs', ri = cs ? -1 : rows.indexOf(x);
       return akCard(esc(x.n), [`${esc(cs ? x.cat : (typeof npLabel === 'function' ? npLabel(x.cu) : '') || 'Spot')} · ${esc(cs ? x.area : x.mi != null ? spMi(x.mi) + ' away' : '')}${cs && x.price ? ' · ' + esc(x.price) : ''}`, fit(x, 'food') ? 'Why: ' + esc(fit(x, 'food')) : ''],
         cs && R.foodKey === cOwn ? `<button type="button" class="sp-sec" data-spopen="cs:${x.i}">Details</button>` : ri >= 0 ? `<button type="button" class="sp-sec" data-spopen="spot:${ri}">Details</button>` : ''); })
-    + sec('community', 'Community', R.community, g => akCard(esc(g.name), [`${g.n} upcoming event${g.n === 1 ? '' : 's'} · next: ${esc(g.next.title)}, ${esc(spWhen(g.next.start).day)}`, `${esc(ev3Where(g.next))}${g._city && g._city !== cOwn ? ' · ' + esc(g._city) : ''}${fit(g, 'community') ? ' · Why: ' + esc(fit(g, 'community')) : ''}`], ext(g.next.url, 'Next event')));
+    + sec('community', 'Connection', R.community, g => akCard(esc(g.name), [`${g.n} upcoming event${g.n === 1 ? '' : 's'} · next: ${esc(g.next.title)}, ${esc(spWhen(g.next.start).day)}`, `${esc(ev3Where(g.next))}${g._city && g._city !== cOwn ? ' · ' + esc(g._city) : ''}${fit(g, 'community') ? ' · Why: ' + esc(fit(g, 'community')) : ''}`], ext(g.next.url, 'Next event')));
 }
 
 // Pass 375: packing list (general guidance) on the Ask page, one tap to the arrival checklist
