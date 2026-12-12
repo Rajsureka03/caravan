@@ -5,14 +5,14 @@ html.sp-on .sp .pf-bar{margin:2px 0 8px}
 html.sp-on .sp .pf-chip.pf-own{border-style:dashed;border-color:#3A3A42;margin-right:-4px}
 html.sp-on .sp .pf-rm{flex:none;display:inline-grid;place-items:center;width:26px;height:34px;border:0;background:transparent;color:#5F676E;cursor:pointer;border-radius:999px}
 html.sp-on .sp .pf-rm:hover{color:#F3F4F6;background:#141417}
-html.sp-on .sp .pf-hint{margin:0;font-size:13px;color:#5F676E}
+html.sp-on .sp .pf-hint{margin:0;font-size:var(--fs-meta);color:#5F676E;line-height:var(--lh-meta)}
 html.sp-on .sp .pf-hint b{color:#F3F4F6;font-weight:650}
 html.sp-on .sp .pf-nomatch{padding:12px 14px;border-radius:14px;border:1px dashed #3A3A42;background:#0B0B0D}
-html.sp-on .sp .pf-nomatch p{margin:0 0 10px;font-size:14px;color:#D1D5DB}
+html.sp-on .sp .pf-nomatch p{margin:0 0 10px;font-size:var(--fs-body);color:#D1D5DB;line-height:var(--lh-body)}
 html.sp-on .sp .pf-nomatch b{color:#F3F4F6}
 html.sp-on .sp .pf-cpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px}
 html.sp-on .sp .pf-cpick[hidden]{display:none}
-html.sp-on .sp .pf-cl{font-size:12px;font-weight:650;color:#5F676E;margin-right:2px}
-html.sp-on .sp .pf-cchip{min-height:28px!important;padding:0 10px!important;font-size:12px!important}
+html.sp-on .sp .pf-cl{font-size:var(--fs-caption);font-weight:var(--fw-caption);color:#5F676E;margin-right:2px;line-height:var(--lh-caption)}
+html.sp-on .sp .pf-cchip{min-height:28px!important;padding:0 10px!important;font-size:var(--fs-caption) !important;line-height:var(--lh-caption) !important}
 /* the "Topics" toggle sits with the search on phones even though the Feed has no other filters */
 @media (max-width:640px){html.sp-on .sp .pf-bar .nf-row1{gap:6px}}

@@ -21,10 +21,10 @@ html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a{padding-top:0!importan
 /* ---------- 2) counter badges ---------- */
 html.sp-on body :is(.sp-badge,.sp-badge-in,.cwp-ic .sp-badge,.sp-ib .sp-badge):not(#_a):not(#_b){
   min-width:18px!important;height:18px!important;padding:0 5px!important;border-radius:9px!important;box-sizing:border-box!important;
-  background:var(--ci-badge)!important;color:#FFFFFF!important;font:700 11px/18px var(--fig,Inter),sans-serif!important;text-align:center!important;
+  background:var(--ci-badge)!important;color:#FFFFFF!important;font-weight:var(--fw-caption) !important;font-size:var(--fs-caption) !important;line-height:var(--lh-caption) !important;font-family:var(--font-sans) !important;text-align:center!important;
   box-shadow:0 0 0 2px #FFFFFF!important;border:0!important;display:inline-grid!important;place-items:center!important;
   transition:transform .2s var(--ci-ease)}
-html.sp-on body .mpanel button[data-thread] .badge:not(#_a){background:var(--ci-badge)!important;color:#fff!important;min-width:18px;height:18px;border-radius:9px;font:700 11px/18px var(--fig,Inter),sans-serif}
+html.sp-on body .mpanel button[data-thread] .badge:not(#_a){background:var(--ci-badge)!important;color:#fff!important;min-width:18px;height:18px;border-radius:9px;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans)}
 
 /* ---------- 3) focus dot on prompts and options ---------- */
 html.sp-on body :is(.sp-qchips .sp-chip,.mc-sugg .chip,.sp-menu .sp-menu-a,.cw-menu button,.fx-filters button):not(#_a):not(#_b):not(#_c)::before{

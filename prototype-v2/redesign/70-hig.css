@@ -18,12 +18,12 @@
 }
 
 /* Text never below 11px (Apple's minimum); decorative captions inside stamp art are exempt */
-.date small,.ev-list .ev .date small,.rd-fn .date small,.hm-disc small{font-size:11px}
-.cl-hol{font-size:0.6875rem}
-.mkpass .fst small{font-size:0.6875rem}
+.date small,.ev-list .ev .date small,.rd-fn .date small,.hm-disc small{font-size:var(--fs-caption);line-height:var(--lh-caption)}
+.cl-hol{font-size:var(--fs-caption);line-height:var(--lh-caption)}
+.mkpass .fst small{font-size:var(--fs-caption);line-height:var(--lh-caption)}
 @media (max-width:760px){
-  .ev-list .ev .date small{font-size:11px}
-  .mkpass .fst small{font-size:0.6875rem}
+  .ev-list .ev .date small{font-size:var(--fs-caption);line-height:var(--lh-caption)}
+  .mkpass .fst small{font-size:var(--fs-caption);line-height:var(--lh-caption)}
 }
 
 /* The bell's activity panel: flat paper like every other Par Avion panel (no translucent blur) */
@@ -35,4 +35,4 @@
    date postmarks, avatars and badges. Everything else grows with the reader's text size. */
 @media (max-width:760px){ .mkhead{flex-wrap:wrap} .mkhead .mk-cta{flex:0 0 auto} }
 .avatar{line-height:1}
-@media (max-width:760px){ .bnav .mn-make{font-size:11.5px} }
+@media (max-width:760px){ .bnav .mn-make{font-size:var(--fs-caption);line-height:var(--lh-caption)} }

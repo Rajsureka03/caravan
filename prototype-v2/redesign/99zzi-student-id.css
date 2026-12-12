@@ -1,32 +1,32 @@
 /* Pass 77 (Dec 3, 2026): Student ID deals — school scope, picker, card labels. Flat surfaces, hairlines, no glow. */
 html.sp-on body .sp .fdp-school{margin:2px 0 12px}
 html.sp-on body .sp .fdp-school .fdp-seg{margin:0 0 6px}
-html.sp-on body .sp .fdp-sid{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0;font-size:13px;color:#5F676E}
+html.sp-on body .sp .fdp-sid{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0;font-size:var(--fs-meta);color:#5F676E;line-height:var(--lh-meta)}
 html.sp-on body .sp .fdp-sid b{color:#F3F4F6;font-weight:700}
 html.sp-on body .sp .fdp-sid svg{color:#D1D5DB;flex:none}
 html.sp-on body .sp .fdp-sid .sp-link{margin-left:auto}
 html.sp-on body .sp .fdp-tag.sid{gap:5px;border-color:rgba(255,255,255,.2);color:#F3F4F6}
 html.sp-on body .sp .fdp-tag.sid svg{flex:none}
-html.sp-on body .sp button.fdp-tag.sid{cursor:pointer;font:inherit;font:600 11.5px/1.2 "Figtree",system-ui,sans-serif;text-decoration:underline dotted;text-underline-offset:3px}
+html.sp-on body .sp button.fdp-tag.sid{cursor:pointer;font:inherit;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);text-decoration:underline dotted;text-underline-offset:3px}
 html.sp-on body .sp .fdp-pick{padding:14px;border-radius:14px;background:#111318;border:1px solid rgba(255,255,255,.12)}
-html.sp-on body .sp .fdp-pick h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:16px;color:#F3F4F6}
-html.sp-on body .sp .fdp-pick > p{margin:0 0 10px;font-size:13.5px;color:#5F676E}
+html.sp-on body .sp .fdp-pick h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:var(--fs-h3);color:#F3F4F6;line-height:var(--lh-h3)}
+html.sp-on body .sp .fdp-pick > p{margin:0 0 10px;font-size:var(--fs-body);color:#5F676E;line-height:var(--lh-body)}
 html.sp-on body .sp .sch-combo{position:relative}
-html.sp-on body .sp .fdp-pick .sch-combo input#sch-q{padding-left:14px!important;-webkit-appearance:none;appearance:none;box-sizing:border-box;width:100%;height:42px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#16181E;color:#F3F4F6;font-size:15px}
+html.sp-on body .sp .fdp-pick .sch-combo input#sch-q{padding-left:14px!important;-webkit-appearance:none;appearance:none;box-sizing:border-box;width:100%;height:42px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#16181E;color:#F3F4F6;font-size:var(--fs-body);line-height:var(--lh-body)}
 html.sp-on body .sp .fdp-pick .sch-combo input#sch-q:focus{outline:2px solid #212529;outline-offset:1px}
 html.sp-on body .sp .fdp-pick .sch-list{list-style:none;margin:6px 0 0;padding:4px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#16181E;max-height:300px;overflow:auto}
 html.sp-on body .sp .sch-list li{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:8px;cursor:pointer}
-html.sp-on body .sp .sch-list li b{color:#F3F4F6;font-size:14px}
-html.sp-on body .sp .sch-list li small{color:#5F676E;font-size:12px}
+html.sp-on body .sp .sch-list li b{color:#F3F4F6;font-size:var(--fs-body);line-height:var(--lh-body)}
+html.sp-on body .sp .sch-list li small{color:#5F676E;font-size:var(--fs-caption);line-height:var(--lh-caption)}
 html.sp-on body .sp .sch-list li[aria-selected="true"],html.sp-on body .sp .sch-list li:hover{background:#22252D}
 html.sp-on body .sp .sch-list .sch-none{cursor:default;color:#5F676E}
-html.sp-on body .sp .sch-foot{margin:10px 0 0;font-size:13px}
+html.sp-on body .sp .sch-foot{margin:10px 0 0;font-size:var(--fs-meta);line-height:var(--lh-meta)}
 html.sp-on body .sp .sch-mini{margin-top:6px}
-html.sp-on body .sp .sch-mini button{font-size:12px}
-html.sp-on body .sp .fdk-sid{display:block;margin-top:2px;font-size:11.5px;color:#5F676E}
+html.sp-on body .sp .sch-mini button{font-size:var(--fs-caption);line-height:var(--lh-caption)}
+html.sp-on body .sp .fdk-sid{display:block;margin-top:2px;font-size:var(--fs-caption);color:#5F676E;line-height:var(--lh-caption)}
 .fdk-sheet .sch-co{display:flex;gap:6px;align-items:flex-start}
 .sch-sheet .sch-all{list-style:none;margin:8px 0 12px;padding:0;max-height:50vh;overflow:auto;display:grid;gap:2px}
-.sch-sheet .sch-all li{display:flex;justify-content:space-between;gap:12px;padding:6px 2px;border-bottom:1px solid rgba(127,127,127,.18);font-size:13.5px}
+.sch-sheet .sch-all li{display:flex;justify-content:space-between;gap:12px;padding:6px 2px;border-bottom:1px solid rgba(127,127,127,.18);font-size:var(--fs-body);line-height:var(--lh-body)}
 .sch-sheet .sch-all li span{opacity:.75;text-align:right}
 html.sp-on body .sp .fdp-pick .sch-combo input#sch-q::placeholder{color:#5F676E;opacity:1}
 html.sp-on body .sp .sch-empty{margin:8px 0 0}

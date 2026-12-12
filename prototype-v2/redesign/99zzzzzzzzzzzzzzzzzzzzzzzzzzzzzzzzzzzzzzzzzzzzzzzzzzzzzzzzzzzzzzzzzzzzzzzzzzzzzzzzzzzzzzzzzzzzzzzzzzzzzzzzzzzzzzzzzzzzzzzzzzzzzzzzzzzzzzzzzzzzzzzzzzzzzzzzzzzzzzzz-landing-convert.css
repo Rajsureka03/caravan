@@ -3,12 +3,12 @@
 .env .hero h1 em { color: #F2C14E !important; opacity: 1 !important; -webkit-text-fill-color: #F2C14E !important; }
 .env .lnav a.go { color: #FFFFFF !important; opacity: 1 !important; }
 .env .hero .lede { color: #E5E7EB !important; max-width: 34ch; }
-.env .hero .lproof { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: #CBD5E1; }
+.env .hero .lproof { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size:var(--fs-meta); color: #CBD5E1;line-height:var(--lh-meta); }
 .env .hero .lproof b { color: #FFFFFF; font-weight: 700; }
-.env .hero .lret { color: #CBD5E1 !important; font-size: 13px; }
+.env .hero .lret { color: #CBD5E1 !important; font-size:var(--fs-meta);line-height:var(--lh-meta); }
 .env .hero .lret a { color: #FFFFFF !important; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-@media (max-width: 767px) { .env .hero .acts { display: flex; flex-direction: column; align-items: stretch; gap: 10px; } .env .hero .acts .btn { justify-content: center; } .env .hero h1 { font-size: clamp(40px, 11vw, 56px) !important; line-height: 1.02 !important; } }
-@media (min-width: 768px) { .env .hero h1 { font-size: clamp(48px, 5vw, 72px) !important; line-height: 1.02 !important; max-width: 12ch; } }
+@media (max-width: 767px) { .env .hero .acts { display: flex; flex-direction: column; align-items: stretch; gap: 10px; } .env .hero .acts .btn { justify-content: center; } .env .hero h1 { font-size:var(--fs-display) !important; line-height:var(--lh-display) !important;letter-spacing:var(--ls-display) !important; } }
+@media (min-width: 768px) { .env .hero h1 { font-size:var(--fs-display) !important; line-height:var(--lh-display) !important; max-width: 12ch;letter-spacing:var(--ls-display) !important; } }
 .env .lnav .word { color: #FFFFFF !important; opacity: 1 !important; }
 .env .lnav a.go, .env .lnav .btn.small { white-space: nowrap; }
 @media (max-width: 480px) { .env .lnav a.btn.small[href="#start"] { display: none !important; } }   /* the hero button is right below */

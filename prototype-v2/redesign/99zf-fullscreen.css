@@ -24,7 +24,7 @@ html.sp-on .sp :is(.sp-chips,.sp-bar>.sp-chips,.spf-pills,.cwc-pills,.nf-grp){fl
 html.sp-on .sp .nf-chips{flex-wrap:wrap!important;overflow:hidden!important;scroll-snap-type:none!important;-webkit-mask:none!important;mask:none!important;max-height:80px;align-content:flex-start}
 html.sp-on .sp .nf-chips.all{max-height:none}
 html.sp-on .sp .nf-row1{align-items:flex-start}
-html.sp-on .sp .nf-morechips{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px dashed #3A3A42;background:transparent;color:#D1D5DB;font:600 13px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+html.sp-on .sp .nf-morechips{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px dashed #3A3A42;background:transparent;color:#D1D5DB;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);cursor:pointer}
 html.sp-on .sp .nf-morechips[hidden]{display:none}
 html.sp-on .sp .nf-grp{row-gap:6px}
 html.sp-on .sp .nf-grp .nf-gl{width:100%}

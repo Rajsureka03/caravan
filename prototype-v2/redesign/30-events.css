@@ -4,7 +4,7 @@
 /* ---------- Filter bar: Location / Time menus, culture chips ---------- */
 .ev-bar{display:flex;flex-direction:column;gap:12px;min-width:0}
 .evfilters{gap:8px}
-.evf-b{min-height:44px;box-shadow:none;border:1.5px solid var(--rule);background:var(--paper);font-size:0.9375rem}
+.evf-b{min-height:44px;box-shadow:none;border:1.5px solid var(--rule);background:var(--paper);font-size:var(--fs-body);line-height:var(--lh-body)}
 .evf-b:hover{background:var(--card);border-color:var(--blue)}
 .evf-b.on,.evf-b[aria-expanded=true]{box-shadow:none;border-color:var(--blue);background:var(--tint-blue)}
 .evf-b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -19,8 +19,8 @@
 .ev-groups .culture{display:block;padding:0;border-top:0}
 .culture .lab{position:static;display:flex;flex-direction:row;align-items:center;gap:16px;padding:0 0 14px;margin-bottom:16px;border-bottom:2px solid var(--blue)}
 .culture .lab svg{width:58px;height:auto;flex:none;filter:none;transform:rotate(-4deg)}
-.culture .lab h2{font-size:clamp(1.75rem,3vw,2.25rem);line-height:1;color:var(--ink);margin:0}
-.culture .lab span{display:block;margin-top:4px;color:var(--mute);font-size:0.8438rem}
+.culture .lab h2{font-size:var(--fs-display);line-height:var(--lh-display);color:var(--ink);margin:0;letter-spacing:var(--ls-display)}
+.culture .lab span{display:block;margin-top:4px;color:var(--mute);font-size:var(--fs-body);line-height:var(--lh-body)}
 
 .ev-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap-card)}
 @media (max-width:1000px){.ev-list{grid-template-columns:minmax(0,1fr)}}
@@ -30,17 +30,17 @@
   padding:var(--pad-card);background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-card)}
 .ev-list .ev:last-child{border-bottom:1px solid var(--rule)}
 .ev-b{min-width:0;display:flex;flex-direction:column;gap:3px}
-.ev-list .ev h3{margin:0 0 3px;font-family:var(--body);font-size:1.0312rem;font-weight:700;line-height:1.3;letter-spacing:0}
+.ev-list .ev h3{margin:0 0 3px;font-family:var(--font-sans);font-size:var(--fs-h3);font-weight:var(--fw-h3);line-height:var(--lh-h3);letter-spacing:0}
 .ev-t{all:unset;cursor:pointer;color:var(--ink);overflow-wrap:anywhere}
 .ev-t:hover{color:var(--blue);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
 .ev-t:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:2px}
-.ev-when{margin:0;font-size:0.875rem;font-weight:600;color:var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
-.ev-when .evmi{font-weight:700;color:var(--blue);font-size:0.8125rem;padding:1px 8px;border-radius:999px;background:var(--tint-blue)}
-.ev-list .ev .meta{margin:0;font-size:0.8125rem;line-height:1.45;color:var(--mute);overflow-wrap:anywhere}
+.ev-when{margin:0;font-size:var(--fs-body);font-weight:var(--fw-body);color:var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;line-height:var(--lh-body)}
+.ev-when .evmi{font-weight:var(--fw-meta);color:var(--blue);font-size:var(--fs-meta);padding:1px 8px;border-radius:999px;background:var(--tint-blue);line-height:var(--lh-meta)}
+.ev-list .ev .meta{margin:0;font-size:var(--fs-meta);line-height:var(--lh-meta);color:var(--mute);overflow-wrap:anywhere}
 .ev-src{white-space:nowrap}
 .ev-src::before{content:"·";margin:0 6px}
 .ev-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.ev-tags .tag{background:transparent;border-color:transparent;padding:0;color:var(--mute);font-weight:600;font-size:0.7812rem;text-transform:capitalize}
+.ev-tags .tag{background:transparent;border-color:transparent;padding:0;color:var(--mute);font-weight:var(--fw-caption);font-size:var(--fs-caption);text-transform:capitalize;line-height:var(--lh-caption)}
 .ev-tags .tag+.tag::before{content:"·";margin-right:6px;color:var(--rule)}
 .ev-tags .tag.gold{background:var(--tint-gold);border:1px solid var(--tint-gold-line);padding:1px 8px;color:#5C4100;text-transform:none}
 .ev-tags .tag.gold+.tag::before{content:none}
@@ -49,17 +49,17 @@
 .ev-list .ev .date{width:60px;height:60px;margin:2px 0 0 2px;border:2px solid var(--blue);border-radius:50%;transform:rotate(-10deg);display:grid;place-items:center;text-align:center;color:var(--blue);line-height:1;position:relative;background:transparent}
 .ev-list .ev .date::before{content:"";position:absolute;inset:-6px;border:1.5px dashed var(--blue);border-radius:50%;opacity:.45}
 .ev-list .ev .date::after{display:none}
-.ev-list .ev .date small{display:block;font-size:10.4992px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-.ev-list .ev .date b{display:block;font-family:var(--display);font-size:27px;font-weight:900;margin-top:1px}
+.ev-list .ev .date small{display:block;font-size:var(--fs-caption);font-weight:var(--fw-caption);letter-spacing:.14em;text-transform:uppercase;line-height:var(--lh-caption)}
+.ev-list .ev .date b{display:block;font-family:var(--font-sans);font-size:var(--fs-display);font-weight:var(--fw-display);margin-top:1px;line-height:var(--lh-display);letter-spacing:var(--ls-display)}
 
 /* Actions: Register (red) · I'm going (toggle) · Details (link) */
 .ev-list .ev .acts{grid-column:2;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;align-self:end}
-.ev-list .ev .acts .btn.small{padding:0 18px;font-size:0.9375rem}
+.ev-list .ev .acts .btn.small{padding:0 18px;font-size:var(--fs-body);line-height:var(--lh-body)}
 .ev-list .ev .acts .btn.regd{display:inline-flex;align-items:center;gap:6px;padding:0 14px}
 .ev-list .ev .acts .btn.regd svg{width:16px;height:16px}
 .ev-out{margin-left:auto}
 .ev-out .i{width:15px;height:15px}
-.ev-list .ev .ev-net{grid-column:1/-1;margin:0;font-size:0.8125rem}
+.ev-list .ev .ev-net{grid-column:1/-1;margin:0;font-size:var(--fs-meta);line-height:var(--lh-meta)}
 
 /* ---------- Empty filter result ---------- */
 .evnone{box-shadow:none;border:1px solid var(--rule);background:var(--paper);border-radius:var(--r-card)}
@@ -70,23 +70,23 @@
 .leaf.l{box-shadow:inset -10px 0 14px -12px rgba(0,0,0,0.3)}
 .leaf.r{box-shadow:inset 10px 0 14px -12px rgba(0,0,0,0.3)}
 .pp-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--rule)}
-.pp-top .word{font-size:28px}
-.pp-kind{font-family:var(--display);font-weight:800;letter-spacing:.2em;color:var(--red);font-size:0.9375rem}
-.leaf h2.pp-h{font-size:1.5rem;color:var(--ink);margin:0 0 10px;display:flex;align-items:baseline;gap:10px}
-.pp-h .num{font-family:var(--body);font-size:0.8125rem;font-weight:700;color:var(--mute);letter-spacing:0}
+.pp-top .word{font-size:var(--fs-display);line-height:var(--lh-display);letter-spacing:var(--ls-display)}
+.pp-kind{font-family:var(--font-sans);font-weight:var(--fw-body);letter-spacing:.2em;color:var(--red);font-size:var(--fs-body);line-height:var(--lh-body)}
+.leaf h2.pp-h{font-size:var(--fs-display);color:var(--ink);margin:0 0 10px;display:flex;align-items:baseline;gap:10px;line-height:var(--lh-display);letter-spacing:var(--ls-display)}
+.pp-h .num{font-family:var(--font-sans);font-size:var(--fs-meta);font-weight:var(--fw-meta);color:var(--mute);letter-spacing:0;line-height:var(--lh-meta)}
 .seal{border-color:#AEBCD3}
-.miles{font-size:0.9062rem}
+.miles{font-size:var(--fs-body);line-height:var(--lh-body)}
 .miles li:not(.on){color:var(--mute)}
 .leaf .rd-link{align-self:flex-start}
 /* Empty stamps page: an honest "no stamps yet" with one action */
 .pp-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:28px 12px 36px;border:2px dashed #B9C6DD;border-radius:var(--r-card)}
 .pp-ghost{width:104px;height:84px;border:2.5px dashed #AEBCD3;border-radius:50%;transform:rotate(-10deg);margin-bottom:10px}
-.pp-none{margin:0;font-family:var(--display);font-weight:900;font-size:1.875rem;line-height:1.05;color:var(--blue)}
-.pp-empty p:not(.pp-none){margin:0 0 10px;max-width:34ch;color:var(--mute);font-size:0.9062rem;line-height:1.5}
+.pp-none{margin:0;font-family:var(--font-sans);font-weight:var(--fw-display);font-size:var(--fs-display);line-height:var(--lh-display);color:var(--blue);letter-spacing:var(--ls-display)}
+.pp-empty p:not(.pp-none){margin:0 0 10px;max-width:34ch;color:var(--mute);font-size:var(--fs-body);line-height:var(--lh-body)}
 
 /* ---------- Event drawer actions (#evd): one red primary, I'm going as a toggle ---------- */
 .evd-acts{align-items:center;gap:10px}
-.evd-acts .rd-toggle{min-height:44px;font-size:0.9375rem}
+.evd-acts .rd-toggle{min-height:44px;font-size:var(--fs-body);line-height:var(--lh-body)}
 
 /* ---------- Phones ---------- */
 @media (max-width:760px){
@@ -95,13 +95,13 @@
   .ev-groups{gap:32px}
   .culture .lab{gap:12px;padding-bottom:12px;margin-bottom:12px}
   .culture .lab svg{width:46px}
-  .culture .lab h2{font-size:1.75rem}
+  .culture .lab h2{font-size:var(--fs-display);line-height:var(--lh-display);letter-spacing:var(--ls-display)}
   .ev-list{gap:12px}
   .ev-list .ev{grid-template-columns:52px minmax(0,1fr);column-gap:14px;row-gap:14px;padding:16px}
   .ev-list .ev .date{width:50px;height:50px}
   .ev-list .ev .date::before{inset:-5px}
-  .ev-list .ev .date b{font-size:22px}
-  .ev-list .ev .date small{font-size:9.5008px}
+  .ev-list .ev .date b{font-size:var(--fs-display);line-height:var(--lh-display);letter-spacing:var(--ls-display)}
+  .ev-list .ev .date small{font-size:var(--fs-caption);line-height:var(--lh-caption)}
   .ev-list .ev .acts{grid-column:1/-1;gap:6px}
   .ev-list .ev .acts .btn.small{padding:0 16px}
   .ev-list .ev .acts .rd-toggle{padding:0 12px}

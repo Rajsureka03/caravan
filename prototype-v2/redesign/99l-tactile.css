@@ -63,7 +63,7 @@
 .sp-skel i{display:block;height:12px;border-radius:6px;background:linear-gradient(100deg,rgba(255,255,255,.05) 30%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.05) 70%);background-size:300% 100%;animation:spShim2 1.2s linear infinite}
 .sp-skel i:nth-child(1){width:92%}.sp-skel i:nth-child(2){width:78%}.sp-skel i:nth-child(3){width:46%}
 @keyframes spShim2{from{background-position:100% 0}to{background-position:-200% 0}}
-.sp-skel-st{margin:0;color:var(--dim);font-size:12px}
+.sp-skel-st{margin:0;color:var(--dim);font-size:var(--fs-caption);line-height:var(--lh-caption)}
 /* entrances: new content springs in */
 .sp-drw{animation:spIn var(--spring-d) var(--spring)}
 .sp-ans{animation:spUp var(--spring-d) var(--spring)}
@@ -90,6 +90,6 @@ html.sp-on .mdw .pav{box-shadow:0 0 0 2px rgba(255,255,255,.06)}
 }
 @media (max-width:760px){.sp-drw{animation:spSheet var(--spring-d) var(--spring)}}
 /* toasts match the glass system */
-html.sp-on .toast{background:rgba(28,28,31,.94)!important;color:#FAFAFA!important;border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 40px -12px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:16px!important;max-width:min(420px,calc(100vw - 32px));font-size:14px}
+html.sp-on .toast{background:rgba(28,28,31,.94)!important;color:#FAFAFA!important;border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 40px -12px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:16px!important;max-width:min(420px,calc(100vw - 32px));font-size:var(--fs-body);line-height:var(--lh-body)}
 html.sp-on #toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
 @media (max-width:760px){html.sp-on #toast{bottom:calc(136px + env(safe-area-inset-bottom,0px))!important}}

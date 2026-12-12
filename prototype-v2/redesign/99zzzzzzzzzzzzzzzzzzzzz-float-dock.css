@@ -13,7 +13,7 @@ html.sp-on.bn-hide body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock{transform:transl
 html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a{flex:1 1 0!important;min-width:0!important;min-height:44px!important;height:auto!important;margin:0!important;padding:0 2px!important;
   display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;
   border:0!important;border-radius:22px!important;background:transparent!important;box-shadow:none!important;
-  color:#71717A!important;font:500 11px/1 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif!important;letter-spacing:0!important;text-decoration:none!important;
+  color:#71717A!important;font-weight:var(--fw-caption) !important;font-size:var(--fs-caption) !important;line-height:var(--lh-caption) !important;font-family:var(--font-sans) !important;letter-spacing:0!important;text-decoration:none!important;
   transition:background-color .2s ease,color .2s ease!important}
 html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a::before{display:none!important}
 html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a svg{width:20px!important;height:20px!important;flex:none!important}

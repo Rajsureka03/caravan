@@ -9,8 +9,8 @@
 #jb3-pane:not(#_x):not(#_y) .jb3-pills .jb3-st{flex:0 0 auto;white-space:nowrap}
 /* the sponsorship pill may wrap its own text on narrow screens, but always stays beside the status pill */
 #jb3-pane:not(#_x):not(#_y) .jb3-pills .jb3-conn{flex:0 1 auto;min-width:0;white-space:nowrap}
-#jb3-pane:not(#_x):not(#_y) .jb3-pills .jb3-conn{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:999px;font-size:12.5px;line-height:1}
-#jb3-pane:not(#_x):not(#_y) .jb3-pills .jb3-st{height:26px;padding:0 10px;border-radius:999px;font-size:12px}
+#jb3-pane:not(#_x):not(#_y) .jb3-pills .jb3-conn{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:999px;font-size:var(--fs-meta);line-height:var(--lh-meta)}
+#jb3-pane:not(#_x):not(#_y) .jb3-pills .jb3-st{height:26px;padding:0 10px;border-radius:999px;font-size:var(--fs-caption);line-height:var(--lh-caption)}
 #jb3-pane:not(#_x):not(#_y) .jb3-pills + .jb3-ph{padding-top:16px!important}
 #jb3-pane.theatre:not(#_x):not(#_y) .jb3-pills{display:none}
 @media (max-width:899px){#jb3-pane:not(#_x):not(#_y) .jb3-pills{padding:10px 18px}}

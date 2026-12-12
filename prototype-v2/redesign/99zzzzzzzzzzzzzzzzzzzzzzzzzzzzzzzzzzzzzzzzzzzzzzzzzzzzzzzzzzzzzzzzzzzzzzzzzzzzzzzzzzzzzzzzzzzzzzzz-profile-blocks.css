@@ -6,9 +6,9 @@
 .pb-t { flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:12px 0 12px 16px; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
 .pb-t[aria-disabled="true"] { cursor:default; }
 .pb-t:focus-visible { outline:2px solid #60A5FA; outline-offset:-2px; border-radius:12px; }
-.pb-n { font-weight:700; font-size:.9375rem; }
+.pb-n { font-weight:var(--fw-body); font-size:var(--fs-body);line-height:var(--lh-body); }
 .pb.off .pb-n { opacity:.65; }
-.pb-s { font-size:.8125rem; opacity:.7; }
+.pb-s { font-size:var(--fs-meta); opacity:.7;line-height:var(--lh-meta); }
 .pb-chev { flex:none; transition:transform .15s ease; opacity:.8; }
 .pb.open .pb-chev { transform:rotate(180deg); }
 .pb-sw { position:relative; flex:none; display:inline-flex; width:44px; height:26px; cursor:pointer; }
@@ -18,14 +18,14 @@
 .pb-sw input:checked + .pb-track { background:#16A34A; }
 .pb-sw input:checked + .pb-track::after { transform:translateX(18px); }
 .pb-sw input:focus-visible + .pb-track { outline:2px solid #60A5FA; outline-offset:2px; }
-.pb-req { flex:none; font-size:.75rem; font-weight:600; opacity:.7; }
-.pb-undo { margin:-6px 16px 10px; font-size:.8125rem; opacity:.85; }
+.pb-req { flex:none; font-size:var(--fs-caption); font-weight:var(--fw-caption); opacity:.7;line-height:var(--lh-caption); }
+.pb-undo { margin:-6px 16px 10px; font-size:var(--fs-meta); opacity:.85;line-height:var(--lh-meta); }
 .pb-undo-b { border:0; background:none; color:inherit; font:inherit; text-decoration:underline; cursor:pointer; padding:4px 2px; }
 .pb-b { padding:0 16px 16px; }
 .pb-b[hidden] { display:none !important; }
 /* the block's own title is now the row; keep its body */
 html body .pb-b > .sheet { border:0 !important; box-shadow:none !important; background:transparent !important; padding:0 !important; margin:0 !important; }
 html body .pb-b > .sheet > .cm-head, html body .pb-b > .sheet > .mini-h, html body .pb-b > .sheet > h2:first-child { display:none !important; }
-.pb-empty { margin:12px 4px; font-size:.875rem; opacity:.75; }
-.pb-reset { margin:6px 4px 16px; font-size:.8125rem; opacity:.8; }
+.pb-empty { margin:12px 4px; font-size:var(--fs-body); opacity:.75;line-height:var(--lh-body); }
+.pb-reset { margin:6px 4px 16px; font-size:var(--fs-meta); opacity:.8;line-height:var(--lh-meta); }
 @media (prefers-reduced-motion:reduce) { .pb-chev, .pb-track, .pb-track::after { transition:none; } }

@@ -4,7 +4,7 @@ html.sp-on body .sp .cb-row{display:flex;align-items:center;gap:8px;min-width:0}
 html.sp-on body .sp .cb-row .sp-srch{flex:1 1 auto;min-width:0;margin:0!important;max-width:none!important}
 html.sp-on body .sp .cb-grow{flex:1}
 html.sp-on body .sp .cb-row .sp-wctl{margin:0!important;flex:none}
-html.sp-on body .sp :is(.cb-ft,.cb-act){flex:none;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:999px;font:600 13.5px/1 "Figtree",system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:border-color .15s ease,background .15s ease}
+html.sp-on body .sp :is(.cb-ft,.cb-act){flex:none;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:999px;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);cursor:pointer;white-space:nowrap;transition:border-color .15s ease,background .15s ease}
 html.sp-on body .sp .cb-ft{border:1px solid rgba(255,255,255,.16);background:#141417;color:#F3F4F6}
 html.sp-on body .sp .cb-ft[aria-expanded="true"]{border-color:#212529;background:#1A1410}
 html.sp-on body .sp .cb-ft .nf-badge{margin-left:2px}
@@ -24,14 +24,14 @@ html.sp-on body .sp .cb-panel[hidden]{display:none}
 @keyframes cbIn{from{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){html.sp-on body .sp .cb-panel{animation:none}}
 html.sp-on body .sp .cb-panel .nf-grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}
-html.sp-on body .sp .cb-panel .nf-gl{flex:0 0 100%;font-size:12px;font-weight:700;letter-spacing:.02em;color:#A1A1AA;text-transform:uppercase}
+html.sp-on body .sp .cb-panel .nf-gl{flex:0 0 100%;font-size:var(--fs-caption);font-weight:var(--fw-caption);letter-spacing:.02em;color:#A1A1AA;text-transform:uppercase;line-height:var(--lh-caption)}
 html.sp-on body .sp .cb-panel .cb-tools{gap:12px}
 /* active filters */
 html.sp-on body .sp .cb-active{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
 html.sp-on body .sp .cb-active::-webkit-scrollbar{display:none}
-html.sp-on body .sp .cb-chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid rgba(33,37,41,.45);background:rgba(33,37,41,.12);color:#CED4DA;font:600 12.5px/1 "Figtree",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-html.sp-on body .sp .cb-chip span{font-size:14px;line-height:1}
-html.sp-on body .sp .cb-clear{flex:none;height:28px;padding:0 6px;border:0;background:none;color:#A1A1AA;font:600 12.5px/1 "Figtree",system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+html.sp-on body .sp .cb-chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid rgba(33,37,41,.45);background:rgba(33,37,41,.12);color:#CED4DA;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);cursor:pointer;white-space:nowrap}
+html.sp-on body .sp .cb-chip span{font-size:var(--fs-body);line-height:var(--lh-body)}
+html.sp-on body .sp .cb-clear{flex:none;height:28px;padding:0 6px;border:0;background:none;color:#A1A1AA;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);text-decoration:underline;cursor:pointer}
 /* the old pieces these pages no longer use */
 html.sp-on body .sp .sp-view .spj-mbar{display:none!important}
 /* phones: the pill row folds away while the list scrolls (Pass 91); Filters or scrolling to the top brings it back */

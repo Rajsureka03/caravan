@@ -2,24 +2,24 @@
    confirmation line, "Applied" strip on the role brief, Confirmations in the bell. */
 .cvc{display:flex;flex-direction:column;gap:12px;padding:4px 2px 2px}
 .cvc-ic{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;background:#DCFCE7;color:#166534}
-.cvc-h{margin:0;font:800 20px/1.25 "Plus Jakarta Sans","Inter","Figtree",system-ui,sans-serif}
+.cvc-h{margin:0;font-weight:var(--fw-h2);font-size:var(--fs-h2);line-height:var(--lh-h2);font-family:var(--font-sans);letter-spacing:var(--ls-h2)}
 .cvc-dl{margin:0;display:grid;gap:8px}
 .cvc-dl div{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:baseline}
-.cvc-dl dt{font-size:12.5px;font-weight:700;opacity:.65;text-transform:uppercase;letter-spacing:.04em}
-.cvc-dl dd{margin:0;font-size:15px;line-height:1.4;word-break:break-word}
-.cvc-dl .mono,.cv-line .mono,.cvj .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em}
-.cvc-note{margin:0;font-size:13.5px;line-height:1.5;opacity:.8}
+.cvc-dl dt{font-size:var(--fs-meta);font-weight:var(--fw-meta);opacity:.65;text-transform:uppercase;letter-spacing:.04em;line-height:var(--lh-meta)}
+.cvc-dl dd{margin:0;font-size:var(--fs-body);line-height:var(--lh-body);word-break:break-word}
+.cvc-dl .mono,.cv-line .mono,.cvj .mono{font-family:var(--font-sans);letter-spacing:.04em}
+.cvc-note{margin:0;font-size:var(--fs-body);line-height:var(--lh-body);opacity:.8}
 .cvc-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .cvc-acts button{min-height:44px}
-.cv-line{display:inline;font-size:13px;opacity:.85}
+.cv-line{display:inline;font-size:var(--fs-meta);opacity:.85;line-height:var(--lh-meta)}
 .cvj{display:flex!important;align-items:center;gap:12px;padding:12px 14px!important;border-radius:12px;background:#F0FDF4;border:1px solid #BBF7D0;color:#14532D}
 .cvj-ic{width:30px;height:30px;border-radius:999px;display:grid;place-items:center;background:#16A34A;color:#FFFFFF;flex:0 0 auto}
-.cvj div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cvj div span{font-size:13px}
+.cvj div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cvj div span{font-size:var(--fs-meta);line-height:var(--lh-meta)}
 .cvj .sp-link{flex:0 0 auto;color:#14532D!important;font-weight:700}
 .cvb{padding:8px 14px 10px;border-bottom:1px solid rgba(127,127,127,.2)}
-.cvb h3{margin:4px 0 8px;font:700 12px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;opacity:.65}
+.cvb h3{margin:4px 0 8px;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);text-transform:uppercase;letter-spacing:.06em;opacity:.65}
 .cvb ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .cvb li{display:flex;align-items:center;gap:10px}
 .cvb li.new b::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:999px;background:#DC2626;vertical-align:middle}
 .cvb-ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(127,127,127,.14);flex:0 0 auto}
-.cvb li div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.cvb li b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cvb li span{font-size:12px;opacity:.7}
+.cvb li div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.cvb li b{font-size:var(--fs-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:var(--lh-body)}.cvb li span{font-size:var(--fs-caption);opacity:.7;line-height:var(--lh-caption)}

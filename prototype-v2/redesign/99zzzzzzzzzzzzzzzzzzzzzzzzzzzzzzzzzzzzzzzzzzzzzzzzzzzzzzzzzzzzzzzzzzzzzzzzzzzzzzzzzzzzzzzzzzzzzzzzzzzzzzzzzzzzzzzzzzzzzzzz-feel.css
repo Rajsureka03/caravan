@@ -15,7 +15,7 @@ html.sp-on body .sp :is(a.fx-cu-go, .jb3-cta:not(.sec)):not(#_cv) { background: 
 html.sp-on body .sp .ej-sec:not(#_cv) { background: #FFFFFF; border: 1px solid var(--cv-line); color: var(--cv-text); }
 html.sp-on body .sp .ej-sec:not(#_cv) #ej-h { color: var(--cv-text); }
 html.sp-on body .sp .ej-sec:not(#_cv) :is(.sp-meta, .spj-ev) { color: var(--cv-text-3); }
-html.sp-on body .sp .spj-apply:not(#_cv) { background: var(--cv-ink); border-color: var(--cv-ink); color: #FFFFFF; height: 40px; padding: 0 16px; font-size: 14px; }
+html.sp-on body .sp .spj-apply:not(#_cv) { background: var(--cv-ink); border-color: var(--cv-ink); color: #FFFFFF; height: 40px; padding: 0 16px; font-size:var(--fs-body);line-height:var(--lh-body); }
 
 /* P2 — Feed language picker: a heavy dark box at the top of the Feed → a quiet pill that inherits its text color */
 html body .flang select:not(#_cv):not(#_cv2) { background: transparent !important; color: inherit !important; box-shadow: none !important; border: 0 !important; padding: 0 4px !important; }
@@ -35,10 +35,10 @@ html.sp-on body .sp :is(.num, .mkf-money, .sp-tier, .jb3-cnt, .ev3-date, .fc-dat
 
 /* Phones — 16px text in fields so iOS doesn't zoom the page when one is tapped */
 @media (max-width: 640px) {
-  html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea):not(#_cv) { font-size: 16px !important; }
+  html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea):not(#_cv) { font-size:var(--fs-h3) !important;line-height:var(--lh-h3) !important; }
 }
 @media (max-width: 640px) {
-  html body #mdock .msearch input:not(#_cv) { font-size: 16px !important; }
+  html body #mdock .msearch input:not(#_cv) { font-size:var(--fs-h3) !important;line-height:var(--lh-h3) !important; }
   /* chips and small header controls: at least 32px tall (Material 3 chip height), spaced 8px apart */
   html.sp-on body .sp :is(.fx-mseg button, .fx-filters button, .fx-sc, .ev3-near, .ev3-wkp, .sl-btn, .fd-info-b):not(#_cv) { min-height: 32px; min-width: 32px; }
 }

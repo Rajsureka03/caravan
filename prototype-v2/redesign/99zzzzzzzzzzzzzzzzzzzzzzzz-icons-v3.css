@@ -16,7 +16,7 @@ html.sp-on body svg.ci.ci-24:not(#_a):not(#_b),html.sp-on body svg.ci.ci-24:not(
 /* Lucide icons drawn outside spSvg (pre-rendered markup) come down from 2 to the same visual weight */
 html.sp-on body svg.lucide:not(.ci):not(#_a),html.sp-on body svg.lucide:not(.ci):not(#_a) *{stroke-width:1.8!important}
 /* dock: 24px icons at 1.5px, Figtree labels, terracotta current tab */
-html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a{font-family:"Figtree",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;font-size:11.5px!important}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a{font-family:var(--font-sans) !important;font-size:var(--fs-caption) !important;line-height:var(--lh-caption) !important}
 html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a svg.ci:not(#_a):not(#_b):not(#_c){width:24px!important;height:24px!important;margin-top:2px}
 html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a svg.ci:not(#_a):not(#_b):not(#_c),html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a svg.ci:not(#_a):not(#_b):not(#_c) *{stroke-width:1.5!important}
 /* mark */
@@ -36,8 +36,8 @@ html.sp-on body .sp :is(.sp-go,.sp-cta,.jb3-bm,.jb3-cta,.sp-msgbtn) svg.ci:not(#
 /* type: Figtree everywhere in the app (serif and mono display faces retired); hierarchy by size and weight */
 html.sp-on{--fig:"Figtree",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 html.sp-on .sp,html.sp-on .sj,html.sp-on #mdock{--f-display:var(--fig);--f-body:var(--fig);--f-mono:var(--fig);--serif:var(--fig);--ui:var(--fig);--mono:var(--fig)}
-html.sp-on body,html.sp-on body *:not(svg):not(svg *):not(#_a):not(#_b):not(#_c){font-family:var(--fig)!important}
-html.sp-on body :is(input,textarea,select,button){font-family:var(--fig)!important}
+html.sp-on body,html.sp-on body *:not(svg):not(svg *):not(#_a):not(#_b):not(#_c){font-family:var(--font-sans) !important}
+html.sp-on body :is(input,textarea,select,button){font-family:var(--font-sans) !important}
 html.sp-on body :is(.num,.mono,.sp-price-t,.jb3-pay,.ev3-date,.ev3-meta,.jbm-cnt,.sp-badge,.nf-badge,time,[data-ev3count],[data-jb3count],.cw-count,.sp-t){font-variant-numeric:tabular-nums}
 html.sp-on body .sp .sp-word:not(#_a):not(#_b){font-weight:700!important;letter-spacing:-.01em!important;color:#18191B!important}
 html.sp-on body .sp .sp-word span:not(#_a){display:none!important}

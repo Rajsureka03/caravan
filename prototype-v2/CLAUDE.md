@@ -770,3 +770,8 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - Social sign-in stays at the bottom but is now labelled, full-width "Continue with Google" / "Continue with Facebook" (socialAuthRow(true), sign-up only; log-in keeps the icon row).
 - One-tap email typo fix (emailSuggest: gmail/yahoo/outlook/hotmail/icloud/… within 2 edits; never for .edu): "Did you mean raj@gmail.com?" under the email field.
 - Normal word/letter spacing on the white sign-up (labels and subtitle were running words together). redesign/99+161z-signup-convert.css.
+
+## Pass 345 (Dec 12, 2026): one type system (Raj)
+- Tokens in redesign/99+162z-type-scale.css (px, because the html root isn't 16px): --fs/--lh/--fw(/--ls) for display 24, h2 18, h3 16, body 14, meta 13, caption 12. --font-sans = Plus Jakarta Sans; --font-code = JetBrains Mono (code/pre/kbd/samp only). Old font vars (--fig, --display, --body, --mono, …) point at --font-sans.
+- Codemod (~/t/typo/codemod.py, backups in _local_archive/pre345/): every font-size in src.html <style> + inline styles, redesign/*.css and the Culture CSS in culture/culture3d.js snapped to the nearest tier (ties toward 14px); font shorthands expanded; line-height/weight/tracking set to the tier in the same rule. Report: prototype-v2/docs/typography-audit-pass345.md.
+- Note: display is 24px everywhere, including the landing hero headline (was 48-72px).

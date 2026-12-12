@@ -1,15 +1,15 @@
 /* Pass 58 (Dec 2, 2026): Connect › Guide timeline checklist */
-.tlg{margin:4px 0 16px;padding:16px;border-radius:18px;background:#0E0E11;border:1px solid #2A2A30;color:#E5E7EB;font:400 14.5px/1.45 "Figtree",system-ui,sans-serif}
+.tlg{margin:4px 0 16px;padding:16px;border-radius:18px;background:#0E0E11;border:1px solid #2A2A30;color:#E5E7EB;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans)}
 .tlg-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin-bottom:6px}
-.tlg-top h2{margin:0;font:700 18px/1.2 "Bricolage Grotesque","Figtree",sans-serif;color:#fff}
-.tlg-n{margin-left:auto;color:#5F676E;font-size:12.5px}
+.tlg-top h2{margin:0;font-weight:var(--fw-h2);font-size:var(--fs-h2);line-height:var(--lh-h2);font-family:var(--font-sans);color:#fff;letter-spacing:var(--ls-h2)}
+.tlg-n{margin-left:auto;color:#5F676E;font-size:var(--fs-meta);line-height:var(--lh-meta)}
 .tlg-bar{flex-basis:100%;height:6px;border-radius:3px;background:#1E1E23;overflow:hidden}
 .tlg-bar i{display:block;height:100%;background:#212529;border-radius:3px;transition:width .3s ease}
-.tlg-note{flex-basis:100%;margin:2px 0 0;color:#5F676E;font-size:12.5px}
+.tlg-note{flex-basis:100%;margin:2px 0 0;color:#5F676E;font-size:var(--fs-meta);line-height:var(--lh-meta)}
 .tlg-ph{margin-top:16px}
-.tlg-ph h3{display:flex;align-items:center;gap:10px;margin:0 0 8px;font:700 15px/1.25 "Figtree",system-ui,sans-serif;color:#fff}
-.tlg-k{padding:3px 8px;border-radius:999px;background:rgba(33,37,41,.14);color:#CED4DA;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase}
-.tlg-pn{margin-left:auto;color:#5F676E;font-size:12.5px;font-weight:500}
+.tlg-ph h3{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);color:#fff}
+.tlg-k{padding:3px 8px;border-radius:999px;background:rgba(33,37,41,.14);color:#CED4DA;font-size:var(--fs-caption);letter-spacing:.04em;text-transform:uppercase;line-height:var(--lh-caption)}
+.tlg-pn{margin-left:auto;color:#5F676E;font-size:var(--fs-meta);font-weight:var(--fw-meta);line-height:var(--lh-meta)}
 .tlg-list{list-style:none;margin:0;padding:0}
 .tlg-i{position:relative;display:flex;gap:12px;padding:0 0 14px}
 .tlg-i::before{content:"";position:absolute;left:13px;top:28px;bottom:-2px;width:2px;background:#2A2A30}
@@ -24,10 +24,10 @@
 .tlg-b{min-width:0;padding-top:3px}
 .tlg-b b{display:block;color:#fff;font-weight:650;line-height:1.3}
 .tlg-i.done .tlg-b b{color:#5F676E;text-decoration:line-through;text-decoration-color:#6B7280}
-.tlg-b p{margin:3px 0 0;color:#B8BEC9;font-size:13.5px}
+.tlg-b p{margin:3px 0 0;color:#B8BEC9;font-size:var(--fs-body);line-height:var(--lh-body)}
 .tlg-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.tlg-pill{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;border-radius:999px;border:1px solid #2E2E34;background:#000;color:#FFFFFF;font:500 12.5px/1 "Figtree",system-ui,sans-serif;text-decoration:none;cursor:pointer}
-.tlg-pill span[aria-hidden]{color:#5F676E;font-size:11px}
+.tlg-pill{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;border-radius:999px;border:1px solid #2E2E34;background:#000;color:#FFFFFF;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);text-decoration:none;cursor:pointer}
+.tlg-pill span[aria-hidden]{color:#5F676E;font-size:var(--fs-caption);line-height:var(--lh-caption)}
 .tlg-pill.app{border-color:rgba(33,37,41,.4);color:#CED4DA}
 .tlg-pill.in{background:#1A1A1F}
 .tlg-pill:hover{border-color:rgba(33,37,41,.7)}

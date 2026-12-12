@@ -1,0 +1,26 @@
+/* Pass 345 (Dec 12, 2026, Raj): ONE type system (px tokens: the html root is not 16px, so rem would shrink them). Every font-size in src.html and redesign/*.css now points at one of these
+   six tokens (snapped to the nearest tier, ties toward 14px), with the tier's line height, weight and tracking. Plus
+   Jakarta Sans everywhere; a monospace stays only for code/pre/kbd/samp. Numbers keep tabular figures. */
+:root, html {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, monospace;
+  --fs-display: 24px;    --lh-display: 1.25; --fw-display: 700; --ls-display: -0.02em;
+  --fs-h2: 18px;       --lh-h2: 1.35;      --fw-h2: 600;      --ls-h2: -0.01em;
+  --fs-h3: 16px;           --lh-h3: 1.4;       --fw-h3: 600;
+  --fs-body: 14px;     --lh-body: 1.5;     --fw-body: 400;
+  --fs-meta: 13px;    --lh-meta: 1.45;    --fw-meta: 400;
+  --fs-caption: 12px;   --lh-caption: 1.3;  --fw-caption: 500;
+  /* older font variables point at the one family */
+  --fig: var(--font-sans) !important; --display: var(--font-sans) !important; --body: var(--font-sans) !important; --sans: var(--font-sans) !important;
+  --serif: var(--font-sans) !important; --mono: var(--font-sans) !important; --font: var(--font-sans) !important; --ff: var(--font-sans) !important;
+}
+html, body { font-family: var(--font-sans) !important; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-body); }
+html body *:not(code):not(pre):not(kbd):not(samp):not(code *):not(pre *) { font-family: var(--font-sans) !important; }
+html body :is(code, pre, kbd, samp), html body :is(code, pre) * { font-family: var(--font-code) !important; }
+/* elements that never had a size of their own follow the scale (low specificity: any explicit token above wins) */
+:where(h1) { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: var(--fw-display); letter-spacing: var(--ls-display); }
+:where(h2) { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: var(--fw-h2); letter-spacing: var(--ls-h2); }
+:where(h3, h4, h5, h6) { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: var(--fw-h3); }
+:where(p, li, td, th, label, input, textarea, select, button) { font-size: var(--fs-body); }
+:where(small, time) { font-size: var(--fs-caption); line-height: var(--lh-caption); }
+:where(.num, .mono) { font-variant-numeric: tabular-nums; }

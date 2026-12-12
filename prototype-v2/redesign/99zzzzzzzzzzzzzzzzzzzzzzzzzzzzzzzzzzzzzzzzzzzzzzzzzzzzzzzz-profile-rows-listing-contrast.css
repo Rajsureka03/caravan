@@ -6,11 +6,11 @@
 /* ---------- 1) Profile ---------- */
 html.sp-on body .sp .prof.pf-on .pf-hero:not(#_x):not(#_y){flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:10px!important;padding:24px 16px 18px!important;border:0!important;border-radius:0!important;background:transparent!important}
 html.sp-on body .sp .prof.pf-on .pf-av:not(#_x){position:relative!important;margin:0 auto!important}
-html.sp-on body .sp .prof.pf-on .pf-av .avatar:not(#_x){width:112px!important;height:112px!important;font-size:36px!important}
+html.sp-on body .sp .prof.pf-on .pf-av .avatar:not(#_x){width:112px!important;height:112px!important;font-size:var(--fs-display) !important;line-height:var(--lh-display) !important;letter-spacing:var(--ls-display) !important}
 html.sp-on body .sp .prof.pf-on .pf-av-edit:not(#_x){position:absolute!important;right:0!important;bottom:2px!important;width:36px!important;height:36px!important;border-radius:999px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:#212529!important;border:2px solid #FFFFFF!important;color:#FFFFFF!important;cursor:pointer!important}
 html.sp-on body .sp .prof.pf-on .pf-id:not(#_x){display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;min-width:0!important;width:100%!important}
-html.sp-on body .sp .prof.pf-on .pf-name:not(#_x){margin:0!important;font:700 24px/1.2 "Figtree",system-ui,sans-serif!important;color:#18191B!important}
-html.sp-on body .sp .prof.pf-on .pf-sub:not(#_x){margin:0!important;color:#5F676E!important;font-size:14px!important}
+html.sp-on body .sp .prof.pf-on .pf-name:not(#_x){margin:0!important;font-weight:var(--fw-display) !important;font-size:var(--fs-display) !important;line-height:var(--lh-display) !important;font-family:var(--font-sans) !important;color:#18191B!important;letter-spacing:var(--ls-display) !important}
+html.sp-on body .sp .prof.pf-on .pf-sub:not(#_x){margin:0!important;color:#5F676E!important;font-size:var(--fs-body) !important;line-height:var(--lh-body) !important}
 html.sp-on body .sp .prof.pf-on .pf-badges:not(#_x){justify-content:center!important;margin-top:6px!important}
 .prof.pf-on .pf-panel{max-width:640px;margin:0 auto;width:100%}
 .prof.pf-on .pf-panel[data-pfp="profile"]{display:flex!important;flex-direction:column;gap:16px}
@@ -23,8 +23,8 @@ html.sp-on body .sp .prof.pf-on .pf-badges:not(#_x){justify-content:center!impor
 .pf-row:focus-visible{outline:2px solid #212529;outline-offset:-2px;border-radius:12px}
 .pf-row-ic{flex:none;display:inline-flex;width:22px;justify-content:center;color:#5F676E}
 .pf-row-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.pf-row-l{font:500 12.5px/1.2 "Figtree",system-ui,sans-serif;color:#5F676E}
-.pf-row-v,.pf-row-t{font:500 15.5px/1.35 "Figtree",system-ui,sans-serif;color:#18191B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-row-l{font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);color:#5F676E}
+.pf-row-v,.pf-row-t{font-weight:var(--fw-h3);font-size:var(--fs-h3);line-height:var(--lh-h3);font-family:var(--font-sans);color:#18191B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf-row-v.empty{color:#868E96}
 .pf-row-chev{flex:none;color:#ADB5BD;display:inline-flex}
 html.sp-on body .sp .prof.pf-on #prof-form.pf-editform:not(#_x){display:block!important}

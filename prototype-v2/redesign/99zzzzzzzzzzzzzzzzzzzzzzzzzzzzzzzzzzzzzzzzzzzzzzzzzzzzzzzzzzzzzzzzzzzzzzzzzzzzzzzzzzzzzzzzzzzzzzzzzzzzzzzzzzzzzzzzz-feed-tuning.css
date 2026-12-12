@@ -1,18 +1,18 @@
 /* Pass 258 — Feed tuning: stream chips, ⋯ tune button, campus update cards, tune sheet */
 .fx-streams { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:4px 0 8px; }
 .fx-streams::-webkit-scrollbar { display:none; }
-.fx-streams button { flex:none; min-height:34px; padding:0 14px; border:1px solid var(--line, #E5E7EB); border-radius:999px; background:#fff; color:#0B0B0D; font:inherit; font-size:.8125rem; font-weight:600; cursor:pointer; }
+.fx-streams button { flex:none; min-height:34px; padding:0 14px; border:1px solid var(--line, #E5E7EB); border-radius:999px; background:#fff; color:#0B0B0D; font:inherit; font-size:var(--fs-meta); font-weight:var(--fw-meta); cursor:pointer;line-height:var(--lh-meta); }
 .fx-streams button[aria-pressed="true"] { background:#0B0B0D; border-color:#0B0B0D; color:#fff; }
 .fx-streams button:focus-visible, .fx-tune:focus-visible, .fxp-o:focus-visible { outline:2px solid #0B0B0D; outline-offset:2px; }
 .fx-cu { display:flex; flex-direction:column; gap:4px; padding:14px 16px; border:1px solid var(--line, #E5E7EB); border-radius:16px; background:#fff; }
 .fx-cu-h { display:flex; align-items:center; justify-content:space-between; }
-.fx-cu-k { display:inline-flex; align-items:center; gap:6px; font-size:.75rem; font-weight:700; color:#3730A3; background:#EEF2FF; padding:3px 9px; border-radius:999px; }
-.fx-cu-t { font-size:1rem; line-height:1.3; color:#0B0B0D; }
-.fx-cu-m, .fx-cu-s { font-size:.8125rem; color:#4B5563; }
-.fx-cu-go { align-self:flex-start; margin-top:6px; min-height:36px; display:inline-flex; align-items:center; padding:0 14px; border-radius:999px; background:#0B0B0D; color:#fff; font-weight:700; font-size:.8125rem; text-decoration:none; }
+.fx-cu-k { display:inline-flex; align-items:center; gap:6px; font-size:var(--fs-caption); font-weight:var(--fw-caption); color:#3730A3; background:#EEF2FF; padding:3px 9px; border-radius:999px;line-height:var(--lh-caption); }
+.fx-cu-t { font-size:var(--fs-h3); line-height:var(--lh-h3); color:#0B0B0D; }
+.fx-cu-m, .fx-cu-s { font-size:var(--fs-meta); color:#4B5563;line-height:var(--lh-meta); }
+.fx-cu-go { align-self:flex-start; margin-top:6px; min-height:36px; display:inline-flex; align-items:center; padding:0 14px; border-radius:999px; background:#0B0B0D; color:#fff; font-weight:var(--fw-meta); font-size:var(--fs-meta); text-decoration:none;line-height:var(--lh-meta); }
 .fxp-b { display:flex; flex-direction:column; gap:8px; }
 .fxp-o { display:flex; align-items:center; gap:12px; width:100%; min-height:56px; padding:10px 14px; border:1px solid var(--line, #E5E7EB); border-radius:14px; background:#fff; font:inherit; text-align:left; color:#0B0B0D; cursor:pointer; }
-.fxp-o span { display:flex; flex-direction:column; gap:2px; } .fxp-o small { color:#6B7280; font-size:.8125rem; }
+.fxp-o span { display:flex; flex-direction:column; gap:2px; } .fxp-o small { color:#6B7280; font-size:var(--fs-meta);line-height:var(--lh-meta); }
 .fxp-reset { align-self:center; border:0; background:none; padding:8px; font:inherit; font-weight:600; text-decoration:underline; text-underline-offset:2px; cursor:pointer; color:#0B0B0D; }
 /* Pass 259 — curated YouTube cards, club section */
 .fx-yt { display:flex; flex-direction:column; gap:8px; padding:14px 16px; border:1px solid var(--line, #E5E7EB); border-radius:16px; background:#fff; }
@@ -22,9 +22,9 @@
 .fx-yt.sh .fx-yt-th { aspect-ratio:9 / 12; max-width:280px; }
 .fx-yt-th img { width:100%; height:100%; object-fit:cover; display:block; }
 .fx-yt-pl { position:absolute; inset:0; margin:auto; width:52px; height:52px; display:grid; place-items:center; border-radius:999px; background:rgba(0,0,0,.6); color:#fff; }
-.fx-yt-b { position:absolute; left:8px; top:8px; font-size:.6875rem; font-weight:800; color:#fff; background:rgba(0,0,0,.65); padding:2px 8px; border-radius:999px; }
+.fx-yt-b { position:absolute; left:8px; top:8px; font-size:var(--fs-caption); font-weight:var(--fw-caption); color:#fff; background:rgba(0,0,0,.65); padding:2px 8px; border-radius:999px;line-height:var(--lh-caption); }
 .fx-yt-a:focus-visible { outline:2px solid #0B0B0D; outline-offset:3px; border-radius:12px; }
-.org-th { margin:14px 0 6px; font-size:.875rem; }
+.org-th { margin:14px 0 6px; font-size:var(--fs-body);line-height:var(--lh-body); }
 .org-reqs { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
 .org-reqs li { display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .org-reqs li span { flex:1; min-width:160px; }
 /* Pass 265 — Feed: no "Share a moment" bar; the round + is the only way to post */

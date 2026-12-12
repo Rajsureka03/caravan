@@ -1,18 +1,18 @@
 /* Pass 326 (Dec 11, 2026, Raj): compact Quick Read. Tight rhythm, one-line bullets, extras folded into "More from the posting". */
 html body .jb3-qr:not(#_a){ display:flex; flex-direction:column; gap:12px; }
 html body .jb3-qr .jb3-qpills:not(#_a){ margin:0; max-height:none; }
-html body .jb3-qsum:not(#_a){ margin:0; font-size:14.5px; line-height:1.5; color:#27272A; }
+html body .jb3-qsum:not(#_a){ margin:0; font-size:var(--fs-body); line-height:var(--lh-body); color:#27272A; }
 html body .jb3-qr .jb3-qs:not(#_a):not(#_b){ margin:0; padding:0; }
-html body .jb3-qr .jb3-qs h4:not(#_a):not(#_b){ margin:0 0 4px; font-size:12px; font-weight:700; letter-spacing:0; color:#71717A; }
+html body .jb3-qr .jb3-qs h4:not(#_a):not(#_b){ margin:0 0 4px; font-size:var(--fs-caption); font-weight:var(--fw-caption); letter-spacing:0; color:#71717A;line-height:var(--lh-caption); }
 html body .jb3-qb:not(#_a):not(#_b){ margin:0; padding:0 0 0 16px; display:grid; gap:2px; }
-html body .jb3-qb li:not(#_a):not(#_b){ font-size:14px; line-height:1.45; color:#18181B; padding:0; margin:0; }
+html body .jb3-qb li:not(#_a):not(#_b){ font-size:var(--fs-body); line-height:var(--lh-body); color:#18181B; padding:0; margin:0; }
 html body .jb3-qb li::marker{ color:#A1A1AA; }
 html body .jb3-qelig .jb3-qauth:not(#_a){ font-weight:600; }
 html body .jb3-qelig .jb3-qunk:not(#_a){ color:#71717A; font-style:normal; }
 html body .jb3-qmore:not(#_a){ border-top:1px solid rgba(15,23,42,.08); padding-top:8px; }
-html body .jb3-qmore > summary:not(#_a){ cursor:pointer; font-size:13px; font-weight:700; color:#18181B; list-style:none; display:flex; align-items:center; gap:6px; min-height:32px; }
+html body .jb3-qmore > summary:not(#_a){ cursor:pointer; font-size:var(--fs-meta); font-weight:var(--fw-meta); color:#18181B; list-style:none; display:flex; align-items:center; gap:6px; min-height:32px;line-height:var(--lh-meta); }
 html body .jb3-qmore > summary::-webkit-details-marker{ display:none; }
-html body .jb3-qmore > summary::before{ content:"+"; display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; background:rgba(15,23,42,.06); font-size:13px; }
+html body .jb3-qmore > summary::before{ content:"+"; display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; background:rgba(15,23,42,.06); font-size:var(--fs-meta);line-height:var(--lh-meta); }
 html body .jb3-qmore[open] > summary::before{ content:"–"; }
 html body .jb3-qmore .jb3-qs:not(#_a):not(#_b){ margin-top:10px; }
-html body .jb3-qr .jb3-qmeta:not(#_a){ margin:0; font-size:12px; }
+html body .jb3-qr .jb3-qmeta:not(#_a){ margin:0; font-size:var(--fs-caption);line-height:var(--lh-caption); }

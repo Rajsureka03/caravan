@@ -1,9 +1,9 @@
 /* Pass 226 (Dec 8, 2026, Raj): real student deals on restaurant card faces + photos on every card */
 .fdl{display:flex;flex-direction:column;gap:3px;margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:#ECFDF5;border:1px solid #A7F3D0;color:#064E3B!important;text-align:left}
 .fdl *{color:inherit}
-.fdl-tag{display:inline-flex;align-items:center;gap:5px;font:700 11px/1.2 "Plus Jakarta Sans","Inter","Figtree",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#047857!important}
-.fdl-t{font:700 14.5px/1.35 "Plus Jakarta Sans","Inter","Figtree",system-ui,sans-serif;color:#064E3B!important}
-.fdl-how{font-size:12.5px;line-height:1.4;color:#065F46!important}
-.fdl-more{font-size:12px;font-weight:700;color:#047857!important}
+.fdl-tag{display:inline-flex;align-items:center;gap:5px;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);letter-spacing:.05em;text-transform:uppercase;color:#047857!important}
+.fdl-t{font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);color:#064E3B!important}
+.fdl-how{font-size:var(--fs-meta);line-height:var(--lh-meta);color:#065F46!important}
+.fdl-more{font-size:var(--fs-caption);font-weight:var(--fw-caption);color:#047857!important;line-height:var(--lh-caption)}
 .fc-media.fc-food{position:relative}
 .fc-media.fc-food .fc-food-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

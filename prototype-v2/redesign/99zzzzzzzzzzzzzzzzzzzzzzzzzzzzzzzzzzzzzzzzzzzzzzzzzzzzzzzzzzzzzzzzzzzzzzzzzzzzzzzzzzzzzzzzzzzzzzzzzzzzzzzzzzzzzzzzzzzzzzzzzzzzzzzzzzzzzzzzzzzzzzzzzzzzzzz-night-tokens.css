@@ -11,8 +11,8 @@
   --cv-ease:cubic-bezier(.22,1,.36,1);
 }
 /* type everywhere: Plus Jakarta Sans for UI, JetBrains Mono for metadata */
-html:not(#_a):not(#_b), html body:not(#_a):not(#_b), html body .sp:not(#_a):not(#_b){ --fig:var(--cv-font) !important; --display:var(--cv-font) !important; --body:var(--cv-font) !important; font-family:var(--cv-font) !important; }
-html body :is(.num, .mono, time, .fc-side, .spf-time, .fx-ago):not(#_a):not(#_b):not(#_c):not(#_d){ font-family:var(--cv-mono) !important; letter-spacing:0; font-feature-settings:"tnum" 1; }
+html:not(#_a):not(#_b), html body:not(#_a):not(#_b), html body .sp:not(#_a):not(#_b){ --fig:var(--cv-font) !important; --display:var(--cv-font) !important; --body:var(--cv-font) !important; font-family:var(--font-sans) !important; }
+html body :is(.num, .mono, time, .fc-side, .spf-time, .fx-ago):not(#_a):not(#_b):not(#_c):not(#_d){ font-family:var(--font-sans) !important; letter-spacing:0; font-feature-settings:"tnum" 1; }
 html body .sp-h1:not(#_a):not(#_b){ letter-spacing:-0.02em; }
 
 /* ---------- Feed (html.cv-night) ---------- */

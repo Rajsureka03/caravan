@@ -4,13 +4,13 @@
   html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock>a{justify-content:center!important;padding-top:4px!important}
 }
 /* Pass 135: Eventbrite sync status on the Events page */
-html.sp-on body .sp .ev3 .ev3-sync{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 10px;border:1px solid #DEE2E6;border-radius:999px;background:#FFFFFF;color:#495057!important;font:500 12.5px/1 "Plus Jakarta Sans",system-ui,sans-serif;white-space:nowrap}
+html.sp-on body .sp .ev3 .ev3-sync{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 10px;border:1px solid #DEE2E6;border-radius:999px;background:#FFFFFF;color:#495057!important;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);white-space:nowrap}
 html.sp-on body .sp .ev3 .ev3-sync b{color:#047857!important;font-weight:700}
 html.sp-on body .sp .ev3 .ev3-dot{width:8px;height:8px;border-radius:50%;background:#ADB5BD;flex:none}
 html.sp-on body .sp .ev3 .ev3-sync.ok .ev3-dot{background:#10B981;box-shadow:0 0 0 3px #D1FAE5}
 html.sp-on body .sp .ev3 .ev3-sync.warn{border-color:#FCD34D;background:#FFFBEB;color:#92400E!important}
 html.sp-on body .sp .ev3 .ev3-sync.warn .ev3-dot{background:#F59E0B}
-html.sp-on body .sp .ev3 .ev3-sbtn{height:24px;padding:0 10px;border:1px solid #DEE2E6;border-radius:999px;background:#F8F9FA;color:#343A40!important;font:600 12px/1 "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}
+html.sp-on body .sp .ev3 .ev3-sbtn{height:24px;padding:0 10px;border:1px solid #DEE2E6;border-radius:999px;background:#F8F9FA;color:#343A40!important;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);cursor:pointer}
 html.sp-on body .sp .ev3 .ev3-sbtn:hover{background:#F1F3F5}
 html.sp-on body .sp .ev3 .ev3-sync.off .ev3-sbtn,html.sp-on body .sp .ev3 .ev3-sync.warn .ev3-sbtn{background:#212529;border-color:#212529;color:#FFFFFF!important}
 html.sp-on body .sp .ev3 .ev3-sbtn:disabled{opacity:.6;cursor:default}

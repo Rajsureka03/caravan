@@ -7,7 +7,7 @@ html body #jbm.modal .jbm-card{position:fixed;inset:0;margin:auto;width:min(640p
 .jbm-head,.jbm-foot{flex-shrink:0}
 .jbm-foot{padding-bottom:max(16px,env(safe-area-inset-bottom,0px))!important}
 .jbm-f{margin:0 0 8px}
-.jbm-e{min-height:20px;margin:4px 0 0;line-height:16px;font-size:12px}
+.jbm-e{min-height:20px;margin:4px 0 0;line-height:var(--lh-caption);font-size:var(--fs-caption)}
 .jbm-nrow{display:flex;align-items:flex-start;gap:12px}.jbm-nrow .jbm-e{flex:1;min-width:0}.jbm-nrow .jbm-cnt{flex-shrink:0;margin:4px 0 0}
 .jbm-rbox{height:148px;display:flex;flex-direction:column;justify-content:flex-end}
 .jbm-rbox .jbm-saved{flex-shrink:0;height:28px}
@@ -18,9 +18,9 @@ html body #jbm.modal .jbm-card{position:fixed;inset:0;margin:auto;width:min(640p
 .jbm-sec:disabled,.jbm-pri:disabled:not([aria-busy]){opacity:.45;cursor:default}
 .jbm-x:disabled{opacity:.3;cursor:default}
 .jbm-none{padding:28px 6px;color:#52525B}
-.jbm-none h3{margin:0 0 8px!important;font:500 24px/1.2 "Newsreader",Georgia,serif!important;color:#18181B!important}
+.jbm-none h3{margin:0 0 8px!important;font-weight:var(--fw-display) !important;font-size:var(--fs-display) !important;line-height:var(--lh-display) !important;font-family:var(--font-sans) !important;color:#18181B!important;letter-spacing:var(--ls-display) !important}
 .jbm-none p{margin:0 0 10px;line-height:1.55}
-.jbm-keys kbd{display:inline-block;min-width:20px;padding:2px 6px;margin-right:4px;border:1px solid #D9D4CA;border-radius:4px;background:#fff;font:600 11px/1.3 "JetBrains Mono",ui-monospace,monospace;text-align:center}
+.jbm-keys kbd{display:inline-block;min-width:20px;padding:2px 6px;margin-right:4px;border:1px solid #D9D4CA;border-radius:4px;background:#fff;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-code);text-align:center}
 /* docked: the panel is the third column of the Jobs workspace, never moves */
 html body #jbm.docked{position:relative;inset:auto;z-index:auto;display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden;padding:0;place-items:initial;background:#FFFFFF;border-left:1px solid #E6E2DA;color:#18181B!important;color-scheme:light}
 @media (min-width:1024px){

@@ -16,7 +16,7 @@ html:has(.rd-ffull) .app-head,html:has(.rd-ffull) .bnav,html:has(.rd-ffull) .mba
 .rd-fx{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;transition:background-color 150ms var(--ease)}
 .rd-fx:hover{background:rgba(255,255,255,.28)}
 .rd-fx:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.rd-fbt{font-family:var(--display);font-weight:800;font-size:1.5rem;letter-spacing:.01em;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.rd-fbt{font-family:var(--font-sans);font-weight:var(--fw-display);font-size:var(--fs-display);letter-spacing:var(--ls-display);text-shadow:0 1px 2px rgba(0,0,0,.5);line-height:var(--lh-display)}
 .rd-fgo{display:inline-flex;align-items:center;gap:8px;align-self:flex-start}
 /* computers: the reaction buttons beside the reel sit on black instead of paper */
 @media (min-width:761px){.rd-feed.rd-ffull .rl-acts .rl-a{color:#fff}}
@@ -25,11 +25,11 @@ html:has(.rd-ffull) .app-head,html:has(.rd-ffull) .bnav,html:has(.rd-ffull) .mba
 /* Every Feed tab can be full screen (Nov 23, 2026): the tabs ride in the top bar so students switch without leaving */
 .rd-fbtabs{display:flex;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:none;margin-left:4px}
 .rd-fbtabs::-webkit-scrollbar{display:none}
-.rd-fbtabs button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:700 0.875rem/1 var(--body);cursor:pointer;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.rd-fbtabs button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);cursor:pointer;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .rd-fbtabs button:hover{background:rgba(255,255,255,.26)}
 .rd-fbtabs button[aria-pressed=true]{background:#fff;color:var(--blue-ink);text-shadow:none}
 .rd-fbtabs button:focus-visible,.rd-fcap:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.rd-fcap{flex:none;margin-left:auto;width:44px;height:44px;border:0;border-radius:50%;background:var(--red-fill,#D7262E);color:#fff;font-size:1.25rem;cursor:pointer}
+.rd-fcap{flex:none;margin-left:auto;width:44px;height:44px;border:0;border-radius:50%;background:var(--red-fill,#D7262E);color:#fff;font-size:var(--fs-h2);cursor:pointer;line-height:var(--lh-h2);letter-spacing:var(--ls-h2)}
 .rd-feed.rd-ffull .reel-empty{color:#fff}.rd-feed.rd-ffull .reel-empty p{color:rgba(255,255,255,.85)}
 @media (max-width:760px){.rd-fbt{display:none}.rd-fbtabs button{min-height:44px;padding:0 12px}}
 /* Menus tuck away while watching (Nov 23, 2026): feedChrome() sets html.fc-hide when the student swipes up to the next

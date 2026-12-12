@@ -1,7 +1,7 @@
 /* Pass 167 (Dec 6, 2026, Raj): one pill pattern for Profile / Passport / Settings + light-mode WhatsApp, iMessage
    and Arrival alerts cards. Pill = 24px tall, 0 10px, 999px radius, 1px border, Inter 600 12px. Ratios on their fill:
    ok #1B5E2A on #EBFBEE 7.2:1 · pend #6B4E00 on #FFF9DB 7.4:1 · bad #A51111 on #FFF5F5 6.9:1 · off/tag #343A40 11:1. */
-:is(.cv-pill,.pf-badge,.uls-st,.msgi-badge):not(#_x):not(#_y){display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:999px;border:1px solid #DEE2E6;background:#F1F3F5;color:#343A40;font:600 12px/1 var(--fig,Inter),sans-serif;letter-spacing:0;white-space:nowrap;vertical-align:middle;box-sizing:border-box;opacity:1}
+:is(.cv-pill,.pf-badge,.uls-st,.msgi-badge):not(#_x):not(#_y){display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:999px;border:1px solid #DEE2E6;background:#F1F3F5;color:#343A40;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);letter-spacing:0;white-space:nowrap;vertical-align:middle;box-sizing:border-box;opacity:1}
 /* semantic variants */
 :is(.cv-pill.ok,.uls-st.uls-ok,.msgi-badge.wa,.msgi-badge.im):not(#_x):not(#_y){background:#EBFBEE;border-color:#B2F2BB;color:#1B5E2A}
 :is(.cv-pill.pend,.uls-st.uls-wait,.msgi-badge.off):not(#_x):not(#_y){background:#FFF9DB;border-color:#FFE066;color:#6B4E00}
@@ -10,7 +10,7 @@
 /* tags (school, tier) stay neutral */
 .pf-badge.tier:not(#_x):not(#_y){background:#F1F3F5;border-color:#DEE2E6;color:#343A40}
 /* profile header counts (Journal, Saved, Tagged, Passport) — same pill, white, light border (was a dark border) */
-.pf-counts:not(#_x) a:not(#_y){display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:999px;border:1px solid #DEE2E6!important;background:#FFFFFF!important;color:#495057!important;font:500 12px/1 var(--fig,Inter),sans-serif;text-decoration:none}
+.pf-counts:not(#_x) a:not(#_y){display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:999px;border:1px solid #DEE2E6!important;background:#FFFFFF!important;color:#495057!important;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);text-decoration:none}
 .pf-counts:not(#_x) a:not(#_y) b,.pf-counts:not(#_x) a:not(#_y) strong{color:#18191B!important;font-weight:700}
 .pf-counts:not(#_x) a:not(#_y):hover{background:#F1F3F5!important}
 .pf-counts:not(#_x) a:not(#_y):focus-visible{outline:2px solid #212529;outline-offset:2px}
@@ -21,11 +21,11 @@
 :is(#msgi-sec,#er-sec):not(#_x) .er-row:not(#_y){background:#FFFFFF!important;border:1px solid #E9ECEF!important;border-radius:14px!important;padding:12px 14px!important;margin-top:10px;box-shadow:none!important}
 :is(#msgi-sec,#er-sec,#al-card):not(#_x) :is(h2,b):not(#_y){color:#18191B!important}
 :is(#msgi-sec,#er-sec,#al-card):not(#_x) :is(p,.er-head p,.er-m span,.er-note,.ack-sub,.msgi-hint):not(#_y){color:#495057!important}
-#msgi-sec:not(#_x) .msgi-hint:not(#_y){font-size:12.5px;margin-top:-4px}
-:is(#msgi-sec,#er-sec):not(#_x) .er-ic:not(#_y){flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;font:700 15px/1 var(--fig,Inter),sans-serif;background:#F1F3F5!important;color:#343A40!important;border:1px solid #E9ECEF}
+#msgi-sec:not(#_x) .msgi-hint:not(#_y){font-size:var(--fs-meta);margin-top:-4px;line-height:var(--lh-meta)}
+:is(#msgi-sec,#er-sec):not(#_x) .er-ic:not(#_y){flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);background:#F1F3F5!important;color:#343A40!important;border:1px solid #E9ECEF}
 #msgi-sec:not(#_x) .msgi-ic-whatsapp:not(#_y){background:#EBFBEE!important;color:#1B5E2A!important;border-color:#D3F9D8}
 #msgi-sec:not(#_x) .msgi-ic-imessage:not(#_y){background:#E7F5FF!important;color:#1864AB!important;border-color:#D0EBFF}
-#msgi-sec:not(#_x) .cw-f:not(#_y){display:flex;flex-direction:column;gap:6px;color:#343A40!important;font:600 13px/1.3 var(--fig,Inter),sans-serif}
+#msgi-sec:not(#_x) .cw-f:not(#_y){display:flex;flex-direction:column;gap:6px;color:#343A40!important;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans)}
 #msgi-sec:not(#_x) :is(input:not([type=checkbox]),select):not(#_y){background:#FFFFFF!important;color:#18191B!important;-webkit-text-fill-color:#18191B!important;border:1px solid #CED4DA!important;border-radius:10px!important;height:44px}
 #msgi-sec:not(#_x) input::placeholder{color:#5F676E!important;-webkit-text-fill-color:#5F676E!important;opacity:1}
 #msgi-sec:not(#_x) :is(input,select):not(#_y):focus{outline:2px solid #212529!important;outline-offset:1px;border-color:#212529!important}
@@ -46,7 +46,7 @@
 #er-sec:not(#_x) .er-warn:not(#_y){color:#A51111!important}
 /* ---------- Arrival alerts card ---------- */
 #al-card:not(#_x) .al-prefs:not(#_y){list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-#al-card:not(#_x) .al-prefs label:not(#_y){display:flex;align-items:center;gap:10px;color:#343A40!important;font-size:14px}
+#al-card:not(#_x) .al-prefs label:not(#_y){display:flex;align-items:center;gap:10px;color:#343A40!important;font-size:var(--fs-body);line-height:var(--lh-body)}
 #al-card:not(#_x) .al-prefs input{accent-color:#212529;width:18px;height:18px}
 #al-card:not(#_x) .al-acts:not(#_y){display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .pf-counts:not(#_x) a:not(#_y){box-sizing:border-box}

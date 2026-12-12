@@ -1,15 +1,15 @@
 /* Pass 76 (Dec 3, 2026): Deals & Perks — partner (claim in app) vs in-venue specials. Flat surfaces, hairlines, no glow. */
 html.sp-on body .sp .fdp-seg{margin:4px 0 10px}
 html.sp-on body .sp .fdp-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
-html.sp-on body .sp .fdp-tag{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:999px;font:600 11.5px/1.2 "Figtree",system-ui,sans-serif;background:#16181E;border:1px solid rgba(255,255,255,.12);color:#D1D5DB}
+html.sp-on body .sp .fdp-tag{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:999px;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);background:#16181E;border:1px solid rgba(255,255,255,.12);color:#D1D5DB}
 html.sp-on body .sp .fdp-tag.partner{border-color:rgba(33,37,41,.5);color:#CED4DA}
 html.sp-on body .sp .fdp-tag.venue{border-color:rgba(96,165,250,.45);color:#BFDBFE}
 html.sp-on body .sp .fdp-tag.time{color:#E5E7EB}
-html.sp-on body .sp .fdp-cond{margin:2px 0 6px;font-size:13px;color:#5F676E}
+html.sp-on body .sp .fdp-cond{margin:2px 0 6px;font-size:var(--fs-meta);color:#5F676E;line-height:var(--lh-meta)}
 html.sp-on body .sp .fdp-claim{margin-top:8px;height:36px;padding:0 16px;border-radius:999px;font-weight:700}
 html.sp-on body .sp .fdp-code{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px;margin-top:8px;padding:10px 12px;border-radius:12px;background:#111318;border:1px dashed rgba(33,37,41,.55)}
-html.sp-on body .sp .fdp-code-l{font-size:12px;color:#5F676E}
-html.sp-on body .sp .fdp-code b{font:800 18px/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;color:#F3F4F6;word-break:break-all}
+html.sp-on body .sp .fdp-code-l{font-size:var(--fs-caption);color:#5F676E;line-height:var(--lh-caption)}
+html.sp-on body .sp .fdp-code b{font-weight:var(--fw-h2);font-size:var(--fs-h2);line-height:var(--lh-h2);font-family:var(--font-code);letter-spacing:var(--ls-h2);color:#F3F4F6;word-break:break-all}
 html.sp-on body .sp .fdp-copy{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:#16181E;color:#F3F4F6;font-weight:600;cursor:pointer}
 html.sp-on body .sp .fdp-copy:active{transform:scale(.98)}
-html.sp-on body .sp .fdp-code-h{grid-column:1 / -1;font-size:12.5px;color:#5F676E}
+html.sp-on body .sp .fdp-code-h{grid-column:1 / -1;font-size:var(--fs-meta);color:#5F676E;line-height:var(--lh-meta)}

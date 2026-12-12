@@ -1,6 +1,6 @@
 /* 78-phone-texts.css (Nov 25, 2026): optional phone number on sign-up + Profile, Share buttons on events and
    conversations, and the share sheet. Uses the app's own colour tokens so every design (C1-C20, dark too) stays readable. */
-.nt-sh{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1.5px solid var(--rule);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:0.875rem;cursor:pointer;flex:none}
+.nt-sh{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1.5px solid var(--rule);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:var(--fw-body);font-size:var(--fs-body);cursor:pointer;flex:none;line-height:var(--lh-body)}
 .nt-sh svg{width:17px;height:17px}
 .nt-sh:hover{background:var(--sheet)}
 .nt-sh:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -14,7 +14,7 @@ section.thread .th .nt-th{margin-left:8px}
 .nt-su{border:1.5px solid var(--rule);border-radius:14px;padding:14px 16px;margin:4px 0 12px;display:flex;flex-direction:column;gap:10px}
 .nt-su legend{font-weight:800;padding:0 6px}
 .nt-su .opt,.nt-pf .opt{font-weight:500;color:var(--mute)}
-.nt-lead{margin:0;color:var(--mute);font-size:0.9375rem;line-height:1.5}
+.nt-lead{margin:0;color:var(--mute);font-size:var(--fs-body);line-height:var(--lh-body)}
 .nt-lead b{color:var(--ink)}
 .nt-pf{display:flex;flex-direction:column;gap:12px}
 .nt-pf h2{margin:0}
@@ -22,15 +22,15 @@ section.thread .th .nt-th{margin-left:8px}
 .nt-lab{margin:0;font-weight:700}
 .nt-ch{display:flex;gap:6px;flex-wrap:wrap}
 .nt-ch [data-ntch]{flex:1 1 140px;min-height:48px;padding:6px 12px;border:1.5px solid var(--rule);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-align:left;display:flex;flex-direction:column;justify-content:center}
-.nt-ch [data-ntch] small{font-weight:500;color:var(--mute);font-size:0.8125rem}
+.nt-ch [data-ntch] small{font-weight:var(--fw-meta);color:var(--mute);font-size:var(--fs-meta);line-height:var(--lh-meta)}
 .nt-ch [data-ntch][aria-checked="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .nt-opts{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 .nt-opts legend{font-weight:700;margin-bottom:6px;padding:0}
-.nt-ck{display:flex;gap:10px;align-items:flex-start;font-size:0.9062rem;line-height:1.45;color:var(--ink);cursor:pointer}
+.nt-ck{display:flex;gap:10px;align-items:flex-start;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink);cursor:pointer}
 .nt-ck input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--blue)}
 .nt-ck span{color:var(--mute)}
 .nt-ck b{color:var(--ink)}
-.nt-st{margin:0;padding:10px 12px;border-radius:12px;background:var(--sheet);color:var(--ink);font-size:0.9062rem;line-height:1.5}
+.nt-st{margin:0;padding:10px 12px;border-radius:12px;background:var(--sheet);color:var(--ink);font-size:var(--fs-body);line-height:var(--lh-body)}
 .nt-st.ok{font-weight:700}
 .nt-verify{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
 .nt-verify[hidden],.nt-more[hidden]{display:none}
@@ -44,14 +44,14 @@ section.thread .th .nt-th{margin-left:8px}
 @keyframes ntIn{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.ntsh{animation:none}}
 .ntsh-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ntsh-hd h2{margin:0;font-size:1.25rem}
+.ntsh-hd h2{margin:0;font-size:var(--fs-h2);line-height:var(--lh-h2);letter-spacing:var(--ls-h2)}
 .ntsh-hd .ib{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--sheet);color:var(--ink);cursor:pointer}
-.ntsh-pv{margin:0;white-space:pre-wrap;font:inherit;font-size:0.875rem;line-height:1.45;color:var(--mute);background:var(--sheet);border-radius:12px;padding:10px 12px;max-height:150px;overflow:auto}
+.ntsh-pv{margin:0;white-space:pre-wrap;font:inherit;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--mute);background:var(--sheet);border-radius:12px;padding:10px 12px;max-height:150px;overflow:auto}
 .ntsh-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ntsh-g button{min-height:64px;padding:10px 12px;border:1.5px solid var(--rule);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
-.ntsh-g button b{font-size:0.9688rem}
-.ntsh-g button small{color:var(--mute);font-size:0.8125rem;line-height:1.3}
+.ntsh-g button b{font-size:var(--fs-h3);line-height:var(--lh-h3)}
+.ntsh-g button small{color:var(--mute);font-size:var(--fs-meta);line-height:var(--lh-meta)}
 .ntsh-g button:hover{background:var(--sheet)}
 .ntsh-g button:focus-visible,.nt-ch [data-ntch]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .ntsh-g .ntsh-me{grid-column:1/-1}
-.ntsh-fine{margin:0;font-size:0.8125rem;color:var(--mute)}
+.ntsh-fine{margin:0;font-size:var(--fs-meta);color:var(--mute);line-height:var(--lh-meta)}

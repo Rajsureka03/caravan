@@ -1,18 +1,18 @@
 /* Pass 207 (Dec 7, 2026, Raj): Market pill toggle (All active listings | My listings) + My listings sections */
 html.sp-on body .sp .mkv:not(#_x):not(#_y){display:inline-flex;gap:4px;padding:4px;margin:2px 0 12px;border-radius:999px;background:#F1F3F5;border:1px solid #E5E7EB;max-width:100%;overflow-x:auto;scrollbar-width:none}
 html.sp-on body .sp .mkv::-webkit-scrollbar{display:none}
-html.sp-on body .sp .mkv .mkv-pill:not(#_x):not(#_y){display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 16px;border-radius:999px;border:0;background:transparent;color:#4B5563;font:600 13.5px/1 "Figtree",system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background-color .15s,color .15s}
-html.sp-on body .sp .mkv .mkv-pill .num{font-size:12px;color:#6B7280;font-weight:600}
+html.sp-on body .sp .mkv .mkv-pill:not(#_x):not(#_y){display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 16px;border-radius:999px;border:0;background:transparent;color:#4B5563;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);white-space:nowrap;cursor:pointer;transition:background-color .15s,color .15s}
+html.sp-on body .sp .mkv .mkv-pill .num{font-size:var(--fs-caption);color:#6B7280;font-weight:var(--fw-caption);line-height:var(--lh-caption)}
 html.sp-on body .sp .mkv .mkv-pill:hover:not(#_x):not(#_y){color:#111827;background:#E5E7EB}
 html.sp-on body .sp .mkv .mkv-pill[aria-pressed="true"]:not(#_x):not(#_y){background:#18191B;color:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 html.sp-on body .sp .mkv .mkv-pill[aria-pressed="true"] .num{color:inherit}
 html.sp-on body .sp .mkv .mkv-pill:focus-visible{outline:2px solid #18191B;outline-offset:2px}
 html.sp-on body .sp .mkv-sec{margin:0 0 18px}
-html.sp-on body .sp .mkv-h:not(#_x):not(#_y){margin:6px 0 10px;font:600 12px/1 "Figtree",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6B7280}
+html.sp-on body .sp .mkv-h:not(#_x):not(#_y){margin:6px 0 10px;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:#6B7280}
 html.sp-on body .sp .mkv-h .num{margin-left:4px;color:#9CA3AF}
 html.sp-on body .sp .mkv-none{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:28px 4px}
-html.sp-on body .sp .mkv-none b{font-size:16px;color:#18191B}
-html.sp-on body .sp .mkv-none p{margin:0;color:#4B5563;font-size:14px}
+html.sp-on body .sp .mkv-none b{font-size:var(--fs-h3);color:#18191B;line-height:var(--lh-h3)}
+html.sp-on body .sp .mkv-none p{margin:0;color:#4B5563;font-size:var(--fs-body);line-height:var(--lh-body)}
 html.sp-on body .sp .mkv-none-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 html.sp-on body .sp .mkv-none-a .sp-cta{display:inline-flex;align-items:center;gap:6px}
 html.sp-on body .sp .mkv-skel{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}

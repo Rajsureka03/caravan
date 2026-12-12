@@ -156,4 +156,4 @@ html.sp-on body .sp .jb3 .jb3-seg button{height:36px!important;padding:0 16px!im
 html.sp-on body .sp .jb3 .jb3-seg .mono{margin-left:2px}
 html.sp-on body .sp .jb3 .jb3-empty{padding:32px 24px!important}
 @media (max-width:899px){html.sp-on body .sp .jb3 .jb3-seg{overflow-x:auto;scrollbar-width:none}
-  html.sp-on body .sp .jb3 .jb3-seg button{flex:1 0 auto!important;padding:0 12px!important;font-size:13px!important;justify-content:center}}
+  html.sp-on body .sp .jb3 .jb3-seg button{flex:1 0 auto!important;padding:0 12px!important;font-size:var(--fs-meta) !important;justify-content:center;line-height:var(--lh-meta) !important}}

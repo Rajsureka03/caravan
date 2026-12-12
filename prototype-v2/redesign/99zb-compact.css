@@ -13,14 +13,14 @@ html.sp-on .sp .nf-mf,html.sp-on .sp .nf-mperks,html.sp-on .sp .nf-mpost{display
   html.sp-on .sp .sp-askfab{right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:48px;height:48px}
   html.sp-on.sp-askmin .sp .sp-main{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))!important}
   html.sp-on .sp .sp-wctl{display:none!important}
-  html.sp-on .sp .sp-h1{font-size:28px!important;line-height:1.05!important;margin:0 0 8px!important}
+  html.sp-on .sp .sp-h1{font-size:var(--fs-display) !important;line-height:var(--lh-display) !important;margin:0 0 8px!important;letter-spacing:var(--ls-display) !important}
   html.sp-on .sp .sp-fhead{margin-bottom:6px!important}
-  html.sp-on .sp .nf-mf{display:inline-flex!important;align-items:center;gap:6px;flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #2E2E34;background:#141417;color:#F3F4F6;font:600 13px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+  html.sp-on .sp .nf-mf{display:inline-flex!important;align-items:center;gap:6px;flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #2E2E34;background:#141417;color:#F3F4F6;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);cursor:pointer}
   html.sp-on .sp .nf-mf[aria-expanded="true"]{border-color:#212529}
   html.sp-on .sp .nf-bar{margin:0 0 6px;gap:6px}
   html.sp-on .sp .nf-edit{display:none}
   html.sp-on .sp .nf-mperks{display:inline-flex!important;flex:none;min-height:34px}
-  html.sp-on .sp .nf-mpost{display:inline-flex!important;align-items:center;gap:4px;flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:0;background:#212529;color:#111;font:700 13px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+  html.sp-on .sp .nf-mpost{display:inline-flex!important;align-items:center;gap:4px;flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:0;background:#212529;color:#111;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);cursor:pointer}
   html.sp-on .sp .sp-view:has(.nf-bar) .sp-bar .fd-perks:not(.nf-mperks){display:none!important}
   /* closed: only the one row (Filters · For You · niches); open: everything */
   html.sp-on:not(.sp-mfo) .sp .sp-view:has(.nf-bar) .sp-bar,

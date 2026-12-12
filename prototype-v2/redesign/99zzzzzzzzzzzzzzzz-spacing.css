@@ -12,7 +12,7 @@ html.sp-on body .sp.sp .cwc,html.sp-on body .sp.sp .cw-card{padding:20px!importa
 html.sp-on{--bn-h:56px}
 html.sp-on body .sp.sp .sp-dock.sp-dock{transition:transform .22s ease!important}
 html.sp-on.bn-hide body .sp.sp .sp-dock.sp-dock{transform:translateY(calc(100% + 2px))!important}
-html.sp-on body .sp.sp .sp-dock.sp-dock>a{gap:2px!important;font-size:11px!important}
+html.sp-on body .sp.sp .sp-dock.sp-dock>a{gap:2px!important;font-size:var(--fs-caption) !important;line-height:var(--lh-caption) !important}
 html.sp-on body .sp.sp .sp-dock.sp-dock>a svg{width:19px!important;height:19px!important}
 html.sp-on body .sp.sp .sp-askfab,html.sp-on body .sp.sp .sp-cmd{transition:bottom .22s ease!important}
 html.sp-on.bn-hide body .sp.sp .sp-askfab{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}

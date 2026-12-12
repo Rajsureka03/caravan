@@ -4,10 +4,10 @@
 #jbm.jbm-embed .jbm-frame { position: relative; flex: 1 1 auto; min-height: 520px; border: 1px solid #E6E2DA; border-radius: 8px; overflow: hidden; background: #FFFFFF; }
 #jbm.docked.jbm-embed .jbm-frame { min-height: 70vh; }
 #jbm.jbm-embed .jbm-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #FFFFFF; }
-#jbm.jbm-embed .jbm-fload { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #5F676E; font-size: 14px; }
+#jbm.jbm-embed .jbm-fload { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #5F676E; font-size:var(--fs-body);line-height:var(--lh-body); }
 #jbm.jbm-embed .jbm-kit { flex: none; border: 1px solid #E6E2DA; border-radius: 8px; padding: 8px 12px; background: #FAFAF8; }
 #jbm.jbm-embed .jbm-kit summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; gap: 6px; }
-#jbm.jbm-embed .jbm-tip, #jbm.jbm-embed .jbm-fine { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: #5F676E; }
+#jbm.jbm-embed .jbm-tip, #jbm.jbm-embed .jbm-fine { margin: 6px 0 0; font-size:var(--fs-meta); line-height:var(--lh-meta); color: #5F676E; }
 #jbm.jbm-embed .jbm-fine { flex: none; }
 #jbm.jbm-embed .jbm-ext { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
 @media (max-width: 640px) { #jbm.jbm-embed .jbm-frame { min-height: 64vh; } }

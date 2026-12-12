@@ -11,7 +11,7 @@
 #bellp .bn-l { overflow-x:clip; }
 #bellp .bn-r { position:relative; touch-action:pan-y; -webkit-user-select:none; user-select:none; }
 #bellp .bn-r input { -webkit-user-select:text; user-select:text; }
-#bellp .bn-r::after { content:"Clear"; position:absolute; top:0; bottom:0; left:100%; width:140px; display:flex; align-items:center; padding-left:18px; background:#B91C1C; color:#FFFFFF; font-size:.8125rem; font-weight:700; opacity:0; pointer-events:none; }
+#bellp .bn-r::after { content:"Clear"; position:absolute; top:0; bottom:0; left:100%; width:140px; display:flex; align-items:center; padding-left:18px; background:#B91C1C; color:#FFFFFF; font-size:var(--fs-meta); font-weight:var(--fw-meta); opacity:0; pointer-events:none;line-height:var(--lh-meta); }
 #bellp .bn-r.bn-drag::after { opacity:calc(.35 + var(--bn-p, 0) * .65); }
 #bellp .bn-r.bn-out::after { opacity:1; }
 #bellp .bn-r.bn-drag { cursor:grabbing; will-change:transform; }

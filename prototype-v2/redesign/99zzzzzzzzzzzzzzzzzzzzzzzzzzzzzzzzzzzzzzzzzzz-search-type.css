@@ -2,8 +2,8 @@
    Text: Inter (the app font), 14px / 400 / 20px line, ink #18191B; placeholder #5F676E, same font and size.
    Phones (<=640px): 16px everywhere, because iOS zooms the page into any input smaller than 16px.
    Box: 40px tall, white, 1px #DEE2E6, fully rounded, 16px icon in #5F676E, dark border + soft ring on focus. */
-:root{--cv-sq-fs:14px;--cv-sq-lh:20px;--cv-sq-h:40px}
-@media (max-width:640px){:root{--cv-sq-fs:16px;--cv-sq-lh:22px}}
+:root{--cv-sq-fs:var(--fs-body);--cv-sq-lh:20px;--cv-sq-h:40px}
+@media (max-width:640px){:root{--cv-sq-fs:var(--fs-h3);--cv-sq-lh:22px}}
 
 /* wrappers that hold icon + input (Feed, Events, Jobs, Connect) */
 .disc-q:not(#_x):not(#_y),.jb3-q:not(#_x):not(#_y),.cw-q:not(#_x):not(#_y){

@@ -1,0 +1,210 @@
+# Typography audit — Pass 345 (Dec 12, 2026)
+
+Six tokens (redesign/99…z-type-scale.css): display 24/1.25/700/-0.02em · h2 18/1.35/600/-0.01em · h3 16/1.4/600 · body 14/1.5/400 · meta 13/1.45/400 · caption 12/1.3/500. Font: Plus Jakarta Sans everywhere; JetBrains Mono only for code/pre/kbd/samp.
+
+## Totals
+
+- font-size declarations moved onto tokens: 2477 (+ 28 in the Culture 3D view, 5 clamp() fixes, 2 em values)
+- font shorthands expanded: 587
+- font-family declarations unified: 757
+- line-heights set to the tier: 2477
+- font-weights set to the tier: 1131
+
+## Per tier
+
+- 12px: 571
+- 13px: 624
+- 14px: 774
+- 16px: 192
+- 18px: 105
+- 24px: 211
+
+## Every original size and where it went
+
+- `13px` → 13px: 216×
+- `12.5px` → 13px: 178×
+- `14px` → 14px: 155×
+- `12px` → 12px: 140×
+- `.8125rem` → 13px: 127×
+- `0.875rem` → 14px: 112×
+- `13.5px` → 14px: 109×
+- `0.8125rem` → 13px: 93×
+- `.875rem` → 14px: 85×
+- `0.9375rem` → 14px: 77×
+- `.75rem` → 12px: 76×
+- `15px` → 14px: 74×
+- `1rem` → 16px: 71×
+- `11px` → 12px: 62×
+- `11.5px` → 12px: 54×
+- `0.7812rem` → 12px: 53×
+- `0.8438rem` → 14px: 48×
+- `0.75rem` → 12px: 45×
+- `.9375rem` → 14px: 44×
+- `16px` → 16px: 44×
+- `.6875rem` → 12px: 38×
+- `14.5px` → 14px: 35×
+- `1.25rem` → 18px: 32×
+- `1.875rem` → 24px: 28×
+- `1.375rem` → 24px: 25×
+- `1.0625rem` → 16px: 25×
+- `17px` → 16px: 25×
+- `1.5rem` → 24px: 23×
+- `0.9062rem` → 14px: 21×
+- `18px` → 18px: 18×
+- `10.5px` → 12px: 17×
+- `1.625rem` → 24px: 16×
+- `10px` → 12px: 16×
+- `22px` → 24px: 16×
+- `0.6875rem` → 12px: 16×
+- `1.125rem` → 18px: 14×
+- `20px` → 18px: 14×
+- `1.75rem` → 24px: 12×
+- `19px` → 18px: 12×
+- `0.9688rem` → 16px: 11×
+- `.625rem` → 12px: 9×
+- `0.6562rem` → 12px: 8×
+- `2.125rem` → 24px: 8×
+- `26px` → 24px: 8×
+- `0.7188rem` → 12px: 7×
+- `.9rem` → 14px: 7×
+- `.8rem` → 13px: 7×
+- `24px` → 24px: 7×
+- `2rem` → 24px: 5×
+- `.78rem` → 12px: 5×
+- `1.05rem` → 16px: 5×
+- `21px` → 18px: 4×
+- `28px` → 24px: 4×
+- `2.25rem` → 24px: 4×
+- `.85rem` → 14px: 4×
+- `.95rem` → 16px: 4×
+- `.72rem` → 12px: 4×
+- `30px` → 24px: 4×
+- `2.75rem` → 24px: 4×
+- `0.625rem` → 12px: 3×
+- `1.1rem` → 18px: 3×
+- `1.3rem` → 18px: 3×
+- `9px` → 12px: 3×
+- `15.5px` → 16px: 3×
+- `2.5rem` → 24px: 3×
+- `3rem` → 24px: 3×
+- `4rem` → 24px: 3×
+- `clamp(2.75rem,5vw,4.5rem)` → 24px: 2×
+- `1.0312rem` → 16px: 2×
+- `clamp(2rem,3.4vw,2.75rem)` → 24px: 2×
+- `2.375rem` → 24px: 2×
+- `1.6rem` → 24px: 2×
+- `1.4rem` → 24px: 2×
+- `23px` → 24px: 2×
+- `9.5px` → 12px: 2×
+- `8.5px` → 12px: 2×
+- `34px` → 24px: 2×
+- `16.5px` → 16px: 2×
+- `.82rem` → 13px: 2×
+- `1.3125rem` → 18px: 1×
+- `clamp(2rem,3.2vw,2.875rem)` → 24px: 1×
+- `0.5312rem` → 12px: 1×
+- `clamp(1.875rem,3vw,2.5rem)` → 24px: 1×
+- `clamp(2.75rem,5.4vw,4.5rem)` → 24px: 1×
+- `clamp(1.75rem,3vw,2.25rem)` → 24px: 1×
+- `10.4992px` → 12px: 1×
+- `27px` → 24px: 1×
+- `9.5008px` → 12px: 1×
+- `11.5008px` → 12px: 1×
+- `1.15rem` → 18px: 1×
+- `.6rem` → 12px: 1×
+- `.45rem` → 12px: 1×
+- `clamp(1.9rem,1.6rem + 1.2vw,2.4rem)` → 24px: 1×
+- `clamp(2.1rem,1.8rem + 1.4vw,2.75rem)` → 24px: 1×
+- `1.35rem` → 24px: 1×
+- `.7rem` → 12px: 1×
+- `clamp(28px,3.2vw,40px)` → 24px: 1×
+- `25px` → 24px: 1×
+- `36px` → 24px: 1×
+- `clamp(40px, 11vw, 56px)` → 24px: 1×
+- `clamp(48px, 5vw, 72px)` → 24px: 1×
+- `clamp(4rem,8.6vw,8.25rem)` → 24px: 1×
+- `clamp(1.0625rem,1.35vw,1.3125rem)` → 18px: 1×
+- `clamp(2.25rem,4.4vw,4rem)` → 24px: 1×
+- `3.5rem` → 24px: 1×
+- `clamp(2.75rem,5.4vw,5rem)` → 24px: 1×
+- `3.25rem` → 24px: 1×
+- `0.5625rem` → 12px: 1×
+- `1.1875rem` → 18px: 1×
+- `clamp(1.625rem,3vw,2.75rem)` → 24px: 1×
+- `clamp(0.875rem,1.3vw,1.125rem)` → 18px: 1×
+- `64px` → 24px: 1×
+- `clamp(3.5rem,9vh,6rem)` → 24px: 1×
+- `clamp(1.5rem,3.6vh,2.125rem)` → 24px: 1×
+- `40px` → 24px: 1×
+- `.92rem` → 14px: 1×
+- `.9062rem` → 14px: 1×
+- `.8438rem` → 14px: 1×
+- `.74rem` → 12px: 1×
+- `.76rem` → 12px: 1×
+- `clamp(1.35rem,4.4vw,2rem)` → 24px: 1×
+- `.84rem` → 13px: 1×
+- `.68rem` → 12px: 1×
+
+## Biggest jumps (raised from under 11.5px, or cut from over 26px) — worth a look
+
+- `1.875rem -> 24px` (6×), e.g. `.pg-home .hm-sec-h h2` (10-home.css)
+- `1.75rem -> 24px` (6×), e.g. `.pg-explore .mphrase .say` (10-home.css)
+- `10px -> 12px` (6×), e.g. `.rd-fn .date small` (20-feed.css)
+- `0.6875rem -> 12px` (6×), e.g. `.dc-tags .sample` (50-market.css)
+- `0.6562rem -> 12px` (6×), e.g. `.mkpass .fst small` (50-market.css)
+- `2.125rem -> 24px` (6×), e.g. `.mkhead h1` (50-market.css)
+- `.6875rem -> 12px` (6×), e.g. `.pp-cv-top` (64-passport.css)
+- `.625rem -> 12px` (6×), e.g. `.pp-fields dt,.pp-fun dt` (64-passport.css)
+- `11px -> 12px` (6×), e.g. `.date small,.ev-list .ev .date small,.rd-fn .date small,.hm-disc small` (70-hig.css)
+- `10.5px -> 12px` (6×), e.g. `.sp-badge` (99k-spatial.css)
+- `2rem -> 24px` (5×), e.g. `.mc-name b` (62-profile-club.css)
+- `28px -> 24px` (4×), e.g. `.pp-top .word` (30-events.css)
+- `2.25rem -> 24px` (4×), e.g. `.pp-ini` (64-passport.css)
+- `30px -> 24px` (4×), e.g. `.sp-h1` (99m-hybrid.css)
+- `2.75rem -> 24px` (4×), e.g. `.dl-head h2` (src.html<style>)
+- `0.625rem -> 12px` (3×), e.g. `.pg-home .hm-disc small` (10-home.css)
+- `9px -> 12px` (3×), e.g. `.sp-faces i` (99k-spatial.css)
+- `2.5rem -> 24px` (3×), e.g. `.cx-txt h2` (src.html<style>)
+- `3rem -> 24px` (3×), e.g. `.tr-pts b` (src.html<style>)
+- `4rem -> 24px` (3×), e.g. `.evc-date b` (src.html<style>)
+- `clamp(2.75rem,5vw,4.5rem) -> 24px` (2×), e.g. `.pg-home .hm-head h1` (10-home.css)
+- `clamp(2rem,3.4vw,2.75rem) -> 24px` (2×), e.g. `.np-head h2` (50-market.css)
+- `2.375rem -> 24px` (2×), e.g. `.mkhead h1` (50-market.css)
+- `9.5px -> 12px` (2×), e.g. `html.sp-on body .sp .ev-art small` (99z-event-art.css)
+- `8.5px -> 12px` (2×), e.g. `.sp-exb` (99zzy-market-pills.css)
+- `34px -> 24px` (2×), e.g. `.disc-wd` (99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-disc.css)
+- `clamp(2rem,3.2vw,2.875rem) -> 24px` (1×), e.g. `.pg-home .hm-side .phrase .say` (10-home.css)
+- `0.5312rem -> 12px` (1×), e.g. `.pg-home .cl-dots i.me:not(:empty),.pg-home .cl-dots i.ot:not(:empty)` (10-home.css)
+- `clamp(1.875rem,3vw,2.5rem) -> 24px` (1×), e.g. `.pg-home .hm-pp .hm-sec-h h2,.pg-home .hm-cw .hm-sec-h h2` (10-home.css)
+- `clamp(2.75rem,5.4vw,4.5rem) -> 24px` (1×), e.g. `.rd-feed .feedside .pagehead h1` (20-feed.css)
+- `clamp(1.75rem,3vw,2.25rem) -> 24px` (1×), e.g. `.culture .lab h2` (30-events.css)
+- `10.4992px -> 12px` (1×), e.g. `.ev-list .ev .date small` (30-events.css)
+- `27px -> 24px` (1×), e.g. `.ev-list .ev .date b` (30-events.css)
+- `9.5008px -> 12px` (1×), e.g. `.ev-list .ev .date small` (30-events.css)
+- `.6rem -> 12px` (1×), e.g. `.lg-pm span` (73-login-vs-signup.css)
+- `.45rem -> 12px` (1×), e.g. `.lg-pm span` (73-login-vs-signup.css)
+- `clamp(1.9rem,1.6rem + 1.2vw,2.4rem) -> 24px` (1×), e.g. `html[data-ui="clean"] .pagehead h1` (99b-clean-ui.css)
+- `clamp(2.1rem,1.8rem + 1.4vw,2.75rem) -> 24px` (1×), e.g. `html[data-skin^="ios"][data-ui="clean"] .pagehead h1` (99d-ios.css)
+- `.7rem -> 12px` (1×), e.g. `.mdw .mrx` (99h-messages-drawer.css)
+- `clamp(28px,3.2vw,40px) -> 24px` (1×), e.g. `.sp-h1` (99m-hybrid.css)
+- `36px -> 24px` (1×), e.g. `html.sp-on body .sp .prof.pf-on .pf-av .avatar:not(#_x)` (99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-profile-rows-listing-contrast.css)
+- `clamp(40px, 11vw, 56px) -> 24px` (1×), e.g. `.env .hero h1` (99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-landing-convert.css)
+- `clamp(48px, 5vw, 72px) -> 24px` (1×), e.g. `.env .hero h1` (99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-landing-convert.css)
+- `clamp(4rem,8.6vw,8.25rem) -> 24px` (1×), e.g. `.hero h1` (src.html<style>)
+- `clamp(2.25rem,4.4vw,4rem) -> 24px` (1×), e.g. `.phrase .say` (src.html<style>)
+- `3.5rem -> 24px` (1×), e.g. `.ob-side h2` (src.html<style>)
+- `clamp(2.75rem,5.4vw,5rem) -> 24px` (1×), e.g. `.pagehead h1` (src.html<style>)
+- `3.25rem -> 24px` (1×), e.g. `.rv-big b` (src.html<style>)
+- `0.5625rem -> 12px` (1×), e.g. `.cl-dots i.me,.cl-dots i.ot` (src.html<style>)
+- `clamp(1.625rem,3vw,2.75rem) -> 24px` (1×), e.g. `.acct-art .env2 .to b` (src.html<style>)
+- `64px -> 24px` (1×), e.g. `.prof .card .avatar` (src.html<style>)
+- `clamp(3.5rem,9vh,6rem) -> 24px` (1×), e.g. `.rl-day b` (src.html<style>)
+- `clamp(1.5rem,3.6vh,2.125rem) -> 24px` (1×), e.g. `.rl-text p` (src.html<style>)
+- `40px -> 24px` (1×), e.g. `.prof .card>.avatar` (src.html<style>)
+- `clamp(1.35rem,4.4vw,2rem) -> 24px` (1×), e.g. `.fd-cov-t` (src.html<style>)
+- `.68rem -> 12px` (1×), e.g. `.reel.fd-igon .rl-ext` (src.html<style>)
+
+## Left as is
+
+- `font-size:0` (hides text on purpose), `inherit`, and the search box size variable (now points at the body/h3 tokens).
+- Font sizes set inside SVG artwork (stamps, postmark) and canvas drawings.

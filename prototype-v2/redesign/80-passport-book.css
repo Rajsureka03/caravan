@@ -13,8 +13,8 @@
 .pp-leaf0::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,.1) 60%,transparent);transition:opacity 1.15s ease}
 .pp-stage.go .pp-leaf0::after,.pp-stage.closing .pp-leaf0::after{opacity:0}
 .pp-stage.closing.go .pp-leaf0::after{opacity:1}
-.pp-l-h{font:700 .6875rem/1 var(--pp-mono,ui-monospace,monospace);letter-spacing:.2em;text-transform:uppercase;opacity:.7}
-.pp-l-n{font:600 1.375rem/1.1 var(--pp-serif,Georgia,serif);color:#16181D}
+.pp-l-h{font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);letter-spacing:.2em;text-transform:uppercase;opacity:.7}
+.pp-l-n{font-weight:var(--fw-display);font-size:var(--fs-display);line-height:var(--lh-display);font-family:var(--font-sans);color:#16181D;letter-spacing:var(--ls-display)}
 .pp-leaf0 i{display:block;height:8px;border-radius:4px;background:rgba(31,61,140,.13);width:70%}
 .pp-leaf0 i:nth-of-type(2){width:52%}.pp-leaf0 i:nth-of-type(3){width:62%}
 .pp-l-st{position:absolute;right:26px;bottom:64px;width:86px;height:86px;border:3px solid rgba(215,38,46,.6);border-radius:50%;opacity:0;transform:rotate(-12deg) scale(1.8);
@@ -36,7 +36,7 @@
 .pp-flap-f .pp-cover{width:100%;height:100%;max-height:none!important;aspect-ratio:auto!important;transition:none!important;transform:none!important;visibility:visible!important;position:relative!important;opacity:1!important}
 .pp-flap-b{transform:rotateY(180deg);display:grid;place-items:center;
   background:repeating-linear-gradient(45deg,rgba(246,213,122,.09) 0 6px,transparent 6px 14px),linear-gradient(160deg,#1A3478,#142A66);box-shadow:inset -14px 0 22px -12px rgba(0,0,0,.6)}
-.pp-flap-b span{font:800 1.25rem/1 var(--pp-serif,Georgia,serif);letter-spacing:.22em;text-transform:uppercase;color:rgba(246,213,122,.55)}
+.pp-flap-b span{font-weight:var(--fw-h2);font-size:var(--fs-h2);line-height:var(--lh-h2);font-family:var(--font-sans);letter-spacing:var(--ls-h2);text-transform:uppercase;color:rgba(246,213,122,.55)}
 .pp-stage.out{opacity:0;transition:opacity .25s ease}
 /* page turns */
 .pp-turn{position:absolute;z-index:4;pointer-events:none;perspective:1600px}

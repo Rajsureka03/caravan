@@ -1,3 +1,3 @@
 /* Pass 302: "Picked for you · <reason>" line in the event detail view */
-html body .evi-why:not(#_p){display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:13px;font-weight:600;color:#4B5563}
+html body .evi-why:not(#_p){display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:var(--fs-meta);font-weight:var(--fw-meta);color:#4B5563;line-height:var(--lh-meta)}
 html body .evi-why:not(#_p) svg{flex:none;color:#6B7280}

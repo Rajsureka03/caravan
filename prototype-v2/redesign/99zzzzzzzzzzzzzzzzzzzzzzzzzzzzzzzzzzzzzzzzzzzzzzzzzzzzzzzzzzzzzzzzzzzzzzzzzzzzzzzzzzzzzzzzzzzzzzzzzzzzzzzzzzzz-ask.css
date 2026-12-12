@@ -2,9 +2,9 @@
 .ask-l { display:flex; flex-direction:column; gap:10px; }
 .ask-doms { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:2px 32px 2px 0; -webkit-overflow-scrolling:touch; }
 .ask-doms::-webkit-scrollbar { display:none; }
-.ask-dom { flex:none; min-height:34px; padding:0 12px; border-radius:999px; border:1px solid #E5E7EB; background:#fff; color:#0B0B0D; font:inherit; font-size:.8125rem; font-weight:600; cursor:pointer; }
+.ask-dom { flex:none; min-height:34px; padding:0 12px; border-radius:999px; border:1px solid #E5E7EB; background:#fff; color:#0B0B0D; font:inherit; font-size:var(--fs-meta); font-weight:var(--fw-meta); cursor:pointer;line-height:var(--lh-meta); }
 .ask-dom[aria-pressed="true"] { background:#0B0B0D; border-color:#0B0B0D; color:#fff; }
 .ask-dom:focus-visible { outline:2px solid #0B0B0D; outline-offset:2px; }
 .ask-st { display:flex; flex-wrap:wrap; gap:6px; }
-.ask-trust { margin:2px 0 0; font-size:.75rem; line-height:1.4; color:#6B7280; }
+.ask-trust { margin:2px 0 0; font-size:var(--fs-caption); line-height:var(--lh-caption); color:#6B7280; }
 .sp-ans-b > .ask-trust { margin-top:8px; }

@@ -1,10 +1,10 @@
 /* Pass 327 (Dec 11, 2026, Raj): Connect header sits on the page like the other sub-pages (no white/glass slab);
    Feed curation bar: one quiet line with two text buttons. */
 html body .cwc-page .cwc-head:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){ background:transparent !important; background-color:transparent !important; border:0 !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
-html body .fxe-bar:not(#_a){ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; margin:0 0 10px; padding:6px 2px; font-size:12.5px; color:#52525B; border-bottom:1px solid rgba(15,23,42,.07); }
+html body .fxe-bar:not(#_a){ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; margin:0 0 10px; padding:6px 2px; font-size:var(--fs-meta); color:#52525B; border-bottom:1px solid rgba(15,23,42,.07);line-height:var(--lh-meta); }
 html body .fxe-bar b:not(#_a){ color:#18181B; font-weight:600; }
 html body .fxe-acts:not(#_a){ display:inline-flex; gap:4px; }
-html body .fxe-acts button:not(#_a):not(#_b){ all:unset; box-sizing:border-box; height:28px; padding:0 10px; border-radius:999px; font-family:inherit; font-size:12.5px; font-weight:600; color:#18181B; cursor:pointer; }
+html body .fxe-acts button:not(#_a):not(#_b){ all:unset; box-sizing:border-box; height:28px; padding:0 10px; border-radius:999px; font-family:inherit; font-size:var(--fs-meta); font-weight:var(--fw-meta); color:#18181B; cursor:pointer;line-height:var(--lh-meta); }
 html body .fxe-acts button:hover:not(#_a):not(#_b){ background:rgba(15,23,42,.06); }
 html body .fxe-acts button:focus-visible:not(#_a){ outline:2px solid #0B0B0D; outline-offset:2px; }
 html:not(.sp-light) body .fxe-bar:not(#_a){ color:#A1A1AA; border-bottom-color:rgba(255,255,255,.1); }

@@ -2,9 +2,9 @@
    running words together), labelled full-width Google / Facebook buttons, a one-tap email typo fix, tighter rhythm. */
 html.sj-light .sj-white :is(h1, .sj-sub, label, .sj-fine, .sj-alt, .sar-or span, input, .sj-fix) { letter-spacing: normal !important; word-spacing: normal !important; }
 html.sj-light .sj-white h1 { letter-spacing: -0.01em !important; }
-html.sj-light .sj-white .sj-fix { margin: 6px 0 0; font-size: 13px; color: #475569; min-height: 0; }
+html.sj-light .sj-white .sj-fix { margin: 6px 0 0; font-size:var(--fs-meta); color: #475569; min-height: 0;line-height:var(--lh-meta); }
 html.sj-light .sj-white .sj-fix:empty { display: none; }
 html.sj-light .sj-white .sj-fixb { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: #0F172A; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 html.sj-light:not(#_a):not(#_b):not(#_c) .sj-white .sar.sar-lab { display: flex !important; flex-direction: column !important; gap: 10px !important; align-items: stretch !important; }
-html.sj-light:not(#_a):not(#_b):not(#_c):not(#_d) .sj-white .sar.sar-lab .sar-btn { width: 100% !important; height: 48px !important; border-radius: 9999px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 10px !important; font-size: 15px !important; font-weight: 600 !important; color: #0F172A !important; padding: 0 16px !important; }
+html.sj-light:not(#_a):not(#_b):not(#_c):not(#_d) .sj-white .sar.sar-lab .sar-btn { width: 100% !important; height: 48px !important; border-radius: 9999px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 10px !important; font-size:var(--fs-body) !important; font-weight:var(--fw-body) !important; color: #0F172A !important; padding: 0 16px !important;line-height:var(--lh-body) !important; }
 html.sj-light:not(#_a):not(#_b):not(#_c):not(#_d) .sj-white .sar.sar-lab .sar-btn span { color: #0F172A !important; }

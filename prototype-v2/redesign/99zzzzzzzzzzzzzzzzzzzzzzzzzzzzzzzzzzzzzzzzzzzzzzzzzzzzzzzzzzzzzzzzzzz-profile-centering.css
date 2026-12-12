@@ -8,6 +8,6 @@ html.sp-on body .sp .prof.pf-on .pf-tabs:not(#_x):not(#_y):not(#_z){justify-cont
 html.sp-on body .sp .prof.pf-on .pf-tabs [role="tab"]:not(#_x):not(#_y):not(#_z){justify-content:center!important;align-items:center!important}
 @media (max-width:480px){
   html.sp-on body .sp .prof.pf-on .pf-tabs:not(#_x):not(#_y):not(#_z){gap:2px!important;padding:3px!important}
-  html.sp-on body .sp .prof.pf-on .pf-tabs [role="tab"]:not(#_x):not(#_y):not(#_z){flex:1 1 auto!important;padding:0 9px!important;font-size:13.5px!important;height:34px!important}
+  html.sp-on body .sp .prof.pf-on .pf-tabs [role="tab"]:not(#_x):not(#_y):not(#_z){flex:1 1 auto!important;padding:0 9px!important;font-size:var(--fs-body) !important;height:34px!important;line-height:var(--lh-body) !important}
   html.sp-on body .sp .prof.pf-on .pf-tabs [role="tab"]#pft-uni:not(#_x):not(#_y){gap:5px!important}
 }

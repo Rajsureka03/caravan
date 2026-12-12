@@ -1,5 +1,5 @@
 /* Pass 205: external RSVP verification — status badges, pending banner, checking spinner (cards, Events board pane, drawer) */
-:not(#_x):not(#_y) .xr-badge{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:3px 10px;border-radius:999px;font:600 12.5px/1.25 "Figtree",system-ui,sans-serif;border:1px solid;width:fit-content;max-width:100%;white-space:normal}
+:not(#_x):not(#_y) .xr-badge{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:3px 10px;border-radius:999px;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);border:1px solid;width:fit-content;max-width:100%;white-space:normal}
 :not(#_x):not(#_y) .xr-badge svg{flex:none;width:13px;height:13px}
 :not(#_x):not(#_y) .xr-badge.ok{background:#ECFDF3!important;border-color:#A6E4BE!important;color:#11603A!important}
 :not(#_x):not(#_y) .xr-badge.self{background:#EFF4FF!important;border-color:#BFD0F5!important;color:#1E3A8A!important}
@@ -12,16 +12,16 @@
 :not(#_x):not(#_y) .xr-out{flex:none;margin-left:6px;vertical-align:-2px}
 /* the box: neutral card, works in the light Events board and the dark drawer */
 :not(#_x):not(#_y) .xr-box{display:flex;flex-direction:column;gap:10px;padding:14px!important;border-radius:12px!important;border:1px solid #E4E4E7!important;background:#FFFFFF!important;color:#18181B!important}
-:not(#_x):not(#_y) .xr-box .xr-help{margin:0;font-size:13.5px;line-height:1.45;color:#52525B!important}
+:not(#_x):not(#_y) .xr-box .xr-help{margin:0;font-size:var(--fs-body);line-height:var(--lh-body);color:#52525B!important}
 :not(#_x):not(#_y) .xr-box.xr-confirmed{border-color:#A6E4BE!important;background:#F6FEF9!important}
 :not(#_x):not(#_y) .xr-box.xr-confirmed.self{border-color:#D4DEF5!important;background:#F8FAFF!important}
 :not(#_x):not(#_y) .xr-box.xr-action{border-color:#F5D5A0!important;background:#FFFCF5!important}
 :not(#_x):not(#_y) .xr-banner{display:flex;gap:10px;align-items:flex-start}
 :not(#_x):not(#_y) .xr-banner .cv-dot{width:9px;height:9px;margin-top:5px;border-radius:50%;background:#D97706;flex:none}
 :not(#_x):not(#_y) .xr-banner span{display:flex;flex-direction:column;gap:2px}
-:not(#_x):not(#_y) .xr-banner b{font-size:14.5px;line-height:1.35;color:#18181B!important}
-:not(#_x):not(#_y) .xr-banner small{font-size:12.5px;color:#71717A!important}
-:not(#_x):not(#_y) .xr-note{margin:0;padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.45;background:#F4F4F5;color:#3F3F46!important}
+:not(#_x):not(#_y) .xr-banner b{font-size:var(--fs-body);line-height:var(--lh-body);color:#18181B!important}
+:not(#_x):not(#_y) .xr-banner small{font-size:var(--fs-meta);color:#71717A!important;line-height:var(--lh-meta)}
+:not(#_x):not(#_y) .xr-note{margin:0;padding:8px 10px;border-radius:8px;font-size:var(--fs-meta);line-height:var(--lh-meta);background:#F4F4F5;color:#3F3F46!important}
 :not(#_x):not(#_y) .xr-note.error,:not(#_x):not(#_y) .xr-note.rate_limited{background:#FEF3F2;color:#912018!important}
 :not(#_x):not(#_y) .xr-box .xr-acts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 :not(#_x):not(#_y) .xr-box .xr-acts .sp-cta,:not(#_x):not(#_y) .xr-box .xr-acts .sp-sec{display:inline-flex;align-items:center;gap:6px;min-height:40px}
@@ -37,6 +37,6 @@
 :not(#_x):not(#_y) a.jb3-cta{display:inline-flex;align-items:center;text-decoration:none}
 :not(#_x):not(#_y) .jb3-acts .xr-badge{margin-left:2px}
 /* the "back from the host" bar: room for the note */
-.xr-bar .xr-bar-n{display:block;margin-top:4px;font-size:12.5px;line-height:1.4;opacity:.8;white-space:normal}
+.xr-bar .xr-bar-n{display:block;margin-top:4px;font-size:var(--fs-meta);line-height:var(--lh-meta);opacity:.8;white-space:normal}
 .xr-bar .xr-chk2{border:1px solid rgba(255,255,255,.35);background:transparent;color:inherit}
 .xr-bar-a{flex-wrap:wrap}

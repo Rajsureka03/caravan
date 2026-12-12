@@ -1,5 +1,5 @@
 /* Pass 193: while automatic texts are off, "Your phone number" (slim) and the WhatsApp card read as one card. */
 .pf-reach:not(#_x) #nt-pf.nt-slim:has(+ #msgi-sec):not(#_y):not(#_z){border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;border-bottom:0!important;margin-bottom:-16px!important;padding-bottom:18px!important;box-shadow:none!important}
 .pf-reach:not(#_x) #nt-pf.nt-slim + #msgi-sec:not(#_y):not(#_z){border-top-left-radius:0!important;border-top-right-radius:0!important;border-top:1px solid #E5E7EB!important;margin-top:0!important;padding-top:18px!important}
-.pf-reach:not(#_x) #nt-pf.nt-slim + #msgi-sec:not(#_y):not(#_z) #msgi-h{font-size:1.05rem!important}
+.pf-reach:not(#_x) #nt-pf.nt-slim + #msgi-sec:not(#_y):not(#_z) #msgi-h{font-size:var(--fs-h3) !important;line-height:var(--lh-h3) !important}
 #nt-pf.nt-slim:not(:has(+ #msgi-sec)) .nt-wa-hint{display:none}

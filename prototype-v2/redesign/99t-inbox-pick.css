@@ -10,9 +10,9 @@ html.sp-on #mdock .mdw-list .mfine{margin:0;padding:10px 14px 12px;border-top:1p
 /* Online now: a vertical people list on desktop (say hi in one tap) */
 @media (min-width:768px){
   html.sp-on #mdock .mdw-list .mstrip{display:flex;flex-direction:column;gap:2px;overflow:visible;padding:0 0 8px;border-bottom:0!important;margin:0}
-  html.sp-on #mdock .mdw-list .mstrip button{flex-direction:row!important;width:100%!important;gap:10px!important;padding:7px 8px!important;border-radius:12px!important;font:500 14px/1.2 "Figtree",system-ui,sans-serif!important;color:var(--chat-ink)!important;justify-content:flex-start}
+  html.sp-on #mdock .mdw-list .mstrip button{flex-direction:row!important;width:100%!important;gap:10px!important;padding:7px 8px!important;border-radius:12px!important;font-weight:var(--fw-body) !important;font-size:var(--fs-body) !important;line-height:var(--lh-body) !important;font-family:var(--font-sans) !important;color:var(--chat-ink)!important;justify-content:flex-start}
   html.sp-on #mdock .mdw-list .mstrip button:hover{background:var(--chat-surface)!important}
-  html.sp-on #mdock .mdw-list .mstrip .pav{width:34px!important;height:34px!important;font-size:12px!important}
+  html.sp-on #mdock .mdw-list .mstrip .pav{width:34px!important;height:34px!important;font-size:var(--fs-caption) !important;line-height:var(--lh-caption) !important}
   html.sp-on #mdock .mdw-list .mstrip button:hover .pav{transform:none;box-shadow:none}
 }
 /* the right pane: header + list, both on the platform surfaces */
@@ -20,8 +20,8 @@ html.sp-on #mdock .mdw-pick{display:flex!important;flex-direction:column;min-hei
 html.sp-on #mdock .mdw-pick-h{display:flex;align-items:center;gap:14px;padding:18px 64px 14px 20px;border-bottom:1px solid var(--chat-line)}
 html.sp-on #mdock .mdw-pick-h .mdw-empty-ic{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:12px!important;background:var(--chat-acc-wash)!important;color:var(--chat-acc)!important}
 html.sp-on #mdock .mdw-pick-h .mdw-empty-ic svg{width:20px;height:20px}
-html.sp-on #mdock .mdw-pick-h h3{margin:0;font:700 19px/1.2 "Bricolage Grotesque","Figtree",sans-serif!important;letter-spacing:-.015em;color:var(--chat-head)!important}
-html.sp-on #mdock .mdw-pick-h p{margin:2px 0 0;font:var(--chat-text)!important;font-size:13.5px!important;color:var(--chat-muted)!important}
+html.sp-on #mdock .mdw-pick-h h3{margin:0;font-weight:var(--fw-h2) !important;font-size:var(--fs-h2) !important;line-height:var(--lh-h2) !important;font-family:var(--font-sans) !important;letter-spacing:var(--ls-h2);color:var(--chat-head)!important}
+html.sp-on #mdock .mdw-pick-h p{margin:2px 0 0;font:var(--chat-text)!important;font-size:var(--fs-body) !important;color:var(--chat-muted)!important;line-height:var(--lh-body) !important}
 html.sp-on #mdock .mdw-picklist{flex:1;min-height:0;overflow:auto;padding:10px 12px 16px!important}
 html.sp-on #mdock .mdw-pick .mdw-x{position:absolute;top:16px;right:16px}
 /* conversation + people rows: platform cards */
@@ -30,13 +30,13 @@ html.sp-on #mdock .mdw .mppl > li > button{gap:12px!important;padding:12px 14px!
 html.sp-on #mdock .mdw .mppl > li > button:hover{background:#000000!important;border-color:#2E2E34!important}
 html.sp-on #mdock .mdw .mppl > li > button[aria-current="true"]{border-color:var(--chat-acc-line)!important;background:var(--chat-acc-wash)!important}
 html.sp-on #mdock .mdw .mppl > li > button[aria-current="true"]::before{display:none}
-html.sp-on #mdock .mdw .mppl .pl b{font:600 15px/1.25 "Figtree",system-ui,sans-serif!important;color:var(--chat-head)!important}
-html.sp-on #mdock .mdw .mppl .pl small{font:400 13.5px/1.35 "Figtree",system-ui,sans-serif!important;color:var(--chat-muted)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.sp-on #mdock .mdw .mppl .pl b{font-weight:var(--fw-body) !important;font-size:var(--fs-body) !important;line-height:var(--lh-body) !important;font-family:var(--font-sans) !important;color:var(--chat-head)!important}
+html.sp-on #mdock .mdw .mppl .pl small{font-weight:var(--fw-body) !important;font-size:var(--fs-body) !important;line-height:var(--lh-body) !important;font-family:var(--font-sans) !important;color:var(--chat-muted)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.sp-on #mdock .mdw .mppl .is-unread .pl small{color:var(--chat-ink)!important;font-weight:600!important}
-html.sp-on #mdock .mdw .mppl .mt-at{font:500 11.5px/1 "Figtree",system-ui,sans-serif!important;color:var(--chat-dim)!important;align-self:flex-start;margin-top:3px;white-space:nowrap}
-html.sp-on #mdock .mdw .mppl .badge{background:var(--chat-acc)!important;color:var(--chat-acc-ink)!important;-webkit-text-fill-color:var(--chat-acc-ink)!important;font:700 11px/20px "Figtree",system-ui,sans-serif!important}
+html.sp-on #mdock .mdw .mppl .mt-at{font-weight:var(--fw-caption) !important;font-size:var(--fs-caption) !important;line-height:var(--lh-caption) !important;font-family:var(--font-sans) !important;color:var(--chat-dim)!important;align-self:flex-start;margin-top:3px;white-space:nowrap}
+html.sp-on #mdock .mdw .mppl .badge{background:var(--chat-acc)!important;color:var(--chat-acc-ink)!important;-webkit-text-fill-color:var(--chat-acc-ink)!important;font-weight:var(--fw-caption) !important;font-size:var(--fs-caption) !important;line-height:var(--lh-caption) !important;font-family:var(--font-sans) !important}
 html.sp-on #mdock .mdw .mnone{color:var(--chat-muted)!important;background:#000000;border:1px dashed var(--chat-line-2);border-radius:var(--chat-r-card);padding:20px 16px!important}
-html.sp-on #mdock .mdw .mnone b{display:block;color:var(--chat-head);font:700 16px/1.3 "Bricolage Grotesque","Figtree",sans-serif;margin-bottom:4px}
+html.sp-on #mdock .mdw .mnone b{display:block;color:var(--chat-head);font-weight:var(--fw-h3);font-size:var(--fs-h3);line-height:var(--lh-h3);font-family:var(--font-sans);margin-bottom:4px}
 /* initials avatars: the Feed's tinted gradients, presence dots in platform green */
 html.sp-on #mdock .mdw .pav{color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:0 0 0 1px var(--chat-line-2)}
 html.sp-on #mdock .mdw .pav.t-red{background:linear-gradient(135deg,#F43F5E,#BE123C)!important}
@@ -48,7 +48,7 @@ html.sp-on #mdock .mdw :is(.pres.on,.pav .pres.on,.pav i.on){background:#34D399!
 html.sp-on #mdock .mdw .mdw-thread [data-threadback]{display:inline-flex!important}
 /* left-pane controls on platform surfaces */
 html.sp-on #mdock .mdw .mcalls{display:flex;align-items:center;justify-content:space-between;gap:10px}
-html.sp-on #mdock .mdw .mcalls b{font:500 11px/1 "JetBrains Mono",ui-monospace,monospace!important;letter-spacing:.08em;text-transform:uppercase;color:var(--chat-muted)!important}
+html.sp-on #mdock .mdw .mcalls b{font-weight:var(--fw-caption) !important;font-size:var(--fs-caption) !important;line-height:var(--lh-caption) !important;font-family:var(--font-sans) !important;letter-spacing:.08em;text-transform:uppercase;color:var(--chat-muted)!important}
 html.sp-on #mdock .mdw .mav{position:relative;display:flex;align-items:center}
 html.sp-on #mdock .mdw .mav .pres{position:absolute;left:12px;top:50%;margin-top:-4px;width:8px;height:8px;border-radius:999px;pointer-events:none;z-index:1}
 html.sp-on #mdock .mdw .mav select{padding-left:28px!important;padding-right:30px!important}
@@ -90,11 +90,11 @@ html.sp-on #mdock .mdw.mdw-solo .mdw-thread > *{flex:1;min-height:0}
 html.sp-on #mdock .mdw.mdw-solo .mdw-pick .mdw-x{display:inline-grid!important;place-items:center}
 html.sp-on #mdock .mdw-pick-tools{display:flex;gap:10px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--chat-line)}
 html.sp-on #mdock .mdw .mdw-pick-tools .mtabs{flex:none!important;display:inline-flex!important;width:auto!important;max-width:none!important;gap:2px!important;padding:3px!important;margin:0!important;border-radius:12px!important;border:1px solid #26262A!important}
-html.sp-on #mdock .mdw .mdw-pick-tools .mtabs button{flex:none!important;width:auto!important;min-height:0!important;padding:8px 14px!important;border-radius:9px;font:600 13.5px/1 "Figtree",system-ui,sans-serif;color:var(--chat-muted);background:transparent;border:0;cursor:pointer}
+html.sp-on #mdock .mdw .mdw-pick-tools .mtabs button{flex:none!important;width:auto!important;min-height:0!important;padding:8px 14px!important;border-radius:9px;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);color:var(--chat-muted);background:transparent;border:0;cursor:pointer}
 html.sp-on #mdock .mdw-pick-tools .mtabs button[aria-selected="true"]{color:var(--chat-head)}
 html.sp-on #mdock .mdw .mdw-pick-tools .msearch{flex:1 1 auto!important;width:auto!important;min-width:0!important;margin:0!important;display:flex!important;align-items:center;gap:8px;padding:0 12px;height:38px;border-radius:12px;border:1px solid #2E2E34;background:#000}
 html.sp-on #mdock .mdw-pick-tools .msearch svg{width:16px;height:16px;flex:none;color:var(--chat-muted)}
-html.sp-on #mdock .mdw .mdw-pick-tools .msearch input{display:block!important;width:100%!important;flex:1;min-width:0;background:transparent!important;border:0!important;outline:0;box-shadow:none!important;color:var(--chat-ink);font:400 14px/1 "Figtree",system-ui,sans-serif;padding:0!important;height:100%}
+html.sp-on #mdock .mdw .mdw-pick-tools .msearch input{display:block!important;width:100%!important;flex:1;min-width:0;background:transparent!important;border:0!important;outline:0;box-shadow:none!important;color:var(--chat-ink);font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);padding:0!important;height:100%}
 html.sp-on #mdock .mdw-pick-tools .msearch:focus-within{border-color:rgba(33,37,41,.6)}
 @media (max-width:767px){
   html.sp-on #mdock .mdw-pick-h{padding-right:60px}

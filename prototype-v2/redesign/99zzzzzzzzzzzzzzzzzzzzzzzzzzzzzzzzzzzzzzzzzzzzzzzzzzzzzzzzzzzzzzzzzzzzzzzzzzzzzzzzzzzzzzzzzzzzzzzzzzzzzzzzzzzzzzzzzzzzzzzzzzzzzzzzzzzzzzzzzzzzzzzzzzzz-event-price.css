@@ -1,16 +1,16 @@
 /* Pass 325 (Dec 11, 2026, Raj): event price filter (All | Free | Paid) + grounded price labels on cards. */
 html body .ev3-wkrow:not(#_a){ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 12px; }
 html body .evpf:not(#_a){ display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
-html body .evpf-l:not(#_a){ font-size:12px; font-weight:700; color:#52525B; }
+html body .evpf-l:not(#_a){ font-size:var(--fs-caption); font-weight:var(--fw-caption); color:#52525B;line-height:var(--lh-caption); }
 html body .evpf-seg:not(#_a){ display:inline-flex; gap:2px; padding:3px; border-radius:999px; background:rgba(15,23,42,.06); }
-html body .evpf-seg button:not(#_a):not(#_b){ all:unset; box-sizing:border-box; height:28px; min-width:44px; padding:0 12px; border-radius:999px; font-family:inherit; font-size:12.5px; font-weight:600; color:#52525B; text-align:center; cursor:pointer; }
+html body .evpf-seg button:not(#_a):not(#_b){ all:unset; box-sizing:border-box; height:28px; min-width:44px; padding:0 12px; border-radius:999px; font-family:inherit; font-size:var(--fs-meta); font-weight:var(--fw-meta); color:#52525B; text-align:center; cursor:pointer;line-height:var(--lh-meta); }
 html body .evpf-seg button[aria-pressed="true"]:not(#_a):not(#_b){ background:#0B0B0D; color:#FFF; }
 html body .evpf-seg button:focus-visible:not(#_a){ outline:2px solid #0B0B0D; outline-offset:2px; }
-html body .evpf-nf:not(#_a){ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:#3F3F46; cursor:pointer; }
+html body .evpf-nf:not(#_a){ display:inline-flex; align-items:center; gap:6px; font-size:var(--fs-meta); color:#3F3F46; cursor:pointer;line-height:var(--lh-meta); }
 html body .evpf-nf input:not(#_a){ width:16px; height:16px; accent-color:#0B0B0D; }
-html body .evpr:not(#_a){ display:inline-block; font-size:12px; font-weight:700; line-height:1.2; white-space:nowrap; }
+html body .evpr:not(#_a){ display:inline-block; font-size:var(--fs-caption); font-weight:var(--fw-caption); line-height:var(--lh-caption); white-space:nowrap; }
 html body .evpr-free:not(#_a){ color:#15803D; }
 html body .evpr-paid:not(#_a){ color:#18181B; }
-html body .evpr-not_found:not(#_a){ color:#71717A; font-weight:600; font-size:11.5px; }
+html body .evpr-not_found:not(#_a){ color:#71717A; font-weight:var(--fw-caption); font-size:var(--fs-caption);line-height:var(--lh-caption); }
 html:not(.sp-light) body .evpr-paid:not(#_a){ color:#F4F4F5; }
 html:not(.sp-light) body .evpf-seg button[aria-pressed="true"]:not(#_a):not(#_b){ background:#FFF; color:#0B0B0D; }

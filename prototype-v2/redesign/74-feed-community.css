@@ -3,7 +3,7 @@
 .rl-src.mu{background:#F64060}
 .rl-src.eb{background:#F05537}
 .evc-a{flex-wrap:wrap;row-gap:8px}
-.evc-reg{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:#fff;color:var(--ink,#16181D);font-weight:700;font-size:.875rem;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.evc-reg{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:#fff;color:var(--ink,#16181D);font-weight:var(--fw-body);font-size:var(--fs-body);text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.18);line-height:var(--lh-body)}
 .evc-reg:hover{background:var(--tint-blue,#E8EEFB)}
 .rd-fsrc{margin:0 0 6px}
 /* long event titles stay clear of the date card on phones */
@@ -11,6 +11,6 @@
 @media (max-width:760px){.evc-date{display:none}}   /* phones: the date moves into the line under the group name, so it never covers the details */
 /* why you're seeing this event: home culture, interests, distance (feedFit in src.html) */
 .evc-why{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
-.evc-why span{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:.75rem;font-weight:700;backdrop-filter:blur(4px)}
+.evc-why span{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:var(--fs-caption);font-weight:var(--fw-caption);backdrop-filter:blur(4px);line-height:var(--lh-caption)}
 .evc-when{display:none}
 @media (max-width:760px){.evc-when{display:inline;font-weight:700}}

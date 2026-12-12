@@ -5,7 +5,7 @@
 .fqr-box:empty{background:#F3F4F6}
 .fqr-box svg{display:block;width:100%;height:100%}
 .fqr-box svg rect,.fqr-box svg path{shape-rendering:crispEdges}
-.fqr-l{font:600 11px/1.2 "Plus Jakarta Sans","Inter","Figtree",system-ui,sans-serif;letter-spacing:.02em;opacity:.75;white-space:nowrap}
+.fqr-l{font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);letter-spacing:.02em;opacity:.75;white-space:nowrap}
 .fqr:hover .fqr-box{border-color:#9CA3AF}
 .fqr:focus-visible{outline:3px solid #2563EB;outline-offset:3px}
 .fqr.fqr-off .fqr-box{display:none}
@@ -15,6 +15,6 @@
 .fqr-sec .fqr{margin:0}
 .fqr-sec .fqr-box{width:112px;height:112px}
 .fqr-sec .fqr-l{display:none}
-.fqr-sec p{margin:0;display:flex;flex-direction:column;gap:4px;font-size:13.5px;line-height:1.45}
+.fqr-sec p{margin:0;display:flex;flex-direction:column;gap:4px;font-size:var(--fs-body);line-height:var(--lh-body)}
 .fqr-sec p span{opacity:.8}
 @media (max-width:480px){.fqr-sec .fqr-box{width:104px;height:104px}}

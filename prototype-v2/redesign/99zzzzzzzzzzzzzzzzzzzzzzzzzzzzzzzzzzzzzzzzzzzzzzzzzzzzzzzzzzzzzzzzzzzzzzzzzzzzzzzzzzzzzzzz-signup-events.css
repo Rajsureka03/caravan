@@ -20,18 +20,18 @@ html body .plt-skip, html body .spt-skip { color:#CBD5E1 !important; }
 .sj-roles label span { display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:999px; border:1.5px solid #64748B; font-weight:600; }
 .sj-roles input:checked + span { background:#F8FAFC; color:#0B0B0D; border-color:#F8FAFC; }
 .sj-roles input:focus-visible + span { outline:3px solid #60A5FA; outline-offset:2px; }
-#ac-emh { margin:4px 0 0; font-size:.8125rem; opacity:.85; }
+#ac-emh { margin:4px 0 0; font-size:var(--fs-meta); opacity:.85;line-height:var(--lh-meta); }
 
 /* Post an event */
 .evf { display:flex; flex-direction:column; gap:14px; margin-top:12px; }
 .evf-f { display:flex; flex-direction:column; gap:6px; border:0; margin:0; padding:0; min-width:0; }
-.evf-f label, .evf-f legend { font-weight:700; font-size:.875rem; padding:0; }
+.evf-f label, .evf-f legend { font-weight:var(--fw-body); font-size:var(--fs-body); padding:0;line-height:var(--lh-body); }
 .evf-req { color:#F87171; } .evf-opt { font-weight:400; opacity:.7; }
 .evf input:not([type=radio]), .evf select, .evf textarea { min-height:44px; padding:8px 12px; border-radius:10px; border:1.5px solid #64748B; background:transparent; color:inherit; font:inherit; width:100%; box-sizing:border-box; }
 .evf textarea { resize:vertical; }
 .evf [aria-invalid="true"] { border-color:#F87171 !important; }
-.evf-err { color:#F87171; font-size:.8125rem; margin:0; }
-.evf-hint { font-size:.8125rem; opacity:.75; margin:0; }
+.evf-err { color:#F87171; font-size:var(--fs-meta); margin:0;line-height:var(--lh-meta); }
+.evf-hint { font-size:var(--fs-meta); opacity:.75; margin:0;line-height:var(--lh-meta); }
 .evf-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }
 .evf-where, .evf-online, .evf-paid { display:grid; gap:12px; }
 .evf-where[hidden], .evf-online[hidden], .evf-paid[hidden] { display:none; }
@@ -44,10 +44,10 @@ html body .plt-skip, html body .spt-skip { color:#CBD5E1 !important; }
 
 /* Feed: language picker at the top */
 .flang-bar { display:flex; margin:6px 0 10px; }
-.flang { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 6px 0 12px; border-radius:999px; border:1.5px solid #64748B; font-weight:600; font-size:.875rem; }
+.flang { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 6px 0 12px; border-radius:999px; border:1.5px solid #64748B; font-weight:var(--fw-body); font-size:var(--fs-body);line-height:var(--lh-body); }
 .flang select { min-height:36px; border:0; background:transparent; color:inherit; font:inherit; max-width:min(60vw,240px); cursor:pointer; }
 .flang select option, .flang select optgroup { color:#0B0B0D; }
-.fxl-note { display:block; font-size:.75rem; opacity:.8; margin:4px 0; }
+.fxl-note { display:block; font-size:var(--fs-caption); opacity:.8; margin:4px 0;line-height:var(--lh-caption); }
 .fxl-note .linkbtn { font-size:inherit; }
 
 

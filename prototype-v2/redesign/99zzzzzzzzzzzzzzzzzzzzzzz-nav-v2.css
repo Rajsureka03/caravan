@@ -8,7 +8,10 @@ html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock{background:rgba(255,255,
   border:1px solid var(--nav-line)!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important;gap:0!important;padding:4px 4px!important;height:64px!important}
 html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a{position:relative!important;min-height:48px!important;padding:6px 2px 4px!important;gap:4px!important;justify-content:flex-start!important;
   background:transparent!important;border:0!important;border-radius:16px!important;box-shadow:none!important;color:var(--nav-ink)!important;
-  font:500 11px/1 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;font-variant-numeric:tabular-nums;letter-spacing:0!important}
+  font-weight:var(--fw-caption) !important;
+  font-size:var(--fs-caption) !important;
+  line-height:var(--lh-caption) !important;
+  font-family:var(--font-sans) !important;font-variant-numeric:tabular-nums;letter-spacing:0!important}
 html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a svg{position:relative;z-index:1;width:22px!important;height:22px!important;margin-top:4px;color:inherit!important}
 html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a svg,html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a svg *{stroke-width:1.65!important}
 html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a :is(.sp-l-short,.sp-l-long){position:relative;z-index:1;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%}

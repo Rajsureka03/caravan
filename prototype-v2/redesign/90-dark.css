@@ -82,7 +82,7 @@ html[data-theme=dark] .mback{background:rgba(11,18,32,.9);color:var(--blue)}
 html[data-theme=dark] .fx-pop{color:var(--ink)}
 
 /* Profile › Appearance */
-.prof-theme .hint{margin:0 0 12px;color:var(--mute);font-size:0.875rem}
+.prof-theme .hint{margin:0 0 12px;color:var(--mute);font-size:var(--fs-body);line-height:var(--lh-body)}
 
 /* Things that are physical objects in the Par Avion world stay light, like real paper, in dark mode:
    the passport book, deal coupons, gold avatars and labels. Inside them the light-mode colours come back. */

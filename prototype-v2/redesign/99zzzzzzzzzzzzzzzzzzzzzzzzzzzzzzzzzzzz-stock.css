@@ -4,7 +4,7 @@
 .stk-media .stk-img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease,transform .5s cubic-bezier(.4,0,.2,1)}
 .stk-media.ok .stk-img{opacity:1}
 @keyframes stkSk{from{background-position:100% 0}to{background-position:0 0}}
-.stk-tag{position:absolute;top:12px;right:12px;z-index:2;font:600 11px/1 var(--fig,Inter),sans-serif;padding:5px 8px;border-radius:999px;background:rgba(24,25,27,.62);color:#FFFFFF;letter-spacing:.02em;pointer-events:none}
+.stk-tag{position:absolute;top:12px;right:12px;z-index:2;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);padding:5px 8px;border-radius:999px;background:rgba(24,25,27,.62);color:#FFFFFF;letter-spacing:.02em;pointer-events:none}
 /* Discover: one picture fills the whole card, same 4:5 frame for every type */
 .disc-card.dfc{aspect-ratio:4/5;background:#18191B;border:0;display:block;isolation:isolate}
 .dfc .dfc-media{position:absolute;inset:0;z-index:0}
@@ -12,11 +12,11 @@
 .dfc .dfc-top{position:absolute;top:12px;left:12px;right:12px;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
 .dfc .dfc-top .stk-tag{position:static;margin-left:auto}
 .dfc .dfc-top .disc-date{position:static}
-.dfc .dfc-kick{font:700 11px/1 var(--fig,Inter),sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#FFFFFF;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:6px 8px;border-radius:6px}
+.dfc .dfc-kick{font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:#FFFFFF;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:6px 8px;border-radius:6px}
 .dfc .dfc-c{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:16px 20px 18px;display:flex;flex-direction:column;gap:4px;color:#FFFFFF}
-.dfc .dfc-c h3{margin:0;font:700 18px/1.3 var(--fig,Inter),sans-serif;letter-spacing:-.01em;color:#FFFFFF!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.3)}
-.dfc .dfc-c p{margin:0;font-size:13px;color:rgba(255,255,255,.92)}
-.dfc .dfc-c .disc-m{font-size:13px;color:rgba(255,255,255,.88)!important;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.dfc .dfc-c h3{margin:0;font-weight:var(--fw-h2);font-size:var(--fs-h2);line-height:var(--lh-h2);font-family:var(--font-sans);letter-spacing:var(--ls-h2);color:#FFFFFF!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.dfc .dfc-c p{margin:0;font-size:var(--fs-meta);color:rgba(255,255,255,.92);line-height:var(--lh-meta)}
+.dfc .dfc-c .disc-m{font-size:var(--fs-meta);color:rgba(255,255,255,.88)!important;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;line-height:var(--lh-meta)}
 .dfc .dfc-c .disc-price{color:#FFFFFF}
 .dfc .dfc-acts{display:flex;gap:8px;margin-top:6px}
 .dfc .dfc-acts .disc-pri,.dfc .dfc-acts .disc-sec{margin-top:0;position:relative;z-index:2}

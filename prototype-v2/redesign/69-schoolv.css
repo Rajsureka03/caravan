@@ -4,23 +4,23 @@
 .sev-ic{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--tint-blue,#E8EEFB);color:var(--blue,#1F3D8C)}
 .sev-ic svg{width:26px;height:26px}
 .sev.ok .sev-ic{background:rgba(18,128,92,.12);color:#12805C}
-.sev h2{margin:0 0 4px;font:800 1.25rem/1.15 var(--display,inherit);color:var(--ink)}
-.sev p{margin:0 0 10px;color:var(--mute);font-size:.9375rem;line-height:1.45}
+.sev h2{margin:0 0 4px;font-weight:var(--fw-h2);font-size:var(--fs-h2);line-height:var(--lh-h2);font-family:var(--font-sans);color:var(--ink);letter-spacing:var(--ls-h2)}
+.sev p{margin:0 0 10px;color:var(--mute);font-size:var(--fs-body);line-height:var(--lh-body)}
 .sev.ok p{margin-bottom:4px}
 .sev-b{flex:1;min-width:0}
 .sev-f{display:flex;gap:8px;align-items:stretch}
 .sev-f .field{flex:1;margin:0}
-.sev-f input{width:100%;min-height:48px;font-size:16px}
+.sev-f input{width:100%;min-height:48px;font-size:var(--fs-h3);line-height:var(--lh-h3)}
 .sev-f .btn{flex:none;min-height:48px}
 .sev-code{letter-spacing:.4em;font-weight:700;text-align:center}
-.sev-err{margin:6px 0 0!important;color:var(--red,#D7262E)!important;font-size:.875rem!important;font-weight:600}
+.sev-err{margin:6px 0 0!important;color:var(--red,#D7262E)!important;font-size:var(--fs-body) !important;font-weight:var(--fw-body);line-height:var(--lh-body) !important}
 .sev-err:empty{display:none}
-.sev-demo{padding:8px 12px;border-radius:10px;background:rgba(246,195,66,.16);border:1px solid rgba(246,195,66,.55);color:var(--ink)!important;font-size:.875rem!important}
+.sev-demo{padding:8px 12px;border-radius:10px;background:rgba(246,195,66,.16);border:1px solid rgba(246,195,66,.55);color:var(--ink)!important;font-size:var(--fs-body) !important;line-height:var(--lh-body) !important}
 .sev-demo b{letter-spacing:.15em}
 .sev-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px}
 .sev-row .rd-link,.sev .rd-link{min-height:44px}
 .sev-row .rd-link:disabled{color:var(--mute);text-decoration:none;cursor:default}
-.sev-fine{font-size:.8125rem!important;margin:8px 0 0!important}
+.sev-fine{font-size:var(--fs-meta) !important;margin:8px 0 0!important;line-height:var(--lh-meta) !important}
 .pp-badge.ok.stu{border-color:var(--pp-green);color:var(--pp-green)}
 button.pp-badge{cursor:pointer;background:#fff;min-height:28px}
 @media (max-width:760px){main.app.pg-profile>.sev{order:0}.sev-f{flex-direction:column}.sev-f .btn{justify-content:center}}

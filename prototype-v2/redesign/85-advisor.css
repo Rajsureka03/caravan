@@ -1,8 +1,8 @@
 /* School advisor (Nov 23, 2026): card + chat side by side on computers, stacked on phones. */
 .adv-box{width:min(940px,calc(100vw - 24px))}
 .adv-pick{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:4px 0 14px}
-.adv-pick label{font-weight:700;font-size:0.875rem}
-.adv-pick input{flex:1 1 220px;min-height:44px;padding:0 12px;border:2px solid var(--blue);border-radius:var(--r-input);background:var(--card);color:var(--ink);font-size:1rem}
+.adv-pick label{font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body)}
+.adv-pick input{flex:1 1 220px;min-height:44px;padding:0 12px;border:2px solid var(--blue);border-radius:var(--r-input);background:var(--card);color:var(--ink);font-size:var(--fs-h3);line-height:var(--lh-h3)}
 .adv-wrap{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:18px;align-items:start}
 .adv-card{width:100%;height:auto;display:block}
 .adv-chat{display:grid;gap:12px;min-width:0}
@@ -10,12 +10,12 @@
 .adv-q{justify-self:end;max-width:85%;background:var(--blue-fill);color:#fff;padding:8px 12px;border-radius:14px 14px 4px 14px;font-weight:600}
 .adv-a{background:var(--card);border:1px solid var(--rule);border-radius:4px 14px 14px 14px;padding:12px 14px;display:grid;gap:8px}
 .adv-a p,.adv-a ul{margin:0}.adv-a ul{padding-left:18px;display:grid;gap:4px}
-.adv-src{font-size:0.8125rem;color:var(--mute);font-weight:700}
+.adv-src{font-size:var(--fs-meta);color:var(--mute);font-weight:var(--fw-meta);line-height:var(--lh-meta)}
 .adv-cites a{color:var(--blue);word-break:break-word}
 .adv-next{margin-top:2px}
 .adv-empty p{margin:0 0 8px;color:var(--mute)}
 .adv-ask{display:flex;gap:8px}
-.adv-ask input{flex:1;min-height:44px;padding:0 12px;border:2px solid var(--blue);border-radius:var(--r-input);background:var(--card);color:var(--ink);font-size:1rem;min-width:0}
+.adv-ask input{flex:1;min-height:44px;padding:0 12px;border:2px solid var(--blue);border-radius:var(--r-input);background:var(--card);color:var(--ink);font-size:var(--fs-h3);min-width:0;line-height:var(--lh-h3)}
 @media (max-width:760px){
   .adv-wrap{grid-template-columns:1fr}
   .adv-card{max-width:180px;margin:0 auto}
