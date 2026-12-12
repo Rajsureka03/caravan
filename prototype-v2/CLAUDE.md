@@ -737,3 +737,7 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - Food-photo check looks at 2 photos (was 6). meta=1 (credit) does the search only, no photo call.
 - "Set Google Places Key.command": Raj pastes the key into `wrangler secret put GOOGLE_PLACES_KEY` himself.
 - test/googleQuota.test.ts (4 tests); vitest 62/62.
+
+## Pass 339 (Dec 11, 2026): Jobs buttons all rounded + AskCaravan brief
+- redesign/99+157z-jobs-rounded-buttons.css: every button on the Jobs board (html.sp-jobs) is a pill/circle (radius 9999px); job rows (.fc-row/[data-jb3sel]) and the swipe card keep card shape. Checked 390/1280, Swipe + Browse: 0 square buttons.
+- Raj's AskCaravan system brief (identity, modes incl. slash commands, grounding, intent routing, style, privacy) merged into caravanAgent.ts SYSTEM (primary path; it had never had Pass 333's prompt), guide.ts SYSTEM and cbIntro0. Visible name stays "Ask Caravan AI". "1 to 3 sentences" replaced by "short by default, match requested length/format"; replies kept up to 3,000 chars (was 900).

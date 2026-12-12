@@ -1,0 +1,15 @@
+/* Pass 339 (Dec 11, 2026, Raj): every button on the Jobs board is rounded (pill / circle), never a rectangle.
+   Covers the page (#jb3: header, chips, tabs, swipe deck, role pane, apply actions) and Jobs' own sheets and popovers
+   (jbm-*, jbs-tray, xa-/xr- apply flows, kit-copy) while html.sp-jobs is on. Whole job rows (.fc-row, list items that
+   are buttons) and the swipe card keep their card shape. */
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) button:not(.fc-row):not(.jb3-fc):not(.jbs-card):not([data-jb3sel]):not([role="option"]),
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) a.jb3-cta,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) a.jbs-btn,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) a.sp-cta,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) a.sp-sec,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) a.sp-go,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) a.jpl,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .jb3-tabs,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .nf-mode { border-radius: 9999px !important; }
+/* focus rings follow the pill shape */
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) button:not(.fc-row):not(.jbs-card):focus-visible { border-radius: 9999px !important; }

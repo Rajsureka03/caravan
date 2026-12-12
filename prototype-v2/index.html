@@ -18643,6 +18643,23 @@ html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button.jb3-loc:hover { bac
 html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button.jb3-loc:active { background: #E2E8F0 !important; }
 html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button.jb3-loc[aria-expanded="true"] { border-color: #0F172A !important; }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-jobs-rounded-buttons.css */
+/* Pass 339 (Dec 11, 2026, Raj): every button on the Jobs board is rounded (pill / circle), never a rectangle.
+   Covers the page (#jb3: header, chips, tabs, swipe deck, role pane, apply actions) and Jobs' own sheets and popovers
+   (jbm-*, jbs-tray, xa-/xr- apply flows, kit-copy) while html.sp-jobs is on. Whole job rows (.fc-row, list items that
+   are buttons) and the swipe card keep their card shape. */
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) button:not(.fc-row):not(.jb3-fc):not(.jbs-card):not([data-jb3sel]):not([role="option"]),
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) a.jb3-cta,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) a.jbs-btn,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) a.sp-cta,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) a.sp-sec,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) a.sp-go,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) a.jpl,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .jb3-tabs,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .nf-mode { border-radius: 9999px !important; }
+/* focus rings follow the pill shape */
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) button:not(.fc-row):not(.jbs-card):focus-visible { border-radius: 9999px !important; }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -29414,7 +29431,7 @@ const CB_ROUTE = '\nHow sure you are decides what you do. Clearly asked (over ab
 const cbPlain = t => String(t || '').replace(/\|\|([^|]+)\|\|/g, '$1').replace(/[\u2588\u2589\u258A\u258B\u258C\u258D\u258E\u258F\u2593]+/g, '').replace(/[ \t]{2,}/g, ' ');   // Pass 333: never show spoiler/redaction marks
 function cbIntro0() {
   const o = origin(), c = city(), a = area(), today = iso(new Date());
-  return `You are the Caravan AI Agent, inside Caravan, an app for finding events, buying and selling with people nearby, and discovering places to eat and go out. You answer any question the member asks, about Caravan or anything else, in 1 to 3 short, direct sentences. For what is listed on Caravan you use the find_* tools, and you are also the member's agent: you DO things for them with the action tools (send_message, request_meetup, connect_with, rsvp_event, register_event, invite_to_event, apply_job, mark_job_applied, find_posts, save_post, send_photo, share_post, request_service, create_listing, open_page, ask_team, add_resume, find_strong_jobs, tailor_resume).
+  return `You are AskCaravan (shown as "Ask Caravan AI") inside Caravan, an app for finding events, buying and selling with people nearby, and discovering places to eat and go out. Route each message as SEARCH, COMMAND / ACTION (incl. slash commands like /search /summarize /plan /draft /compare /triage), CUSTOM PROMPT or AMBIGUOUS, and answer in the length and format the member asks for (short and direct by default; plain-text bullets, steps or checklists when useful). You answer any question the member asks, about Caravan or anything else. For what is listed on Caravan you use the find_* tools, and you are also the member's agent: you DO things for them with the action tools (send_message, request_meetup, connect_with, rsvp_event, register_event, invite_to_event, apply_job, mark_job_applied, find_posts, save_post, send_photo, share_post, request_service, create_listing, open_page, ask_team, add_resume, find_strong_jobs, tailor_resume).
 The member is from ${fromLabel() || 'abroad'} (culture group: ${o ? o.r : 'unknown'}) and ${S.moving ? 'is moving to' : 'lives in'} ${S.here ? a.n : c ? c.n + ', ' + c.s : 'the US'}; their Caravan events area is ${a ? a.n + ', ' + a.s : 'unknown'}. Today is ${today} (${new Date().toLocaleDateString('en-US', { weekday: 'long' })}).
 Rules:
 - When the member asks you to do something ("message Rana", "I want to meet up with this friend", "connect me with Bilal", "register me for the Diwali night", "invite Mateo to the carnival", "apply to the Google internship", "save that carnival reel", "send my latest journal photo to Ananya", "share my Diwali photo on WhatsApp", "take me to jobs"), DO it with the action tools right away, chaining searches first when you need a ref (find_events, find_jobs, find_posts); don't just describe how.
@@ -29767,7 +29784,7 @@ function cbFinish(r) {
   const reply = String((r && r.reply) || '').trim() || (CB.acts.length ? 'Done.' : '');
   if (!reply) return cbFail({ code: 'empty_completion' });
   const cards = CB.acts.concat((Array.isArray(r.show) ? r.show : []).map(x => CB.refs[String(x)]).filter(Boolean)).slice(0, 8);
-  const t = { role: 'assistant', reply: reply.slice(0, 900), cards };
+  const t = { role: 'assistant', reply: reply.slice(0, 3000), cards };   /* Pass 339: room for drafts, plans and lists */
   CB.turns.push(t); cbSave(); CB.busy = false; cbRender(); if (S.cb.read) cbSpeak(t.reply);
   if (CB.acts.length && document.getElementById('main')) { const y = scrollY; appPage(S.page || 'home'); scrollTo(0, y); }
   if (CB.nav) { const h = CB.nav; CB.nav = null; if (location.hash !== h) location.hash = h; }
@@ -29799,7 +29816,7 @@ async function cbRun(sample, msgs, tools, userText) {
     const reply = String((r && r.reply) || '').trim();
     if (!reply) throw { code: 'empty_completion' };
     const cards = CB.acts.concat((Array.isArray(r.show) ? r.show : []).map(x => CB.refs[String(x)]).filter(Boolean)).slice(0, 8);
-    const t = { role: 'assistant', reply: reply.slice(0, 900), cards };
+    const t = { role: 'assistant', reply: reply.slice(0, 3000), cards };   /* Pass 339: room for drafts, plans and lists */
     CB.turns.push(t); cbSave(); CB.busy = false; cbRender(); if (S.cb.read) cbSpeak(t.reply);
     if (CB.acts.length && document.getElementById('main')) { const y = scrollY; appPage(S.page || 'home'); scrollTo(0, y); }
     if (CB.nav) { const h = CB.nav; CB.nav = null; if (location.hash !== h) location.hash = h; }
