@@ -1357,3 +1357,5 @@ Raj chose: Food page › Videos tab (Feed › Food & comforts links to it) · di
 - Answer card while thinking: the member’s question + a readable "Thinking…" line with soft grey dots (was grey skeleton bars). Messages-dock typing bubble: light surface + grey dots (was #000). Skeleton bars, if any, light grey. CSS: redesign/99…154-ask-thinking.css.
 - cbRunServer: a 401 from /api/guide (expired Supabase token → server says sign_in) now refreshes the session (cvFresh(true)) and retries once, showing "Reconnecting your session…". This was the likely cause of "Couldn’t get an answer right now" on Raj’s phone.
 - Answer card replies also pass through cbPlain (no ||spoiler|| / block characters). Test ~/t/t334.py (401 → retry → answer; thinking state has no dark fills).
+
+- **Pass 357 (Dec 12, 2026):** /api/place-media?gdiag=1 reports whether GOOGLE_PLACES_KEY is set on the live worker and, if so, Google’s HTTP status/reason for one test search (never the key; uses 1 of the 150 daily searches). First check after Raj ran Set Google Places Key.command: key not set on the worker.

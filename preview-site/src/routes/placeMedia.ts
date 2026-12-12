@@ -195,6 +195,15 @@ export async function handlePlaceMedia(req: Request, env: PlaceMediaEnv, url: UR
   const q = url.searchParams, name = String(q.get('n') || '').trim().slice(0, 120), city = String(q.get('c') || '').trim().slice(0, 80);
   const dish = String(q.get('dish') || '').trim().slice(0, 60);
   if (dish) return handleDish(req, env, dish, q.get('meta') === '1', fetchFn, ctx);
+  if (q.get('gdiag') === '1') {   // Pass 357: is the Google key set and accepted? Reports Google's status code and reason only, never the key. One search from the daily allowance.
+    const key = env.GOOGLE_PLACES_KEY || ''; if (!key) return json({ key: false }, 200, 0);
+    if (!(await gSpend(env, 'search'))) return json({ key: true, quota: 'used_up_or_no_counter' }, 200, 0);
+    try { const r = await (fetchFn || fetch)('https://places.googleapis.com/v1/places:searchText', { method: 'POST', signal: AbortSignal.timeout(6000),
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': key, 'x-goog-fieldmask': 'places.id,places.displayName' }, body: JSON.stringify({ textQuery: 'Mary Mac’s Tea Room, Atlanta', maxResultCount: 1 }) } as any);
+      const d: any = await r.json().catch(() => null);
+      return json({ key: true, http: r.status, reason: d && d.error ? String(d.error.status || '') + ' ' + String(d.error.message || '').slice(0, 200) : '', found: !!(d && d.places && d.places.length) }, 200, 0);
+    } catch (e) { return json({ key: true, error: String(e).slice(0, 120) }, 200, 0); }
+  }
   const lat = Number(q.get('lat')), lng = Number(q.get('lng')), near = q.get('near') === '1', meta = q.get('meta') === '1', food = q.get('food') === '1';
   if (toks(name).length === 0 || !isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return json({ error: 'bad_request' }, 400, 0);
   const f: FetchFn = fetchFn || ((u, i) => fetch(u, i));
