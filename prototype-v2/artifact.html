@@ -18870,6 +18870,17 @@ html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cb-menu[data-cb="market"] .cb-ro
 html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cb-menu[data-cb="market"] .cb-row > .cb-act span { display: inline !important; font-weight: 600; }
 html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cb-menu[data-cb="market"] .cb-row > .cb-act > span { position: static !important; width: auto !important; height: auto !important; overflow: visible !important; clip: auto !important; }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-food-convert.css */
+/* Pass 351 (Dec 12, 2026, Raj): Food & Nightlife screen. One search box (the feed's own), the filter button sits on its own
+   row, and an empty feed offers "Share a spot you love" / "Widen the radius". */
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cb-menu[data-cb="food"] .cb-row { justify-content: flex-end !important; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .dfd-empty .fx-ecta button.nf-ghost { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 9999px; border: 1px solid #CBD5E1 !important; background: #FFFFFF !important; color: #0F172A !important; font-size: var(--fs-body); }
+/* feed mode (no search box in the bar): the filter button joins the "Curated for …" row instead of taking a row of its own */
+html.sp-on body .sp:not(#_a):not(#_b) .sp-view:has(.cb-menu[data-cb="food"] .cb-row > .cb-grow) { position: relative; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cb-menu[data-cb="food"]:has(.cb-row > .cb-grow) { position: absolute !important; top: 52px; right: 12px; margin: 0 !important; padding: 0 !important; width: auto !important; z-index: 5; background: transparent !important; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cb-menu[data-cb="food"]:has(.cb-row > .cb-grow) .cb-row { margin: 0 !important; padding: 0 !important; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cb-menu[data-cb="food"] .cb-row > .cb-grow { display: none !important; }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -32901,7 +32912,7 @@ function spFoodView() {
     <header class="sp-fhead"><h1 class="sp-h1">Food &amp; Nightlife</h1><span class="fd-info"><button type="button" class="fd-info-b" data-fdinfo aria-label="About Food &amp; Nightlife picks and deals" aria-expanded="false" aria-describedby="fd-tip"><svg class="lucide" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button><span class="fd-tip" id="fd-tip" role="tooltip"><b>What’s coming</b>Personalized picks and partner discounts are on the way.<br><b>Today</b><b class="fd-tip-k">Deals &amp; Perks</b> shows verified student discounts.</span></span>${slLine(SLOC ? slWhere(slFar(c)) : c.key ? 'Curated for ' + where : 'Spots near ' + where)}</header>${slSlot()}${typeof hoFoodStrip === 'function' ? hoFoodStrip() : ''}
 
     ${(() => { const CB = cbParts('food', B.concat(B2)), act = (SP.fdp !== 'all' ? [[SP.fdp === 'food' ? 'Food' : 'Nightlife', 'data-spfdp="all"']] : []).concat(Object.keys(SP_FDX).filter(on).map(k => [SP_FDX[k], `data-spfd2="${k}"`]), SP.fpkPerks ? [] : CB.act);   // Pass 109: compact bar
-      return cbBar({ p: 'food', k: SP.fpkPerks ? '' : 'fq', pills: `<span class="sp-seg cb-seg" role="group" aria-label="Food or nightlife">${seg}</span>` + fpkPerksPill() + (SP.fpkPerks ? '' : CB.pills), panel: SP.fpkPerks ? '' : CB.panel, act, n: CB.n, menu: true, count: SP.fpkPerks ? null : total, wide: spWideCtl() }); })()}
+      return cbBar({ p: 'food', k: SP.fpkPerks || fFeed ? '' : 'fq',   /* Pass 351: the food feed has its own search; no second search box */ pills: `<span class="sp-seg cb-seg" role="group" aria-label="Food or nightlife">${seg}</span>` + fpkPerksPill() + (SP.fpkPerks ? '' : CB.pills), panel: SP.fpkPerks ? '' : CB.panel, act, n: CB.n, menu: true, count: SP.fpkPerks ? null : total, wide: spWideCtl() }); })()}
     ${SP.fpkPerks || fFeed ? '' : spCountLine(total, 'spot', active ? label : '', 'fd')}
     <div class="sp-scroll"><div class="sp-rows">${SP.fpkPerks ? '' : rpTopHtml(c)}${SP.fpkPerks ? fpkPerksView(c) : fFeed ? fnfView(c) : spSavedRail() + none + curated + nearH}${SP.fpkPerks || fFeed ? '' : !L.length && !near.length ? nfEmpty('food') || spEmpty(active ? 'No spots match these filters' : 'No spots yet', active ? 'Turn a filter off or reset to see everything.' : 'Pick a city in your profile to see curated picks.', 'fd') : ''}</div></div></div>`;
 }
@@ -33019,7 +33030,7 @@ function fnfBody() {
   const items = FNF.sort === 'rated' && typeof VEN !== 'undefined' ? FNF.items.slice().sort((a, b) => venScore(b) - venScore(a)) : FNF.items;   // Pass 284: unknown ratings keep their place at the end
   const grid = items.length ? `<ul class="dfd-grid" role="list">${items.map(it => `<li>${fnfCard(it)}</li>`).join('')}</ul>`
     : FNF.busy ? '' : (() => { const fil = !!(FNF.q || FNF.tags.length || FNF.src !== 'all');   // Pass 287: no dead-end "Show everything" when nothing is filtered
-      return `<div class="dfd-empty"><b>${FNF.err ? 'Couldn’t load Food &amp; Nightlife' : fil ? 'Nothing matches yet' : 'No spots posted here yet'}</b><p>${FNF.err ? 'Check your connection and try again.' : fil ? 'Try fewer filters, or a bigger radius.' : 'Picks show up as students share them. Try a bigger radius from the location chip above.'}</p>${FNF.err || fil ? `<button type="button" class="dfd-btn pri" data-fnfclear>${FNF.err ? 'Try again' : 'Show everything'}</button>` : ''}</div>`; })();
+      return `<div class="dfd-empty"><b>${FNF.err ? 'Couldn’t load Food &amp; Nightlife' : fil ? 'Nothing matches yet' : 'No spots posted here yet'}</b><p>${FNF.err ? 'Check your connection and try again.' : fil ? 'Try fewer filters, or a bigger radius.' : 'Picks show up as students share them. Try a bigger radius from the location chip above.'}</p>${FNF.err || fil ? `<button type="button" class="dfd-btn pri" data-fnfclear>${FNF.err ? 'Try again' : 'Show everything'}</button>` : `<div class="fx-ecta"><button type="button" class="sp-cta" data-fxnew="photo">Share a spot you love</button><button type="button" class="nf-ghost" data-slopen>Widen the radius</button></div>`}</div>`; })();   /* Pass 351: an empty food feed offers a next step */
   const more = FNF.next ? `<div class="dfd-more" id="fnf-more" aria-hidden="true">${FNF.busy ? '<span class="dfd-spin"></span>' : ''}</div>` : FNF.items.length ? '<p class="dfd-end">You’re all caught up.</p>' : '';
   return sh + (sh && FNF.items.length ? '<h3 class="dfd-h">More food &amp; nightlife near you</h3>' : '') + grid + more;
 }

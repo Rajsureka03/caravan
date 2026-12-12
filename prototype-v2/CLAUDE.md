@@ -803,3 +803,8 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - The sell button reads "+ Sell" on every screen size (phones showed a bare red "+").
 - Empty market (no listings at all): "No listings near you yet" + a "List an item" button (data-spmpost="sell") instead of "Show all". spEmpty(h, p, k, cta) takes an optional CTA; filtered-empty states keep "Show all".
 - redesign/99+166z-market-convert.css.
+
+## Pass 351 (Dec 12, 2026): Food & Nightlife conversion pass (screen 8 of 13)
+- One search box: in feed mode (fFeed) the compact bar has no search (the food feed keeps its own); the filter button floats onto the "Curated for …" row (CSS :has on .cb-grow) instead of taking a row.
+- Empty food feed: "Share a spot you love" (data-fxnew="photo") + "Widen the radius" (data-slopen); filtered/error states keep their buttons.
+- redesign/99+167z-food-convert.css.
