@@ -1315,3 +1315,9 @@ Raj chose: Food page › Videos tab (Feed › Food & comforts links to it) · di
 ## Pass 326 (2026-12-11) — compact job Quick Read
 - /api/job-brief prompt: one-line bullets ≤12 words; do ≤6, need ≤8, nice ≤4 (merge, never drop required quals/deadlines/authorization lines); short detail values. Cache key v2.
 - Quick Read UI: fact pills (role type + short stated details, cap 5 + more), summary, You’ll do, Must-haves, Eligibility & work authorization (adds "not stated in the posting" when nothing on it); nice-to-have, other details, apply steps and verbatim legal/visa notices folded into "More from the posting". Original posting one tap away. Test: 449px vs 980px original (desktop).
+
+## Pass 327 (2026-12-11) — Connect header + engagement-weighted Feed curation
+- Connect: .cwc-head has no background/border/shadow (matches the other sub-page headers).
+- Feed › For You · Mix: cards carry data-fxe/data-fxk (cat:*, fmt:*, src:*). Signals: save/comment/reply/share/follow/connect/open/play 3 · react/like/expand/topic pick 1.5 · 2.5s ≥60% in view 0.5 (once per card per session) · hide −3. Stored on device (caravan2.fxEng), 4-day half-life, tanh-capped.
+- A session opens in the default order; only explicit engagement (not dwell) starts re-ordering. Only cards fully below the fold move, within runs between section headings; every 4th re-ordered slot explores outside the top two topics.
+- Bar at the top of the list: "More of: …" + "Default order" (pause, persisted) + "Reset" (forget). Test: ~/t/t327.py (visible cards never move; reload = default order).

@@ -18352,6 +18352,19 @@ html body .jb3-qmore[open] > summary::before{ content:"–"; }
 html body .jb3-qmore .jb3-qs:not(#_a):not(#_b){ margin-top:10px; }
 html body .jb3-qr .jb3-qmeta:not(#_a){ margin:0; font-size:12px; }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-connect-head-feed-curation.css */
+/* Pass 327 (Dec 11, 2026, Raj): Connect header sits on the page like the other sub-pages (no white/glass slab);
+   Feed curation bar: one quiet line with two text buttons. */
+html body .cwc-page .cwc-head:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){ background:transparent !important; background-color:transparent !important; border:0 !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html body .fxe-bar:not(#_a){ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; margin:0 0 10px; padding:6px 2px; font-size:12.5px; color:#52525B; border-bottom:1px solid rgba(15,23,42,.07); }
+html body .fxe-bar b:not(#_a){ color:#18181B; font-weight:600; }
+html body .fxe-acts:not(#_a){ display:inline-flex; gap:4px; }
+html body .fxe-acts button:not(#_a):not(#_b){ all:unset; box-sizing:border-box; height:28px; padding:0 10px; border-radius:999px; font-family:inherit; font-size:12.5px; font-weight:600; color:#18181B; cursor:pointer; }
+html body .fxe-acts button:hover:not(#_a):not(#_b){ background:rgba(15,23,42,.06); }
+html body .fxe-acts button:focus-visible:not(#_a){ outline:2px solid #0B0B0D; outline-offset:2px; }
+html:not(.sp-light) body .fxe-bar:not(#_a){ color:#A1A1AA; border-bottom-color:rgba(255,255,255,.1); }
+html:not(.sp-light) body .fxe-bar b:not(#_a), html:not(.sp-light) body .fxe-acts button:not(#_a):not(#_b){ color:#F4F4F5; }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -39701,10 +39714,11 @@ function fxView() {
     <aside class="fx-rail" id="fx-rail" aria-label="Faces of Caravan">${fxRail()}</aside></div></div>`;
 }
 function fxListHtml() {
-  let L = fxList();
+  let L = fxList(); const fxeb = FX.tab === 'foryou' ? fxeBar() : '';   // Pass 327
+  setTimeout(() => { try { fxeMark(); if (FXE.session) fxeApply(); } catch (x) {} }, 0);
   const ffLink = FX.interest === 'food' ? `<button type="button" class="ff-golink" data-ffgo>${spSvg('play', 16)}<span><b>Food videos for you</b><small>New drops, budget deals and cultural spots on Food › Videos</small></span>${spSvg('arrow-right', 16)}</button>` : '';   // Pass 316
-  if (ffLink) { const rest = fxListHtml0(L); return ffLink + rest; }
-  return fxListHtml0(L);
+  if (ffLink) { const rest = fxListHtml0(L); return fxeb + ffLink + rest; }
+  return fxeb + fxListHtml0(L);
 }
 function fxListHtml0(L) {
   if (!L.length && FX.media !== 'all') return `<div class="sp-emptyst"><b>No ${FX.media === 'video' ? 'video' : 'photo'} posts here yet</b><p>${FX.media === 'video' ? 'Video posts show up here as soon as members share them.' : 'Try All, or share a photo moment.'}</p><button type="button" class="sp-link" data-fxmedia="all">Show all posts</button></div>`;
@@ -39736,6 +39750,106 @@ document.addEventListener('click', async e => {   // Pass 186: the author remove
   catch (x) { setTags(before); fxPaint(); toast('Couldn’t remove that tag. Try again.'); }
 }, true);
 function fxPaint() { const l = document.getElementById('fx-list'); if (l) { l.innerHTML = fxListHtml(); const s = document.getElementById('fx-strip'); if (s) s.innerHTML = fxStrip(); } else if (SP.tab === 'feed') spRefresh(); }
+// ===== Pass 327 (Dec 11, 2026, Raj): engagement-weighted Feed curation (For You · Mix) =====
+// A session starts in the default order. As the member engages, affinity builds per topic (cat:*), format (fmt:*) and source
+// (src:*), stored on this device with a 4-day half-life, and only cards BELOW the visible part of the list are re-ordered
+// (never the card being read, never across section headings). Every 5th re-ordered slot goes to a topic outside the top two
+// so the Feed stays varied (every 4th re-ordered slot). A slim bar says what's prioritized and offers "Default order" (pause) and "Reset" (forget).
+// Weights: save/comment/reply/share/follow/connect/open/play 3 · react/like/expand/topic pick 1.5 · 2.5s in view 0.5 · hide −3.
+const FXE_W = { hi: 3, mid: 1.5, dwell: 0.5, hide: -3 }, FXE_HALF = 4 * 864e5, FXE_KEY = 'fxEng';
+const FXE = { session: false, seen: {}, timer: 0, io: null, lastScroll: 0 };
+function fxeLoad() { const v = store.get(FXE_KEY, null) || {}, s = v.s && typeof v.s === 'object' ? v.s : {}, at = +v.at || Date.now(), f = Math.pow(0.5, Math.max(0, Date.now() - at) / FXE_HALF), o = {};
+  Object.keys(s).forEach(k => { const x = (+s[k] || 0) * f; if (Math.abs(x) >= 0.05) o[k] = Math.round(x * 100) / 100; }); return { s: o, off: !!v.off }; }
+function fxeSave(st) { store.set(FXE_KEY, { s: st.s, at: Date.now(), off: !!st.off }); }
+function fxeKeys(p, kind) {   // the attributes a card is scored on
+  const K = [];
+  if (kind === 'post') { (fxCats(p) || []).forEach(c => K.push('cat:' + c)); const m = fxMediaType(p); K.push('fmt:' + (m === 'video' ? 'video' : m === 'image' ? 'photo' : 'text')); if (p.kind === 'checkin') K.push('fmt:checkin'); }
+  else if (kind === 'yt') { K.push('fmt:' + (p.platform === 'instagram' ? 'photo' : 'video'), 'fmt:creator'); if (p.topic) K.push('cat:' + String(p.topic).toLowerCase().replace(/\s+/g, '-')); }
+  else if (kind === 'cu') K.push('cat:campus', 'fmt:event');
+  try { K.push('src:' + fxpSrc(p)); } catch (x) {}
+  return Array.from(new Set(K.filter(k => k.length > 4)));
+}
+function fxeTag(html, p, kind) {
+  if (!html || html.indexOf('<article') < 0) return html;
+  const id = kind === 'post' ? 'p:' + p.id : kind === 'yt' ? 'y:' + p.id : 'c:' + (p.id || p.title || '');
+  return html.replace('<article', `<article data-fxe="${esc(id)}" data-fxk="${esc(fxeKeys(p, kind).join(' '))}"`);
+}
+fxCard = (o => function (p, prev) { return fxeTag(o(p, prev), p, 'post'); })(fxCard);
+fxYtCard = (o => function (x) { return fxeTag(o(x), x, 'yt'); })(fxYtCard);
+fxCuCard = (o => function (x) { return fxeTag(o(x), x, 'cu'); })(fxCuCard);
+const FXE_LAB = k => { const [t, v] = k.split(':'); if (t === 'fmt') return ({ video: 'Videos', photo: 'Photos', text: 'Text posts', checkin: 'Check-ins', creator: 'Creator videos', event: 'Campus events' })[v] || v;
+  if (t === 'cat') { try { if (FX_TAGS[v]) return FX_TAGS[v]; } catch (x) {} return v.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()); } return ''; };
+function fxeTop(st, n) { return Object.keys(st.s).filter(k => !k.startsWith('src:') && st.s[k] > 0.6).sort((a, b) => st.s[b] - st.s[a]).slice(0, n || 3); }
+function fxeScore(keys, st) { let t = 0; keys.forEach(k => { const w = k.startsWith('cat:') ? 1 : k.startsWith('src:') ? 0.8 : 0.6; t += w * Math.tanh((st.s[k] || 0) / 4); }); return t; }
+function fxeBump(card, w) {
+  if (!card || !card.dataset.fxk) return; const st = fxeLoad();
+  card.dataset.fxk.split(' ').forEach(k => { st.s[k] = Math.max(-8, Math.min(12, (st.s[k] || 0) + w * (k.startsWith('src:') ? 0.7 : k.startsWith('fmt:') ? 0.5 : 1))); });
+  fxeSave(st); if (w >= FXE_W.mid || w < 0) FXE.session = true; fxeSchedule();   // dwell alone never starts re-ordering
+}
+function fxeBar() {   // transparency + reversibility, quiet until something is prioritized
+  const st = fxeLoad(), top = fxeTop(st, 3);
+  if (!top.length && !st.off) return '';
+  return `<div class="fxe-bar" id="fxe-bar" role="status">${st.off ? '<span>Default order</span>' : `<span>More of: <b>${top.map(k => esc(FXE_LAB(k))).filter(Boolean).join(', ')}</b></span>`}
+    <span class="fxe-acts"><button type="button" data-fxeoff aria-pressed="${st.off}">${st.off ? 'Curate again' : 'Default order'}</button><button type="button" data-fxereset>Reset</button></span></div>`;
+}
+function fxeSchedule() { clearTimeout(FXE.timer); FXE.timer = setTimeout(fxeApply, 1200); }
+function fxeApply(force) {   // re-order the cards below the fold, within each run between headings
+  const list = document.getElementById('fx-list'); if (!list) return;
+  if (!force && performance.now() - FXE.lastScroll < 400) { FXE.timer = setTimeout(() => fxeApply(force), 450); return; }
+  const st = fxeLoad(), bar = document.getElementById('fxe-bar'), nb = fxeBar();
+  if (bar) bar.outerHTML = nb || ''; else if (nb && FX.tab === 'foryou') list.insertAdjacentHTML('afterbegin', nb);
+  if (FX.tab !== 'foryou' || (fxpGet().s || 'mix') !== 'mix') return;
+  const kids = Array.from(list.children), fold = innerHeight + 80, top2 = fxeTop(st, 2).filter(k => k.startsWith('cat:'));
+  let run = [];
+  const flush = () => {
+    const mov = run.filter(el => el.getBoundingClientRect().top > fold); run = [];
+    if (mov.length < 3) return;
+    const anchor = mov[0].previousSibling, base = mov.slice().sort((a, b) => (+a.dataset.fxb || 0) - (+b.dataset.fxb || 0));
+    let order;
+    if (st.off || !FXE.session) order = base;   // a new session starts in the default order
+    else {
+      const sc = el => fxeScore((el.dataset.fxk || '').split(' ').filter(Boolean), st) - (+el.dataset.fxb || 0) * 0.002;
+      const ranked = base.slice().sort((a, b) => sc(b) - sc(a)), out = [];
+      const explore = ranked.filter(el => !top2.some(k => (el.dataset.fxk || '').split(' ').indexOf(k) >= 0));
+      while (ranked.length) {
+        let pick;
+        if ((out.length + 1) % 4 === 0 && explore.length) { pick = explore.shift(); ranked.splice(ranked.indexOf(pick), 1); }
+        else { pick = ranked.shift(); const i = explore.indexOf(pick); if (i >= 0) explore.splice(i, 1); }
+        out.push(pick);
+      }
+      order = out;
+    }
+    if (order.every((el, i) => el === mov[i])) return;
+    const frag = document.createDocumentFragment(); order.forEach(el => frag.appendChild(el));
+    if (anchor && anchor.parentNode === list) anchor.after(frag); else list.prepend(frag);
+  };
+  kids.forEach(el => { if (el.dataset && el.dataset.fxe) run.push(el); else flush(); }); flush();
+}
+function fxeMark() {   // remember baseline positions, start dwell tracking
+  const list = document.getElementById('fx-list'); if (!list) return; let i = 0;
+  list.querySelectorAll(':scope > [data-fxe]').forEach(el => { el.dataset.fxb = String(i++); });
+  if (!('IntersectionObserver' in window)) return;
+  if (!FXE.io) FXE.io = new IntersectionObserver(es => es.forEach(en => { const el = en.target, id = el.dataset.fxe;
+    if (en.isIntersecting && en.intersectionRatio >= 0.6) { if (FXE.seen[id]) return; el._fxeT = setTimeout(() => { if (FXE.seen[id]) return; FXE.seen[id] = 1; fxeBump(el, FXE_W.dwell); }, 2500); }
+    else clearTimeout(el._fxeT); }), { threshold: [0, 0.6] });
+  list.querySelectorAll(':scope > [data-fxe]').forEach(el => FXE.io.observe(el));
+}
+fxPaint = (o => function () { o(); try { fxeMark(); const st = fxeLoad(); if (FXE.session && !st.off) requestAnimationFrame(() => fxeApply(true)); else fxeApply(true); } catch (x) {} })(fxPaint);
+addEventListener('scroll', () => { FXE.lastScroll = performance.now(); }, { passive: true, capture: true });
+document.addEventListener('click', e => {   // engagement signals (capture: before the card's own handlers re-render it)
+  const t = e.target; if (!(t instanceof Element)) return;
+  const bar = t.closest('[data-fxeoff],[data-fxereset]');
+  if (bar) { e.preventDefault(); e.stopPropagation(); const st = fxeLoad();
+    if (bar.hasAttribute('data-fxereset')) { store.set(FXE_KEY, { s: {}, at: Date.now(), off: false }); FXE.session = false; toast('Feed curation reset. Back to the default order.'); }
+    else { st.off = !st.off; fxeSave(st); toast(st.off ? 'Showing the default order.' : 'Curating from what you engage with.'); }
+    fxeApply(true); return; }
+  const int = t.closest('[data-fxint]'); if (int && int.dataset.fxint && int.dataset.fxint !== 'all') { const st = fxeLoad(), k = 'cat:' + int.dataset.fxint; st.s[k] = Math.min(12, (st.s[k] || 0) + FXE_W.mid); fxeSave(st); FXE.session = true; }
+  const card = t.closest('#fx-list [data-fxe]'); if (!card) return;
+  const c = t.closest('[data-fxsave],[data-fxcm],[data-fxrep],[data-fxshare],[data-fxfollow],[data-fxconn],[data-fxgoto],[data-fxcugo],[data-fxyt],[data-fxig],[data-fxvplay],[data-fxrx],[data-fxlike],[data-fxpmore],[data-fxphide],a[href]');
+  if (!c) return;
+  const w = c.matches('[data-fxphide]') ? FXE_W.hide : c.matches('[data-fxrx],[data-fxlike],[data-fxpmore]') ? FXE_W.mid : FXE_W.hi;
+  fxeBump(card, w);
+}, true);
 function fxAvatar(p, cls) { return p.avatar ? `<img class="spf-av fx-avimg ${cls || ''}" src="${esc(p.avatar)}" alt="">` : `<span class="spf-av ${cls || ''} t${p.mine ? 'me' : spTone(p.who)}" aria-hidden="true">${esc(initials(p.who))}</span>`; }
 
 // live strip: people who checked in during the last 24 hours, newest first, one ring each
