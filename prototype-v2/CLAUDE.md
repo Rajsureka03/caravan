@@ -826,3 +826,5 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - **Pass 359 (Dec 12, 2026, Raj):** Ask Caravan AI suggestion chips send on one tap (requestSubmit on #sp-cmd); replaces Pass 104/107 fill-then-Go.
 
 - **Pass 360 (Dec 12, 2026) — Ask Caravan AI never depends on Claude credit:** the main agent (/api/caravan-agent/run, claudeStep) now falls back to Cloudflare Workers AI when Claude fails (credit/billing/outage) and skips Claude for 10 minutes after an account error (guide.ts claudeDown/markClaudeDown); a third Workers AI model (llama-4-scout) backs up the first two; the page retries a 5xx/429 from /api/guide once before showing an error.
+
+- **Pass 361 (Dec 12, 2026, Raj):** Ask Caravan AI no longer tells members results are "sample data in this prototype". Its instructions now say: mention only what tools returned; if empty, say none are on Caravan yet and offer a next step. On the live site find_people returns no built-in profiles (points to Connect), find_services drops sample providers, and the context no longer lists the built-in profiles.
