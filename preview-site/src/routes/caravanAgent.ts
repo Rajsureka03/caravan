@@ -16,11 +16,12 @@
  * Needs: secret ANTHROPIC_API_KEY (already set on the caravan Worker). Optional var AGENT_MODEL (default claude-opus-5-5).
  */
 import Anthropic from '@anthropic-ai/sdk';
+import { workersAiStep, claudeDown, markClaudeDown, claudeAccountError } from './guide';
 import { ACTION_TOOLS, GUEST_TOOLS, HttpError, LIMITS, READ_TOOLS, TOOL_NAMES, cleanId, cleanMessages, cleanPlatform, cleanRoute, cleanTools, sseFrame,
   type AgentEventName, type AgentEvents, type Block, type RunRequest, type ToolDef } from '../agent/contract';
 
 type R2 = { get(k: string): Promise<{ text(): Promise<string> } | null>; put(k: string, v: string): Promise<unknown> };
-export interface CaravanAgentEnv { SUPABASE_URL: string; SUPABASE_ANON_KEY: string; ANTHROPIC_API_KEY?: string; AGENT_MODEL?: string; SHARE_BUCKET?: R2 }
+export interface CaravanAgentEnv { SUPABASE_URL: string; SUPABASE_ANON_KEY: string; ANTHROPIC_API_KEY?: string; AGENT_MODEL?: string; SHARE_BUCKET?: R2; AI?: unknown }
 
 /** One model step. Injected in tests; the default streams from Claude. */
 export type StepFn = (a: { env: CaravanAgentEnv; system: string; context: string; tools: ToolDef[]; messages: RunRequest['messages']; signal: AbortSignal; onText: (t: string) => void })
@@ -104,7 +105,19 @@ async function limit(req: Request, env: CaravanAgentEnv, mem: Member | null, sto
 }
 
 // ---------------- the default model step: Claude, streamed ----------------
-export const claudeStep: StepFn = async ({ env, system, context, tools, messages, signal, onText }) => {
+// Pass 360 (Dec 12, 2026): Claude first; if Claude can't answer for the account (no credit, billing, outage) the same step
+// runs on Cloudflare Workers AI, so Ask Caravan AI keeps answering instead of failing.
+export const claudeStep: StepFn = async (a) => {
+  const { env, system, context, tools, messages, signal, onText } = a;
+  const wai = async () => { const r: any = await workersAiStep(env as any, system + '\n<app_context>\n' + context + '\n</app_context>', messages as any, tools as any);
+    const t = (r.content || []).filter((b: any) => b.type === 'text').map((b: any) => b.text || '').join(''); if (t) { try { onText(t); } catch {} }
+    return { content: r.content, stop_reason: r.stop_reason, model: 'workers-ai' }; };
+  if ((env as any).AI && (!env.ANTHROPIC_API_KEY || claudeDown())) return wai();
+  try { return await claudeOnly(a); }
+  catch (e) { if (signal && (signal as any).aborted) throw e; if (!(env as any).AI) throw e;
+    if (claudeAccountError(e)) markClaudeDown(); console.warn('caravan-agent: Claude unavailable, using Workers AI:', String((e as any)?.message || e).slice(0, 160)); return wai(); }
+};
+const claudeOnly: StepFn = async ({ env, system, context, tools, messages, signal, onText }) => {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY! });
   const model = env.AGENT_MODEL || 'claude-opus-5-5';
   const stream = client.beta.messages.stream({
@@ -129,7 +142,7 @@ export function finalReply(text: string): { reply: string; show: string[] } {
 
 // ---------------- the streamed run ----------------
 async function run(req: Request, env: CaravanAgentEnv, deps: Required<Deps>, url: URL): Promise<Response> {
-  if (!env.ANTHROPIC_API_KEY) throw new HttpError(503, 'not_configured');
+  if (!env.ANTHROPIC_API_KEY && !(env as any).AI) throw new HttpError(503, 'not_configured');
   const from = req.headers.get('origin');
   if (from) { let same = false; try { same = new URL(from).host === url.host; } catch { same = false; } if (!same) throw new HttpError(403, 'forbidden'); }
   const raw = await req.text(); if (raw.length > LIMITS.maxBody) throw new HttpError(413, 'too_large');
@@ -203,7 +216,7 @@ export async function handleCaravanAgent(req: Request, env: CaravanAgentEnv, url
   if (ctx) (req as unknown as { ctx: unknown }).ctx = ctx;
   const sub = url.pathname.replace(/^\/api\/caravan-agent\/?/, '');
   try {
-    if (sub === '' && req.method === 'GET') return json({ enabled: !!env.ANTHROPIC_API_KEY, version: 1, tools: { read: READ_TOOLS, action: ACTION_TOOLS } });
+    if (sub === '' && req.method === 'GET') return json({ enabled: !!(env.ANTHROPIC_API_KEY || (env as any).AI), version: 1, tools: { read: READ_TOOLS, action: ACTION_TOOLS } });
     if (sub === 'run' && req.method === 'POST') return await run(req, env, d, url);
     const mem = await member(req, env, d.fetch);
     if (!mem) throw new HttpError(401, 'not_signed_in');

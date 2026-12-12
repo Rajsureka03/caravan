@@ -46,7 +46,7 @@ const FORMAT: Anthropic.Beta.BetaJSONOutputFormat = { type: 'json_schema', schem
 // Nov 19, 2026: without ANTHROPIC_API_KEY the same agent runs on Cloudflare Workers AI (the AI binding the site already
 // has for voice), so members' requests are carried out in the app right away. Same system prompt, tool allow-list, caps
 // and limits; the page sees the same { content, stop_reason } shape (Anthropic-style text / tool_use blocks).
-const WAI_MODELS = ['@cf/zai-org/glm-5.3-flash', '@cf/qwen/qwen3.8-27b'];
+const WAI_MODELS = ['@cf/zai-org/glm-5.3-flash', '@cf/qwen/qwen3.8-27b', '@cf/meta/llama-4-scout-17b-16e-instruct'];   // Pass 360: a third backup
 type Blk = { type: string; text?: string; id?: string; name?: string; input?: unknown; tool_use_id?: string; content?: unknown };
 function toOpenAI(system: string, messages: Anthropic.Beta.BetaMessageParam[]) {
   const out: Record<string, unknown>[] = [{ role: 'system', content: system }];
@@ -65,7 +65,7 @@ function toOpenAI(system: string, messages: Anthropic.Beta.BetaMessageParam[]) {
   }
   return out;
 }
-async function workersAiStep(env: GuideEnv, system: string, messages: Anthropic.Beta.BetaMessageParam[], tools: Anthropic.Beta.BetaTool[]) {
+export async function workersAiStep(env: GuideEnv, system: string, messages: Anthropic.Beta.BetaMessageParam[], tools: Anthropic.Beta.BetaTool[]) {
   const ai = env.AI as AIRun;
   const input = { messages: toOpenAI(system + '\nWhen you no longer need a tool, answer with ONLY this JSON: {"reply": "<answer for the member>", "show": ["<ref>", ...]} ("show": up to 6 refs from tool results, or []).', messages),
     tools: tools.map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.input_schema } })), max_completion_tokens: 1500, temperature: 0.3 };
@@ -119,6 +119,12 @@ function cleanMessages(raw: unknown): Anthropic.Beta.BetaMessageParam[] {
   });
 }
 
+// Pass 360 (Dec 12, 2026): once Claude refuses for the account (no credit, billing, auth), skip it for 10 minutes so answers come straight from Workers AI
+let CLAUDE_DOWN_UNTIL = 0;
+export const claudeDown = () => Date.now() < CLAUDE_DOWN_UNTIL;
+export const markClaudeDown = () => { CLAUDE_DOWN_UNTIL = Date.now() + 10 * 60_000; };
+export const claudeAccountError = (e: unknown) => /credit balance|billing|purchase credits|permission|authentication|invalid x-api-key/i.test(String((e as any)?.message || '')) || [401, 403, 529].includes(Number((e as any)?.status));
+
 export async function handleGuide(req: Request, env: GuideEnv, url: URL): Promise<Response> {
   try {
     if (req.method === 'GET') return json({ enabled: !!(env.ANTHROPIC_API_KEY || env.AI), engine: env.ANTHROPIC_API_KEY ? 'claude' : env.AI ? 'workers-ai' : null });
@@ -133,7 +139,7 @@ export async function handleGuide(req: Request, env: GuideEnv, url: URL): Promis
     await limits(req, env);
     const context = String(body.context || '').slice(0, MAX_CONTEXT);
 
-    if (!env.ANTHROPIC_API_KEY) {   // no Claude key yet: Cloudflare Workers AI runs the same agent
+    if (!env.ANTHROPIC_API_KEY || claudeDown()) {   // no Claude key yet (Pass 360: or Claude failed for the account in the last 10 minutes): Cloudflare Workers AI runs the same agent
       const sys = SYSTEM + '\n<app_context>\n' + context + '\n</app_context>';
       return json(await workersAiStep(env, sys, messages, tools));
     }
@@ -151,7 +157,7 @@ export async function handleGuide(req: Request, env: GuideEnv, url: URL): Promis
     }); }
     catch (e) {   // Pass 358 (Dec 12, 2026): Claude unavailable for the account (credit balance, billing, overload): Workers AI answers instead
       const msg = String((e as any)?.message || ''), acct = /credit balance|billing|purchase credits|overloaded|permission|authentication/i.test(msg) || (e as any)?.status === 529;
-      if (env.AI && (acct || e instanceof Anthropic.APIError)) { console.warn('guide: Claude unavailable, using Workers AI:', msg.slice(0, 160)); const sys = SYSTEM + '\n<app_context>\n' + context + '\n</app_context>'; return json(await workersAiStep(env, sys, messages, tools)); }
+      if (env.AI && (acct || e instanceof Anthropic.APIError)) { if (acct) markClaudeDown(); console.warn('guide: Claude unavailable, using Workers AI:', msg.slice(0, 160)); const sys = SYSTEM + '\n<app_context>\n' + context + '\n</app_context>'; return json(await workersAiStep(env, sys, messages, tools)); }
       throw e;
     }
     return json({ content: r.content, stop_reason: r.stop_reason });

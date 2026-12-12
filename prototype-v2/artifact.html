@@ -29989,6 +29989,7 @@ async function cbRunServer(hist, tools) {
       const send = () => fetch('/api/guide', { method: 'POST', signal: CB.ctl.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ context: cbIntro(), messages, tools: defs }) });
       let r = await send();
       if (r.status === 401) { CB.status = 'Reconnecting your session…'; cbRender(); try { await cvFresh(true); } catch (x) {} r = await send(); CB.status = ''; }   // Pass 334: expired token → refresh, retry once
+      if (r.status >= 500 || r.status === 429) { await new Promise(z => setTimeout(z, 1200)); r = await send(); }   // Pass 360: one quiet retry before showing an error
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw { code: j.error === 'not_configured' ? 'not_configured' : r.status === 429 ? 'rate_limited' : 'server' };
       const content = Array.isArray(j.content) ? j.content : [];
