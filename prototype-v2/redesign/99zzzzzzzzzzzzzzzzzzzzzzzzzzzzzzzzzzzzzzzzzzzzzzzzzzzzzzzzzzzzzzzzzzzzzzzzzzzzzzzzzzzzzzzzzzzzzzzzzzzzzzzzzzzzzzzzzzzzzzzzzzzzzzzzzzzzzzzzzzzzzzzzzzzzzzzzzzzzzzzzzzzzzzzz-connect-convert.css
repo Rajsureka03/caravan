@@ -1,0 +1,5 @@
+/* Pass 352 (Dec 12, 2026, Raj): Connect screen. The unlabeled pen icon says "Message"; the profile nudge names exactly what's
+   missing; the empty directory reads as "you're early", not "nobody's here". */
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cwc-head .cwc-new { width: auto !important; min-width: 40px; height: 36px !important; padding: 0 14px !important; gap: 6px !important; display: inline-flex !important; align-items: center !important; border-radius: 9999px !important; }
+.sp .cwc-head .cwc-new .cwc-new-l { font-size: var(--fs-caption); font-weight: 600; }
+.sp .cwc-nudge b, .sp .cwc-empty b { font-weight: 600; }

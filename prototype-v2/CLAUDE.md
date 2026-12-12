@@ -808,3 +808,5 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - One search box: in feed mode (fFeed) the compact bar has no search (the food feed keeps its own); the filter button floats onto the "Curated for …" row (CSS :has on .cb-grow) instead of taking a row.
 - Empty food feed: "Share a spot you love" (data-fxnew="photo") + "Widen the radius" (data-slopen); filtered/error states keep their buttons.
 - redesign/99+167z-food-convert.css.
+
+- **Pass 352 (Dec 12, 2026) — Connect conversion:** the icon-only pen button now reads "Message"; the profile nudge names exactly which fields are missing ("Add your university and degree level…") with a "Finish profile" CTA; the empty directory says "You’re early here. Invite a classmate and you’ll see each other on Caravan." No quick-filter pills (Raj, Dec 2). CSS: redesign/99…(168z)-connect-convert.css.

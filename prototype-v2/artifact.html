@@ -18881,6 +18881,13 @@ html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cb-menu[data-cb="food"]:has(.cb-
 html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cb-menu[data-cb="food"]:has(.cb-row > .cb-grow) .cb-row { margin: 0 !important; padding: 0 !important; }
 html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cb-menu[data-cb="food"] .cb-row > .cb-grow { display: none !important; }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-connect-convert.css */
+/* Pass 352 (Dec 12, 2026, Raj): Connect screen. The unlabeled pen icon says "Message"; the profile nudge names exactly what's
+   missing; the empty directory reads as "you're early", not "nobody's here". */
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cwc-head .cwc-new { width: auto !important; min-width: 40px; height: 36px !important; padding: 0 14px !important; gap: 6px !important; display: inline-flex !important; align-items: center !important; border-radius: 9999px !important; }
+.sp .cwc-head .cwc-new .cwc-new-l { font-size: var(--fs-caption); font-weight: 600; }
+.sp .cwc-nudge b, .sp .cwc-empty b { font-weight: 600; }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -33732,11 +33739,12 @@ function cwPageStudents() {
   if (CW.rows == null) return `<div class="cwc-recs">${cwSkelC(3)}</div><div class="cwc-grid">${cwSkelC(6)}</div>`;
   const recs = cwReady() && !CW.pq && CW.pf === 'all' ? CW.rows.filter(r => r.st === 'none' && !r.hidden && cwRank(r) >= 1).sort((a, b) => cwRank(b) - cwRank(a)).slice(0, 3) : [];
   const L = cwPageList();
-  return `${!cwReady() ? `<p class="cwc-nudge">${spSvg(SPI.spark, 14)}<span>Complete your profile to get matches.</span><button type="button" class="cw-btn sm pri" data-cwfinish>Complete</button></p>` : ''}
+  const miss = cwMissing().map(x => x[1]), missTxt = miss.length > 2 ? miss.slice(0, 2).join(', ') + ' and ' + (miss.length - 2) + ' more' : miss.join(' and ');   // Pass 352: say exactly what's missing
+  return `${!cwReady() ? `<p class="cwc-nudge">${spSvg(SPI.spark, 14)}<span><b>See people from home first.</b> ${CW.me && miss.length ? 'Add your ' + esc(missTxt) + ' to get matched.' : 'Finish your profile to get matched.'}</span><button type="button" class="cw-btn sm pri" data-cwfinish>Finish profile</button></p>` : ''}
     ${recs.length ? `<section class="cwc-recs" aria-label="Recommended for you"><h2 class="cwc-h">Recommended for you</h2><div class="cwc-row">${recs.map(r => cwCardC(r, true)).join('')}</div></section>` : ''}
     <p class="sp-count cwc-count" aria-live="polite"><b class="num">${L.length}</b> ${L.length === 1 ? 'person' : 'people'}</p>
     ${L.length ? `<div class="cwc-grid">${L.map(r => cwCardC(r)).join('')}</div>` : (CW.pq || CW.pf !== 'all') ? `<p class="cwc-empty">No one matches these filters. <button type="button" class="cw-btn sm ghost" data-cwpreset>Reset filters</button></p>`
-      : `<p class="cwc-empty">No one from your circle is here yet. <button type="button" class="cw-btn sm pri" data-invsh="${navigator.share ? 'share' : 'mail'}">Invite a classmate</button></p>`}`;   // Pass 285: no "reset filters" when nothing is filtered
+      : `<p class="cwc-empty"><b>You’re early here.</b> Invite a classmate and you’ll see each other on Caravan. <button type="button" class="cw-btn sm pri" data-invsh="${navigator.share ? 'share' : 'mail'}">Invite a classmate</button></p>`}`;   // Pass 285: no "reset filters" when nothing is filtered
 }
 function cwPageGuide() {   // the former Student tab, as compact rows
   SP.stk = 'all'; const all = spStudentItems(), k = 'all', L = all.filter(x => k === 'all' || x.k === k);
@@ -33747,7 +33755,7 @@ function spConnectPage() {
   CW.pf = 'all';   // Dec 2, 2026: no quick-filter pills
   const t = 'students'; CW.ptab = 'students';   // Pass 90 (Raj): the Guide tab is gone; Connect is just the student directory
   if (t === 'students' && lvOn() && !CW.busy && (!CW.rows || Date.now() - CW.at > 60e3)) setTimeout(() => cwLoad(), 0);
-  return `<div class="sp-view cwc-page"><header class="cwc-head"><div><h1 class="sp-h1">Connect with people</h1><p class="cwc-sub">Find peers by country, campus, or major and send a connection request.</p></div><button type="button" class="cwc-new" data-ncmopen aria-label="New message" title="New message">${spSvg('square-pen', 20)}</button>
+  return `<div class="sp-view cwc-page"><header class="cwc-head"><div><h1 class="sp-h1">Connect with people</h1><p class="cwc-sub">Find peers by country, campus, or major and send a connection request.</p></div><button type="button" class="cwc-new" data-ncmopen aria-label="New message" title="New message">${spSvg('square-pen', 18)}<span class="cwc-new-l">Message</span></button>
 </header>
     ${t === 'students' ? `<div class="cwc-bar"><label class="cw-q cwc-q">${spSvg('search', 15)}<span class="sr">Search people</span><input type="search" id="cw-pq" value="${esc(CW.pq)}" placeholder="Search name, major, hometown" autocomplete="off"></label></div>` : ''}
     <div class="sp-scroll cwc-scroll"><div id="cwc-body">${t === 'students' ? cwPageStudents() : cwPageGuide()}</div></div></div>`;
