@@ -18844,6 +18844,21 @@ html.sp-on body .sp:not(#_a):not(#_b) .flang-bar select { font-size: var(--fs-ca
 .sp .fx-ecta .nf-ghost { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 9999px; border: 1px solid #CBD5E1; color: #0F172A; text-decoration: none; font-size: var(--fs-body); }
 html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .fx-ecta a.nf-ghost { color: #0F172A !important; background: #FFFFFF !important; border: 1px solid #CBD5E1 !important; -webkit-text-fill-color: #0F172A; }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-events-convert.css */
+/* Pass 348 (Dec 12, 2026, Raj): Events screen. One control row (location · This week · Filters · count) instead of three,
+   full event titles on cards (2 lines), the price tag no longer steals the title's width, no duplicate source line. */
+#ev3 .ev3f-row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+#ev3 .ev3f-row::-webkit-scrollbar { display: none; }
+#ev3 .ev3f-row > * { flex: 0 0 auto; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) #ev3 .ev3-loc { display: inline-flex !important; align-items: center !important; gap: 6px !important; height: 28px !important; padding: 0 12px !important; border-radius: 9999px !important; border: 1px solid #CBD5E1 !important; background: #FFFFFF !important; color: #0F172A !important; font-size: var(--fs-caption) !important; }
+#ev3 .ev3-loc b { font-weight: 600; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) #ev3 .ev3-wkp { height: 28px !important; margin: 0 !important; }
+#ev3 .ev3-wkrow { display: none !important; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) #ev3 .ev3-fc .fc-t { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal !important; text-overflow: clip !important; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) #ev3 .ev3-fc .fc-side { font-size: var(--fs-caption) !important; color: #64748B !important; max-width: 72px; text-align: right; white-space: normal !important; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) #ev3 .ev3-fc .fc-side .evpr-free, html.sp-on body .sp:not(#_a):not(#_b):not(#_c) #ev3 .ev3-fc .fc-side [class*="evpr-free"] { color: #047857 !important; font-weight: 600 !important; }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) #ev3 .ev3-fc .fc-side, html.sp-on body .sp:not(#_a):not(#_b):not(#_c) #ev3 .ev3-fc .fc-side * { white-space: normal !important; overflow-wrap: anywhere; line-height: var(--lh-caption) !important; } html.sp-on body .sp:not(#_a):not(#_b):not(#_c) #ev3 .ev3-fc .fc-side { flex: 0 0 64px !important; width: 64px !important; }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -39151,7 +39166,7 @@ function ev3Row(e, o) {   // Pass 158: Feed card shell (Pass 257: o.tag = why it
   return `<li>${fcCard({ el: 'button', tag: o.tag || '', cls: 'fc-row ev3-fc' + (on ? ' on' : '') + (o.kind ? ' ev3-k-' + o.kind : ''), attrs: `type="button" data-ev3sel="${esc(e.id)}" role="option" aria-selected="${on}"`,
     av: fcDate(e.start), title: esc(e.title), sub: esc(host), side: ev3PriceHtml(e),
     body: desc ? esc(evShort(e, 120)) : '',
-    pills: [{ t: esc((w.dd === 0 ? 'Today' : w.dd === 1 ? 'Tomorrow' : w.day) + ' · ' + w.time), k: 'evp evp-when' }, { t: f === 'in' ? esc(e.venue || e.school || 'In person') : esc(EV3_FMTN[f]), k: 'evp evp-where' }, { t: esc(ev3SrcName(e)), k: 'evp evp-host' }, r.k ? { t: esc(r.s || (r.k === 'need' ? 'Unfinished' : r.t)), k: 'st evp evp-reg' } : ''],
+    pills: [{ t: esc((w.dd === 0 ? 'Today' : w.dd === 1 ? 'Tomorrow' : w.day) + ' · ' + w.time), k: 'evp evp-when' }, { t: f === 'in' ? esc(e.venue || e.school || 'In person') : esc(EV3_FMTN[f]), k: 'evp evp-where' }, (host === ev3SrcName(e) ? '' : { t: esc(ev3SrcName(e)), k: 'evp evp-host' }), r.k ? { t: esc(r.s || (r.k === 'need' ? 'Unfinished' : r.t)), k: 'st evp evp-reg' } : ''],
     acts: '' })}${ev3Friends(e)}${o.qa || ''}</li>`;   // Pass 280: no fake "Details" button; the card itself opens the details
 }
 const ev3Filtered = () => !!(EV3.q || ['when', 'fmt', 'cat', 'src', 'cul', 'loc', 'price'].some(k => EV3[k] !== 'all') || SP.intl);
@@ -39436,12 +39451,12 @@ function ev3Pane() {
 // Pass 341 (Dec 11, 2026, Raj): EventsFilterBar. "Filters" opens a compact drawer (11px option chips with live counts,
 // 12px sort + count): When, Type, Access, In-person only, custom dates, Sort. Active picks show as removable chips with
 // Clear all; the address keeps them (?tab=events&when=…&cat=…), so a filtered view survives reloads and shares.
-function ev3FilterBar(n) {
+function ev3FilterBar(n, lead) {   // Pass 348: lead = location + This week, so the whole control strip is one row
   if (EV3.view !== 'discover') return '';
   const v = nfV('events'), base = ev3Base(true); NF.base = NF.base || {}; NF.base.events = base;
   const act = nfActChips('events'); if (v.sort !== 'rel') act.push(['Sort: ' + (NF_SORT.events.find(o => o[0] === v.sort) || ['', v.sort])[1], 'data-nfsort="rel"']);
   const on = nfSubOn('events').length + (v.sort !== 'rel' ? 1 : 0);
-  return `<div class="ev3f" role="group" aria-label="Event filters"><div class="ev3f-row"><button type="button" class="ev3f-tog" data-nfopen aria-expanded="${!!v.open}" aria-controls="nf-subs-events">${spSvg('list-filter', 13)}Filters${on ? ` <span class="nf-badge num">${on}</span>` : ''}</button><span class="ev3f-n num" aria-live="polite">${n.toLocaleString('en-US')} event${n === 1 ? '' : 's'}</span></div>
+  return `<div class="ev3f" role="group" aria-label="Event filters"><div class="ev3f-row">${lead || ''}<button type="button" class="ev3f-tog" data-nfopen aria-expanded="${!!v.open}" aria-controls="nf-subs-events">${spSvg('list-filter', 13)}Filters${on ? ` <span class="nf-badge num">${on}</span>` : ''}</button><span class="ev3f-n num" aria-live="polite">${n.toLocaleString('en-US')} event${n === 1 ? '' : 's'}</span></div>
     ${act.length ? `<div class="cb-active" role="group" aria-label="Active filters">${act.map(a => `<button type="button" class="cb-chip" ${a[1]} aria-label="Remove ${esc(a[0])} filter">${esc(a[0])}<span aria-hidden="true">×</span></button>`).join('')}<button type="button" class="cb-chip cb-clear" data-nfclear>Clear all</button></div>` : ''}
     <div class="nf-subs ev3f-panel" id="nf-subs-events"${v.open ? '' : ' hidden'}>${nfPanel('events', base)}</div></div>`;
 }
@@ -39452,13 +39467,13 @@ function spEventsView3() {
   return `<div class="sp-view jb3 ev3" id="ev3">
     <header class="jb3-bar">
       <h1 class="jb3-title">Events Near You <span class="mono"><span data-ev3count>${!L.length && eventsPending() ? '…' : L.length.toLocaleString('en-US')}</span> ${EV3.view === 'mine' ? 'REGISTERED' : 'UPCOMING'}</span></h1>
-      <div class="ev3-find" role="search"><label class="ev3-qs"><span class="sr">Search events</span>${spSvg('search', 15)}<input id="ev3-q" type="search" value="${esc(EV3.q)}" placeholder="Search events" autocomplete="off"><button type="button" class="ev3-near" data-slopen aria-label="Change location: ${esc(((typeof area === 'function' && area()) || {}).n || 'near you')}">${spSvg('map-pin', 13)}${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}</button></label>
+      <div class="ev3-find" role="search"><label class="ev3-qs"><span class="sr">Search events</span>${spSvg('search', 15)}<input id="ev3-q" type="search" value="${esc(EV3.q)}" placeholder="Search events" autocomplete="off"></label>
         <button type="button" class="ev3-ib" data-ev3mode="${EV3.lay === 'cal' && EV3.view === 'discover' ? 'feed' : 'cal'}" aria-pressed="${EV3.lay === 'cal' && EV3.view === 'discover'}" aria-label="Calendar view" title="Calendar view">${spSvg('calendar', 18)}</button>
         <button type="button" class="ev3-plus" data-spmpost="newev" aria-label="Start a hangout or post an event" title="Start a hangout or post an event">${spSvg(SPI.plus, 18)}</button>${ev3SyncChip()}</div><div id="sl-slot" class="ev3-slslot"></div>
       ${EV3.lay === 'cal' && EV3.view === 'discover' ? `<div class="jb3-fx ev3-calf">${sel('when', EV3_WHEN, 'Date')}${sel('fmt', EV3_FMT, 'Format')}${sel('cat', EV3_CAT, 'Category')}${sel('src', EV3_SRC, 'Source')}${sel('cul', EV3_CUL, 'Culture')}${sel('loc', EV3_LOC, 'Location')}
         <label class="jb3-tog"><input type="checkbox" data-ev3intl${SP.intl ? ' checked' : ''}><span>International &amp; H-1B</span></label></div>`
       : `<div class="ev3-chips" role="group" aria-label="Show">${[['foryou', 'For you'], ['mine', 'Registered' + (mineN ? ' ' + mineN : '')]].concat(EV3_CHIPS.filter(c => c[0] !== 'foryou')).map(c => { const on = c[0] === 'mine' ? EV3.view === 'mine' : EV3.view === 'discover' && EV3.chip === c[0]; return `<button type="button" class="ev3-chip" data-ev3chip="${c[0]}" aria-pressed="${on}">${esc(c[1])}</button>`; }).join('')}</div>
-      ${EV3.view === 'discover' ? `<div class="ev3-wkrow"><button type="button" class="ev3-wkp" data-ev3strip aria-expanded="${EV3.strip}">${spSvg('calendar', 12)}This week${spSvg('chevron-down', 12)}</button></div>${EV3.strip ? ev3Strip() : ''}${ev3FilterBar(L.length)}` : ''}`}
+      ${EV3.view === 'discover' ? `${ev3FilterBar(L.length, `<button type="button" class="jb3-loc ev3-loc" data-slopen aria-haspopup="dialog" aria-controls="sl-tool" aria-label="Location: ${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}. Change location">${spSvg('map-pin', 14)}<b>${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}</b></button><button type="button" class="ev3-wkp" data-ev3strip aria-expanded="${EV3.strip}">${spSvg('calendar', 12)}This week${spSvg('chevron-down', 12)}</button>`)}${EV3.strip ? ev3Strip() : ''}` : ''}`}
     </header>
     <div class="jb3-split"><div class="jb3-list" id="ev3-list" role="listbox" aria-label="Events">${ev3ListHtml()}</div>
       <section class="jb3-pane" id="ev3-pane" aria-labelledby="ev3-h">${ev3Pane()}</section></div></div>`;   // Pass 222: no "Post it on Caravan" link at the bottom of Events (the header's "Post an event" stays)

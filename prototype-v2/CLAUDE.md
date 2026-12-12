@@ -787,3 +787,8 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - Language picker restyled as a compact pill.
 - Empty feed always offers a next step: "Share a moment" (data-fxnew) + "See events near you".
 - redesign/99+163z-feed-convert.css.
+
+## Pass 348 (Dec 12, 2026): Events conversion pass (screen 5 of 13)
+- One control row under the chips: location pill (data-slopen, out of the search box) · This week · Filters · count (ev3FilterBar(n, lead)); the separate "This week" row is gone.
+- Event cards: full titles (2-line clamp, no "…" after 20 characters), the price tag is a small 64px caption that wraps instead of squeezing the title, and the source pill is dropped when it repeats the host line.
+- redesign/99+164z-events-convert.css.
