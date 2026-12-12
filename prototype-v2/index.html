@@ -18893,6 +18893,20 @@ html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cwc-head .cwc-new { width: auto 
 .sp .cwc-head .cwc-new .cwc-new-l { font-size: var(--fs-caption); font-weight: 600; }
 .sp .cwc-nudge b, .sp .cwc-empty b { font-weight: 600; }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-messages-convert.css */
+/* Pass 353 (Dec 12, 2026, Raj): Messages screen. It's a page, so no close X; the header is one row on phones;
+   an empty inbox gets one clear action ("Find someone to message") instead of a dead list. */
+html.sp-on .sp-inbox:not(#_a):not(#_b) #mdock .mdw-x { display: none !important; }
+html.sp-on .sp-inbox:not(#_a):not(#_b) #mdock .mdw-pick-h { padding-right: 20px !important; align-items: flex-start !important; }
+html.sp-on .sp-inbox:not(#_a):not(#_b) #mdock .mdw-pick-h p { margin: 4px 0 0; }
+html.sp-on .sp-inbox:not(#_a):not(#_b):not(#_c) #mdock .mdw-go { margin-top: 12px !important; height: 40px !important; padding: 0 18px !important; border-radius: 9999px !important; display: inline-flex !important; align-items: center; font-size: var(--fs-meta) !important; font-weight: 600 !important; }
+@media (max-width: 767px) {
+  html.sp-on .sp-inbox-h:not(#_a):not(#_b) { display: grid !important; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; row-gap: 2px; }
+  html.sp-on .sp-inbox-h:not(#_a):not(#_b) .sp-h1 { grid-column: 1; grid-row: 1; margin: 0 !important; }
+  html.sp-on .sp-inbox-h:not(#_a):not(#_b) .sp-fcity { grid-column: 1 / -1; grid-row: 2; margin: 0 !important; }
+  html.sp-on .sp-inbox-h:not(#_a):not(#_b):not(#_c) .sp-newmsg { grid-column: 2; grid-row: 1; margin: 0 !important; height: 40px !important; padding: 0 16px !important; border-radius: 9999px !important; }
+}
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -22647,7 +22661,7 @@ addEventListener('resize', mobExitCheck); addEventListener('hashchange', mobExit
 // Caravan panel shows up here and vice versa. Messages runs it through cbAsk with CB.sink = 'msg' (cbRender/cbLive/cbSave
 // redirect to mcRender/mcLive/mcSync while it works).
 const MC_BOT = 'Ask Caravan';
-const MC_HELLO = 'Hi! I’m Ask Caravan, your assistant. Ask me anything, or tell me what to do: find events this weekend, message a friend, apply to a job, list something for sale. I’ll do it and tell you what I did.';
+const MC_HELLO = 'Hi! I’m Ask Caravan AI, your assistant. Ask me anything, or tell me what to do: find events this weekend, message a friend, apply to a job, list something for sale. I’ll do it and tell you what I did.';
 if (S.threads.Caravan && !PEOPLE.some(p => p.n === 'Caravan')) { delete S.threads.Caravan; delete S.seen.Caravan; }   // the earlier separate "Caravan" thread
 const mcGuide = () => (((S.cb && S.cb.guide) || (store.get('cb', {}) || {}).guide) || []).slice(-20);   // no cbLoad here: CB isn't defined yet at load time
 function mcMirror() {   // Ask Caravan's history -> the pinned conversation
@@ -22742,10 +22756,12 @@ function mdwDrawer() {
 function mdwEmpty(names) {
   const x = `<button type="button" class="ib msg-x mdw-x" data-mdwclose aria-label="Close messages"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>`;
   const P = MDW.pick || { tab: 'all', html: '', n: 0 }, ppl = P.tab === 'online';
-  const h = ppl ? 'Pick someone to message' : names.length ? 'Pick a conversation' : 'Your inbox is empty';
-  const sub = ppl ? 'Everyone here, online first. Tap a person to start a chat.' : names.length ? 'Open a chat below, or say hi to someone who’s online now.' : 'Say hi to someone who’s online now to start your first conversation.';
+  const real = names.filter(x => x !== MC_BOT).length;   // Pass 353: the assistant thread alone doesn't count as an inbox
+  const h = ppl ? 'Pick someone to message' : real ? 'Pick a conversation' : 'Start your first conversation';
+  const sub = ppl ? 'Everyone here, online first. Tap a person to start a chat.' : real ? 'Open a chat below, or say hi to someone who’s online now.' : 'Say hi to someone from home or your campus. Messages translate into their language automatically.';
+  const go = !ppl && !real ? `<button type="button" class="sp-cta mdw-go" data-mtab="online">Find someone to message</button>` : '';
   return `<aside class="mpanel mdw-empty mdw-pick" aria-label="${ppl ? 'People' : 'Conversations'}">${x}<div class="mdw-pick-h"><span class="mdw-empty-ic" aria-hidden="true"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg></span>
-    <div><h3>${h}</h3><p>${sub}</p></div></div>
+    <div><h3>${h}</h3><p>${sub}</p>${go}</div></div>
     <div class="mdw-pick-tools"><label class="msearch"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span class="sr">Search messages</span><input type="search" data-msgq value="${esc(S.msgQ || '')}" placeholder="Search by name, country or language" autocomplete="off"></label>
       <div class="seg mtabs" role="tablist" aria-label="Messages view">${[['all', 'Chats'], ['online', 'People']].map(t => `<button type="button" role="tab" data-mtab="${t[0]}" aria-selected="${P.tab === t[0]}">${t[1]}</button>`).join('')}</div></div>
     <div class="mscroll mdw-picklist">${P.html}</div></aside>`;
@@ -22844,7 +22860,7 @@ function msgHome(names, act) {   // the open sidebar: Online now / All messages
   const threads = names.map(nm => { const T = S.threads[nm], last = T[T.length - 1], un = last && last.f === 'them' && (S.seen[nm] || 0) < T.length, p = ppl.find(x => x.n === nm.replace(/^Seller: /, ''));
     const uc = un ? Math.max(1, T.length - (S.seen[nm] || 0)) : 0;
     const sw = nm !== MC_BOT;   // Pass 182: swipe left for Report / Block
-    return `<li${sw ? ' class="msw" data-psw-skip' : ''} data-q="${esc((nm + ' ' + (p ? (ORIGINS[p.o] || {}).n + ' ' + p.langs.join(' ') : '')).toLowerCase())}"><button type="button" data-thread="${esc(nm)}"${nm === act ? ' aria-current="true"' : ''}${un ? ' class="is-unread"' : ''}>${nm === MC_BOT ? mcAvatar() : gAv(nm)}<span class="pl"><b>${esc(nm)}</b><small>${esc(last ? (last.f === 'me' ? 'You: ' : '') + last.t : 'New conversation')}</small></span>${last && last.at ? `<time class="mt-at">${esc(last.at)}</time>` : ''}${un ? `<span class="g-dot" role="img" aria-label="${uc} unread"></span>` : ''}</button>${sw ? `<div class="msw-acts" aria-label="Actions for ${esc(nm)}"><button type="button" class="msw-rep" data-swrep="${esc(nm)}" tabindex="-1">${spSvg('flag', 18)}<span>Report</span></button><button type="button" class="msw-blk" data-swblk="${esc(nm)}" tabindex="-1">${spSvg('ban', 18)}<span>Block</span></button></div>` : ''}</li>`; }).join('');
+    return `<li${sw ? ' class="msw" data-psw-skip' : ''} data-q="${esc((nm + ' ' + (p ? (ORIGINS[p.o] || {}).n + ' ' + p.langs.join(' ') : '')).toLowerCase())}"><button type="button" data-thread="${esc(nm)}"${nm === act ? ' aria-current="true"' : ''}${un ? ' class="is-unread"' : ''}>${nm === MC_BOT ? mcAvatar() : gAv(nm)}<span class="pl"><b>${esc(nm === MC_BOT ? 'Ask Caravan AI' : nm)}</b><small>${esc(last ? (last.f === 'me' ? 'You: ' : '') + last.t : 'New conversation')}</small></span>${last && last.at ? `<time class="mt-at">${esc(last.at)}</time>` : ''}${un ? `<span class="g-dot" role="img" aria-label="${uc} unread"></span>` : ''}</button>${sw ? `<div class="msw-acts" aria-label="Actions for ${esc(nm)}"><button type="button" class="msw-rep" data-swrep="${esc(nm)}" tabindex="-1">${spSvg('flag', 18)}<span>Report</span></button><button type="button" class="msw-blk" data-swblk="${esc(nm)}" tabindex="-1">${spSvg('ban', 18)}<span>Block</span></button></div>` : ''}</li>`; }).join('');
   return `<aside class="mpanel mhome" aria-label="Messages">
     <div class="mh"><h2 tabindex="-1">Messages</h2><button type="button" class="btn small ghost mclose" data-msgtoggle aria-expanded="true" aria-label="Close messages"><svg class="lucide mclose-x" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="mclose-t">Close</span></button></div>
     <div class="mtop">
@@ -33251,8 +33267,8 @@ function spProfileView() {   // the earlier profile page (edit details, language
 function spMessagesView() {   // desktop: list + thread side by side; phones: the list, then the thread full screen
   const n = S.panelThread && S.threads[S.openThread] ? S.openThread : null;
   const box = mdwDrawer().replace(/class="mdock open mdw-on( mdw-fresh)?/, 'class="mdock open mdw-on mdw-page').replace('role="dialog" aria-modal="true" aria-label="Messages"', 'aria-label="Conversations"');
-  const st = !lvOn() ? (SITE() ? 'Sign in to message your Caravan friends' : 'Messages are kept on this device in the preview') : LV.err ? LV.err : LV.ok ? 'Live · synced with your Caravan friends' : 'Connecting…';
-  return `<div class="sp-view sp-inbox${n ? ' in-thread' : ''}"><header class="sp-fhead sp-inbox-h"><h1 class="sp-h1">Messages</h1><p class="sp-fcity"><span class="lv-dot${lvOn() && LV.ok && !LV.err ? ' on' : ''}" aria-hidden="true"></span><span>${esc(st)}</span></p>
+  const st = !lvOn() ? (SITE() ? 'Sign in to message your Caravan friends' : 'Messages are kept on this device in the preview') : LV.err ? LV.err : LV.ok ? 'Live · synced with your Caravan friends' : '';   // Pass 353: no endless 'Connecting…'
+  return `<div class="sp-view sp-inbox${n ? ' in-thread' : ''}"><header class="sp-fhead sp-inbox-h"><h1 class="sp-h1">Messages</h1><p class="sp-fcity"${st ? '' : ' hidden'}><span class="lv-dot${lvOn() && LV.ok && !LV.err ? ' on' : ''}" aria-hidden="true"></span><span>${esc(st)}</span></p>
       <button type="button" class="sp-cta sp-newmsg" data-lvnew>${spSvg(SPI.plus, 15)}New message</button></header>
     <div class="sp-inbox-pane">${box}</div></div>`;
 }

@@ -1,0 +1,12 @@
+/* Pass 353 (Dec 12, 2026, Raj): Messages screen. It's a page, so no close X; the header is one row on phones;
+   an empty inbox gets one clear action ("Find someone to message") instead of a dead list. */
+html.sp-on .sp-inbox:not(#_a):not(#_b) #mdock .mdw-x { display: none !important; }
+html.sp-on .sp-inbox:not(#_a):not(#_b) #mdock .mdw-pick-h { padding-right: 20px !important; align-items: flex-start !important; }
+html.sp-on .sp-inbox:not(#_a):not(#_b) #mdock .mdw-pick-h p { margin: 4px 0 0; }
+html.sp-on .sp-inbox:not(#_a):not(#_b):not(#_c) #mdock .mdw-go { margin-top: 12px !important; height: 40px !important; padding: 0 18px !important; border-radius: 9999px !important; display: inline-flex !important; align-items: center; font-size: var(--fs-meta) !important; font-weight: 600 !important; }
+@media (max-width: 767px) {
+  html.sp-on .sp-inbox-h:not(#_a):not(#_b) { display: grid !important; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; row-gap: 2px; }
+  html.sp-on .sp-inbox-h:not(#_a):not(#_b) .sp-h1 { grid-column: 1; grid-row: 1; margin: 0 !important; }
+  html.sp-on .sp-inbox-h:not(#_a):not(#_b) .sp-fcity { grid-column: 1 / -1; grid-row: 2; margin: 0 !important; }
+  html.sp-on .sp-inbox-h:not(#_a):not(#_b):not(#_c) .sp-newmsg { grid-column: 2; grid-row: 1; margin: 0 !important; height: 40px !important; padding: 0 16px !important; border-radius: 9999px !important; }
+}
