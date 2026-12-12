@@ -15810,11 +15810,218 @@ document.addEventListener('click', e => {
   else if (t.hasAttribute('data-slreset')) { SLT.gseq++; SLT.rseq++; const i = SLT.node && SLT.node.querySelector('#sl-q'); if (i) i.value = ''; slSug([], ''); slSet(null); slMsg('Back to ' + slSavedName() + '.'); if (!SLT.open) toast('Back to ' + slSavedName() + '.'); }
 }, true);
 
+// ===== Pass 369 (Dec 12, 2026, Raj): "Tell Caravan what you're looking for" on Events, Jobs and Food =====
+// Each of the three pages starts with no prepopulated results. The member types a request in plain words; a deterministic
+// parser (afParse) turns it into filters, asks at most a couple of short follow-up questions (afQs), and then the page shows
+// ONLY items that pass every filter. A filter test returns true / false / null; null means the record doesn't carry that
+// field (e.g. job pay, a spot's distance), and the item is left out as "missing details" rather than guessed. Past events,
+// events without a time or a place, and Market-style "for sale" posts are left out too. When nothing matches, the page names
+// the filter that ruled everything out and offers to remove it. The member's own lists (Registered, Applied, Saved) are
+// never gated. The request is kept per page on this device (store "af") so coming back shows the same results.
+const AF_PAGES = { events: 'events', jobs: 'roles', food: 'spots' };
+const AF = (() => { const s = store.get('af', {}); return { events: s.events || null, jobs: s.jobs || null, food: s.food || null, draft: {} }; })();
+const afSave = () => { try { store.set('af', { events: AF.events, jobs: AF.jobs, food: AF.food }); } catch (x) {} };
+const afOn = p => !!(AF[p] && AF[p].done);
+const AF_STOP = new Set(('a an the and or but for with without to of in on at by from into near around about over under me my i im i\'m we us our you your it its this that these those there here some any all ' +
+  'show find get give want wanna need looking look search see browse list please can could would like love interested something stuff things thing kind kinds sort type types ' +
+  'event events thing happening happenings activity activities job jobs role roles position positions opening openings opportunity opportunities work working gig gigs ' +
+  'place places spot spots restaurant restaurants food foods eat eating drink drinks good great best fun cool nice interesting new really very more most just also only ' +
+  'student students college university campus school people friends someone anyone else what where when which who how is are be am was were do does did go going have has ' +
+  'time times day days week weeks month months year years today tonight tomorrow weekend morning afternoon evening night nights late open area local nearby close ' +
+  'pay paying pays paid wage wages salary hiring hire hires employer employers company companies than less more least within miles mile minutes min max maximum minimum around somewhere anything everything ones one').split(' '));
+const AF_MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const AF_DOW = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+const AF_STATES = { alabama: 'AL', alaska: 'AK', arizona: 'AZ', arkansas: 'AR', california: 'CA', colorado: 'CO', connecticut: 'CT', delaware: 'DE', florida: 'FL', georgia: 'GA', hawaii: 'HI', idaho: 'ID', illinois: 'IL', indiana: 'IN', iowa: 'IA', kansas: 'KS', kentucky: 'KY', louisiana: 'LA', maine: 'ME', maryland: 'MD', massachusetts: 'MA', michigan: 'MI', minnesota: 'MN', mississippi: 'MS', missouri: 'MO', montana: 'MT', nebraska: 'NE', nevada: 'NV', 'new hampshire': 'NH', 'new jersey': 'NJ', 'new mexico': 'NM', 'new york': 'NY', 'north carolina': 'NC', 'north dakota': 'ND', ohio: 'OH', oklahoma: 'OK', oregon: 'OR', pennsylvania: 'PA', 'rhode island': 'RI', 'south carolina': 'SC', 'south dakota': 'SD', tennessee: 'TN', texas: 'TX', utah: 'UT', vermont: 'VT', virginia: 'VA', washington: 'WA', 'west virginia': 'WV', wisconsin: 'WI', wyoming: 'WY' };
+const afYmd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const afStem = w => w.length > 5 ? w.replace(/(ing|ers|er|es|s)$/, '') : w.length > 4 ? w.replace(/s$/, '') : w;
+function afParse(p, raw) {   // -> [{ k, v, label }]
+  let t = ' ' + String(raw || '').toLowerCase().replace(/[’']/g, '\'').replace(/[^a-z0-9$\/.\-' ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const F = [], add = (k, v, label) => { if (!F.some(f => f.k === k && f.v === v)) F.push({ k, v, label }); };
+  const cut = re => { const m = t.match(re); if (m) t = t.replace(new RegExp(re.source, 'g'), ' '); return m; };   // every mention, so "h1b sponsors" leaves no stray keyword
+  let m;
+  // distance + format (all pages)
+  if ((m = cut(/\b(?:within|under|less than|up to)\s+(\d{1,3}(?:\.\d)?)\s*(?:mi|mile|miles)\b/)) || (m = cut(/\b(\d{1,3}(?:\.\d)?)\s*(?:mi|mile|miles)\b/))) add('near', String(+m[1]), 'Within ' + +m[1] + ' mi');
+  else if (cut(/\bwalking distance\b|\bwalkable\b|\bwalk to\b/)) add('near', '0.6', 'Walking distance');
+  else if (cut(/\bnear (?:me|campus|by)\b|\bnearby\b|\bclose by\b|\bclose to (?:me|campus)\b/)) add('near', '5', 'Within 5 mi');
+  if (p === 'events') {
+    if (cut(/\b(online|virtual|zoom|remote)\b/)) add('fmt', 'virtual', 'Online');
+    else if (cut(/\bin[- ]person\b/)) add('fmt', 'in', 'In person');
+    if (cut(/\btonight\b/)) { add('when', 'today', 'Today'); add('tod', 'evening', 'Evening'); }
+    else if (cut(/\btoday\b/)) add('when', 'today', 'Today');
+    else if (cut(/\btomorrow\b/)) add('when', 'tomorrow', 'Tomorrow');
+    else if (cut(/\b(?:this )?weekend\b/)) add('when', 'weekend', 'This weekend');
+    else if (cut(/\bnext week\b/)) add('when', 'nextweek', 'Next week');
+    else if (cut(/\b(?:this week|next 7 days|next seven days|coming week|over the next week)\b/)) add('when', 'week', 'Next 7 days');
+    else if (cut(/\b(?:this month|next 30 days|next month)\b/)) add('when', 'month', 'Next 30 days');
+    else if ((m = cut(new RegExp('\\b(?:on |this |next )?(' + AF_DOW.join('|') + ')\\b')))) { const d = new Date(), w = AF_DOW.indexOf(m[1]); d.setDate(d.getDate() + ((w - d.getDay() + 7) % 7)); add('when', afYmd(d), m[1][0].toUpperCase() + m[1].slice(1) + ' ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })); }
+    else if ((m = cut(new RegExp('\\b(' + AF_MON.join('|') + ')[a-z]*\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b'))) || (m = cut(/\b(\d{1,2})\/(\d{1,2})\b/))) {
+      const mo = isNaN(+m[1]) ? AF_MON.indexOf(m[1]) : +m[1] - 1, da = +m[2], now = new Date(); let d = new Date(now.getFullYear(), mo, da); if (d < new Date(now.getFullYear(), now.getMonth(), now.getDate())) d = new Date(now.getFullYear() + 1, mo, da);
+      if (mo >= 0 && mo < 12 && da >= 1 && da <= 31) add('when', afYmd(d), d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })); }
+    if (cut(/\bmornings?\b/)) add('tod', 'morning', 'Morning'); else if (cut(/\bafternoons?\b/)) add('tod', 'afternoon', 'Afternoon'); else if (cut(/\b(evenings?|nights?|after work|after class)\b/)) add('tod', 'evening', 'Evening');
+    if ((m = cut(/\b(?:under|less than|below|max(?:imum)?|up to|no more than)\s*\$\s?(\d{1,4})\b/))) add('maxp', m[1], 'Under $' + m[1]);
+    else if (cut(/\bfree\b(?! food| pizza| snacks)/)) add('free', '1', 'Free');
+    if (cut(/\b(international|intl|h-?1b|visa|opt|cpt)\b/)) add('intl', '1', 'International & visa');
+    [['cultural', 'Cultural', /\b(cultural|culture|heritage|festivals?)\b/], ['social', 'Social & hangouts', /\b(social|hangouts?|mixers?|meet ?ups?|parties|party|game nights?)\b/], ['workshop', 'Workshops & talks', /\b(workshops?|talks?|seminars?|lectures?|panels?|classes|class|webinars?)\b/],
+      ['sports', 'Sports & active', /\b(sports?|soccer|football|basketball|cricket|tennis|fitness|yoga|running|hikes?|hiking|gym)\b/], ['music', 'Music & arts', /\b(music|concerts?|arts?|gallery|galleries|museums?|theater|theatre|dance)\b/],
+      ['network', 'Networking & career', /\b(networking|career|careers|recruiting|job fairs?|career fairs?|professional)\b/], ['food', 'Food events', /\b(food|tastings?|cooking|potlucks?|dinners?|brunch|lunch|pop-?ups?|free food|free pizza|snacks)\b/]]
+      .forEach(c => { if (cut(c[2])) add('ecat', c[0], c[1]); });
+  }
+  if (p === 'jobs') {
+    if (cut(/\b(remote|work from home|wfh)\b/)) add('mode', 'Remote', 'Remote'); if (cut(/\bhybrid\b/)) add('mode', 'Hybrid', 'Hybrid'); if (cut(/\b(on-?site|in office|in-office|in person|in-person)\b/)) add('mode', 'On-site', 'On-site');
+    [['intern', 'Internship', /\b(internships?|interns?)\b/], ['coop', 'Co-op', /\bco-?ops?\b/], ['ft', 'Full-time', /\b(full[- ]?time|new grad|entry[- ]level)\b/], ['pt', 'Part-time', /\bpart[- ]?time\b/], ['contract', 'Contract / fellowship', /\b(contract|fellowships?)\b/]]
+      .forEach(c => { if (cut(c[2])) add('jtype', c[0], c[1]); });
+    if (cut(/\b(h-?1b|sponsorship|sponsors?|sponsoring|visa sponsorship)\b/)) add('visa', 'h1b', 'H-1B sponsor');
+    if (cut(/\b(opt|cpt|f-?1|stem opt)\b/)) add('visa', 'opt-cpt', 'Names OPT / CPT');
+    if (cut(/\bposted today\b|\blast 24 hours\b/)) add('posted', '1', 'Posted in the last day'); else if (cut(/\b(posted this week|recent(?:ly posted)?|new(?:ly)? posted|past week|last week)\b/)) add('posted', '7', 'Posted in the past 7 days');
+    if ((m = cut(/\$\s?(\d{1,3}(?:,\d{3})?(?:\.\d+)?)\s*(k)?\s*(?:\/|an? |per )?\s*(hr|hour|year|yr)?/)) || (m = cut(/\b(\d{2,3})\s*k\b/))) add('pay', m[0].trim(), 'Pay ' + m[0].trim() + '+');
+    else if (cut(/\b(paid|pays well|salary)\b/)) add('pay', 'paid', 'Paid (pay stated)');
+    for (const name of Object.keys(AF_STATES).sort((a, b) => b.length - a.length)) { const re = new RegExp('\\b(?:in )?' + name + '\\b'); if (re.test(t)) { cut(re); add('city', AF_STATES[name], name.replace(/\b\w/g, c => c.toUpperCase())); break; } }
+    if ((m = t.match(/\bin ([a-z][a-z .]{1,30}?)(?= with | for | that | paying | and |$| ,)/)) && !F.some(f => f.k === 'city')) {
+      const c = m[1].trim(), hit = c.length > 1 && !AF_STOP.has(c) && (DATA.jobs || []).some(j => (j.loc || '').toLowerCase().indexOf(c) >= 0 || (j.states || []).some(s => s.toLowerCase() === c));
+      if (hit) { t = t.replace(m[0], ' '); add('city', c, c.replace(/\b\w/g, x => x.toUpperCase())); } }
+  }
+  if (p === 'food') {
+    if (cut(/\b(bars?|pubs?|drinks|nightlife|clubs?|cocktails?|lounges?|breweries|brewery|beer|wine)\b/)) add('fkind', 'night', 'Nightlife');
+    else if (cut(/\b(cafes?|caf[eé]s?|coffee|tea|boba|bubble tea|study spots?|bakery|bakeries|dessert)\b/)) add('fkind', 'cafe', 'Cafés');
+    else if (cut(/\b(restaurants?|dinner|lunch|brunch|breakfast|meal|meals)\b/)) add('fkind', 'food', 'Restaurants');
+    NF_CUI.forEach(c => { if (c[2].test(t)) { t = t.replace(c[2], ' '); add('cui', c[0], c[1]); } });
+    if (cut(/\b(cheap|budget|affordable|inexpensive|low[- ]cost)\b/) || cut(/(?:^| )\$(?= |$)/)) add('tier', '$', 'Budget ($)');
+    else if (cut(/(?:^| )\$\$(?= |$)/)) add('tier', '$$', '$$');
+    if (cut(/\b(late[- ]night|open late|after midnight|24 ?hours?)\b/)) add('late', '1', 'Late night');
+    [['halal', 'Halal', /\bhalal\b/], ['vegan', 'Vegan', /\bvegan\b/], ['veg', 'Vegetarian', /\b(vegetarian|veggie|veg)\b/], ['gf', 'Gluten-free', /\bgluten[- ]free\b/]].forEach(c => { if (cut(c[2])) add('diet', c[0], c[1]); });
+    if (cut(/\b(live music|djs?|jazz|concerts?)\b/)) add('venue', 'music', 'Live music & DJ'); if (cut(/\b(rooftops?|patios?|terraces?|outdoor seating)\b/)) add('venue', 'rooftop', 'Rooftop / patio');
+    if (cut(/\b(deals?|discounts?|specials?|happy hour)\b/)) add('deals', '1', 'Active deals');
+  }
+  if (p !== 'food') { if (cut(/\bhalal\b/)) add('diet', 'halal', 'Halal'); if (cut(/\bvegan\b/)) add('diet', 'vegan', 'Vegan'); if (cut(/\b(vegetarian|veggie)\b/)) add('diet', 'veg', 'Vegetarian'); if (cut(/\b(kosher)\b/)) add('diet', 'kosher', 'Kosher'); }
+  if (p === 'events' && cut(/\b(wheelchair|accessible|step[- ]free|accessibility)\b/)) add('access', '1', 'Accessible');
+  t.split(' ').map(w => w.replace(/^[.\-']+|[.\-']+$/g, '')).filter(w => w.length >= 3 && !AF_STOP.has(w) && !/^\$?\d/.test(w)).slice(0, 6).forEach(w => add('kw', w, 'Keyword: ' + w));
+  return F;
+}
+// ---- the targeted follow-up questions (only for what the request left out) ----
+const AF_Q = {
+  events: [['when', 'When are you free?', [['today', 'Today'], ['weekend', 'This weekend'], ['week', 'Next 7 days'], ['month', 'Next 30 days']]], ['fmt', 'In person or online?', [['in', 'In person'], ['virtual', 'Online']]]],
+  jobs: [['jtype', 'What kind of role?', [['intern', 'Internship'], ['ft', 'Full-time'], ['pt', 'Part-time'], ['coop', 'Co-op']]], ['visa', 'Do you need a visa-friendly employer?', [['h1b', 'H-1B sponsor'], ['opt-cpt', 'Names OPT / CPT']]]],
+  food: [['fkind', 'What are you in the mood for?', [['food', 'Restaurants'], ['cafe', 'Cafés'], ['night', 'Nightlife']]], ['tier', 'Any budget?', [['$', 'Budget ($)'], ['$$', '$$']]]] };
+const afNextQ = p => { const a = AF[p] || AF.draft[p]; if (!a) return null; return AF_Q[p].find(q => !a.f.some(f => f.k === q[0]) && (a.skip || []).indexOf(q[0]) < 0) || null; };
+// ---- tests: true = matches, false = doesn't, null = the record doesn't say ----
+const afTxt = x => x && x.company !== undefined && x.title !== undefined && x.start === undefined ? (x.title + ' ' + x.company + ' ' + (x.cat || '') + ' ' + (x.loc || '') + ' ' + (x.quote || '')).toLowerCase() : (typeof nfTxt === 'function' ? nfTxt(x) : '');   // jobs carry their own fields
+const afKw = (x, w) => { const s = afStem(w), T = afTxt(x); return T.indexOf(s) >= 0 || T.indexOf(w) >= 0; };
+const afDietRe = { halal: /\bhalal\b/, vegan: /\bvegan\b/, veg: /\b(vegetarian|veggie|vegan)\b/, kosher: /\bkosher\b/, gf: /gluten[- ]free|celiac/ };
+const afNf = (p, facet, val, x) => { try { const f = NF_SUB[p].find(f => f[0] === facet), o = f && f[2].find(o => o[0] === val); return o ? !!o[2](x, nfV(p)) : null; } catch (e) { return null; } };
+function afTest(p, f, x) {
+  const v = f.v;
+  if (f.k === 'kw') return afKw(x, v);
+  if (f.k === 'near') { const mi = x._mi != null ? x._mi : x.mi; return mi == null ? null : mi <= +v; }
+  if (f.k === 'diet') { if (p === 'food') { const r = afNf('food', 'diet', v === 'kosher' ? '' : v, x); return r === null ? afDietRe[v].test(afTxt(x)) : r; } return afDietRe[v].test(afTxt(x)); }
+  if (p === 'events') {
+    const st = Date.parse(x.start); if (isNaN(st)) return null;
+    if (f.k === 'when') { const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      if (v === 'today') return st >= d0 && st < d0 + 864e5; if (v === 'tomorrow') return st >= d0 + 864e5 && st < d0 + 2 * 864e5;
+      if (v === 'weekend') { const w = spEvWeekend(); return st >= w[0] && st <= w[1]; } if (v === 'week') return st < d0 + 8 * 864e5; if (v === 'nextweek') return st >= d0 + 7 * 864e5 && st < d0 + 15 * 864e5;
+      if (v === 'month') return st < d0 + 31 * 864e5; return ev3Ymd(x.start) === v; }
+    if (f.k === 'tod') { const h = new Date(st).getHours(); return v === 'morning' ? h < 12 : v === 'afternoon' ? h >= 12 && h < 17 : h >= 17; }
+    if (f.k === 'fmt') { const m = ev3Fmt(x); return v === 'virtual' ? m === 'virtual' || m === 'hybrid' : m === 'in' || m === 'hybrid'; }
+    if (f.k === 'free') { const s = evPrice(x).s; return s === 'not_found' ? null : s === 'free'; }
+    if (f.k === 'maxp') { const P = evPrice(x); return P.s === 'free' ? true : +x.price > 0 ? +x.price <= +v : null; }
+    if (f.k === 'intl') return !!evIntl(x);
+    if (f.k === 'ecat') return v === 'food' ? /\b(food|tasting|cooking|potluck|dinner|brunch|lunch|pop-?up|pizza|snacks|feast|cuisine)\b/.test(afTxt(x)) : afNf('events', 'cat', v, x);
+    if (f.k === 'access') return /wheelchair|accessib|step[- ]free|ada\b/.test(afTxt(x)) ? true : null;
+  }
+  if (p === 'jobs') {
+    if (f.k === 'jtype') { const o = JBF_TYPE.find(o => o[0] === v); return o ? !!o[2](x) : null; }
+    if (f.k === 'mode') return x.workplace ? x.workplace === v : null;
+    if (f.k === 'visa') return spjVisaOk(x, v);
+    if (f.k === 'posted') { const a = jbfAge(x); return a == null ? null : a <= +v; }
+    if (f.k === 'city') return ((x.loc || '') + ' ' + (x.states || []).join(' ')).toLowerCase().indexOf(String(v).toLowerCase()) >= 0 || (v.length === 2 && (x.states || []).indexOf(v) >= 0);
+    if (f.k === 'pay') return null;   // job records don't carry listing pay (an employer's H-1B wage isn't this role's pay)
+  }
+  if (p === 'food') {
+    if (f.k === 'fkind') { if (nfKind(x) === 'cs') return afNf('food', 'kind', v === 'food' ? 'rest' : v === 'cafe' ? 'cafe' : 'bars', x);
+      const cu = ' ' + String(x.cu || '').toLowerCase().replace(/[;_,]/g, ' ') + ' ' + String(x.n || '').toLowerCase() + ' ', cafe = /\b(coffee|cafe|café|espresso|tea|teahouse|bubble|boba|bakery|dessert|donuts?)\b/.test(cu);   // word match: "steak" isn't tea
+      return v === 'cafe' ? cafe : v === 'night' ? x.k === 'n' || x.k === 'm' : x.k === 'r' && !cafe; }
+    if (f.k === 'cui') return afNf('food', 'cui', v, x);
+    if (f.k === 'tier') return nfKind(x) === 'cs' ? x.price === v : v === '$' && nfTags(x).indexOf('budget-friendly') >= 0 ? true : null;
+    if (f.k === 'late') return nfTags(x).indexOf('late-night') >= 0 || /late[- ]night|open late|24 ?hours/.test(afTxt(x)) ? true : nfKind(x) === 'cs' ? false : null;
+    if (f.k === 'venue') return afNf('food', 'venue', v, x);
+    if (f.k === 'deals') return afNf('food', 'extra', 'deals', x);
+  }
+  return null;
+}
+function afBoundary(p, x) {   // page fit: returns '' (fits), 'missing' or 'boundary'
+  if (p === 'events') { const st = Date.parse(x.start); if (isNaN(st) || !x.title) return 'missing'; if (st < Date.now() - 3 * 3600e3) return 'missing';
+    if (ev3Fmt(x) !== 'virtual' && !(x.venue || x.school || x.addr)) return 'missing';
+    if (/\b(for sale|selling|obo|price drop|sublease|sublet)\b/i.test(x.title)) return 'boundary'; return ''; }
+  if (p === 'jobs') return x.title && x.company && x.type && (x.loc || x.workplace) ? '' : 'missing';
+  return x.n || x.name ? '' : 'missing';
+}
+function afRun(p, L, fs) {   // -> { R, ex: { filter_mismatch, market_or_food_page_boundary, missing_required_fields } }
+  const ex = { filter_mismatch: 0, market_or_food_page_boundary: 0, missing_required_fields: 0 }, R = [];
+  (L || []).forEach(x => { const b = afBoundary(p, x); if (b) { ex[b === 'missing' ? 'missing_required_fields' : 'market_or_food_page_boundary']++; return; }
+    let miss = false; for (const f of fs) { const r = afTest(p, f, x); if (r === false) { ex.filter_mismatch++; return; } if (r === null) miss = true; }
+    if (miss) { ex.missing_required_fields++; return; } R.push(x); });
+  return { R, ex };
+}
+const afBase = fn => { AF._off = true; try { return fn(); } finally { AF._off = false; } };
+const afOk = (p, x) => { if (AF._off) return true; const a = AF[p]; if (!a || !a.done) return true; if (afBoundary(p, x)) return false; return a.f.every(f => afTest(p, f, x) === true); };
+function afWhy(p, L) {   // which single filter, if removed, brings results back
+  const a = AF[p]; if (!a || !a.f.length) return null; let best = null;
+  a.f.forEach((f, i) => { const n = afRun(p, L, a.f.filter((_, j) => j !== i)).R.length; if (n && (!best || n > best.n)) best = { f, i, n }; });
+  return best;
+}
+// ---- UI ----
+function afSay(p) { return p === 'events' ? 'Tell Caravan what kind of events you want' : p === 'jobs' ? 'Tell Caravan what kind of role you want' : 'Tell Caravan what you’re in the mood for'; }
+const AF_EX = { events: 'e.g. free cultural events this weekend within 5 miles', jobs: 'e.g. remote data internships with H-1B sponsors', food: 'e.g. cheap halal food, walking distance' };
+function afBox(p, L) {
+  const a = AF[p], d = AF.draft[p], cur = a || d, q = afNextQ(p);
+  const form = `<form class="af-f" data-afform="${p}" role="search"><label class="af-l" for="af-q-${p}">${esc(afSay(p))}</label><div class="af-row"><input id="af-q-${p}" type="text" maxlength="200" autocomplete="off" value="${esc(cur && !a ? cur.q || '' : '')}" placeholder="${esc(AF_EX[p])}"><button type="submit" class="sp-cta">${a ? 'Update' : 'Find'}</button></div></form>`;
+  if (!a || !a.done) {
+    const ask = d && q ? `<div class="af-ask" role="group" aria-labelledby="af-qh-${p}"><p class="af-qh" id="af-qh-${p}">${esc(q[1])}</p><div class="af-opts">${q[2].map(o => `<button type="button" class="af-opt" data-afans="${p}|${q[0]}|${esc(o[0])}|${esc(o[1])}">${esc(o[1])}</button>`).join('')}<button type="button" class="af-opt af-skip" data-afskip="${p}|${q[0]}">${q[0] === 'when' || q[0] === 'fmt' || q[0] === 'tier' ? 'Either is fine' : 'Any'}</button></div></div>` : '';
+    const got = d && d.f.length ? `<p class="af-got">So far: ${d.f.map(f => `<span class="af-chip">${esc(f.label)}</span>`).join('')}</p>` : '';
+    return `<section class="af af-start" aria-label="${esc(afSay(p))}">${d ? '' : form}${got}${ask}${d ? `<p class="af-sub"><button type="button" class="sp-link" data-afreset="${p}">Start over</button></p>` : `<p class="af-sub">Caravan shows only ${AF_PAGES[p]} that match everything you ask for.</p>`}</section>`;
+  }
+  const run = afRun(p, L || [], a.f), n = run.R.length, ex = run.ex, why = n ? null : afWhy(p, L || []);
+  const chips = a.f.map((f, i) => `<button type="button" class="af-chip on" data-afrm="${p}|${i}" aria-label="Remove ${esc(f.label)}">${esc(f.label)} <span aria-hidden="true">×</span></button>`).join('');
+  const left = [ex.filter_mismatch ? ex.filter_mismatch + ' didn’t match' : '', ex.missing_required_fields ? ex.missing_required_fields + ' don’t list ' + (a.f.some(f => f.k === 'pay') ? 'pay' : a.f.some(f => f.k === 'near') ? 'a distance' : 'a detail you asked for') : '', ex.market_or_food_page_boundary ? ex.market_or_food_page_boundary + ' belong on Market or Food' : ''].filter(Boolean).join(' · ');
+  const empty = n ? '' : `<div class="af-empty" role="status"><b>No ${AF_PAGES[p]} match all of that.</b> ${why ? `<span>“${esc(why.f.label)}” ruled out the rest. Without it, ${why.n} ${why.n === 1 ? AF_PAGES[p].replace(/s$/, '') : AF_PAGES[p]} match.</span> <button type="button" class="sp-cta sm" data-afrm="${p}|${why.i}">Remove “${esc(why.f.label)}”</button>`
+    : a.f.some(f => f.k === 'pay') ? '<span>These roles don’t list their pay, so a pay filter rules them all out. Remove it to see them.</span>' : a.f.length ? '<span>Remove a filter above to widen the search.</span>' : '<span>Try asking for something more specific.</span>'}</div>`;
+  return `<section class="af af-done" aria-label="Your request"><div class="af-top"><p class="af-n"><b class="num">${n}</b> ${n === 1 ? AF_PAGES[p].replace(/s$/, '') : AF_PAGES[p]} match${n === 1 ? 'es' : ''} your request${a.q ? ` <span class="af-q">“${esc(a.q.slice(0, 80))}”</span>` : ''}</p><button type="button" class="sp-link" data-afedit="${p}">Change request</button><button type="button" class="sp-link" data-afreset="${p}">Start over</button></div>
+    ${chips ? `<div class="af-chips" role="group" aria-label="Your filters">${chips}</div>` : ''}${left ? `<p class="af-left">Left out: ${esc(left)}.</p>` : ''}${empty}${a.edit ? form : ''}</section>`;
+}
+function afRepaint(p) {
+  if (p === 'events' && typeof EV3 !== 'undefined') { EV3.sel = null; } if (p === 'jobs' && typeof JB3 !== 'undefined') { JB3.sel = -1; JB3.n = 80; }
+  spRefresh(); setTimeout(() => { const i = document.getElementById('af-q-' + p); const b = document.querySelector(`.af [data-afans^="${p}|"]`); (b || (AF[p] && AF[p].done ? null : i) || document.querySelector('.af-n'))?.focus?.({ preventScroll: true }); }, 30);
+}
+function afSubmit(p, q) {
+  q = String(q || '').trim(); if (!q) return;
+  const f = afParse(p, q), prev = AF[p] && AF[p].done ? AF[p] : null;
+  if (prev && prev.edit) { AF[p] = { q, f, done: true, skip: [] }; afSave(); afRepaint(p); return; }
+  AF.draft[p] = { q, f, skip: [] }; AF[p] = null;
+  if (!afNextQ(p)) { AF[p] = Object.assign(AF.draft[p], { done: true }); delete AF.draft[p]; afSave(); }
+  afRepaint(p);
+}
+document.addEventListener('submit', e => { const f = e.target.closest && e.target.closest('[data-afform]'); if (!f) return; e.preventDefault(); e.stopPropagation(); const p = f.dataset.afform; afSubmit(p, (f.querySelector('input') || {}).value); }, true);
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-afans],[data-afskip],[data-afrm],[data-afedit],[data-afreset]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+  if (t.dataset.afans || t.dataset.afskip) { const [p, k, v, label] = (t.dataset.afans || t.dataset.afskip).split('|'), d = AF.draft[p]; if (!d) return;
+    if (t.dataset.afans) d.f.push({ k, v, label }); else d.skip.push(k);
+    if (!afNextQ(p)) { AF[p] = Object.assign(d, { done: true }); delete AF.draft[p]; afSave(); } afRepaint(p); return; }
+  if (t.dataset.afrm) { const [p, i] = t.dataset.afrm.split('|'); if (AF[p]) { AF[p].f.splice(+i, 1); afSave(); afRepaint(p); } return; }
+  if (t.dataset.afedit) { const p = t.dataset.afedit; if (AF[p]) { AF[p].edit = !AF[p].edit; spRefresh(); setTimeout(() => { const i = document.getElementById('af-q-' + p); if (i) i.focus(); }, 30); } return; }
+  if (t.dataset.afreset) { const p = t.dataset.afreset; AF[p] = null; delete AF.draft[p]; afSave(); afRepaint(p); }
+}, true);
+
+function afGate(p, title, own) {   // the page before a request: no results, no filter menus, just the question
+  return `<div class="sp-view af-page${p === 'events' ? ' jb3 ev3' : p === 'jobs' ? ' jb3' : ''}" style="padding:12px 14px 40px;box-sizing:border-box"${p === 'events' ? ' id="ev3"' : p === 'jobs' ? ' id="jb3"' : ''}><header class="af-head"><h1 class="${p === 'food' ? 'sp-h1' : 'jb3-title'}">${title}</h1></header>${afBox(p, [])}${own ? `<p class="af-own">${own}</p>` : ''}</div>`;
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-afown]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+  const [p, v] = t.dataset.afown.split('|'); if (p === 'events') { EV3.view = v; } else if (p === 'jobs') { JB3.view = v; try { store.set('jb3View', v); } catch (x) {} } spRefresh(); }, true);
 function spFoodView() {
+  if (!afOn('food') && !SP.fpkPerks) return afGate('food', 'Food &amp; Nightlife', '');   // Pass 369
   spFdNorm(); SP_FD2.forEach(f => { delete SP.fd[f[0]]; });   // Dec 2, 2026: those pills are gone
   const keepF = !!SP.fdKeep; SP.fdKeep = false;   // Pass 111: moving the pin or picking an address keeps the filters
   const c = spcCity(); if (SP.fdCity !== c.key) { if (SP.fdCity !== null && !keepF) { SP.fdp = 'all'; SP.fd = {}; SP.fq = ''; } SP.fdCity = c.key; }   // a new city starts unfiltered
-  const all = spcList(c.key), B = spcFiltered(all), B2 = spSpots(), L = nfApply('food', B), rows = spRows(), near = nfApply('near', B2), on = k => !!SP.fd[k];
+  const all = spcList(c.key), B = spcFiltered(all), B2 = spSpots(), L0 = nfApply('food', B), rows = spRows(), near0 = nfApply('near', B2), on = k => !!SP.fd[k];
+  const L = L0.filter(x => afOk('food', x)), near = near0.filter(x => afOk('food', x)), afH = afBox('food', L0.concat(near0));   // Pass 369
   const cnt = (sec, k) => all.filter(x => (sec === 'all' || x.sec === sec) && (!k || spcTest(x, k))).length;
   const seg = [['all', 'All'], ['food', 'Food'], ['night', 'Nightlife']].map(o => `<button type="button" data-spfdp="${o[0]}" aria-pressed="${SP.fdp === o[0]}">${o[1]} <span class="num">${cnt(o[0])}</span></button>`).join('');
   const chips = Object.keys(SP_FDX).filter(on).map(k => `<button type="button" class="sp-chip" data-spfd2="${k}" aria-pressed="true">${SP_FDX[k]} ✕</button>`).join('');
@@ -15826,14 +16033,14 @@ function spFoodView() {
   const nearH = near.length ? `<h2 class="sp-sech sec-near">${spSvg(SPI.pin, 15)}${c.key ? 'More near you' : 'Spots near you'} <small class="sl-within">within ${SLR} mi</small> <span class="num">${near.length}</span></h2>${near.slice(0, 40).map(r => spSpotCard(r, rows.indexOf(r))).join('')}` : '';
   const none = !c.key ? `<div class="sp-note">${spSvg(SPI.spark, 16)}<p><b>No curated picks for ${esc(c.name || 'your city')} yet.</b> We’re adding cities as members join. ${near.length ? 'Here are spots near you from the map.' : 'Pick a nearby city in your profile to see picks.'}</p></div>` : '';
   const total = L.length + Math.min(near.length, 40);
-  const fFeed = FNF.ok !== false && !(nfSubOn('food').length || nfV('food').sort !== 'rel');   // Pass 341: picking a filter switches the page from the food feed to the matching spots
+  const fFeed = false;   // Pass 369: the page shows the spots that match the member's request (the old feed default: FNF.ok !== false && no filters)   // Pass 341: picking a filter switches the page from the food feed to the matching spots
   return `<div class="sp-view">
     <header class="sp-fhead"><h1 class="sp-h1">Food &amp; Nightlife</h1><span class="fd-info"><button type="button" class="fd-info-b" data-fdinfo aria-label="About Food &amp; Nightlife picks and deals" aria-expanded="false" aria-describedby="fd-tip"><svg class="lucide" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button><span class="fd-tip" id="fd-tip" role="tooltip"><b>What’s coming</b>Personalized picks and partner discounts are on the way.<br><b>Today</b><b class="fd-tip-k">Deals &amp; Perks</b> shows verified student discounts.</span></span>${slLine(SLOC ? slWhere(slFar(c)) : c.key ? 'Curated for ' + where : 'Spots near ' + where)}</header>${slSlot()}${typeof hoFoodStrip === 'function' ? hoFoodStrip() : ''}
 
     ${(() => { const CB = cbParts('food', B.concat(B2)), act = (SP.fdp !== 'all' ? [[SP.fdp === 'food' ? 'Food' : 'Nightlife', 'data-spfdp="all"']] : []).concat(Object.keys(SP_FDX).filter(on).map(k => [SP_FDX[k], `data-spfd2="${k}"`]), SP.fpkPerks ? [] : CB.act);   // Pass 109: compact bar
       return cbBar({ p: 'food', k: SP.fpkPerks || fFeed ? '' : 'fq',   /* Pass 351: the food feed has its own search; no second search box */ pills: `<span class="sp-seg cb-seg" role="group" aria-label="Food or nightlife">${seg}</span>` + fpkPerksPill() + (SP.fpkPerks ? '' : CB.pills), panel: SP.fpkPerks ? '' : CB.panel, act, n: CB.n, menu: true, count: SP.fpkPerks ? null : total, wide: spWideCtl() }); })()}
-    ${SP.fpkPerks || fFeed ? '' : spCountLine(total, 'spot', active ? label : '', 'fd')}
-    <div class="sp-scroll"><div class="sp-rows">${SP.fpkPerks ? '' : rpTopHtml(c)}${SP.fpkPerks ? fpkPerksView(c) : fFeed ? fnfView(c) : spSavedRail() + none + curated + nearH}${SP.fpkPerks || fFeed ? '' : !L.length && !near.length ? nfEmpty('food') || spEmpty(active ? 'No spots match these filters' : 'No spots yet', active ? 'Turn a filter off or reset to see everything.' : 'Pick a city in your profile to see curated picks.', 'fd') : ''}</div></div></div>`;
+    ${SP.fpkPerks ? '' : afH}
+    <div class="sp-scroll"><div class="sp-rows">${SP.fpkPerks ? fpkPerksView(c) : fFeed ? fnfView(c) : spSavedRail() + none + curated + nearH}${SP.fpkPerks || fFeed || afOn('food') ? '' : !L.length && !near.length ? nfEmpty('food') || spEmpty(active ? 'No spots match these filters' : 'No spots yet', active ? 'Turn a filter off or reset to see everything.' : 'Pick a city in your profile to see curated picks.', 'fd') : ''}</div></div></div>`;
 }
 // ===== Pass 201 (Dec 7, 2026, Raj): Food & Nightlife Discovery Feed (the Food page) =====
 // Same engine as Discover (feed_items + discover_feed with p_scope 'food'). No "Picked for you". Icons for this page are
@@ -21656,6 +21863,7 @@ function jb3List() {
   const L = (DATA.jobs || []).filter(j => {
     if (JB3.view === 'mine' && !A[jobKey(j)]) return false;
     if (JB3.view === 'saved' && !sv[jobKey(j)]) return false;
+    if ((JB3.view === 'discover' || JB3.view === 'swipe') && !afOk('jobs', j)) return false;   // Pass 369
     if (JB3.ty === 'startup' ? j.source !== 'YC' : JB3.ty !== 'all' && j.type !== JB3.ty) return false;
     if (!spjVisaOk(j, JB3.visa)) return false;
     if (JB3.payv && !j.wage) return false;
@@ -22030,6 +22238,7 @@ async function jb3Mark(j) {   // Pass 223: saved to the member's account first; 
 
 // Pass 336 (Raj): the optional WhatsApp card on Jobs was removed (connect WhatsApp from Profile).
 function spJobsView3() {
+  if ((JB3.view === 'discover' || JB3.view === 'swipe') && !afOn('jobs')) { const vc = { mine: Object.keys(axApps()).length, saved: Object.keys(jb3Saved()).length }; return afGate('jobs', 'Visa-friendly jobs', [vc.mine ? `<button type="button" class="sp-link" data-afown="jobs|mine">Roles you applied to (${vc.mine})</button>` : '', vc.saved ? `<button type="button" class="sp-link" data-afown="jobs|saved">Saved roles (${vc.saved})</button>` : ''].filter(Boolean).join(' · ')); }   // Pass 369
   jb3Fonts(); if (typeof xaLoadOpen === 'function') xaLoadOpen(); setTimeout(() => { try { cvJobsSync(); } catch (x) {} }, 0);   // Pass 223: server records win
   const L = jb3List(); if (JB3.sel < 0 && !JB3.closed && L.length && !matchMedia('(max-width: 899px)').matches) JB3.sel = (DATA.jobs || []).indexOf(L[0]);
   const vc = { mine: Object.keys(axApps()).length, saved: Object.keys(jb3Saved()).length };
@@ -22042,7 +22251,7 @@ function spJobsView3() {
       <div class="ev3-chips jb3-chips" role="group" aria-label="View and filters"><span class="jb3-vw" role="tablist" aria-label="View">${[['swipe', 'Swipe'], ['discover', 'Browse'], ['mine', 'Applied'], ['saved', 'Saved']].map(v => `<button type="button" class="ev3-chip" role="tab" aria-selected="${JB3.view === v[0]}" data-jb3view="${v[0]}">${v[1]}${v[0] === 'mine' || v[0] === 'saved' ? ` <span class="mono" data-jb3vc="${v[0]}">${vc[v[0]]}</span>` : ''}</button>`).join('')}</span><span class="jb3-cdiv" aria-hidden="true"></span>
         ${[['ty', 'Internship', 'Internships'], ['ty', 'Full-time', 'Full-time'], ['ty', 'startup', 'Startups'], ['visa', 'h1b', 'H-1B employer'], ['visa', 'opt-cpt', 'OPT / CPT named'], ['payv', '1', 'H-1B wage data']].map(c => `<button type="button" class="ev3-chip" data-jb3fc="${c[0]}" data-v="${c[1]}" aria-pressed="${c[0] === 'payv' ? !!JB3.payv : JB3[c[0]] === c[1]}">${c[2]}</button>`).join('')}</div>
       ${jbfBar(L.length, `<button type="button" class="jb3-loc" data-slopen aria-haspopup="dialog" aria-controls="sl-tool" aria-label="Location: ${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}. Change location">${spSvg('map-pin', 15)}<span class="jb3-loc-k">Location:</span><b>${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}</b><span class="jb3-loc-c">Change</span></button>`)}
-    </header>
+    </header>${JB3.view === 'discover' || JB3.view === 'swipe' ? afBox('jobs', afBase(() => jb3List())) : ''}
     ${!L.length && jbfOnN() ? jbfEmpty() : ''}${JB3.view === 'swipe' ? '' : ejJobsSection()}
     ${JB3.view === 'swipe' ? jbsView() + ejJobsSection() : `<div class="jb3-split${matchMedia('(min-width:1024px)').matches ? ' dock' : ''}"><div class="jb3-list" id="jb3-list" role="listbox" aria-label="Roles">${jb3ListHtml()}</div>
       <section class="jb3-pane${JB3.theatre ? ' theatre' : ''}" id="jb3-pane" aria-labelledby="jb3-h">${jb3Pane()}</section>${jbmDockHtml()}</div>`}
@@ -22366,6 +22575,7 @@ function ev3Base(noFacets) {
   const q = EV3.q.toLowerCase();
   const L = ev3All().filter(e => {
     if (EV3.view === 'mine') return !!ev3Reg(e).k;
+    if (!afOk('events', e)) return false;   // Pass 369: only what the member asked for
     if (!noFacets && !nfSubTest('events', e)) return false;   // Pass 341: the Events filter drawer (OR inside a facet, AND across)
     if (!ev3When(e, EV3.when)) return false;
     if (EV3.fmt !== 'all' && ev3Fmt(e) !== EV3.fmt) return false;
@@ -22684,6 +22894,7 @@ function ev3FilterBar(n, lead) {   // Pass 348: lead = location + This week, so 
     <div class="nf-subs ev3f-panel" id="nf-subs-events"${v.open ? '' : ' hidden'}>${nfPanel('events', base)}</div></div>`;
 }
 function spEventsView3() {
+  if (EV3.view !== 'mine' && !afOn('events')) { let n = 0; try { n = ev3All().filter(e => ev3Reg(e).k).length; } catch (x) {} return afGate('events', 'Events Near You', n ? `<button type="button" class="sp-link" data-afown="events|mine">Your registered events (${n})</button>` : ''); }   // Pass 369
   try { jb3Fonts(); } catch (x) {} setTimeout(() => { try { ev3Spot(false); } catch (x) {} }, 0);   // Pass 206: spotlight on first render / deep links
   const L = ev3List(); if (!EV3.sel && !EV3.closed && L.length && !matchMedia('(max-width: 899px)').matches) EV3.sel = L[0].id;
   const mineN = ev3All().filter(e => ev3Reg(e).k).length, sel = (k, A, lab) => `<label class="jb3-sel"><span class="sr">${lab}</span><select data-ev3f="${k}">${A.map(t => `<option value="${t[0]}"${EV3[k] === t[0] ? ' selected' : ''}>${t[1]}</option>`).join('')}</select></label>`;
@@ -22697,7 +22908,7 @@ function spEventsView3() {
         <label class="jb3-tog"><input type="checkbox" data-ev3intl${SP.intl ? ' checked' : ''}><span>International &amp; H-1B</span></label></div>`
       : `<div class="ev3-chips" role="group" aria-label="Show">${[['foryou', 'For you'], ['mine', 'Registered' + (mineN ? ' ' + mineN : '')]].concat(EV3_CHIPS.filter(c => c[0] !== 'foryou')).map(c => { const on = c[0] === 'mine' ? EV3.view === 'mine' : EV3.view === 'discover' && EV3.chip === c[0]; return `<button type="button" class="ev3-chip" data-ev3chip="${c[0]}" aria-pressed="${on}">${esc(c[1])}</button>`; }).join('')}</div>
       ${EV3.view === 'discover' ? `${ev3FilterBar(L.length, `<button type="button" class="jb3-loc ev3-loc" data-slopen aria-haspopup="dialog" aria-controls="sl-tool" aria-label="Location: ${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}. Change location">${spSvg('map-pin', 14)}<b>${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}</b></button><button type="button" class="ev3-wkp" data-ev3strip aria-expanded="${EV3.strip}">${spSvg('calendar', 12)}This week${spSvg('chevron-down', 12)}</button>`)}${EV3.strip ? ev3Strip() : ''}` : ''}`}
-    </header>
+    </header>${EV3.view === 'mine' ? '' : afBox('events', afBase(() => ev3List()))}
     <div class="jb3-split"><div class="jb3-list" id="ev3-list" role="listbox" aria-label="Events">${ev3ListHtml()}</div>
       <section class="jb3-pane" id="ev3-pane" aria-labelledby="ev3-h">${ev3Pane()}</section></div></div>`;   // Pass 222: no "Post it on Caravan" link at the bottom of Events (the header's "Post an event" stays)
 }
