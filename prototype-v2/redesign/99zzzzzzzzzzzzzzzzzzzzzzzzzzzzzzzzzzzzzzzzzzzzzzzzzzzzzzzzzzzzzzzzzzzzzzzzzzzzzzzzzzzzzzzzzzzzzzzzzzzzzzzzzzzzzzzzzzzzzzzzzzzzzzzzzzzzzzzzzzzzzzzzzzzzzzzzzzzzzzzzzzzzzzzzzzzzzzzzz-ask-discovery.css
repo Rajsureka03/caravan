@@ -27,3 +27,6 @@ html.sp-on body .sp .ak-none:not(#_x){margin:0;color:#5F676E}
 @media (max-width:640px){html.sp-on body .sp .ak-head h1:not(#_x){font-size:22px}}
 html.sp-on body .sp .ak .ak-chat:not(#_x):not(#_y){height:auto !important;min-height:0;max-height:none !important;overflow:visible !important;flex:none !important}
 html.sp-on body .sp .ak .ak-chat li:not(#_x):not(#_y){display:block !important;flex:none}
+html.sp-on body .sp .ak-doms:not(#_x){display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+html.sp-on body .sp .ak-doms .af-opt.on:not(#_x):not(#_y){background:#212529 !important;color:#FFFFFF !important;border-color:#212529 !important}
+html.sp-on body .sp .ak-more:not(#_x){margin-top:10px}
