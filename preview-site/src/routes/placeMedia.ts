@@ -199,9 +199,12 @@ export async function handlePlaceMedia(req: Request, env: PlaceMediaEnv, url: UR
     const key = env.GOOGLE_PLACES_KEY || ''; if (!key) return json({ key: false }, 200, 0);
     if (!(await gSpend(env, 'search'))) return json({ key: true, quota: 'used_up_or_no_counter' }, 200, 0);
     try { const r = await (fetchFn || fetch)('https://places.googleapis.com/v1/places:searchText', { method: 'POST', signal: AbortSignal.timeout(6000),
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': key, 'x-goog-fieldmask': 'places.id,places.displayName' }, body: JSON.stringify({ textQuery: 'Mary Mac’s Tea Room, Atlanta', maxResultCount: 1 }) } as any);
-      const d: any = await r.json().catch(() => null);
-      return json({ key: true, http: r.status, reason: d && d.error ? String(d.error.status || '') + ' ' + String(d.error.message || '').slice(0, 200) : '', found: !!(d && d.places && d.places.length) }, 200, 0);
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': key, 'x-goog-fieldmask': 'places.id,places.displayName,places.photos,places.googleMapsUri' }, body: JSON.stringify({ textQuery: 'Mary Mac’s Tea Room, Atlanta', maxResultCount: 1, locationBias: { circle: { center: { latitude: 33.7737, longitude: -84.3796 }, radius: 20000 } } }) } as any);
+      const d: any = await r.json().catch(() => null), pl = d && d.places && d.places[0], dn = pl && pl.displayName ? pl.displayName.text : '';
+      let det: any = null; if (pl && q.get('det') === '1') { try { const m = await (fetchFn || fetch)(`https://places.googleapis.com/v1/places/${pl.id}`, { headers: { 'x-goog-api-key': key, 'x-goog-fieldmask': 'id,photos' } } as any); const dj: any = await m.json().catch(() => null); det = { http: m.status, photos: dj && dj.photos ? dj.photos.length : 0, err: dj && dj.error ? String(dj.error.status || '') + ' ' + String(dj.error.message || '').slice(0, 200) : '' }; } catch (e) { det = { error: String(e).slice(0, 80) }; } }
+      const fields = pl ? Object.keys(pl).join(',') : '';
+      let ph = 0; if (pl && pl.photos && pl.photos[0] && q.get('ph') === '1') { try { const m = await (fetchFn || fetch)(`https://places.googleapis.com/v1/${pl.photos[0].name}/media?maxWidthPx=400&skipHttpRedirect=true`, { headers: { 'x-goog-api-key': key } } as any); ph = m.status; } catch { ph = -1; } }
+      return json({ key: true, http: r.status, reason: d && d.error ? String(d.error.status || '') + ' ' + String(d.error.message || '').slice(0, 200) : '', found: !!pl, name: dn, photos: pl && pl.photos ? pl.photos.length : 0, match: titleMatches('Mary Mac’s Tea Room', dn), photoHttp: ph, fields, det }, 200, 0);
     } catch (e) { return json({ key: true, error: String(e).slice(0, 120) }, 200, 0); }
   }
   const lat = Number(q.get('lat')), lng = Number(q.get('lng')), near = q.get('near') === '1', meta = q.get('meta') === '1', food = q.get('food') === '1';
