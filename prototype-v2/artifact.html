@@ -36639,6 +36639,8 @@ function nudgeDue(afterTour) {
   if (OBQ.state === 'TOUR_ACTIVE' || (!afterTour && OBQ.state === 'HANDOFF') || OBQ.el) return false;
   if (!afterTour && sptDue()) return false;   // a new member gets the tour first
   if (/^#(join|start|city|school|signup|login|welcome)\b/.test(location.hash || '')) return false;
+  if (/^#\/?ask\b/.test(location.hash || '') || (typeof SP !== 'undefined' && SP.tab === 'ask')) return false;   // Pass 374 (Raj): never cover Ask Caravan AI, the landing page
+  { const ae = document.activeElement; if (ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)) return false; }   // never while the member is typing
   const de = document.documentElement;
   if (de.classList.contains('tg-on') || de.classList.contains('spt-on') || document.querySelector('.fs-hint, .app-nudge, [role="dialog"][aria-modal="true"]')) return false;
   return !document.hidden;
