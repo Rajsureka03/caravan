@@ -713,3 +713,11 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 
 ## Pass 309 undone (Dec 11, 2026)
 - Raj: the cobalt / soft-pill events system looked too AI-generated. File moved to `_local_archive/reverted/pass309-events.css` (git-ignored); events are back to their earlier look.
+
+## Pass 335 (Dec 11, 2026): Jobs (Swipe first, optional WhatsApp, white buttons) + Ask Caravan AI fallback
+- Jobs: Swipe tab first (already) and now the default at the start of each visit (sessionStorage caravan2.jbSes); in-visit choice still remembered (jb3View).
+- Jobs: jbWaCard(): dismissible "Optional" card: "Connect your WhatsApp account to receive message updates…"; Connect/Manage → #profile › #msgi-sec; "Not now" stores jbWaHide. Nothing on Jobs waits for WhatsApp.
+- 2FA gate copy: says two-step sign-in is optional and can be turned off in Profile › WhatsApp (enforcement unchanged, server-side mfa_gate stays).
+- html.sp-jobs class; redesign/99+155z-jobs-white-buttons.css: white buttons, #0F172A ink, hover #F1F5F9, active #E2E8F0, selected = ink border, focus-visible 2px ink ring, disabled #64748B on #F8FAFC.
+- Ask Caravan AI: visible labels say "Ask Caravan AI"; cbRunAgent falls back to /api/guide for any error when nothing ran yet (401s refresh the session first); CopilotKit path retired on the website. caravan-site index.ts: stale bearer → 401 session_expired (client refreshes + retries).
+- Watch Caravan Logs.command → ops/caravan-tail.log (10 min wrangler tail) for debugging.

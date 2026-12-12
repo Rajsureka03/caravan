@@ -76,7 +76,7 @@ function needsMember(req: Request, p: string): boolean {
 
 async function route(req: Request, env: Env, ctx?: { waitUntil(p: Promise<unknown>): void }): Promise<Response> {
     const url = new URL(req.url), p = url.pathname;
-    if (needsMember(req, p) && !(await signedIn(req, env))) return json({ error: 'sign_in', message: 'Sign in to Caravan to use this.' }, 401);
+    if (needsMember(req, p) && !(await signedIn(req, env))) return json({ error: /^Bearer ./.test(req.headers.get('authorization') || '') ? 'session_expired' : 'sign_in', message: 'Sign in to Caravan to use this.' }, 401);   // Pass 335: a stale token says session_expired so the client refreshes and retries
     if (p === '/api/session-keep') return handleSessionKeep(req, env, url);   // Pass 217
     if (p === '/api/agent-mcp') return handleAgentMcp(req, env);   // Pass 274: MCP tools over HTTP, the member's own token (RLS)
     if (p === '/api/caravan-agent' || p.startsWith('/api/caravan-agent/')) return handleCaravanAgent(req, env, url, {}, ctx);   // Caravan agent, web + mobile (Nov 29, 2026)

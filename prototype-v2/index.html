@@ -18574,6 +18574,46 @@ html.sp-on body #mdock .mdw .mdw-typing i:nth-child(2):not(#_a):not(#_b):not(#_c
 html.sp-on body #mdock .mdw .mdw-typing i:nth-child(3):not(#_a):not(#_b):not(#_c){ animation-delay:.3s !important; }
 html body .cbm.typing p:not(#_a){ opacity:1; color:inherit; }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-jobs-white-buttons.css */
+/* Pass 335 (Dec 11, 2026, Raj): Jobs page buttons use the white surface with high-contrast dark ink (#0F172A on #FFFFFF = 17.8:1).
+   States: hover = cool-neutral surface, active = a step darker, selected/pressed = ink border + tint, focus-visible = 2px ink ring,
+   disabled = grey text (#64748B, 4.8:1 on white) with a light border, never white-on-white. Scoped to html.sp-jobs. */
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card):not([class*="stamp"]),
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 a.jb3-cta,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 a.jbs-btn {
+  background: #FFFFFF !important; color: #0F172A !important; border: 1px solid #CBD5E1 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06) !important; text-shadow: none !important;
+  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease !important;
+}
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card) svg,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 a.jb3-cta svg { color: #0F172A !important; stroke: currentColor; }
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card) .mono { color: #334155 !important; }
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card):not(:disabled):hover,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 a.jb3-cta:hover { background: #F1F5F9 !important; border-color: #94A3B8 !important; }
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card):not(:disabled):active { background: #E2E8F0 !important; }
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card):not([class*="stamp"])[aria-selected="true"],
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card):not([class*="stamp"])[aria-pressed="true"],
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card):not([class*="stamp"]).on,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card):not([class*="stamp"]).pri { background: #F8FAFC !important; border: 1.5px solid #0F172A !important; color: #0F172A !important; font-weight: 600; }
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card):focus-visible,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 a.jb3-cta:focus-visible { outline: 2px solid #0F172A !important; outline-offset: 2px !important; box-shadow: 0 0 0 4px rgba(15, 23, 42, .12) !important; }
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card):not([class*="stamp"]):disabled,
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card):not([class*="stamp"])[aria-disabled="true"] { background: #F8FAFC !important; color: #64748B !important; border-color: #E2E8F0 !important; box-shadow: none !important; cursor: not-allowed; }
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card):not([class*="stamp"]):disabled svg { color: #64748B !important; }
+
+/* WhatsApp: optional, opt-in card (never a gate) */
+#jb3 .jbwa { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 10px 0 12px; padding: 12px 14px; border: 1px solid #E2E8F0; border-radius: 14px; background: #FFFFFF; color: #0F172A; }
+#jb3 .jbwa-tag { font: 600 11px/1 var(--mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase; color: #334155; background: #F1F5F9; border: 1px solid #E2E8F0; border-radius: 999px; padding: 5px 8px; }
+#jb3 .jbwa-t { flex: 1 1 260px; min-width: 0; display: grid; gap: 2px; }
+#jb3 .jbwa-t b { font-size: 14px; color: #0F172A; }
+#jb3 .jbwa-t span { font-size: 13px; line-height: 1.4; color: #334155; }
+#jb3 .jbwa-acts { display: flex; gap: 8px; }
+#jb3 .jbwa-btn { min-height: 36px; padding: 0 14px; border-radius: 999px; font: 600 13px/1 inherit; cursor: pointer; }
+#jb3 .jbwa-btn.ghost { box-shadow: none !important; border-color: transparent !important; }
+#jb3 .jbwa-btn.ghost:hover { border-color: #CBD5E1 !important; }
+@media (max-width: 600px) { #jb3 .jbwa-acts { width: 100%; } #jb3 .jbwa-btn { flex: 1; } }
+.tfg-opt { margin-top: 6px; }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -24367,7 +24407,7 @@ function mCreate(opener) {
   el.innerHTML = `<div class="msheet" role="dialog" aria-modal="true" aria-labelledby="msh-h"><span class="msh-grab" aria-hidden="true"></span><h2 id="msh-h">Make something</h2>
     <button type="button" data-mc="moment"><span class="mc-ic t-red" aria-hidden="true">${cvIco('camera', 18)}</span><span><b>Capture a moment</b><small>A photo or video for your private journal</small></span></button>
     <button type="button" data-mc="sell"><span class="mc-ic t-gold" aria-hidden="true">${cvIco('tag', 18)}</span><span><b>Sell something</b><small>List it on the Market</small></span></button>
-    <button type="button" data-mc="ask"><span class="mc-ic t-blue" aria-hidden="true">${cvIco('message-circle-question', 18)}</span><span><b>Ask Caravan</b><small>Message a friend, find an event, apply to a job</small></span></button>
+    <button type="button" data-mc="ask"><span class="mc-ic t-blue" aria-hidden="true">${cvIco('message-circle-question', 18)}</span><span><b>Ask Caravan AI</b><small>Message a friend, find an event, apply to a job</small></span></button>
     <button type="button" class="msh-x" data-mc="close">Cancel</button></div>`;
   document.body.appendChild(el);
   const close = () => { el.remove(); if (opener && document.body.contains(opener)) opener.focus({ preventScroll: true }); };
@@ -29319,7 +29359,7 @@ function cbRender(focusSel) {
   if (!host) { host = document.createElement('div'); host.id = 'evd'; document.body.appendChild(host); cbBind(host); }
   const lc = cbLang(), langs = CB_LANGS(), home = cbHome(), prevList = host.querySelector('.cb-list'), atBottom = !prevList || prevList.scrollHeight - prevList.scrollTop - prevList.clientHeight < 40;
   host.innerHTML = `<div class="evd-bg cb-bg" data-evdclose></div><aside class="evd cbd${fresh ? '' : ' still'}" role="dialog" aria-modal="true" aria-labelledby="evd-h"><span class="cb-grab" aria-hidden="true"></span>
-    <div class="evd-bar cb-bar"><div class="cb-titles"><span class="evd-kick">PAR AVION · CARAVAN GUIDE</span><h2 id="evd-h" tabindex="-1">Ask Caravan</h2></div>${AG() && !CB.agOff ? `<button type="button" class="rd-link" data-cbhist aria-expanded="${!!CB.hist}">History</button>` : ''}${CB.turns.length ? '<button type="button" class="rd-link" data-cbnew>New</button>' : ''}<button type="button" class="ib" data-evdclose aria-label="Close the guide"><svg class="lucide" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <div class="evd-bar cb-bar"><div class="cb-titles"><span class="evd-kick">PAR AVION · CARAVAN GUIDE</span><h2 id="evd-h" tabindex="-1">Ask Caravan AI</h2></div>${AG() && !CB.agOff ? `<button type="button" class="rd-link" data-cbhist aria-expanded="${!!CB.hist}">History</button>` : ''}${CB.turns.length ? '<button type="button" class="rd-link" data-cbnew>New</button>' : ''}<button type="button" class="ib" data-evdclose aria-label="Close the guide"><svg class="lucide" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
     <!-- Par Avion redesign (Nov 22, 2026): language and voice settings sit in one disclosure so the conversation leads; the PAR AVION label stays (founders' call) -->
     <details class="cb-set"${CB.setOpen ? ' open' : ''}><summary><svg class="lucide" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg><span>Language and voice</span><span class="cb-set-v">${esc(cbName(lc))}</span></summary>
       <div class="cb-opts"><label class="cb-lang" for="cb-lang"><span>Language</span><select id="cb-lang">${wlOptions(lc, [home, 'en'])}</select></label>
@@ -29330,7 +29370,7 @@ function cbRender(focusSel) {
     <div class="cb-foot">
       ${CB.speaking ? '<button type="button" class="btn small ghost cb-stop" data-cbstop>■ Stop reading</button>' : ''}
       <form id="cbform" class="cb-form">
-        <label class="sr" for="cb-in">Ask Caravan</label><textarea id="cb-in" rows="1" lang="${esc(lc)}" dir="${wlRtl(lc) ? 'rtl' : 'auto'}" autocomplete="off" maxlength="1000" enterkeyhint="send" aria-describedby="cb-hint" placeholder="${CB.listening ? 'Listening… tap Done when you finish' : 'Ask or tell Caravan what to do…'}">${esc(CB.listening ? CB.heard || '' : CB.held || '')}</textarea><span class="sr" id="cb-hint">Enter sends. Shift and Enter adds a new line.</span>
+        <label class="sr" for="cb-in">Ask Caravan AI</label><textarea id="cb-in" rows="1" lang="${esc(lc)}" dir="${wlRtl(lc) ? 'rtl' : 'auto'}" autocomplete="off" maxlength="1000" enterkeyhint="send" aria-describedby="cb-hint" placeholder="${CB.listening ? 'Listening… tap Done when you finish' : 'Ask or tell Caravan what to do…'}">${esc(CB.listening ? CB.heard || '' : CB.held || '')}</textarea><span class="sr" id="cb-hint">Enter sends. Shift and Enter adds a new line.</span>
         <button type="button" class="cb-talkbtn${CB.listening ? ' on' : ''}" data-cbmic aria-pressed="${CB.listening}">${MIC}<span>${CB.listening ? 'Done' : 'Talk'}</span></button>
         <button class="btn cb-send" type="submit" aria-label="Ask">${IC.plane}</button></form>
       ${wlLatin(lc) ? '' : `<div class="cb-wl"><button type="button" class="linkbtn" data-wlconv="cb">Convert to ${esc(wlNative(lc))}</button></div>`}
@@ -29381,7 +29421,7 @@ async function cbAsk(userText) {
     register_event: 'Opening the sign-up form…', create_listing: 'Creating your listing…', ask_team: 'Sending it to the Caravan team…', invite_to_event: 'Sending the invite…', apply_job: 'Starting your application…', add_resume: 'Getting the upload ready…', find_strong_jobs: 'Matching your resume to jobs…', tailor_resume: 'Tailoring your resume…', mark_job_applied: 'Updating My jobs…', update_job_stage: 'Updating your application…', find_posts: 'Looking through your feed…', save_post: 'Saving it…', send_photo: 'Sending the photo…', share_post: 'Opening Share…' };
   const tools = cbFzWrap(cbDirTools(cbTools().concat(cbActionTools(), [cbProposeTool()], p55Tools(), typeof hoTools === 'function' ? hoTools() : [], typeof agTools === 'function' ? agTools() : []))).map(t => Object.assign({}, t, { execute(i) { CB.status = label[t.name]; cbRender(); return t.execute(i || {}); } }));
   CB.ctl = new AbortController();
-  try { if (sample) await cbRun(sample, msgs, tools, userText); else if (AG() && !CB.agOff) await cbRunAgent(hist, tools, userText); else if (ckCfg() && !CK.off) await cbRunCopilotOrServer(hist, tools); else await cbRunServer(hist, tools); }
+  try { if (sample) await cbRun(sample, msgs, tools, userText); else if (AG() && !CB.agOff) await cbRunAgent(hist, tools, userText); else await cbRunServer(hist, tools); }   /* Pass 335: CopilotKit path retired on the website (its script threw uncaught errors); /api/guide is the fallback */
   finally { CB.pendingGo = null; if (CB.queue && !CB.busy) { const q = CB.queue; CB.queue = null; cbAsk(q); } }
 }
 // ===== Nov 29, 2026: Caravan agent, web + mobile, on /api/caravan-agent (preview-site/src/routes/caravanAgent.ts) =====
@@ -29429,9 +29469,11 @@ async function cbRunAgent(hist, tools, userText) {
     return cbFinish(r);
   } catch (e) {
     if (e && (e.name === 'AbortError' || e.code === 'cancelled')) { ag.cancel(S.cb.thread); return cbFail({ code: 'cancelled' }); }
-    if (!CB.acts.length && e && (e.code === 'not_configured' || e.status === 404 || e.code === 'stream_interrupted' || e.retryable || e instanceof TypeError)) {   // nothing happened yet: the older path can answer
-      console.warn('Caravan agent unavailable, falling back', e && e.code); AGC = null; CB.agOff = true;
-      return ckCfg() && !CK.off ? cbRunCopilotOrServer(hist, tools) : cbRunServer(hist, tools);
+    if (!CB.acts.length && e && e.code !== 'daily_limit' && e.code !== 'refusal') {   // Pass 335: nothing happened yet: refresh the session if needed, then /api/guide answers (it retries a 401 once)
+      console.warn('Caravan agent unavailable, falling back', e && e.code);
+      if (e.status === 401 || e.code === 'sign_in' || e.code === 'session_expired' || e.code === 'not_signed_in') { try { await cvFresh(true); } catch (x) {} AGC = null; }
+      else { AGC = null; CB.agOff = true; }
+      return cbRunServer(hist, tools);
     }
     return cbFail(e && e.code === 'daily_limit' ? { code: 'rate_limited' } : e);
   } finally { clearInterval(CB.tick); CB.partial = ''; }
@@ -29557,7 +29599,7 @@ function cvtPlay(p, prev) {
   if (last.a) last.a.finished.then(done, done); setTimeout(done, Math.max(1200, total * 4));
 }
 // Quick switcher (Cmd/Ctrl+K): Ask Caravan first, then every page; the motion setting lives in its footer.
-const CVT_ITEMS = [['ask', 'Ask Caravan', 'sparkles'], ['feed', 'Feed', 'house'], ['events', 'Events', 'calendar'], ['jobs', 'Jobs', 'briefcase'], ['market', 'Market', 'tag'], ['food', 'Food & Nightlife', 'utensils'], ['connect', 'Connect', 'users'], ['messages', 'Messages', 'message-circle']];
+const CVT_ITEMS = [['ask', 'Ask Caravan AI', 'sparkles'], ['feed', 'Feed', 'house'], ['events', 'Events', 'calendar'], ['jobs', 'Jobs', 'briefcase'], ['market', 'Market', 'tag'], ['food', 'Food & Nightlife', 'utensils'], ['connect', 'Connect', 'users'], ['messages', 'Messages', 'message-circle']];
 function cvtQsItems(q) { q = String(q || '').trim().toLowerCase(); return CVT_ITEMS.filter(i => !q || i[1].toLowerCase().includes(q)); }
 function cvtQsPaint() {
   const d = CVT.qs; if (!d) return; const L = cvtQsItems(d.q); d.i = Math.min(d.i, Math.max(0, L.length - 1));
@@ -31372,6 +31414,7 @@ function tfgPaint() {
   const html = `<div class="tfa-gate-card" role="dialog" aria-modal="true" aria-labelledby="tfg-h" aria-describedby="tfg-d">
     <h2 id="tfg-h">Finish signing in</h2>
     <p id="tfg-d">Two-step sign-in is on for this account. Enter the 6-digit code we sent to your WhatsApp${TFG.last4 ? ` •••• ${esc(TFG.last4)}` : ''}.</p>
+    <p class="msgi-hint tfg-opt">Two-step sign-in is optional. It's on because it was turned on for this account; you can turn it off in Profile › WhatsApp once you're in.</p>
     ${TFG.rc ? `<label class="cw-f">Recovery code<input id="tfg-rc" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx" maxlength="12"></label>
       <div class="cwp-acts"><button type="button" class="cw-btn pri" data-tfg="recovery">Use recovery code</button><button type="button" class="cw-btn ghost" data-tfg="back">Use a WhatsApp code</button></div>`
     : `${otp6('tfg-code', { label: 'WhatsApp code', submit: '[data-tfg=verify]', err: !!TFG.err })}
@@ -38007,7 +38050,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.g
 // / searches, Esc leaves theatre mode or closes the phone sheet. Lists and the pane are patched in place, so an open
 // form never reloads when a filter, a note or a status changes.
 Object.assign(LC, { 'maximize-2': '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>', 'minimize-2': '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>' });
-const JB3 = { jd: {}, qb: {}, jdView: 'quick', view: (v => ['swipe', 'discover', 'mine', 'saved'].indexOf(v) >= 0 ? v : 'swipe')(store.get('jb3View', 'swipe')), ty: 'all', visa: SPJ.visa || 'all', payv: false, q: '', n: 80, sel: -1, mode: 'brief', theatre: false, frame: {}, tok: {}, win: null, sheet: false };
+const JB3 = { jd: {}, qb: {}, jdView: 'quick', view: (v => ['swipe', 'discover', 'mine', 'saved'].indexOf(v) >= 0 ? v : 'swipe')((() => { try { if (!sessionStorage.getItem('caravan2.jbSes')) { sessionStorage.setItem('caravan2.jbSes', '1'); return 'swipe'; } } catch (x) {} return store.get('jb3View', 'swipe'); })()),   /* Pass 335: Swipe first, and the default each new visit */ ty: 'all', visa: SPJ.visa || 'all', payv: false, q: '', n: 80, sel: -1, mode: 'brief', theatre: false, frame: {}, tok: {}, win: null, sheet: false };
 const JB3_TY = [['all', 'All roles'], ['Internship', 'Internships'], ['Full-time', 'Full-time'], ['startup', 'Startups']];
 function jb3Fonts() { if (document.getElementById('jb3-fonts')) return; const l = document.createElement('link'); l.id = 'jb3-fonts'; l.rel = 'stylesheet';
   l.href = 'https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap'; document.head.appendChild(l); }
@@ -38396,6 +38439,20 @@ async function jb3Mark(j) {   // Pass 223: saved to the member's account first; 
   else jb3PaintPane();
 }
 
+// Pass 335 (Raj): WhatsApp is optional on Jobs. A small, dismissible opt-in card; nothing on the page waits for it.
+function jbWaCard() {
+  if (store.get('jbWaHide', false)) return '';
+  let w = null; try { w = msgiLink('whatsapp'); } catch (x) {}
+  const on = !!(w && (w.status === 'connected' || w.status === 'paused'));
+  return `<section class="jbwa" aria-labelledby="jbwa-h"><span class="jbwa-tag">Optional</span>
+    <div class="jbwa-t"><b id="jbwa-h">${on ? 'WhatsApp is connected' : 'Get message updates on WhatsApp'}</b><span>${on ? 'Message updates reach you on WhatsApp, and you can reply from there. Manage or disconnect it any time.' : 'Connect your WhatsApp account to receive message updates and reply from WhatsApp. Swiping, browsing and applying work the same without it.'}</span></div>
+    <div class="jbwa-acts"><button type="button" class="jbwa-btn" data-jbwa="go">${on ? 'Manage WhatsApp' : 'Connect WhatsApp'}</button><button type="button" class="jbwa-btn ghost" data-jbwa="hide">${on ? 'Hide' : 'Not now'}</button></div></section>`;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-jbwa]'); if (!t) return;
+  if (t.dataset.jbwa === 'hide') { store.set('jbWaHide', true); const c = t.closest('.jbwa'); if (c) c.remove(); toast('Hidden. You can connect WhatsApp any time in Profile.'); return; }
+  location.hash = '#profile'; setTimeout(() => { const m = document.getElementById('msgi-sec'); if (m) { m.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }, 700);
+});
 function spJobsView3() {
   jb3Fonts(); if (typeof xaLoadOpen === 'function') xaLoadOpen(); setTimeout(() => { try { cvJobsSync(); } catch (x) {} }, 0);   // Pass 223: server records win
   const L = jb3List(); if (JB3.sel < 0 && !JB3.closed && L.length && !matchMedia('(max-width: 899px)').matches) JB3.sel = (DATA.jobs || []).indexOf(L[0]);
@@ -38408,6 +38465,7 @@ function spJobsView3() {
       <div class="ev3-chips jb3-chips" role="group" aria-label="View and filters"><span class="jb3-vw" role="tablist" aria-label="View">${[['swipe', 'Swipe'], ['discover', 'Browse'], ['mine', 'Applied'], ['saved', 'Saved']].map(v => `<button type="button" class="ev3-chip" role="tab" aria-selected="${JB3.view === v[0]}" data-jb3view="${v[0]}">${v[1]}${v[0] === 'mine' || v[0] === 'saved' ? ` <span class="mono" data-jb3vc="${v[0]}">${vc[v[0]]}</span>` : ''}</button>`).join('')}</span><span class="jb3-cdiv" aria-hidden="true"></span>
         ${[['ty', 'Internship', 'Internships'], ['ty', 'Full-time', 'Full-time'], ['ty', 'startup', 'Startups'], ['visa', 'h1b', 'H-1B employer'], ['visa', 'opt-cpt', 'OPT / CPT named'], ['payv', '1', 'H-1B wage data']].map(c => `<button type="button" class="ev3-chip" data-jb3fc="${c[0]}" data-v="${c[1]}" aria-pressed="${c[0] === 'payv' ? !!JB3.payv : JB3[c[0]] === c[1]}">${c[2]}</button>`).join('')}</div>
     </header>
+    ${jbWaCard()}
     ${ejJobsSection()}
     ${JB3.view === 'swipe' ? jbsView() : `<div class="jb3-split${matchMedia('(min-width:1024px)').matches ? ' dock' : ''}"><div class="jb3-list" id="jb3-list" role="listbox" aria-label="Roles">${jb3ListHtml()}</div>
       <section class="jb3-pane${JB3.theatre ? ' theatre' : ''}" id="jb3-pane" aria-labelledby="jb3-h">${jb3Pane()}</section>${jbmDockHtml()}</div>`}
@@ -42350,7 +42408,7 @@ function spPage(page) {
   const mfPrev = SP.tab; if (map[page]) SP.tab = map[page]; if (SP.tab !== mfPrev) mfAuto();
   S.page = { feed: 'home', pulse: 'home', events: 'events', market: 'market', food: 'food', connect: 'connect', messages: 'messages', profile: 'profile' }[SP.tab];
   document.documentElement.classList.add('sp-on'); document.documentElement.setAttribute('data-theme', 'dark');
-  document.documentElement.classList.remove('cv-night');   // Pass 331 (Raj): Feed + Events back on the app's light surfaces (night styles stay scoped to html.cv-night, unused)
+  document.documentElement.classList.remove('cv-night'); document.documentElement.classList.toggle('sp-jobs', SP.tab === 'jobs');   // Pass 335: Jobs-only styles   // Pass 331 (Raj): Feed + Events back on the app's light surfaces (night styles stay scoped to html.cv-night, unused)
   document.documentElement.classList.toggle('sp-light', ['feed', 'jobs', 'events', 'market', 'food', 'connect', 'profile', 'messages'].indexOf(SP.tab) >= 0);   // Pass 130: + Profile/settings, Messages   // Pass 124 (+ Connect, Pass 126): light mode on these pages
   const ae = document.activeElement, keepQ = ae && ae.id === 'sp-q' ? ae.value : null;
   if (spPage.last !== undefined && page !== spPage.last) { SP.menu = false; if (page !== 'messages') layersClose(null); } spPage.last = page;
