@@ -1,0 +1,70 @@
+/* Pass 329 (Dec 11, 2026, Raj): Events on "Night editorial" (DESIGN.md). Glass only on the sticky filter bar; list rows are
+   s1 + hairline; the open event is a SOLID s1 panel (nothing shows through, per Raj); saffron only for the main CTA and the
+   active price/chip state. */
+html.cv-night body #sp-view :is(.jb3-split, .jb3-list, #ev3-list, .ev3-wkrow, .jb3-ul):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){ background:transparent !important; border-color:var(--cv-line) !important; box-shadow:none !important; }
+/* sticky filter bar: dark glass */
+html.cv-night body #sp-view .jb3-bar:not(#_a):not(#_b):not(#_c):not(#_d){ background:rgba(10,10,12,.78) !important; border-bottom:1px solid var(--cv-line) !important; box-shadow:none !important; color:var(--cv-ink); }
+html.cv-night body #sp-view .jb3-bar :is(h1, .sp-h1):not(#_a):not(#_b){ color:var(--cv-ink) !important; }
+html.cv-night body #sp-view .jb3-bar :is(.num, small, .ev3-count, p):not(#_a):not(#_b){ color:var(--cv-ink-3) !important; }
+/* search + location + icon buttons */
+html.cv-night body #sp-view :is(.ev3-qs, .ev3-find, .ev3-near, .ev3-ib, .ev3-cal, [data-slopen]):not(#_a):not(#_b):not(#_c){ background:var(--cv-s2) !important; color:var(--cv-ink) !important; border:1px solid var(--cv-line) !important; box-shadow:none !important; }
+html.cv-night body #sp-view .ev3-qs input:not(#_a):not(#_b):not(#_c){ background:transparent !important; color:var(--cv-ink) !important; }
+html.cv-night body #sp-view .ev3-qs input::placeholder{ color:var(--cv-ink-3); }
+/* chips + This week + price */
+html.cv-night body #sp-view :is(.ev3-chip, .ev3-wkp, [data-ev3chip]):not(#_a):not(#_b):not(#_c){ background:transparent !important; color:var(--cv-ink-2) !important; border:1px solid var(--cv-line) !important; box-shadow:none !important; }
+html.cv-night body #sp-view :is(.ev3-chip, [data-ev3chip])[aria-pressed="true"]:not(#_a):not(#_b):not(#_c){ background:var(--cv-accent-soft) !important; color:var(--cv-ink) !important; border-color:rgba(255,107,0,.45) !important; }
+html.cv-night body .evpf-l:not(#_a){ color:var(--cv-ink-3); }
+html.cv-night body .evpf-seg:not(#_a){ background:var(--cv-s2); box-shadow:inset 0 0 0 1px var(--cv-line); }
+html.cv-night body .evpf-seg button:not(#_a):not(#_b){ color:var(--cv-ink-2); }
+html.cv-night body .evpf-seg button[aria-pressed="true"]:not(#_a):not(#_b){ background:var(--cv-accent-soft); color:var(--cv-ink); box-shadow:inset 0 0 0 1px rgba(255,107,0,.45); }
+html.cv-night body .evpf-nf:not(#_a){ color:var(--cv-ink-2); }
+html.cv-night body .evpf-nf input:not(#_a){ accent-color:var(--cv-accent); }
+/* rows */
+html.cv-night body #sp-view .ev3-fc:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){ background:var(--cv-s1) !important; border:1px solid var(--cv-line) !important; box-shadow:none !important; color:var(--cv-ink); }
+html.cv-night body #sp-view .ev3-fc:hover:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){ background:var(--cv-s1) !important; border-color:var(--cv-line-2) !important; }
+html.cv-night body #sp-view .ev3-fc.on:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){ border-color:rgba(255,107,0,.55) !important; }
+html.cv-night body #sp-view .ev3-fc :is(.fc-t):not(#_a):not(#_b){ color:var(--cv-ink) !important; }
+html.cv-night body #sp-view .ev3-fc :is(.fc-sub, .fc-body):not(#_a):not(#_b){ color:var(--cv-ink-2) !important; }
+html.cv-night body #sp-view .ev3-fc .fc-date:not(#_a):not(#_b){ background:var(--cv-s2) !important; color:var(--cv-ink) !important; border:1px solid var(--cv-line) !important; }
+html.cv-night body #sp-view .ev3-fc .fc-date b:not(#_a){ color:var(--cv-accent) !important; font-family:var(--cv-mono) !important; font-size:10px; letter-spacing:.04em; }
+html.cv-night body #sp-view .ev3-fc .fc-date i:not(#_a){ color:var(--cv-ink) !important; font-style:normal; }
+html.cv-night body #sp-view .ev3-fc .fc-pill:not(#_a):not(#_b):not(#_c){ background:var(--cv-s2) !important; color:var(--cv-ink-2) !important; border:1px solid var(--cv-line) !important; }
+html.cv-night body #sp-view .ev3-fc .fc-pill.evp-when:not(#_a):not(#_b):not(#_c){ font-family:var(--cv-mono) !important; font-size:11.5px; }
+html.cv-night body .evpr-free:not(#_a){ color:var(--cv-ok); }
+html.cv-night body .evpr-paid:not(#_a){ color:var(--cv-ink); }
+html.cv-night body .evpr-not_found:not(#_a){ color:var(--cv-ink-3); }
+html.cv-night body #sp-view :is(.jb3-qa button, .ev3-qa button, [data-spgo]):not(.jb3-cta):not(#_a):not(#_b){ background:transparent !important; color:var(--cv-ink-2) !important; border:1px solid var(--cv-line) !important; }
+/* the open event: solid, opaque panel */
+html.cv-night body :is(.jb3-pane, #ev3-pane, .jb3-body, .evi, .evi-ph, .evi-bar, .jb3-ph, .jb3-acts):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){ background:var(--cv-s1) !important; background-color:var(--cv-s1) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; color:var(--cv-ink); border-color:var(--cv-line) !important; box-shadow:none !important; }
+html.cv-night body :is(#ev3-pane, .evi) :is(h2, h3, h4, b, dt, strong):not(#_a):not(#_b){ color:var(--cv-ink) !important; }
+html.cv-night body :is(#ev3-pane, .evi) :is(p, dd, li, span:not(.evpr)):not(#_a):not(#_b){ color:var(--cv-ink-2); }
+html.cv-night body :is(#ev3-pane, .evi) a:not(.jb3-cta):not(#_a):not(#_b){ color:var(--cv-ink) !important; text-decoration-color:rgba(255,255,255,.3); }
+html.cv-night body :is(#ev3-pane, .evi) :is(.fc-pill, .evi-tag, .jb3-chip, .ev3-tag, .jpl):not(#_a):not(#_b):not(#_c){ background:var(--cv-s2) !important; color:var(--cv-ink-2) !important; border:1px solid var(--cv-line) !important; }
+html.cv-night body :is(.ev3-reg, .evi-regin, .xr-box, .rsv):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){ background:var(--cv-s2) !important; border:1px solid var(--cv-line) !important; box-shadow:none !important; color:var(--cv-ink); }
+html.cv-night body :is(.jb3-close, .jb3-bm, .xr-btn, .ev3-ghost):not(#_a):not(#_b):not(#_c){ background:transparent !important; color:var(--cv-ink) !important; border:1px solid var(--cv-line-2) !important; box-shadow:none !important; }
+/* main CTA (Register / Going) = saffron */
+html.cv-night body :is(.jb3-cta, .ev3-cta, [data-ev3go].pri):not(#_a):not(#_b):not(#_c):not(#_d){ background:var(--cv-accent) !important; color:var(--cv-accent-ink) !important; border-color:transparent !important; box-shadow:none !important; }
+html.cv-night body :is(.jb3-cta, .ev3-cta) *:not(#_a){ color:inherit !important; }
+/* empty + more */
+html.cv-night body #sp-view :is(.jb3-empty):not(#_a):not(#_b){ background:transparent !important; color:var(--cv-ink-2) !important; border-color:var(--cv-line) !important; }
+html.cv-night body #sp-view .jb3-empty h3:not(#_a){ color:var(--cv-ink) !important; }
+html.cv-night body #sp-view :is(.jb3-more, .ev3-reset):not(#_a):not(#_b):not(#_c){ background:var(--cv-s2) !important; color:var(--cv-ink) !important; border:1px solid var(--cv-line-2) !important; box-shadow:none !important; }
+/* calendar layout */
+html.cv-night body #sp-view :is(.ev3-cal, .ev3-calg, .ev3-strip) :is(button, td, .d):not(#_a):not(#_b){ background:transparent; color:var(--cv-ink-2); border-color:var(--cv-line); }
+/* entry motion for the list (first 10) */
+html.cv-night body #sp-view .jb3-ul > li:nth-child(-n+10){ animation:cvRise .25s var(--cv-ease) both; }
+html.cv-night body #sp-view .jb3-ul > li:nth-child(2){ animation-delay:30ms; } html.cv-night body #sp-view .jb3-ul > li:nth-child(3){ animation-delay:60ms; } html.cv-night body #sp-view .jb3-ul > li:nth-child(4){ animation-delay:90ms; } html.cv-night body #sp-view .jb3-ul > li:nth-child(5){ animation-delay:120ms; } html.cv-night body #sp-view .jb3-ul > li:nth-child(6){ animation-delay:150ms; }
+@media (prefers-reduced-motion: reduce){ html.cv-night body #sp-view .jb3-ul > li{ animation:none !important; } }
+/* detail text: beat the light-theme rules (ids + !important) */
+html.cv-night body :is(#ev3-pane, #ev3-body, .evi) :is(h1, h2, h3, h4, b, dt, strong, .evi-t, .jb3-trow h2, #ev3-h, #jb3-h):not(#_a):not(#_b):not(#_c):not(#_d){ color:var(--cv-ink) !important; }
+html.cv-night body :is(#ev3-pane, #ev3-body, .evi) :is(p, dd, li, small, .evi-v, .evi-sub):not(#_a):not(#_b):not(#_c):not(#_d){ color:var(--cv-ink-2) !important; }
+html.cv-night body :is(#ev3-pane, #ev3-body, .evi) dd :is(span, b, a):not(.evpr):not(#_a):not(#_b):not(#_c){ color:var(--cv-ink-2) !important; }
+html.cv-night body :is(#ev3-pane, #ev3-body, .evi) :is(.mono, .num, time):not(#_a):not(#_b):not(#_c){ color:var(--cv-ink) !important; }
+html.cv-night body :is(#ev3-pane, #ev3-body, .evi) :is(hr, dl > *, .evi-row, details, summary):not(#_a):not(#_b){ border-color:var(--cv-line) !important; }
+html.cv-night body :is(#ev3-pane, #ev3-body, .evi) summary:not(#_a):not(#_b):not(#_c){ color:var(--cv-ink) !important; }
+html.cv-night body :is(#ev3-pane, #ev3-body, .evi) button:not(.jb3-cta):not(.ev3-cta):not(#_a):not(#_b):not(#_c){ background:transparent !important; color:var(--cv-ink) !important; border:1px solid var(--cv-line-2) !important; box-shadow:none !important; }
+html.cv-night body :is(#ev3-pane, #ev3-body, .evi) button:not(.jb3-cta):not(.ev3-cta) *:not(#_a):not(#_b){ color:inherit !important; }
+html.cv-night body #sp-view .ev3-qs input::placeholder{ color:var(--cv-ink-3) !important; opacity:1; }
+html.cv-night body :is(#ev3-pane, .evi) :is(.evi-pill, .ev3-src):not(#_a):not(#_b):not(#_c):not(#_d){ background:var(--cv-s2) !important; color:var(--cv-ink-2) !important; border:1px solid var(--cv-line) !important; box-shadow:none !important; }
+html.cv-night body :is(#ev3-pane, .evi) .evi-pill.v-n:not(#_a):not(#_b):not(#_c):not(#_d){ font-family:var(--cv-mono) !important; font-size:11.5px; }
+html.cv-night body :is(#ev3-pane, .evi) .evi-cal:not(#_a):not(#_b):not(#_c):not(#_d), html.cv-night body :is(#ev3-pane, .evi) .evi-cal *:not(#_a):not(#_b):not(#_c):not(#_d){ color:var(--cv-ink) !important; }

@@ -1327,3 +1327,8 @@ Raj chose: Food page › Videos tab (Feed › Food & comforts links to it) · di
 - Type app-wide: Plus Jakarta Sans (overrides --fig/--display/--body; Inter link replaced by JetBrains Mono); JetBrains Mono for .num/.mono/time/.fc-side. Display headings -0.02em.
 - Feed = first night view: html.cv-night when SP.tab === feed (feed removed from the sp-light list). Glass top bar + floating glass dock with saffron indicator, s1 cards + hairlines (no shadows), 1.5px icons, saffron-soft active chips, tune/share revealed on hover/focus (fine pointers), spring press (.97) and staggered entry (8px, 250ms, 30ms, first 10). Reduced motion: none.
 - Not yet: Phosphor icon shapes (vanilla app; planned per view), Events/Jobs/Market/Food/Connect night versions.
+
+## Pass 329 (2026-12-11) — Events on "Night editorial"
+- html.cv-night now also for SP.tab === events (events removed from the sp-light list). CSS: redesign/99…152-night-events.css.
+- Sticky filter bar = dark glass; search/location/icon buttons s2; chips + price segment use saffron-soft for active; rows s1 + hairline, selected row saffron edge, date tile mono with saffron month; price labels: Free = green, Paid = ink, Price: Not found = muted.
+- Open event = SOLID s1 panel (no glass/blur), text ink/ink-2, pills s2 (times in mono), Register = saffron CTA, secondary buttons hairline. List entry stagger (first 6).

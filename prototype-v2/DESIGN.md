@@ -4,8 +4,8 @@ Chosen by Raj on Dec 11, 2026 (direction A, with a floating glass dock). This fi
 screen in `prototype-v2/`. Tokens live in `redesign/99…151-night-tokens.css` as CSS variables; screens only use the
 variables, never raw hex. The previous Par Avion system is kept in `DESIGN-par-avion-2026-11.md` for reference.
 
-Rollout: one view at a time. Done: **Feed** (Pass 328). Next: Events, Jobs, Market, Food, Connect, then drawers.
-A view is "night" when `html.cv-night` is set (today: `SP.tab === 'feed'`).
+Rollout: one view at a time. Done: **Feed** (Pass 328), **Events** (Pass 329). Next: Jobs, Market, Food, Connect, then drawers.
+A view is "night" when `html.cv-night` is set (today: Feed and Events).
 
 ## 1. Colour
 
