@@ -721,3 +721,7 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - html.sp-jobs class; redesign/99+155z-jobs-white-buttons.css: white buttons, #0F172A ink, hover #F1F5F9, active #E2E8F0, selected = ink border, focus-visible 2px ink ring, disabled #64748B on #F8FAFC.
 - Ask Caravan AI: visible labels say "Ask Caravan AI"; cbRunAgent falls back to /api/guide for any error when nothing ran yet (401s refresh the session first); CopilotKit path retired on the website. caravan-site index.ts: stale bearer → 401 session_expired (client refreshes + retries).
 - Watch Caravan Logs.command → ops/caravan-tail.log (10 min wrangler tail) for debugging.
+
+## Pass 336 (Dec 11, 2026): Market pills uniform + counts, Jobs location pill, WhatsApp card removed
+- Market (cbParts + nfBar, p === 'market'): For You is always shown as an .nf-chip.nf-fyc with its count (0 included; no niches → opens niche picker). html.sp-market class. redesign/99+156z-market-pills-jobs-location.css: all Market .nf-chip pills 34px, 0 14px, radius 9999px, 1px #CBD5E1, 13px/600, count always visible (#475569 mono); selected = #0F172A fill / white text; category dots hidden on Market for one structure.
+- Jobs: jbWaCard removed (and its CSS). Location moved out of the search box to .jb3-locrow > button.jb3-loc[data-slopen] under the search row: round pill "📍 Location: <city> | Change", opens the existing location picker (#sl-slot).

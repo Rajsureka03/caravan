@@ -1,0 +1,38 @@
+/* Pass 336 (Dec 11, 2026, Raj) */
+/* Market: every quick-filter pill (For You + niche pills) shares one structure: label + count, same size and states.
+   Text #0F172A on #FFFFFF (17.8:1); selected = #0F172A fill with white text (17.8:1). The count is always shown. */
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .cb-pills .nf-chip,
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .cb-pillsout .nf-chip,
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) [data-cb="market"] .nf-chip,
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .sp .nf-chip {
+  display: inline-flex !important; align-items: center !important; gap: 6px !important; flex: 0 0 auto !important;
+  height: 34px !important; min-height: 34px !important; padding: 0 14px !important; margin: 0 !important;
+  border: 1px solid #CBD5E1 !important; border-radius: 9999px !important; background: #FFFFFF !important; color: #0F172A !important;
+  font-size: 13px !important; font-weight: 600 !important; line-height: 1 !important; letter-spacing: 0 !important; white-space: nowrap !important;
+  box-shadow: none !important; text-transform: none !important;
+}
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .sp .nf-chip .nf-dot { display: none !important; }
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .sp .nf-chip .num {
+  display: inline-block !important; visibility: visible !important; opacity: 1 !important; min-width: 0 !important;
+  margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important;
+  font: 600 12px/1 var(--mono, ui-monospace, monospace) !important; color: #475569 !important; font-variant-numeric: tabular-nums;
+}
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .sp .nf-chip:hover { background: #F1F5F9 !important; border-color: #94A3B8 !important; }
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .sp .nf-chip:focus-visible { outline: 2px solid #0F172A !important; outline-offset: 2px !important; }
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .sp .nf-chip[aria-pressed="true"] { background: #0F172A !important; border-color: #0F172A !important; color: #FFFFFF !important; }
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .sp .nf-chip[aria-pressed="true"] .num { color: #E2E8F0 !important; }
+
+/* Jobs: location is its own round pill under the search bar (no box-in-box), clearly labelled "Location: <city> · Change" */
+#jb3 .jb3-locrow { display: flex; margin: 8px 0 2px; }
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button.jb3-loc {
+  display: inline-flex !important; align-items: center !important; gap: 6px !important; height: 36px !important; padding: 0 14px 0 12px !important;
+  border-radius: 9999px !important; border: 1px solid #CBD5E1 !important; background: #FFFFFF !important; color: #0F172A !important;
+  font-size: 13px !important; font-weight: 500 !important; line-height: 1 !important; cursor: pointer; max-width: 100%;
+}
+#jb3 .jb3-loc svg { flex: 0 0 auto; color: #0F172A; }
+#jb3 .jb3-loc-k { color: #475569; }
+#jb3 .jb3-loc b { font-weight: 700; color: #0F172A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+#jb3 .jb3-loc-c { margin-left: 4px; padding-left: 8px; border-left: 1px solid #E2E8F0; color: #1D4ED8; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button.jb3-loc:hover { background: #F1F5F9 !important; border-color: #94A3B8 !important; }
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button.jb3-loc:active { background: #E2E8F0 !important; }
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button.jb3-loc[aria-expanded="true"] { border-color: #0F172A !important; }

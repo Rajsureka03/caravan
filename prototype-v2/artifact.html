@@ -18596,18 +18596,47 @@ html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card):not(
 html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card):not([class*="stamp"])[aria-disabled="true"] { background: #F8FAFC !important; color: #64748B !important; border-color: #E2E8F0 !important; box-shadow: none !important; cursor: not-allowed; }
 html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card):not([class*="stamp"]):disabled svg { color: #64748B !important; }
 
-/* WhatsApp: optional, opt-in card (never a gate) */
-#jb3 .jbwa { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 10px 0 12px; padding: 12px 14px; border: 1px solid #E2E8F0; border-radius: 14px; background: #FFFFFF; color: #0F172A; }
-#jb3 .jbwa-tag { font: 600 11px/1 var(--mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase; color: #334155; background: #F1F5F9; border: 1px solid #E2E8F0; border-radius: 999px; padding: 5px 8px; }
-#jb3 .jbwa-t { flex: 1 1 260px; min-width: 0; display: grid; gap: 2px; }
-#jb3 .jbwa-t b { font-size: 14px; color: #0F172A; }
-#jb3 .jbwa-t span { font-size: 13px; line-height: 1.4; color: #334155; }
-#jb3 .jbwa-acts { display: flex; gap: 8px; }
-#jb3 .jbwa-btn { min-height: 36px; padding: 0 14px; border-radius: 999px; font: 600 13px/1 inherit; cursor: pointer; }
-#jb3 .jbwa-btn.ghost { box-shadow: none !important; border-color: transparent !important; }
-#jb3 .jbwa-btn.ghost:hover { border-color: #CBD5E1 !important; }
-@media (max-width: 600px) { #jb3 .jbwa-acts { width: 100%; } #jb3 .jbwa-btn { flex: 1; } }
 .tfg-opt { margin-top: 6px; }
+
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-market-pills-jobs-location.css */
+/* Pass 336 (Dec 11, 2026, Raj) */
+/* Market: every quick-filter pill (For You + niche pills) shares one structure: label + count, same size and states.
+   Text #0F172A on #FFFFFF (17.8:1); selected = #0F172A fill with white text (17.8:1). The count is always shown. */
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .cb-pills .nf-chip,
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .cb-pillsout .nf-chip,
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) [data-cb="market"] .nf-chip,
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .sp .nf-chip {
+  display: inline-flex !important; align-items: center !important; gap: 6px !important; flex: 0 0 auto !important;
+  height: 34px !important; min-height: 34px !important; padding: 0 14px !important; margin: 0 !important;
+  border: 1px solid #CBD5E1 !important; border-radius: 9999px !important; background: #FFFFFF !important; color: #0F172A !important;
+  font-size: 13px !important; font-weight: 600 !important; line-height: 1 !important; letter-spacing: 0 !important; white-space: nowrap !important;
+  box-shadow: none !important; text-transform: none !important;
+}
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .sp .nf-chip .nf-dot { display: none !important; }
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .sp .nf-chip .num {
+  display: inline-block !important; visibility: visible !important; opacity: 1 !important; min-width: 0 !important;
+  margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important;
+  font: 600 12px/1 var(--mono, ui-monospace, monospace) !important; color: #475569 !important; font-variant-numeric: tabular-nums;
+}
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .sp .nf-chip:hover { background: #F1F5F9 !important; border-color: #94A3B8 !important; }
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .sp .nf-chip:focus-visible { outline: 2px solid #0F172A !important; outline-offset: 2px !important; }
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .sp .nf-chip[aria-pressed="true"] { background: #0F172A !important; border-color: #0F172A !important; color: #FFFFFF !important; }
+html.sp-market:not(#_a):not(#_b):not(#_c):not(#_d) .sp .nf-chip[aria-pressed="true"] .num { color: #E2E8F0 !important; }
+
+/* Jobs: location is its own round pill under the search bar (no box-in-box), clearly labelled "Location: <city> · Change" */
+#jb3 .jb3-locrow { display: flex; margin: 8px 0 2px; }
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button.jb3-loc {
+  display: inline-flex !important; align-items: center !important; gap: 6px !important; height: 36px !important; padding: 0 14px 0 12px !important;
+  border-radius: 9999px !important; border: 1px solid #CBD5E1 !important; background: #FFFFFF !important; color: #0F172A !important;
+  font-size: 13px !important; font-weight: 500 !important; line-height: 1 !important; cursor: pointer; max-width: 100%;
+}
+#jb3 .jb3-loc svg { flex: 0 0 auto; color: #0F172A; }
+#jb3 .jb3-loc-k { color: #475569; }
+#jb3 .jb3-loc b { font-weight: 700; color: #0F172A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+#jb3 .jb3-loc-c { margin-left: 4px; padding-left: 8px; border-left: 1px solid #E2E8F0; color: #1D4ED8; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button.jb3-loc:hover { background: #F1F5F9 !important; border-color: #94A3B8 !important; }
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button.jb3-loc:active { background: #E2E8F0 !important; }
+html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button.jb3-loc[aria-expanded="true"] { border-color: #0F172A !important; }
 
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
@@ -34261,7 +34290,8 @@ function nfBar(p, base) {
   const chips = order.map(s => { const n = NF_BY[s], on = v.t.indexOf(s) >= 0, my = mine.indexOf(s) >= 0;
     return `<button type="button" class="nf-chip${my ? ' my' : ''}" data-nftag="${s}" aria-pressed="${on}" title="${esc(n.label)}${my ? ' · one of your niches' : ''}">${nfDot(n.cat)}${esc(n.short)} <span class="num">${cnt[s] || 0}</span></button>`; }).join('');
   const subN = nfSubOn(p).length, any = v.fy || v.t.length || subN || v.sort !== 'rel';
-  const fy = mine.length ? `<button type="button" class="nf-fy" data-nffy aria-pressed="${v.fy}" title="${nfSuggested() ? 'Suggested from your profile. Edit to save your own.' : 'Only show what matches your niches'}">For You <span class="nf-sub">My niches</span> <span class="nf-badge num" aria-label="${fyN} matches">${fyN}</span></button>`
+  const fy = p === 'market' ? `<button type="button" class="nf-chip nf-fyc" ${mine.length ? `data-nffy aria-pressed="${v.fy}"` : 'data-nfedit aria-pressed="false"'} title="${mine.length ? 'Only show what matches your niches' : 'Pick your niches to fill For You'}">For You <span class="num">${fyN}</span></button>`   /* Pass 336 (Raj): Market pills look the same and always show a number, 0 included */
+    : mine.length ? `<button type="button" class="nf-fy" data-nffy aria-pressed="${v.fy}" title="${nfSuggested() ? 'Suggested from your profile. Edit to save your own.' : 'Only show what matches your niches'}">For You <span class="nf-sub">My niches</span> <span class="nf-badge num" aria-label="${fyN} matches">${fyN}</span></button>`
     : p === 'market' || p === 'food' ? '' : `<button type="button" class="nf-fy nf-fy-empty" data-nfedit>${spSvg('tag', 14)} Pick your niches</button>`;   // Dec 1, 2026: not on Market / Food
   const subs = NF_SUB[p].map(f => `<div class="nf-grp" role="group" aria-label="${f[1]}"><span class="nf-gl">${f[1]}</span>${f[2].map(o => `<button type="button" class="nf-opt" data-nfsub="${f[0]}:${esc(o[0])}" aria-pressed="${(v.sub[f[0]] || 'any') === o[0]}">${esc(o[1])}</button>`).join('')}</div>`).join('')
     + `<div class="nf-grp" role="group" aria-label="Sort by"><span class="nf-gl">Sort</span>${NF_SORT[p].map(o => `<button type="button" class="nf-opt" data-nfsort="${o[0]}" aria-pressed="${v.sort === o[0]}">${o[1]}</button>`).join('')}</div>`;
@@ -38432,20 +38462,7 @@ async function jb3Mark(j) {   // Pass 223: saved to the member's account first; 
   else jb3PaintPane();
 }
 
-// Pass 335 (Raj): WhatsApp is optional on Jobs. A small, dismissible opt-in card; nothing on the page waits for it.
-function jbWaCard() {
-  if (store.get('jbWaHide', false)) return '';
-  let w = null; try { w = msgiLink('whatsapp'); } catch (x) {}
-  const on = !!(w && (w.status === 'connected' || w.status === 'paused'));
-  return `<section class="jbwa" aria-labelledby="jbwa-h"><span class="jbwa-tag">Optional</span>
-    <div class="jbwa-t"><b id="jbwa-h">${on ? 'WhatsApp is connected' : 'Get message updates on WhatsApp'}</b><span>${on ? 'Message updates reach you on WhatsApp, and you can reply from there. Manage or disconnect it any time.' : 'Connect your WhatsApp account to receive message updates and reply from WhatsApp. Swiping, browsing and applying work the same without it.'}</span></div>
-    <div class="jbwa-acts"><button type="button" class="jbwa-btn" data-jbwa="go">${on ? 'Manage WhatsApp' : 'Connect WhatsApp'}</button><button type="button" class="jbwa-btn ghost" data-jbwa="hide">${on ? 'Hide' : 'Not now'}</button></div></section>`;
-}
-document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-jbwa]'); if (!t) return;
-  if (t.dataset.jbwa === 'hide') { store.set('jbWaHide', true); const c = t.closest('.jbwa'); if (c) c.remove(); toast('Hidden. You can connect WhatsApp any time in Profile.'); return; }
-  location.hash = '#profile'; setTimeout(() => { const m = document.getElementById('msgi-sec'); if (m) { m.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }, 700);
-});
+// Pass 336 (Raj): the optional WhatsApp card on Jobs was removed (connect WhatsApp from Profile).
 function spJobsView3() {
   jb3Fonts(); if (typeof xaLoadOpen === 'function') xaLoadOpen(); setTimeout(() => { try { cvJobsSync(); } catch (x) {} }, 0);   // Pass 223: server records win
   const L = jb3List(); if (JB3.sel < 0 && !JB3.closed && L.length && !matchMedia('(max-width: 899px)').matches) JB3.sel = (DATA.jobs || []).indexOf(L[0]);
@@ -38453,12 +38470,12 @@ function spJobsView3() {
   return `<div class="sp-view jb3" id="jb3">
     <header class="jb3-bar">
       <h1 class="jb3-title">Campus &amp; Local Opportunities <span class="mono"><span data-jb3count>${!L.length && jobsPending() ? '…' : L.length.toLocaleString('en-US')}</span> OPEN ROLES</span></h1>
-      <div class="ev3-find jb3-find" role="search"><label class="ev3-qs"><span class="sr">Search roles</span>${spSvg('search', 15)}<input id="jb3-q" type="search" value="${esc(JB3.q)}" placeholder="Search roles, companies" autocomplete="off"><button type="button" class="ev3-near" data-slopen aria-label="Change location: ${esc(((typeof area === 'function' && area()) || {}).n || 'near you')}">${spSvg('map-pin', 13)}${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}</button></label>
-        <button type="button" class="ev3-plus" data-empopen aria-label="Hiring? Post a role" title="Hiring an international student? Post a role">${spSvg(SPI.plus, 18)}</button></div><div id="sl-slot" class="ev3-slslot"></div>
+      <div class="ev3-find jb3-find" role="search"><label class="ev3-qs"><span class="sr">Search roles</span>${spSvg('search', 15)}<input id="jb3-q" type="search" value="${esc(JB3.q)}" placeholder="Search roles, companies" autocomplete="off"></label>
+        <button type="button" class="ev3-plus" data-empopen aria-label="Hiring? Post a role" title="Hiring an international student? Post a role">${spSvg(SPI.plus, 18)}</button></div>
+      <div class="jb3-locrow"><button type="button" class="jb3-loc" data-slopen aria-haspopup="dialog" aria-controls="sl-tool" aria-label="Location: ${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}. Change location">${spSvg('map-pin', 15)}<span class="jb3-loc-k">Location:</span><b>${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}</b><span class="jb3-loc-c">Change</span></button></div><div id="sl-slot" class="ev3-slslot"></div>
       <div class="ev3-chips jb3-chips" role="group" aria-label="View and filters"><span class="jb3-vw" role="tablist" aria-label="View">${[['swipe', 'Swipe'], ['discover', 'Browse'], ['mine', 'Applied'], ['saved', 'Saved']].map(v => `<button type="button" class="ev3-chip" role="tab" aria-selected="${JB3.view === v[0]}" data-jb3view="${v[0]}">${v[1]}${v[0] === 'mine' || v[0] === 'saved' ? ` <span class="mono" data-jb3vc="${v[0]}">${vc[v[0]]}</span>` : ''}</button>`).join('')}</span><span class="jb3-cdiv" aria-hidden="true"></span>
         ${[['ty', 'Internship', 'Internships'], ['ty', 'Full-time', 'Full-time'], ['ty', 'startup', 'Startups'], ['visa', 'h1b', 'H-1B employer'], ['visa', 'opt-cpt', 'OPT / CPT named'], ['payv', '1', 'H-1B wage data']].map(c => `<button type="button" class="ev3-chip" data-jb3fc="${c[0]}" data-v="${c[1]}" aria-pressed="${c[0] === 'payv' ? !!JB3.payv : JB3[c[0]] === c[1]}">${c[2]}</button>`).join('')}</div>
     </header>
-    ${jbWaCard()}
     ${ejJobsSection()}
     ${JB3.view === 'swipe' ? jbsView() : `<div class="jb3-split${matchMedia('(min-width:1024px)').matches ? ' dock' : ''}"><div class="jb3-list" id="jb3-list" role="listbox" aria-label="Roles">${jb3ListHtml()}</div>
       <section class="jb3-pane${JB3.theatre ? ' theatre' : ''}" id="jb3-pane" aria-labelledby="jb3-h">${jb3Pane()}</section>${jbmDockHtml()}</div>`}
@@ -41855,7 +41872,8 @@ function cbParts(p, base) {   // the niche filter pieces from nfBar, split into 
   const order = NF_TAX.map(t => t[0]).filter(s => cnt[s] || v.t.indexOf(s) >= 0).sort((a, b) => (v.t.indexOf(b) >= 0) - (v.t.indexOf(a) >= 0) || (mine.indexOf(b) >= 0) - (mine.indexOf(a) >= 0) || (cnt[b] || 0) - (cnt[a] || 0));
   const chips = order.map(s => { const n = NF_BY[s], on = v.t.indexOf(s) >= 0, my = mine.indexOf(s) >= 0;
     return `<button type="button" class="nf-chip${my ? ' my' : ''}" data-nftag="${s}" aria-pressed="${on}" title="${esc(n.label)}${my ? ' · one of your niches' : ''}">${nfDot(n.cat)}${esc(n.short)} <span class="num">${cnt[s] || 0}</span></button>`; }).join('');
-  const fy = mine.length ? `<button type="button" class="nf-fy" data-nffy aria-pressed="${v.fy}" title="Only show what matches your niches">For You <span class="nf-badge num" aria-label="${fyN} matches">${fyN}</span></button>`
+  const fy = p === 'market' ? `<button type="button" class="nf-chip nf-fyc" ${mine.length ? `data-nffy aria-pressed="${v.fy}"` : 'data-nfedit aria-pressed="false"'} title="${mine.length ? 'Only show what matches your niches' : 'Pick your niches to fill For You'}">For You <span class="num">${fyN}</span></button>`   /* Pass 336 (Raj): Market pills look the same and always show a number, 0 included */
+    : mine.length ? `<button type="button" class="nf-fy" data-nffy aria-pressed="${v.fy}" title="Only show what matches your niches">For You <span class="nf-badge num" aria-label="${fyN} matches">${fyN}</span></button>`
     : p === 'events' ? `<button type="button" class="nf-fy nf-fy-empty" data-nfedit>${spSvg('tag', 14)} Pick your niches</button>` : '';
   const subs = NF_SUB[p].map(f => `<div class="nf-grp" role="group" aria-label="${f[1]}"><span class="nf-gl">${f[1]}</span>${f[2].map(o => `<button type="button" class="nf-opt" data-nfsub="${f[0]}:${esc(o[0])}" aria-pressed="${(v.sub[f[0]] || 'any') === o[0]}">${esc(o[1])}</button>`).join('')}</div>`).join('')
     + `<div class="nf-grp" role="group" aria-label="Sort by"><span class="nf-gl">Sort</span>${NF_SORT[p].map(o => `<button type="button" class="nf-opt" data-nfsort="${o[0]}" aria-pressed="${v.sort === o[0]}">${o[1]}</button>`).join('')}</div>`
@@ -42401,7 +42419,7 @@ function spPage(page) {
   const mfPrev = SP.tab; if (map[page]) SP.tab = map[page]; if (SP.tab !== mfPrev) mfAuto();
   S.page = { feed: 'home', pulse: 'home', events: 'events', market: 'market', food: 'food', connect: 'connect', messages: 'messages', profile: 'profile' }[SP.tab];
   document.documentElement.classList.add('sp-on'); document.documentElement.setAttribute('data-theme', 'dark');
-  document.documentElement.classList.remove('cv-night'); document.documentElement.classList.toggle('sp-jobs', SP.tab === 'jobs');   // Pass 335: Jobs-only styles   // Pass 331 (Raj): Feed + Events back on the app's light surfaces (night styles stay scoped to html.cv-night, unused)
+  document.documentElement.classList.remove('cv-night'); document.documentElement.classList.toggle('sp-jobs', SP.tab === 'jobs'); document.documentElement.classList.toggle('sp-market', SP.tab === 'market');   // Pass 335: Jobs-only styles   // Pass 331 (Raj): Feed + Events back on the app's light surfaces (night styles stay scoped to html.cv-night, unused)
   document.documentElement.classList.toggle('sp-light', ['feed', 'jobs', 'events', 'market', 'food', 'connect', 'profile', 'messages'].indexOf(SP.tab) >= 0);   // Pass 130: + Profile/settings, Messages   // Pass 124 (+ Connect, Pass 126): light mode on these pages
   const ae = document.activeElement, keepQ = ae && ae.id === 'sp-q' ? ae.value : null;
   if (spPage.last !== undefined && page !== spPage.last) { SP.menu = false; if (page !== 'messages') layersClose(null); } spPage.last = page;

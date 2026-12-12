@@ -24,15 +24,4 @@ html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card):not(
 html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card):not([class*="stamp"])[aria-disabled="true"] { background: #F8FAFC !important; color: #64748B !important; border-color: #E2E8F0 !important; box-shadow: none !important; cursor: not-allowed; }
 html.sp-jobs:not(#_a):not(#_b):not(#_c):not(#_d) #jb3 button:not(.jbs-card):not([class*="stamp"]):disabled svg { color: #64748B !important; }
 
-/* WhatsApp: optional, opt-in card (never a gate) */
-#jb3 .jbwa { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 10px 0 12px; padding: 12px 14px; border: 1px solid #E2E8F0; border-radius: 14px; background: #FFFFFF; color: #0F172A; }
-#jb3 .jbwa-tag { font: 600 11px/1 var(--mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase; color: #334155; background: #F1F5F9; border: 1px solid #E2E8F0; border-radius: 999px; padding: 5px 8px; }
-#jb3 .jbwa-t { flex: 1 1 260px; min-width: 0; display: grid; gap: 2px; }
-#jb3 .jbwa-t b { font-size: 14px; color: #0F172A; }
-#jb3 .jbwa-t span { font-size: 13px; line-height: 1.4; color: #334155; }
-#jb3 .jbwa-acts { display: flex; gap: 8px; }
-#jb3 .jbwa-btn { min-height: 36px; padding: 0 14px; border-radius: 999px; font: 600 13px/1 inherit; cursor: pointer; }
-#jb3 .jbwa-btn.ghost { box-shadow: none !important; border-color: transparent !important; }
-#jb3 .jbwa-btn.ghost:hover { border-color: #CBD5E1 !important; }
-@media (max-width: 600px) { #jb3 .jbwa-acts { width: 100%; } #jb3 .jbwa-btn { flex: 1; } }
 .tfg-opt { margin-top: 6px; }
