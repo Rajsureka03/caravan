@@ -1297,7 +1297,7 @@ html.evd-open{overflow:hidden}
   .book{grid-template-columns:1fr}.leaf{min-height:0}.leaf.l,.leaf.r{border-radius:8px;box-shadow:none}
   .grid3{grid-template-columns:1fr}
   .inbox{grid-template-columns:1fr}.threads{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--rule)}.threads li{flex:none;width:240px}
-  .hero{grid-template-columns:1fr;grid-template-areas:"h" "s" "c";padding:0 20px 24px}
+  .hero{grid-template-columns:1fr;grid-template-areas:"h" "c" "s";padding:0 20px 24px}   /* Pass 343: on phones the promise and the button come before the stamps */
   .scene{max-height:none;width:min(100%,640px);margin:4px 0 8px}
   .scene svg{overflow:hidden}
   .inside .row,.grid2{grid-template-columns:1fr}
@@ -2542,12 +2542,13 @@ function landing() {
       ${S.account && S.loggedIn ? `<a class="btn small blue" href="#home" style="margin-left:auto">Open Caravan</a>` : S.account ? `<a class="btn small blue" href="#login" style="margin-left:auto">Log in</a>` : `<a class="go" href="#login" style="margin-left:auto;font-weight:700;text-decoration:none">Log in</a><a class="btn small blue" href="#start">Get started</a>`}
     </nav>
     <section class="hero">
-      <div class="h"><h1>Every culture.<br><em>One address.</em></h1></div>
+      <div class="h"><h1>New to the US?<br><em>Your people are already here.</em></h1></div>
       <div class="scene" aria-hidden="true"><svg id="scene" viewBox="0 0 820 720"></svg></div>
       <div class="c">
-        <p class="lede">Caravan connects immigrants across the US: your people, everyone else’s, the events, jobs and food of the city you live in now.</p>
-        <div class="acts">${S.account ? `<a class="btn stampbtn" href="${S.loggedIn ? '#home' : '#login'}">${S.loggedIn ? 'Welcome back, ' + esc(S.account.name.split(' ')[0]) + ': open Caravan' : 'Welcome back: log in'} ${IC.plane}</a>` : `<a class="btn stampbtn" href="#start">Pick where you’re from ${IC.plane}</a>`}<button type="button" class="btn ghost" data-jump="inside">See what’s inside</button></div>
-        ${S.account ? '' : '<p class="lret">Already signed up? <a href="#login">Log in</a>. There’s no need to sign up again.</p>'}
+        <p class="lede">Visa-friendly jobs, events from your culture and students from home, near your campus. Free for international students and newcomers.</p>
+        <div class="acts">${S.account ? `<a class="btn stampbtn" href="${S.loggedIn ? '#home' : '#login'}">${S.loggedIn ? 'Welcome back, ' + esc(S.account.name.split(' ')[0]) + ': open Caravan' : 'Welcome back: log in'} ${IC.plane}</a>` : `<a class="btn stampbtn" href="#start">Get started free ${IC.plane}</a>`}<button type="button" class="btn ghost" data-jump="inside">See what’s inside</button></div>
+        <ul class="lproof" aria-label="On Caravan today">${[[DATA.jobsTotal, 'visa-friendly jobs'], [evCount, 'cultural events'], [(typeof SCH !== 'undefined' && SCH.list ? SCH.list.length : 0), 'campuses'], [allCities.length, 'US cities']].filter(x => x[0] > 0).map(x => `<li><b class="num">${Number(x[0]).toLocaleString('en-US')}</b> ${x[1]}</li>`).join('')}</ul>
+        ${S.account ? '' : '<p class="lret">Have an account? <a href="#login">Log in</a></p>'}
         ${S.account && !S.loggedIn ? '<p class="lret">Already signed up, so there’s no need to do it again. Log in with your email and password.</p>' : ''}
       </div>
     </section>
@@ -2566,7 +2567,7 @@ function landing() {
       <div id="phrase">${phraseCard(true)}</div>
     </div>
   </section>
-  <footer class="foot"><span>Caravan is an independent project. Events and sponsored jobs are refreshed every day from public listings; deals and marketplace counts are live.</span><a class="btn stampbtn" href="#start">Pick where you’re from ${IC.plane}</a></footer>`;
+  <footer class="foot"><span>Caravan is an independent project. Events and sponsored jobs are refreshed every day from public listings; deals and marketplace counts are live.</span><a class="btn stampbtn" href="#start">Get started free ${IC.plane}</a></footer>`;
   bindPhrase(); lnLive();
   root.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => { const t = document.getElementById(b.dataset.jump); if (t) t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); });
   drawScene();
@@ -25730,7 +25731,7 @@ if (SITE()) {   // the site: a saved session signs the member in on this device;
      app's own functions, data or markup. Delete this block and <style id="fx-css"> to remove it completely. -->
 <script id="fx-js">
 (() => {
-  const SHOW_PANEL = true;   // set to false to hide the "New look" button (effects keep their saved setting)
+  const SHOW_PANEL = false;   // Pass 343: hidden for everyone (a preview switch, not for members). Set to true to hide the "New look" button (effects keep their saved setting)
   const KEY = 'caravan2.fx';
   const PARTS = { enter: 'Pages fade in', head: 'Headline reveal', list: 'Lists slide in', ticker: 'Numbers count up', tabs: 'Sliding tab marker', hover: 'Row highlight on hover', tilt: 'Tilt and glare (phrase card, passport)', takeoff: 'Takeoff after sign-up', stamp: 'Stamp slam', heart: 'Heart burst on likes', rsvp: 'Paper plane on I’m going', food: 'Food steam and After hours', ambient: 'Ambient background and glass cards' };
   let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}

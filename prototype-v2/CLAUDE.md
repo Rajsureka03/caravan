@@ -759,3 +759,9 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 ## Pass 342 (Dec 11, 2026): white 3-field sign-up + sign-in WhatsApp code screen removed
 - joinNew: html.sj-light + .sj-white; fields Full name / Email (you@example.com) / Password (Create a password, show/hide). Removed the "I'm a…" role picker, the .edu hint and .edu rule, and the password checklist (the Supabase rule is still checked and only explained if it fails). joinRole stored as null. Styles: redesign/99+159z-signup-white.css (white surfaces, #0F172A text, #CBD5E1 inputs, #111827 CTA, Google/Facebook on white). Log-in screen untouched.
 - Sign-in: tfaGate()/tfgPaint/tfgSend/[data-tfg] handlers removed and its call in sbSignedIn; leftover tfa-gate-on class cleared. Server still enforces 2FA (mfa_gate) for any account with account_2fa.enabled = true (1 account): run sql/340_retire_whatsapp_signin_code.sql. msg-2fa Edge Function and the 2FA tables remain (unused by the UI).
+
+## Pass 343 (Dec 11, 2026): landing page conversion pass (screen 1 of 13 in Raj's run)
+- Headline "New to the US? / Your people are already here." (2nd line gold #F2C14E, was near-invisible grey). Lede names the audience + "Free". One primary CTA "Get started free" (→ #start, same flow), secondary "See what's inside". Proof row under the CTAs from real data (jobs, cultural events, campuses, US cities). "Have an account? Log in". Footer CTA same label.
+- Phones: hero order h → c → stamps, so the promise + CTA are above the fold; nav "Get started" hidden under 480px (hero button right below). Desktop h1 clamp(48px, 5vw, 72px).
+- "New look" preview switch hidden for everyone (SHOW_PANEL = false); effects keep their saved setting.
+- redesign/99+160z-landing-convert.css.
