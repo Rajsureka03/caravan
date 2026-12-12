@@ -101,7 +101,7 @@ async function limits(req: Request, env: GuideEnv) {
 }
 
 function cleanTools(raw: unknown): Anthropic.Beta.BetaTool[] {
-  if (!Array.isArray(raw) || raw.length > 30) throw new HttpError(400, 'bad_tools');
+  if (!Array.isArray(raw) || raw.length > 60) throw new HttpError(400, 'bad_tools');   // Pass 358: the page now sends 31 tools; 30 refused every request
   return raw.filter(t => t && TOOL_NAMES.has(String((t as { name?: string }).name))).map(t => {
     const x = t as { name: string; description?: string; input_schema?: Record<string, unknown> };
     const schema = x.input_schema && typeof x.input_schema === 'object' ? x.input_schema : { type: 'object', properties: {} };
@@ -138,7 +138,8 @@ export async function handleGuide(req: Request, env: GuideEnv, url: URL): Promis
       return json(await workersAiStep(env, sys, messages, tools));
     }
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
-    const r = await client.beta.messages.create({
+    let r: any;
+    try { r = await client.beta.messages.create({
       model: env.GUIDE_MODEL || 'claude-opus-5-5',
       max_tokens: 16000,
       output_config: { effort: 'low', format: FORMAT },   // quick replies; the final answer is {reply, show}
@@ -147,7 +148,12 @@ export async function handleGuide(req: Request, env: GuideEnv, url: URL): Promis
       system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }, { type: 'text', text: '<app_context>\n' + context + '\n</app_context>' }],
       tools,
       messages,
-    });
+    }); }
+    catch (e) {   // Pass 358 (Dec 12, 2026): Claude unavailable for the account (credit balance, billing, overload): Workers AI answers instead
+      const msg = String((e as any)?.message || ''), acct = /credit balance|billing|purchase credits|overloaded|permission|authentication/i.test(msg) || (e as any)?.status === 529;
+      if (env.AI && (acct || e instanceof Anthropic.APIError)) { console.warn('guide: Claude unavailable, using Workers AI:', msg.slice(0, 160)); const sys = SYSTEM + '\n<app_context>\n' + context + '\n</app_context>'; return json(await workersAiStep(env, sys, messages, tools)); }
+      throw e;
+    }
     return json({ content: r.content, stop_reason: r.stop_reason });
   } catch (e) {
     if (e instanceof HttpError) return json({ error: e.code }, e.status);
