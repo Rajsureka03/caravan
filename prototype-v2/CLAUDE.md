@@ -741,3 +741,7 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 ## Pass 339 (Dec 11, 2026): Jobs buttons all rounded + AskCaravan brief
 - redesign/99+157z-jobs-rounded-buttons.css: every button on the Jobs board (html.sp-jobs) is a pill/circle (radius 9999px); job rows (.fc-row/[data-jb3sel]) and the swipe card keep card shape. Checked 390/1280, Swipe + Browse: 0 square buttons.
 - Raj's AskCaravan system brief (identity, modes incl. slash commands, grounding, intent routing, style, privacy) merged into caravanAgent.ts SYSTEM (primary path; it had never had Pass 333's prompt), guide.ts SYSTEM and cbIntro0. Visible name stays "Ask Caravan AI". "1 to 3 sentences" replaced by "short by default, match requested length/format"; replies kept up to 3,000 chars (was 900).
+
+## Pass 340 (Dec 11, 2026): WhatsApp code out of sign-in, verification lives in Settings only
+- Sign-up never had a WhatsApp code; the code Raj saw was the two-step sign-in gate (tfaGate, Pass 194) after log-in. Retired: sql/340_retire_whatsapp_signin_code.sql sets account_2fa.enabled = false (1 account), so mfa_gate lets everyone through and tfaGate never opens. Gate code kept as a safety net (it only shows if the server still requires it).
+- Settings › Reply from WhatsApp or iMessage: the two-step block (tfaBlock) is no longer rendered; WhatsApp row = Not connected / Pending / Verified, 6-box numeric code (otp6: inputmode numeric, maxlength 6, paste keeps 6 digits), Confirm code (client checks /^\d{6}$/ first, inline error), Resend, Change number, Disconnect.

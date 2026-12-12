@@ -31306,7 +31306,7 @@ function msgiRow(ch) {
   else if (!L) {
     const form = MSGI.open[ch];
     body = `${head(ch === 'whatsapp' ? 'Optional. Add your own number to get alerts there.' : 'Messages and replies in Apple Messages.', '<span class="cv-pill off">Not connected</span>')}${form ? '' : `<button type="button" class="cw-btn sm pri" data-msgi="open" data-ch="${ch}">${ch === 'whatsapp' ? 'Connect your WhatsApp' : 'Link'}</button>`}`;
-    if (form) body += `<div class="msgi-form">${ch === 'whatsapp' ? `${msgiPhoneField('Your WhatsApp number')}<span class="msgi-hint">Used for Caravan alerts on WhatsApp and, if you turn it on, two-step sign-in.</span>` : ''}
+    if (form) body += `<div class="msgi-form">${ch === 'whatsapp' ? `${msgiPhoneField('Your WhatsApp number')}<span class="msgi-hint">Optional. Used only for Caravan message updates on WhatsApp. You can change or disconnect it any time.</span>` : ''}
       <label class="msgi-ok"><input type="checkbox" id="msgi-consent-${ch}"> I agree to get Caravan messages on ${C.name} from Caravan’s ${ch === 'whatsapp' ? 'business number' : 'Apple business account'}. I can reply STOP anytime.</label>
       <div class="cwp-acts"><button type="button" class="cw-btn sm pri" data-msgi="start" data-ch="${ch}">${ch === 'whatsapp' ? 'Send code' : 'Open Messages'}</button><button type="button" class="cw-btn sm ghost" data-msgi="close" data-ch="${ch}">Cancel</button></div></div>`;
   } else if (L.status === 'pending') {
@@ -31330,7 +31330,6 @@ function msgiRow(ch) {
         <label for="msgi-alerts" class="msgi-alerts-l"><b>Caravan alerts on WhatsApp</b><span id="msgi-alerts-d">${on ? 'On. New Caravan messages reach you on WhatsApp.' : esc(why) + '. Your number stays verified.'}</span></label>
       </div>
       ${on ? `<div class="msgi-form"><label class="cw-f">Send me Caravan messages<select data-msgi-mode="${ch}"><option value="away"${L.forward_mode !== 'always' ? ' selected' : ''}>Only when I’m away from Caravan</option><option value="always"${L.forward_mode === 'always' ? ' selected' : ''}>Every message</option></select></label></div>` : ''}
-      ${tfaBlock(L)}
       <div class="cwp-acts msgi-num-acts"><button type="button" class="cw-btn sm ghost" data-msgi="change" data-ch="${ch}">Change number</button>${T.enabled ? '' : `<button type="button" class="cw-btn sm ghost" data-msgi="unlink" data-ch="${ch}">Disconnect</button>`}</div>
       ${T.enabled ? '<p class="msgi-hint">To disconnect WhatsApp, turn off two-step sign-in first.</p>' : ''}`;
     }
@@ -31460,7 +31459,6 @@ function tfgPaint() {
   const html = `<div class="tfa-gate-card" role="dialog" aria-modal="true" aria-labelledby="tfg-h" aria-describedby="tfg-d">
     <h2 id="tfg-h">Finish signing in</h2>
     <p id="tfg-d">Two-step sign-in is on for this account. Enter the 6-digit code we sent to your WhatsApp${TFG.last4 ? ` •••• ${esc(TFG.last4)}` : ''}.</p>
-    <p class="msgi-hint tfg-opt">Two-step sign-in is optional. It's on because it was turned on for this account; you can turn it off in Profile › WhatsApp once you're in.</p>
     ${TFG.rc ? `<label class="cw-f">Recovery code<input id="tfg-rc" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx" maxlength="12"></label>
       <div class="cwp-acts"><button type="button" class="cw-btn pri" data-tfg="recovery">Use recovery code</button><button type="button" class="cw-btn ghost" data-tfg="back">Use a WhatsApp code</button></div>`
     : `${otp6('tfg-code', { label: 'WhatsApp code', submit: '[data-tfg=verify]', err: !!TFG.err })}
@@ -31629,7 +31627,9 @@ document.addEventListener('click', async e => {
     if (ch === 'whatsapp') { try { body.phone = msgiPhoneValue(); } catch (x) { MSGI.err[ch] = MSGI_ERR[x.message] || MSGI_ERR.bad_phone; msgiPaint(); const i = document.getElementById('msgi-phone'); if (i) i.focus(); return; } MSGI.lastPhone = body.phone; }
   }
   if (act === 'resend') { if (!MSGI.lastPhone) return; body.action = 'start'; body.phone = MSGI.lastPhone; body.consent = true; }
-  if (act === 'confirm') { const c = document.getElementById('msgi-code'); body.code = c ? c.value : ''; }
+  if (act === 'confirm') { const c = document.getElementById('msgi-code'), v = c ? c.value.replace(/\D/g, '') : '';   // Pass 340: exactly 6 digits before we ask the server
+    if (!/^\d{6}$/.test(v)) { MSGI.err[ch] = v.length ? 'Enter all 6 digits of the WhatsApp code.' : 'Enter the 6-digit code we sent on WhatsApp.'; msgiPaint(); const i = document.getElementById('msgi-code'); if (i) { i.value = v; i.focus(); const w = i.closest('.otp6'); if (w) w.classList.add('err'); i.setAttribute('aria-invalid', 'true'); } return; }
+    body.code = v; }
   if (act === 'unlink' && !confirm('Disconnect ' + MSGI_CH[ch].name + '? Caravan messages will stop going there.')) return;
   // Pass 194: the alerts switch flips at once and flips back if the server says no
   const sw = t.getAttribute('role') === 'switch' ? t : null;
