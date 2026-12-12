@@ -14889,7 +14889,7 @@ function foodDishTiers(order, cuisine, kind) {
   if (FOOD_CAT_DISH[cl]) add(FOOD_CAT_DISH[cl]);
   else if (c) { add(c); if (!/cuisine$/i.test(c)) add(c + ' cuisine'); }
   add(kind === 'n' || kind === 'm' ? 'Cocktail' : 'Fast food');
-  return out.slice(0, 4).map(d => '/api/place-media?dish=' + encodeURIComponent(d));
+  return out.slice(0, 4).map(d => '/api/place-media?dish=' + encodeURIComponent(d) + '&v=2');   // Pass 332: v=2 skips day-cached misses
 }
 window.fcFoodNext = img => {   // next tier, each tried once; no tiers left -> the typographic card underneath shows
   let L = []; try { L = JSON.parse(img.getAttribute('data-fbs') || '[]'); } catch (x) {}
@@ -22735,7 +22735,7 @@ function dfdPlaceSrc(it) {
   if (it.source === 'place' && it.lat != null && isFinite(it.lat)) { lat = it.lat; lng = it.lng; near = 1; }
   else { const c = (x.cityLL && x.cityLL.length === 2) ? { lat: x.cityLL[0], lng: x.cityLL[1] } : dfdCenter(); if (c) { lat = c.lat; lng = c.lng; } }
   if (lat == null) return '';
-  return '/api/place-media?n=' + encodeURIComponent(name) + '&c=' + encodeURIComponent(x.city || '') + '&lat=' + (+lat).toFixed(near ? 5 : 2) + '&lng=' + (+lng).toFixed(near ? 5 : 2) + (near ? '&near=1' : '') + (it.source === 'place' ? '&food=1' : '');   // Pass 209: food cards need a photo that shows food
+  return '/api/place-media?n=' + encodeURIComponent(name) + '&c=' + encodeURIComponent(x.city || '') + '&lat=' + (+lat).toFixed(near ? 5 : 2) + '&lng=' + (+lng).toFixed(near ? 5 : 2) + (near ? '&near=1' : '') + (it.source === 'place' ? '&food=1' : '') + '&v=2';   // Pass 209: food cards need a photo that shows food
 }
 const dfdAlt = it => it.source === 'place' ? 'Photo of ' + it.title : it.source === 'event' ? 'Picture for the event ' + it.title : it.title;
 function dfdMedia(it, rail) {

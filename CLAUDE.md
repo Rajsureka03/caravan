@@ -1344,3 +1344,7 @@ Raj chose: Food page › Videos tab (Feed › Food & comforts links to it) · di
 - Night CSS (99…151 tokens, 99…152 events) left in place but inert (scoped to html.cv-night). Fonts from Pass 328 (Plus Jakarta Sans / JetBrains Mono) stay app-wide.
 - Audit (t331.py, 390 + 1280, list + open event): no dark containers; remaining dark fills are small controls only (active pill/chip, primary CTA, avatar, + and send buttons), same as other light pages.
 - Intentionally dark: video players/embeds, YouTube thumbnail placeholder, transition overlays (ghost lens, handshake pill), Ask Caravan full-screen panel, modal scrims.
+
+## Pass 332 (2026-12-11) — Food & Nightlife photos back
+- Cause: Wikipedia now returns a thumbnail URL as "originalimage" (…/commons/thumb/9/91/Pizza.jpg/3840px-Pizza.jpg). /api/place-media took the last path segment ("3840px-Pizza.jpg") as the Commons file, the licence lookup found nothing, so every dish/place photo 404ed and the cards fell back to the typographic tile.
+- Fix: preview-site/src/routes/placeMedia.ts commonsFile() (segment after /thumb/<a>/<ab>/), SVG check on the file name, edge cache keys v1→v2; client URLs add &v=2 so browsers skip day-cached 404s. Test: preview-site/test/commonsFile.test.ts (58/58 pass).

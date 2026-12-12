@@ -71,6 +71,15 @@ async function getJson(f: FetchFn, u: string): Promise<any> {
   if (!r.ok) return null; return r.json().catch(() => null);
 }
 
+/** Commons file name from a Wikipedia image URL. Wikipedia now returns a thumbnail URL for "originalimage"
+ *  (…/commons/thumb/9/91/Pizza.jpg/3840px-Pizza.jpg); the file is the segment before the size prefix. (Pass 332) */
+export function commonsFile(src: string): string {
+  const parts = String(src || '').split(/[?#]/)[0].split('/').filter(Boolean);
+  const i = parts.indexOf('thumb');
+  const raw = i >= 0 && parts.length > i + 3 ? parts[i + 3] : (parts.pop() || '');
+  try { return decodeURIComponent(raw); } catch { return raw; }
+}
+
 async function fromWikimedia(f: FetchFn, name: string, lat: number, lng: number, near: boolean, env: PlaceMediaEnv = {}, food = false): Promise<Found | null> {
   // Wikipedia's REST endpoints (CDN-cached, friendlier to rate limits than the action API) find the article and its lead image
   const s = await getJson(f, `https://en.wikipedia.org/w/rest.php/v1/search/title?limit=6&q=${encodeURIComponent(name)}`);
@@ -82,7 +91,7 @@ async function fromWikimedia(f: FetchFn, name: string, lat: number, lng: number,
     if (km(lat, lng, sm.coordinates.lat, sm.coordinates.lon) > (near ? 0.6 : 40)) continue;   // the same place, not a namesake elsewhere
     const src = String(sm.originalimage.source || '').split(/[?#]/)[0];
     if (!/\/wikipedia\/commons\//.test(src) || /\.svg$/i.test(src)) continue;   // Commons only (free licences); no logos / maps
-    file = decodeURIComponent(src.split('/').pop() || ''); if (file) break;
+    file = commonsFile(src); if (/\.svg$/i.test(file)) { file = ''; continue; } if (file) break;
   }
   if (!file) return null;
   return commonsPhoto(f, env, file, food);
@@ -96,7 +105,7 @@ async function fromDish(f: FetchFn, env: PlaceMediaEnv, dish: string): Promise<F
     if (!sm || sm.type !== 'standard' || !sm.originalimage) continue;
     const src = String(sm.originalimage.source || '').split(/[?#]/)[0];
     if (!/\/wikipedia\/commons\//.test(src) || /\.svg$/i.test(src)) continue;
-    const file = decodeURIComponent(src.split('/').pop() || ''); if (!file) continue;
+    const file = commonsFile(src); if (!file || /\.svg$/i.test(file)) continue;
     const found = await commonsPhoto(f, env, file, true);
     if (found) return Object.assign(found, { credit: 'Representative photo · ' + found.credit.replace(/^Photo: /, '') });
   }
@@ -136,7 +145,7 @@ async function fromGoogle(f: FetchFn, env: PlaceMediaEnv, name: string, city: st
   let pick = 0;
   if (food) {
     // which of this place's photos shows food: decided once, remembered by place ID (a number, not the photo) for 30 days
-    const k = new Request('https://cache.caravan/place-media/v1/gfood?id=' + encodeURIComponent(p.id));
+    const k = new Request('https://cache.caravan/place-media/v2/gfood?id=' + encodeURIComponent(p.id));
     const hit = cache ? await cache.match(k).catch(() => null) : null;
     if (hit) pick = Number(await hit.text());
     else {
@@ -177,7 +186,7 @@ export async function handlePlaceMedia(req: Request, env: PlaceMediaEnv, url: UR
         : new Response(null, { status: 302, headers: { location: g.url, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } }); } catch { /* fall through to Wikimedia */ } }
   }
   // Wikimedia tier (edge-cached)
-  const kImg = new Request('https://cache.caravan/place-media/v1/img?' + encodeURIComponent(id)), kMeta = new Request('https://cache.caravan/place-media/v1/meta?' + encodeURIComponent(id));
+  const kImg = new Request('https://cache.caravan/place-media/v2/img?' + encodeURIComponent(id)), kMeta = new Request('https://cache.caravan/place-media/v2/meta?' + encodeURIComponent(id));
   if (cache) { const c = await cache.match(meta ? kMeta : kImg).catch(() => null); if (c) return c; }
   let found: Found | null = null, limited = false;
   try { found = await fromWikimedia(f, name, lat, lng, near, env, food); } catch (e) { limited = /rate_limited/.test(String(e)); }
@@ -198,7 +207,7 @@ async function handleDish(_req: Request, env: PlaceMediaEnv, dish: string, meta:
   if (toks(dish).length === 0) return json({ error: 'bad_request' }, 400, 0);
   const f: FetchFn = fetchFn || ((u, i) => fetch(u, i));
   const cache = (globalThis as any).caches ? (caches as any).default as Cache : null, id = toks(dish).join('-');
-  const kImg = new Request('https://cache.caravan/place-media/v1/dish-img?' + encodeURIComponent(id)), kMeta = new Request('https://cache.caravan/place-media/v1/dish-meta?' + encodeURIComponent(id));
+  const kImg = new Request('https://cache.caravan/place-media/v2/dish-img?' + encodeURIComponent(id)), kMeta = new Request('https://cache.caravan/place-media/v2/dish-meta?' + encodeURIComponent(id));
   if (cache) { const c = await cache.match(meta ? kMeta : kImg).catch(() => null); if (c) return c; }
   let found: Found | null = null, limited = false;
   try { found = await fromDish(f, env, dish); } catch (e) { limited = /rate_limited/.test(String(e)); }
