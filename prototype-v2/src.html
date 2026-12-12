@@ -23156,7 +23156,8 @@ function fxView() {
     ${feedLangBar()}<div class="fx-tabrow">${tabs}</div>
     ${FX.tab === 'foryou' ? (typeof agBriefHtml === 'function' ? agBriefHtml() : '') : ''}${FX.tab === 'foryou' ? `<div id="og-shelf">${typeof origShelf === 'function' ? origShelf() : ''}</div><div class="fx-streams" role="group" aria-label="Show in For You">${[['mix', 'Mix'], ['students', 'Students'], ['clubs', 'Clubs'], ['campus', 'Campus'], ['curated', 'Curated'], ['series', 'Series']].map(c => `<button type="button" data-fxstream="${c[0]}" aria-pressed="${fxpGet().s === c[0]}">${c[1]}</button>`).join('')}</div>` : ''}<div id="fx-pulse">${fxPulse()}</div>
     <div id="fx-strip">${fxStrip()}</div>
-    <div class="fx-filters" role="group" aria-label="Filter the feed">
+    ${fxFilterToggle()}
+    <div class="fx-filters" id="fx-filters" role="group" aria-label="Filter the feed"${FX.fopen ? '' : ' hidden'}>
       <span class="fx-mseg" role="group" aria-label="Post type">${[['all', 'All', 'layout-grid'], ['image', 'Photos', 'image'], ['video', 'Videos', 'video']].map(t => `<button type="button" data-fxmedia="${t[0]}" aria-pressed="${FX.media === t[0]}">${t[1]}</button>`).join('')}</span><span class="fx-sep" aria-hidden="true"></span>
       ${FX_INT.map(t => `<button type="button" data-fxint="${t[0]}" aria-pressed="${FX.interest === t[0]}">${t[1]}</button>`).join('')}
       <span class="fx-sep" aria-hidden="true"></span>
@@ -23172,10 +23173,24 @@ function fxListHtml() {
   if (ffLink) { const rest = fxListHtml0(L); return fxeb + ffLink + rest; }
   return fxeb + fxListHtml0(L);
 }
+// Pass 347 (Dec 12, 2026, Raj): Feed screen. The four filter rows (post type, topic, place, time) fold under one "Filters"
+// button with a count, and active picks show as removable chips, so posts start right under the tabs.
+function fxFilterToggle() {
+  const act = [];
+  if (FX.media !== 'all') act.push([FX.media === 'image' ? 'Photos' : 'Videos', 'data-fxmedia="all"']);
+  if (FX.interest !== 'all') { const t = FX_INT.find(x => x[0] === FX.interest); act.push([t ? t[1] : FX.interest, 'data-fxint="all"']); }
+  if (FX.scope !== 'all') act.push([FX.scope === 'nearby' ? 'Nearby' : 'My city', 'data-fxscope="all"']);
+  if (FX.when && FX.when !== 'any') act.push([{ today: 'Today', '24h': 'Past 24 hours', week: 'This week' }[FX.when], 'data-fxwhen="any"']);
+  return `<div class="fx-frow"><button type="button" class="fx-ftog" data-fxftog aria-expanded="${!!FX.fopen}" aria-controls="fx-filters">${spSvg('list-filter', 14)}Filters${act.length ? ` <span class="nf-badge num">${act.length}</span>` : ''}</button>${act.map(a => `<button type="button" class="cb-chip" ${a[1]} aria-label="Remove ${esc(a[0])} filter">${esc(a[0])}<span aria-hidden="true">×</span></button>`).join('')}</div>`;
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-fxftog]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+  FX.fopen = !FX.fopen; const f = document.getElementById('fx-filters'); if (f) f.hidden = !FX.fopen; t.setAttribute('aria-expanded', String(!!FX.fopen)); }, true);
+document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('[data-fxmedia],[data-fxint],[data-fxscope],[data-fxwhen]')) return;
+  setTimeout(() => { const r = document.querySelector('.fx-frow'); if (r) r.outerHTML = fxFilterToggle(); }, 0); }, true);   // keep the count + chips in step
 function fxListHtml0(L) {
   if (!L.length && FX.media !== 'all') return `<div class="sp-emptyst"><b>No ${FX.media === 'video' ? 'video' : 'photo'} posts here yet</b><p>${FX.media === 'video' ? 'Video posts show up here as soon as members share them.' : 'Try All, or share a photo moment.'}</p><button type="button" class="sp-link" data-fxmedia="all">Show all posts</button></div>`;
   if (!L.length && FX.tab === 'foryou' && FX.interest === 'all' && (fxpGet().s || 'mix') === 'mix') { setTimeout(fxcLoad, 0); const Y = fxCurated(); if (Y.length) return Y.slice(0, 40).map(fxYtCard).join(''); }   // Pass 315: no member posts yet, live creator media
-  if (!L.length) return `<div class="sp-emptyst"><b>${FX.tab === 'following' ? 'No one you follow has posted yet' : FX.tab === 'live' ? 'No live check-ins right now' : 'Nothing here yet'}</b><p>${FX.scope !== 'all' ? 'Try Nationwide, or be the first to check in.' : 'Be the first to check in.'}</p></div>`;
+  if (!L.length) return `<div class="sp-emptyst"><b>${FX.tab === 'following' ? 'No one you follow has posted yet' : FX.tab === 'live' ? 'No live check-ins right now' : 'Nothing here yet'}</b><p>${FX.scope !== 'all' ? 'Try Everywhere, or be the first to share something.' : 'Be the first to share a moment from your city.'}</p><div class="fx-ecta"><button type="button" class="sp-cta" data-fxnew="photo">Share a moment</button><a class="nf-ghost" href="#events">See events near you</a></div></div>`;   /* Pass 347: an empty feed always offers a next step */
   const st = FX.tab === 'foryou' ? fxpGet().s : 'mix';
   if (st === 'series') return fxSeriesHtml();
   if (st === 'curated') { setTimeout(fxcLoad, 0); const Y = fxCurated(); return Y.length ? Y.map(fxYtCard).join('') : `<div class="sp-emptyst"><b>${FXC.ok === false ? 'Curated videos switch on soon' : 'No curated videos yet'}</b><p>Picks from YouTube for students show up here once they’re collected.</p><button type="button" class="sp-link" data-fxstream="mix">Back to the mix</button></div>`; }

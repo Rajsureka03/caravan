@@ -781,3 +781,9 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - Email placeholder you@example.com; same one-tap email typo fix (emailSuggest); email field focused on desktop.
 - Wrong password message now links "Reset your password" first; footer "New to Caravan? Create a free account". Passkey (Face ID) button and notes restyled for white.
 - Note: the headless test machine has no web fonts, so its screenshots squeeze word spaces; phones render normally.
+
+## Pass 347 (Dec 12, 2026): Feed conversion pass (screen 4 of 13)
+- The four filter rows (post type, topic, place, time) fold under one "Filters" button with a count (fxFilterToggle, FX.fopen); active picks show as removable dark chips next to it, so posts start right under the tabs.
+- Language picker restyled as a compact pill.
+- Empty feed always offers a next step: "Share a moment" (data-fxnew) + "See events near you".
+- redesign/99+163z-feed-convert.css.

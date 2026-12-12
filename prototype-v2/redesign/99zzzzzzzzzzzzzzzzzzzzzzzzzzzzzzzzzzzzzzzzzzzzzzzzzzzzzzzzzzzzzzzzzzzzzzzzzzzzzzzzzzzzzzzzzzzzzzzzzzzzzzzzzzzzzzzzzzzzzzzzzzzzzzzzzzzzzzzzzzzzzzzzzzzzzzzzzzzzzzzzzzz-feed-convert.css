@@ -1,0 +1,14 @@
+/* Pass 347 (Dec 12, 2026, Raj): Feed screen. Posts start right under the tabs: filters fold behind one button, the
+   language picker is a compact pill, and an empty feed offers a next step. */
+.sp .fx-frow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.sp .fx-ftog { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 9999px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A; font-size: var(--fs-caption); font-weight: 600; }
+.sp .fx-ftog[aria-expanded="true"] { border-color: #0F172A; }
+.sp .fx-ftog:focus-visible { outline: 2px solid #0F172A; outline-offset: 2px; }
+.sp .fx-frow .cb-chip { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: 9999px; border: 1px solid #0F172A; background: #0F172A; color: #FFFFFF; font-size: var(--fs-caption); }
+.sp .fx-filters[hidden] { display: none !important; }
+html.sp-on body .sp:not(#_a):not(#_b) .flang-bar { margin: 0 0 4px !important; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+html.sp-on body .sp:not(#_a):not(#_b) .flang-bar .flang { height: 30px !important; padding: 0 10px !important; border-radius: 9999px !important; border: 1px solid #E2E8F0 !important; background: #FFFFFF !important; font-size: var(--fs-caption) !important; color: #475569 !important; }
+html.sp-on body .sp:not(#_a):not(#_b) .flang-bar select { font-size: var(--fs-caption) !important; color: #0F172A !important; }
+.sp .fx-ecta { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.sp .fx-ecta .nf-ghost { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 9999px; border: 1px solid #CBD5E1; color: #0F172A; text-decoration: none; font-size: var(--fs-body); }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .fx-ecta a.nf-ghost { color: #0F172A !important; background: #FFFFFF !important; border: 1px solid #CBD5E1 !important; -webkit-text-fill-color: #0F172A; }
