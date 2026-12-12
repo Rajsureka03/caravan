@@ -12639,7 +12639,9 @@ async function cbRunServer(hist, tools) {
   try {
     let fin = null;
     for (let step = 0; step < 10 && !fin; step++) {
-      const r = await fetch('/api/guide', { method: 'POST', signal: CB.ctl.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ context: cbIntro(), messages, tools: defs }) });
+      const send = () => fetch('/api/guide', { method: 'POST', signal: CB.ctl.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ context: cbIntro(), messages, tools: defs }) });
+      let r = await send();
+      if (r.status === 401) { CB.status = 'Reconnecting your session…'; cbRender(); try { await cvFresh(true); } catch (x) {} r = await send(); CB.status = ''; }   // Pass 334: expired token → refresh, retry once
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw { code: j.error === 'not_configured' ? 'not_configured' : r.status === 429 ? 'rate_limited' : 'server' };
       const content = Array.isArray(j.content) ? j.content : [];
@@ -25210,8 +25212,8 @@ function spAnsRender() {
   if (!a) { host.hidden = true; host.innerHTML = ''; return; }
   let body = a.html || '';
   if (a.ai) { const T = CB.turns || [], last = T.length > a.n0 ? T[T.length - 1] : null;
-    body = CB.busy ? (CB.partial ? `<p class="sp-ans-t" dir="auto">${esc(CB.partial)}</p>` : `<div class="sp-skel" aria-hidden="true"><i></i><i></i><i></i></div><p class="sp-skel-st" role="status">${esc(CB.status || 'Thinking…')}</p>`)
-      : last && last.role !== 'user' ? `<p class="sp-ans-t" dir="auto">${esc(last.reply || last.content || '')}</p>${(last.cards || []).length ? `<div class="sp-ans-cards">${last.cards.slice(0, 4).map(c => `<${c.href ? `a href="${esc(c.href)}"` : c.url ? `a href="${esc(c.url)}" target="_blank" rel="noopener"` : 'span'} class="sp-ans-card"${c.cw ? ` data-cwbio="${esc(c.cw)}"` : ''}><b>${esc(c.t || '')}</b>${c.sub ? `<span>${esc(c.sub)}</span>` : ''}</${c.href || c.url ? 'a' : 'span'}>`).join('')}</div>` : ''}`
+    body = CB.busy ? (CB.partial ? `<p class="sp-ans-t" dir="auto">${esc(CB.partial)}</p>` : (() => { const q = [...(CB.turns || [])].reverse().find(t => t.role === 'user'); return `${q && q.content ? `<p class="sp-ans-q" dir="auto">${esc(String(q.content).slice(0, 240))}</p>` : ''}<p class="sp-ans-think" role="status"><span class="sp-dots" aria-hidden="true"><i></i><i></i><i></i></span>${esc(CB.status || 'Thinking…')}</p>`; })())
+      : last && last.role !== 'user' ? `<p class="sp-ans-t" dir="auto">${esc(cbPlain(last.reply || last.content || ''))}</p>${(last.cards || []).length ? `<div class="sp-ans-cards">${last.cards.slice(0, 4).map(c => `<${c.href ? `a href="${esc(c.href)}"` : c.url ? `a href="${esc(c.url)}" target="_blank" rel="noopener"` : 'span'} class="sp-ans-card"${c.cw ? ` data-cwbio="${esc(c.cw)}"` : ''}><b>${esc(c.t || '')}</b>${c.sub ? `<span>${esc(c.sub)}</span>` : ''}</${c.href || c.url ? 'a' : 'span'}>`).join('')}</div>` : ''}`
       : '<p class="sp-dim">Couldn’t get an answer right now. Try again in a moment.</p>'; if (!CB.busy && last && last.role !== 'user') body += '<p class="ask-trust">Listings change fast. Check the date on anything before you go, pay or sign.</p>'; if (CB.pending && !CB.busy && last && last.role !== 'user') body += cbPendChips(); }
   host.hidden = false;
   const min = !!store.get('ansMin', false); host.classList.toggle('is-min', min);   // Dec 2, 2026 (Raj): collapse / delete

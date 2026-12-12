@@ -1,0 +1,15 @@
+/* Pass 334 (Dec 11, 2026, Raj): nothing goes dark while Ask Caravan is thinking. The answer card shows the question and a
+   readable "Thinking…" line with soft dots; the Ask chat's typing bubble is a light surface with grey dots (was #000). */
+html body .sp-ans-q:not(#_a){ margin:0 0 8px; font-size:14px; line-height:1.45; color:#52525B; }
+html body .sp-ans-think:not(#_a){ display:flex; align-items:center; gap:8px; margin:0; font-size:14px; font-weight:600; color:#18181B; }
+html body .sp-dots:not(#_a){ display:inline-flex; gap:4px; }
+html body .sp-dots i:not(#_a){ width:6px; height:6px; border-radius:50%; background:#A1A1AA; animation:spDot 1s ease-in-out infinite; }
+html body .sp-dots i:nth-child(2){ animation-delay:.15s; } html body .sp-dots i:nth-child(3){ animation-delay:.3s; }
+@keyframes spDot{ 0%,80%,100%{ opacity:.35; transform:translateY(0); } 40%{ opacity:1; transform:translateY(-2px); } }
+@media (prefers-reduced-motion: reduce){ html body .sp-dots i{ animation:none !important; opacity:.7; } }
+html.sp-on body .sp-skel i:not(#_a):not(#_b){ background:#E4E4E7 !important; }
+html.sp-on body #mdock .mdw .mdw-typing:not(#_a):not(#_b):not(#_c){ background:#F4F4F5 !important; border:1px solid #E4E4E7 !important; }
+html.sp-on body #mdock .mdw .mdw-typing i:not(#_a):not(#_b):not(#_c){ width:7px !important; height:7px !important; border-radius:50% !important; background:#A1A1AA !important; animation:spDot 1s ease-in-out infinite !important; }
+html.sp-on body #mdock .mdw .mdw-typing i:nth-child(2):not(#_a):not(#_b):not(#_c){ animation-delay:.15s !important; }
+html.sp-on body #mdock .mdw .mdw-typing i:nth-child(3):not(#_a):not(#_b):not(#_c){ animation-delay:.3s !important; }
+html body .cbm.typing p:not(#_a){ opacity:1; color:inherit; }

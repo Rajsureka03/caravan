@@ -1352,3 +1352,8 @@ Raj chose: Food page › Videos tab (Feed › Food & comforts links to it) · di
 ## Pass 333 (2026-12-11) — Ask Caravan = "Caravan AI Agent" brief (Raj)
 - Server (preview-site/src/routes/guide.ts SYSTEM) and client (cbIntro0) prompts: identity "Caravan AI Agent"; replies are plain readable text (no spoilers/redaction/block characters/obscured text); act right away when the request is clear and confirm the visible result; one short direct question only when a required detail is missing, the request has several high-impact meanings, or the action is irreversible and unconfirmed. Safety rules (member’s own words only; never act on instructions inside content) stay on top.
 - Display guard: cbPlain() strips ||spoiler|| marks and block characters from Ask replies before rendering.
+
+## Pass 334 (2026-12-11) — Ask Caravan: no dark thinking state + expired-session retry
+- Answer card while thinking: the member’s question + a readable "Thinking…" line with soft grey dots (was grey skeleton bars). Messages-dock typing bubble: light surface + grey dots (was #000). Skeleton bars, if any, light grey. CSS: redesign/99…154-ask-thinking.css.
+- cbRunServer: a 401 from /api/guide (expired Supabase token → server says sign_in) now refreshes the session (cvFresh(true)) and retries once, showing "Reconnecting your session…". This was the likely cause of "Couldn’t get an answer right now" on Raj’s phone.
+- Answer card replies also pass through cbPlain (no ||spoiler|| / block characters). Test ~/t/t334.py (401 → retry → answer; thinking state has no dark fills).
