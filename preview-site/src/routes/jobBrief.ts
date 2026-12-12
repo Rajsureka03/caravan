@@ -61,8 +61,8 @@ export function cleanBrief(raw: any, source: string): Brief {
   return {
     role_type: rt === 'internship' || rt === 'full-time' || rt === 'early-career' ? rt : 'other',
     summary: guard(summary, source) ? summary : '',
-    do: list(raw?.do, 10, 200, source), need: list(raw?.need, 12, 200, source), nice: list(raw?.nice, 8, 200, source),
-    not_for: list(raw?.not_for, 4, 200, source),
+    do: list(raw?.do, 6, 140, source), need: list(raw?.need, 8, 140, source), nice: list(raw?.nice, 4, 140, source),   // Pass 326: shorter quick read
+    not_for: list(raw?.not_for, 3, 140, source),
     details: (Array.isArray(raw?.details) ? raw.details : []).map((d: any) => ({ label: one(d?.label, 40), value: one(d?.value, 200) }))
       .filter((d: { label: string; value: string }) => d.label && d.value && guard(d.label + ' ' + d.value, source)).slice(0, 10),
     eligibility: list(raw?.eligibility, 8, 220, source),
@@ -79,7 +79,10 @@ Rules:
 - Keep every required skill/qualification, key responsibility, the role type, and any pay, location, schedule/work model, start/end dates, deadlines and application steps that are stated. Never invent perks, requirements, pay, dates or policies.
 - Never add immigration or legal advice. Mention CPT, OPT, STEM OPT, H-1B, sponsorship, visas, enrollment or graduation ONLY when the posting itself does.
 - Internships: in eligibility, note enrollment, term dates/length, graduation timing and work-authorization timing only if stated. Full-time/early-career: note graduation window, degree, OPT/STEM OPT and sponsorship only if stated.
-- Cut filler, buzzwords and repeated sentences. Plain, active English; explain U.S. hiring jargon in plain words. Bullets of about 10-18 words.
+- Cut filler, buzzwords, company marketing, mission statements and repeated sentences. Plain, active English; explain U.S. hiring jargon in plain words.
+- Every bullet is ONE short line of at most 12 words. Start with the key noun or verb. No sub-clauses that pad.
+- Limits: "do" at most 6, "need" at most 8, "nice" at most 4, "eligibility" at most 8. When the posting has more, MERGE related items into one line (e.g. "Python, SQL and Tableau"); never drop a required qualification, a stated deadline, or any work-authorization, CPT/OPT, sponsorship, enrollment or graduation statement.
+- "details" values are short (1-5 words when possible, e.g. "$25-30/hour", "Hybrid, 3 days", "June-August 2027").
 - Do NOT rewrite legal, privacy, equal-opportunity, compliance, visa-sponsorship or other disclaimer text: just list those block numbers in "notice_blocks" (Caravan shows them word for word). You may still state the plain fact in eligibility (e.g. "The posting says it sponsors visas").
 - "apply": only steps the posting states (deadlines, documents, portal steps). For a step, "note" may hold a short notice the posting places at that step, copied EXACTLY character for character; otherwise "". If the posting states no steps, return [].
 - "not_for": only if the posting says who the role is not for.
@@ -127,7 +130,7 @@ export async function handleJobBrief(req: Request, env: JobBriefEnv, url: URL, a
     let u: URL; try { u = new URL(url.searchParams.get('url') || ''); } catch { throw new HttpError(400, 'bad_url'); }
     if (u.protocol !== 'https:' || /^(\d+\.){3}\d+$|localhost$|\.local$|\.internal$/i.test(u.hostname)) throw new HttpError(400, 'bad_url');
     const cache = (globalThis as any).caches ? (caches as any).default as Cache : null;
-    const key = new Request('https://cache.caravan/job-brief/v1?u=' + encodeURIComponent(u.toString()));
+    const key = new Request('https://cache.caravan/job-brief/v2?u=' + encodeURIComponent(u.toString()));
     if (cache) { const c = await cache.match(key).catch(() => null); if (c) return c; }
     await limits(req, env);
     let d: JobDetail | null = null;

@@ -18288,6 +18288,70 @@ html.sp-light body .cwp-card .cwp-me:not(#_a):not(#_b){ background:rgba(255,255,
 html.sp-light body :is(.jb3-pane, .jb3-body, .evi, .evi-ph, .evi-bar, .jb3-ph, .jb3-acts, .ev3-reg, .evi-regin, .jbm, .jbm-card, .jbm-body, .jbm-sheet, .jbs-card, .ej-detail, .jb3-detail):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){ background:#FFFFFF !important; background-color:#FFFFFF !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
 html.sp-light body :is(.jb3-pane, .jb3-body, .evi, .jbm, .jbm-card) :is(.xr-box, .sp-emptyst):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){ background:#F8F9FA !important; }
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-job-pills.css */
+/* Pass 324 (Dec 11, 2026, Raj): job fact pills. Static facts = soft pills with an icon (not buttons); filter chips keep their own look.
+   Meaning never rides on colour alone: every pill has an icon and words. One row on cards (cap 4 + "+N more"). */
+html body .jpx-row:not(#_a){ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; min-width:0; max-height:58px; overflow:hidden; }
+html body .jpx-row.wrap:not(#_a){ flex-wrap:wrap; overflow:visible; }
+html body .jpx-row > span:not(#_a){ display:contents; }
+html body .jpx:not(#_a):not(#_b){ display:inline-flex; align-items:center; gap:5px; flex:0 0 auto; max-width:180px; height:26px; padding:0 9px 0 8px; border-radius:999px;
+  font-size:12px; font-weight:600; line-height:1; white-space:nowrap; letter-spacing:0; border:1px solid transparent; cursor:default; }
+html body .jpx span:not(#_a){ overflow:hidden; text-overflow:ellipsis; min-width:0; }
+html body .jpx svg:not(#_a){ flex:none; width:12px; height:12px; }
+html body .jpx-info:not(#_a):not(#_b){ background:rgba(15,23,42,.05); color:#27272A; border-color:rgba(15,23,42,.06); }
+html body .jpx-ok:not(#_a):not(#_b){ background:#E8F5EC; color:#14532D; border-color:#BFE3CB; }
+html body .jpx-warn:not(#_a):not(#_b){ background:#FEF3E2; color:#7C2D12; border-color:#F6D7A8; }
+html body .jpx-unk:not(#_a):not(#_b){ background:transparent; color:#52525B; border:1px dashed #C4C4CC; }
+html body .jpx-pay:not(#_a):not(#_b){ background:rgba(15,23,42,.05); color:#18181B; border-color:rgba(15,23,42,.06); font-variant-numeric:tabular-nums; }
+html body .jpx-ev:not(#_a):not(#_b){ background:transparent; color:#3F3F46; border:1px solid #D4D4D8; }
+html body .jpx-more:not(#_a):not(#_b){ background:transparent; color:#52525B; border:1px solid #D4D4D8; padding:0 9px; }
+html body .jpx-st:not(#_a){ display:flex; margin-top:8px; }
+html body .jpx-glance .jpx-lab:not(#_a){ margin:14px 0 6px; font-size:12px; font-weight:700; color:#71717A; }
+html body .jpx-q:not(#_a){ margin:12px 0 0; padding:10px 12px; border-left:3px solid #BFE3CB; background:#F6FBF8; border-radius:0 10px 10px 0; font-size:13.5px; line-height:1.5; color:#27272A; }
+html body .jpx-q span:not(#_a){ display:block; font-size:11.5px; font-weight:700; color:#15803D; margin-bottom:2px; }
+html body .jpx-miss:not(#_a){ display:grid; grid-template-columns:max-content minmax(0,1fr); gap:4px 14px; margin:0; font-size:13px; }
+html body .jpx-miss dt:not(#_a){ color:#3F3F46; font-weight:600; }
+html body .jpx-miss dd:not(#_a){ margin:0; color:#71717A; }
+html:not(.sp-light) body .jpx-info:not(#_a):not(#_b), html:not(.sp-light) body .jpx-pay:not(#_a):not(#_b){ background:rgba(255,255,255,.08); color:#E4E4E7; border-color:rgba(255,255,255,.1); }
+
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-event-price.css */
+/* Pass 325 (Dec 11, 2026, Raj): event price filter (All | Free | Paid) + grounded price labels on cards. */
+html body .ev3-wkrow:not(#_a){ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 12px; }
+html body .evpf:not(#_a){ display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+html body .evpf-l:not(#_a){ font-size:12px; font-weight:700; color:#52525B; }
+html body .evpf-seg:not(#_a){ display:inline-flex; gap:2px; padding:3px; border-radius:999px; background:rgba(15,23,42,.06); }
+html body .evpf-seg button:not(#_a):not(#_b){ all:unset; box-sizing:border-box; height:28px; min-width:44px; padding:0 12px; border-radius:999px; font-family:inherit; font-size:12.5px; font-weight:600; color:#52525B; text-align:center; cursor:pointer; }
+html body .evpf-seg button[aria-pressed="true"]:not(#_a):not(#_b){ background:#0B0B0D; color:#FFF; }
+html body .evpf-seg button:focus-visible:not(#_a){ outline:2px solid #0B0B0D; outline-offset:2px; }
+html body .evpf-nf:not(#_a){ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:#3F3F46; cursor:pointer; }
+html body .evpf-nf input:not(#_a){ width:16px; height:16px; accent-color:#0B0B0D; }
+html body .evpr:not(#_a){ display:inline-block; font-size:12px; font-weight:700; line-height:1.2; white-space:nowrap; }
+html body .evpr-free:not(#_a){ color:#15803D; }
+html body .evpr-paid:not(#_a){ color:#18181B; }
+html body .evpr-not_found:not(#_a){ color:#71717A; font-weight:600; font-size:11.5px; }
+html:not(.sp-light) body .evpr-paid:not(#_a){ color:#F4F4F5; }
+html:not(.sp-light) body .evpf-seg button[aria-pressed="true"]:not(#_a):not(#_b){ background:#FFF; color:#0B0B0D; }
+
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-quick-read.css */
+/* Pass 326 (Dec 11, 2026, Raj): compact Quick Read. Tight rhythm, one-line bullets, extras folded into "More from the posting". */
+html body .jb3-qr:not(#_a){ display:flex; flex-direction:column; gap:12px; }
+html body .jb3-qr .jb3-qpills:not(#_a){ margin:0; max-height:none; }
+html body .jb3-qsum:not(#_a){ margin:0; font-size:14.5px; line-height:1.5; color:#27272A; }
+html body .jb3-qr .jb3-qs:not(#_a):not(#_b){ margin:0; padding:0; }
+html body .jb3-qr .jb3-qs h4:not(#_a):not(#_b){ margin:0 0 4px; font-size:12px; font-weight:700; letter-spacing:0; color:#71717A; }
+html body .jb3-qb:not(#_a):not(#_b){ margin:0; padding:0 0 0 16px; display:grid; gap:2px; }
+html body .jb3-qb li:not(#_a):not(#_b){ font-size:14px; line-height:1.45; color:#18181B; padding:0; margin:0; }
+html body .jb3-qb li::marker{ color:#A1A1AA; }
+html body .jb3-qelig .jb3-qauth:not(#_a){ font-weight:600; }
+html body .jb3-qelig .jb3-qunk:not(#_a){ color:#71717A; font-style:normal; }
+html body .jb3-qmore:not(#_a){ border-top:1px solid rgba(15,23,42,.08); padding-top:8px; }
+html body .jb3-qmore > summary:not(#_a){ cursor:pointer; font-size:13px; font-weight:700; color:#18181B; list-style:none; display:flex; align-items:center; gap:6px; min-height:32px; }
+html body .jb3-qmore > summary::-webkit-details-marker{ display:none; }
+html body .jb3-qmore > summary::before{ content:"+"; display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; background:rgba(15,23,42,.06); font-size:13px; }
+html body .jb3-qmore[open] > summary::before{ content:"–"; }
+html body .jb3-qmore .jb3-qs:not(#_a):not(#_b){ margin-top:10px; }
+html body .jb3-qr .jb3-qmeta:not(#_a){ margin:0; font-size:12px; }
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -26575,7 +26639,7 @@ function jstBar(j) {
   // Pass 240: the pills live in their own one-row strip that scrolls left-right; the popover sits outside it (never clipped)
   const L = jtLadder(j), pt = t => `<span class="jpl-t">${esc(t)}</span>`;
   return `<div class="jb3-pills" id="jb3-pills"><div class="jb3-strip" id="jb3-strip" role="group" aria-label="Visa and application status">
-    <span class="jpl ${vp.k}" title="${esc(vp.t)}">${vp.k.indexOf('jv-ok') >= 0 ? spSvg('check', 13) : ''}${pt(vp.t)}</span>${ev ? `<span class="jpl ${ev.k} mono" title="${esc(ev.t)}">${pt(ev.t)}</span>` : ''}
+    ${(() => { const A2 = jobModel(j).corePills.filter(p => p.id === 'spon' || p.id === 'opt' || p.id === 'closed'); return A2.length ? A2.map(jpxPill).join('') : `<span class="jpx jpx-unk" title="The posting does not say whether it sponsors visas">${spSvg('circle-help', 12)}<span>Sponsorship not stated</span></span>`; })()}${ev ? `<span class="jpl ${ev.k} mono" title="U.S. Labor Dept filings by this employer. Employer history, not a claim in this posting.">${pt(ev.t)}</span>` : ''}
     ${L.k === 'none' ? '' : `<span class="jpl jtl jtl-${L.k}" title="${esc(L.how)}">${L.k === 'api_verified' ? spSvg('check', 12) : ''}${pt(L.t)}</span>`}
     <span class="jst-wrap"><button type="button" class="jpl jst ${st.stage ? 'jst-' + st.stage : 'jst-add'}" data-jstopen aria-haspopup="dialog" aria-expanded="${open}" aria-label="Application status: ${esc(st.stage ? st.t : 'not applied')}. Change it">${pt(lab)}${spSvg('chevron-down', 13)}</button></span></div>
     ${open ? jstPop(j, st.stage, A) : ''}</div>`;
@@ -27682,12 +27746,11 @@ function jbsHi(j) {   // up to 4 highlights: the posting's own bullets once load
 }
 function jbsCard(j, depth) {
   const k = jobKey(j), i = (DATA.jobs || []).indexOf(j), vp = jvPill(j), open = !!JBS.open[k], d = JB3.jd[k];
-  const pay = (d && d.comp) ? d.comp : j.wage ? '~$' + Math.round(j.wage / 1000) + 'k typical' : 'Pay not listed';
   return `<article class="jbs-card" data-jbsk="${esc(k)}" data-depth="${depth}" ${depth === 0 ? 'tabindex="0"' : 'aria-hidden="true" inert'} aria-label="${esc(j.title)} at ${esc(j.company)}">
     <span class="jbs-stamp yes" aria-hidden="true">TAILOR</span><span class="jbs-stamp no" aria-hidden="true">SKIP</span>${depth === 0 ? `<span class="jbs-edge l" aria-hidden="true">${spSvg('x', 18)}</span><span class="jbs-edge r" aria-hidden="true">${spSvg('check', 18)}</span>` : ''}
     <div class="jbs-head"><span class="jb3-mono" style="--h:${jbHue(j.company)}" aria-hidden="true">${esc(jbInit(j.company))}</span>
       <div class="jbs-t"><h2>${esc(j.title)}</h2><p>${esc(j.company)}${j.loc ? ' · ' + esc(j.loc) : ''}</p></div></div>
-    <div class="jbs-pills"><span class="jpl">${esc(j.workplace || 'On-site / hybrid')}</span><span class="jpl mono">${esc(pay)}</span><span class="jpl ${esc(vp.k)}">${esc(vp.t)}</span>${j.type ? `<span class="jpl">${esc(j.type)}</span>` : ''}</div>
+    <div class="jbs-pills">${jpxRow(j)}</div>
     <div class="jbs-body"><h3>Highlights</h3><ul data-jbshi="${esc(k)}">${jbsHi(j).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       <div class="jbs-full" id="jbs-full-${esc(k)}" ${open ? '' : 'hidden'}><h3>Full posting</h3><div class="jb3-jd">${open ? jb3JdHtml(j) : ''}</div></div></div>
     <div class="jbs-foot"><button type="button" class="jbs-more" data-jbsmore="${esc(k)}" aria-expanded="${open}" aria-controls="jbs-full-${esc(k)}">${open ? 'Hide details' : 'View full details'}</button><button type="button" class="jbs-more jbs-ro" data-roopen="${esc(k)}">Reach out</button></div></article>`;
@@ -37676,20 +37739,105 @@ function jb3List() {
   });
   return JB3.view === 'discover' && !w.length ? affBlend(L, 'job', j => (DATA.jobs || []).indexOf(j), { exclude: [JB3.sel] }) : L;   // Pass 212
 }
+// ===== Pass 324 (Dec 11, 2026, Raj): job cards show short, grounded pills instead of description text =====
+// One normalized model per role: corePills (ranked, capped on cards, "+N more" for the rest), secondaryDetails (detail view
+// only) and unverifiedOrMissing (fields the listing doesn't confirm). Grounding rules:
+//  - Work authorization comes only from the posting's own words (j.ev === 'says' + j.quote, j.f1 = the quote names OPT/CPT/F-1).
+//    Wording that mixes "sponsor" with a negation becomes "Sponsorship unclear", never "Sponsors visas".
+//    An employer's U.S. Labor Dept H-1B filings are shown as their own evidence pill, never as "sponsors this role".
+//  - Pay only from the posting's structured pay (/api/job-detail comp). The employer's typical H-1B wage is NOT listing pay.
+//  - Work mode / location only from the record; nothing defaults to "On-site / hybrid".
+//  - Unknown fields are listed as "Not stated" in the detail view, never guessed.
+Object.assign(LC, {
+  'building-2': '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>',
+  'banknote': '<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+  'arrow-left-right': '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+  'file-check': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/>',
+  'circle-help': '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>'
+});
+const JPX_CAP = 4;
+const JPX_NEG = /\b(not|no|unable|cannot|can['’]t|won['’]t|will not|does not|do not|isn['’]t|ineligible)\b[^.;]{0,48}\b(sponsor|opt|cpt|f-?1|visa)/i;
+function jpxLoc(j) {   // short location: first place, no street address, "+N" for the rest
+  const raw = String(j.loc || '').trim(); if (!raw) return null;
+  const parts = raw.split(/\s*[;|]\s*|\s+or\s+/i).map(s => s.trim()).filter(Boolean);
+  let first = (parts[0] || raw).replace(/,\s*(US|USA|United States( of America)?)$/i, '');
+  if (/\d/.test(first) && first.indexOf('-') > 0) first = first.split('-')[0].trim();   // "Irving-Irving Corporate Office-3939 West…" → "Irving"
+  first = first.replace(/\s{2,}/g, ' ');
+  if (first.length > 22) first = first.slice(0, 21).trim() + '…';
+  return { t: first + (parts.length > 1 ? ' +' + (parts.length - 1) : ''), full: raw };
+}
+function jpxPay(comp) {   // "$120,000–$150,000 per year" → "$120k–150k/yr"; unparseable → trimmed text
+  const s = String(comp || '').replace(/\s+/g, ' ').trim(); if (!s) return '';
+  const nums = (s.match(/\d[\d,]*(?:\.\d+)?/g) || []).map(x => +x.replace(/,/g, '')).filter(n => n > 0);
+  const hr = /hour|hr\b|\/h\b/i.test(s), cur = /USD|\$/.test(s) ? '$' : (s.match(/^[A-Z]{3}/) || [''])[0] + ' ';
+  const k = n => n >= 1000 ? (Math.round(n / 100) / 10).toString().replace(/\.0$/, '') + 'k' : (Math.round(n * 100) / 100).toString();
+  if (!nums.length) return s.length > 18 ? s.slice(0, 17) + '…' : s;
+  const lo = nums[0], hi = nums.length > 1 && nums[1] > lo ? nums[1] : null;
+  return cur + k(lo) + (hi ? '–' + k(hi) : '') + (hr ? '/hr' : /year|annual|yr/i.test(s) || lo >= 1000 ? '/yr' : '');
+}
+function jobModel(j) {
+  const k = jobKey(j), d = (JB3.jd || {})[k] || null, P = [], S = [], M = [];
+  const q = String(j.quote || ''), conflict = q && JPX_NEG.test(q);
+  // 1) work authorization: the posting's own words only
+  if (j.ev === 'says') P.push(conflict ? { id: 'spon', t: 'Sponsorship unclear', kind: 'warn', icon: 'circle-help', r: 1, tip: 'The posting mentions sponsorship with mixed wording. Read it in the role brief.' }
+    : { id: 'spon', t: 'Sponsors visas', kind: 'ok', icon: 'check', r: 1, tip: 'The posting says it sponsors visas' + (q ? ': “' + q.slice(0, 180) + (q.length > 180 ? '…' : '') + '”' : '') });
+  else M.push(['Visa sponsorship', 'Not stated in the posting']);
+  if (j.f1) P.push(conflict ? { id: 'opt', t: 'OPT/CPT unclear', kind: 'warn', icon: 'circle-help', r: 2, tip: 'The posting names OPT, CPT or F-1 with mixed wording. Read it in the role brief.' }
+    : { id: 'opt', t: 'OPT/CPT named', kind: 'ok', icon: 'check', r: 2, tip: 'The posting names OPT, CPT or F-1 in its sponsorship text' });
+  else M.push(['OPT / CPT', 'Not stated in the posting']);
+  // 2) role & format
+  if (j.type) P.push({ id: 'type', t: j.type === 'Full-time' ? 'Full-Time' : j.type, kind: 'info', icon: j.type === 'Internship' ? 'graduation-cap' : 'briefcase', r: 3 });
+  else M.push(['Role type', 'Not stated']);
+  if (j.workplace) P.push({ id: 'mode', t: j.workplace, kind: 'info', icon: j.workplace === 'Remote' ? 'globe' : j.workplace === 'Hybrid' ? 'arrow-left-right' : 'building-2', r: 4 });
+  else M.push(['Work mode', 'Not stated']);
+  // 3) location & pay
+  const L = jpxLoc(j);
+  if (L && j.workplace !== 'Remote') P.push({ id: 'loc', t: L.t, kind: 'info', icon: 'map-pin', r: 5, tip: L.full });
+  else if (!L) M.push(['Location', 'Not stated']);
+  if (d && d.ok && d.comp) P.push({ id: 'pay', t: jpxPay(d.comp), kind: 'pay', icon: 'banknote', r: 6, tip: 'Pay from the posting: ' + d.comp });
+  else M.push(['Pay', d && d.ok ? 'Not stated in the posting' : 'Not confirmed yet (shown once the posting loads)']);
+  // 4) closed / unreachable
+  if (d && d.error === 'closed') P.unshift({ id: 'closed', t: 'Posting closed', kind: 'warn', icon: 'triangle-alert', r: 0, tip: 'The employer’s page no longer lists this role' });
+  else if (!/^https:/.test(j.apply_url || j.url || '')) P.push({ id: 'nolink', t: 'No apply link', kind: 'warn', icon: 'triangle-alert', r: 7 });
+  // 5) secondary (detail only): evidence and record facts, each labelled with where it comes from
+  if ((j.filings || 0) > 0) S.push({ id: 'h1b', t: j.filings.toLocaleString('en-US') + ' H-1B filings', kind: 'ev', icon: 'file-check', tip: 'U.S. Labor Dept filings by this employer in the last 2 years. Employer history, not a promise made in this posting.' });
+  if (j.wage) S.push({ id: 'wage', t: '~$' + Math.round(j.wage / 1000) + 'k H-1B wage', kind: 'ev', icon: 'file-check', tip: 'Typical wage on this employer’s H-1B filings. Not the pay for this posting.' });
+  if (j.cat) S.push({ id: 'cat', t: j.cat, kind: 'info', icon: 'briefcase' });
+  if (j.posted) S.push({ id: 'posted', t: 'Posted ' + new Date(j.posted + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), kind: 'info', icon: 'calendar' });
+  M.push(['Deadline', 'Not stated in Caravan’s record']);
+  P.sort((a, b) => a.r - b.r);
+  return { key: k, corePills: P, secondaryDetails: S, unverifiedOrMissing: M };
+}
+function jpxPill(p) {
+  return `<span class="jpx jpx-${p.kind}"${p.tip ? ` title="${esc(p.tip)}"` : ''}>${spSvg(p.icon, 12)}<span>${esc(p.t)}</span></span>`;
+}
+function jpxRow(j, cap) {   // the card's pill row: ranked, capped, "+N more" (static, not a filter)
+  const m = jobModel(j), c = cap == null ? JPX_CAP : cap, show = m.corePills.slice(0, c), rest = m.corePills.slice(c).concat(m.secondaryDetails.filter(s => s.id === 'h1b'));
+  return `<span class="jpx-row" role="list" aria-label="Role facts">${show.map(p => `<span role="listitem">${jpxPill(p)}</span>`).join('')}${rest.length ? `<span role="listitem"><span class="jpx jpx-more" title="${esc(rest.map(p => p.t).join(' · '))}" aria-label="${rest.length} more: ${esc(rest.map(p => p.t).join(', '))}">+${rest.length} more</span></span>` : ''}</span>`;
+}
+function jpxGlance(j) {   // detail view: every pill, labelled groups, and what the listing does not confirm
+  const m = jobModel(j), q = String(j.quote || '');
+  return `<section class="jb3-sec jpx-glance" aria-labelledby="jpx-h"><h3 id="jpx-h">At a glance</h3>
+    <div class="jpx-row wrap">${m.corePills.map(jpxPill).join('')}</div>
+    ${m.secondaryDetails.length ? `<p class="jpx-lab">From other records</p><div class="jpx-row wrap">${m.secondaryDetails.map(jpxPill).join('')}</div>` : ''}
+    ${j.ev === 'says' && q ? `<blockquote class="jpx-q"><span>The posting says</span>“${esc(q)}”</blockquote>` : ''}
+    ${m.unverifiedOrMissing.length ? `<p class="jpx-lab">Not confirmed by this listing</p><dl class="jpx-miss">${m.unverifiedOrMissing.map(x => `<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>` : ''}</section>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-jb3clear]'); if (!b) return; e.preventDefault();
+  JB3.q = ''; JB3.ty = 'all'; JB3.visa = 'all'; JB3.payv = false; JB3.n = 80; try { SPJ.visa = 'all'; spjUrl(); } catch (x) {}
+  try { spPage('jobs'); } catch (x) { jb3PaintList(); } });
 function jb3Row(j) {   // Pass 158: Feed card shell
   const i = (DATA.jobs || []).indexOf(j), st = jb3Status(j), on = i === JB3.sel;
   const track = JB3.view === 'mine' || JB3.view === 'saved';
   return `<li>${fcCard({ el: 'button', cls: 'fc-row jb3-fc' + (on ? ' on' : ''), attrs: `type="button" data-jb3sel="${i}" role="option" aria-selected="${on}"`,
-    av: gAv(j.company), title: esc(j.title), sub: esc(j.company) + (jbNew(j) ? '<i class="g-dot" aria-label="New, not opened"></i>' : ''), side: jb3Pay(j) === '—' ? '' : esc(jb3Pay(j)),
-    body: esc([j.cat, j.posted ? 'Posted ' + new Date(j.posted + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''].filter(Boolean).join(' · ')),   // Pass 280: short summary line
-    pills: [esc(j.workplace === 'Remote' ? 'Remote' : [j.loc || 'Location in posting', j.workplace].filter(Boolean).join(' · ')), j.type ? esc(j.type) : '', jvPill(j),
-      st.stage ? { t: esc(st.t), k: 'jst jst-' + st.stage } : track ? (() => { const L = jtLadder(j); return { t: L.k === 'outbound_clicked' ? 'Opened application' : L.k === 'viewed' ? 'Viewed' : 'Not Applied', k: 'jst jst-none' }; })() : jvEvPill(j)],
+    av: gAv(j.company), title: esc(j.title), sub: esc(j.company) + (jbNew(j) ? '<i class="g-dot" aria-label="New, not opened"></i>' : ''),   // Pass 324: no H-1B wage shown as pay
+    extra: jpxRow(j) + (st.stage ? `<span class="jpx-st"><span class="fc-pill jst jst-${st.stage}">${esc(st.t)}</span></span>` : track ? (() => { const L = jtLadder(j); return `<span class="jpx-st"><span class="fc-pill jst jst-none">${L.k === 'outbound_clicked' ? 'Opened application' : L.k === 'viewed' ? 'Viewed' : 'Not Applied'}</span></span>`; })() : ''),
     acts: '' })}${(() => { const sv = !!jb3Saved()[jobKey(j)]; return `<div class="jb3-qa"><button type="button" class="jb3-qsave" data-jb3qsave="${i}" aria-pressed="${sv}" aria-label="${sv ? 'Saved' : 'Save'}: ${esc(j.title)} at ${esc(j.company)}">${spSvg('bookmark', 15)}<span>${sv ? 'Saved' : 'Save'}</span></button></div>`; })()}</li>`;
 }
 function jb3ListHtml() {
   const L = jb3List();
   if (!L.length && jobsPending()) return '<div class="jb3-empty" role="status"><h3>Loading roles…</h3><p>Getting the latest postings.</p></div>';   // Pass 305
-  return `${L.length ? `<ul class="jb3-ul">${L.slice(0, JB3.n).map(jb3Row).join('')}</ul>` : `<div class="jb3-empty"><h3>${JB3.view === 'mine' ? 'No applications yet' : JB3.view === 'saved' ? 'Nothing saved yet' : 'No roles match'}</h3><p>${JB3.view === 'mine' ? 'Roles you open or apply to inside Caravan collect here.' : JB3.view === 'saved' ? 'Bookmark a role to keep it here.' : 'Try a different search or role type.'}</p></div>`}
+  return `${L.length ? `<ul class="jb3-ul">${L.slice(0, JB3.n).map(jb3Row).join('')}</ul>` : `<div class="jb3-empty"><h3>${JB3.view === 'mine' ? 'No applications yet' : JB3.view === 'saved' ? 'Nothing saved yet' : 'No roles match'}</h3><p>${JB3.view === 'mine' ? 'Roles you open or apply to inside Caravan collect here.' : JB3.view === 'saved' ? 'Bookmark a role to keep it here.' : 'No role meets every filter' + (JB3.q ? ' for “' + esc(JB3.q) + '”' : '') + '. Remove one, or clear them all.'}</p>${JB3.view !== 'mine' && JB3.view !== 'saved' && (JB3.q || JB3.ty !== 'all' || JB3.visa !== 'all' || JB3.payv) ? '<button type="button" class="jb3-more" data-jb3clear>Clear filters</button>' : ''}</div>`}
     ${L.length > JB3.n ? `<button type="button" class="jb3-more" data-jb3more>Show ${Math.min(80, L.length - JB3.n)} more</button>` : ''}`;
 }
 // ---------- the right pane ----------
@@ -37718,9 +37866,9 @@ function jb3Pane() {
 }
 function jb3Brief(j) {
   const k = jobKey(j), N = jb3Notes()[k] || { c: {}, t: '' }, C = [['resume', 'Tailor resume to this role'], ['cover', 'Write a short cover note'], ['ref', 'Ask a Caravan member for a referral'], ['visa', 'Confirm visa timing (OPT / H-1B)']];
-  return `${cvJobStrip(j)}<section class="jb3-sec"><div class="jb3-sh"><h3>About the role</h3>${jb3QbToggle(j)}</div><div id="jb3-jd" class="jb3-jd">${jb3JdHtml(j)}</div></section>
+  return `${cvJobStrip(j)}${jpxGlance(j)}<section class="jb3-sec"><div class="jb3-sh"><h3>About the role</h3>${jb3QbToggle(j)}</div><div id="jb3-jd" class="jb3-jd">${jb3JdHtml(j)}</div></section>
     <section class="jb3-sec"><h3>Compensation &amp; terms</h3><dl class="jb3-dl">
-      ${(JB3.jd[jobKey(j)] || {}).comp ? `<dt>Posted pay</dt><dd class="mono">${esc(JB3.jd[jobKey(j)].comp)}</dd>` : ''}<dt>Pay</dt><dd class="mono">${j.wage ? '$' + Math.round(j.wage).toLocaleString('en-US') + ' / year <span class="jb3-dim">typical H-1B pay at this employer</span>' : '<span class="jb3-dim">Not published</span>'}</dd>
+      <dt>Posted pay</dt><dd class="mono">${(JB3.jd[jobKey(j)] || {}).comp ? esc(JB3.jd[jobKey(j)].comp) : '<span class="jb3-dim">Not stated in the posting</span>'}</dd>${j.wage ? `<dt>Employer H-1B wage</dt><dd class="mono">$${Math.round(j.wage).toLocaleString('en-US')} / year <span class="jb3-dim">typical on this employer’s H-1B filings, not this role’s pay</span></dd>` : ''}
       <dt>Type</dt><dd>${esc(j.type || '—')}</dd><dt>Field</dt><dd>${esc(j.cat || '—')}</dd><dt>Where</dt><dd>${esc([j.loc, j.workplace].filter(Boolean).join(' · ') || '—')}</dd>
       <dt>Listed</dt><dd class="mono">${esc(j.source || '')}${j.posted ? ' · ' + esc(j.posted) : ''}</dd></dl></section>
    
@@ -37782,27 +37930,34 @@ function jb3QbToggle(j) {
 }
 function jb3PaintQbToggle(j) { const sel = (DATA.jobs || [])[JB3.sel]; if (!sel || jobKey(sel) !== jobKey(j)) return; const t = jb3$('#jb3-qbt'); if (t) t.outerHTML = jb3QbToggle(j); }
 function jb3QbSkel() { return '<div class="jb3-skel" aria-hidden="true"><i></i><i class="s"></i><i></i><i></i><i class="s"></i></div><p class="jb3-dim" role="status">Making a quick read of this posting…</p>'; }
-function jb3QbHtml(j, q, d) {
+function jb3QbHtml(j, q, d) {   // Pass 326 (Dec 11, 2026, Raj): compact Quick Read: fact pills, one-line bullets, extras folded
   const b = q.brief || {}, ul = (a, cls) => a && a.length ? `<ul class="${cls || ''}">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
-  const sec = (h, body) => body ? `<div class="jb3-qs"><h4>${h}</h4>${body}</div>` : '';
-  const rt = { internship: 'Internship', 'full-time': 'Full-time', 'early-career': 'Early-career' }[b.role_type] || '';
-  const det = (b.details || []).map(x => `<dt>${esc(x.label)}</dt><dd>${esc(x.value)}</dd>`).join('');
-  const elig = ul(b.eligibility);
-  const steps = (b.apply || []).length
-    ? `<ol class="jb3-qsteps">${b.apply.map(a => `<li>${esc(a.step)}${a.note ? `<p class="jb3-qnote" role="note"><b>Notice from the posting:</b> ${esc(a.note)}</p>` : ''}</li>`).join('')}</ol>`
-    : `<p>The posting lists no application steps. Use <b>Apply Inside Caravan</b> above, or the <b>Application portal</b> tab.</p>`;
-  const notices = (q.notices || []).length
-    ? q.notices.map(n => `<blockquote class="jb3-qlegal">${esc(n)}</blockquote>`).join('')
-    : `<p class="jb3-dim">The posting has no legal, privacy, equal-opportunity or visa notices.</p>`;
-  return `<p class="jb3-qmeta">${rt ? `<span class="jb3-qrt">${rt}</span>` : ''}<span class="jb3-dim">Caravan’s quick read of the ${esc(d.source || xaSite(j))} posting. Check the original before you apply.</span></p>
-    ${sec('Role summary', b.summary ? `<p>${esc(b.summary)}</p>` : '')}
-    ${sec('What you will do', ul(b.do))}
-    ${sec('What you need', ul(b.need))}
-    ${sec('Nice to have', ul(b.nice))}
-    ${sec('Probably not a fit if', ul(b.not_for))}
-    ${sec('Role details &amp; eligibility', (det ? `<dl class="jb3-dl jb3-qdl">${det}</dl>` : '') + elig)}
-    ${sec('How to apply', steps)}
-    ${sec('Legal &amp; compliance notices', `<p class="jb3-dim">Word for word from the posting.</p>${notices}`)}`;
+  const sec = (h, body, cls) => body ? `<div class="jb3-qs${cls ? ' ' + cls : ''}"><h4>${h}</h4>${body}</div>` : '';
+  const rt = { internship: 'Internship', 'full-time': 'Full-Time', 'early-career': 'Early-Career' }[b.role_type] || '';
+  // pills: stated details with short values only (label kept in the tooltip); the rest stay as a small list
+  const IC = { location: 'map-pin', 'work model': 'building-2', 'work mode': 'building-2', pay: 'banknote', salary: 'banknote', compensation: 'banknote', length: 'clock', duration: 'clock', start: 'calendar', 'start date': 'calendar', schedule: 'clock', hours: 'clock', deadline: 'triangle-alert' };
+  const D = (b.details || []).filter(x => x && x.label && x.value), P = [], rest = [];
+  if (rt) P.push({ t: rt, i: rt === 'Internship' ? 'graduation-cap' : 'briefcase', tip: 'Role type' });
+  D.forEach(x => { const l = x.label.toLowerCase().trim(); if (IC[l] && x.value.length <= 24) P.push({ t: x.value, i: IC[l], tip: x.label + ': ' + x.value, warn: l === 'deadline' }); else rest.push(x); });
+  const CAP = 5, shown = P.slice(0, CAP), over = P.slice(CAP);
+  const pills = P.length ? `<div class="jpx-row wrap jb3-qpills" role="list" aria-label="Key facts">${shown.map(p => `<span role="listitem" class="jpx ${p.warn ? 'jpx-warn' : 'jpx-info'}" title="${esc(p.tip)}">${spSvg(p.i, 12)}<span>${esc(p.t)}</span></span>`).join('')}${over.length ? `<span role="listitem" class="jpx jpx-more" title="${esc(over.map(p => p.tip).join(' · '))}">+${over.length} more</span>` : ''}</div>` : '';
+  const det = rest.concat(over.map(p => ({ label: p.tip.split(': ')[0], value: p.t }))).map(x => `<dt>${esc(x.label)}</dt><dd>${esc(x.value)}</dd>`).join('');
+  // authorization: the brief's eligibility lines; if none mention it, say so plainly (never guessed)
+  const AUTH = /\b(visa|sponsor|h-?1b|opt|cpt|f-?1|work authori[sz]ation|authori[sz]ed to work|citizen|green card|permanent resident|clearance)\b/i;
+  const el = b.eligibility || [], hasAuth = el.some(x => AUTH.test(x)) || (q.notices || []).some(n => AUTH.test(n));
+  const authLine = hasAuth ? '' : '<li class="jb3-qunk">Work authorization / sponsorship: not stated in the posting</li>';
+  const elig = el.length || authLine ? `<ul class="jb3-qb">${el.map(x => `<li${AUTH.test(x) ? ' class="jb3-qauth"' : ''}>${esc(x)}</li>`).join('')}${authLine}</ul>` : '';
+  const steps = (b.apply || []).length ? `<ol class="jb3-qsteps">${b.apply.map(a => `<li>${esc(a.step)}${a.note ? `<p class="jb3-qnote" role="note"><b>Notice from the posting:</b> ${esc(a.note)}</p>` : ''}</li>`).join('')}</ol>` : '';
+  const notices = (q.notices || []).map(n => `<blockquote class="jb3-qlegal">${esc(n)}</blockquote>`).join('');
+  const more = [sec('Nice to have', ul(b.nice, 'jb3-qb')), sec('Probably not a fit if', ul(b.not_for, 'jb3-qb')), det ? sec('More details', `<dl class="jb3-dl jb3-qdl">${det}</dl>`) : '', sec('How to apply', steps),
+    notices ? sec('Legal &amp; visa notices <span class="jb3-dim">(word for word)</span>', notices) : ''].join('');
+  return `<div class="jb3-qr">${pills}
+    ${b.summary ? `<p class="jb3-qsum">${esc(b.summary)}</p>` : ''}
+    ${sec('You’ll do', ul(b.do, 'jb3-qb'))}
+    ${sec('Must-haves', ul(b.need, 'jb3-qb'))}
+    ${sec('Eligibility &amp; work authorization', elig, 'jb3-qelig')}
+    ${more ? `<details class="jb3-qmore"><summary>More from the posting</summary>${more}</details>` : ''}
+    <p class="jb3-qmeta jb3-dim">Caravan’s quick read of the ${esc(d.source || xaSite(j))} posting. Nothing is added; check the original before you apply.</p></div>`;
 }
 function jb3PaintJd(j) { const sel = (DATA.jobs || [])[JB3.sel]; if (!sel || jobKey(sel) !== jobKey(j)) return; const el = jb3$('#jb3-jd'); if (el) el.innerHTML = jb3JdHtml(j);
   const d = JB3.jd[jobKey(j)]; if (d && d.comp && !jb3$('#jb3-jdcomp')) { const dl = jb3$('.jb3-dl'); if (dl) dl.insertAdjacentHTML('afterbegin', `<dt id="jb3-jdcomp">Posted pay</dt><dd class="mono">${esc(d.comp)}</dd>`); } }
@@ -37957,7 +38112,7 @@ function spJobsView3() {
       <div class="ev3-find jb3-find" role="search"><label class="ev3-qs"><span class="sr">Search roles</span>${spSvg('search', 15)}<input id="jb3-q" type="search" value="${esc(JB3.q)}" placeholder="Search roles, companies" autocomplete="off"><button type="button" class="ev3-near" data-slopen aria-label="Change location: ${esc(((typeof area === 'function' && area()) || {}).n || 'near you')}">${spSvg('map-pin', 13)}${esc(((typeof area === 'function' && area()) || {}).n || 'Near you')}</button></label>
         <button type="button" class="ev3-plus" data-empopen aria-label="Hiring? Post a role" title="Hiring an international student? Post a role">${spSvg(SPI.plus, 18)}</button></div><div id="sl-slot" class="ev3-slslot"></div>
       <div class="ev3-chips jb3-chips" role="group" aria-label="View and filters"><span class="jb3-vw" role="tablist" aria-label="View">${[['swipe', 'Swipe'], ['discover', 'Browse'], ['mine', 'Applied'], ['saved', 'Saved']].map(v => `<button type="button" class="ev3-chip" role="tab" aria-selected="${JB3.view === v[0]}" data-jb3view="${v[0]}">${v[1]}${v[0] === 'mine' || v[0] === 'saved' ? ` <span class="mono" data-jb3vc="${v[0]}">${vc[v[0]]}</span>` : ''}</button>`).join('')}</span><span class="jb3-cdiv" aria-hidden="true"></span>
-        ${[['ty', 'Internship', 'Internships'], ['ty', 'Full-time', 'Full-time'], ['ty', 'startup', 'Startups'], ['visa', 'h1b', 'Sponsors H-1B'], ['visa', 'opt-cpt', 'OPT / CPT'], ['payv', '1', 'Pay verified']].map(c => `<button type="button" class="ev3-chip" data-jb3fc="${c[0]}" data-v="${c[1]}" aria-pressed="${c[0] === 'payv' ? !!JB3.payv : JB3[c[0]] === c[1]}">${c[2]}</button>`).join('')}</div>
+        ${[['ty', 'Internship', 'Internships'], ['ty', 'Full-time', 'Full-time'], ['ty', 'startup', 'Startups'], ['visa', 'h1b', 'H-1B employer'], ['visa', 'opt-cpt', 'OPT / CPT named'], ['payv', '1', 'H-1B wage data']].map(c => `<button type="button" class="ev3-chip" data-jb3fc="${c[0]}" data-v="${c[1]}" aria-pressed="${c[0] === 'payv' ? !!JB3.payv : JB3[c[0]] === c[1]}">${c[2]}</button>`).join('')}</div>
     </header>
     ${ejJobsSection()}
     ${JB3.view === 'swipe' ? jbsView() : `<div class="jb3-split${matchMedia('(min-width:1024px)').matches ? ' dock' : ''}"><div class="jb3-list" id="jb3-list" role="listbox" aria-label="Roles">${jb3ListHtml()}</div>
@@ -38225,7 +38380,7 @@ function jbmDockHtml() {   // the docked panel's place in the Jobs workspace (10
 //   Meetup, Luma, campus calendars…   → "Save my spot" form in Caravan: saves the event under My registered events as
 //                                       "Saved in Caravan · confirm on <site>", copies the details, opens the host's page.
 //                                       It is never shown as registered or synced until the member confirms (or a real sync says so).
-const EV3 = { focus: '', sel: '', q: '', when: 'all', fmt: 'all', cat: 'all', src: 'all', cul: 'all', loc: 'all', day: '', mon: '', lay: 'feed', chip: 'foryou', fday: '', strip: false, view: 'discover', n: 80, closed: false, sheet: false, form: {} };
+const EV3 = { price: 'all', pnf: false, focus: '', sel: '', q: '', when: 'all', fmt: 'all', cat: 'all', src: 'all', cul: 'all', loc: 'all', day: '', mon: '', lay: 'feed', chip: 'foryou', fday: '', strip: false, view: 'discover', n: 80, closed: false, sheet: false, form: {} };
 // Pass 256 (Raj): calendar first. Culture and location filters; the calendar stays on screen and the details open beside it.
 const EV3_CUL = [['all', 'All cultures']].concat(Object.keys(CULTURES).filter(k => k !== 'all').map(k => [k, CULTURES[k].label]), [['open', 'Open to all']]);
 const EV3_LOC = [['all', 'Any location'], ['near5', 'Within 5 miles'], ['near15', 'Within 15 miles'], ['online', 'Online']];
@@ -38246,7 +38401,19 @@ function ev3Fmt(e) { if (e.fmt && EV3_FMTN[e.fmt]) return e.fmt;   // Pass 227: 
   const t = (e.title + ' ' + (e.venue || '') + ' ' + String(e.desc || '').slice(0, 600)).toLowerCase();
   return /\bhybrid\b|in[- ]person (and|&|or) (online|virtual|zoom)|(online|virtual|zoom) (and|&|or) in[- ]person/.test(t) ? 'hybrid' : e.online || /^(online|virtual|zoom)/.test(String(e.venue || '').toLowerCase()) ? 'virtual' : 'in'; }
 const EV3_FMTN = { in: 'In person', virtual: 'Virtual', hybrid: 'Hybrid' };
-const ev3Price = e => e.price > 0 ? '$' + (+e.price).toFixed(+e.price % 1 ? 2 : 0) : e.free === true || spEvFree(e) ? 'Free' : e.free === false ? 'Ticketed' : (e.mine || e.community) ? 'Free' : 'See host';
+// Pass 325 (Dec 11, 2026, Raj): price is grounded. 'free' only when the record says so (source is_free, Meetup with no fee,
+// a Caravan host who picked Free); 'paid' only with a stated price or the source's paid flag; otherwise 'not_found'. The old
+// guesses (the word "free" anywhere in the text, Caravan events assumed free) no longer decide the price.
+function evPrice(e) {
+  const p = +e.price, src = e.mine || e.community ? 'Host on Caravan' : (e.source || 'Event listing');
+  if (p > 0) return { s: 'paid', t: '$' + p.toFixed(p % 1 ? 2 : 0), src };
+  if (e.free === true) return { s: 'free', t: 'Free', src };
+  if (e.free === false) return { s: 'paid', t: 'Paid', src, note: 'Amount on the event page' };
+  return { s: 'not_found', t: 'Price: Not found', src: '' };
+}
+const ev3Price = e => evPrice(e).t;
+const ev3PriceOk = e => { const s = evPrice(e).s; return EV3.price === 'all' ? true : s === EV3.price || (s === 'not_found' && EV3.pnf); };
+const ev3PriceHtml = e => { const P = evPrice(e); return `<span class="evpr evpr-${P.s}"${P.src ? ` title="${esc((P.note ? P.note + ' · ' : '') + 'From: ' + P.src)}"` : ' title="This listing doesn’t state a price. Check the event page before you go."'}>${esc(P.t)}</span>`; };
 function ev3Reg(e) {   // my registration state for this event: { k, t } (k: '' | 'ok' | 'need' | 'int')
   if (rsvFree(e)) { const s = rsvStatus(e.id); return s === 'going' ? { k: 'ok', t: 'Going' } : s === 'interested' ? { k: 'int', t: 'Interested' } : { k: '', t: '' }; }
   if (xrExt(e)) { const st = xrStatus(e), P = xrPlatform(e);   // Pass 205
@@ -38274,6 +38441,7 @@ function ev3Base() {
     if (EV3.fmt !== 'all' && ev3Fmt(e) !== EV3.fmt) return false;
     if (EV3.cat === 'arts' ? !spEvArts(e) : EV3.cat === 'free' ? ev3Price(e) !== 'Free' : EV3.cat !== 'all' && spEvCat(e) !== EV3.cat) return false;
     if (EV3.src !== 'all' && ev3Src(e) !== EV3.src) return false;
+    if (!ev3PriceOk(e)) return false;   // Pass 325
     if (EV3.cul !== 'all' && (EV3.cul === 'open' ? e._r !== 'all' : e._r !== EV3.cul)) return false;
     if (EV3.loc === 'online' ? ev3Fmt(e) !== 'virtual' : EV3.loc !== 'all' && !(e._mi != null && e._mi <= (EV3.loc === 'near5' ? 5 : 15))) return false;
     if (SP.intl && !evIntl(e)) return false;
@@ -38288,12 +38456,12 @@ function ev3Row(e, o) {   // Pass 158: Feed card shell (Pass 257: o.tag = why it
   o = o || {}; const on = e.id === EV3.sel, w = spWhen(e.start), r = ev3Reg(e), f = ev3Fmt(e), host = e.host || e.school || ev3SrcName(e);
   const desc = String(e.desc || '').replace(/\s+/g, ' ').trim();
   return `<li>${fcCard({ el: 'button', tag: o.tag || '', cls: 'fc-row ev3-fc' + (on ? ' on' : '') + (o.kind ? ' ev3-k-' + o.kind : ''), attrs: `type="button" data-ev3sel="${esc(e.id)}" role="option" aria-selected="${on}"`,
-    av: fcDate(e.start), title: esc(e.title), sub: esc(host), side: esc(ev3Price(e)),
+    av: fcDate(e.start), title: esc(e.title), sub: esc(host), side: ev3PriceHtml(e),
     body: desc ? esc(evShort(e, 120)) : '',
     pills: [{ t: esc((w.dd === 0 ? 'Today' : w.dd === 1 ? 'Tomorrow' : w.day) + ' · ' + w.time), k: 'evp evp-when' }, { t: f === 'in' ? esc(e.venue || e.school || 'In person') : esc(EV3_FMTN[f]), k: 'evp evp-where' }, { t: esc(ev3SrcName(e)), k: 'evp evp-host' }, r.k ? { t: esc(r.s || (r.k === 'need' ? 'Unfinished' : r.t)), k: 'st evp evp-reg' } : ''],
     acts: '' })}${ev3Friends(e)}${o.qa || ''}</li>`;   // Pass 280: no fake "Details" button; the card itself opens the details
 }
-const ev3Filtered = () => !!(EV3.q || ['when', 'fmt', 'cat', 'src', 'cul', 'loc'].some(k => EV3[k] !== 'all') || SP.intl);
+const ev3Filtered = () => !!(EV3.q || ['when', 'fmt', 'cat', 'src', 'cul', 'loc', 'price'].some(k => EV3[k] !== 'all') || SP.intl);
 function ev3CalHtml() {
   const m = ev3Mon0(), y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1, first = new Date(y, mo, 1), start = new Date(y, mo, 1 - first.getDay()), today = ev3Ymd(Date.now());
   const cnt = {}; ev3Base().forEach(e => { const d = ev3Ymd(e.start); cnt[d] = (cnt[d] || 0) + 1; }); const se = EV3.sel && ev3Ev(EV3.sel), sd = se ? ev3Ymd(se.start) : '';
@@ -38308,6 +38476,13 @@ function ev3CalHtml() {
 // The calendar is still one tap away (header control). Only real signals: event_invites (NETINV) for invites, the member's
 // community, Connect interests, distance and dates. No made-up "friends going".
 const EV3_CHIPS = [['foryou', 'For you'], ['invites', 'Invites'], ['hangouts', 'Hangouts'], ['study', 'Study'], ['sports', 'Sports'], ['campus', 'Campus'], ['night', 'Nightlife']];
+function ev3PriceCtl() {   // Pass 325: Price  All | Free | Paid  (+ include "Price: Not found" when Free or Paid is on)
+  return `<div class="evpf" role="group" aria-label="Price"><span class="evpf-l" aria-hidden="true">Price</span><span class="evpf-seg">${[['all', 'All'], ['free', 'Free'], ['paid', 'Paid']].map(o => `<button type="button" data-ev3price="${o[0]}" aria-pressed="${EV3.price === o[0]}">${o[1]}</button>`).join('')}</span>${EV3.price !== 'all' ? `<label class="evpf-nf"><input type="checkbox" data-ev3pnf ${EV3.pnf ? 'checked' : ''}> Include “Price: Not found”</label>` : ''}</div>`;
+}
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-ev3price]'); if (!b) return; ev.preventDefault();
+  EV3.price = b.dataset.ev3price; if (EV3.price === 'all') EV3.pnf = false; EV3.n = 80; try { ev3Sync(false); } catch (x) {} spRefresh(); });
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-ev3pnfon]'); if (!b) return; ev.preventDefault(); EV3.pnf = true; EV3.n = 80; try { ev3Sync(false); } catch (x) {} spRefresh(); });
+document.addEventListener('change', ev => { const c = ev.target.closest && ev.target.closest('[data-ev3pnf]'); if (!c) return; EV3.pnf = c.checked; EV3.n = 80; try { ev3Sync(false); } catch (x) {} spRefresh(); });
 function ev3ChipOk(e) { const c = EV3.chip; return c === 'invites' ? false : c === 'foryou' ? true : c === 'hangouts' ? rsvFree(e) : c === 'campus' ? ev3Src(e) === 'campus' : spEvCat(e) === c; }
 function ev3Why(e) {   // one short, true reason; '' when there isn't one
   let o = null; try { o = origin(); } catch (x) {}
@@ -38400,7 +38575,7 @@ function ev3ListHtml() {
   if (EV3.lay === 'feed' && EV3.view === 'discover') return (EV3.view === 'discover' ? cevReviewBar() : '') + ev3FeedHtml();
   const L = ev3List(), cal = EV3.lay === 'cal' && EV3.view === 'discover', reset = ev3Filtered() ? '<button type="button" class="ev3-reset" data-ev3reset>Clear filters</button>' : '';
   return `${cal ? ev3CalHtml() : ''}${EV3.view === 'discover' ? cevReviewBar() : ''}${L.length ? `<ul class="jb3-ul">${L.slice(0, EV3.n).map(ev3Row).join('')}</ul>`
-    : `<div class="jb3-empty"><h3>${EV3.view === 'mine' ? 'No registered events yet' : cal && EV3.day ? 'No events on this day' : cal ? 'No events this month' : 'No events match'}</h3><p>${EV3.view === 'mine' ? 'Events you RSVP to, register for, or save here show up in this list.' : ev3Filtered() ? 'Nothing matches your filters here.' : cal ? 'Try another day or month.' : 'Try another date, format or source.'}</p>${EV3.view === 'mine' ? '' : reset}</div>`}
+    : `<div class="jb3-empty"><h3>${EV3.view === 'mine' ? 'No registered events yet' : cal && EV3.day ? 'No events on this day' : cal ? 'No events this month' : 'No events match'}</h3><p>${EV3.view === 'mine' ? 'Events you RSVP to, register for, or save here show up in this list.' : ev3Filtered() ? (EV3.price !== 'all' ? 'No event here is confirmed ' + (EV3.price === 'free' ? 'free' : 'paid') + ' with these filters.' : 'Nothing matches your filters here.') : cal ? 'Try another day or month.' : 'Try another date, format or source.'}</p>${EV3.view !== 'mine' && EV3.price !== 'all' && !EV3.pnf ? '<button type="button" class="ev3-reset" data-ev3pnfon>Include “Price: Not found”</button> ' : ''}${EV3.view === 'mine' ? '' : reset}</div>`}
     ${L.length > EV3.n ? `<button type="button" class="jb3-more" data-ev3more>Show ${Math.min(80, L.length - EV3.n)} more</button>` : ''}`;
 }
 // ---------- the registration card ----------
@@ -38577,7 +38752,7 @@ function spEventsView3() {
       ${EV3.lay === 'cal' && EV3.view === 'discover' ? `<div class="jb3-fx ev3-calf">${sel('when', EV3_WHEN, 'Date')}${sel('fmt', EV3_FMT, 'Format')}${sel('cat', EV3_CAT, 'Category')}${sel('src', EV3_SRC, 'Source')}${sel('cul', EV3_CUL, 'Culture')}${sel('loc', EV3_LOC, 'Location')}
         <label class="jb3-tog"><input type="checkbox" data-ev3intl${SP.intl ? ' checked' : ''}><span>International &amp; H-1B</span></label></div>`
       : `<div class="ev3-chips" role="group" aria-label="Show">${[['foryou', 'For you'], ['mine', 'Registered' + (mineN ? ' ' + mineN : '')]].concat(EV3_CHIPS.filter(c => c[0] !== 'foryou')).map(c => { const on = c[0] === 'mine' ? EV3.view === 'mine' : EV3.view === 'discover' && EV3.chip === c[0]; return `<button type="button" class="ev3-chip" data-ev3chip="${c[0]}" aria-pressed="${on}">${esc(c[1])}</button>`; }).join('')}</div>
-      ${EV3.view === 'discover' ? `<div class="ev3-wkrow"><button type="button" class="ev3-wkp" data-ev3strip aria-expanded="${EV3.strip}">${spSvg('calendar', 12)}This week${spSvg('chevron-down', 12)}</button></div>${EV3.strip ? ev3Strip() : ''}` : ''}`}
+      ${EV3.view === 'discover' ? `<div class="ev3-wkrow"><button type="button" class="ev3-wkp" data-ev3strip aria-expanded="${EV3.strip}">${spSvg('calendar', 12)}This week${spSvg('chevron-down', 12)}</button>${ev3PriceCtl()}</div>${EV3.strip ? ev3Strip() : ''}` : ''}`}
     </header>
     <div class="jb3-split"><div class="jb3-list" id="ev3-list" role="listbox" aria-label="Events">${ev3ListHtml()}</div>
       <section class="jb3-pane" id="ev3-pane" aria-labelledby="ev3-h">${ev3Pane()}</section></div></div>`;   // Pass 222: no "Post it on Caravan" link at the bottom of Events (the header's "Post an event" stays)
@@ -38740,7 +38915,7 @@ document.addEventListener('click', ev => {
   if (t.dataset.ev3day != null) { const d = t.dataset.ev3day; EV3.day = d && EV3.day !== d ? d : ''; if (EV3.day) EV3.mon = EV3.day.slice(0, 7); EV3.n = 80; ev3Sync(true); const b = ev3$(`[data-ev3day="${EV3.day || d}"]`); if (b) b.focus({ preventScroll: true }); return; }
   if (t.dataset.ev3mon != null) { const k = +t.dataset.ev3mon; if (!k) { EV3.mon = ''; EV3.day = ''; } else { const m = ev3Mon0(), d = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1 + k, 1); EV3.mon = ev3Ymd(d).slice(0, 7); EV3.day = ''; } EV3.n = 80; ev3Sync(true); return; }
   if (t.dataset.ev3lay) { EV3.lay = t.dataset.ev3lay; store.set('ev3Lay', EV3.lay); EV3.n = 80; ev3Sync(false); spRefresh(); return; }
-  if (t.hasAttribute('data-ev3reset')) { Object.assign(EV3, { q: '', when: 'all', fmt: 'all', cat: 'all', src: 'all', cul: 'all', loc: 'all', chip: 'foryou', fday: '', n: 80, focus: '' }); SP.intl = false; ev3Sync(false); spRefresh(); return; }
+  if (t.hasAttribute('data-ev3reset')) { Object.assign(EV3, { q: '', when: 'all', fmt: 'all', cat: 'all', src: 'all', cul: 'all', loc: 'all', price: 'all', pnf: false, chip: 'foryou', fday: '', n: 80, focus: '' }); SP.intl = false; ev3Sync(false); spRefresh(); return; }
   if (t.dataset.ev3sel) { if (t.dataset.ev3sel !== EV3.sel || EV3.sheet !== matchMedia('(max-width: 899px)').matches || !ev3$('#ev3-h')) ev3Select(t.dataset.ev3sel); }
   else if (t.dataset.ev3view) { EV3.view = t.dataset.ev3view; EV3.n = 80; EV3.closed = false; if (EV3.view === 'mine') { const L = ev3List(); if (!L.some(e => e.id === EV3.sel)) EV3.sel = ''; } spRefresh(); }
   else if (t.hasAttribute('data-ev3close')) ev3Close();
