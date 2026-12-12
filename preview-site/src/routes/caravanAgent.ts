@@ -202,7 +202,7 @@ async function run(req: Request, env: CaravanAgentEnv, deps: Required<Deps>, url
     } catch (e) {
       const aborted = ctl.signal.aborted;
       if (!aborted) console.error('caravan-agent: step failed', e instanceof Error ? e.message : e);
-      const code = aborted ? 'cancelled' : e instanceof HttpError ? e.code : e instanceof Anthropic.RateLimitError ? 'busy' : e instanceof Anthropic.APIError ? 'upstream_error' : 'server_error';
+      const code = aborted ? 'cancelled' : (e as any)?.code === 'ai_limit' ? 'ai_limit' : e instanceof HttpError ? e.code : e instanceof Anthropic.RateLimitError ? 'busy' : e instanceof Anthropic.APIError ? 'upstream_error' : 'server_error';
       send('error', { code, retryable: !aborted && ['busy', 'upstream_error', 'server_error'].includes(code) });
       if (thread) await keep(() => store!.status(thread!, aborted ? 'cancelled' : 'error'));
     } finally {

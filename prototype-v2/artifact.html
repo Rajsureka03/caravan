@@ -29755,7 +29755,7 @@ async function cbAsk(userText) {
   const sample = window.claude && window.claude.use ? await window.claude.use('sample') : null;
   if (!sample && !SRV()) { toast('Ask Caravan runs on the live claude.ai page.'); return; }
   CB.turns.push({ role: 'user', content: userText });
-  CB.busy = true; CB.status = 'Working on it…'; CB.refs = {}; CB.acts = []; CB.nav = null; CB.after = null; cbRender();
+  CB.errMsg = ''; CB.busy = true; CB.status = 'Working on it…'; CB.refs = {}; CB.acts = []; CB.nav = null; CB.after = null; cbRender();
   const hist = CB.turns.slice(-8).map(t => t.role === 'user' ? { role: 'user', content: t.content } : { role: 'assistant', content: JSON.stringify({ reply: t.reply, show: (t.cards || []).map(c => c.t) }) });
   const msgs = [{ role: 'user', content: cbIntro() }].concat(hist.length && hist[0].role === 'assistant' ? hist.slice(1) : hist);
   const label = { recommend_for_me: 'Picking for you…', get_interest_profile: 'Checking what Caravan learned…', update_interest_controls: 'Updating your settings…', list_due_reminders: 'Checking your reminders…', create_reminder: 'Setting a reminder…', snooze_or_complete_reminder: 'Updating the reminder…', prepare_outreach: 'Drafting your note…', prepare_listing: 'Getting your listing ready…', prepare_sublease: 'Getting your sublease ready…', prepare_event: 'Getting your event ready…', plan_food: 'Finding food that fits…', finish_onboarding: 'Saving your setup…', propose_task: 'Thinking…', list_checklist: 'Checking your checklist…', add_checklist_item: 'Adding it to your checklist…', complete_checklist_item: 'Updating your checklist…', save_place: 'Saving the place…', list_saved_places: 'Checking your saved places…', get_directions: 'Getting directions…', find_events: 'Looking through events…', find_jobs: 'Checking sponsored jobs…', find_listings: 'Searching the marketplace…', find_places: 'Finding places to eat…', find_people: 'Looking for people…',
@@ -29811,7 +29811,7 @@ async function cbRunAgent(hist, tools, userText) {
     return cbFinish(r);
   } catch (e) {
     if (e && (e.name === 'AbortError' || e.code === 'cancelled')) { ag.cancel(S.cb.thread); return cbFail({ code: 'cancelled' }); }
-    if (!CB.acts.length && e && e.code !== 'daily_limit' && e.code !== 'refusal') {   // Pass 335: nothing happened yet: refresh the session if needed, then /api/guide answers (it retries a 401 once)
+    if (!CB.acts.length && e && e.code !== 'daily_limit' && e.code !== 'refusal' && e.code !== 'ai_limit') {   // Pass 335: nothing happened yet: refresh the session if needed, then /api/guide answers (it retries a 401 once)
       console.warn('Caravan agent unavailable, falling back', e && e.code);
       if (e.status === 401 || e.code === 'sign_in' || e.code === 'session_expired' || e.code === 'not_signed_in') { try { await cvFresh(true); } catch (x) {} AGC = null; }
       else { AGC = null; CB.agOff = true; }
@@ -30001,7 +30001,7 @@ async function cbRunServer(hist, tools) {
       if (r.status === 401) { CB.status = 'Reconnecting your session…'; cbRender(); try { await cvFresh(true); } catch (x) {} r = await send(); CB.status = ''; }   // Pass 334: expired token → refresh, retry once
       if (r.status >= 500 || r.status === 429) { await new Promise(z => setTimeout(z, 1200)); r = await send(); }   // Pass 360: one quiet retry before showing an error
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw { code: j.error === 'not_configured' ? 'not_configured' : r.status === 429 ? 'rate_limited' : 'server' };
+      if (!r.ok) throw { code: j.error === 'not_configured' ? 'not_configured' : j.error === 'ai_limit' ? 'ai_limit' : r.status === 429 ? 'rate_limited' : 'server' };
       const content = Array.isArray(j.content) ? j.content : [];
       if (j.stop_reason === 'refusal') throw { code: 'refusal' };
       const uses = content.filter(b => b.type === 'tool_use');
@@ -30088,6 +30088,7 @@ function cbFinish(r) {
   if (CB.after) { const f = CB.after; CB.after = null; setTimeout(() => { try { f(); } catch (x) {} }, 400); }
 }
 function cbFail(e) {
+  CB.errMsg = e && e.code === 'ai_limit' ? 'Ask Caravan AI has used today’s free AI allowance. It’s back tomorrow.' : '';   // Pass 363
   CB.busy = false; cbSave(); cbRender();
   if (e && e.code === 'cancelled') return;
   // Website without the AI key yet: hand the question to the Caravan team (Paperclip's Member Help answers in Messages)
@@ -30098,7 +30099,7 @@ function cbFail(e) {
       .catch(() => toast('Ask Caravan switches on here as soon as the Caravan server’s AI key is added.')); return; }
   }
   if (CB.acts.length) { CB.turns.push({ role: 'assistant', reply: 'Done.', cards: CB.acts.slice() }); cbSave(); cbRender(); }
-  toast(e && e.code === 'not_configured' ? 'Ask Caravan switches on here as soon as the Caravan server’s AI key is added.' : e && (e.code === 'not_granted' || e.code === 'sampling_disabled') ? 'Ask Caravan needs permission to use Claude on this page.' : e && e.code === 'rate_limited' ? 'Lots of questions! Give it a minute, then try again.' : 'Caravan couldn’t answer just now. Try again in a moment.');
+  toast(e && e.code === 'not_configured' ? 'Ask Caravan switches on here as soon as the Caravan server’s AI key is added.' : e && (e.code === 'not_granted' || e.code === 'sampling_disabled') ? 'Ask Caravan needs permission to use Claude on this page.' : e && e.code === 'rate_limited' ? 'Lots of questions! Give it a minute, then try again.' : e && e.code === 'ai_limit' ? CB.errMsg : 'Caravan couldn’t answer just now. Try again in a moment.');
 }
 async function cbRun(sample, msgs, tools, userText) {
   try {
@@ -30122,7 +30123,7 @@ async function cbRun(sample, msgs, tools, userText) {
     CB.busy = false; cbSave(); cbRender();
     if (e && e.code === 'cancelled') return;
     if (CB.acts.length) { CB.turns.push({ role: 'assistant', reply: 'Done.', cards: CB.acts.slice() }); cbSave(); cbRender(); }
-    toast(e && (e.code === 'not_granted' || e.code === 'sampling_disabled') ? 'Ask Caravan needs permission to use Claude on this page.' : e && e.code === 'rate_limited' ? 'Lots of questions! Give it a minute, then try again.' : 'Caravan couldn’t answer just now. Try again in a moment.');
+    toast(e && (e.code === 'not_granted' || e.code === 'sampling_disabled') ? 'Ask Caravan needs permission to use Claude on this page.' : e && e.code === 'rate_limited' ? 'Lots of questions! Give it a minute, then try again.' : e && e.code === 'ai_limit' ? CB.errMsg : 'Caravan couldn’t answer just now. Try again in a moment.');
   }
 }
 async function cbSpeak(text) {   // your computer's own voice for the language first, then Claude's voice
@@ -42739,7 +42740,7 @@ function spAnsRender() {
   if (a.ai) { const T = CB.turns || [], last = T.length > a.n0 ? T[T.length - 1] : null;
     body = CB.busy ? (CB.partial ? `<p class="sp-ans-t" dir="auto">${esc(CB.partial)}</p>` : (() => { const q = [...(CB.turns || [])].reverse().find(t => t.role === 'user'); return `${q && q.content ? `<p class="sp-ans-q" dir="auto">${esc(String(q.content).slice(0, 240))}</p>` : ''}<p class="sp-ans-think" role="status"><span class="sp-dots" aria-hidden="true"><i></i><i></i><i></i></span>${esc(CB.status || 'Thinking…')}</p>`; })())
       : last && last.role !== 'user' ? `<p class="sp-ans-t" dir="auto">${esc(cbPlain(last.reply || last.content || ''))}</p>${(last.cards || []).length ? `<div class="sp-ans-cards">${last.cards.slice(0, 4).map(c => `<${c.href ? `a href="${esc(c.href)}"` : c.url ? `a href="${esc(c.url)}" target="_blank" rel="noopener"` : 'span'} class="sp-ans-card"${c.cw ? ` data-cwbio="${esc(c.cw)}"` : ''}><b>${esc(c.t || '')}</b>${c.sub ? `<span>${esc(c.sub)}</span>` : ''}</${c.href || c.url ? 'a' : 'span'}>`).join('')}</div>` : ''}`
-      : '<p class="sp-dim">Couldn’t get an answer right now. Try again in a moment.</p>'; if (!CB.busy && last && last.role !== 'user') body += '<p class="ask-trust">Listings change fast. Check the date on anything before you go, pay or sign.</p>'; if (CB.pending && !CB.busy && last && last.role !== 'user') body += cbPendChips(); }
+      : `<p class="sp-dim">${esc(CB.errMsg || 'Couldn’t get an answer right now. Try again in a moment.')}</p>`; if (!CB.busy && last && last.role !== 'user') body += '<p class="ask-trust">Listings change fast. Check the date on anything before you go, pay or sign.</p>'; if (CB.pending && !CB.busy && last && last.role !== 'user') body += cbPendChips(); }
   host.hidden = false;
   const min = !!store.get('ansMin', false); host.classList.toggle('is-min', min);   // Dec 2, 2026 (Raj): collapse / delete
   if (a.chips) { host.hidden = false; host.classList.remove('is-min'); host.innerHTML = `<button type="button" class="sp-ib sm sp-ans-cx" data-spansx aria-label="Close suggestions">${spSvg(SPI.x, 15)}</button><div class="sp-ans-b">${body}<button type="button" class="sp-chips-off" data-spchipsoff>Don’t show these suggestions</button></div>`; return; }   // Pass 95: no "Caravan AI" title over the suggestions

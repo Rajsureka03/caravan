@@ -50,7 +50,7 @@ const FORMAT: Anthropic.Beta.BetaJSONOutputFormat = { type: 'json_schema', schem
 // Nov 19, 2026: without ANTHROPIC_API_KEY the same agent runs on Cloudflare Workers AI (the AI binding the site already
 // has for voice), so members' requests are carried out in the app right away. Same system prompt, tool allow-list, caps
 // and limits; the page sees the same { content, stop_reason } shape (Anthropic-style text / tool_use blocks).
-const WAI_MODELS = ['@cf/zai-org/glm-5.3-flash', '@cf/qwen/qwen3.8-27b', '@cf/meta/llama-4-scout-17b-16e-instruct'];   // Pass 360: a third backup
+const WAI_MODELS = ['@cf/qwen/qwen3.8-27b', '@cf/meta/llama-4-scout-17b-16e-instruct'];   // Pass 363: glm-5.3-flash was retired by Cloudflare on Nov 20, 2026   // Pass 360: a third backup
 type Blk = { type: string; text?: string; id?: string; name?: string; input?: unknown; tool_use_id?: string; content?: unknown };
 function toOpenAI(system: string, messages: Anthropic.Beta.BetaMessageParam[]) {
   const out: Record<string, unknown>[] = [{ role: 'system', content: system }];
@@ -77,7 +77,7 @@ export async function workersAiStep(env: GuideEnv, system: string, messages: Ant
   for (const model of env.GUIDE_WAI_MODEL ? [env.GUIDE_WAI_MODEL] : WAI_MODELS) {
     try { raw = await ai.run(model, input) as Record<string, any>; break; } catch (e) { last = e; console.error('guide: workers ai', model, String((e as Error)?.message || e).slice(0, 200)); }
   }
-  if (!raw) throw last || new Error('workers ai failed');
+  if (!raw) { if (/4006|daily free allocation/i.test(String((last as any)?.message || last))) throw new HttpError(503, 'ai_limit'); throw last || new Error('workers ai failed'); }   // Pass 363: say plainly when the free daily AI allowance is used up
   const msg = raw.choices?.[0]?.message || { content: raw.response, tool_calls: raw.tool_calls };
   const calls: any[] = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
   const content: Blk[] = [];
