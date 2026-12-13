@@ -52,11 +52,11 @@
   }
 
   /* 6. Tap target: Profile "Add a photo" pencil is a 36px label scaled to .8 (29x29 on screen).
-        Invisible hit area to 56px local = 45px on screen; the visible badge is unchanged. */
+        Invisible hit area to 58px local = 46px on screen; the visible badge is unchanged. */
   .pf-av .pf-av-edit::after {
     content: "" !important;
     position: absolute !important;
-    inset: -10px !important;
+    inset: -11px !important;
     border-radius: 50% !important;
   }
 
@@ -70,5 +70,37 @@
   /* 8. Tap target: small buttons (.btn.small, e.g. Passport "Share my card" / "Save image") were 40px tall. */
   @media (max-width: 760px) {
     .btn.small { min-height: 44px !important; }
+  }
+
+  /* 9. Larger text (200% text check): fixed-height controls clipped or spilled their labels.
+        Heights become automatic with the current height kept as the minimum, so nothing moves at the
+        normal text size and labels grow instead of overlapping the next control. */
+  @media (max-width: 760px) {
+    .sar-btn { height: auto !important; min-height: 48px !important; }
+    select:not(:is(#ak.ak-jobs, #ak.ak-events, #ak.ak-food) select) { height: auto !important; min-height: 44px !important; }
+    .mtabs > button, .mdw-pick .seg > button { height: auto !important; min-height: 44px !important; }
+  }
+
+  /* 10. Tap target: the Messages Chats / People track was a 36px scroll box around 44px tabs, so the
+         tabs' hit area was clipped to ~30px. Let the track hold the full 44px tabs. */
+  .mdw-pick .seg.mtabs, .mdw .seg.mtabs {
+    height: auto !important;
+    min-height: 36px !important;
+    overflow: visible !important;
+  }
+
+  /* 11. Tap target: Messages composer icon buttons (Attach a photo, Share an event, Speak) are 36px with a
+         hit-area ::after at inset -4px, measured from inside the 1px border, so 42px. -5px gives 44px. */
+  #composer .btn.ghost::after {
+    inset: -5px !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  /* 12. Tap target: "Forgot password?" is a 45px-tall link pulled up/down by -13px margins, so its lower 8px
+         sat under the password field and only 37px could be tapped. Let the row hold its bottom padding
+         (the field moves down 8px) instead of stealing the field's top edge. */
+  @media (max-width: 760px) {
+    .sj .sj-card a.sj-link.sj-forgot { margin-block-end: -5px !important; }
   }
 }
