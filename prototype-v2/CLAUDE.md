@@ -1011,6 +1011,11 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - Client: waParse/waPills/waBar/waFilter in src.html; /jobs filter pills (OPT, CPT, Sponsorship, Hide no sponsorship), job + event recency pills; CSS …z-workauth-pills.css (hover #1A2E56, active #1E3A6E, edge .22, secondary .68, navy connection buttons).
 - Adding keys later: mcp-server/README.md "Adding API keys later".
 
+### Pass 417 (Dec 13, 2026): free sources wired
+- tools/ats_live.py (build.sh, before mcp_data.py): Greenhouse + Workday public APIs → ats-live.json (US/remote, wa_text = posting's own work-auth sentences); merged into mcp-data jobs only (NOT the site's sponsored-jobs list, which stays H-1B-evidence only).
+- Eventbrite (EVENTBRITE_TOKEN + EVENTBRITE_ORG_IDS) and Instagram hashtag (6 fixed tags) adapters ready; YouTube official search already wired. All activate when Raj adds keys.
+- workAuth fixes (server + src.html): "opt out/in" ≠ OPT; "sponsorship (and relocation) is/are unavailable" = no sponsorship; OPT/CPT stay true unless citizen-only/clearance. rank: "intern" ≠ "internal".
+
 ## UI Standards.
 
 ## UI Standards

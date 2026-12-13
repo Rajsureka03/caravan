@@ -11,13 +11,18 @@ export function terms(query: string, keywords: string[] = []): string[] {
   return [...new Set((query + ' ' + keywords.join(' ')).toLowerCase().replace(/[^\p{L}\p{N}\s+#-]/gu, ' ').split(/\s+/).filter(w => w.length > 1 && !STOP.has(w)))].slice(0, 12);
 }
 const stem = (w: string) => w.length > 4 ? w.replace(/(ings?|ies|es|s|ed)$/, '') : w;
+const NOT_STEM = new Set(['internal', 'internally', 'international', 'internationally', 'internet', 'interned']);
+function stemHit(txt: string, s: string): boolean {   // word starts with the stem and adds at most 4 letters (intern → interns, internship; not internal)
+  const re = new RegExp('(^|[^\\p{L}\\p{N}])(' + s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\p{L}{0,4})(?![\\p{L}])', 'gu'); let m;
+  while ((m = re.exec(txt))) if (!NOT_STEM.has(m[2])) return true; return false;
+}
 export function keywordScore(t: string[], f: { title?: string; tags?: string[]; body?: string }): { score: number; matched: string[] } {
   if (!t.length) return { score: 0, matched: [] };
   const fields: [string, number][] = [[(f.title || '').toLowerCase(), 3], [(f.tags || []).join(' ').toLowerCase(), 2], [(f.body || '').toLowerCase(), 1]];
   let sum = 0; const matched: string[] = [];
   for (const w of t) {
     let best = 0; const s = stem(w), wr = new RegExp('(^|[^\\p{L}\\p{N}])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^\\p{L}\\p{N}]|$)', 'u');
-    for (const [txt, wt] of fields) { if (!txt) continue; const v = wr.test(txt) ? 1 : (s.length > 3 && txt.indexOf(s) >= 0 ? .6 : 0); best = Math.max(best, v * wt / 3); }
+    for (const [txt, wt] of fields) { if (!txt) continue; const v = wr.test(txt) ? 1 : (s.length > 3 && stemHit(txt, s) ? .6 : 0); best = Math.max(best, v * wt / 3); }
     if (best > 0) matched.push(w); sum += best;
   }
   return { score: Math.min(1, sum / t.length), matched };

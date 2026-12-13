@@ -21,21 +21,9 @@ export async function jobsAdapter(c: CurateContext, query: string): Promise<JobI
   const out: JobItem[] = raw.map((j, i) => ({ id: 'job:' + i + ':' + String(j.apply_url || '').slice(-24), source: JOB_SRC[j.source] || 'greenhouse', roleTitle: clip(j.title, 160), companyName: clip(j.company, 80),
     location: clip(j.loc, 80), workMode: MODE(j.workplace || ''), postedAt: j.posted || null, applyUrl: j.apply_url, summary: clip(j.quote, 400),
     tags: [j.cat, j.type].filter(Boolean), liveStatus: j.live === 'open' ? 'open' : 'unverified',
-    workAuth: parseWorkAuth(j.title, j.quote, j.ev === 'says' ? 'visa sponsorship' : '', j.f1 ? 'OPT CPT' : '') }));
-  // Greenhouse public boards (keyless JSON): GREENHOUSE_BOARDS="airbnb,stripe" — read live and added to the pool
-  for (const b of String(c.env.GREENHOUSE_BOARDS || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 8)) {
-    try { const r = await c.fetch(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(b)}/jobs?content=true`, { signal: AbortSignal.timeout(6000) }); if (!r.ok) continue;
-      for (const j of ((await r.json()) as any).jobs || []) { const body = clip(String(j.content || '').replace(/&lt;[^&]*&gt;|<[^>]+>/g, ' '), 3000);
-        out.push({ id: 'gh:' + b + ':' + j.id, source: 'greenhouse', roleTitle: clip(j.title, 160), companyName: b, location: clip(j.location && j.location.name, 80), workMode: MODE(String(j.location && j.location.name || '')),
-          postedAt: j.updated_at || null, applyUrl: j.absolute_url, summary: clip(body, 400), tags: (j.departments || []).map((d: any) => d.name).slice(0, 3), liveStatus: 'open', workAuth: parseWorkAuth(j.title, body) }); } } catch { /* this board stays out */ }
-  }
-  // Workday public search (keyless CXS): WORKDAY_SITES="nvidia.wd5.myworkdayjobs.com|nvidia|NVIDIAExternalCareerSite"
-  for (const s of String(c.env.WORKDAY_SITES || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 6)) {
-    const [host, tenant, site] = s.split('|'); if (!host || !tenant || !site) continue;
-    try { const r = await c.fetch(`https://${host}/wday/cxs/${tenant}/${site}/jobs`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ appliedFacets: {}, limit: 20, offset: 0, searchText: query.slice(0, 80) }), signal: AbortSignal.timeout(6000) });
-      if (!r.ok) continue; for (const j of ((await r.json()) as any).jobPostings || []) out.push({ id: 'wd:' + host + j.externalPath, source: 'workday', roleTitle: clip(j.title, 160), companyName: tenant, location: clip(j.locationsText, 80),
-        workMode: MODE(String(j.remoteType || j.locationsText || '')), postedAt: null, applyUrl: `https://${host}/${site}${j.externalPath}`, summary: clip((j.bulletFields || []).join(' · '), 300), tags: [], liveStatus: 'open', workAuth: parseWorkAuth(j.title) }); } catch { /* skip */ }
-  }
+    workAuth: parseWorkAuth(j.title, j.quote, j.wa_text, j.ev === 'says' ? 'visa sponsorship' : '', j.f1 ? 'OPT CPT' : '') }));
+  // Live company boards (Greenhouse + Workday public APIs, no keys) are pulled at deploy time by prototype-v2/tools/ats_live.py
+  // and arrive in jobs.json with wa_text: the posting's own sentences about visas / OPT / CPT / work authorization.
   return out;
 }
 
@@ -44,11 +32,22 @@ const EV_SRC: Record<string, EventItem['source']> = { Eventbrite: 'eventbrite', 
 export async function eventsAdapter(c: CurateContext): Promise<EventItem[]> {
   if (mockOk(c)) return FIXTURES.events;
   const raw: any[] = (await c.loadJson('/mcp-data/events.json')) || [];
-  // TODO(api-key): with EVENTBRITE_TOKEN, also read organisers' live events from the Eventbrite API (v3 /organizations/{id}/events);
   // Caravan's events pipeline already collects Eventbrite, Meetup and Campus Labs (Campus Engage) public listings daily.
-  return raw.filter(e => e.start && e.url).map(e => ({ id: 'ev:' + e.id, source: EV_SRC[e.source] || 'ical', title: clip(e.title, 200), description: clip(e.desc, 700), startTime: e.start, endTime: e.end || undefined,
+  const live: EventItem[] = [];
+  // api: Eventbrite organisers Raj follows. EVENTBRITE_TOKEN (secret) + EVENTBRITE_ORG_IDS="123,456" (var). Free API.
+  if (c.env.EVENTBRITE_TOKEN && c.env.EVENTBRITE_ORG_IDS) {
+    const ids = String(c.env.EVENTBRITE_ORG_IDS).split(',').map(s => s.replace(/\D/g, '')).filter(Boolean).slice(0, 10);
+    (await Promise.allSettled(ids.map(id => c.fetch(`https://www.eventbriteapi.com/v3/organizations/${id}/events/?status=live&order_by=start_asc&expand=venue,organizer&page_size=50`,
+      { headers: { authorization: 'Bearer ' + c.env.EVENTBRITE_TOKEN }, signal: AbortSignal.timeout(7000) }).then(r => r.ok ? r.json() : null)))).forEach(r => {
+      if (r.status !== 'fulfilled' || !r.value) return;
+      for (const e of (r.value as any).events || []) { const v = e.venue || {}, ad = v.address || {}, desc = clip(e.description && e.description.text, 700);
+        live.push({ id: 'eb:' + e.id, source: 'eventbrite', title: clip(e.name && e.name.text, 200), description: desc, startTime: e.start && e.start.utc, endTime: e.end && e.end.utc, locationName: clip(v.name, 120),
+          addressOrVirtual: e.online_event ? 'Online' : clip(ad.localized_address_display, 160), organizerName: clip(e.organizer && e.organizer.name, 120), categoryTags: [], isFree: !!e.is_free, rsvpUrl: e.url,
+          city: String(ad.city || '').toLowerCase(), workAuth: parseWorkAuth(e.name && e.name.text, desc) }); } });
+  }
+  return live.concat(raw.filter(e => e.start && e.url).map(e => ({ id: 'ev:' + e.id, source: EV_SRC[e.source] || 'ical', title: clip(e.title, 200), description: clip(e.desc, 700), startTime: e.start, endTime: e.end || undefined,
     locationName: clip(e.venue || e.school, 120), addressOrVirtual: e.online ? 'Online' : clip(e.addr || e.venue || e.city, 160), organizerName: clip(e.host || e.school, 120), categoryTags: e.tags || [],
-    isFree: e.free === true ? true : e.free === false ? false : undefined, rsvpUrl: e.url, city: e.city, workAuth: parseWorkAuth(e.title, e.desc) }));
+    isFree: e.free === true ? true : e.free === false ? false : undefined, rsvpUrl: e.url, city: e.city, workAuth: parseWorkAuth(e.title, e.desc) }))).filter((x, i, A) => A.findIndex(y => y.rsvpUrl === x.rsvpUrl) === i);
 }
 
 // ---------------- Feed: YouTube + Instagram ----------------
@@ -60,6 +59,19 @@ async function ytRss(c: CurateContext, ch: { id: string; name: string; tags: str
     out.push({ id: 'yt:' + id, source: 'youtube', creatorName: ch.name, creatorHandle: ch.id, titleOrCaption: clip(title + (desc ? ' — ' + desc : ''), 500), mediaUrl: `https://www.youtube-nocookie.com/embed/${id}`,
       thumbnailUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, externalUrl: `https://www.youtube.com/watch?v=${id}`, publishedAt: /<published>([^<]+)<\/published>/.exec(e)?.[1] || null, topicTags: ch.tags, workAuth: parseWorkAuth(title, desc) }); }
   return out;
+}
+const IG_TAGS: [RegExp, string][] = [[/\b(opt|cpt|h1b|visa|sponsor|f1|immigration)/, 'f1visa'], [/\b(intern|job|career|resume|interview)/, 'internship'], [/\b(food|eat|restaurant|recipe|cook)/, 'foodie'],
+  [/\b(grad|masters|phd|research)/, 'gradschool'], [/\b(abroad|international|culture)/, 'internationalstudents'], [/\b(campus|college|dorm|class|study)/, 'collegelife']];
+const IG_IDS = new Map<string, string>();
+async function igHashtag(c: CurateContext, terms: string[]): Promise<FeedItem[]> {
+  const tag = (IG_TAGS.find(([r]) => terms.some(t => r.test(t))) || [])[1]; if (!tag) return [];
+  const bid = String(c.env.IG_GRAPH_BUSINESS_ID).replace(/\D/g, ''), tok = encodeURIComponent(String(c.env.IG_GRAPH_TOKEN)), G = 'https://graph.facebook.com/v21.0/';
+  let id = IG_IDS.get(tag); if (!id) { const r = await c.fetch(`${G}ig_hashtag_search?user_id=${bid}&q=${tag}&access_token=${tok}`, { signal: AbortSignal.timeout(7000) }); if (!r.ok) return [];
+    id = (((await r.json()) as any).data || [])[0]?.id; if (!id) return []; IG_IDS.set(tag, id); }
+  const m = await c.fetch(`${G}${id}/top_media?user_id=${bid}&fields=id,caption,media_type,permalink,timestamp&limit=25&access_token=${tok}`, { signal: AbortSignal.timeout(7000) }); if (!m.ok) return [];
+  return ((((await m.json()) as any).data || []) as any[]).filter(p => p.permalink).map(p => { const code = /\/(?:p|reel)\/([\w-]+)/.exec(p.permalink)?.[1] || p.id;
+    return { id: 'ig:' + code, source: 'instagram' as const, creatorName: '', creatorHandle: '', titleOrCaption: clip(p.caption, 500), mediaUrl: p.permalink.replace(/\/?$/, '/') + 'embed/captioned/', thumbnailUrl: '',
+      externalUrl: p.permalink, publishedAt: p.timestamp || null, topicTags: ['#' + tag], workAuth: parseWorkAuth(p.caption) }; });
 }
 export async function feedAdapter(c: CurateContext, query: string, terms: string[]): Promise<FeedItem[]> {
   if (mockOk(c)) return FIXTURES.feed;
@@ -77,7 +89,9 @@ export async function feedAdapter(c: CurateContext, query: string, terms: string
         out.push({ id: 'yt:' + id, source: 'youtube', creatorName: sn.channelTitle || '', creatorHandle: sn.channelId || '', titleOrCaption: clip((sn.title || '') + ' — ' + (sn.description || ''), 500), mediaUrl: `https://www.youtube-nocookie.com/embed/${id}`,
           thumbnailUrl: (sn.thumbnails && sn.thumbnails.high && sn.thumbnails.high.url) || '', externalUrl: `https://www.youtube.com/watch?v=${id}`, publishedAt: sn.publishedAt || null, topicTags: [], workAuth: parseWorkAuth(sn.title, sn.description) }); } } catch { /* public results stand */ }
   }
-  // TODO(api-key): Instagram hashtag search needs IG_GRAPH_TOKEN + IG_GRAPH_BUSINESS_ID and Meta's Instagram Public Content Access (see /api/feed-topic).
+  // api: Instagram hashtag search (free Graph API; needs IG_GRAPH_TOKEN + IG_GRAPH_BUSINESS_ID and Meta's Instagram Public Content Access).
+  // Instagram allows 30 unique hashtags per 7 days, so only this fixed list of student topics is ever searched.
+  if (c.env.IG_GRAPH_TOKEN && c.env.IG_GRAPH_BUSINESS_ID) { try { out.push(...await igHashtag(c, terms)); } catch { /* seeds stand */ } }
   const seen = new Set<string>(); return out.filter(x => !seen.has(x.id) && (seen.add(x.id), true));
 }
 

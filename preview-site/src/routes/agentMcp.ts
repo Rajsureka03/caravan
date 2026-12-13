@@ -11,14 +11,14 @@ import type { AdapterMode, CurateContext } from '../../../mcp-server/src/curate/
  * Keys are optional and only ever read from Worker secrets (wrangler secret put …); none are needed for 'public' mode. */
 export type AgentMcpEnv = { SUPABASE_URL: string; SUPABASE_ANON_KEY: string; ASSETS?: { fetch(req: Request): Promise<Response> };
   CURATE_MODE?: string; YOUTUBE_API_KEY?: string; GOOGLE_PLACES_KEY?: string; IG_GRAPH_TOKEN?: string; IG_GRAPH_BUSINESS_ID?: string; EVENTBRITE_TOKEN?: string;
-  GREENHOUSE_BOARDS?: string; WORKDAY_SITES?: string };
+  EVENTBRITE_ORG_IDS?: string };
 
 const JCACHE = new Map<string, Promise<any>>();
 export function curateContext(env: AgentMcpEnv, origin: string): CurateContext | undefined {
   if (!env.ASSETS) return undefined;
-  const mode = (['public', 'api'].includes(String(env.CURATE_MODE)) ? env.CURATE_MODE : (env.YOUTUBE_API_KEY || env.GOOGLE_PLACES_KEY ? 'api' : 'public')) as AdapterMode;
+  const mode = (['public', 'api'].includes(String(env.CURATE_MODE)) ? env.CURATE_MODE : (env.YOUTUBE_API_KEY || env.IG_GRAPH_TOKEN || env.EVENTBRITE_TOKEN ? 'api' : 'public')) as AdapterMode;
   const loadJson = (path: string) => { let p = JCACHE.get(path); if (!p) { p = env.ASSETS!.fetch(new Request(origin + path)).then(r => r.ok ? r.json() : null).catch(() => null); JCACHE.set(path, p); if (JCACHE.size > 400) JCACHE.delete(JCACHE.keys().next().value as string); } return p; };
-  return { mode, loadJson, fetch: (i, n) => fetch(i, n), env: { YOUTUBE_API_KEY: env.YOUTUBE_API_KEY, GOOGLE_PLACES_KEY: env.GOOGLE_PLACES_KEY, IG_GRAPH_TOKEN: env.IG_GRAPH_TOKEN, IG_GRAPH_BUSINESS_ID: env.IG_GRAPH_BUSINESS_ID, EVENTBRITE_TOKEN: env.EVENTBRITE_TOKEN, GREENHOUSE_BOARDS: env.GREENHOUSE_BOARDS, WORKDAY_SITES: env.WORKDAY_SITES } };
+  return { mode, loadJson, fetch: (i, n) => fetch(i, n), env: { YOUTUBE_API_KEY: env.YOUTUBE_API_KEY, GOOGLE_PLACES_KEY: env.GOOGLE_PLACES_KEY, IG_GRAPH_TOKEN: env.IG_GRAPH_TOKEN, IG_GRAPH_BUSINESS_ID: env.IG_GRAPH_BUSINESS_ID, EVENTBRITE_TOKEN: env.EVENTBRITE_TOKEN, EVENTBRITE_ORG_IDS: env.EVENTBRITE_ORG_IDS } };
 }
 
 export async function handleAgentMcp(req: Request, env: AgentMcpEnv): Promise<Response> {

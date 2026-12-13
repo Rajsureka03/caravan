@@ -38,14 +38,16 @@ nothing that the posting does not say) · `rank.ts` (scoring) · `adapters.ts` (
 ### Adapter modes
 - `public` (default, no keys): Caravan's audited jobs (Workday, Greenhouse, Ashby, Lever, …), collected events (Eventbrite, Meetup,
   Campus Labs, campus calendars), vetted YouTube/Instagram seeds + keyless YouTube channel RSS, OpenStreetMap restaurants with Google Maps links.
-  Optional keyless extras: `GREENHOUSE_BOARDS="stripe,airbnb"` and `WORKDAY_SITES="host|tenant|site,…"` (Worker vars).
+  Live company boards (Pass 417, free, no keys): `prototype-v2/tools/ats_live.py` pulls Greenhouse (Stripe, Databricks, Robinhood,
+  Coinbase, Airbnb, Figma, Duolingo) and Workday (NVIDIA, Adobe, Intel, Salesforce, Capital One) US / remote roles at every deploy
+  into `ats-live.json`; edit the GREENHOUSE / WORKDAY lists at the top of that file to change companies. A failed board keeps its last rows.
 - `api`: turned on automatically when a key below exists (or `CURATE_MODE=api`); falls back to public data on any error.
 - `mock`: fixtures labelled "[Example]" for tests only; refused unless `CURATE_ALLOW_MOCK=1`.
 
 ### Adding API keys later (Raj types these; never paste keys into chat or commit them)
 From `caravan-site/`, run one per key and paste the value at the prompt:
 - `npx wrangler secret put YOUTUBE_API_KEY` — official YouTube search in search_feed (Google Cloud → YouTube Data API v3).
-- `npx wrangler secret put IG_GRAPH_TOKEN` and `npx wrangler secret put IG_GRAPH_BUSINESS_ID` — Instagram hashtag search (needs Meta's Instagram Public Content Access). `TODO(api-key)` in adapters.ts.
+- `npx wrangler secret put IG_GRAPH_TOKEN` and `npx wrangler secret put IG_GRAPH_BUSINESS_ID` — Instagram hashtag search (free; needs Meta's Instagram Public Content Access). Only a fixed list of 6 student hashtags is searched (Instagram allows 30 per 7 days).
 - `GOOGLE_PLACES_KEY` — already set; /api/food-live adds live rating / price / open-now (never stored).
-- `npx wrangler secret put EVENTBRITE_TOKEN` — live organiser events. `TODO(api-key)` in adapters.ts.
+- `npx wrangler secret put EVENTBRITE_TOKEN` (free) plus the organisers to follow as a var in `caravan-site/wrangler.jsonc`: `"EVENTBRITE_ORG_IDS": "123,456"`.
 Then redeploy with `Deploy Caravan Main Site.command`. No code change is needed.

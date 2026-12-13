@@ -12,6 +12,12 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 D = json.load(open(os.path.join(ROOT, 'data.json'), encoding='utf-8'))
 jobs = [{k: j.get(k) for k in ('company', 'title', 'cat', 'type', 'loc', 'workplace', 'apply_url', 'states', 'ev', 'quote', 'f1', 'source', 'posted', 'live', 'filings')} for j in D.get('jobs', [])]
+# Pass 417: free live company boards (tools/ats_live.py: Greenhouse + Workday public APIs), merged after Caravan's audited list
+A = os.path.join(ROOT, 'ats-live.json'); seen = {j['apply_url'] for j in jobs}; n_live = 0
+if os.path.exists(A):
+    for rows in json.load(open(A, encoding='utf-8')).get('boards', {}).values():
+        for r in rows:
+            if r.get('apply_url') and r['apply_url'] not in seen: seen.add(r['apply_url']); jobs.append(r); n_live += 1
 evs = []
 E = os.path.join(ROOT, 'events.json')
 if os.path.exists(E):
@@ -28,5 +34,5 @@ def block(name):
 feed = {'youtube': block('SEED_YT_ALL'), 'channels': block('SEED_CHANNELS'), 'instagram': block('SEED_IG')}
 for name, obj in (('jobs', jobs), ('events', evs), ('feed', feed)):
     json.dump(obj, open(os.path.join(out, name + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-json.dump({'built': time.strftime('%Y-%m-%dT%H:%M:%S'), 'jobs': len(jobs), 'events': len(evs), 'youtube': len(feed['youtube']), 'channels': len(feed['channels']), 'instagram': len(feed['instagram'])}, open(os.path.join(out, 'meta.json'), 'w'))
-print('mcp-data:', len(jobs), 'jobs,', len(evs), 'events,', len(feed['youtube']), 'videos,', len(feed['channels']), 'channels,', len(feed['instagram']), 'instagram')
+json.dump({'built': time.strftime('%Y-%m-%dT%H:%M:%S'), 'jobs': len(jobs), 'jobs_live_boards': n_live, 'events': len(evs), 'youtube': len(feed['youtube']), 'channels': len(feed['channels']), 'instagram': len(feed['instagram'])}, open(os.path.join(out, 'meta.json'), 'w'))
+print('mcp-data:', len(jobs), f'jobs ({n_live} from live boards),', len(evs), 'events,', len(feed['youtube']), 'videos,', len(feed['channels']), 'channels,', len(feed['instagram']), 'instagram')

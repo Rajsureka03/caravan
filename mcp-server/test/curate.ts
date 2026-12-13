@@ -13,6 +13,12 @@ w = parseWorkAuth('We sponsor H-1B visas.'); assert.equal(w.status, 'sponsorship
 w = parseWorkAuth('We do not provide visa sponsorship. H-1B not available.'); assert.equal(w.status, 'no_sponsorship'); assert.ok(!w.mentionsVisaSponsorship);
 w = parseWorkAuth('Optimize our pipeline; adopt new tools.'); assert.equal(w.status, 'unspecified', 'no OPT inside "optimize"/"adopt"');
 assert.ok(parseWorkAuth('visa sponsorship available').evidenceSnippet);
+w = parseWorkAuth('Work authorization in the United States is required (CPT/OPT is accepted); visa sponsorship is unavailable.');
+assert.equal(w.status, 'no_sponsorship'); assert.ok(w.supportsOpt && w.supportsCpt && !w.mentionsVisaSponsorship, 'OPT/CPT accepted even without H-1B');
+assert.equal(parseWorkAuth('Know your rights, including AI tools and opt out options. You can opt-in.').supportsOpt, false, 'opt out is not OPT');
+assert.equal(parseWorkAuth('US citizens only. OPT candidates welcome to apply later').supportsOpt, false);
+assert.equal(keywordScore(['intern'], { body: 'internal tools team' }).score, 0, 'intern does not match internal');
+assert.ok(keywordScore(['intern'], { body: 'summer internship' }).score > 0);
 const now = Date.parse('2026-12-13T12:00:00Z');
 assert.ok(recencyScore('2026-12-13T10:00:00Z', 'feed', now).score > recencyScore('2026-12-01T10:00:00Z', 'feed', now).score);
 assert.equal(recencyScore('2026-12-12T00:00:00Z', 'events', now).score, 0, 'events already over score 0');
