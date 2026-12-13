@@ -948,6 +948,24 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
   - Borders: gray rgba(161,161,170,.28); white text.
   - Chips, badges, active tabs and buttons use the homepage pill (`--pg-pill`: rgba(30,88,145,.36)→rgba(18,52,92,.48), edge rgba(110,185,255,.34), ink #F4F8FF).
 
+### Pass 410 (Dec 13, 2026, Raj): Passport clean-up, bottom-docked Ask, /design preview, strict /section answers
+- **Passport:**
+  - The pass (with "Earn your first stamp" at the top) comes before the Share / Save section (PB_ORDER passport first).
+  - "Find an event" uses the homepage navy pill.
+  - The Finish and "Shows on your pass" rows are gone; the saved design still applies.
+  - The `.pb-sw` label no longer paints a rectangle; only the track is coloured. Passport blocks have no outline.
+- **Bottom dock (≤900 px):** `#ak-form` is fixed at the bottom with safe-area padding (chips scroll sideways, no hint line).
+  - Every other page gets `#ak-gbar` (input + Enter, homepage pill), which hands the text to Ask, `/commands` included. The old dock is hidden on those pages.
+  - Hidden inside an open message thread.
+- **/design** (`DS`, `DS_RULES`, `akDesign`, `dsCss`, `dsPaint`, `#ds-bar`): typed changes become tokens (text size, corners, spacing, glass, borders, background, pill colour, motion), drawn as CSS in `#ds-style`.
+  - The preview bar's switch flips new/current; Apply saves `dsApplied` (re-applied on load); Discard drops it; `/design reset` previews the defaults.
+  - Plain requests like "make the text bigger" also open the preview.
+- **Strict /section answers:** no Connected picks while a /section is active. The food place says "Your city ·" when it came from the profile, not the message. The Jump-to strip is gone; /commands switch sections.
+
+### Pass 411 (Dec 13, 2026, Raj): navy-glass results + People cards, side view and / menu in sync
+- **Cards** (`…navy-glass-results.css`, 19 guards): Ask results (.ak-sec .ak-card, People .fc cards, Connected rows, Top matches) use rgba(10,23,51,.55) with an 8px blur, gray edge rgba(161,161,170,.28), white titles, #C4C9D4 details, the homepage navy pill for the main link, and gray outlines for Details / Ask about this. The Events detail sheet is unchanged.
+- **Side view:** "Browse" lists the same sections as the / menu (feed, events, jobs, market, food, people, ask, design) with their /command. Tapping one calls `akSecSet()`, exactly like typing it, and aria-current follows `AK.sec`.
+
 ## UI Standards.
 
 ## UI Standards

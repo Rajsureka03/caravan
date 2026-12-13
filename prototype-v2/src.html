@@ -10516,7 +10516,7 @@ const PB_DEFS = [
   { id: 'passport', page: 'passport', sel: '#pfp-passport section.ppw', name: 'Passport', sum: 'Stamps and badges', t: 'switch', on: true, x: true },
   { id: 'uni', page: 'uni', sel: '#pfu-sec', name: 'University', sum: 'Your school', t: 'switch', on: true, x: true }
 ];
-{ const PB_ORDER = ['ppdesign', 'passport', 'details', 'theme', 'fxn', 'topics', 'events', 'iv', 'cm', 'phone', 'msg', 'alerts', 'secsess', 'faceid', 'account', 'uni']; PB_DEFS.sort((x, y) => PB_ORDER.indexOf(x.id) - PB_ORDER.indexOf(y.id)); }   // Pass 367
+{ const PB_ORDER = ['passport', 'ppdesign', 'details', 'theme', 'fxn', 'topics', 'events', 'iv', 'cm', 'phone', 'msg', 'alerts', 'secsess', 'faceid', 'account', 'uni']; PB_DEFS.sort((x, y) => PB_ORDER.indexOf(x.id) - PB_ORDER.indexOf(y.id)); }   // Pass 367
 const PBK = { open: {}, undo: {}, t: 0 };
 const pbState = () => Object.assign({ on: {}, v: 1 }, store.get('pfBlocks', {}));
 const pbOn = d => { if (d.t !== 'switch') return true; const v = pbState().on[d.id]; return v == null ? d.on : !!v; };
@@ -16288,8 +16288,10 @@ function akSend(raw) {
   AK.hide = true; AK.qs = []; AK.pack = null; AK.insp = null;   // Pass 384: a new message replaces the previous answer (FAQ-style chat)
   if (SP.tab === 'ask') spRefresh();
   let t = ' ' + text.toLowerCase() + ' ';
+  if (AK.sec === 'design') { akDesign(text); return; }   // Pass 410: "reset" here means the design
   if (/\b(start over|reset|clear everything|new search)\b/.test(t)) { AK.pack = null; Object.assign(AK, { sec: null, fdxPlace: null, feedQ: null, doms: null, city: null, F: { events: [], jobs: [], market: [], food: [], community: [], people: [], feed: [] }, done: {}, force: false, pend: null, nq: 0, cid: null, title: null, qs: [] }); AK.turns = [{ role: 'user', text }]; akReply('Cleared. What are you looking for?', true); return; }
   if (AK.sec === 'ask') { akResearch(text); return; }   // Pass 407: /ask, /askcaravan, /caravan
+  if (AK.sec === 'design' || (!AK.sec && /^\s*(make|change|set|use|switch|give|i want|can you make)\b/.test(t) && DS_INTENT.test(t) && DS_RULES.some(r => r[0].test(t)))) { akDesign(text); return; }   // Pass 410
   if (/\b(pack|packing|what (?:should i|to|do i) bring|luggage|suitcase)\b/.test(t)) { AK.pack = akPack(t); akReply(`Packing list for a ${AK.pack.season} arrival.
 General guidance; check your school’s list.
 Tap “Make it a checklist” to save.`); return; }   // Pass 375
@@ -16469,6 +16471,7 @@ async function fdxQuery() {
   const me = afMe() || {}; let place = AK.fdxPlace || AK.city || me.cityKey || (spcCity() || {}).key || '';
   let miss = ''; if (AK.fdxPlace && !(await fdxWhere(AK.fdxPlace))) { miss = AK.fdxPlace; place = AK.city || me.cityKey || (spcCity() || {}).key || ''; }
   const where = await fdxWhere(place) || await fdxWhere(String(place).split(',')[0]);
+  if (where && !AK.fdxPlace && !AK.city) where.label = 'Your city · ' + where.label;   // Pass 410: say when the place came from the profile, not the message
   if (!where) return { none: 'place', place };
   const fs = (AK.F.food || []).filter(f => f.k !== 'fkind' || f.v !== 'night');
   let km = 4.8, near = null; for (const r of [4.8, 12, 24, 40]) { km = r; near = await fdxNear(where.lat, where.lng, r); if (!near) return { none: 'index' }; if (fs.reduce((L, f) => L.filter(x => fdxTest(f, x)), near).length >= 12 || r === 40) break; }
@@ -16651,6 +16654,73 @@ function akConnect(D, R) {
   if (D.indexOf('feed') >= 0 && D.indexOf('events') < 0 && words.length) evs().forEach(e => { const t = txt(e), hit = words.filter(w => t.indexOf(w) >= 0); if (hit.length >= Math.min(2, words.length)) push('events', e, `Event on ${hit.slice(0, 2).join(' and ')}`, 2 + hit.length + soon(e)); });
   return out.sort((a, b) => b.s - a.s).slice(0, 8);
 }
+// ===== /design: describe a UI change, preview it, then apply (Pass 410, Dec 13, 2026, Raj) =====
+// "/design larger text and rounder cards" (or "make the text bigger" anywhere in Ask) is read into a small set of design
+// tokens (text size, corners, density, glass, borders, background, pill colour, motion). The change is drawn as CSS in a
+// <style id="ds-preview"> while the preview bar is open: its switch flips between the new look and the current one, Apply
+// keeps it (saved as dsApplied and re-applied on every load), Discard drops it. "/design reset" previews Caravan's defaults.
+const DS = { draft: null, on: true };
+const DS_DEF = { text: 1, radius: '', density: 1, glass: '', border: '', bg: '', pill: '', motion: '' };
+const DS_RULES = [
+  [/\b(bigger|larger|increase|bump up|more readable)\b[^.]*\b(text|font|type|letters?)\b|\b(text|font|type)\b[^.]*\b(bigger|larger)\b/, { text: 1.1 }, 'Larger text'],
+  [/\b(smaller|decrease|reduce|tinier)\b[^.]*\b(text|font|type)\b|\b(text|font|type)\b[^.]*\bsmaller\b/, { text: .92 }, 'Smaller text'],
+  [/\b(round(er|ed)?|softer corners|pill[- ]shaped|curv\w+)\b/, { radius: 'round' }, 'Rounder corners'],
+  [/\b(sharp(er)?|square(r)?|boxy|straight corners)\b/, { radius: 'sharp' }, 'Sharper corners'],
+  [/\b(compact|tighter|denser|less space|condensed)\b/, { density: .82 }, 'More compact'],
+  [/\b(roomy|spacious|more space|airier|breath\w*|loose)\b/, { density: 1.2 }, 'More space'],
+  [/\b(more|stronger|heavier) (glass|frost\w*|blur)\b|\bglassier\b/, { glass: 'strong' }, 'Stronger glass'],
+  [/\b(less|no|flat|solid|remove( the)?) (glass|frost\w*|blur)\b|\bflat(ter)?\b/, { glass: 'flat' }, 'Flat, solid cards'],
+  [/\b(stronger|visible|heavier|more) borders?\b|\bborders? (stronger|more visible)\b/, { border: 'strong' }, 'Stronger borders'],
+  [/\b(subtle|softer|lighter|no|fewer) borders?\b|\bborders? (softer|subtler|lighter)\b/, { border: 'soft' }, 'Softer borders'],
+  [/\b(darker|pure black|all black|blacker)\b/, { bg: 'black' }, 'Darker background'],
+  [/\b(lighter|less dark|softer) (background|bg)\b/, { bg: 'slate' }, 'Lighter background'],
+  [/\b(teal|green|aqua)\b[^.]*\b(pills?|chips?|buttons?|accent)\b|\b(pills?|chips?|accent)\b[^.]*\b(teal|green|aqua)\b/, { pill: 'teal' }, 'Teal pills'],
+  [/\b(gr[ae]y|neutral|monochrome)\b[^.]*\b(pills?|chips?|buttons?|accent)\b|\b(pills?|chips?|accent)\b[^.]*\b(gr[ae]y|neutral)\b/, { pill: 'gray' }, 'Gray pills'],
+  [/\b(navy|blue)\b[^.]*\b(pills?|chips?|buttons?|accent)\b|\b(pills?|chips?|accent)\b[^.]*\b(navy|blue)\b/, { pill: 'navy' }, 'Navy pills'],
+  [/\b(less|no|reduce|stop|calm(er)?) (motion|animations?|movement)\b|\bstill\b/, { motion: 'off' }, 'Less motion']
+];
+const DS_INTENT = /\b(design|ui|look|theme|style|font|text size|corners?|cards?|background|pills?|chips?|borders?|glass|spacing|compact|roomy|motion|animations?)\b/;
+const dsApplied = () => Object.assign({}, DS_DEF, store.get('dsApplied', {}) || {});
+const G20 = ':not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t)';
+function dsCss(t) {
+  const R = [], g = G20, card = `:is(.ak-card,.sheet,.pb,.cm-sec,.ft-card,.akc-l li,.pf-grp,.mrow,#bellp li.bn-r,.cwp-row)`, pill = `:is(.ak-qc,.chip,.cv-pill,.pf-badge,.cm-badge,.ak-qchip,.ak-secp)`;
+  if (t.text !== 1) R.push(`html.sp-on body .sp #sp-view${g}{zoom:${t.text}}`);
+  if (t.radius === 'round') R.push(`html.sp-on body .sp ${card}${g}{border-radius:24px !important}html.sp-on body .sp :is(.btn,.sp-cta,.sp-sec,.ak-qc,input,select,textarea)${g}{border-radius:999px !important}`);
+  if (t.radius === 'sharp') R.push(`html.sp-on body .sp ${card}${g}{border-radius:6px !important}html.sp-on body .sp :is(.btn,.sp-cta,.sp-sec,.ak-qc,.chip,input,select,textarea)${g}{border-radius:6px !important}`);
+  if (t.density !== 1) R.push(`html.sp-on body .sp ${card}${g}{padding:${Math.round(14 * t.density)}px !important}html.sp-on body .sp :is(.ak-grid,.ft-grid,.akc-l,.pf-rows)${g}{gap:${Math.round(12 * t.density)}px !important}`);
+  if (t.glass === 'strong') R.push(`html.sp-on body .sp ${card}${g}{-webkit-backdrop-filter:blur(24px) saturate(170%) !important;backdrop-filter:blur(24px) saturate(170%) !important}`);
+  if (t.glass === 'flat') R.push(`html.sp-on body .sp ${card}${g}{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}html.sp-on.sp-ask body .sp .ak-card${g}{background:#EEF2F6 !important}html.sp-on:is(.sp-prof,.sp-msg) body .sp ${card}${g}{background:#0B1322 !important}`);
+  if (t.border === 'strong') R.push(`html.sp-on body .sp ${card}${g}{border:1px solid rgba(161,161,170,.6) !important}`);
+  if (t.border === 'soft') R.push(`html.sp-on body .sp ${card}${g}{border-color:rgba(161,161,170,.12) !important}`);
+  if (t.bg === 'black') R.push(`html.sp-on:is(.sp-ask,.sp-prof,.sp-msg)${g}{background:#000 !important}`);
+  if (t.bg === 'slate') R.push(`html.sp-on:is(.sp-ask,.sp-prof,.sp-msg)${g}{background:#111827 linear-gradient(180deg,#0B1220,#1E293B) fixed !important}`);
+  const P = { teal: ['rgba(13,148,136,.32)', 'rgba(94,234,212,.4)', '#F0FDFA'], gray: ['rgba(63,63,70,.6)', 'rgba(161,161,170,.4)', '#FAFAFA'], navy: ['linear-gradient(rgba(30,88,145,.36),rgba(18,52,92,.48))', 'rgba(110,185,255,.34)', '#F4F8FF'] }[t.pill];
+  if (P) R.push(`html.sp-on body .sp ${pill}${g}{background:${P[0]} !important;border:1px solid ${P[1]} !important;color:${P[2]} !important}`);
+  return R.join('\n');
+}
+function dsPaint() {   // the look on screen: the draft while previewing, otherwise what was applied
+  const t = DS.draft && DS.on ? DS.draft : dsApplied(); let el = document.getElementById('ds-style');
+  if (!el) { el = document.createElement('style'); el.id = 'ds-style'; document.head.appendChild(el); }
+  el.textContent = dsCss(t); document.documentElement.classList.toggle('ak-still', t.motion === 'off' || (!t.motion && !!store.get('akStill', false)));
+  document.documentElement.classList.toggle('ds-previewing', !!DS.draft);
+  let bar = document.getElementById('ds-bar'); if (!DS.draft) { if (bar) bar.remove(); return; }
+  if (!bar) { bar = document.createElement('section'); bar.id = 'ds-bar'; bar.className = 'ds-bar'; bar.setAttribute('aria-label', 'Design preview'); document.body.appendChild(bar); }
+  const ch = DS.draft._ch || [];
+  bar.innerHTML = `<div class="ds-top"><b>Design preview</b><label class="ds-sw"><span>${DS.on ? 'New look' : 'Current look'}</span><input type="checkbox" role="switch" data-dstog${DS.on ? ' checked' : ''} aria-label="Show the new look"><i aria-hidden="true"></i></label></div><ul class="ds-ch">${ch.map(c => `<li>${esc(c)}</li>`).join('')}</ul><div class="ds-acts"><button type="button" class="ds-apply" data-dsapply>Apply</button><button type="button" class="ds-discard" data-dsdiscard>Discard</button></div>`;
+}
+function akDesign(text) {
+  const t = ' ' + String(text || '').toLowerCase() + ' ';
+  if (/\breset|default|original|undo all\b/.test(t)) { DS.draft = Object.assign({}, DS_DEF, { _ch: ['Caravan’s default look'] }); DS.on = true; dsPaint(); akReply('Previewing Caravan’s default look.\nApply keeps it; Discard goes back.', false, []); return; }
+  const add = {}, ch = []; DS_RULES.forEach(r => { if (r[0].test(t)) { Object.assign(add, r[1]); ch.push(r[2]); } });
+  if (!ch.length) { akReply('I can change text size, corners, spacing, glass, borders, background, pill colour or motion.\nTry “larger text and rounder cards”.', false, []); AK.turns[AK.turns.length - 1].ask = ['Larger text', 'Rounder cards', 'More compact', 'Less glass']; if (SP.tab === 'ask') spRefresh(); return; }
+  const base = DS.draft ? DS.draft : dsApplied(); DS.draft = Object.assign({}, base, add, { _ch: [...new Set((DS.draft && DS.draft._ch || []).concat(ch))] }); DS.on = true; dsPaint();
+  akReply(`Previewing: ${ch.join(', ').toLowerCase()}.\nUse the switch to compare; Apply keeps it.`, false, []); if (SP.tab === 'ask') spRefresh();
+}
+document.addEventListener('change', e => { if (!e.target.matches || !e.target.matches('[data-dstog]')) return; DS.on = e.target.checked; dsPaint(); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-dsapply],[data-dsdiscard]'); if (!b) return; e.preventDefault();
+  if (b.hasAttribute('data-dsapply') && DS.draft) { const { _ch, ...keep } = DS.draft; store.set('dsApplied', keep); toast('Design applied.'); } else toast('Design change discarded.');
+  DS.draft = null; dsPaint(); });
+try { dsPaint(); } catch (x) {}
 function akFoodPool() { const key = AK.city || (spcCity() || {}).key; const cur = key ? spcList(key) : []; const own = !AK.city || AK.city === (spcCity() || {}).key; let near = []; if (own) { try { near = spSpots(); } catch (x) {} } return { cur, near, key }; }
 const AK_ORG = /\b(association|society|club|council|alliance|network|union|community|collective|circle|federation|organi[sz]ation|chapter|hillel|msa|isa|csa|ksa|vsa|asa|sa|students|desi|committee|team)\b/i;
 const AK_NOTORG = /^(eventbrite|meetup|localist|luma|campusgroups|university|.*\buniversity$|.*\bcollege$|.*\blibrary$|.*\bmuseum$)/i;
@@ -16695,7 +16765,7 @@ function akRun() {
   if (D.indexOf('community') >= 0) { const pool = AK.city ? afEvPool().filter(e => e._city === AK.city) : (typeof spEvents === 'function' ? spEvents() : []);
     R.community = why('events', akCommunity(pool), AK.F.community, 'connection groups').sort((a, b) => b.n - a.n); AK.tot.community = R.community.length; R.community = R.community.slice(0, AK.lim.community || akLimD()); }
   // Pass 377: "feed" = the top matches across the sections shown (only when more than one section is on)
-  R.conn = akConnect(D, R);   // Pass 408: connected picks from adjacent domains
+  R.conn = AK.sec ? [] : akConnect(D, R);   // Pass 408: connected picks from adjacent domains (none inside a /section: Pass 410 keeps answers to what was entered there)
   R.top = []; const shown = AK_DOM.map(d => d[0]).filter(d => (R[d] || []).length);
   if (shown.length > 1) for (let k = 0; k < 2; k++) shown.forEach(d => { const x = (R[d] || [])[k]; if (x && R.top.length < 6) R.top.push({ d, x }); });
   AK.res = R; AK.hide = false; AK.qs = akQs().filter(q => q[0] !== 'dom');
@@ -16923,7 +16993,7 @@ function akDeco(t) {   // Pass 389: Ramp summary strip, Greptile query builder +
   let h = '';
   if (t.step) h += akRail(t.step);
   if (t.found != null) { const J = t.jump || [];
-    if (J.length > 1) h += `<div class="ak-sum" role="group" aria-label="Jump to a section">${J.map(j => `<button type="button" class="ak-cell" data-akjump="${j[0]}"><span>${esc(j[1])}</span></button>`).join('')}</div>`; }   // Pass 408: no per-section tallies
+  }   // Pass 410: no jump strip; /jobs, /events… switch sections
   h += akRich(t.found != null ? String(t.text).split('\n').slice(t.qf && t.qf.length ? 2 : 1).join('\n') : t.text);   // UI loop 4: the filter chips replace the repeated filter line
   if (t.qf && t.qf.length && t.id === (AK.turns.filter(x => x.role === 'ai').slice(-1)[0] || {}).id) h += `<div class="ak-qb" role="group" aria-label="Your filters">${t.qf.map(q => `<span class="ak-qchip"><span class="k">${esc(q[1])}:</span> <span class="v">${esc(q[2])}</span><button type="button" data-akrm="${esc(q[0])}" aria-label="Remove ${esc(q[1])}: ${esc(q[2])}">×</button></span>`).join('')}<button type="button" class="ak-qadd" data-akadd aria-label="Add a condition in the chat box">+ Add</button></div>`;
   if (t.trace && t.trace.length) h += `<p class="ak-src"><span class="sr">Sources: </span>${[...new Set(t.trace.map(r => r.name))].map(n => `<span class="ak-pill"><i aria-hidden="true"></i>${esc(AK_SRC[n] || n)}</span>`).join('')}</p>`;
@@ -16956,13 +17026,13 @@ function akOpenChat(id) {
 const akLimD = () => 24;   // Pass 408: every section shows 24 before “Show more”; the per-section setting is gone
 function akSideHtml() {   // Pass 389: left rail (Greptile-style grouped nav + settings with instant save)
   const H = AKH.get(), one = AK.doms && AK.doms.length === 1 ? AK.doms[0] : null, lim = akLimD(), still = document.documentElement.classList.contains('ak-still');
-  const nav = [['feed', 'Feed', 'house'], ['events', 'Events', 'calendar'], ['jobs', 'Jobs', 'briefcase'], ['market', 'Market', 'tag'], ['food', 'Food', 'utensils'], ['people', 'People', 'users']];
+  const nav = [['feed', 'Feed', 'house'], ['events', 'Events', 'calendar'], ['jobs', 'Jobs', 'briefcase'], ['market', 'Market', 'tag'], ['food', 'Food', 'utensils'], ['people', 'People', 'users'], ['ask', 'Ask anything', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'], ['design', 'Design', 'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z']];   // Pass 411: the same sections as the / menu
   return `<aside class="ak-side${AK.side ? ' open' : ''}" id="ak-side" aria-label="Ask Caravan AI navigation"${AK.side ? '' : ' hidden'}>
     <div class="ak-side-h"><a class="ak-brand" href="#ask" aria-label="Caravan, Ask Caravan AI">${SP_MARK}<b>Caravan</b></a><button type="button" class="ak-x" data-akside aria-label="Close sidebar">×</button></div>
     <button type="button" class="ak-ri ak-ask" data-akfocus><span>Ask anything</span><kbd>⌘K</kbd></button>
     ${akLiveCard()}
     ${akActivity()}
-    <div class="ak-rg"><p class="ak-rh">Browse</p>${nav.map(n => `<button type="button" class="ak-ri" data-akdomo="${n[0]}"${one === n[0] ? ' aria-current="true"' : ''}>${spSvg(n[2], 16)}<span>${n[1]}</span></button>`).join('')}</div>
+    <div class="ak-rg"><p class="ak-rh">Browse</p>${nav.map(n => `<button type="button" class="ak-ri" data-akdomo="${n[0]}"${(AK.sec ? AK.sec === n[0] : one === n[0]) ? ' aria-current="true"' : ''}><span class="ak-ri-ic" aria-hidden="true">${spSvg(n[2], 16)}</span><span>${n[1]}</span><kbd>/${n[0]}</kbd></button>`).join('')}</div>
     <div class="ak-rg"><p class="ak-rh">Do</p><button type="button" class="ak-ri" data-fxnew="photo">${spSvg('plus', 16)}<span>Post</span></button><button type="button" class="ak-ri" data-spmpost="sell">${spSvg('tag', 16)}<span>Sell something</span></button></div>
     <div class="ak-rg ak-rg-chats"><p class="ak-rh">Recent chats</p><ol class="ak-side-l">${H.length ? H.map(c => `<li><button type="button" data-akchat="${esc(c.id)}"${c.id === AK.cid ? ' aria-current="true"' : ''}><span>${esc(c.title)}</span><time class="num">${esc(bnAgo(c.at))}</time></button></li>`).join('') : '<li class="ak-side-e">Your chats show up here.</li>'}</ol></div>
     <div class="ak-rg ak-rg-pref"><p class="ak-rh">Preferences</p>
@@ -16976,7 +17046,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
     if (k === 'lim') { try { store.set('akLim', +v); } catch (x) {} AK.lim = {}; }
     if (k === 'motion') { const on = document.documentElement.classList.toggle('ak-still'); try { store.set('akStill', on); } catch (x) {} }
     AK.savedAt = Date.now(); if (k === 'lim' && AK.res && !AK.hide) { AK.turns.pop(); akRun(); } else spRefresh(); setTimeout(() => { if (SP.tab === 'ask') { const el = document.querySelector('.ak-saved'); if (el) el.textContent = ''; } }, 2300); return; }
-  if (b.dataset.akdomo) { if (matchMedia('(max-width: 899px)').matches) AK.side = false; akOpenDom(b.dataset.akdomo); return; }
+  if (b.dataset.akdomo) { if (matchMedia('(max-width: 899px)').matches) AK.side = false; akSecSet(b.dataset.akdomo, ''); if (SP.tab === 'ask') spRefresh(); return; }   // Pass 411: the side view sets the same section as typing /jobs
   if (b.hasAttribute('data-akfocus') || b.hasAttribute('data-akadd')) { if (matchMedia('(max-width: 899px)').matches && AK.side) { AK.side = false; spRefresh(); } setTimeout(() => { const i = document.getElementById('ak-in'); if (i) { if (b.hasAttribute('data-akadd')) i.placeholder = akNudge(); i.focus(); } }, 30); return; }
   if (b.dataset.akinsp) { const [d, i] = b.dataset.akinsp.split('|'); AK.insp = { d, i: +i, at: Date.now() }; AK.inspBack = b; spRefresh(); setTimeout(() => { const x = document.querySelector('.ak-drawer [data-akinspx]'); if (x) x.focus(); }, 40); return; }
   if (b.hasAttribute('data-akinspx')) { AK.insp = null; spRefresh(); }
@@ -17013,7 +17083,8 @@ const AK_SEC = {
   people: ['People', ['From my country', 'At my school', 'In my city', 'Shared interests'], 'Interests, background or place…'],
   ask: ['Ask anything', ['How does CPT work?', 'Cost of living for students in Boston', 'How do I open a US bank account?', 'What is a credit score?'], 'Ask anything; .edu sources first…'],   // Pass 407
   askcaravan: ['Ask anything', [], 'Ask anything; .edu sources first…'],
-  caravan: ['Ask anything', [], 'Ask anything; .edu sources first…']
+  caravan: ['Ask anything', [], 'Ask anything; .edu sources first…'],
+  design: ['Design', ['Larger text', 'Rounder cards', 'More compact', 'Less glass'], 'Describe a design change…']   // Pass 410
 };
 const AKS = { act: 0, list: [] };
 function akSlashPaint() {
@@ -17030,6 +17101,8 @@ function akSecSet(d, rest) {
   if (!AK_SEC[d]) return; AKS.list = [];
   const sl = document.getElementById('ak-slash'); if (sl) sl.remove();
   const i = document.getElementById('ak-in'); if (i) i.value = '';
+  if (d === 'design') { AK.sec = 'design'; AK.doms = null; AK.pend = null; AK.qs = []; AK.focus = null; AK.res = null; AK.hide = true;   // Pass 410: describe a change, preview, apply
+    if (rest) { akSend(rest); return; } akReply('Describe a design change.\nYou’ll preview it before it’s applied.', true); if (SP.tab === 'ask') spRefresh(); setTimeout(() => { const x = document.getElementById('ak-in'); if (x) x.focus({ preventScroll: true }); }, 30); return; }
   if (AK_ASKS.indexOf(d) >= 0) { AK.sec = 'ask'; AK.doms = null; AK.pend = null; AK.qs = []; AK.focus = null; AK.res = null; AK.hide = true;   // Pass 407: open questions
     if (rest) { akSend(rest); return; } akReply('Ask anything. Answers cite .edu sources first.', true); if (SP.tab === 'ask') spRefresh(); setTimeout(() => { const x = document.getElementById('ak-in'); if (x) x.focus({ preventScroll: true }); }, 30); return; }
   const fresh = AK.sec !== d; AK.sec = d; AK.doms = [d]; AK.pend = null; AK.qs = []; AK.focus = null;
@@ -17138,6 +17211,9 @@ function spAskView() {
     ${AK.turns.length ? '<p class="ak-prefs ak-new"><button type="button" class="sp-link" data-akreset>New chat</button></p>' : ''}
     <div class="ak-feed${AK.res && !AK.hide && AK.rid !== AK.ranim ? ' ak-fresh' : ''}">${AK.busy ? '<div class="ak-grid ak-skel" aria-hidden="true"><div></div><div></div><div></div></div>' : akFeedHtml()}</div>${akInspHtml()}</div></div></div>`;   // Pass 387: Ask scrolls in its own .sp-scroll (main is overflow:hidden)
 }
+document.addEventListener('submit', e => { if (!e.target || e.target.id !== 'ak-gbar') return; e.preventDefault(); e.stopPropagation();   // Pass 410: the bottom bar on other pages hands the message to Ask
+  const i = document.getElementById('ak-gin'), v = i ? i.value.trim() : ''; if (!v) return; i.value = ''; location.hash = '#ask';
+  let n = 0; const go = () => { const a = document.getElementById('ak-in'), f = document.getElementById('ak-form'); if (a && f) { a.value = v; f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); } else if (++n < 20) setTimeout(go, 60); }; setTimeout(go, 60); }, true);
 document.addEventListener('submit', e => { if (!e.target || e.target.id !== 'ak-form') return; e.preventDefault(); e.stopPropagation(); const i = document.getElementById('ak-in'); const v = i ? i.value : '';
   const sm = /^\s*\/([a-z]+)\s*(.*)$/i.exec(v); if (sm) { const d = AKS.list.length && document.getElementById('ak-slash') && !sm[2] ? AKS.list[AKS.act] : sm[1].toLowerCase(); if (AK_SEC[d]) { akSecSet(d, sm[2].trim()); return; } }   // Pass 404: /jobs, /events…
   if (i) i.value = ''; akSend(v); }, true);
@@ -18418,9 +18494,7 @@ const PP_FIN = [['classic', 'Classic'], ['midnight', 'Midnight'], ['forest', 'Fo
 const PP_FIELDS = [['nat', 'Nationality', 'Home country'], ['base', 'Based in', 'City'], ['cls', 'Class', 'Class'], ['pow', 'Special powers', 'Languages'], ['quest', 'Current quest', 'Current quest'], ['fuel', 'Fuel source', 'Fuel source']];
 const ppDesign = () => Object.assign({ fin: 'classic', hide: [] }, store.get('ppDesign', {}));
 function ppDesignSec() { const d = ppDesign();
-  return `<section class="sheet pp-design" id="pp-design" aria-label="Passport design"><p class="ppd-lead">Your Caravan passport is your pass on Caravan: stamps from events, your tier and a few fun facts. Choose how it looks and what it shows.</p>
-    <div class="ppd-row"><span class="ppd-lab" id="ppd-fin-l">Finish</span><div class="ppd-fins" role="radiogroup" aria-labelledby="ppd-fin-l">${PP_FIN.map(f => `<button type="button" role="radio" class="ppd-fin ppd-fin-${f[0]}" data-ppfin="${f[0]}" aria-checked="${d.fin === f[0]}"><i aria-hidden="true"></i>${f[1]}</button>`).join('')}</div></div>
-    <div class="ppd-row"><span class="ppd-lab" id="ppd-show-l">Shows on your pass</span><div class="ppd-show" role="group" aria-labelledby="ppd-show-l">${PP_FIELDS.map(f => `<label class="ppd-chk"><input type="checkbox" data-ppshow="${f[0]}"${d.hide.indexOf(f[0]) < 0 ? ' checked' : ''}><span>${f[2]}</span></label>`).join('')}</div></div>
+  return `<section class="sheet pp-design" id="pp-design" aria-label="Passport design"><p class="ppd-lead">Share your pass, or save it as an image.</p>
     <div class="ppd-row ppd-share"><span class="ppd-lab">Share</span><div class="ppd-acts"><button type="button" class="ppd-btn" data-ppdo="share">Share my card</button><button type="button" class="ppd-btn" data-ppdo="save">Save as image</button></div>
       <p class="ro-dim">Your name and photo always show. Sharing makes an image of the card; Caravan doesn’t publish it anywhere.</p></div></section>`; }
 function ppDesignApply() { const d = ppDesign(), w = document.querySelector('#pfp-passport section.ppw'); if (!w) return;
@@ -18565,7 +18639,7 @@ function pfLayout() {
   const panel = (k, cls, h) => { const p = document.createElement('div'); p.className = 'pf-panel ' + (cls || ''); p.id = 'pfp-' + k; p.dataset.pfp = k; p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 'pft-' + k); p.tabIndex = 0; if (h) p.innerHTML = `<h2 class="sr">${h}</h2>`; return p; };
   const pPass = panel('passport', '', 'Passport'), pProf = panel('profile', '', 'Profile and appearance'), pCon = panel('contacts', '', 'Contacts'), pSec = panel('security', '', 'Security'), pUni = panel('uni');   // Pass 367
   // Passport
-  pPass.insertAdjacentHTML('beforeend', ppDesignSec()); const pp = $('section.ppw'); if (pp) pPass.appendChild(pp); setTimeout(ppDesignApply, 0);   // Pass 367: pass design first
+  const pp = $('section.ppw'); if (pp) pPass.appendChild(pp); pPass.insertAdjacentHTML('beforeend', ppDesignSec());   // Pass 410: the pass (with Earn your first stamp) first setTimeout(ppDesignApply, 0);   // Pass 367: pass design first
   // Profile: detail rows (open the edit form) + phone number + WhatsApp + invites
   const form = $('#prof-form'), A2 = S.account || {}, ph = (() => { try { return msgiSavedPhone(); } catch (x) { return ''; } })();
   const row = (attrs, ic, label, val, empty) => `<button type="button" class="pf-row" ${attrs}><span class="pf-row-ic" aria-hidden="true">${spSvg(ic, 18)}</span><span class="pf-row-m"><span class="pf-row-l">${label}</span><span class="pf-row-v${val ? '' : ' empty'}">${esc(val || empty)}</span></span><span class="pf-row-chev" aria-hidden="true">${spSvg('chevron-right', 16)}</span></button>`;
@@ -27047,7 +27121,7 @@ function spShell() {
   <header class="sp-top"><a class="sp-word" href="#home" aria-label="Caravan, home">${SP_MARK}Caravan</a>
     <nav class="sp-dock" aria-label="Sections"><span class="sp-ind" aria-hidden="true"></span><a href="#ask" class="sp-dock-ask" aria-label="Ask Caravan AI"${SP.tab === 'ask' ? ' aria-current="page"' : ''}>${gIc('ask')}<span class="sp-l-long">Ask</span><span class="sp-l-short">Ask</span></a>${SP_TABS.map(t => `<a href="#${t[1]}" class="sp-tab-${t[0]}" data-sptab="${t[0]}" aria-label="${esc(t[2])}"${SP.tab === t[0] ? ' aria-current="page"' : ''}>${gIc(t[0])}<span class="sp-l-long">${t[2]}</span><span class="sp-l-short">${t[3]}</span></a>`).join('')}</nav>
     <div class="sp-acts">${SP.menu ? `<div class="sp-menu" role="menu"><button type="button" class="sp-menu-x" data-spmenux aria-label="Close menu">${spSvg('x', 16)}</button><p><b>${esc(nm)}</b><span>${esc(S.account && S.account.email || '')}</span></p><p class="sp-menu-h">Settings</p>${(() => { const sm = pfSums(); return [['passport', 'Passport', 'id-card'], ['profile', 'Profile', 'user'], ['contacts', 'Settings', 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4']].map(x => `<a role="menuitem" class="sp-menu-a sp-menu-set" href="#settings/${PF_SLUG[x[0]]}" data-pfdest="${x[0]}">${spSvg(x[2], 18)}<span class="sp-menu-st"><b>${esc(x[1])}</b><small>${esc(sm[x[0]])}</small></span></a>`).join(''); })()}<button type="button" role="menuitem" class="sp-menu-a" data-empopen>For employers</button><a role="menuitem" class="sp-menu-a" href="#messages">Messages${typeof unread === 'function' && unread() ? ` <span class="sp-badge-in num">${unread()}</span>` : ''}</a>${instItem()}<button type="button" role="menuitem" data-logout>Log out</button></div>` : ''}</div></header>
-  <main class="sp-main has-dock${S.msgOpen ? ' dock-open' : ''}" id="main"><div id="sp-view">${spView()}</div>${msgDock()}</main>
+  <main class="sp-main has-dock${S.msgOpen ? ' dock-open' : ''}" id="main"><div id="sp-view">${spView()}</div>${msgDock()}</main><form class="ak-gbar" id="ak-gbar" aria-label="Ask Caravan AI"><label class="sr" for="ak-gin">Ask Caravan AI</label><input id="ak-gin" type="text" maxlength="300" autocomplete="off" placeholder="Ask Caravan AI, or type /"><button type="submit" class="ak-gsend" aria-label="Enter: ask Caravan AI"><span>Enter</span><span aria-hidden="true">↵</span></button></form>
   <div id="sp-ans" class="sp-ans" role="region" aria-live="polite" aria-label="Caravan AI" hidden></div>
   <form class="sp-cmd" id="sp-cmd" role="search" autocomplete="off"><span class="sp-cmd-ic">${spSvg(SPI.spark, 18)}</span><label class="sr" for="sp-q">Ask Caravan AI</label>
     <input id="sp-q" maxlength="300" placeholder="Ask Caravan AI" enterkeyhint="go"><button type="submit" class="sp-send" aria-label="Go">${spSvg(SPI.send, 18)}</button><button type="button" class="sp-askx" data-askx aria-label="Close Ask Caravan">${spSvg(SPI.x, 16)}</button></form>
