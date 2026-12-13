@@ -46,3 +46,8 @@ html.sp-on body .sp .ak .ak-chat a{text-decoration:underline;font-weight:600}
 html.sp-on body .sp .ak .ak-chat .ak-ai .ak-p:not(#_x){margin:0 0 3px;line-height:1.4}
 html.sp-on body .sp .ak .ak-chat .ak-ai ul:not(#_x){list-style:none;padding:0;margin:0}
 html.sp-on body .sp .ak .ak-grid .fc-cw:not(#_x){max-width:none}
+/* Pass 383: one page — quick actions under the title; no section tabs in the dock */
+html.sp-on body .sp .ak .ak-acts:not(#_x){display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+html.sp-on body .sp .ak .ak-acts a.af-opt:not(#_x){text-decoration:none;display:inline-flex;align-items:center}
+/* Pass 384: FAQ-style — one question, one answer */
+html.sp-on body .sp .ak .ak-new:not(#_x){margin:6px 0 0;text-align:right}
