@@ -5522,9 +5522,10 @@ document.addEventListener('change', e => {
   img.onerror = () => { URL.revokeObjectURL(url); toast('Couldn’t open that photo.'); }; img.src = url;
 });
 document.addEventListener('keydown', e => {
+  // Pass 421: Enter (and the phone keyboard's Send key, enterkeyhint="send") sends from the full Messages page too, not only the dock
+  if (e.key === 'Enter' && e.target && e.target.id === 'cmp' && e.target.tagName === 'TEXTAREA' && !e.shiftKey && !e.isComposing) { e.preventDefault(); const f = e.target.form; if (f) f.requestSubmit(); return; }
   const dw = document.querySelector('.mdw'); if (!dw || !S.msgOpen) return;
   const inside = dw.contains(document.activeElement) || document.activeElement === document.body;
-  if (e.key === 'Enter' && e.target && e.target.id === 'cmp' && e.target.tagName === 'TEXTAREA' && !e.shiftKey && !e.isComposing) { e.preventDefault(); const f = e.target.form; if (f) f.requestSubmit(); return; }
   if (!inside || document.documentElement.classList.contains('evd-open')) return;
   if (e.key === 'Escape') { if (MDW.share) { MDW.share = false; msgRerender('[data-mshare]'); return; } e.preventDefault(); mdwClose(); return; }
   if (e.key === 'Tab') { const F = [...dw.querySelectorAll('button:not([disabled]),a[href],input:not([type=hidden]):not([hidden]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null); if (!F.length) return;
@@ -16863,8 +16864,8 @@ function spfApply(k, L) { if (!L) return L; const f = spfOn(k), on = x => !!f[x]
   return out; }
 function spfBar(k, L) { if (!L || L.length < 2) return ''; const f = spfOn(k);
   const show = SPF[k].filter(([x]) => !SPF_SRC[x] || L.some(SPF_SRC[x])).filter(([x]) => k !== 'events' || (x !== 'free' || L.some(e => e.free === true)) && (x !== 'online' || L.some(e => e.online))).filter(([x]) => k !== 'food' || !SPF_DIET[x] || L.some(r => r._nat && (r.fl & SPF_DIET[x])));
-  return show.length ? `<div class="wa-bar pf-bar" role="group" aria-label="Filter ${k}">${show.map(([x, l]) => `<button type="button" class="wa-f" data-pf="${k}|${x}" aria-pressed="${!!f[x]}">${l}</button>`).join('')}</div>` : ''; }
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pf]'); if (!b) return; e.preventDefault(); const [k, x] = b.dataset.pf.split('|'); AK.pf = AK.pf || {}; AK.pf[k] = AK.pf[k] || {}; AK.pf[k][x] = !AK.pf[k][x]; spRefresh(); });
+  return show.length ? `<div class="wa-bar pf-bar" role="group" aria-label="Filter ${k}">${show.map(([x, l]) => `<button type="button" class="wa-f" data-spf="${k}|${x}" aria-pressed="${!!f[x]}">${l}</button>`).join('')}</div>` : ''; }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-spf]'); if (!b) return; e.preventDefault(); const [k, x] = b.dataset.spf.split('|'); AK.pf = AK.pf || {}; AK.pf[k] = AK.pf[k] || {}; AK.pf[k][x] = !AK.pf[k][x]; spRefresh(); });
 function akFeedHtml() {
   const R = AK.res; if (!R || AK.hide) return akPackHtml();   // Pass 384: results only under the answer they belong to
   const fit = (x, p) => (AK.F[p] || []).filter(f => afTest(p === 'community' ? 'events' : p, f, x) === true).map(f => f.label).join(' · ');
@@ -17087,11 +17088,63 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && typeof AK !== 'undefined' && AK.insp && typeof SP !== 'undefined' && SP.tab === 'ask') { AK.insp = null; spRefresh(); } });
 try { if (store.get('akStill', false)) document.documentElement.classList.add('ak-still'); } catch (x) {}
+// Pass 422: an empty send (Messages composer, the bottom Ask bar) puts the cursor in the box instead of doing nothing
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#composer .enter-btn,#ak-gbar button[type=submit],#ak-gbar .ak-gsend,#sp-cmd .sp-send,#ak-form .ak-send'); if (!b) return;
+  const f = b.closest('form'), i = f && f.querySelector('textarea,input[type=text],input:not([type])'); if (!i || i.value.trim()) return;
+  e.preventDefault(); e.stopPropagation(); i.focus(); }, true);
+/* Pass 422 (Dec 13, 2026, Raj): Events bottom sheet on phones (≤700px). Tapping an event card or Details opens it.
+ * Header (grab pill, title, ×) · bullet body that scrolls inside · pinned Join/Leave, Share, Message host. Only real data:
+ * spots left and RSVP counts exist for events hosted on Caravan; listings from other sites say "Not listed". Hosts of outside
+ * listings aren't Caravan members, so Message host opens the organiser's own event page instead of a Caravan thread. */
+const EVS = { busy: {} };
+function evsMap(x) { const where = [x.venue, x.addr, x.school, x._city].filter(Boolean).join(', '); return where ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(where) : ''; }
+function evsHtml(x, q) {
+  const id = String(x.id || ''), w = spWhen(x.start), P = evPrice(x), online = typeof ev3Fmt === 'function' && ev3Fmt(x) === 'virtual';
+  const end = x.end ? new Date(x.end) : null, endT = end && !isNaN(end) ? end.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
+  const st = typeof rsvStatus === 'function' ? rsvStatus(id) : null, v = typeof rsvInfo === 'function' ? rsvInfo(id) : null;
+  const spots = v && v.capacity ? `${Math.max(0, v.capacity - v.going)} of ${v.capacity} left` : v && v.going != null ? `${v.going} going · no limit` : 'Not listed';
+  const pill = st === 'going' ? ['Going', 'ok'] : st === 'interested' ? ['Interested', 'info'] : ['Not responded', 'none'];
+  const map = !online && evsMap(x), desc = String(x.desc || '').replace(/\s+/g, ' ').trim(), d1 = desc ? desc.split(/(?<=[.!?])\s/).slice(0, 2).join(' ').slice(0, 220) : '';
+  const li = (k, v2) => `<li><span class="evs-k">${k}</span><span class="evs-v">${v2}</span></li>`;
+  const busy = !!(EVS.busy[id] || (typeof RSV !== 'undefined' && RSV.busy && RSV.busy[id])), going = st === 'going';
+  const host = x.mine ? '' : (/^https:\/\//.test(x.url || '') ? `<a class="evs-b" href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="Message the host on the event page">${spSvg('message-circle', 16)}<span>Message host</span></a>` : `<button type="button" class="evs-b" disabled aria-disabled="true">${spSvg('message-circle', 16)}<span>Message host</span></button>`);
+  return `<div class="ak-dscrim evs-scrim" data-akinspx aria-hidden="true"></div><section class="evs${Date.now() - q.at < 400 ? ' in' : ''}" role="dialog" aria-modal="true" aria-labelledby="ak-dh">
+    <header class="evs-h"><span class="evs-grab" aria-hidden="true"></span><div class="evs-ht"><span class="ak-dk">Event</span><h2 id="ak-dh">${esc(x.title || 'Event')}</h2></div><button type="button" class="ak-x evs-x" data-akinspx aria-label="Close event details">×</button></header>
+    <div class="evs-body"><ul class="evs-l">
+      ${li('Date & time', esc([w.day, w.time + (endT ? ' – ' + endT : '')].filter(Boolean).join(' · ') || 'Not listed'))}
+      ${li('Location', online ? 'Online' : esc(ev3Where(x) || x.venue || 'Not listed') + (map ? ` <a class="evs-map" href="${esc(map)}" target="_blank" rel="noopener">Open in Maps ↗</a>` : ''))}
+      ${li('Host', esc(x.mine ? 'You' : x.host || x.school || 'Not listed'))}
+      ${li('Spots left', esc(spots))}
+      ${li('RSVP status', `<span class="evs-st ${pill[1]}">${pill[0]}</span>`)}
+      ${li('Details', esc([P.t, online ? 'Online' : 'In person', x.source ? 'Listed on ' + x.source : ''].filter(Boolean).join(' · ')))}
+      ${d1 ? li('About', esc(d1)) : ''}
+    </ul></div>
+    <footer class="evs-f"><button type="button" class="evs-b pri" data-evsgo="${esc(id)}" data-evsi="${q.i}"${busy ? ' disabled aria-busy="true"' : ''}>${spSvg(going ? 'x' : 'check', 16)}<span>${busy ? 'Saving…' : going ? 'Leave' : 'Join'}</span></button>
+      <button type="button" class="evs-b" data-evsshare="${q.i}">${spSvg('share', 16)}<span>Share</span></button>${host}</footer></section>`;
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest && e.target.closest('[data-evsgo],[data-evsshare]');
+  if (!t) {   // phones: tapping an event card (not one of its buttons or links) opens the sheet
+    const c = e.target.closest && e.target.closest('[data-aks="events"] .ak-card'); if (!c || e.target.closest('a,button,input,label') || !matchMedia('(max-width: 700px)').matches) return;
+    const d = c.querySelector('[data-akinsp]') || (c.parentElement && c.parentElement.querySelector('[data-akinsp]')); if (d) d.click(); return; }
+  e.preventDefault(); e.stopPropagation();
+  const x = ((AK.res || {}).events || [])[+(t.dataset.evsi || t.dataset.evsshare)]; if (!x) return;
+  if (t.dataset.evsshare != null) { const url = /^https:\/\//.test(x.url || '') ? x.url : location.origin + '/#events';
+    try { if (navigator.share) { await navigator.share({ title: x.title, url }); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); toast('Event link copied.'); } catch (err) { const ta = document.createElement('textarea'); ta.value = url; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;left:0;top:0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} ta.remove(); toast(ok ? 'Event link copied.' : 'Couldn’t copy the link. Open the event page to share it.'); } return; }
+  const id = String(x.id || ''); if (EVS.busy[id]) return;   // no double-firing
+  if (!rsvSigned()) { rsvLogin(); return; }
+  const going = rsvStatus(id) === 'going';
+  if (!going && rsvFree(x)) { rsvGoing(id, t); return; }   // Caravan-hosted: the registration sheet (capacity, questions)
+  EVS.busy[id] = 1; spRefresh();
+  try { await rsvSet(id, going ? 'not_going' : 'going'); const now = rsvStatus(id); if (!going && now === 'going') toast('You’re going. It’s in your plans.'); else if (going && now !== 'going') toast('You left this event.'); } finally { delete EVS.busy[id]; if (SP.tab === 'ask') spRefresh(); }
+}, true);
 function akInspHtml() {   // Convallax-style slide-over: the record's details without leaving the page
   let q = AK.insp; if (!q) return ''; let x = ((AK.res || {})[q.d] || [])[q.i]; if (!x) return ''; if (q.d === 'conn') { q = Object.assign({}, q, { d: x.d }); x = x.x; }   // Pass 408: a connected pick opens as its own kind
   const rows = [], add = (k, v, mono) => { if (v != null && String(v).trim() !== '') rows.push(`<div><dt>${esc(k)}</dt><dd${mono ? ' class="mono"' : ''}>${esc(String(v))}</dd></div>`); };
   let title = akName(q.d, x), acts = '', badge = '';
   const link = (u, l) => /^https:\/\//.test(u || '') ? `<a class="ak-dbtn" href="${esc(u)}" target="_blank" rel="noopener">${l} ↗</a>` : '';
+  if (q.d === 'events' && matchMedia('(max-width: 700px)').matches) return evsHtml(x, q);   // Pass 422: phones get the bullet bottom sheet
   if (q.d === 'events') { const w = spWhen(x.start), P = evPrice(x); add('When', w.day + ' · ' + w.time); add('Where', ev3Where(x)); add('Price', P.t); add('Host', x.host); add('City', x._city); badge = ev3Fmt(x) === 'virtual' ? 'Online' : 'In person'; acts = link(x.url, 'Event page'); }
   else if (q.d === 'jobs') { const st = akH1b(x); add('Company', x.company); add('Location', x.loc); add('Workplace', x.workplace); add('Type', x.type); add('Pay', x.payMin != null ? '$' + x.payMin.toLocaleString('en-US') + (x.payMax ? '–' + x.payMax.toLocaleString('en-US') : '') + ' per ' + x.payUnit : 'Not stated'); add('Posted', x.posted ? String(x.posted).slice(0, 10) : ''); add('ID', x.id || (typeof jobKey === 'function' ? jobKey(x) : ''), true); badge = st === 'Unverified' ? 'H-1B unverified' : st === 'Confirmed' ? 'H-1B confirmed' : 'H-1B likely'; acts = link(x.url || x.apply || x.link, 'Apply'); }
   else if (q.d === 'market') { let i = -1; try { i = spItems().indexOf(x); } catch (e) {} add('Price', mkModeOf(x) === 'swap' ? 'Swap' : x.free ? 'Free' : '$' + x.p); add('Category', spCatName(x)); add('Condition', x.cond); add('Area', x.area); badge = mkModeOf(x) === 'swap' ? 'Swap' : x.free ? 'Free' : 'For sale'; acts = i >= 0 ? `<button type="button" class="ak-dbtn" data-spopen="item:${i}">View listing</button>` : ''; }

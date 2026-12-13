@@ -1028,6 +1028,18 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - src.html: SPF / spfBar / spfApply (names chosen to avoid the existing pfOn/pfApply/pfBar at ~21339). Feed: Newest, YouTube, Instagram; Events: Soonest, Free, Online, Eventbrite, Meetup, Campus; Food: Vegetarian, Vegan, Halal, Kosher. A pill shows only if it can change the results. Feed cards get a recency pill.
 - mcp-server tools.ts placesEnrich: top 3 food results get Google rating / price / Maps link (Places API New, 6 h in-memory cache, never stored).
 
+### Pass 421 (Dec 13, 2026): Sell + Post navy cards, zero rectangular containers, functional sweep
+- CSS …z-sell-post-navy.css (25–28 guards): Post (.rsv-card/.fx-form) and Sell (.sp-drw #mk-form.mkf) sections = rounded #132342 cards (16px), inputs #0D162B white text, primary #1B325E, mode segment active #1E3A6E; Post preview (.fx-th/.fx-card/.spf-av) navy; Messages thread panel (.mh, icon buttons, #composer, .wlbar selects) navy; floating rounded #ak-form/#ak-gbar (8px inset ≤900px), rounded inbox/thread/bell/cwp heads, desktop #ak-side + .ak-drawer floating; .sp-dock navy; .ak-sw knob #94A3B8.
+- BUG FIXED: Pass 420 pill handler used [data-pf] which the Passport page already uses → Passport switches were blocked. Renamed to data-spf. Always grep an attribute/function name before adding it.
+- BUG FIXED: Enter / phone Send key did not send on the full Messages page (handler bailed when !S.msgOpen). Enter check now runs first.
+- Tests: ~/t/t421s.py (light surface + square-container scan, phone/desktop), t421x.py (passport/bell/requests/messages/jobs functions), t421g.py (post/sell uploads).
+
+### Pass 422 (Dec 13, 2026): toggle centring, Events bottom sheet (phones), click audit
+- CSS …z-toggles-event-sheet.css: .ak-swrow min-height 44 + flex centre; .ak-sw knob 22px centred (was 14px, 4px high) and slides left 3→19px; cm-sw / cf-prow / ds-sw / bn-share / pb-h rows flex-centred.
+- src.html evsHtml/evsMap/EVS: akInspHtml returns the sheet for events at ≤700px. Bullets: Date & time, Location (+ Maps link), Host, Spots left (rsvInfo; "Not listed" for outside listings), RSVP status pill, Details, About. Pinned Join/Leave (rsvSet; Caravan-hosted → rsvGoing modal; EVS.busy prevents double-fire), Share (navigator.share → clipboard → execCommand), Message host (outside hosts aren't members → organiser's event page). Card tap opens it. Closes with ×, scrim, Escape.
+- Empty send (Messages composer, Ask box, bottom bar, Messages search) focuses the box instead of a dead click.
+- Tests: ~/t/t422.py (label/switch centre), t422c.py (knob), t422e.py (sheet 375/390), t422k.py (click crawler: no change = dead).
+
 ## UI Standards.
 
 ## UI Standards
