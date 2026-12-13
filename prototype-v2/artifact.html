@@ -19948,6 +19948,60 @@ html.sp-on body aside.sp-drw:has(.mkf) .sp-drw-acts:not(#_a):not(#_b):not(#_c):n
 @media (forced-colors: active){:is(html.sp-on body .fx-sheet .fs-hint-card:has(.fx-big,.fx-capin),html.sp-on body aside.sp-drw:has(.mkf)){border:1px solid CanvasText !important}}
 /* the top bar must not get backdrop-filter: it contains the fixed dock, and a filter would make the dock position itself inside the bar */
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-ask-mobile-clean.css */
+/* Pass 401 (Dec 12, 2026, Raj): mobile clean-up of the Ask results view. Unified filter chips, quiet metadata, opaque header,
+   full-width summary strip, readable card metadata, clean scrolling prompt row, compact submit. */
+/* 1. filter chips: one surface, no internal dividers, label: value, round × */
+html.sp-on.sp-ask body .sp .ak .ak-qb:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+html.sp-on.sp-ask body .sp .ak .ak-qchip:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){display:inline-flex !important;align-items:center;gap:4px;min-height:36px;padding:0 4px 0 12px !important;border-radius:12px !important;background:rgba(255,255,255,.06) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;border:1px solid rgba(255,255,255,.14) !important;box-shadow:none !important;font:500 13px/1.2 var(--font-sans) !important}
+html.sp-on.sp-ask body .sp .ak .ak-qchip :is(.k,.v):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){background:transparent !important;border:0 !important;padding:0 !important;display:inline}
+html.sp-on.sp-ask body .sp .ak .ak-qchip .k:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){color:#94A3B8 !important;font-family:var(--font-sans) !important}
+html.sp-on.sp-ask body .sp .ak .ak-qchip .v:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){color:#F8FAFC !important;font-weight:600}
+html.sp-on.sp-ask body .sp .ak .ak-qchip button:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){display:inline-grid;place-items:center;width:32px !important;min-width:32px !important;height:32px !important;min-height:32px !important;margin-left:2px;border:0 !important;border-radius:9999px !important;background:transparent !important;color:#CBD5E1 !important;font:500 16px/1 var(--font-sans)}
+html.sp-on.sp-ask body .sp .ak .ak-qchip button:hover:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){background:rgba(255,255,255,.1) !important;color:#FFFFFF !important}
+html.sp-on.sp-ask body .sp .ak .ak-qadd:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){min-height:36px;padding:0 10px !important;border:1px solid transparent !important;border-radius:12px !important;background:transparent !important;color:#7DD3FC !important;font:600 13px/1 var(--font-sans) !important}
+html.sp-on.sp-ask body .sp .ak .ak-qadd:hover:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){background:rgba(125,211,252,.1) !important}
+/* 2. sources: a caption, not a pill */
+html.sp-on.sp-ask body .sp .ak .ak-src:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){display:block;margin:10px 0 0;font:500 12px/1.4 var(--font-sans);color:#94A3B8}
+html.sp-on.sp-ask body .sp .ak .ak-src .sr:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){position:static !important;width:auto !important;height:auto !important;clip:auto !important;clip-path:none !important;overflow:visible !important;margin:0 4px 0 0;white-space:normal;color:#94A3B8 !important}
+html.sp-on.sp-ask body .sp .ak .ak-src .ak-pill:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){display:inline !important;padding:0 !important;border:0 !important;background:transparent !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;box-shadow:none !important;color:#CBD5E1 !important;font:500 12px/1.4 var(--font-sans) !important}
+html.sp-on.sp-ask body .sp .ak .ak-src .ak-pill i:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){display:none}
+html.sp-on.sp-ask body .sp .ak .ak-src .ak-pill + .ak-pill::before{content:' · ';color:#64748B}
+/* 4. card metadata contrast (H-1B status, pay, place) */
+html.sp-on.sp-ask body .sp .ak .ak-grid > * :is(.ak-meta,.ak-why,.fc-sub,.cwc-sub):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){color:#CBD5E1 !important}
+/* summary strip: cells share the full width, compact */
+html.sp-on.sp-ask body .sp .ak .ak-sum:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){display:grid !important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+html.sp-on.sp-ask body .sp .ak .ak-cell:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){min-width:0 !important;padding:8px 12px !important}
+@media (max-width:600px){
+  /* 3. header: one opaque row (nothing shows through), left menu / title / New chat */
+  html.sp-on.sp-ask body .sp .ak .ak-bar:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){background:rgba(9,10,15,.96) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;gap:10px;padding:0 12px !important;margin:-16px -16px 12px !important}
+  html.sp-on.sp-ask body .sp .ak .ak-crumb:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){min-width:0;flex:1 1 auto;overflow:hidden}
+  html.sp-on.sp-ask body .sp .ak .ak-crumb h1:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){font-size:15px !important}
+  html.sp-on.sp-ask body .sp .ak .ak-crumb :is(b,i):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){font-size:14px}
+  html.sp-on.sp-ask body .sp .ak .ak-primary:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){flex:none;min-height:36px !important;padding:0 12px !important;font-size:13px !important}
+  html.sp-on.sp-ask body .sp .ak .ak-sidebtn:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){flex:none}
+  /* user's own short answer reads as a caption under the question, not a stray tag */
+  html.sp-on.sp-ask body .sp .ak .ak-chat .ak-user:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){align-self:flex-end;max-width:100%;padding:0 2px !important;background:transparent !important;border:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;color:#94A3B8 !important;font:500 13px/1.3 var(--font-sans) !important}
+  html.sp-on.sp-ask body .sp .ak .ak-chat .ak-user::before{content:'You: ';color:#64748B}
+  html.sp-on.sp-ask body .sp .ak .ak-chat .ak-user .sr:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){display:none}
+  /* summary: tighter */
+  html.sp-on.sp-ask body .sp .ak .ak-cell b:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){font-size:18px !important}
+  html.sp-on.sp-ask body .sp .ak .ak-cell span:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){font-size:12px !important}
+  html.sp-on.sp-ask body .sp .ak .ak-sum:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){margin-bottom:10px !important}
+  /* 5. prompt row: scrolls cleanly with an end fade; 12px radius chips */
+  html.sp-on.sp-ask body .sp .ak .ak-quick:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){padding:6px 32px 8px 2px !important;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);scroll-snap-type:x proximity}
+  html.sp-on.sp-ask body .sp .ak .ak-qc:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){border-radius:12px !important;padding:0 14px !important;font-size:13px !important;scroll-snap-align:start}
+  /* compact submit: the return key glyph in a 44px square; the input keeps the width */
+  html.sp-on.sp-ask body .sp .ak .ak-form .enter-btn:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){min-width:44px !important;width:44px !important;padding:0 !important;border-radius:12px !important}
+  html.sp-on.sp-ask body .sp .ak .ak-form .enter-btn .enter-l:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  html.sp-on.sp-ask body .sp .ak .ak-form .enter-btn .enter-k:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){min-width:0;height:auto;padding:0;border:0;background:transparent;font:600 18px/1 'JetBrains Mono',ui-monospace,monospace}
+}
+@media (max-width:600px){
+  html.sp-on.sp-ask body .sp .ak .ak-form .enter-btn:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){min-width:44px !important;width:44px !important;padding:0 !important;border-radius:12px !important}
+  /* once a conversation is on screen, Post / Sell / Messages live in the menu so nothing slides under the header */
+  html.sp-on.sp-ask body .sp .ak:has(.ak-chat) .ak-acts:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){display:none !important}
+}
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -34889,7 +34943,7 @@ function akDeco(t) {   // Pass 389: Ramp summary strip, Greptile query builder +
   if (t.found != null) { const J = t.jump || [];
     h += `<div class="ak-sum" role="group" aria-label="Summary"><div class="ak-cell main"><span>Matches</span><b class="num" data-to="${t.found}">${t.id !== AK.anim ? 0 : t.found.toLocaleString('en-US')}</b></div>${J.map(j => `<button type="button" class="ak-cell" data-akjump="${j[0]}"><span>${esc(j[1])}</span><b class="num">${j[2].toLocaleString('en-US')}</b></button>`).join('')}${t.miss ? `<div class="ak-cell warn"><span>Left out</span><b class="num">${t.miss}</b></div>` : ''}${t.unv ? `<div class="ak-cell warn"><span>H-1B unverified</span><b class="num">${t.unv}</b></div>` : ''}</div>`; }
   h += akRich(t.found != null ? String(t.text).split('\n').slice(t.qf && t.qf.length ? 2 : 1).join('\n') : t.text);   // UI loop 4: the filter chips replace the repeated filter line
-  if (t.qf && t.qf.length && t.id === (AK.turns.filter(x => x.role === 'ai').slice(-1)[0] || {}).id) h += `<div class="ak-qb" role="group" aria-label="Your filters">${t.qf.map(q => `<span class="ak-qchip"><span class="k">${esc(q[1])}</span><span class="v">${esc(q[2])}</span><button type="button" data-akrm="${esc(q[0])}" aria-label="Remove ${esc(q[1])}: ${esc(q[2])}">×</button></span>`).join('')}<button type="button" class="ak-qadd" data-akadd>+ Add condition</button></div>`;
+  if (t.qf && t.qf.length && t.id === (AK.turns.filter(x => x.role === 'ai').slice(-1)[0] || {}).id) h += `<div class="ak-qb" role="group" aria-label="Your filters">${t.qf.map(q => `<span class="ak-qchip"><span class="k">${esc(q[1])}:</span> <span class="v">${esc(q[2])}</span><button type="button" data-akrm="${esc(q[0])}" aria-label="Remove ${esc(q[1])}: ${esc(q[2])}">×</button></span>`).join('')}<button type="button" class="ak-qadd" data-akadd>+ Add condition</button></div>`;
   if (t.trace && t.trace.length) h += `<p class="ak-src"><span class="sr">Sources: </span>${[...new Set(t.trace.map(r => r.name))].map(n => `<span class="ak-pill"><i aria-hidden="true"></i>${esc(AK_SRC[n] || n)}</span>`).join('')}</p>`;
   if (t.trace && t.trace.length) h += `<details class="ak-trace"><summary>How I found these</summary><ol>
     <li><span class="ak-st">Read</span><span>${esc((t.fl || []).slice(0, 4).join(', '))}</span></li>
