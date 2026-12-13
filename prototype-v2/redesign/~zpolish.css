@@ -1,0 +1,46 @@
+/* Pass 428 polish (Dec 13, 2026): findings from the platform audit at 390 and 1440 (t/audit.py), fixed on the Navy tokens.
+   Same layer as ~system.css; loads after ~zpinned-ask.css. */
+@layer cv-system {
+  /* Passport: "Earn your first stamp" was a white card with white text (1.0:1) */
+  html.sp-on .pp-next {
+    background: #132342 !important; background-image: none !important; border: 1px solid rgba(255,255,255,.12) !important;
+    border-radius: 16px !important; color: #FFFFFF !important; box-shadow: none !important;
+  }
+  html.sp-on .pp-next b { color: #F4F4F5 !important; -webkit-text-fill-color: #F4F4F5 !important; }
+  html.sp-on .pp-next span { color: rgba(255,255,255,.68) !important; -webkit-text-fill-color: rgba(255,255,255,.68) !important; }
+  html.sp-on .pp-next .pp-next-go {
+    background: #1B325E !important; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important;
+    border: 1px solid rgba(255,255,255,.16) !important; border-radius: 999px !important; min-height: 44px !important;
+    display: inline-flex !important; align-items: center !important; padding: 0 16px !important;
+  }
+  html.sp-on .pp-next .pp-next-go:hover { background: #1A2E56 !important; border-color: rgba(255,255,255,.22) !important; }
+
+  /* Messages: hover actions on a bubble (heart, reply, copy) were 1.8:1 */
+  html.sp-on .mqa button { color: rgba(255,255,255,.85) !important; -webkit-text-fill-color: rgba(255,255,255,.85) !important; }
+  html.sp-on .mqa button:hover, html.sp-on .mqa button[aria-pressed="true"] { color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; }
+
+  /* Security: the "Show" email toggle was an 18px-tall text link */
+  html.sp-on .sec-reveal { min-height: 28px !important; padding: 0 12px !important; border-radius: 999px !important; display: inline-flex !important; align-items: center !important; }
+
+  /* Ask side menu: the icon slot was flex:1, so section labels sat in the middle, far from their icons */
+  html.sp-on #ak-side .ak-ri .ak-ri-ic { flex: 0 0 auto !important; width: 20px !important; display: inline-flex !important; justify-content: center !important; }
+
+  /* side menu labels: 14px line boxes with overflow:hidden cut the descenders (g, y, p) */
+  html.sp-on #ak-side .ak-ri > span:not(.ak-ri-ic) { line-height: 20px !important; }
+
+  /* the send button matches the box height */
+  html.sp-on #ak-form .ak-send, html.sp-on #ak-gbar .ak-gsend { height: 44px !important; }
+
+  /* phones: every control the audit found under 44px */
+  @media (max-width: 900px) {
+    html.sp-on :is(.ak-primary, .af-opt, .ak-qadd, .ak-qc, .pb-undo-b, .sec-reveal, .ib, #pfp-passport .btn.small, .mc-sugg .chip, .mdw .chip) { min-height: 44px !important; }
+    /* filter chips' remove buttons and the conversation header icons: 44px hit area */
+    html.sp-on .ak-qchip button { min-width: 44px !important; min-height: 44px !important; margin-block: -6px !important; }
+    html.sp-on :is(.mh, .th, .mdw-thread) .ib, html.sp-on .ib.msg-x, html.sp-on .nt-sh.nt-th { min-width: 44px !important; min-height: 44px !important; }
+    html.sp-on .mdw select, html.sp-on :is(.mh, .mdw-thread) select { min-height: 44px !important; }
+    html.sp-on :is(.ak-sidebtn, .fx-x) { min-width: 44px !important; min-height: 44px !important; }
+    html.sp-on :is(#mdw, .sp-inbox, .mdw) .seg.mtabs button, html.sp-on .mtabs button { min-height: 44px !important; }
+    html.sp-on :is(.msearch input, .msearch) { min-height: 44px !important; }
+    html.sp-on :is(.mdw-cmp, .cmp, #cmp-form, .mcomp) .btn.ghost, html.sp-on .mdw :is(.btn.ghost) { min-width: 44px !important; min-height: 44px !important; }
+  }
+}

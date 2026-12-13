@@ -17158,8 +17158,43 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && typeof AK !== 'undefined' && AK.insp && typeof SP !== 'undefined' && SP.tab === 'ask') { AK.insp = null; spRefresh(); } });
 try { if (store.get('akStill', false)) document.documentElement.classList.add('ak-still'); } catch (x) {}
 // Pass 423: the page leaves exactly the docked composer's height (with its chips) free at the bottom, so the last card is never under it
-(function akDockPad() { let last = -1; const tick = () => { const f = document.getElementById('ak-form'); const h = f && getComputedStyle(f).position === 'fixed' ? Math.ceil(f.getBoundingClientRect().height) : 0; if (h !== last) { last = h; document.documentElement.style.setProperty('--akdock', (h || 150) + 'px'); } };
-  setInterval(tick, 600); addEventListener('resize', tick); })();
+// Pass 428 (Dec 13, 2026): the Ask bar is pinned to the bottom on every page, phone and desktop (was: in the page flow on
+// desktop, and an "Ask" button on desktop's other pages). One controller keeps these CSS variables true:
+//   --akdock  height of whichever bar is showing (scroll containers leave that much room, so nothing ends up under it)
+//   --akkb    on-screen keyboard height from visualViewport (the bar rides on top of the keyboard)
+//   --akcol-l / --akcol-w  desktop: the content column the bar is centred under (it follows the side menu)
+// The boxes are textareas: they grow upward to 6 lines, then scroll. Enter sends, Shift+Enter adds a line.
+(function akPin() {
+  const R = document.documentElement, AKMAX = 168; let lh = -1, lk = -1, lc = '';
+  const shown = el => { if (!el) return false; const c = getComputedStyle(el); return c.display !== 'none' && c.visibility !== 'hidden' && c.position === 'fixed'; };
+  const bar = () => { const f = document.getElementById('ak-form'), g = document.getElementById('ak-gbar'); return shown(f) ? f : shown(g) ? g : null; };
+  // the height goes through --akh: an older layer pins these boxes at height:44px !important, and the system layer outranks it
+  const grow = t => { if (!t || t.tagName !== 'TEXTAREA') return; t.style.setProperty('--akh', '0px'); const full = Math.max(44, t.scrollHeight + 2), h = Math.min(full, AKMAX); t.style.setProperty('--akh', h + 'px'); t.style.overflowY = full > AKMAX ? 'auto' : 'hidden'; t.classList.toggle('ak-multi', h > 52); };
+  const tick = () => {
+    const vv = window.visualViewport, kb = vv && innerWidth <= 900 ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0;
+    if (kb !== lk) { lk = kb; R.style.setProperty('--akkb', kb + 'px'); R.classList.toggle('ak-kb', kb > 80); }
+    if (innerWidth > 900) { const col = (typeof SP !== 'undefined' && SP.tab === 'ask' && document.querySelector('.ak-bar')) || document.getElementById('sp-view');
+      if (col) { const r = col.getBoundingClientRect(), dr = document.querySelector('.ak-drawer.in'), drl = dr ? dr.getBoundingClientRect().left - 16 : Infinity;
+        const cw = Math.max(0, Math.min(r.right, drl) - r.left), k = Math.round(r.left) + ',' + Math.round(cw);   // a details drawer on the right: the bar keeps to the space beside it
+        if (k !== lc && cw > 0) { lc = k; R.style.setProperty('--akcol-l', Math.round(r.left) + 'px'); R.style.setProperty('--akcol-w', Math.round(cw) + 'px'); } } }
+    const b = bar(), h = b ? Math.ceil(b.getBoundingClientRect().height) : 0;
+    if (h !== lh) { lh = h; R.style.setProperty('--akdock', h + 'px'); }
+  };
+  window.akPinTick = tick;
+  document.addEventListener('input', e => { const t = e.target; if (t && (t.id === 'ak-in' || t.id === 'ak-gin')) { grow(t); tick(); } });
+  // Enter sends. It runs after the slash menu and live results (they call preventDefault when they use the key).
+  document.addEventListener('keydown', e => { const t = e.target; if (!t || (t.id !== 'ak-in' && t.id !== 'ak-gin') || e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
+    e.preventDefault(); const f = t.form || t.closest('form'); if (!f) return; if (!t.value.trim()) { t.focus(); return; }
+    if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+  // after a send or a redraw the box is empty again: back to one line
+  const reset = () => setTimeout(() => { ['ak-in', 'ak-gin'].forEach(id => grow(document.getElementById(id))); tick(); }, 0);
+  document.addEventListener('submit', reset); addEventListener('hashchange', reset);
+  if (window.visualViewport) { visualViewport.addEventListener('resize', tick); visualViewport.addEventListener('scroll', tick); }
+  addEventListener('resize', tick);
+  setInterval(() => { tick(); ['ak-in', 'ak-gin'].forEach(id => { const t = document.getElementById(id); if (t && t.value && !t.style.getPropertyValue('--akh')) grow(t); }); }, 400);
+  document.addEventListener('focusin', e => { if (e.target && (e.target.id === 'ak-in' || e.target.id === 'ak-gin')) { grow(e.target); tick(); } });
+})();
+
 // Pass 422: an empty send (Messages composer, the bottom Ask bar) puts the cursor in the box instead of doing nothing
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#composer .enter-btn,#ak-gbar button[type=submit],#ak-gbar .ak-gsend,#sp-cmd .sp-send,#ak-form .ak-send'); if (!b) return;
   const f = b.closest('form'), i = f && f.querySelector('textarea,input[type=text],input:not([type])'); if (!i || i.value.trim()) return;
@@ -17250,11 +17285,11 @@ function akSlashPaint() {
   const i = document.getElementById('ak-in'); if (!i) return; let ul = document.getElementById('ak-slash');
   const q = /^\/([a-z]*)$/i.exec(i.value.trim()), prev = AKS.list.join();
   AKS.list = q ? Object.keys(AK_SEC).filter(k => k.indexOf(q[1].toLowerCase()) === 0) : [];
-  if (!AKS.list.length) { if (ul) ul.remove(); i.setAttribute('aria-expanded', 'false'); i.removeAttribute('aria-activedescendant'); return; }
+  if (!AKS.list.length) { if (ul) ul.remove(); i.removeAttribute('aria-activedescendant'); return; }
   if (prev !== AKS.list.join()) AKS.act = 0; AKS.act = Math.max(0, Math.min(AKS.act, AKS.list.length - 1));
   if (!ul) { ul = document.createElement('ul'); ul.id = 'ak-slash'; ul.className = 'ak-slash'; ul.setAttribute('role', 'listbox'); ul.setAttribute('aria-label', 'Sections'); i.closest('form').appendChild(ul); }
   ul.innerHTML = AKS.list.map((k, n) => `<li role="option" id="ak-sl-${k}" aria-selected="${n === AKS.act}" data-aksec="${k}"><b>/${k}</b><span>${esc(AK_SEC[k][2].replace(/…$/, ''))}</span></li>`).join('');
-  i.setAttribute('aria-expanded', 'true'); i.setAttribute('aria-activedescendant', 'ak-sl-' + AKS.list[AKS.act]);
+  i.setAttribute('aria-activedescendant', 'ak-sl-' + AKS.list[AKS.act]);
 }
 function akSecSet(d, rest) {
   if (!AK_SEC[d]) return; AKS.list = [];
@@ -17366,7 +17401,7 @@ function spAskView() {
     ${AK.turns.length ? `<ol class="ak-chat" id="ak-latest" aria-live="polite">${AK.turns.slice(-2).map((t, n, A) => `<li class="ak-${t.role}${t.id && t.id !== AK.anim ? ' ak-fresh' : ''}"><span class="sr">${t.role === 'user' ? 'You' : 'Ask Caravan AI'}: </span>${t.role === 'ai' ? (t.research ? akrHtml(t.research) : akDeco(t)) : esc(t.text)}${t.steps && t.steps.length && n === A.length - 1 ? `<ul class="ak-steps">${t.steps.map(x => `<li>${akLink(esc(x))}</li>`).join('')}</ul>` : ''}${t.retry && n === A.length - 1 && AK.lastQ ? '<div class="ak-opts"><button type="button" class="af-opt" data-akretry>Try again</button></div>' : ''}${t.ask && t.ask.length && n === A.length - 1 ? `<div class="ak-opts">${t.ask.map(q => `<button type="button" class="af-opt" data-akaq="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}</li>`).join('')}</ol>` : ''}
     ${qs ? `<div class="ak-qs">${qs}</div>` : ''}
     ${akPendHtml()}
-    <form class="ak-form" id="ak-form">${akQuick()}${AK.focus ? `<p class="ak-focus">Asking about: <b>${esc(akName(AK.focus.d, AK.focus.x))}</b> <button type="button" class="sp-link" data-akfx aria-label="Stop asking about this">×</button></p>` : ''}${AK.sec && AK_SEC[AK.sec] ? `<p class="ak-secp"><span>/${AK.sec}</span><button type="button" class="ak-secx" data-aksecx aria-label="Leave ${esc(AK_SEC[AK.sec][0])}, search everything">×</button></p>` : ''}<label class="sr" for="ak-in">Ask Caravan AI</label><input id="ak-in" type="text" maxlength="300" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="ak-slash" aria-expanded="false" placeholder="${AK.focus ? 'Ask anything about it…' : AK.sec && AK_SEC[AK.sec] ? AK_SEC[AK.sec][2] : akHasAny() ? (AK.res && !AK.hide ? akNudge() : 'Ask about a result…') : 'Ask anything, or type / for a section'}"><button type="submit" class="sp-cta ak-send enter-btn${AK.busy ? ' ak-sending' : ''}" aria-label="${AK.busy ? 'Sending' : 'Enter: send your question'}"${AK.busy ? ' aria-busy="true" aria-disabled="true"' : ''}>${AK.busy ? '<span class="ak-dots" aria-hidden="true"><i></i><i></i><i></i></span>' : '<span class="enter-l">Enter</span><span class="enter-k" aria-hidden="true">↵</span>'}</button><p class="ak-hint" aria-hidden="true">${esc(akHint())}</p></form>
+    <form class="ak-form" id="ak-form">${akQuick()}${AK.focus ? `<p class="ak-focus">Asking about: <b>${esc(akName(AK.focus.d, AK.focus.x))}</b> <button type="button" class="sp-link" data-akfx aria-label="Stop asking about this">×</button></p>` : ''}${AK.sec && AK_SEC[AK.sec] ? `<p class="ak-secp"><span>/${AK.sec}</span><button type="button" class="ak-secx" data-aksecx aria-label="Leave ${esc(AK_SEC[AK.sec][0])}, search everything">×</button></p>` : ''}<label class="sr" for="ak-in">Ask Caravan AI</label><textarea id="ak-in" rows="1" maxlength="1000" autocomplete="off" enterkeyhint="send" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="ak-slash" aria-describedby="ak-kbd" placeholder="${AK.focus ? 'Ask anything about it…' : AK.sec && AK_SEC[AK.sec] ? AK_SEC[AK.sec][2] : akHasAny() ? (AK.res && !AK.hide ? akNudge() : 'Ask about a result…') : 'Ask anything, or type / for a section'}"></textarea><span class="sr" id="ak-kbd">Enter sends. Shift+Enter adds a new line.</span><button type="submit" class="sp-cta ak-send enter-btn${AK.busy ? ' ak-sending' : ''}" aria-label="${AK.busy ? 'Sending' : 'Enter: send your question'}"${AK.busy ? ' aria-busy="true" aria-disabled="true"' : ''}>${AK.busy ? '<span class="ak-dots" aria-hidden="true"><i></i><i></i><i></i></span>' : '<span class="enter-l">Enter</span><span class="enter-k" aria-hidden="true">↵</span>'}</button><p class="ak-hint" aria-hidden="true">${esc(akHint())}</p></form>
     ${AK.turns.length ? '<p class="ak-prefs ak-new"><button type="button" class="sp-link" data-akreset>New chat</button></p>' : ''}
     <div id="ak-live" class="aklv" aria-live="polite" hidden></div><div class="ak-feed${AK.res && !AK.hide && AK.rid !== AK.ranim ? ' ak-fresh' : ''}">${AK.busy ? '<div class="ak-grid ak-skel" aria-hidden="true"><div></div><div></div><div></div></div>' : akFeedHtml()}</div>${akInspHtml()}</div></div></div>`;   // Pass 387: Ask scrolls in its own .sp-scroll (main is overflow:hidden)
 }
@@ -27280,7 +27315,7 @@ function spShell() {
   <header class="sp-top"><a class="sp-word" href="#home" aria-label="Caravan, home">${SP_MARK}Caravan</a>
     <nav class="sp-dock" aria-label="Sections"><span class="sp-ind" aria-hidden="true"></span><a href="#ask" class="sp-dock-ask" aria-label="Ask Caravan AI"${SP.tab === 'ask' ? ' aria-current="page"' : ''}>${gIc('ask')}<span class="sp-l-long">Ask</span><span class="sp-l-short">Ask</span></a>${SP_TABS.map(t => `<a href="#${t[1]}" class="sp-tab-${t[0]}" data-sptab="${t[0]}" aria-label="${esc(t[2])}"${SP.tab === t[0] ? ' aria-current="page"' : ''}>${gIc(t[0])}<span class="sp-l-long">${t[2]}</span><span class="sp-l-short">${t[3]}</span></a>`).join('')}</nav>
     <div class="sp-acts">${SP.menu ? `<div class="sp-menu" role="menu"><button type="button" class="sp-menu-x" data-spmenux aria-label="Close menu">${spSvg('x', 16)}</button><p><b>${esc(nm)}</b><span>${esc(S.account && S.account.email || '')}</span></p><p class="sp-menu-h">Settings</p>${(() => { const sm = pfSums(); return [['passport', 'Passport', 'id-card'], ['profile', 'Profile', 'user'], ['contacts', 'Settings', 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4']].map(x => `<a role="menuitem" class="sp-menu-a sp-menu-set" href="#settings/${PF_SLUG[x[0]]}" data-pfdest="${x[0]}">${spSvg(x[2], 18)}<span class="sp-menu-st"><b>${esc(x[1])}</b><small>${esc(sm[x[0]])}</small></span></a>`).join(''); })()}<button type="button" role="menuitem" class="sp-menu-a" data-empopen>For employers</button><a role="menuitem" class="sp-menu-a" href="#messages">Messages${typeof unread === 'function' && unread() ? ` <span class="sp-badge-in num">${unread()}</span>` : ''}</a>${instItem()}<button type="button" role="menuitem" data-logout>Log out</button></div>` : ''}</div></header>
-  <main class="sp-main has-dock${S.msgOpen ? ' dock-open' : ''}" id="main"><div id="sp-view">${spView()}</div>${msgDock()}</main><form class="ak-gbar" id="ak-gbar" aria-label="Ask Caravan AI"><label class="sr" for="ak-gin">Ask Caravan AI</label><input id="ak-gin" type="text" maxlength="300" autocomplete="off" placeholder="Ask Caravan AI, or type /"><button type="submit" class="ak-gsend" aria-label="Enter: ask Caravan AI"><span>Enter</span><span aria-hidden="true">↵</span></button></form>
+  <main class="sp-main has-dock${S.msgOpen ? ' dock-open' : ''}" id="main"><div id="sp-view">${spView()}</div>${msgDock()}</main><form class="ak-gbar" id="ak-gbar" aria-label="Ask Caravan AI"><label class="sr" for="ak-gin">Ask Caravan AI</label><textarea id="ak-gin" rows="1" maxlength="1000" autocomplete="off" enterkeyhint="send" aria-describedby="ak-gkbd" placeholder="Ask Caravan AI, or type /"></textarea><span class="sr" id="ak-gkbd">Enter sends. Shift+Enter adds a new line.</span><button type="submit" class="ak-gsend" aria-label="Enter: ask Caravan AI"><span>Enter</span><span aria-hidden="true">↵</span></button></form>
   <div id="sp-ans" class="sp-ans" role="region" aria-live="polite" aria-label="Caravan AI" hidden></div>
   <form class="sp-cmd" id="sp-cmd" role="search" autocomplete="off"><span class="sp-cmd-ic">${spSvg(SPI.spark, 18)}</span><label class="sr" for="sp-q">Ask Caravan AI</label>
     <input id="sp-q" maxlength="300" placeholder="Ask Caravan AI" enterkeyhint="go"><button type="submit" class="sp-send" aria-label="Go">${spSvg(SPI.send, 18)}</button><button type="button" class="sp-askx" data-askx aria-label="Close Ask Caravan">${spSvg(SPI.x, 16)}</button></form>

@@ -1,0 +1,107 @@
+/* Pass 428 (Dec 13, 2026): the Ask bar is pinned to the bottom of the screen on every page, phone and desktop.
+   Sorts after ~system.css and shares its layer, so it wins over every older unlayered !important without :not chains.
+   Variables come from akPin() in src.html: --akdock (bar height), --akkb (keyboard height), --akcol-l/-w (desktop column).
+   Two bars, never both: #ak-form on the Ask page, #ak-gbar on every other page (it hands the message to Ask). */
+@layer cv-system {
+  :root { --akpin-gap: 16px; --akpin-max: 760px; }
+
+  /* ---------- shared: the box is a textarea that grows upward, then scrolls ---------- */
+  :is(#ak-in, #ak-gin) {
+    display: block !important; flex: 1 1 0 !important; min-width: 0 !important; width: auto !important;
+    box-sizing: border-box !important; min-height: 44px !important; height: var(--akh, 44px) !important; max-height: 168px !important;
+    margin: 0 !important; padding: 11px 14px !important; resize: none !important; overflow-y: hidden;
+    font: inherit !important; font-size: 15px !important; line-height: 20px !important; letter-spacing: 0 !important;
+    color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; caret-color: #93C5FD;
+    background: #0D162B !important; background-image: none !important;
+    border: 1px solid rgba(255,255,255,.12) !important; border-radius: 14px !important; box-shadow: none !important;
+    outline: none !important; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.22) transparent;
+    transition: border-color var(--sys-base) ease-out, box-shadow var(--sys-base) ease-out !important;
+  }
+  /* a long hint stays on one line (a wrapped placeholder made the empty box two lines tall at 320px) */
+  :is(#ak-in, #ak-gin)::placeholder { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  :is(#ak-in, #ak-gin):hover { border-color: rgba(255,255,255,.16) !important; }
+  :is(#ak-in, #ak-gin):focus, :is(#ak-in, #ak-gin):focus-visible {
+    border-color: rgba(255,255,255,.22) !important; box-shadow: 0 0 0 2px rgba(59,130,246,.5) !important; outline: none !important;
+  }
+  /* send buttons stay on the last line while the box grows */
+  html.sp-on #ak-form, html.sp-on #ak-gbar { align-items: flex-end !important; }
+  html.sp-on #ak-form :is(.ak-send, .enter-btn), html.sp-on #ak-gbar .ak-gsend { align-self: flex-end !important; min-height: 44px !important; flex: none !important; }
+
+  /* the bottom bar on other pages: same look as the Ask composer */
+  html.sp-on #ak-gbar .ak-gsend {
+    display: inline-flex !important; align-items: center !important; gap: 6px !important; padding: 0 16px !important;
+    border-radius: 999px !important; background: #1B325E !important; background-image: none !important;
+    border: 1px solid rgba(255,255,255,.16) !important; color: #FFFFFF !important; font-weight: 600 !important; font-size: 14px !important;
+  }
+  html.sp-on #ak-gbar .ak-gsend:hover { background: #1A2E56 !important; border-color: rgba(255,255,255,.22) !important; }
+  html.sp-on #ak-gbar .ak-gsend:focus-visible { outline: 2px solid #93C5FD !important; outline-offset: 2px !important; }
+
+  /* nothing pinned and invisible may take keyboard focus (the old command bar is kept for its shortcut only) */
+  html.sp-askmin #sp-cmd { visibility: hidden !important; }
+
+  /* ---------- the pinned bar itself ---------- */
+  html.sp-on.sp-ask body #ak-form.ak-form,
+  html.sp-on:not(.sp-ask) body .sp #ak-gbar.ak-gbar {
+    position: fixed !important; top: auto !important; transform: none !important; z-index: 60 !important;
+    display: flex !important; flex-wrap: wrap !important; gap: 8px !important; row-gap: 8px !important;
+    margin: 0 !important; box-sizing: border-box !important;
+    background: #0F1B33 !important; background-image: none !important;
+    border: 1px solid rgba(255,255,255,.12) !important; border-radius: 24px !important;
+    box-shadow: 0 16px 40px -16px rgba(0,0,0,.75) !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    transition: bottom 120ms ease-out !important;
+  }
+
+  /* no fade band behind the bar (an older layer drew a fixed gradient there; Navy has no gradients) */
+  html.sp-on #ak-form::before, html.sp-on #ak-form::after, html.sp-on #ak-gbar::before, html.sp-on #ak-gbar::after { content: none !important; display: none !important; }
+
+  /* phones: 8px from the edges, above the home indicator, and above the on-screen keyboard while it is up */
+  @media (max-width: 900px) {
+    html.sp-on.sp-ask body #ak-form.ak-form,
+    html.sp-on:not(.sp-ask) body .sp #ak-gbar.ak-gbar {
+      left: 8px !important; right: 8px !important; width: auto !important; max-width: none !important;
+      bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+      padding: 8px !important; border-radius: 22px !important;
+    }
+    html.ak-kb.sp-on.sp-ask body #ak-form.ak-form,
+    html.ak-kb.sp-on:not(.sp-ask) body .sp #ak-gbar.ak-gbar { bottom: calc(var(--akkb, 0px) + 8px) !important; }
+    /* 16px text so iOS never zooms the page when the box is tapped */
+    :is(#ak-in, #ak-gin) { font-size: 16px !important; line-height: 22px !important; padding: 10px 14px !important; }
+    /* while typing on a phone the suggestion chips step aside so the page keeps its height */
+    html.ak-kb #ak-form .ak-quick { display: none !important; }
+  }
+
+  /* desktop: centred under the content column (it follows the side menu), 16px off the bottom edge */
+  @media (min-width: 901px) {
+    html.sp-on.sp-ask body #ak-form.ak-form,
+    html.sp-on:not(.sp-ask) body .sp #ak-gbar.ak-gbar {
+      --akw: min(var(--akpin-max), calc(var(--akcol-w, 100vw) - 48px));
+      width: var(--akw) !important; max-width: none !important; right: auto !important;
+      left: calc(var(--akcol-l, 0px) + (var(--akcol-w, 100vw) - var(--akw)) / 2) !important;
+      bottom: calc(var(--akpin-gap) + env(safe-area-inset-bottom)) !important;
+      padding: 10px !important;
+    }
+    /* the dock's lone "Ask" button is replaced by the real box */
+    html.sp-on:not(.sp-ask) body .sp .sp-dock { display: none !important; }
+  }
+
+  /* ---------- room at the end of every scrolling page, so the last card stops above the bar ---------- */
+  html.sp-on body :is(.sp-scroll, .sp-scroll.ak-sc) {
+    padding-bottom: calc(var(--akdock, 0px) + 32px + env(safe-area-inset-bottom)) !important;
+    scroll-padding-bottom: calc(var(--akdock, 0px) + 32px) !important;
+  }
+
+  /* the scroller runs to the bottom edge and keeps the room itself; the old dock clearances on its parents
+     (main 96 + #sp-view 76 + .sp-view 96 on phones) stacked into a blank band above the bar */
+  html.sp-on body .sp :is(#main.sp-main, #sp-view, #sp-view > .sp-view):has(.sp-scroll) { padding-bottom: 0 !important; }
+
+  /* ---------- one composer at a time ----------
+     A Messages conversation has its own message box at the bottom; the Ask bar steps aside while one is open,
+     and while the Messages drawer or a full-screen sheet is in front. Overlays (z 9300+) always sit above the bar. */
+  html.sp-on body .sp:has(.sp-inbox.in-thread) #ak-gbar,
+  html.sp-on body .sp:has(.sp-main.dock-open) #ak-gbar,
+  html.sp-on body .sp:has(.sp-main.dock-open) #ak-form { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    html.sp-on #ak-form, html.sp-on #ak-gbar, :is(#ak-in, #ak-gin) { transition: none !important; }
+  }
+}

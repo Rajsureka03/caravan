@@ -36,10 +36,20 @@ the text.
 
 ## 4. Layout
 
-- Phones (≤ 900px): the Ask composer and the bottom Ask bar are docked, solid `#0F1B33`, 8px from the edges; their
-  suggestion chips live inside the dock. `--akdock` (set in `src.html`) reserves the dock height at the end of the page.
-- Desktop (≥ 901px): the composer sits in the page flow under the answer; the side menu and details drawer float with
-  rounded corners. Nothing overlaps (checked by `caudit.py` → `overlap=0`).
+- The Ask bar is pinned to the bottom of the screen on every signed-in page, phone and desktop (Pass 428). Two bars,
+  never both: `#ak-form` on Ask, `#ak-gbar` everywhere else (it hands the message to Ask). Solid `#0F1B33`, 1px edge
+  `rgba(255,255,255,.12)`, 24px radius (22px phones), no fade band behind it. Styles: `redesign/~zpinned-ask.css`.
+- Phones (≤ 900px): 8px from the sides, 8px + safe-area inset from the bottom; with the on-screen keyboard up it rides
+  on top of it (`--akkb` from visualViewport) and the suggestion chips step aside.
+- Desktop (≥ 901px): max 760px wide, centred under the content column (`--akcol-l/-w`; follows the side menu and stops
+  beside an open details drawer), 16px from the bottom. The dock's lone "Ask" button is gone: the box itself is there.
+- The box is a textarea: one line, grows upward to 6 lines (168px), then scrolls. Enter sends, Shift+Enter adds a line
+  (said to screen readers via `aria-describedby`). 16px text on phones (no iOS zoom).
+- Room at the end of every page: scrollers get `--akdock` + 32px bottom padding (`--akdock` = the bar's live height), so
+  the last card always stops above the bar. Parents of a scroller add no clearance of their own.
+- One composer at a time: the bar steps aside in an open Messages conversation and while the Messages drawer is open.
+- Desktop side menu and details drawer float with rounded corners. Nothing overlaps after scrolling to the end
+  (checked by `tests/ui/audit.py` → `overlap=0`, `occluded` absent).
 - Overlays (notifications z 9300, requests 9310, event sheet 9450, toast 9600) always sit above docks.
 - Events on phones open a bottom sheet (bullets + pinned Join/Leave, Share, Message host), max 85dvh, never wider than
   the screen.
@@ -54,3 +64,5 @@ off. Empty sends focus the box instead of doing nothing. Every filter pill shows
 `~/t/caudit.py <phone|desk> <a|b|c|d>` (24 surfaces) with `SCROLL=1` for the scrolled state: light, palette, contrast,
 square, overlap, target, font-size scale, clipped text, horizontal scroll. Plus `disc.py` (signed-out routes),
 `tov.py` (overlap), `t422k.py` (dead clicks). Exit gate: every count 0 on phone 390 and desktop 1440.
+In the repo (Pass 428): `tests/ui/audit.py` (16 surfaces, same detectors plus cut descenders, text left under the
+pinned bar and a missing bar) and `tests/ui/t428.py` (the pinned bar's behaviour). See `tests/ui/README.md`.
