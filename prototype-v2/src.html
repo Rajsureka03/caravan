@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#080E1E">
 <script id="wl-js">/*__CULTURE__*/</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -23,7 +23,7 @@
 (function(){var K='caravan2.theme',m=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
 function dev(){return 'dark'}   /* Nov 29, 2026 (Raj): dark is the default for everyone; Light stays available in Profile › Appearance */function pref(){try{var v=JSON.parse(localStorage.getItem(K));return v==='light'||v==='dark'?v:dev()}catch(e){return dev()}}
 function apply(){var p=pref(),d=p==='dark';document.documentElement.setAttribute('data-theme',d?'dark':'light');
-var t=document.querySelector('meta[name=theme-color]');if(t)t.setAttribute('content',d?'#142A66':'#1F3D8C')}
+var t=document.querySelector('meta[name=theme-color]');if(t)t.setAttribute('content','#080E1E')}
 apply();if(m&&m.addEventListener)m.addEventListener('change',apply);
 window.caravanTheme={get:pref,set:function(v){try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}apply()}};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-themeset]');if(!b)return;var v=b.getAttribute('data-themeset');window.caravanTheme.set(v);
@@ -1535,7 +1535,7 @@ button,a,input,select,textarea,label{touch-action:manipulation}
   .feedside .feedcats,.feedside .curbtn,.feedside>.stampbtn{display:none!important}
   .seg.feedtabs{order:1;flex:1 1 100%;display:flex;justify-content:center;gap:22px;background:transparent;border:0;box-shadow:none;padding:0;min-height:0}
   .seg.feedtabs button{flex:none;background:transparent!important;color:var(--mute)!important;font-size:var(--fs-h3) !important;font-weight:var(--fw-h3);padding:6px 2px!important;min-height:36px;border-radius:0;box-shadow:none!important;line-height:var(--lh-h3) !important}
-  .seg.feedtabs button[aria-selected=true]{color:var(--ink)!important;box-shadow:inset 0 -3px 0 var(--red)!important}
+  .seg.feedtabs button[aria-selected=true]{color:var(--ink)!important;box-shadow:inset 0 0 0 transparent!important}
   .seg.feedtabs [data-ftab=saved]:not([aria-selected=true]),.seg.feedtabs [data-ftab=tagged]:not([aria-selected=true]),.seg.feedtabs [data-ftab=mine]:not([aria-selected=true]){display:none}
   .reels{height:calc(100dvh - 62px - 64px - 92px - 44px - 30px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:380px}
   main.app.pg-feed{padding-top:10px;gap:8px}
@@ -5458,7 +5458,7 @@ function mdwEmpty(names) {
   const sub = ppl ? 'Everyone here, online first. Tap a person to start a chat.' : real ? 'Open a chat below, or say hi to someone who’s online now.' : 'Say hi to someone from home or your campus. Messages translate into their language automatically.';
   const go = !ppl && !real ? `<button type="button" class="sp-cta mdw-go" data-mtab="online">Find someone to message</button>` : '';
   return `<aside class="mpanel mdw-empty mdw-pick" aria-label="${ppl ? 'People' : 'Conversations'}">${x}<div class="mdw-pick-h"><span class="mdw-empty-ic" aria-hidden="true"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg></span>
-    <div><h3>${h}</h3><p>${sub}</p>${go}</div></div>
+    <div><h2>${h}</h2><p>${sub}</p>${go}</div></div>
     <div class="mdw-pick-tools"><label class="msearch"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span class="sr">Search messages</span><input type="search" data-msgq value="${esc(S.msgQ || '')}" placeholder="Search by name, country or language" autocomplete="off"></label>
       <div class="seg mtabs" role="tablist" aria-label="Messages view">${[['all', 'Chats'], ['online', 'People']].map(t => `<button type="button" role="tab" data-mtab="${t[0]}" aria-selected="${P.tab === t[0]}">${t[1]}</button>`).join('')}</div></div>
     <div class="mscroll mdw-picklist">${P.html}</div></aside>`;
@@ -28120,70 +28120,6 @@ if (SITE()) {   // the site: a saved session signs the member in on this device;
 })();
 </script>
 <!-- MO:END -->
-<!-- AMB:START Ambient glass (Nov 23, 2026). Remove this block and redesign/97-ambient.css to take the layer out. -->
-<script id="amb-js">
-(() => {
-  const H = document.documentElement, RMQ = matchMedia('(prefers-reduced-motion: reduce)'), FINE = matchMedia('(hover: hover) and (pointer: fine)');
-  const on = () => H.classList.contains('fx-ambient');
-  // background layer, created once so it carries across pages
-  const amb = document.createElement('div'); amb.id = 'amb'; amb.setAttribute('aria-hidden', 'true');
-  const dots = n => Array.from({ length: n }, (_, i) => `<i style="left:${(i * 37 + 11) % 100}%;top:${(i * 53 + 7) % 100}%"></i>`).join('');
-  amb.innerHTML = `<div class="o o1"></div><div class="o o2"></div><div class="o o3"></div><div class="px far">${dots(14)}</div><div class="px near">${dots(7)}</div>`;
-  const mount = () => { if (!amb.isConnected) document.body.insertBefore(amb, document.body.firstChild); };
-  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
-  // each page has its own light: the orbs shift colour as you move between pages
-  const TINT = { home: ['#4A6CF0', '#D7262E', '#F6C342'], feed: ['#D7262E', '#7C5CF0', '#F6C342'], events: ['#D7262E', '#F6C342', '#4A6CF0'], people: ['#4A6CF0', '#7C5CF0', '#F28C5B'],
-    jobs: ['#2F7DE1', '#4A6CF0', '#F6C342'], market: ['#F6C342', '#D7262E', '#4A6CF0'], profile: ['#4A6CF0', '#F6C342', '#D7262E'], explore: ['#4A6CF0', '#D7262E', '#F6C342'], team: ['#4A6CF0', '#D7262E', '#F6C342'] };
-  const tint = page => { const t = TINT[page] || TINT.home; amb.style.setProperty('--amb-a', t[0]); amb.style.setProperty('--amb-b', t[1]); amb.style.setProperty('--amb-c', t[2]); };
-  // parallax: dots and orbs move gently with scroll and (on computers) with the cursor
-  let sy = 0, mx = 0, my = 0, raf = 0;
-  const far = () => amb.querySelector('.far'), near = () => amb.querySelector('.near');
-  const paint = () => { raf = 0; if (RMQ.matches || !on()) return; const f = far(), n = near(); if (!f) return;
-    f.style.transform = `translate3d(${mx * -8}px,${-sy * .04 + my * -6}px,0)`; n.style.transform = `translate3d(${mx * -18}px,${-sy * .09 + my * -14}px,0)`; };
-  const req = () => { if (!raf) raf = requestAnimationFrame(paint); };
-  addEventListener('scroll', () => { sy = scrollY; req(); }, { passive: true });
-  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; req(); }, { passive: true });
-  // orbs pause when the tab is hidden or after a minute without input (saves battery)
-  let idle = 0; const wake = () => { H.classList.remove('amb-idle'); clearTimeout(idle); idle = setTimeout(() => H.classList.add('amb-idle'), 60000); };
-  ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart'].forEach(ev => addEventListener(ev, wake, { passive: true })); wake();
-  document.addEventListener('visibilitychange', () => { if (document.hidden) H.classList.add('amb-idle'); else wake(); });
-
-  // glass: the outermost paper-coloured container of each card becomes glass; nested ones get a light tint
-  const SKIP = '.book,.leaf,.dc-c,.dcard,.postcard,.stampfx,.pg,.stamp,.cstamp,.fpass,.mkpass,.tier-chip,.tag,.badge,.chip,.btn,.seg,.rd-toggle,.avatar,.pav,.mdock,.mrail2,.reel,.rl-media,.date,.app-head,.bnav,.toast,.evm,.bellp,.fx-panel,.fx-pop,.cbd,svg,input,select,textarea,button,a,img,video,iframe';
-  const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
-  const paperish = c => { const [r, g, b, a = 1] = rgb(c); if (a < .9) return false; const dark = H.dataset.theme === 'dark';
-    return dark ? (r >= 18 && r <= 34 && g >= 26 && g <= 42 && b >= 44 && b <= 70) : (r >= 236 && g >= 240 && b >= 244); };
-  const glassify = () => {
-    if (!on()) return; const roots = [document.getElementById('main'), document.querySelector('.evd:not(.cbd)')].filter(Boolean);
-    for (const root of roots) for (const el of root.querySelectorAll('section,article,li,div,aside,form,details')) {
-      if (el.dataset.amb) continue; el.dataset.amb = '1';
-      if (el.matches(SKIP) || el.closest('.book,.dcard,.postcard,.reel,.mdock,.fpass')) continue;
-      const r = el.getBoundingClientRect(); if (r.width < 150 || r.height < 56) continue;
-      const s = getComputedStyle(el); if (!paperish(s.backgroundColor)) continue;
-      el.classList.add(el.parentElement && el.parentElement.closest('.amb-glass') ? 'amb-glass-in' : 'amb-glass');
-    }
-  };
-  // cursor glow + one-time shimmer on hover
-  document.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || !on() || RMQ.matches) return; const c = e.target.closest && e.target.closest('.amb-glass'); document.querySelectorAll('.amb-hot').forEach(x => { if (x !== c) x.classList.remove('amb-hot'); });
-    if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--amb-mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--amb-my', (e.clientY - r.top) + 'px');
-    if (!c.classList.contains('amb-hot')) { c.classList.add('amb-hot'); if (!c.querySelector(':scope > .amb-shim')) { const sh = document.createElement('span'); sh.className = 'amb-shim'; sh.setAttribute('aria-hidden', 'true'); c.appendChild(sh); setTimeout(() => sh.remove(), 1000); } } }, { passive: true });
-  // a ripple from red buttons when pressed
-  document.addEventListener('pointerdown', e => { if (!on() || RMQ.matches) return; const b = e.target.closest && e.target.closest('.btn:not(.ghost)'); if (!b) return;
-    const d = document.createElement('span'); d.className = 'amb-rip'; d.style.left = e.clientX + 'px'; d.style.top = e.clientY + 'px'; document.body.appendChild(d);
-    d.animate([{ transform: 'scale(1)', opacity: .9 }, { transform: 'scale(9)', opacity: 0 }], { duration: 600, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = () => d.remove(); }, { passive: true });
-
-  let lastPage = null, q = false;
-  const check = () => { q = false; mount(); const m = document.getElementById('main'); const page = m ? ((m.className.match(/\bpg-([\w-]+)/) || [])[1] || 'home') : 'home';
-    if (page !== lastPage) { lastPage = page; tint(page); } glassify(); };
-  const kick = () => { if (!q) { q = true; requestAnimationFrame(check); } };
-  new MutationObserver(kick).observe(document.documentElement, { childList: true, subtree: true });
-  // theme or New look switch changed: re-decide which containers are glass
-  new MutationObserver(() => { document.querySelectorAll('[data-amb]').forEach(x => { delete x.dataset.amb; x.classList.remove('amb-glass', 'amb-glass-in'); }); kick(); })
-    .observe(H, { attributes: true, attributeFilter: ['data-theme'] });
-  let wasOn = on(); new MutationObserver(() => { const n = on(); if (n !== wasOn) { wasOn = n; document.querySelectorAll('[data-amb]').forEach(x => delete x.dataset.amb); kick(); } }).observe(H, { attributes: true, attributeFilter: ['class'] });
-})();
-</script>
-<!-- AMB:END -->
 <!-- AGECHECK (Nov 24, 2026): 18+ age check at signup. Source of truth: this block + redesign/70-agecheck.css. Runs outside the main script and hooks the #acct form. -->
 <script id="fc-js">
 /* Caravan age check (face): 18+ check at signup. In the main build since Nov 24, 2026 (was an experiment Nov 23).

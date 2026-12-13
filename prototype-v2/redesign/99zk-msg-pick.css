@@ -3,7 +3,7 @@ html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-h{display:flex!important;align-i
 html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-h .mdw-empty-ic{flex:none!important;width:30px!important;height:30px!important;border-radius:9px!important;margin:0!important}
 html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-h .mdw-empty-ic svg{width:16px!important;height:16px!important}
 html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-h > div{min-width:0!important}
-html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-h h3{margin:0!important;font-size:var(--fs-body) !important;line-height:var(--lh-body) !important}
+html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-h :is(h2,h3){margin:0!important;font-size:var(--fs-body) !important;line-height:var(--lh-body) !important}
 html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-h p{margin:1px 0 0!important;font-size:var(--fs-meta) !important;line-height:var(--lh-meta) !important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 html.sp-on body #mdock .mdw .mdw-pick > .mdw-x{top:10px!important;right:10px!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
 html.sp-on body #mdock .mdw .mdw-pick > .mdw-x svg{width:14px!important;height:14px!important}

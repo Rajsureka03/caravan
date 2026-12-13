@@ -1046,6 +1046,12 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - Answer card: chip × 36×32 inside its row; How I found these only shows its list when open (rows wrap). .ak-bar opaque.
 - Test: ~/t/tov.py desk|phone "<queries>" (visible-element overlap detector, top + scrolled to bottom).
 
+### Pass 424 (Dec 13, 2026): platform audit loop (took over from the ui-elevation session, Raj's call)
+- New prototype-v2/DESIGN.md = the live Navy system (night-editorial kept as DESIGN-night-editorial-2026-12.md). PRODUCT.md capabilities updated.
+- ~/t/caudit.py: 24 surfaces × phone/desktop, detectors light/palette/contrast/square/overlap/target/fsize/clip/hscroll (+ SCROLL=1). Baseline 33 findings → 0.
+- CSS …z-platform-normalize.css: headings #F4F4F5 (were rgb(24,25,27) on navy), overlays above docks (bell 9300, requests 9310), sheet titles clear the ×, logo + bottom-bar input 44px, Messages thread stacks bubbles above suggestion chips, gbar solid.
+- Work is on branch ui-elevation (Raj: stay there, merge later).
+
 ## UI Standards.
 
 ## UI Standards

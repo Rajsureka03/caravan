@@ -23,11 +23,12 @@ In the live app today (being re-scoped for the pivot):
 - **Sponsored jobs:** visa-sponsoring postings (H-1B filing evidence), simple list, application tracker with reminders.
 - **Marketplace:** buy & sell with move-in/move-out bundles, price-drop alerts, in-app buyer–seller messaging with safety notices. Caravan never collects payment details.
 - **Food & nightlife:** member reviews of restaurants, cafés, bars, clubs, dessert spots and international groceries, plus deals (student-ID discounts, Caravan codes, bar and club deals, 21+).
-- Removed for now: Subleases, the Ask Caravan chatbot, Academics, Threads, Feed, Map.
+- Live now (Dec 2026, prototype-v2 on caravan.rajsureka03.workers.dev): Ask Caravan AI with / sections (Feed, Events, Jobs, Market, Food, People, Connection), Messages, Passport, notifications and connection requests, Post and Sell.
+- Removed for now: Subleases, Academics, Threads, Map.
 - Event coverage today is school-area based; nationwide city coverage is a goal, not a current claim.
 
 ## Brand Commitments
-- Name: Caravan. Visual system in DESIGN.md (design.md): Forest, dark tone by default; no gradients, glows or emoji decoration.
+- Name: Caravan. Visual system: `prototype-v2/DESIGN.md` ("Navy", locked Dec 13, 2026), enforced in `prototype-v2/redesign/~system.css`; no gradients, glows, bounce easing or emoji decoration. The root `design.md` (Forest) describes only the old live site.
 - Mascots are original drawings, not official school marks; do not imply school endorsement.
 - Approved claims: events around about 50 US school areas today; community features limited to verified members; Caravan is an independent project, not endorsed by the universities or organizations it lists.
 - Not approved: "free for students" or any pricing, user counts, partnerships, testimonials.

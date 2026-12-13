@@ -20,7 +20,7 @@ html.sp-on #mdock .mdw-pick{display:flex!important;flex-direction:column;min-hei
 html.sp-on #mdock .mdw-pick-h{display:flex;align-items:center;gap:14px;padding:18px 64px 14px 20px;border-bottom:1px solid var(--chat-line)}
 html.sp-on #mdock .mdw-pick-h .mdw-empty-ic{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:12px!important;background:var(--chat-acc-wash)!important;color:var(--chat-acc)!important}
 html.sp-on #mdock .mdw-pick-h .mdw-empty-ic svg{width:20px;height:20px}
-html.sp-on #mdock .mdw-pick-h h3{margin:0;font-weight:var(--fw-h2) !important;font-size:var(--fs-h2) !important;line-height:var(--lh-h2) !important;font-family:var(--font-sans) !important;letter-spacing:var(--ls-h2);color:var(--chat-head)!important}
+html.sp-on #mdock .mdw-pick-h :is(h2,h3){margin:0;font-weight:var(--fw-h2) !important;font-size:var(--fs-h2) !important;line-height:var(--lh-h2) !important;font-family:var(--font-sans) !important;letter-spacing:var(--ls-h2);color:var(--chat-head)!important}
 html.sp-on #mdock .mdw-pick-h p{margin:2px 0 0;font:var(--chat-text)!important;font-size:var(--fs-body) !important;color:var(--chat-muted)!important;line-height:var(--lh-body) !important}
 html.sp-on #mdock .mdw-picklist{flex:1;min-height:0;overflow:auto;padding:10px 12px 16px!important}
 html.sp-on #mdock .mdw-pick .mdw-x{position:absolute;top:16px;right:16px}

@@ -1,0 +1,80 @@
+/* Caravan system layer (Dec 13, 2026, ui-elevation). Source of truth: prototype-v2/DESIGN.md ("Navy").
+   build.py inlines redesign/*.css in name order and "~" sorts last, so this file comes after every older pass.
+   Every rule sits in @layer cv-system: a layered !important beats any unlayered !important whatever its specificity,
+   so nothing here needs the :not(#_a)... chains. New style work changes tokens here instead of adding another 99zzz file. */
+@layer cv-system {
+  :root {
+    --sys-canvas: #080E1E; --sys-s1: #0F1B33; --sys-s2: #132342; --sys-in: #0D162B;
+    --sys-hover: #1A2E56; --sys-active: #1E3A6E; --sys-primary: #1B325E; --sys-overlay: rgba(12,17,30,.9);
+    --sys-line: rgba(255,255,255,.08); --sys-line-2: rgba(255,255,255,.12); --sys-line-3: rgba(255,255,255,.16); --sys-line-4: rgba(255,255,255,.22);
+    --sys-ink: #F4F4F5; --sys-ink-2: #A1A1AA; --sys-ph: #8B95A8; --sys-link: #93C5FD; --sys-focus: #60A5FA;
+    --sys-ok: #34D399; --sys-warn: #F5B544; --sys-err: #F87171;
+    --sys-r-ctl: 12px; --sys-r-in: 14px; --sys-r-card: 18px; --sys-r-sheet: 24px; --sys-r-pill: 9999px;
+    --sys-ease: cubic-bezier(.22,1,.36,1); --sys-fast: 120ms; --sys-base: 200ms;
+  }
+
+  /* Placeholders: 6.0:1 on inputs (was #64748B, 3.8:1) */
+  input::placeholder, textarea::placeholder {
+    color: var(--sys-ph) !important; -webkit-text-fill-color: var(--sys-ph) !important; opacity: 1 !important;
+  }
+
+  /* No orphaned last words */
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p, li, figcaption, .ak-meta { text-wrap: pretty; }
+
+  /* Ask composer: hairline + focus ring, no coloured glow */
+  #ak-form, .ak-form {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px var(--sys-line-2) !important;
+  }
+  #ak-form:focus-within, .ak-form:focus-within {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px var(--sys-line-4) !important;
+  }
+
+  /* Type ladder: section headings clearly above card titles and body (13/14 body · 15 bar title · 17 card title · 22 section) */
+  .ak h2, .sp-main h2.sec-h, .ak-sec > h2 {
+    font-size: 22px !important; line-height: 1.2 !important; font-weight: 650 !important; letter-spacing: -.015em !important; color: var(--sys-ink) !important;
+  }
+  .ak .ak-card h3, .ak-sec .ak-card h3 {
+    font-size: 17px !important; line-height: 1.3 !important; font-weight: 600 !important; letter-spacing: -.01em !important;
+  }
+
+  /* Sidebar (desktop): current item is a filled row with a full hairline, not a 2px side stripe */
+  .ak-side button.ak-ri[aria-current="true"], .ak-side .ak-side-l > li > button[aria-current="true"], .ak-side-l > li > button[aria-current="true"] {
+    background: var(--sys-active) !important; background-image: none !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px var(--sys-line-4) !important; color: #FFFFFF !important;
+  }
+  .ak-side .ak-side-l > li > button, .ak-side button.ak-ri { background-image: none !important; }
+  .ak-side .ak-side-l > li > button:not([aria-current="true"]) { box-shadow: none !important; }
+  /* Shortcut hints: tinted light ink, readable on any navy step */
+  .ak-side kbd, .ak-ri kbd { color: #C7D7F0 !important; background: rgba(255,255,255,.06) !important; border: 1px solid var(--sys-line-2) !important; border-radius: 6px !important; }
+  /* Sections inside the sidebar panel are grouped by spacing and a hairline, not boxed as cards inside the panel */
+  .ak-side section.ak-card, .ak-side .ak-card {
+    background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important;
+    border-top: 1px solid var(--sys-line) !important; padding-left: 0 !important; padding-right: 0 !important;
+  }
+
+  /* Solid canvas: the Ask view's floating bokeh layer is decoration the system doesn't use */
+  #ak-amb { display: none !important; }
+
+  /* Sidebar rows: icon, label left-aligned and filling the row, shortcut on the right (labels were centred) */
+  .ak-side .ak-ri { justify-content: flex-start !important; text-align: left !important; }
+  .ak-side .ak-ri > span:not(.ak-ri-ic) { flex: 1 1 auto !important; text-align: left !important; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Message avatars sit on the navy ramp (were light grey discs); unread dot is visible */
+  .g-av { background: var(--sys-s2) !important; color: var(--sys-ink) !important; box-shadow: 0 0 0 1px var(--sys-line-2) !important; }
+  .g-dot { background: var(--sys-link) !important; width: 8px !important; height: 8px !important; border-radius: 50% !important; }
+
+  /* Current recent-chat row: its timestamp stays readable on the active fill */
+  .ak-side [aria-current="true"] time, .ak-side-l [aria-current="true"] time { color: #C7D7F0 !important; }
+  /* Distill: route shortcuts (/feed, /events…) repeated on every nav row are noise; ⌘K on "Ask anything" stays */
+  .ak-side .ak-ri:not(.ak-ask) kbd { display: none !important; }
+  /* Segmented tabs: the selected segment is a fill, not a glow */
+  .seg > button, .seg.mtabs > button { box-shadow: none !important; }
+
+  /* One focus ring everywhere */
+  :focus-visible { outline: 2px solid var(--sys-focus) !important; outline-offset: 2px !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  }
+}

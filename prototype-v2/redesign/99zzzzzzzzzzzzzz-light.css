@@ -50,7 +50,7 @@ html.sp-on.sp-light body .sp.sp .sp-srch.sp-srch input[type=search]:not([type=fi
 html.sp-on.sp-light body .sp .fx-tabs button,html.sp-on.sp-light body .sp .fx-filters button,html.sp-on.sp-light body .sp .fx-who b,html.sp-on.sp-light body .sp .fx-cap b,html.sp-on.sp-light body .sp .fx-from,html.sp-on.sp-light body .sp .fx-from span,html.sp-on.sp-light body .sp .fx-cbtn,html.sp-on.sp-light body .sp .fx-follow{color:#18191B!important}
 html.sp-on.sp-light body .sp .fx-filters button{background:#FFFFFF!important;border:1px solid #DEE2E6!important}
 html.sp-on.sp-light body .sp .fx-filters button[aria-pressed="true"],html.sp-on.sp-light body .sp .fx-filters button.on{background:#212529!important;border-color:#212529!important;color:#FFFFFF!important}
-html.sp-on.sp-light body .sp .fx-tabs button[aria-selected="true"],html.sp-on.sp-light body .sp .fx-tabs button.on{color:#18191B!important;box-shadow:inset 0 -2px 0 #212529!important}
+html.sp-on.sp-light body .sp .fx-tabs button[aria-selected="true"],html.sp-on.sp-light body .sp .fx-tabs button.on{color:#18191B!important;box-shadow:inset 0 0 0 transparent!important}
 html.sp-on.sp-light body .sp .fx-tabs button:not([aria-selected="true"]):not(.on){color:#5F676E!important}
 html.sp-on.sp-light body .sp .fx-follow,html.sp-on.sp-light body .sp .fx-cbtn{background:#FFFFFF!important;border:1px solid #DEE2E6!important}
 /* food */
@@ -72,7 +72,7 @@ html.sp-on.sp-light .mdock,html.sp-on.sp-light .mdock.mdw-on,html.sp-on.sp-light
 /* Pass 130: Profile & settings */
 html.sp-on.sp-light body .sp .pf-hero,html.sp-on.sp-light body .sp .pf-tabs,html.sp-on.sp-light body .sp .sheet,html.sp-on.sp-light body .sp form.sheet,html.sp-on.sp-light body .sp section.sheet{background:#FFFFFF!important;border-color:#DEE2E6!important;color:#18191B!important;box-shadow:none!important}
 html.sp-on.sp-light body .sp .pf-tabs button,html.sp-on.sp-light body .sp [id^="pft-"]{background:transparent!important;color:#5F676E!important}
-html.sp-on.sp-light body .sp .pf-tabs button[aria-selected="true"],html.sp-on.sp-light body .sp [id^="pft-"][aria-selected="true"]{color:#18191B!important;box-shadow:inset 0 -2px 0 #212529!important}
+html.sp-on.sp-light body .sp .pf-tabs button[aria-selected="true"],html.sp-on.sp-light body .sp [id^="pft-"][aria-selected="true"]{color:#18191B!important;box-shadow:inset 0 0 0 transparent!important}
 html.sp-on.sp-light body .sp .pf-av-edit,html.sp-on.sp-light body .sp .pf-morebtn{background:#FFFFFF!important;border:1px solid #DEE2E6!important;color:#343A40!important}
 html.sp-on.sp-light body .sp .sp-main a{background-color:transparent}
 /* Pass 130: Messages page */

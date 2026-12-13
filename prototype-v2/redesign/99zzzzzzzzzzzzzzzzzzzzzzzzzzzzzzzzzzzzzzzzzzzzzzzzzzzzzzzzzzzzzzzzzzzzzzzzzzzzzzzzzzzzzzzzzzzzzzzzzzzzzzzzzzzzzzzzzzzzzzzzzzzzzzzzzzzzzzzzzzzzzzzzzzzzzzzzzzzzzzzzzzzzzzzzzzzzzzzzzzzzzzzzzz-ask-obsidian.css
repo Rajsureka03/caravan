@@ -26,7 +26,7 @@ html.sp-on.sp-ask body .sp .ak .ak-brand:not(#_x):not(#_y),html.sp-on.sp-ask bod
 html.sp-on.sp-ask body .sp .ak .ak-ri:not(#_x):not(#_y):not(#_z){color:#E2E8F0 !important;background:transparent !important;transition:background-color 200ms var(--o-spring)}
 html.sp-on.sp-ask body .sp .ak .ak-ri svg:not(#_x):not(#_y){color:#94A3B8}
 @media (hover:hover){html.sp-on.sp-ask body .sp .ak .ak-ri:hover:not(#_x):not(#_y):not(#_z){background:rgba(255,255,255,.06) !important}}
-html.sp-on.sp-ask body .sp .ak :is(.ak-ri,.ak-side-l button)[aria-current="true"]:not(#_x):not(#_y):not(#_z){background:rgba(255,255,255,.08) !important;box-shadow:inset 0 1px 1px rgba(255,255,255,.25),inset 2px 0 0 #7DD3FC !important;color:#F8FAFC !important}
+html.sp-on.sp-ask body .sp .ak :is(.ak-ri,.ak-side-l button)[aria-current="true"]:not(#_x):not(#_y):not(#_z){background:rgba(255,255,255,.08) !important;box-shadow:inset 0 1px 1px rgba(255,255,255,.25),inset 0 0 0 transparent !important;color:#F8FAFC !important}
 html.sp-on.sp-ask body .sp .ak .ak-side-l button:not(#_x):not(#_y){color:#E2E8F0}
 @media (hover:hover){html.sp-on.sp-ask body .sp .ak .ak-side-l button:hover:not(#_x):not(#_y){background:rgba(255,255,255,.06)}}
 html.sp-on.sp-ask body .sp .ak .ak-ri kbd:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-k:not(#_x):not(#_y){background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#94A3B8}
@@ -68,7 +68,7 @@ html.sp-on.sp-ask body .sp .ak .ak-chat .ak-ai:not(#_x):not(#_y):not(#_z){border
 html.sp-on.sp-ask body .sp .ak .ak-sum:not(#_x):not(#_y):not(#_z){border-radius:16px}
 html.sp-on.sp-ask body .sp .ak .ak-cell:not(#_x):not(#_y):not(#_z){border-width:0 1px 0 0 !important;border-right-color:rgba(255,255,255,.06) !important;background-color:transparent !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
 html.sp-on.sp-ask body .sp .ak .ak-cell b:not(#_x):not(#_y){font-family:'JetBrains Mono',ui-monospace,monospace;color:#F8FAFC}
-html.sp-on.sp-ask body .sp .ak .ak-cell.main:not(#_x):not(#_y){box-shadow:inset 0 -2px 0 #7DD3FC}
+html.sp-on.sp-ask body .sp .ak .ak-cell.main:not(#_x):not(#_y){box-shadow:inset 0 0 0 transparent}
 html.sp-on.sp-ask body .sp .ak .ak-cell.warn b:not(#_x):not(#_y){color:#FCD34D}
 html.sp-on.sp-ask body .sp .ak .ak-trace ol:not(#_x):not(#_y){border-left-color:rgba(255,255,255,.1)}
 html.sp-on.sp-ask body .sp .ak .ak-rail .ak-track:not(#_x){background:rgba(255,255,255,.1)}

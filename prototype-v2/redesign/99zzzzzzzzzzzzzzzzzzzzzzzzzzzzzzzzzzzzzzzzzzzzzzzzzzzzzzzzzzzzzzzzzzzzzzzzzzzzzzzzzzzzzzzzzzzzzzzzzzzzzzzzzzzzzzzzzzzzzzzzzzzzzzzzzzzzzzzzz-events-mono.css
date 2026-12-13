@@ -36,7 +36,7 @@ html body :is(.ev3,.evd,.evi-d) :is(.jb3-cta:not(.sec),[data-evdreg],.ev3-qb.pri
 html body :is(.ev3,.evd,.evi-d) :is(.evi-cal,.jb3-cta.sec,.sp-sec):not(#_m):not(#_n):not(#_o){background:#F4F4F5!important;border:1px solid transparent!important;color:var(--evm-ink)!important;min-height:44px}
 
 /* Spotlight (quick-action focus): light gray + ink rule instead of dark slab */
-html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n){background:var(--evm-pill)!important;color:var(--evm-ink)!important;box-shadow:inset 3px 0 0 #111111!important}
+html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n){background:var(--evm-pill)!important;color:var(--evm-ink)!important;box-shadow:inset 0 0 0 transparent!important}
 html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n) :is(h3,dt,small,.jb3-dim,.xr-help,.ev3-help,.mono){color:var(--evm-lab)!important}
 html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n) :is(dd,p,b,span,li,label){color:var(--evm-body)!important}
 html body :not(#_x):not(#_y) .ev3 .ev3-spot:not(#_m):not(#_n) :is(a,.ev3-link,.sp-link){color:var(--evm-ink)!important}
