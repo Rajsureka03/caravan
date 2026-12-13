@@ -1,0 +1,33 @@
+/* Pass 390 (Dec 12, 2026, Raj): sidebar-centric shell. No top bar on Ask (and no icons in it anywhere);
+   live status, activity (messages, notifications, connection requests) and account live in the left sidebar. */
+html.sp-on .sp .sp-acts:not(#_x):not(#_y){display:none !important}
+html.sp-on.sp-ask body .sp .sp-top:not(#_x):not(#_y):not(#_z){display:none !important}
+html.sp-on.sp-ask body .sp .sp-main:not(#_x):not(#_y){padding-top:0 !important;height:100% !important;top:0 !important}
+html.sp-on.sp-ask body .sp .ak .ak-side:not(#_x):not(#_y):not(#_z){top:0 !important;padding-top:calc(12px + env(safe-area-inset-top,0px)) !important}
+html.sp-on.sp-ask body .sp .ak .ak-bar:not(#_x):not(#_y){top:0;padding-top:env(safe-area-inset-top,0px);height:calc(52px + env(safe-area-inset-top,0px))}
+@media (min-width:900px){html.sp-on.sp-ask body .sp .sp-view.ak-view > .ak-sc > .ak.ak-sideon:not(#_x):not(#_y):not(#_z){padding-left:256px;max-width:1240px}
+  html.sp-on.sp-ask body .sp .ak.ak-sideon .ak-form:not(#_x):not(#_y):not(#_z){left:calc(50% + 120px);width:min(952px,calc(100% - 288px))}
+  html.sp-on.sp-ask body .sp .ak .ak-scrim:not(#_x):not(#_y){display:none !important}
+  html.sp-on.sp-ask body .sp .ak.ak-sideon .ak-acts:not(#_x){display:none}}
+html.sp-on.sp-ask body .sp .ak .ak-side-h:not(#_x){padding:0 4px 0 8px}
+html.sp-on.sp-ask body .sp .ak .ak-brand:not(#_x){display:inline-flex;align-items:center;gap:8px;color:#1A1A1A;text-decoration:none;font:700 16px/1 var(--font-sans);letter-spacing:-.02em}
+html.sp-on.sp-ask body .sp .ak .ak-brand svg:not(#_x){width:20px;height:20px}
+/* live card */
+html.sp-on.sp-ask body .sp .ak .ak-card:not(#_x){padding:12px;border:1px solid #E5E5E5;border-radius:8px;background:#FFFFFF}
+html.sp-on.sp-ask body .sp .ak .ak-ch:not(#_x){display:flex;align-items:center;gap:8px;margin:0 0 8px;font:600 13px/1 var(--font-sans);color:#1A1A1A}
+html.sp-on.sp-ask body .sp .ak .ak-dot:not(#_x){width:6px;height:6px;border-radius:50%;background:#1F9D55;box-shadow:0 0 0 3px rgba(31,157,85,.15)}
+html.sp-on.sp-ask body .sp .ak .ak-kv:not(#_x){display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0}
+html.sp-on.sp-ask body .sp .ak .ak-kv dt:not(#_x){font:500 11px/1 var(--font-sans);color:#666666}
+html.sp-on.sp-ask body .sp .ak .ak-kv dd:not(#_x){margin:4px 0 0;font:600 15px/1 var(--font-sans);letter-spacing:-.02em;color:#1A1A1A}
+html.sp-on.sp-ask body .sp .ak .ak-upd:not(#_x){margin:8px 0 0;font:500 11px/1 var(--r-mono,ui-monospace);color:#666666}
+/* activity counts */
+html.sp-on.sp-ask body .sp .ak .ak-ri .ak-cnt:not(#_x){margin-left:auto;min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;border-radius:999px;background:#FFE74C;border:1px solid #1A1A1A;color:#1A1A1A;font:600 11px/1 var(--r-mono,ui-monospace);box-sizing:border-box}
+html.sp-on.sp-ask body .sp .ak .ak-ri span:not(.ak-cnt):not(#_x){flex:1}
+/* account */
+html.sp-on.sp-ask body .sp .ak .ak-acct:not(#_x){padding-top:12px;border-top:1px solid #E5E5E5}
+html.sp-on.sp-ask body .sp .ak .ak-me:not(#_x){display:flex;align-items:center;gap:8px;padding:4px 8px 8px;min-width:0}
+html.sp-on.sp-ask body .sp .ak .ak-av:not(#_x){flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#1A1A1A;color:#FFFFFF;font:600 11px/1 var(--font-sans)}
+html.sp-on.sp-ask body .sp .ak .ak-me b:not(#_x){display:block;font:600 13px/1.2 var(--font-sans)}
+html.sp-on.sp-ask body .sp .ak .ak-me small:not(#_x){display:block;font-size:11px;color:#666666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+html.sp-on.sp-ask body .sp .ak .ak-rg-chats:not(#_x){flex:none;min-height:0}
+html.sp-on.sp-ask body .sp .ak a.ak-ri:not(#_x):not(#_y):not(:hover){background:transparent;box-shadow:none}

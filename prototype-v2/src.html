@@ -7088,8 +7088,8 @@ const JPOST = {
   fb: ['Facebook', 'Post or Story', '#1877F2', '<path d="M14 8h2V4.5h-2.5A3.5 3.5 0 0 0 10 8v2.5H8V14h2v6h3.5v-6h2.2l.5-3.5h-2.7V8.6c0-.4.2-.6.5-.6z"/>', 'https://www.facebook.com/', (u, t) => 'https://www.facebook.com/sharer/sharer.php?u=' + u],
   x: ['X', 'A post', '#16181D', '<path d="M5 4l14 16M19 4L5 20"/>', 'https://x.com/compose/post', (u, t) => 'https://x.com/intent/post?text=' + t + '&url=' + u],
   th: ['Threads', 'A thread', '#16181D', '<path d="M16.5 10.5c-.6-2.6-2.4-4-4.8-4C8.6 6.5 7 9 7 12s1.6 5.5 5 5.5c2.4 0 4.2-1.3 4.2-3.3 0-3.1-5.2-3.4-5.2-1.2 0 1.6 2.6 1.9 3.6.3"/>', 'https://www.threads.net/', (u, t) => 'https://www.threads.net/intent/post?text=' + t + '%20' + u],
-  pin: ['Pinterest', 'A Pin', '#E60023', '<path d="M11 13l-2 7"/><path d="M8.5 14.5C7.6 13.6 7 12.4 7 11a5 5 0 0 1 10 0c0 3-1.6 5-3.6 5-1.3 0-2-1-1.7-2.2l.8-3"/>', 'https://www.pinterest.com/pin-builder/', (u, t) => 'https://www.pinterest.com/pin/create/button/?url=' + u + '&description=' + t],
-  li: ['LinkedIn', 'A post', '#0A66C2', '<path d="M7 10v7M7 7v.01M11 17v-4a2 2 0 0 1 4 0v4M11 10v7"/>', 'https://www.linkedin.com/feed/?shareActive=true', (u, t) => 'https://www.linkedin.com/sharing/share-offsite/?url=' + u] };
+  pin: ['Pinterest', 'A Pin', '#E60023', '<path d="M11 13l-2 7"/><path d="M8.5 14.5C7.6 13.6 7 12.4 7 11a5 5 0 0 1 10 0c0 3-1.6 5-3.6 5-1.3 0-2-1-1.7-2.2l.8-3"/>', 'https://www.pinterest.com/pin-builder/', (u, t) => 'https://www.pinterest.com/pin/create/button/?url=' + u + '&description=' + t]
+};
 function jPostOrder() { const n = store.get('postUse', {}); return Object.keys(JPOST).sort((a, b) => (n[b] || 0) - (n[a] || 0)); }   // the accounts you post to most come first
 function jPostButtons(e) {
   return jPostOrder().map(k => { const a = JPOST[k], sub = k === 'yt' && e.kind !== 'video' ? 'Your photo as a Short' : a[1];
@@ -10934,7 +10934,8 @@ function fxYtCard(x) {
 const fxClub = p => (p && p.uid && FXC.clubs[p.uid]) || '';
 // Profile › Post as a club (Pass 259): request → the Caravan team verifies → posts show "From campus clubs · Name"
 var ORG = { st: null, name: '', reqs: null, team: false };
-function orgSec() { if (!(S.account && S.loggedIn && SITE())) return ''; setTimeout(orgLoad, 0);
+function orgSec() { return '';   // Pass 390 (Raj): Post as a club removed
+  if (!(S.account && S.loggedIn && SITE())) return ''; setTimeout(orgLoad, 0);
   const st = ORG.st, lab = st === 'verified' ? 'Verified club · ' + ORG.name : st === 'requested' ? 'Waiting for the Caravan team to verify ' + ORG.name : 'Optional. For club and student-organization leaders.';
   return `<section class="sheet cm-sec li-set" id="org-sec"><div class="li-row"><div><h2>Post as a club</h2><p class="ro-dim" id="org-st">${esc(st === null ? 'Checking…' : lab)}</p></div></div>
     ${st === 'verified' ? '' : `<div class="ro-row"><label class="cm-f">Club or organization name<input id="org-name" maxlength="80" value="${esc(ORG.name)}" placeholder="e.g. Indian Students Association"></label></div><div class="ro-acts"><button type="button" class="cm-save" data-orgreq>${st === 'requested' ? 'Update request' : 'Ask to verify'}</button>${st === 'requested' ? '<button type="button" class="rsv-cancel" data-orgcancel>Withdraw</button>' : ''}</div>`}
@@ -11023,7 +11024,7 @@ function jbsCard(j, depth) {
     <div class="jbs-pills">${jpxRow(j)}</div>
     <div class="jbs-body"><h3>Highlights</h3><ul data-jbshi="${esc(k)}">${jbsHi(j).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       <div class="jbs-full" id="jbs-full-${esc(k)}" ${open ? '' : 'hidden'}><h3>Full posting</h3><div class="jb3-jd">${open ? jb3JdHtml(j) : ''}</div></div></div>
-    <div class="jbs-foot"><button type="button" class="jbs-more" data-jbsmore="${esc(k)}" aria-expanded="${open}" aria-controls="jbs-full-${esc(k)}">${open ? 'Hide details' : 'View full details'}</button><button type="button" class="jbs-more jbs-ro" data-roopen="${esc(k)}">Reach out</button></div></article>`;
+    <div class="jbs-foot"><button type="button" class="jbs-more" data-jbsmore="${esc(k)}" aria-expanded="${open}" aria-controls="jbs-full-${esc(k)}">${open ? 'Hide details' : 'View full details'}</button></div></article>`;
 }
 function jbsQueue() {   // tray rows: swipe-made applications with their live status
   const sv = jbsStore(), A = axApps(), out = [];
@@ -11443,7 +11444,7 @@ function lxOpen(j, opener) {
     SITE().rpc('space_contacts', { p_title: j.title, p_company: j.company }).then(r => { if (!r.error && Array.isArray(r.data) && LX.j === j) { LX.space = r.data; lxPaint(); } }, () => {}); }
   if (!LIA.loaded) liaLoad().then(() => { if (LX.j === j) { const h = M.el.querySelector('.lx-b'); if (h && LIA.name && !h.querySelector('[data-lianame]')) { h.insertAdjacentHTML('afterbegin', `<p class="lx-stat" data-lianame>${spSvg('check', 14)}<span>LinkedIn connected as ${esc(LIA.name)}</span></p>`); } } });
 }
-function liOutreach(j, opener) { return lxOpen(j, opener); }   // every "Reach out" entry point opens the new sheet
+function liOutreach(j, opener) { return null; }   // Pass 390: LinkedIn outreach removed   // every "Reach out" entry point opens the new sheet
 // Profile: where you work (so students can find you as a warm lead)
 function woSum(w) { return w.ti && w.co ? w.ti + ' at ' + w.co : w.co || w.ti || 'Not set'; }
 function woSec() {   // Pass 251: collapsible; opens itself when the Reach out sheet sent the member here, or on #profile/work
@@ -11639,7 +11640,7 @@ async function liaStart(btn) { if (btn) btn.disabled = true;
   catch (x) { toast('Couldn’t reach LinkedIn. Try again.'); } if (btn) btn.disabled = false; }
 async function liaDisconnect() { try { const r = await SITE().from('profiles').update({ linkedin_sub: null, linkedin_name: null, linkedin_picture: null, linkedin_linked_at: null }).eq('id', memberUid()); if (r.error) throw r.error;
     Object.assign(LIA, { name: null, pic: null, at: null }); toast('LinkedIn disconnected. Your outreach history stays.'); const s = document.getElementById('li-sec'); if (s) s.outerHTML = liSec(); } catch (x) { toast('Couldn’t disconnect. Try again.'); } }
-const liaLine = () => LIA.name ? `<p class="lia-st">${spSvg('check', 14)}<span>LinkedIn connected as ${esc(LIA.name)}</span> <button type="button" class="li-rm" data-liadis>Disconnect</button></p>`
+const liaLine = () => false && LIA.name ? `<p class="lia-st">${spSvg('check', 14)}<span>LinkedIn connected as ${esc(LIA.name)}</span> <button type="button" class="li-rm" data-liadis>Disconnect</button></p>`
   : LIA.on ? `<p class="lia-st"><button type="button" class="lia-go" data-liago>Connect LinkedIn</button><span class="ro-dim">Caravan sees your name, photo and email. It can’t see your messages or connections and never posts or sends for you.</span></p>` : '';
 (async () => { const m = /[?&]li=([a-z0-9]+)/i.exec(location.search); if (!m) return; const st = m[1];
   try { history.replaceState(null, '', location.pathname + location.hash); } catch (x) {}
@@ -11649,7 +11650,8 @@ const liaLine = () => LIA.name ? `<p class="lia-st">${spSvg('check', 14)}<span>L
     if (r.ok && j.ok) { Object.assign(LIA, { name: j.name, pic: j.picture, at: new Date().toISOString(), loaded: true }); toast('LinkedIn connected as ' + j.name + '.'); const s = document.getElementById('li-sec'); if (s) s.outerHTML = liSec(); }
     else toast(j.error === 'needs_sql' ? 'LinkedIn connected, but Caravan’s database update isn’t in yet.' : 'LinkedIn didn’t connect. Try again.'); } catch (x) { toast('LinkedIn didn’t connect. Try again.'); } })();
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-liago],[data-liadis]'); if (!b) return; e.preventDefault(); if (b.hasAttribute('data-liago')) liaStart(b); else liaDisconnect(); });
-function liSec() { if (!(S.account && S.loggedIn)) return ''; const n = liConns().length, at = liFlags().at; if (!LIA.loaded) setTimeout(liaLoad, 0);
+function liSec() { return '';   // Pass 390 (Raj): LinkedIn connections removed
+  if (!(S.account && S.loggedIn)) return ''; const n = liConns().length, at = liFlags().at; if (!LIA.loaded) setTimeout(liaLoad, 0);
   return `<section class="sheet cm-sec li-set" id="li-sec">${liaLine()}<div class="li-row"><div><h2>LinkedIn connections</h2><p class="ro-dim">${n ? n.toLocaleString('en-US') + ' on this device' + (at ? ' · added ' + esc(new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) : '') : 'Optional. Find who you know at companies you apply to.'}</p></div>
     <label class="li-upb">${n ? 'Replace' : 'Connect'}<input type="file" accept=".csv,text/csv" data-liup2 hidden></label>${n ? '<button type="button" class="li-rm" data-lirm>Remove</button>' : ''}</div></section>`; }
 document.addEventListener('change', e => { if (e.target && e.target.matches && e.target.matches('[data-liup2]')) liImport(e.target.files && e.target.files[0]); });
@@ -16158,9 +16160,10 @@ function akMerge(p, add, replaceKw) {   // a new filter of a kind replaces the o
   add.forEach(f => { if (!cur.some(g => g.k === f.k && g.v === f.v)) cur.push(f); }); AK.F[p] = cur;
 }
 function akCityOf(t) { const c = afCity(t); return c ? c[0] : null; }
+const akG = re => new RegExp(re.source, 'gi');   // Pass 389: strip every mention, not just the first
 function akSend(raw) {
   const text = String(raw || '').trim(); if (!text) return; AK.turns = AK.turns.slice(-2); AK.turns.push({ role: 'user', text }); if (!AK.cid) { AK.cid = 'c' + Date.now().toString(36); AK.title = text; }   // Pass 386: past chats
-  AK.hide = true; AK.qs = []; AK.pack = null;   // Pass 384: a new message replaces the previous answer (FAQ-style chat)
+  AK.hide = true; AK.qs = []; AK.pack = null; AK.insp = null;   // Pass 384: a new message replaces the previous answer (FAQ-style chat)
   if (SP.tab === 'ask') spRefresh();
   let t = ' ' + text.toLowerCase() + ' ';
   if (/\b(start over|reset|clear everything|new search)\b/.test(t)) { AK.pack = null; Object.assign(AK, { doms: null, city: null, F: { events: [], jobs: [], market: [], food: [], community: [], people: [], feed: [] }, done: {}, force: false, pend: null, nq: 0, cid: null, title: null, qs: [] }); AK.turns = [{ role: 'user', text }]; akReply('Cleared. What are you looking for?', true); return; }
@@ -16179,16 +16182,16 @@ Tap “Make it a checklist” to save.`); return; }   // Pass 375
   if (named.length && !(pendD0 && named.every(d => AK.doms.indexOf(d) >= 0))) AK.doms = also && AK.doms ? [...new Set(AK.doms.concat(named))] : named;
   if (/\b(everything|all of it|anything|all sections)\b/.test(t)) AK.doms = AK_DOM.map(d => d[0]);
   // the same words go through each domain's parser (city already taken out); kinds replace, keywords only from domain-relevant words
-  const pendD = AK.pend && Object.keys(AK_SLOT).find(d => AK_SLOT[d].some(q => q[0] === AK.pend)), tt = t.replace(AK_DRE.community, ' '), tg = pendD ? [pendD] : named.length ? named : (AK.doms || AK_DOM.map(d => d[0])), on = d => tg.indexOf(d) >= 0;
+  const pendD = AK.pend && Object.keys(AK_SLOT).find(d => AK_SLOT[d].some(q => q[0] === AK.pend)), tt = t.replace(akG(AK_DRE.community), ' '), tg = pendD ? [pendD] : named.length ? named : (AK.doms || AK_DOM.map(d => d[0])), on = d => tg.indexOf(d) >= 0;
   const keep = { events: AK.F.events, jobs: AK.F.jobs, market: AK.F.market, food: AK.F.food, community: AK.F.community, people: AK.F.people, feed: AK.F.feed };
-  akMerge('events', afParse('events', (on('food') ? tt.replace(/\b(food|restaurants?|eat|eating|dinner|lunch|brunch)\b/g, ' ') : tt).replace(AK_DRE.jobs, ' ').replace(AK_DRE.market, ' ')).filter(f => f.k !== 'scope'), true);   // Pass 379: "events and food" isn't "food events"
+  akMerge('events', afParse('events', (on('food') ? tt.replace(/\b(food|restaurants?|eat|eating|dinner|lunch|brunch)\b/g, ' ') : tt).replace(akG(AK_DRE.jobs), ' ').replace(akG(AK_DRE.market), ' ')).filter(f => f.k !== 'scope'), true);   // Pass 379: "events and food" isn't "food events"
   const noCult = x => AF_CULT.reduce((a, c) => a.replace(new RegExp(afWordRe(c[2]).source, 'gi'), ' '), x);   // culture words aren't job keywords
-  akMerge('jobs', afParse('jobs', noCult(tt).replace(AK_DRE.events, ' ').replace(AK_DRE.food, ' ').replace(AK_DRE.market, ' ')).filter(f => f.k !== 'city' || !AK.city), true);
-  akMerge('market', afParse('market', tt.replace(AK_DRE.events, ' ').replace(AK_DRE.jobs, ' ').replace(AK_DRE.food, ' ')), true);
-  akMerge('food', afParse('food', tt.replace(AK_DRE.events, ' ').replace(AK_DRE.jobs, ' ').replace(AK_DRE.market, ' ')), true);
-  if (on('feed')) akMerge('feed', afParse('feed', tt.replace(AK_DRE.feed, ' ').replace(AK_DRE.jobs, ' ').replace(AK_DRE.market, ' ')), true);   // Pass 383
-  if (on('people')) akMerge('people', afParse('people', tt.replace(AK_DRE.events, ' ').replace(AK_DRE.jobs, ' ').replace(AK_DRE.market, ' ').replace(AK_DRE.food, ' ')), true);   // Pass 382
-  akMerge('community', afParse('events', tt.replace(AK_DRE.jobs, ' ').replace(AK_DRE.market, ' ').replace(AK_DRE.food, ' ').replace(AK_DRE.events, ' ')).filter(f => f.k === 'cult' || f.k === 'kw'), true);
+  akMerge('jobs', afParse('jobs', noCult(tt).replace(akG(AK_DRE.events), ' ').replace(akG(AK_DRE.food), ' ').replace(akG(AK_DRE.market), ' ')).filter(f => f.k !== 'city' || !AK.city), true);
+  akMerge('market', afParse('market', tt.replace(akG(AK_DRE.events), ' ').replace(akG(AK_DRE.jobs), ' ').replace(akG(AK_DRE.food), ' ')), true);
+  akMerge('food', afParse('food', tt.replace(akG(AK_DRE.events), ' ').replace(akG(AK_DRE.jobs), ' ').replace(akG(AK_DRE.market), ' ')), true);
+  if (on('feed')) akMerge('feed', afParse('feed', tt.replace(akG(AK_DRE.feed), ' ').replace(akG(AK_DRE.jobs), ' ').replace(akG(AK_DRE.market), ' ')), true);   // Pass 383
+  if (on('people')) akMerge('people', afParse('people', tt.replace(akG(AK_DRE.events), ' ').replace(akG(AK_DRE.jobs), ' ').replace(akG(AK_DRE.market), ' ').replace(akG(AK_DRE.food), ' ')), true);   // Pass 382
+  akMerge('community', afParse('events', tt.replace(akG(AK_DRE.jobs), ' ').replace(akG(AK_DRE.market), ' ').replace(akG(AK_DRE.food), ' ').replace(akG(AK_DRE.events), ' ')).filter(f => f.k === 'cult' || f.k === 'kw'), true);
   Object.keys(keep).forEach(d => { if (!on(d)) AK.F[d] = keep[d]; });
   if (AK.pend) { AK.done[AK.pend] = 1; if (AK.pend === 'dom' && !AK.doms) AK.doms = AK_DOM.map(d => d[0]); }   // Pass 382: a typed answer (or “anything”) answers the open question   // a message about food doesn't change the events filters
   AK.F.food = AK.F.food.filter(f => !(f.k === 'kw' && f.v === 'free'));
@@ -16287,24 +16290,24 @@ function akRun() {
   const why = (p, L, fs, name) => { const run = afRun(p, L, fs); AK.trace.push({ p, name, pool: (L || []).length, kept: run.R.length, miss: run.ex.missing_required_fields || 0, off: (run.ex.filter_mismatch || 0) + (run.ex.market_or_food_page_boundary || 0) }); if (!run.R.length && fs.length) { let best = null; fs.forEach((f, i) => { const n = afRun(p, L, fs.filter((_, j) => j !== i)).R.length; if (n && (!best || n > best.n)) best = { f, n }; }); if (best) notes.push(`No ${name} match all of that; “${best.f.label}” ruled out ${best.n}.`); else notes.push(`No ${name} match${AK.city ? ' in ' + AK.city : ''}.`); }
     else if (run.ex.missing_required_fields) notes.push(`${run.ex.missing_required_fields} more ${run.ex.missing_required_fields === 1 ? name.replace(/s$/, '').replace(/ies$/, 'y') : name} left out because ${run.ex.missing_required_fields === 1 ? 'it doesn’t' : 'they don’t'} state something you asked for.`); return run.R; };
   AK.tot = {};
-  if (D.indexOf('events') >= 0) { R.events = why('events', akEvPool(), AK.F.events, 'events').sort((a, b) => Date.parse(a.start) - Date.parse(b.start)); AK.tot = AK.tot || {}; AK.tot.events = R.events.length; R.events = R.events.slice(0, AK.lim.events || 12); }   // Pass 377: braces ("only jobs" crashed)
+  if (D.indexOf('events') >= 0) { R.events = why('events', akEvPool(), AK.F.events, 'events').sort((a, b) => Date.parse(a.start) - Date.parse(b.start)); AK.tot = AK.tot || {}; AK.tot.events = R.events.length; R.events = R.events.slice(0, AK.lim.events || akLimD()); }   // Pass 377: braces ("only jobs" crashed)
   if (D.indexOf('jobs') >= 0) { const fs = AK.F.jobs.concat(AK.city ? [{ k: 'city', v: AK.city.split(', ')[0].toLowerCase(), label: AK.city }] : []), rank = { Confirmed: 0, 'Likely/Opt-to-H1B': 1, Unverified: 2 };
-    R.jobs = why('jobs', akJobPool(), fs, 'jobs').sort((a, b) => rank[akH1b(a)] - rank[akH1b(b)] || (Date.parse(b.posted || '') || 0) - (Date.parse(a.posted || '') || 0)); AK.tot.jobs = R.jobs.length; R.jobs = R.jobs.slice(0, AK.lim.jobs || 12); }
+    R.jobs = why('jobs', akJobPool(), fs, 'jobs').sort((a, b) => rank[akH1b(a)] - rank[akH1b(b)] || (Date.parse(b.posted || '') || 0) - (Date.parse(a.posted || '') || 0)); AK.tot.jobs = R.jobs.length; R.jobs = R.jobs.slice(0, AK.lim.jobs || akLimD()); }
   if (D.indexOf('market') >= 0) { let L = []; try { L = spItems().filter(it => it.status === 'live' || it.mineRemote); } catch (x) {}
-    const fs = AK.F.market.concat(AK.city ? [{ k: 'kw', v: AK.city.split(', ')[0].toLowerCase(), label: AK.city }] : []); R.market = why('market', L, fs, 'Market listings'); AK.tot.market = R.market.length; R.market = R.market.slice(0, AK.lim.market || 12); }
+    const fs = AK.F.market.concat(AK.city ? [{ k: 'kw', v: AK.city.split(', ')[0].toLowerCase(), label: AK.city }] : []); R.market = why('market', L, fs, 'Market listings'); AK.tot.market = R.market.length; R.market = R.market.slice(0, AK.lim.market || akLimD()); }
   if (D.indexOf('food') >= 0) { const P = akFoodPool(); if (!P.key && !P.near.length) { notes.push('No food picks for ' + (AK.city || 'your city') + ' yet.'); R.food = []; }
-    else { R.food = why('food', P.cur.concat(P.near), AK.F.food, 'food spots'); AK.tot.food = R.food.length; R.food = R.food.slice(0, AK.lim.food || 12); } R.foodKey = P.key; }
+    else { R.food = why('food', P.cur.concat(P.near), AK.F.food, 'food spots'); AK.tot.food = R.food.length; R.food = R.food.slice(0, AK.lim.food || akLimD()); } R.foodKey = P.key; }
   if (D.indexOf('feed') >= 0) {   // Pass 383: members' posts (newest first)
     if (lvOn() && !FX.rows.length && !FX.busy && !AK.fxWait) { AK.fxWait = true; Promise.resolve(fxLoad(true)).then(() => { AK.fxWait = false; if (SP.tab === 'ask' && AK.res && FX.rows.length) { AK.turns.pop(); akRun(); } }).catch(() => { AK.fxWait = false; }); }
     let L = []; try { L = fxAll(); } catch (x) {} const fs = AK.F.feed.concat(AK.city && !AK.F.feed.some(f => f.k === 'fcity') ? [{ k: 'fcity', v: AK.city, label: AK.city }] : []);
-    R.feed = why('feed', L, fs, 'posts').sort((a, b) => (b.at || 0) - (a.at || 0)); AK.tot.feed = R.feed.length; R.feed = R.feed.slice(0, AK.lim.feed || 12); }
+    R.feed = why('feed', L, fs, 'posts').sort((a, b) => (b.at || 0) - (a.at || 0)); AK.tot.feed = R.feed.length; R.feed = R.feed.slice(0, AK.lim.feed || akLimD()); }
   if (D.indexOf('people') >= 0) {   // Pass 382: people on Caravan (the Connect directory; signed-in members only)
     if (!lvOn()) { notes.push('Sign in to see people on Caravan.'); R.people = []; }
     else if (!CW.rows) { R.people = []; notes.push('Loading people…'); if (!CW.busy && !AK.cwWait) { AK.cwWait = true; Promise.resolve(cwLoad()).then(() => { AK.cwWait = false; if (SP.tab === 'ask' && AK.res) { AK.turns.pop(); akRun(); } }).catch(() => { AK.cwWait = false; }); } }
     else { const fs = AK.F.people.concat(AK.city && !AK.F.people.some(f => f.k === 'where') ? [{ k: 'where', v: AK.city, label: AK.city }] : []);
-      R.people = why('people', CW.rows.filter(r => !(r.hidden && r.st === 'none')), fs, 'people'); AK.tot.people = R.people.length; R.people = R.people.slice(0, AK.lim.people || 12); } }
+      R.people = why('people', CW.rows.filter(r => !(r.hidden && r.st === 'none')), fs, 'people'); AK.tot.people = R.people.length; R.people = R.people.slice(0, AK.lim.people || akLimD()); } }
   if (D.indexOf('community') >= 0) { const pool = AK.city ? afEvPool().filter(e => e._city === AK.city) : (typeof spEvents === 'function' ? spEvents() : []);
-    R.community = why('events', akCommunity(pool), AK.F.community, 'connection groups').sort((a, b) => b.n - a.n); AK.tot.community = R.community.length; R.community = R.community.slice(0, AK.lim.community || 12); }
+    R.community = why('events', akCommunity(pool), AK.F.community, 'connection groups').sort((a, b) => b.n - a.n); AK.tot.community = R.community.length; R.community = R.community.slice(0, AK.lim.community || akLimD()); }
   // Pass 377: "feed" = the top matches across the sections shown (only when more than one section is on)
   R.top = []; const shown = AK_DOM.map(d => d[0]).filter(d => (R[d] || []).length);
   if (shown.length > 1) for (let k = 0; k < 2; k++) shown.forEach(d => { const x = (R[d] || [])[k]; if (x && R.top.length < 6) R.top.push({ d, x }); });
@@ -16324,7 +16327,9 @@ function akRun() {
   if (has('feed')) ST.push('Like or comment to join in.');
   const SH = { feed: 'posts', people: 'people', events: 'events', jobs: 'jobs', market: 'listings', food: 'food spots', community: 'groups' }, cnt2 = AK_DOM.filter(d => R[d[0]]).map(d => tot(d[0]) + ' ' + (tot(d[0]) === 1 ? { feed: 'post', people: 'person', events: 'event', jobs: 'job', market: 'listing', food: 'food spot', community: 'group' }[d[0]] : SH[d[0]])).join(' · ');
   AK.rid = (AK.rid || 0) + 1; const T0 = AK_DOM.filter(d => R[d[0]]).reduce((a, d) => a + tot(d[0]), 0), TR = AK.trace.slice(), FL = [AK.city || 'Your area'].concat([...new Set([].concat(...D.map(d => AK.F[d] || [])).map(f => f.label))]);
-  AK.after = t => { t.found = T0; t.trace = TR; t.fl = FL; t.jump = AK_DOM.filter(d => R[d[0]] && (R[d[0]] || []).length).map(d => [d[0], d[1], tot(d[0])]); };
+  const QF = []; if (AK.city) QF.push(['city', 'City', AK.city.split(', ')[0]]); D.forEach(d => (AK.F[d] || []).forEach((f, i) => { if (!QF.some(q => q[1] === akQK(f.k) && q[2] === akQV(f))) QF.push([d + '|' + i, akQK(f.k), akQV(f)]); }));
+  const UNV = (R.jobs || []).filter(j => akH1b(j) === 'Unverified').length, MISS = TR.reduce((a, r) => a + (r.miss || 0), 0);
+  AK.after = t => { t.found = T0; t.trace = TR; t.fl = FL; t.qf = QF; t.unv = UNV; t.miss = MISS; t.jump = AK_DOM.filter(d => R[d[0]] && (R[d[0]] || []).length).map(d => [d[0], d[1], tot(d[0])]); };
   setTimeout(akSaveChat, 0);
   akReply(`Found ${cnt2}.\n${[AK.city || 'Your area'].concat([...new Set([].concat(...D.map(d => AK.F[d] || [])).map(f => f.label))]).slice(0, 3).join(' · ')}`, false, ST.slice(0, 2));   // Pass 382: 3–4 short lines
 }
@@ -16362,7 +16367,7 @@ function akFeedHtml() {
   const R = AK.res; if (!R || AK.hide) return akPackHtml();   // Pass 384: results only under the answer they belong to
   const fit = (x, p) => (AK.F[p] || []).filter(f => afTest(p === 'community' ? 'events' : p, f, x) === true).map(f => f.label).join(' · ');
   const ext = (u, l) => /^https:\/\//.test(u || '') ? `<a class="sp-sec" href="${esc(u)}" target="_blank" rel="noopener">${l} ↗</a>` : '';
-  const sec = (k, h, L, card) => { if (!L) return ''; const T = (AK.tot || {})[k] != null ? AK.tot[k] : L.length; return `<section class="ak-sec" aria-labelledby="ak-h-${k}"><h2 id="ak-h-${k}">${h} <span class="num">${T}</span></h2>${L.length ? `<div class="ak-grid">${L.map((x, i) => card(x, i).replace(/<\/article>$/, `<button type="button" class="sp-link ak-about" data-akabout="${k}|${i}">Ask about this</button></article>`)).join('')}</div>${T > L.length ? `<button type="button" class="sp-sec ak-more" data-akmore="${k}">Show ${Math.min(24, T - L.length)} more ${h.toLowerCase()}</button>` : ''}` : `<p class="ak-none">Nothing here matches your request yet.</p>`}</section>`; };
+  const sec = (k, h, L, card) => { if (!L) return ''; const T = (AK.tot || {})[k] != null ? AK.tot[k] : L.length; return `<section class="ak-sec" aria-labelledby="ak-h-${k}"><h2 id="ak-h-${k}">${h} <span class="num">${T}</span></h2>${L.length ? `<div class="ak-grid">${L.map((x, i) => { const c = card(x, i), acts = `<div class="ak-iacts"><button type="button" class="ak-insp" data-akinsp="${k}|${i}">Details</button><button type="button" class="sp-link ak-about" data-akabout="${k}|${i}">Ask about this</button></div>`; return /<\/article>\s*$/.test(c) ? c.replace(/<\/article>\s*$/, acts + '</article>') : `<div class="ak-wrapc">${c}${acts}</div>`; }).join('')}</div>${T > L.length ? `<button type="button" class="sp-sec ak-more" data-akmore="${k}">Show ${Math.min(24, T - L.length)} more ${h.toLowerCase()}</button>` : ''}` : `<p class="ak-none">Nothing here matches your request yet.</p>`}</section>`; };
   const items = (() => { try { return spItems(); } catch (x) { return []; } })(), rows = (() => { try { return spRows(); } catch (x) { return []; } })(), cOwn = (spcCity() || {}).key;
   const TAG = { feed: 'Post', events: 'Event', jobs: 'Job', market: 'Market', food: 'Food', people: 'Person', community: 'Connection' };
   const nm = (d, x) => d === 'feed' ? (x.mine ? 'You' : x.who) + ': ' + String(x.body || x.event_title || 'Photo').slice(0, 60) : d === 'people' ? cwName(x) : d === 'events' ? x.title : d === 'jobs' ? x.title + ' · ' + x.company : d === 'market' ? x.t : d === 'food' ? x.n : x.name;
@@ -16510,23 +16515,27 @@ function akRail(st) {   // Ro: guided steps, shown as a route with stops (Carava
   const n = Math.max(st.n, st.i), stops = Array.from({ length: n }, (_, k) => `<span class="ak-stop${k < st.i - 1 ? ' done' : k === st.i - 1 ? ' now' : ''}"></span>`).join('');
   return `<div class="ak-rail" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${st.i}" aria-label="Question ${st.i} of ${n}" style="--p:${n > 1 ? (st.i - 1) / (n - 1) : 1};--p0:${n > 1 ? Math.max(0, st.i - 2) / (n - 1) : 0}"><span class="ak-track"><span class="ak-fill"></span></span>${stops}</div><p class="ak-stepn">Question ${st.i} of ${n}</p>`;
 }
-function akDeco(t) {
+const AK_QK = { scope: 'City', fcity: 'City', city: 'City', when: 'When', tod: 'Time', fmt: 'Format', free: 'Price', maxp: 'Price', cult: 'Culture', ecat: 'Type', intl: 'Audience', access: 'Access', near: 'Distance', jtype: 'Role', visa: 'Visa', mode: 'Workplace', pay: 'Pay', posted: 'Posted', mcat: 'Category', mmode: 'Deal', mmax: 'Budget', mcond: 'Condition', mphoto: 'Photos', fkind: 'Kind', cui: 'Cuisine', diet: 'Diet', tier: 'Price', late: 'Hours', venue: 'Venue', deals: 'Deals', who: 'Who', where: 'Where', from: 'From', lvl: 'Level', open: 'Open to', major: 'Major', lang: 'Language', media: 'Media', fol: 'People', age: 'Posted', kw: 'Keyword' };
+const akQK = k => AK_QK[k] || 'Filter';
+const akQV = f => String(f.label || f.v).replace(/^(Keyword|Open to|From):\s*/, '');
+function akDeco(t) {   // Pass 389: Ramp summary strip, Greptile query builder + status badges
   let h = '';
   if (t.step) h += akRail(t.step);
-  if (t.found != null) h += `<div class="ak-found"><span class="ak-stamp${t.found ? '' : ' zero'}" aria-hidden="true"><b class="num" data-to="${t.found}">${t.id !== AK.anim ? 0 : t.found}</b><i>${t.found === 1 ? 'match' : 'matches'}</i></span><span class="sr">${t.found} matches</span></div>`;
+  if (t.found != null) { const J = t.jump || [];
+    h += `<div class="ak-sum" role="group" aria-label="Summary"><div class="ak-cell main"><span>Matches</span><b class="num" data-to="${t.found}">${t.id !== AK.anim ? 0 : t.found.toLocaleString('en-US')}</b></div>${J.map(j => `<button type="button" class="ak-cell" data-akjump="${j[0]}"><span>${esc(j[1])}</span><b class="num">${j[2].toLocaleString('en-US')}</b></button>`).join('')}${t.miss ? `<div class="ak-cell warn"><span>Left out</span><b class="num">${t.miss}</b></div>` : ''}${t.unv ? `<div class="ak-cell warn"><span>H-1B unverified</span><b class="num">${t.unv}</b></div>` : ''}</div>`; }
   h += akRich(t.found != null ? String(t.text).split('\n').slice(1).join('\n') : t.text);
-  if (t.jump && t.jump.length > 1) h += `<div class="ak-jump" role="group" aria-label="Jump to a section">${t.jump.map(j => `<button type="button" class="ak-jb" data-akjump="${j[0]}">${esc(j[1])} <b class="num">${j[2]}</b></button>`).join('')}</div>`;
+  if (t.qf && t.qf.length && t.id === (AK.turns.filter(x => x.role === 'ai').slice(-1)[0] || {}).id) h += `<div class="ak-qb" role="group" aria-label="Your filters">${t.qf.map(q => `<span class="ak-qchip"><span class="k">${esc(q[1])}</span><span class="v">${esc(q[2])}</span><button type="button" data-akrm="${esc(q[0])}" aria-label="Remove ${esc(q[1])}: ${esc(q[2])}">×</button></span>`).join('')}<button type="button" class="ak-qadd" data-akadd>+ Add condition</button></div>`;
   if (t.trace && t.trace.length) h += `<p class="ak-src"><span class="sr">Sources: </span>${[...new Set(t.trace.map(r => r.name))].map(n => `<span class="ak-pill"><i aria-hidden="true"></i>${esc(AK_SRC[n] || n)}</span>`).join('')}</p>`;
   if (t.trace && t.trace.length) h += `<details class="ak-trace"><summary>How I found these</summary><ol>
-    <li class="ok"><span class="ak-b">✓</span><span>Read your request: ${esc((t.fl || []).slice(0, 4).join(', '))}</span></li>
-    ${t.trace.map(r => `<li class="ok"><span class="ak-b">✓</span><span>Checked ${r.pool.toLocaleString('en-US')} ${esc(r.name)}; kept ${r.kept.toLocaleString('en-US')}</span></li>${r.miss ? `<li class="warn"><span class="ak-b">!</span><span>Left out ${r.miss} that don’t state a detail you asked for</span></li>` : ''}`).join('')}
-    <li class="ok"><span class="ak-b">✓</span><span>Only items matching every filter are shown</span></li></ol></details>`;
+    <li><span class="ak-st">Read</span><span>${esc((t.fl || []).slice(0, 4).join(', '))}</span></li>
+    ${t.trace.map(r => `<li><span class="ak-st ok">Verified</span><span>Checked <b class="num">${r.pool.toLocaleString('en-US')}</b> ${esc(r.name)}; kept <b class="num">${r.kept.toLocaleString('en-US')}</b></span></li>${r.miss ? `<li><span class="ak-st warn">Left out</span><span><b class="num">${r.miss}</b> don’t state a detail you asked for</span></li>` : ''}`).join('')}
+    <li><span class="ak-st">Rule</span><span>Only items matching every filter are shown</span></li></ol></details>`;
   return h;
 }
 function akAfterPaint() {   // one-time motion per answer: count up the stamp; later redraws stay still
   const A = AK.turns.filter(t => t.role === 'ai').slice(-1)[0]; if (!A || A.id === AK.anim) return;
   const id = A.id; setTimeout(() => { AK.anim = id; }, 60);
-  const b = document.querySelector('#ak-latest .ak-fresh .ak-stamp b[data-to]'); if (!b) return; const to = +b.dataset.to;
+  const b = document.querySelector('#ak-latest .ak-fresh .ak-sum b[data-to]'); if (!b) return; const to = +b.dataset.to;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || to < 2) { b.textContent = to.toLocaleString('en-US'); return; }
   const t0 = performance.now(), dur = Math.min(700, 280 + to * 4); const tick = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); if (!b.isConnected) return; b.textContent = Math.round(to * e).toLocaleString('en-US'); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
 }
@@ -16543,10 +16552,52 @@ function akOpenChat(id) {
   Object.assign(AK, { pack: null, focus: null, res: null, qs: [], lim: {}, done: {}, force: true, pend: null, nq: 0, turns: [{ role: 'user', text: c.title }], doms: c.snap.doms, city: c.snap.city, F, cid: c.id, title: c.title });
   if (matchMedia('(max-width: 899px)').matches) AK.side = false; akRun();
 }
-function akSideHtml() {   // collapsible list of past chats (kept on this device)
-  const H = AKH.get();
-  return `<aside class="ak-side${AK.side ? ' open' : ''}" id="ak-side" aria-label="Past chats"${AK.side ? '' : ' hidden'}><div class="ak-side-h"><b>Chats</b><button type="button" class="ak-x" data-akside aria-label="Close chats">×</button></div><button type="button" class="ak-side-new" data-akreset>New chat</button>
-    <ol class="ak-side-l">${H.length ? H.map(c => `<li><button type="button" data-akchat="${esc(c.id)}"${c.id === AK.cid ? ' aria-current="true"' : ''}><span>${esc(c.title)}</span><time>${esc(bnAgo(c.at))}</time></button></li>`).join('') : '<li class="ak-side-e">Your chats will show up here.</li>'}</ol></aside>${AK.side ? '<div class="ak-scrim" data-akside aria-hidden="true"></div>' : ''}`;
+const akLimD = () => { try { return +store.get('akLim', 12) || 12; } catch (x) { return 12; } };
+function akSideHtml() {   // Pass 389: left rail (Greptile-style grouped nav + settings with instant save)
+  const H = AKH.get(), one = AK.doms && AK.doms.length === 1 ? AK.doms[0] : null, lim = akLimD(), still = document.documentElement.classList.contains('ak-still');
+  const nav = [['feed', 'Feed', 'house'], ['events', 'Events', 'calendar'], ['jobs', 'Jobs', 'briefcase'], ['market', 'Market', 'tag'], ['food', 'Food', 'utensils'], ['people', 'People', 'users']];
+  return `<aside class="ak-side${AK.side ? ' open' : ''}" id="ak-side" aria-label="Ask Caravan AI navigation"${AK.side ? '' : ' hidden'}>
+    <div class="ak-side-h"><a class="ak-brand" href="#ask" aria-label="Caravan, Ask Caravan AI">${SP_MARK}<b>Caravan</b></a><button type="button" class="ak-x" data-akside aria-label="Close sidebar">×</button></div>
+    <button type="button" class="ak-ri ak-ask" data-akfocus><span>Ask anything</span><kbd>⌘K</kbd></button>
+    ${akLiveCard()}
+    ${akActivity()}
+    <div class="ak-rg"><p class="ak-rh">Browse</p>${nav.map(n => `<button type="button" class="ak-ri" data-akdomo="${n[0]}"${one === n[0] ? ' aria-current="true"' : ''}>${spSvg(n[2], 16)}<span>${n[1]}</span></button>`).join('')}</div>
+    <div class="ak-rg"><p class="ak-rh">Do</p><button type="button" class="ak-ri" data-fxnew="photo">${spSvg('plus', 16)}<span>Post</span></button><button type="button" class="ak-ri" data-spmpost="sell">${spSvg('tag', 16)}<span>Sell something</span></button></div>
+    <div class="ak-rg ak-rg-chats"><p class="ak-rh">Recent chats</p><ol class="ak-side-l">${H.length ? H.map(c => `<li><button type="button" data-akchat="${esc(c.id)}"${c.id === AK.cid ? ' aria-current="true"' : ''}><span>${esc(c.title)}</span><time class="num">${esc(bnAgo(c.at))}</time></button></li>`).join('') : '<li class="ak-side-e">Your chats show up here.</li>'}</ol></div>
+    <div class="ak-rg ak-rg-pref"><p class="ak-rh">Preferences</p>
+      <p class="ak-pl" id="ak-pl-lim">Results per section</p><div class="ak-seg" role="radiogroup" aria-labelledby="ak-pl-lim">${[6, 12, 24].map(n => `<button type="button" role="radio" aria-checked="${lim === n}" data-akpref="lim|${n}">${n}</button>`).join('')}</div>
+      <div class="ak-swrow"><span id="ak-pl-mo">Motion</span><button type="button" class="ak-sw" role="switch" aria-checked="${!still}" aria-labelledby="ak-pl-mo" data-akpref="motion"><i></i></button></div>
+      <p class="ak-saved" aria-live="polite">${AK.savedAt && Date.now() - AK.savedAt < 2200 ? 'All changes saved' : ''}</p></div>
+    ${akAcct()}
+  </aside>${AK.side ? '<div class="ak-scrim" data-akside aria-hidden="true"></div>' : ''}`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-akpref],[data-akdomo],[data-akfocus],[data-akadd],[data-akinsp],[data-akinspx]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  if (b.dataset.akpref) { const [k, v] = b.dataset.akpref.split('|');
+    if (k === 'lim') { try { store.set('akLim', +v); } catch (x) {} AK.lim = {}; }
+    if (k === 'motion') { const on = document.documentElement.classList.toggle('ak-still'); try { store.set('akStill', on); } catch (x) {} }
+    AK.savedAt = Date.now(); if (k === 'lim' && AK.res && !AK.hide) { AK.turns.pop(); akRun(); } else spRefresh(); setTimeout(() => { if (SP.tab === 'ask') { const el = document.querySelector('.ak-saved'); if (el) el.textContent = ''; } }, 2300); return; }
+  if (b.dataset.akdomo) { if (matchMedia('(max-width: 899px)').matches) AK.side = false; akOpenDom(b.dataset.akdomo); return; }
+  if (b.hasAttribute('data-akfocus') || b.hasAttribute('data-akadd')) { if (matchMedia('(max-width: 899px)').matches && AK.side) { AK.side = false; spRefresh(); } setTimeout(() => { const i = document.getElementById('ak-in'); if (i) { if (b.hasAttribute('data-akadd')) i.placeholder = 'Add a condition: “under $50”, “remote”, “this weekend”'; i.focus(); } }, 30); return; }
+  if (b.dataset.akinsp) { const [d, i] = b.dataset.akinsp.split('|'); AK.insp = { d, i: +i, at: Date.now() }; AK.inspBack = b; spRefresh(); setTimeout(() => { const x = document.querySelector('.ak-drawer [data-akinspx]'); if (x) x.focus(); }, 40); return; }
+  if (b.hasAttribute('data-akinspx')) { AK.insp = null; spRefresh(); }
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && typeof AK !== 'undefined' && AK.insp && typeof SP !== 'undefined' && SP.tab === 'ask') { AK.insp = null; spRefresh(); } });
+try { if (store.get('akStill', false)) document.documentElement.classList.add('ak-still'); } catch (x) {}
+function akInspHtml() {   // Convallax-style slide-over: the record's details without leaving the page
+  const q = AK.insp; if (!q) return ''; const x = ((AK.res || {})[q.d] || [])[q.i]; if (!x) return '';
+  const rows = [], add = (k, v, mono) => { if (v != null && String(v).trim() !== '') rows.push(`<div><dt>${esc(k)}</dt><dd${mono ? ' class="mono"' : ''}>${esc(String(v))}</dd></div>`); };
+  let title = akName(q.d, x), acts = '', badge = '';
+  const link = (u, l) => /^https:\/\//.test(u || '') ? `<a class="ak-dbtn" href="${esc(u)}" target="_blank" rel="noopener">${l} ↗</a>` : '';
+  if (q.d === 'events') { const w = spWhen(x.start), P = evPrice(x); add('When', w.day + ' · ' + w.time); add('Where', ev3Where(x)); add('Price', P.t); add('Host', x.host); add('City', x._city); badge = ev3Fmt(x) === 'virtual' ? 'Online' : 'In person'; acts = link(x.url, 'Event page'); }
+  else if (q.d === 'jobs') { const st = akH1b(x); add('Company', x.company); add('Location', x.loc); add('Workplace', x.workplace); add('Type', x.type); add('Pay', x.payMin != null ? '$' + x.payMin.toLocaleString('en-US') + (x.payMax ? '–' + x.payMax.toLocaleString('en-US') : '') + ' per ' + x.payUnit : 'Not stated'); add('Posted', x.posted ? String(x.posted).slice(0, 10) : ''); add('ID', x.id || (typeof jobKey === 'function' ? jobKey(x) : ''), true); badge = st === 'Unverified' ? 'H-1B unverified' : st === 'Confirmed' ? 'H-1B confirmed' : 'H-1B likely'; acts = link(x.url || x.apply || x.link, 'Apply'); }
+  else if (q.d === 'market') { let i = -1; try { i = spItems().indexOf(x); } catch (e) {} add('Price', mkModeOf(x) === 'swap' ? 'Swap' : x.free ? 'Free' : '$' + x.p); add('Category', spCatName(x)); add('Condition', x.cond); add('Area', x.area); badge = mkModeOf(x) === 'swap' ? 'Swap' : x.free ? 'Free' : 'For sale'; acts = i >= 0 ? `<button type="button" class="ak-dbtn" data-spopen="item:${i}">View listing</button>` : ''; }
+  else if (q.d === 'food') { add('Kind', x.cat || (typeof npLabel === 'function' ? npLabel(x.cu) : '')); add('Area', x.area || x.addr); add('Price', x.price); add('Distance', x.mi != null ? spMi(x.mi) : ''); }
+  else if (q.d === 'people') { add('About', cwSub(x)); add('Studies', cwMeta(x)); add('Languages', cwList(x.languages).join(', ')); add('Open to', (x.open_to || []).map(cwLookN).join(', ')); if (x.bio) add('Bio', x.bio); try { acts = cwCta(x, true); } catch (e) {} }
+  else if (q.d === 'feed') { add('Posted by', x.mine ? 'You' : x.who); add('Post', x.body); add('Place', x.place_name || x.city); add('When', x.at ? bnAgo(x.at) : ''); add('Likes', x.likes); add('Comments', x.comments); }
+  else { add('Upcoming events', x.n); add('Next', x.next && x.next.title); add('Date', x.next && spWhen(x.next.start).day); acts = link(x.next && x.next.url, 'Next event'); }
+  return `<div class="ak-dscrim" data-akinspx aria-hidden="true"></div><aside class="ak-drawer${Date.now() - q.at < 400 ? ' in' : ''}" role="dialog" aria-modal="true" aria-labelledby="ak-dh"><header><span class="ak-dk">${esc((AK_DOM.find(z => z[0] === q.d) || [0, q.d])[1])}</span><button type="button" class="ak-x" data-akinspx aria-label="Close details">×</button></header>
+    <h2 id="ak-dh">${esc(title)}</h2>${badge ? `<span class="ak-st">${esc(badge)}</span>` : ''}<dl class="ak-dl">${rows.join('')}</dl>
+    <div class="ak-dacts">${acts}<button type="button" class="ak-dbtn sec" data-akabout="${q.d}|${q.i}" data-akinspx>Ask about this</button></div></aside>`;
 }
 const AK_SRC = { events: 'Event listings', jobs: 'Job postings + H-1B filings', 'Market listings': 'Caravan Market', 'food spots': 'Caravan food guide', people: 'Member profiles', posts: 'Member posts', 'connection groups': 'Event hosts' };
 function akQuick() {   // quick prompts in the composer (only when no question is open)
@@ -16558,6 +16609,21 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   if (b.dataset.akchat) { akOpenChat(b.dataset.akchat); return; }
   AK.side = !AK.side; try { store.set('akSide', AK.side); } catch (x) {} spRefresh(); if (AK.side) setTimeout(() => { const f = document.querySelector('#ak-side [data-akchat], #ak-side .ak-side-new'); if (f) f.focus({ preventScroll: true }); }, 30); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && typeof AK !== 'undefined' && AK.side && matchMedia('(max-width: 899px)').matches && typeof SP !== 'undefined' && SP.tab === 'ask') { AK.side = false; spRefresh(); } });
+function akLiveCard() {   // Pass 390: live site status lives in the sidebar
+  akLiveN(); const L = AK.live || {}; let fresh = 0; try { fresh = afEvPool().filter(e => { const t = Date.parse(e.start); return t > Date.now() && t < Date.now() + 864e5; }).length; } catch (x) {}
+  return `<section class="ak-card" aria-label="Live on Caravan"><p class="ak-ch"><i class="ak-dot" aria-hidden="true"></i>Live</p><dl class="ak-kv"><div><dt>Events</dt><dd class="num">${(L.e || 0).toLocaleString('en-US')}</dd></div><div><dt>Today</dt><dd class="num">${fresh.toLocaleString('en-US')}</dd></div><div><dt>Jobs</dt><dd class="num">${(L.j || 0).toLocaleString('en-US')}</dd></div></dl><p class="ak-upd">Updated <time class="num">${new Date(L.at || Date.now()).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</time></p></section>`;
+}
+function akActivity() {   // messages, notifications and connection requests, moved out of the top bar
+  let u = 0, nb = 0, nc = 0; try { u = unread(); } catch (x) {} try { nb = bellNew(); } catch (x) {} try { nc = cwIncoming().length; } catch (x) {}
+  const b = n => n ? `<b class="ak-cnt num">${n}</b>` : '';
+  return `<div class="ak-rg"><p class="ak-rh">Activity</p><a class="ak-ri" href="#messages">${spSvg('message-circle', 16)}<span>Messages</span>${b(u)}</a><button type="button" class="ak-ri" data-bell aria-haspopup="dialog" aria-expanded="false">${spSvg('bell', 16)}<span>Notifications</span>${b(nb)}</button><button type="button" class="ak-ri" data-cwp aria-haspopup="dialog" aria-expanded="${!!(typeof CW === 'object' && CW.open)}" aria-controls="cwp">${spSvg('users', 16)}<span>Connection requests</span>${b(nc)}</button></div>`;
+}
+function akAcct() {
+  const nm = (S.account && S.account.name) || 'You', em = (S.account && S.account.email) || '';
+  return `<div class="ak-rg ak-acct"><p class="ak-rh">Account</p><div class="ak-me"><span class="ak-av" aria-hidden="true">${esc(initials(nm))}</span><span><b>${esc(nm)}</b>${em ? `<small>${esc(em)}</small>` : ''}</span></div><a class="ak-ri" href="#settings/profile">${spSvg('user', 16)}<span>Profile &amp; settings</span></a><a class="ak-ri" href="#settings/passport">${spSvg('id-card', 16)}<span>Passport</span></a><button type="button" class="ak-ri" data-logout>${spSvg('log-out', 16)}<span>Log out</span></button></div>`;
+}
+function akLiveN() { if (!AK.live || Date.now() - AK.live.at > 300e3) { let e = 0, j = 0; try { e = afEvPool().length; } catch (x) {} try { j = (DATA.jobs || []).length; } catch (x) {} AK.live = { at: Date.now(), e, j, t: `Live · ${e.toLocaleString('en-US')} events · ${j.toLocaleString('en-US')} jobs` }; } return AK.live.t; }
+document.addEventListener('input', e => { if (!e.target || e.target.id !== 'ak-in') return; const b = document.querySelector('#ak-form .ak-send'); if (b && !b.classList.contains('ak-sending')) b.setAttribute('aria-disabled', e.target.value.trim() ? 'false' : 'true'); });   // Pass 391: Send shows empty vs ready
 function akHint() {   // Cluely: a quiet, context-aware hint that shows only while you're in the box
   if (AK.qs && AK.qs[0] && AK.qs[0][3]) return `Type your own answer, or press 1–${Math.min(9, AK.qs[0][2].length)}`;
   if (AK.res && !AK.hide) return 'Ask about a result: “is the first one free?”';
@@ -16575,27 +16641,28 @@ window.addEventListener('keydown', e => {   // Raycast: keyboard first (capture,
 function spAskView() {
   const pr = akPrefs(), chips = [pr.city ? ['city', pr.city] : null].concat([].concat(...Object.keys(AK.F).map(p => AK.F[p].map((f, i) => [p + '|' + i, f.label])))).filter(Boolean);
   const seen = new Set(), uniq = chips.filter(c => { if (seen.has(c[1])) return false; seen.add(c[1]); return true; });
-  setTimeout(akAfterPaint, 0); setTimeout(akAmbient, 0); if (AK.res && !AK.hide && AK.rid !== AK.ranim) { const r = AK.rid; setTimeout(() => { AK.ranim = r; }, 60); }   // Pass 385: motion plays once per answer
+  setTimeout(akAfterPaint, 0); setTimeout(akAmbient, 0); setTimeout(() => { const i = document.getElementById('ak-in'), b = document.querySelector('#ak-form .ak-send'); if (i && b && !b.classList.contains('ak-sending')) b.setAttribute('aria-disabled', i.value.trim() ? 'false' : 'true'); }, 0); if (AK.res && !AK.hide && AK.rid !== AK.ranim) { const r = AK.rid; setTimeout(() => { AK.ranim = r; }, 60); }   // Pass 385: motion plays once per answer
   if (!AK.turns.length) AK.qs = [akQs()[0]];   // Pass 372: the first screen offers Events / Jobs / Marketplace / Food / Community to tap
   const qs = (AK.qs || []).map(q => `<div class="ak-q" role="group" aria-label="${esc(q[1])}">${q[3] ? '' : `<p>${esc(q[1])}</p>`}<div class="ak-opts">${q[2].map((o, k) => `<button type="button" class="af-opt" data-akans="${q[0]}|${esc(o[0])}|${esc(o[1])}">${k < 9 ? `<kbd class="ak-k" aria-hidden="true">${k + 1}</kbd>` : ''}${esc(o[1])}</button>`).join('')}${q[3] && AK.nq > 1 && q[0] !== 'dom' ? '<button type="button" class="af-opt af-skip" data-akans="force|1|Show me what you have">Show what you have</button>' : ''}</div></div>`).join('');   // Pass 382
-  if (AK.side == null) { try { AK.side = !!store.get('akSide', false) && matchMedia('(min-width: 900px)').matches; } catch (x) { AK.side = false; } }
+  if (AK.side == null) { try { AK.side = store.get('akSide', true) !== false && matchMedia('(min-width: 900px)').matches; } catch (x) { AK.side = false; } }
   return `<div class="sp-view ak-view"><div class="sp-scroll ak-sc"><div class="ak${AK.side ? ' ak-sideon' : ''}" id="ak">${akSideHtml()}
-    <header class="ak-head"><div class="ak-titlerow"><button type="button" class="ak-sidebtn" data-akside aria-expanded="${!!AK.side}" aria-controls="ak-side"><span class="ak-ham" aria-hidden="true"><i></i><i></i></span>Chats${AKH.get().length ? ` <b class="num">${AKH.get().length}</b>` : ''}</button><h1>Ask Caravan AI</h1></div><p>Feed, events, jobs, Market, food and people, all here. Tell me what you want; I’ll ask, then show what fits.</p><div class="ak-acts" role="group" aria-label="Quick actions"><button type="button" class="af-opt" data-fxnew="photo">Post</button><button type="button" class="af-opt" data-spmpost="sell">Sell something</button><a class="af-opt" href="#messages">Messages</a></div></header>
+    <div class="ak-bar"><button type="button" class="ak-sidebtn" data-akside aria-expanded="${!!AK.side}" aria-controls="ak-side" aria-label="${AK.side ? 'Hide' : 'Show'} sidebar"><span class="ak-ham" aria-hidden="true"><i></i><i></i></span></button><nav class="ak-crumb" aria-label="Breadcrumb"><span>Caravan</span><i aria-hidden="true">/</i><h1>Ask Caravan AI</h1>${AK.doms && AK.doms.length === 1 ? `<i aria-hidden="true">/</i><b>${esc((AK_DOM.find(z => z[0] === AK.doms[0]) || [0, ''])[1])}</b>` : ''}</nav><button type="button" class="ak-primary" data-akreset>New chat</button></div>
+    <div class="ak-acts" role="group" aria-label="Quick actions"><button type="button" class="af-opt" data-fxnew="photo">Post</button><button type="button" class="af-opt" data-spmpost="sell">Sell something</button><a class="af-opt" href="#messages">Messages</a></div>
     ${AK.turns.length ? `<ol class="ak-chat" id="ak-latest" aria-live="polite">${AK.turns.slice(-2).map((t, n, A) => `<li class="ak-${t.role}${t.id && t.id !== AK.anim ? ' ak-fresh' : ''}"><span class="sr">${t.role === 'user' ? 'You' : 'Ask Caravan AI'}: </span>${t.role === 'ai' ? akDeco(t) : esc(t.text)}${t.steps && t.steps.length && n === A.length - 1 ? `<ul class="ak-steps">${t.steps.map(x => `<li>${akLink(esc(x))}</li>`).join('')}</ul>` : ''}${t.ask && t.ask.length && n === A.length - 1 ? `<div class="ak-opts">${t.ask.map(q => `<button type="button" class="af-opt" data-akaq="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}</li>`).join('')}</ol>` : ''}
     ${qs ? `<div class="ak-qs">${qs}</div>` : ''}
     ${AK.busy ? '<p class="ak-busy" role="status"><span class="ak-dots" aria-hidden="true"><i></i><i></i><i></i></span>Checking Caravan’s records…</p>' : ''}
-    <form class="ak-form" id="ak-form">${akQuick()}${AK.focus ? `<p class="ak-focus">Asking about: <b>${esc(akName(AK.focus.d, AK.focus.x))}</b> <button type="button" class="sp-link" data-akfx aria-label="Stop asking about this">×</button></p>` : ''}<label class="sr" for="ak-in">Ask Caravan AI</label><input id="ak-in" type="text" maxlength="300" autocomplete="off" placeholder="${AK.focus ? 'Ask anything about it…' : akHasAny() ? 'Ask about a result, or refine: another city, “only jobs”, “with H-1B”…' : 'e.g. Indian events and H-1B jobs in Atlanta this weekend'}"><button type="submit" class="sp-cta${AK.busy ? ' ak-sending' : ''}"${AK.busy ? ' aria-busy="true" aria-disabled="true"' : ''}>${AK.busy ? '<span class="ak-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">Sending</span>' : 'Send'}</button><p class="ak-hint" aria-hidden="true">${esc(akHint())}</p></form>
+    <form class="ak-form" id="ak-form">${akQuick()}${AK.focus ? `<p class="ak-focus">Asking about: <b>${esc(akName(AK.focus.d, AK.focus.x))}</b> <button type="button" class="sp-link" data-akfx aria-label="Stop asking about this">×</button></p>` : ''}<label class="sr" for="ak-in">Ask Caravan AI</label><input id="ak-in" type="text" maxlength="300" autocomplete="off" placeholder="${AK.focus ? 'Ask anything about it…' : akHasAny() ? 'Ask about a result, or refine: another city, “only jobs”, “with H-1B”…' : 'e.g. Indian events and H-1B jobs in Atlanta this weekend'}"><button type="submit" class="sp-cta ak-send${AK.busy ? ' ak-sending' : ''}" aria-label="${AK.busy ? 'Sending' : 'Send message'}"${AK.busy ? ' aria-busy="true" aria-disabled="true"' : ''}>${AK.busy ? '<span class="ak-dots" aria-hidden="true"><i></i><i></i><i></i></span>' : '<svg class="lucide" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>'}</button><p class="ak-hint" aria-hidden="true">${esc(akHint())}</p></form>
     ${AK.turns.length ? '<p class="ak-prefs ak-new"><button type="button" class="sp-link" data-akreset>New chat</button></p>' : ''}
-    <div class="ak-feed${AK.res && !AK.hide && AK.rid !== AK.ranim ? ' ak-fresh' : ''}">${akFeedHtml()}</div></div></div></div>`;   // Pass 387: Ask scrolls in its own .sp-scroll (main is overflow:hidden)
+    <div class="ak-feed${AK.res && !AK.hide && AK.rid !== AK.ranim ? ' ak-fresh' : ''}">${AK.busy ? '<div class="ak-grid ak-skel" aria-hidden="true"><div></div><div></div><div></div></div>' : akFeedHtml()}</div>${akInspHtml()}</div></div></div>`;   // Pass 387: Ask scrolls in its own .sp-scroll (main is overflow:hidden)
 }
 document.addEventListener('submit', e => { if (!e.target || e.target.id !== 'ak-form') return; e.preventDefault(); e.stopPropagation(); const i = document.getElementById('ak-in'); const v = i ? i.value : ''; if (i) i.value = ''; akSend(v); }, true);
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-akans],[data-akrm],[data-akreset],[data-akmore],[data-akdom]'); if (!t) return; e.preventDefault(); e.stopPropagation();
   if (t.dataset.akdom) { const k = t.dataset.akdom, cur = AK.doms || AK_DOM.map(x => x[0]), nx = cur.indexOf(k) >= 0 ? cur.filter(x => x !== k) : cur.concat(k); AK.doms = nx.length ? AK_DOM.map(x => x[0]).filter(x => nx.indexOf(x) >= 0) : [k]; akRun(); return; }   // Pass 372: turn sections on and off
-  if (t.dataset.akmore) { const k = t.dataset.akmore; AK.lim[k] = (AK.lim[k] || 12) + 24; const y = scrollY; akRun(); setTimeout(() => scrollTo(0, y), 40); return; }
+  if (t.dataset.akmore) { const k = t.dataset.akmore; AK.lim[k] = (AK.lim[k] || akLimD()) + 24; const y = scrollY; akRun(); setTimeout(() => scrollTo(0, y), 40); return; }
   if (t.dataset.akans) { const [k, v, l] = t.dataset.akans.split('|'); akAnswer(k, v, l); return; }
   if (t.hasAttribute('data-akreset')) { Object.assign(AK, { pack: null, turns: [], doms: null, city: null, F: { events: [], jobs: [], market: [], food: [], community: [], people: [], feed: [] }, done: {}, force: false, pend: null, nq: 0, cid: null, title: null, qs: [], res: null, visaAsked: false }); spRefresh(); return; }
-  const k = t.dataset.akrm; if (k === 'city') AK.city = null; else { const [p, i] = k.split('|'), f = AK.F[p][+i]; if (f) Object.keys(AK.F).forEach(q => { AK.F[q] = AK.F[q].filter(g => !(g.k === f.k && g.v === f.v)); }); }
+  const k = t.dataset.akrm; if (k === 'city') { AK.city = null; AK.done.city = 1; } else { const [p, i] = k.split('|'), f = AK.F[p][+i]; if (f) { Object.keys(AK.F).forEach(q => { AK.F[q] = AK.F[q].filter(g => !(g.k === f.k && g.v === f.v)); }); Object.keys(AK_SLOT).forEach(d => AK_SLOT[d].forEach(q => { if (q[3].indexOf(f.k) >= 0) AK.done[q[0]] = 1; })); } }   // Pass 389: removing a chip never re-asks that question
   if (!akHasAny()) { spRefresh(); return; } akRun();
 }, true);
 function spFoodView() {
@@ -17142,7 +17209,7 @@ function cwEditor() {   // the connection profile, pre-filled from the account a
       <div class="cw-fs"><span class="cw-fl">Looking for</span><div class="cw-cks">${CW_LOOK.map(t => `<label class="cw-ck"><input type="checkbox" name="open" value="${t[0]}"${look.indexOf(t[0]) >= 0 ? ' checked' : ''}><span>${esc(t[1])}</span></label>`).join('')}</div></div>
       <div class="cw-fs"><span class="cw-fl">Ask me about <small>(up to 3)</small></span><div class="cw-cks">${CW_TOPICS.concat(asks.filter(a => CW_TOPICS.indexOf(a) < 0)).map(t => `<label class="cw-ck"><input type="checkbox" name="ask" value="${esc(t)}"${asks.indexOf(t) >= 0 ? ' checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div></div></fieldset>
     <fieldset><legend>Contact</legend>
-      <label class="cw-f"><span>Preferred contact <small>(shared only after you both connect)</small></span><input name="contact_handle" maxlength="120" value="${v('contact_handle')}" placeholder="@instagram, LinkedIn URL or WhatsApp"></label>
+      <label class="cw-f"><span>Preferred contact <small>(shared only after you both connect)</small></span><input name="contact_handle" maxlength="120" value="${v('contact_handle')}" placeholder="@instagram or WhatsApp"></label>
       <label class="cw-show"><input type="checkbox" name="show"${m.show_in_community === false && cwReady() ? '' : ' checked'}><span>Show me to other members</span></label></fieldset>
     <p class="cw-ferr" id="cw-ferr" role="alert"></p>
     <div class="cwp-edacts"><button type="submit" class="cw-btn pri"${CW.saving ? ' disabled' : ''}>${CW.saving ? 'Saving…' : CW.after ? 'Save and send request' : 'Save profile'}</button><button type="button" class="cw-btn ghost" data-cwedit>Cancel</button></div></form>`;
@@ -22690,7 +22757,7 @@ function jb3Pane() {
     <div class="jb3-trow"><h2 id="jb3-h">${esc(j.title)}</h2><button type="button" class="jb3-close" data-jb3close aria-label="Close job listing" aria-keyshortcuts="Escape" title="Close (Esc)">${spSvg('x', 16)}<span>Close</span></button></div>
     <div class="jb3-acts"><button type="button" class="jb3-cta" data-jb3apply ${/^https:/.test(u) ? '' : 'disabled'}>Apply Inside Caravan</button>
       <button type="button" class="jb3-bm" data-jb3save aria-pressed="${sv}" aria-label="${sv ? 'Remove bookmark' : 'Bookmark this role'}">${sv ? 'Saved' : 'Save'}</button>
-      <button type="button" class="jb3-bm" data-roopen="${esc(k)}">Reach out</button>
+      
 </div></div>
     <div class="jb3-tabs" role="tablist"><button type="button" role="tab" aria-selected="${JB3.mode === 'brief'}" data-jb3mode="brief">Role brief</button><button type="button" role="tab" aria-selected="${JB3.mode === 'portal'}" data-jb3mode="portal">Application portal</button></div></header>`;
   // Pass 196 (Dec 7, 2026, Raj): the sponsorship pill and the application status sit together in one slim bar pinned to the
@@ -24588,7 +24655,7 @@ function fxListHtml0(L) {
   const st = FX.tab === 'foryou' ? fxpGet().s : 'mix';
   if (st === 'series') return fxSeriesHtml();
   if (st === 'curated') { setTimeout(fxcLoad, 0); const Y = fxCurated(); return Y.length ? Y.map(fxYtCard).join('') : `<div class="sp-emptyst"><b>${FXC.ok === false ? 'Curated videos switch on soon' : 'No curated videos yet'}</b><p>Picks from YouTube for students show up here once they’re collected.</p><button type="button" class="sp-link" data-fxstream="mix">Back to the mix</button></div>`; }
-  if (st === 'clubs') { setTimeout(fxcLoad, 0); const C = L.filter(fxClub); if (!C.length) return `<div class="sp-emptyst"><b>No club posts yet</b><p>Verified campus clubs post here. Run a club? Ask to post as one in Profile.</p><button type="button" class="sp-link" data-fxstream="mix">Back to the mix</button></div>`; L = C; }
+  if (st === 'clubs') { setTimeout(fxcLoad, 0); const C = L.filter(fxClub); if (!C.length) return `<div class="sp-emptyst"><b>No club posts yet</b><p>Verified campus clubs post here.</p><button type="button" class="sp-link" data-fxstream="mix">Back to the mix</button></div>`; L = C; }
   if (st === 'students') L = L.filter(p => !fxClub(p));
   if (st === 'campus') { const cu = fxCampus(); return cu.length ? cu.map(fxCuCard).join('') : `<div class="sp-emptyst"><b>No campus updates in the next two weeks</b><p>Updates come from your school’s calendars.</p><button type="button" class="sp-link" data-fxstream="mix">Back to the mix</button></div>`; }
   if (FX.tab === 'foryou' && !L.length && Object.keys(fxpGet().h).length) return `<div class="sp-emptyst"><b>You’ve hidden everything here</b><p>Bring hidden sources back to see posts again.</p><button type="button" class="sp-link" data-fxpreset2>Reset feed tuning</button></div>`;
@@ -26485,9 +26552,7 @@ function spShell() {
   return `<div class="sp${SP.wide ? ' sp-wide' : ''}" data-tab="${SP.tab}"><div class="sp-glow" aria-hidden="true"></div>
   <header class="sp-top"><a class="sp-word" href="#home" aria-label="Caravan, home">${SP_MARK}Caravan</a>
     <nav class="sp-dock" aria-label="Sections"><span class="sp-ind" aria-hidden="true"></span><a href="#ask" class="sp-dock-ask" aria-label="Ask Caravan AI"${SP.tab === 'ask' ? ' aria-current="page"' : ''}>${gIc('ask')}<span class="sp-l-long">Ask</span><span class="sp-l-short">Ask</span></a>${SP_TABS.map(t => `<a href="#${t[1]}" class="sp-tab-${t[0]}" data-sptab="${t[0]}" aria-label="${esc(t[2])}"${SP.tab === t[0] ? ' aria-current="page"' : ''}>${gIc(t[0])}<span class="sp-l-long">${t[2]}</span><span class="sp-l-short">${t[3]}</span></a>`).join('')}</nav>
-    <div class="sp-acts">${cwIcon()}${cvBellBtn()}<button type="button" class="sp-ib" data-msgtoggle aria-expanded="false" aria-label="Messages${u ? ', ' + u + ' unread' : ''}">${spSvg(SPI.msg, 18)}${u ? `<span class="sp-badge num">${u}</span>` : ''}</button>
-      <button type="button" class="sp-ib sp-me" data-spmenu aria-expanded="${SP.menu}" aria-haspopup="menu" aria-label="Account">${esc(initials(nm))}</button>
-      ${SP.menu ? `<div class="sp-menu" role="menu"><button type="button" class="sp-menu-x" data-spmenux aria-label="Close menu">${spSvg('x', 16)}</button><p><b>${esc(nm)}</b><span>${esc(S.account && S.account.email || '')}</span></p><p class="sp-menu-h">Settings</p>${(() => { const sm = pfSums(); return [['passport', 'Passport', 'id-card'], ['profile', 'Profile & Appearance', 'user'], ['contacts', 'Contacts', 'smartphone'], ['security', 'Security', 'lock']].map(x => `<a role="menuitem" class="sp-menu-a sp-menu-set" href="#settings/${PF_SLUG[x[0]]}" data-pfdest="${x[0]}">${spSvg(x[2], 18)}<span class="sp-menu-st"><b>${esc(x[1])}</b><small>${esc(sm[x[0]])}</small></span></a>`).join(''); })()}<button type="button" role="menuitem" class="sp-menu-a" data-empopen>For employers</button><a role="menuitem" class="sp-menu-a" href="#messages">Messages${typeof unread === 'function' && unread() ? ` <span class="sp-badge-in num">${unread()}</span>` : ''}</a>${instItem()}<button type="button" role="menuitem" data-logout>Log out</button></div>` : ''}</div></header>
+    <div class="sp-acts">${SP.menu ? `<div class="sp-menu" role="menu"><button type="button" class="sp-menu-x" data-spmenux aria-label="Close menu">${spSvg('x', 16)}</button><p><b>${esc(nm)}</b><span>${esc(S.account && S.account.email || '')}</span></p><p class="sp-menu-h">Settings</p>${(() => { const sm = pfSums(); return [['passport', 'Passport', 'id-card'], ['profile', 'Profile & Appearance', 'user'], ['contacts', 'Contacts', 'smartphone'], ['security', 'Security', 'lock']].map(x => `<a role="menuitem" class="sp-menu-a sp-menu-set" href="#settings/${PF_SLUG[x[0]]}" data-pfdest="${x[0]}">${spSvg(x[2], 18)}<span class="sp-menu-st"><b>${esc(x[1])}</b><small>${esc(sm[x[0]])}</small></span></a>`).join(''); })()}<button type="button" role="menuitem" class="sp-menu-a" data-empopen>For employers</button><a role="menuitem" class="sp-menu-a" href="#messages">Messages${typeof unread === 'function' && unread() ? ` <span class="sp-badge-in num">${unread()}</span>` : ''}</a>${instItem()}<button type="button" role="menuitem" data-logout>Log out</button></div>` : ''}</div></header>
   <main class="sp-main has-dock${S.msgOpen ? ' dock-open' : ''}" id="main"><div id="sp-view">${spView()}</div>${msgDock()}</main>
   <div id="sp-ans" class="sp-ans" role="region" aria-live="polite" aria-label="Caravan AI" hidden></div>
   <form class="sp-cmd" id="sp-cmd" role="search" autocomplete="off"><span class="sp-cmd-ic">${spSvg(SPI.spark, 18)}</span><label class="sr" for="sp-q">Ask Caravan AI</label>
