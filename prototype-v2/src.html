@@ -16844,7 +16844,7 @@ function akFeedHtml() {
   return akPackHtml() + feed + sec('events', 'Events', R.events, e => { const w = spWhen(e.start), P = evPrice(e), hosted = typeof rsvFree === 'function' && rsvFree(e);
       return akCard(esc(e.title), [`${esc(w.day + ' · ' + w.time)} · ${esc(ev3Where(e))}${e._city && e._city !== cOwn ? ' · ' + esc(e._city) : ''} · ${esc(P.t)}`, fit(e, 'events') ? 'Why: ' + esc(fit(e, 'events')) : ''], (hosted ? `<button type="button" class="sp-cta sm" data-akreg="${esc(e.id)}">RSVP</button>` : '') + ext(e.url, 'Event page')); })
     + sec('jobs', 'Jobs', R.jobs, j => { const s = akH1b(j);
-      return akCard(esc(j.title), [`${esc(j.company)} · ${esc([j.loc, j.workplace].filter(Boolean).join(' · '))} · ${esc(j.type || '')}`, `${s === 'Unverified' ? 'H-1B unverified' : s === 'Confirmed' ? 'H-1B confirmed' : 'H-1B likely'}${j.payMin != null ? ' · $' + j.payMin.toLocaleString('en-US') + '/' + esc(j.payUnit) : ' · No pay listed'}`, fit(j, 'jobs') ? 'Why: ' + esc(fit(j, 'jobs')) : ''], ext(j.apply_url, 'Apply')); })
+      return akCard(esc(j.title), [`${esc(j.company)} · ${esc([j.loc, j.workplace].filter(Boolean).join(' · '))} · ${esc(j.type || '')}`, `<span class="ak-spons">${s === 'Unverified' ? 'H-1B unverified' : s === 'Confirmed' ? 'H-1B confirmed' : 'H-1B likely'}</span>${j.payMin != null ? ' · $' + j.payMin.toLocaleString('en-US') + '/' + esc(j.payUnit) : ' · No pay listed'}`, fit(j, 'jobs') ? 'Why: ' + esc(fit(j, 'jobs')) : ''], ext(j.apply_url, 'Apply')); })
     + sec('market', 'Market', R.market, m => { const i = items.indexOf(m);
       return akCard(esc(m.t), [`${mkModeOf(m) === 'swap' ? 'Swap' : m.free ? 'Free' : '$' + esc(String(m.p))} · ${esc(spCatName(m))}${m.cond ? ' · ' + esc(m.cond) : ''}${m.area ? ' · ' + esc(m.area) : ''}`, fit(m, 'market') ? 'Why: ' + esc(fit(m, 'market')) : ''], i >= 0 ? `<button type="button" class="sp-sec" data-spopen="item:${i}">View listing</button>` : ''); })
     + (R.foodNat ? fdxSummary(R.foodNat) : '') + sec('food', 'Food', R.food, x => { if (x._nat) return fdxCard(x); const cs = nfKind(x) === 'cs', ri = cs ? -1 : rows.indexOf(x);
@@ -17575,7 +17575,7 @@ function spMessagesView() {   // desktop: list + thread side by side; phones: th
   const n = S.panelThread && S.threads[S.openThread] ? S.openThread : null;
   const box = mdwDrawer().replace(/class="mdock open mdw-on( mdw-fresh)?/, 'class="mdock open mdw-on mdw-page').replace('role="dialog" aria-modal="true" aria-label="Messages"', 'aria-label="Conversations"');
   const st = !lvOn() ? (SITE() ? 'Sign in to message your Caravan friends' : 'Messages are kept on this device in the preview') : LV.err ? LV.err : LV.ok ? 'Live · synced with your Caravan friends' : '';   // Pass 353: no endless 'Connecting…'
-  return `<div class="sp-view sp-inbox${n ? ' in-thread' : ''}"><header class="sp-fhead sp-inbox-h"><h1 class="sp-h1">Messages</h1><button type="button" class="pg-close" data-pgclose aria-label="Close messages">${spSvg('x', 20)}</button><p class="sp-fcity"${st ? '' : ' hidden'}><span class="lv-dot${lvOn() && LV.ok && !LV.err ? ' on' : ''}" aria-hidden="true"></span><span>${esc(st)}</span></p>
+  return `<div class="sp-view sp-inbox${n ? ' in-thread' : ''}"><header class="sp-fhead sp-inbox-h"><h1 class="sp-h1">Messages</h1><button type="button" class="pg-close" data-pgclose aria-label="Close messages">${spSvg('x', 20)}</button>
       <button type="button" class="sp-cta sp-newmsg" data-lvnew>${spSvg(SPI.plus, 15)}New message</button></header>
     <div class="sp-inbox-pane">${box}</div></div>`;
 }

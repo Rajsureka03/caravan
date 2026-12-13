@@ -966,6 +966,14 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - **Cards** (`…navy-glass-results.css`, 19 guards): Ask results (.ak-sec .ak-card, People .fc cards, Connected rows, Top matches) use rgba(10,23,51,.55) with an 8px blur, gray edge rgba(161,161,170,.28), white titles, #C4C9D4 details, the homepage navy pill for the main link, and gray outlines for Details / Ask about this. The Events detail sheet is unchanged.
 - **Side view:** "Browse" lists the same sections as the / menu (feed, events, jobs, market, food, people, ask, design) with their /command. Tapping one calls `akSecSet()`, exactly like typing it, and aria-current follows `AK.sec`.
 
+### Pass 412 (Dec 13, 2026, Raj): sponsorship pill on job cards, simple chat in Messages
+- **Job cards:** the H-1B status is a pill (`.ak-spons`: #061A44, white 600, 999px, 6px 14px). Jobs/Events cards sit on navy rgba(15,30,61,.78) with gray edges. Events records have no sponsorship field, so they get no pill.
+- **Messages:**
+  - The "Live · synced with your Caravan friends" status line is gone from the header; the call code is untouched.
+  - The canvas is #050C1C.
+  - Bubbles: sent #A8C7FA / #041E49 on the right; received #0F2A5C / white on the left. Max 75% width, 18px radius with a 6px tail corner on the last bubble of a run; timestamps 11.5px and muted.
+  - CSS: `…spons-pill-chat.css` (20 guards).
+
 ## UI Standards.
 
 ## UI Standards
