@@ -17160,6 +17160,11 @@ try { if (store.get('akStill', false)) document.documentElement.classList.add('a
 // Pass 423: the page leaves exactly the docked composer's height (with its chips) free at the bottom, so the last card is never under it
 (function akDockPad() { let last = -1; const tick = () => { const f = document.getElementById('ak-form'); const h = f && getComputedStyle(f).position === 'fixed' ? Math.ceil(f.getBoundingClientRect().height) : 0; if (h !== last) { last = h; document.documentElement.style.setProperty('--akdock', (h || 150) + 'px'); } };
   setInterval(tick, 600); addEventListener('resize', tick); })();
+// Pass 428: keep the Ask composer above the on-screen keyboard. --kb = layout viewport height minus the visible part.
+(function akKeyboard() { const vv = window.visualViewport; if (!vv) return; let last = -1;
+  const f = () => { const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)); if (kb === last) return; last = kb; document.documentElement.style.setProperty('--kb', kb + 'px');
+    if (kb > 0 && document.activeElement && document.activeElement.id === 'ak-in') requestAnimationFrame(() => document.activeElement.scrollIntoView({ block: 'nearest' })); };
+  vv.addEventListener('resize', f); vv.addEventListener('scroll', f); f(); })();
 // Pass 422: an empty send (Messages composer, the bottom Ask bar) puts the cursor in the box instead of doing nothing
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#composer .enter-btn,#ak-gbar button[type=submit],#ak-gbar .ak-gsend,#sp-cmd .sp-send,#ak-form .ak-send'); if (!b) return;
   const f = b.closest('form'), i = f && f.querySelector('textarea,input[type=text],input:not([type])'); if (!i || i.value.trim()) return;
@@ -17269,7 +17274,7 @@ function akSecSet(d, rest) {
   if (rest) { akSend(rest); return; }
   if (d === 'food') { AK.turns = AK.turns.slice(-2); AK.turns.push({ role: 'user', text: '/food' }); if (!AK.cid) { AK.cid = 'c' + Date.now().toString(36); AK.title = 'Food near me'; } AK.force = true; AK.hide = false; akRun(); if (SP.tab === 'ask') spRefresh(); return; }   // Pass 405: /food opens on restaurants near you, not a blank state
   AK.res = null; AK.hide = false;
-  akReply(AK_SEC[d][0] + ' only. Pick a filter or type what you want.', true);
+  akReply(AK_SEC[d][0] + ' only.' + (d === 'jobs' ? '\n' : ' ') + 'Pick a filter or type what you want.', true);   // Pass 429: on Jobs, two lines so akShort's 9-word cap doesn't cut it
   if (SP.tab === 'ask') spRefresh(); setTimeout(() => { const x = document.getElementById('ak-in'); if (x) x.focus({ preventScroll: true }); }, 30);
 }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'ak-in') akSlashPaint(); });
@@ -17360,7 +17365,7 @@ function spAskView() {
   if (!AK.turns.length) AK.qs = [akQs()[0]];   // Pass 372: the first screen offers Events / Jobs / Marketplace / Food / Community to tap
   const qs = (AK.qs || []).map(q => `<div class="ak-q" role="group" aria-label="${esc(q[1])}">${q[3] ? '' : `<p>${esc(q[1])}</p>`}<div class="ak-opts">${q[2].map((o, k) => `<button type="button" class="af-opt" data-akans="${q[0]}|${esc(o[0])}|${esc(o[1])}">${k < 9 ? `<kbd class="ak-k" aria-hidden="true">${k + 1}</kbd>` : ''}${esc(o[1])}</button>`).join('')}${q[3] && AK.nq > 1 && q[0] !== 'dom' ? '<button type="button" class="af-opt af-skip" data-akans="force|1|Show me what you have">Show what you have</button>' : ''}</div></div>`).join('');   // Pass 382
   if (AK.side == null) { try { AK.side = store.get('akSide', true) !== false && matchMedia('(min-width: 900px)').matches; } catch (x) { AK.side = false; } }
-  return `<div class="sp-view ak-view"><div class="sp-scroll ak-sc"><div class="ak${AK.side ? ' ak-sideon' : ''}" id="ak">${akSideHtml()}
+  return `<div class="sp-view ak-view"><div class="sp-scroll ak-sc"><div class="ak${AK.side ? ' ak-sideon' : ''}${AK.sec === 'jobs' || (AK.doms && AK.doms.length === 1 && AK.doms[0] === 'jobs') ? ' ak-jobs' : ''}" id="ak">${akSideHtml()}
     <div class="ak-bar"><button type="button" class="ak-sidebtn" data-akside aria-expanded="${!!AK.side}" aria-controls="ak-side" aria-label="${AK.side ? 'Hide' : 'Show'} sidebar">${glassIcon('menu', 20, 'ak-hamgi')}</button><nav class="ak-crumb" aria-label="Breadcrumb"><span>Caravan</span><i aria-hidden="true">/</i><h1>Ask Caravan AI</h1>${AK.doms && AK.doms.length === 1 ? `<i aria-hidden="true">/</i><b>${esc((AK_DOM.find(z => z[0] === AK.doms[0]) || [0, ''])[1])}</b>` : ''}</nav><button type="button" class="ak-primary" data-akreset>New chat</button></div>
     <div class="ak-acts" role="group" aria-label="Quick actions"><button type="button" class="af-opt" data-fxnew="photo">Post</button><button type="button" class="af-opt" data-spmpost="sell">Sell something</button><a class="af-opt" href="#messages">Messages</a></div>
     ${AK.turns.length ? `<ol class="ak-chat" id="ak-latest" aria-live="polite">${AK.turns.slice(-2).map((t, n, A) => `<li class="ak-${t.role}${t.id && t.id !== AK.anim ? ' ak-fresh' : ''}"><span class="sr">${t.role === 'user' ? 'You' : 'Ask Caravan AI'}: </span>${t.role === 'ai' ? (t.research ? akrHtml(t.research) : akDeco(t)) : esc(t.text)}${t.steps && t.steps.length && n === A.length - 1 ? `<ul class="ak-steps">${t.steps.map(x => `<li>${akLink(esc(x))}</li>`).join('')}</ul>` : ''}${t.retry && n === A.length - 1 && AK.lastQ ? '<div class="ak-opts"><button type="button" class="af-opt" data-akretry>Try again</button></div>' : ''}${t.ask && t.ask.length && n === A.length - 1 ? `<div class="ak-opts">${t.ask.map(q => `<button type="button" class="af-opt" data-akaq="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}</li>`).join('')}</ol>` : ''}

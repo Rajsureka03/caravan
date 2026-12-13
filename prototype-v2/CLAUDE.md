@@ -1068,6 +1068,14 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - Live app: aklvRank always offers the best match + 2–3 others (full matches, then partial ≥2 hits, then the best match's neighbours shown as "Nearby" with the latest items); words match whole words or a common ending (AKLV_SUF) so "indian" no longer hits "Indiana".
 - caravan-next (React/Next/TS/Tailwind, not deployed): packages/shared/src/focus.ts (rankCategories, contentTokens, hasWord) + test/focus.test.ts; apps/web/lib/useActiveEntry.ts (debounce 180 ms, AbortController + run id, Enter commit = full wipe, Esc/Esc, Clear); components/focus/{FocusStage,CategoryPills,FocusResults}.tsx; app/(main)/ask/page.tsx (labelled sample data); apps/web/test/focus-stage.test.tsx (jsdom). Verified in a scratch copy: tsc strict 0 errors, 17/17 vitest tests. apps/web needs `npm install` for vitest/jsdom/testing-library before `npm test`.
 
+### Pass 428 (Dec 13, 2026): Ask Caravan AI page locked to the viewport, composer pinned
+- Scope: html.sp-ask only, in redesign/~system.css (@layer cv-system, layered !important beats every older 99z rule). No other page changed.
+- .sp is calc(100dvh - var(--kb)) tall with one grid row; #sp-cmd is hidden on Ask (Ask has its own composer); #main padding-bottom 0 on Ask (undoes the Pass 424 96px rule there).
+- .sp-scroll.ak-sc is the only scroller (flex 1 1 auto, min-height 0, overscroll-behavior-y contain). #ak is a flex column; #ak-form is order 99, position sticky at the bottom (8px + safe area on phones, 16px on desktop), max-width 768px and centered at >=768px. This replaces the old fixed composer plus --akdock padding.
+- 44px minimum on .ak-sidebtn, .ak-primary, .af-opt, .ak-qc, .ak-send, .ak-x, [data-akfx], [data-akreset], .aklv-p; disabled state is opacity .5. #ak-in is 16px under 768px. Sidebar .ak-ri icon no longer flex:1 (labels were centered); .ak-ri radius 10px.
+- src.html: akKeyboard IIFE sets --kb from visualViewport (resize + scroll) so the composer sits above the on-screen keyboard.
+- Test: ~/t/t428.py (375x667, 393x852, 412x915, 1440x900; start, typing, answered, scrolled bottom): 0 findings.
+
 ## UI Standards.
 
 ## UI Standards

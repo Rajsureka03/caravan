@@ -117,4 +117,75 @@
   .aklv-r span { font-size: 13px; line-height: 1.35; color: rgba(255,255,255,.68); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .aklv-empty, .aklv-hint { font-size: 13px; color: rgba(255,255,255,.68); margin: 0; }
   @media (hover: hover) { .aklv-p:hover, .aklv-r:hover { background: var(--sys-hover); border-color: var(--sys-line-4); } }
+
+  /* Pass 428 (Dec 13, 2026): Ask Caravan AI page only (html.sp-ask). The page is locked to the visible viewport
+     (100dvh minus the on-screen keyboard, --kb, set from visualViewport in src.html). The answer area (.sp-scroll.ak-sc)
+     is the only scroller. The composer is the last item of #ak and sticks to the bottom of that scroller, so it is
+     pinned on phones and desktop alike and nothing can sit under it. Older layers made it position:fixed (phones,
+     99z…dock-design-passport, …sell-post-navy, …no-overlap-messages) or in-flow (desktop); this layer wins over
+     all of them because layered !important beats unlayered !important. */
+  html.sp-ask .sp { height: calc(100dvh - var(--kb, 0px)) !important; max-height: calc(100dvh - var(--kb, 0px)) !important; grid-template-rows: minmax(0, 1fr) !important; overflow: hidden !important; }
+  html.sp-ask .sp > .sp-cmd { display: none !important; }   /* the global command bar; Ask has its own composer */
+  html.sp-ask .sp > .sp-drwhost { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; height: 0 !important; min-height: 0 !important; overflow: visible !important; }
+  html.sp-ask #main { grid-row: 1 !important; height: 100% !important; max-height: 100% !important; padding-bottom: 0 !important; overflow: hidden !important; }
+  html.sp-ask #sp-view { height: 100% !important; }
+  html.sp-ask .sp-view.ak-view { height: 100% !important; max-height: 100% !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; }
+  html.sp-ask .sp-scroll.ak-sc { flex: 1 1 auto !important; min-height: 0 !important; height: auto !important; max-height: none !important; overflow-y: auto !important; overscroll-behavior-y: contain !important; padding-bottom: 0 !important; scroll-padding-bottom: 120px; }
+  html.sp-ask #ak { display: flex !important; flex-direction: column !important; min-height: 100% !important; padding-bottom: 0 !important; }
+  html.sp-ask #ak > .ak-feed { padding-bottom: 24px !important; }
+  html.sp-ask #ak > .ak-chat { margin-top: 12px !important; margin-bottom: 12px !important; }
+  html.sp-ask #ak > .ak-chat > li + li { margin-top: 12px !important; }
+  html.sp-ask #ak > #ak-form {
+    order: 99 !important; position: sticky !important; top: auto !important; left: auto !important; right: auto !important;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important; margin: auto 0 8px !important; width: 100% !important; max-width: 100% !important;
+    transform: none !important; z-index: 60 !important; box-sizing: border-box !important; border: 1px solid var(--sys-line-2) !important;
+  }
+  html.sp-ask #ak > #ak-form::before { display: none !important; }
+  @media (min-width: 768px) {
+    html.sp-ask #ak > #ak-form { max-width: 768px !important; margin-inline: auto !important; bottom: 16px !important; margin-bottom: 16px !important; }
+  }
+  @media (max-width: 767px) {
+    html.sp-ask #ak-in { font-size: 16px !important; }   /* 16px stops iOS zooming into the box */
+  }
+  /* Touch targets on this page: 44 × 44 minimum (sidebar toggle, New chat, quick actions, chips, send, clear) */
+  html.sp-ask #ak :is(.ak-sidebtn, .ak-primary, .af-opt, .ak-qc, .ak-send, .ak-x, [data-akfx], [data-akreset], .aklv-p) { min-height: 44px !important; }
+  html.sp-ask #ak :is(.ak-sidebtn, .ak-send, .ak-x) { min-width: 44px !important; }
+  html.sp-ask .ak-ri { border-radius: 10px !important; }
+  html.sp-ask .ak-ri > .ak-ri-ic { flex: 0 0 auto !important; }   /* sidebar rows: icon was flex:1 and pushed labels to the middle */
+  html.sp-ask #ak :is(.ak-send, .af-opt, .ak-qc)[aria-disabled="true"], html.sp-ask #ak :is(.ak-send, .af-opt, .ak-qc):disabled { opacity: .5 !important; cursor: default !important; }
+  /* Pass 429 (Dec 13, 2026): Jobs view only (#ak.ak-jobs, set in spAskView when the section or the only domain is jobs).
+     Older rules that shaped this view: 99z…-navy-glass-results (cards), 99z…-polish-sweep (.ak-more 36px), 99z…-ask-obsidian (.ak-secp, .ak-secx 32px).
+     Card actions share one row; filter bar is one horizontal row; composer puts /jobs beside the quick filters so the input gets the full width. */
+  #ak.ak-jobs > .ak-qs { margin-bottom: 8px !important; }
+  #ak.ak-jobs .ak-q > p { margin-bottom: 4px !important; }
+  #ak.ak-jobs .ak-opts { padding: 0 !important; }
+  #ak.ak-jobs > .ak-feed { padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important; }
+  #ak.ak-jobs .ak-sec { margin-top: 12px !important; }
+  #ak.ak-jobs .ak-sec > h2 { margin-bottom: 8px !important; }
+  #ak.ak-jobs .ak-grid { gap: 10px !important; }
+  #ak.ak-jobs .wa-bar { flex-wrap: nowrap !important; overflow-x: auto !important; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 0 10px !important; padding-bottom: 2px !important; max-width: 100% !important; }
+  #ak.ak-jobs .wa-bar::-webkit-scrollbar { display: none; }
+  #ak.ak-jobs .wa-f { flex: 0 0 auto !important; min-height: 44px !important; white-space: nowrap !important; }
+  #ak.ak-jobs .wa-f[aria-pressed="true"] { background: var(--sys-active) !important; border-color: #93C5FD !important; color: #fff !important; }
+  #ak.ak-jobs article.ak-card { flex-flow: row wrap !important; align-items: center !important; column-gap: 8px !important; row-gap: 6px !important; padding: 14px 16px !important; }
+  #ak.ak-jobs article.ak-card > * { flex: 1 1 100% !important; min-width: 0 !important; }
+  #ak.ak-jobs article.ak-card > h3 { margin: 0 !important; }
+  #ak.ak-jobs article.ak-card > .ak-why { margin: 2px 0 0 !important; }
+  #ak.ak-jobs article.ak-card > :is(.ak-act, .ak-iacts) { flex: 0 1 auto !important; width: auto !important; margin: 4px 0 0 !important; padding: 0 !important; flex-wrap: wrap !important; }
+  #ak.ak-jobs article.ak-card :is(.ak-act a, .ak-act button, .ak-iacts button) { min-height: 44px !important; min-width: 44px !important; margin: 0 !important; }
+  #ak.ak-jobs .ak-more { min-height: 44px !important; margin-top: 12px !important; }
+  #ak.ak-jobs .ak-more:disabled, #ak.ak-jobs .ak-more[aria-disabled="true"] { opacity: .5 !important; cursor: default !important; }
+  #ak.ak-jobs :is(.ak-secx, .ak-qchip > button, [data-akrm]) { min-width: 44px !important; min-height: 44px !important; display: inline-grid !important; place-items: center !important; padding: 0 !important; }
+  #ak.ak-jobs :is(.ak-qadd, .ak-trace > summary) { min-height: 44px !important; display: inline-flex !important; align-items: center !important; }
+  #ak.ak-jobs .ak-qchip { min-height: 44px !important; padding-right: 0 !important; }
+  #ak.ak-jobs .ak-secp { min-height: 44px !important; margin: 0 !important; padding-right: 0 !important; align-items: center !important; }
+  #ak.ak-jobs > #ak-form { display: grid !important; grid-template-columns: auto minmax(0, 1fr) 44px !important; column-gap: 8px !important; row-gap: 8px !important; align-items: center !important; }
+  #ak.ak-jobs > #ak-form > .ak-secp { grid-column: 1 !important; grid-row: 1 !important; }
+  #ak.ak-jobs > #ak-form > .ak-quick { grid-column: 2 / 4 !important; grid-row: 1 !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; }
+  #ak.ak-jobs > #ak-form > .ak-focus { grid-column: 1 / -1 !important; grid-row: 2 !important; }
+  #ak.ak-jobs > #ak-form > #ak-in { grid-column: 1 / 3 !important; grid-row: 2 !important; width: 100% !important; min-width: 0 !important; }
+  #ak.ak-jobs > #ak-form > .ak-send { grid-column: 3 !important; grid-row: 2 !important; }
+  #ak.ak-jobs > #ak-form:has(> .ak-focus) > :is(#ak-in, .ak-send) { grid-row: 3 !important; }
+  @media (min-width: 768px) { #ak.ak-jobs > #ak-form { grid-template-columns: auto minmax(0, 1fr) auto !important; } }
+  @media (max-width: 767px) { #ak.ak-jobs #ak-in { font-size: 16px !important; } }
 }
