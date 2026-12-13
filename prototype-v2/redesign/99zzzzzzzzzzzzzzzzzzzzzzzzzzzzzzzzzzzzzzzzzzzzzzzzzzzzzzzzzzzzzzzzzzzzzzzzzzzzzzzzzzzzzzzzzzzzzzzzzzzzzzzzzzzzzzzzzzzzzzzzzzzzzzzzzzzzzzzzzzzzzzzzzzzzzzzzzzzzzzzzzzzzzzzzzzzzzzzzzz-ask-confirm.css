@@ -26,3 +26,11 @@ html.sp-on body .sp .ak-toplist li:not(#_x){display:grid;grid-template-columns:a
 html.sp-on body .sp .ak-toplist .ak-tag:not(#_x){grid-row:span 2;align-self:center;padding:3px 8px;border-radius:999px;background:#212529;color:#fff;font:600 11px/1.4 var(--font-sans)}
 html.sp-on body .sp .ak-toplist b:not(#_x){font:600 15px/1.35 var(--font-sans);color:#212529}
 html.sp-on body .sp .ak-toplist span:not(.ak-tag):not(#_x){color:#5F676E;font-size:var(--fs-meta);line-height:var(--lh-meta)}
+html.sp-on body .sp .ak .ak-chat .ak-steps:not(#_x){margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:var(--fs-meta);line-height:var(--lh-meta)}
+/* Pass 380: the Ask box is pinned above the bottom tab bar; the page scrolls under it */
+html.sp-on body .sp .ak .ak-form:not(#_x):not(#_y):not(#_z){position:fixed;left:50%;transform:translateX(-50%);width:min(952px,calc(100% - 24px));bottom:calc(92px + var(--bn-gap,0px) + env(safe-area-inset-bottom,0px));margin:0;z-index:60;box-sizing:border-box}
+html.sp-on body .sp .ak:not(#_x):not(#_y):not(#_z){padding-bottom:220px}
+html.sp-on body .sp .ak-earlier:not(#_x){margin:0 0 8px;color:#5F676E;font-size:var(--fs-meta)}
+html.sp-on body .sp .ak-earlier summary:not(#_x){cursor:pointer;padding:4px 0}
+html.sp-on body .sp .ak-earlier .ak-old li:not(#_x){opacity:.8}
+html.sp-on body .sp #ak-latest:not(#_x){scroll-margin-top:72px}
