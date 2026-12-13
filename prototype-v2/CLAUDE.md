@@ -880,6 +880,8 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 
 - **Pass 399 (Dec 12, 2026, Raj): response / suggestion pills as translucent bluish glass** (redesign/…-ask-blue-pills.css, seven-guard selectors). Targets .ak-qc (composer quick prompts), .ak-chat .ak-opts .af-opt (follow-ups, Try again) and .ak-qs .af-opt (question options, Show what you have) + their .ak-k keycaps. Fill linear-gradient(rgba(30,88,145,.36)→rgba(18,52,92,.48)) + blur 12px, 1px rgba(110,185,255,.34) edge, inset top light rgba(180,225,255,.28), text #F4F8FF, padding 18px, radius 9999px, min-height 40px (44px on touch). Hover/active: rgba(42,115,185,.48) fill, rgba(140,205,255,.55) edge, 0 4px 18px rgba(37,130,220,.22) glow, press scale .98. Scrolling pill rows get vertical padding so the glow isn't clipped. Post / Sell / Messages, filter chips, New chat and Enter unchanged. Fallbacks: no blur / reduced transparency → #16406E; reduced motion; forced colors.
 
+- **Pass 400 (Dec 12, 2026, Raj): light blue reflective glass on three tabs only — Posts (New post sheet), Sell something (listing sheet) and Messages (page)** (redesign/…-light-glass-tabs.css). Shared tokens --lbg-*: layered white→ice→sky translucency + a soft diagonal sheen, blur 28px saturate 170%, 1px rgba(125,180,245,.45) edge, top light, gentle lift; inner cards rgba(255,255,255,.82) with a cool edge; ink #0F172A / muted #475569; sky primary, white-glass secondary; solid #E8F2FF fallback. Scoped with :has(): `.fx-sheet .fs-hint-card:has(.fx-big,.fx-capin)`, `aside.sp-drw:has(.mkf)`, `html.sp-msg .sp-main` (Messages leaves the obsidian canvas for this light glass). Sell's sticky action bar keeps a readable backing. Bug found and fixed: giving .sp-top a backdrop-filter (Pass 396) made it the containing block for the fixed dock inside it, so the Ask dock jumped to the top on Messages; .sp-top never gets backdrop-filter now.
+
 ## UI Standards.
 
 ## UI Standards
@@ -890,3 +892,4 @@ Rules promoted from `UI_LEARNINGS.md` (they came up more than once). Every UI ch
 - Ask page layout: content scrolls in `.sp-view.ak-view > .sp-scroll.ak-sc`; never scroll `.sp-main` (it is overflow:hidden).
 - Verify every UI pass with the Playwright audit (iPhone 13 + 1280×820; start → results → drawer) before deploying.
 - Overrides of legacy light-theme surfaces (panels, sheets, buttons) use seven `:not(#_a)…:not(#_g)` guards plus `!important`; legacy rules carry up to five. Verify on the LIVE page by listing matching rules in CSSOM (local test pages can lack the live data-ui attributes).
+- Never put backdrop-filter, filter or transform on `.sp-top`: it contains the fixed dock, and any of those makes the bar the dock's containing block (the dock jumps into the top bar).

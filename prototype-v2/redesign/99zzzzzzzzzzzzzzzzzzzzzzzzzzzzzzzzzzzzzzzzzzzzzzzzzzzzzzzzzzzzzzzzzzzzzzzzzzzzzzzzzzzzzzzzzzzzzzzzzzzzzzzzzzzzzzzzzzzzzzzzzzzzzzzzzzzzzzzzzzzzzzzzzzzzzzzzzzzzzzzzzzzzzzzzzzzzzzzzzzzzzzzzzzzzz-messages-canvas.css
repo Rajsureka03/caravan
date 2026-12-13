@@ -15,7 +15,7 @@ html.sp-on.sp-msg body .sp-dock:not(#_x):not(#_y):not(#_z){background:rgba(255,2
 html.sp-on.sp-msg body .sp-dock .sp-dock-ask:not(#_w):not(#_x):not(#_y):not(#_z){background:rgba(232,242,255,.82) !important;color:#0F172A !important}
 @media (prefers-reduced-transparency: reduce){html.sp-on.sp-msg #ak-amb .ak-l,html.sp-on.sp-msg #ak-amb .ak-bub{display:none !important}}
 /* the top bar stays (the page's height is laid out below it) but reads as part of the canvas */
-html.sp-on.sp-msg body .sp .sp-top:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g){background:rgba(9,10,15,.55) !important;-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.08) !important;box-shadow:none !important}
+html.sp-on.sp-msg body .sp .sp-top:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g){background:rgba(9,10,15,.85) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;border-bottom:1px solid rgba(255,255,255,.08) !important;box-shadow:none !important}
 html.sp-on.sp-msg body .sp .sp-top .sp-word:not(#_w):not(#_x):not(#_y):not(#_z){color:#F8FAFC !important;background:transparent !important}
 html.sp-on.sp-msg body .sp .sp-top .sp-word svg circle{fill:rgba(255,255,255,.12)}
 html.sp-on.sp-msg body .sp .sp-inbox-h .sp-fcity:not(#_a):not(#_b):not(#_c):not(#_d){background:transparent !important;color:#94A3B8 !important}

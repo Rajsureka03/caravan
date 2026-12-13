@@ -37,3 +37,7 @@ Read this and `CLAUDE.md` › `## UI Standards` before changing the UI. Audit sc
 ## 2026-12-12 — Pass 396–397: specificity wars and hidden layout anchors
 - Found: hiding the top bar on Messages collapsed the inbox pane to 0px (its height is computed below the bar); and a light-theme rule with five `:not(#id)` guards beat a four-guard override.
 - Never repeat: before hiding a shell element, measure the main content's height with and without it; when an override doesn't apply, list the matching rules in CSSOM (Playwright) instead of guessing specificity.
+
+## 2026-12-12 — Pass 400: containing blocks
+- Found: a backdrop-filter on the top bar re-anchored the fixed dock (its child) to the bar, so the dock appeared at the top of Messages.
+- Never repeat: before adding backdrop-filter/filter/transform to any element, check it has no position:fixed descendants.
