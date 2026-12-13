@@ -1,0 +1,15 @@
+/* Pass 394 (Dec 12, 2026, Raj): glass duotone icons. Icon styling only: same width/height as the icons they replace.
+   .gi-1 primary geometry (solid core, 95%) · .gi-2 frosted depth layer (28%, 45% when the parent is hovered or pressed) · soft top light. */
+svg.gi{flex-shrink:0;vertical-align:middle;overflow:visible;filter:drop-shadow(0 2px 6px rgba(255,255,255,.12))}
+svg.gi .gi-1{opacity:.95}
+svg.gi .gi-2{opacity:.28;transition:opacity 200ms ease}
+svg.gi [fill="currentColor"]{fill:currentColor !important}
+svg.gi [stroke="currentColor"]{stroke:currentColor !important}
+svg.gi:not([stroke]) path:not([stroke]){stroke:none !important}
+:is(a,button,label,summary,[role="button"],[role="menuitem"],[role="tab"]):is(:hover,:active,[aria-current="true"],[aria-pressed="true"]) > svg.gi .gi-2,
+:is(a,button,label,summary,[role="button"],[role="menuitem"],[role="tab"]):is(:hover,:active,[aria-current="true"],[aria-pressed="true"]) svg.gi .gi-2{opacity:.45}
+@media (prefers-reduced-motion: reduce){svg.gi .gi-2{transition:none}}
+/* on the dark Ask page the icon core is near-white so the duotone reads as lit glass (icon color only) */
+html.sp-on.sp-ask body .sp .ak svg.gi:not(#_w):not(#_x):not(#_y){color:#E2E8F0}
+html.sp-on.sp-ask body .sp .ak :is(.ak-ri,.ak-side-l button)[aria-current="true"] svg.gi:not(#_w):not(#_x):not(#_y){color:#7DD3FC}
+html.sp-on.sp-ask body .sp .ak .ak-send svg.gi:not(#_w):not(#_x):not(#_y){color:currentColor;filter:none}

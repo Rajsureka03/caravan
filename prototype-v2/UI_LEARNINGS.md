@@ -28,3 +28,8 @@ Read this and `CLAUDE.md` › `## UI Standards` before changing the UI. Audit sc
 - Top flaw: while Ask Caravan AI waited on the AI agent, the only signal was a small grey line under the chat; no way to stop a slow request, no retry after a failure, and a late answer could land after the member moved on.
 - Change: a 44px in-flight row in the answer slot (rotating ring, label, staggered dots); after 8s "Still working on it" + Cancel; failures and cancels show "Try again"; each request carries a token so a cancelled or replaced request's late answer is dropped. People/posts loading use the same row.
 - Never repeat: every async wait in the UI gets a visible in-flight state in the place the result will appear, a cancel path when it can be slow, and a retry path when it can fail; never let a stale response overwrite a newer state.
+
+## 2026-12-12 — Pass 393: dark theme over a light base
+- Change: obsidian glass theme on Ask.
+- Found: older light-theme rules with `!important` kept dark text (#1A1A1A / #212529) on headings, the breadcrumb, card titles, link buttons and the logo circle, so they vanished on the dark canvas.
+- Never repeat: when switching a surface's theme, screenshot every text role (headings, crumbs, card titles, buttons, summary toggles, logos) and fix contrast before deploying; check SVG fills, not just CSS color.
