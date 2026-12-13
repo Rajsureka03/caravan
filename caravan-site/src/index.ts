@@ -40,7 +40,7 @@ import { handlePlaceMedia, type PlaceMediaEnv } from '../../preview-site/src/rou
 import { handleGPhotos, type GPhotosEnv } from './gphotos';   // Pass 368
 import { handleVenueCards, handleVenuePhoto, type VenuesEnv } from '../../preview-site/src/routes/venues';   // Pass 284: Google Places + Tripadvisor venue cards (off until keys are set)   // Pass 208: restaurant / venue photos (Google Places if keyed, else free-licence Wikimedia)   // Pass 206: live Feed pictures (YouTube / Instagram / website og:image)   // Pass 197: University tab icon   // Pass 195: scannable role brief (members only)
 import { handleSessionKeep } from './sessionKeep';   // Pass 217: stay signed in (HttpOnly refresh-token copy)
-import { handleAgentMcp } from '../../preview-site/src/routes/agentMcp';   // Pass 274: Caravan Agent MCP server (members only)
+import { handleAgentMcp, handleEventbriteStatus } from '../../preview-site/src/routes/agentMcp';   // Pass 274: Caravan Agent MCP server (members only)
 import { handleApplyStart, handleApplyCallback } from '../../preview-site/src/routes/applyPass';   // Pass 115: external apply pass-through   // Pass 111: address search for the Food & Nightlife location tool
 
 type Env = GPhotosEnv & PlaceMediaEnv & VenuesEnv & BrowserSessionEnv & CaravanAgentEnv & ShareEnv & SocialEnv & VoiceEnv & GuideEnv & TeamEnv & ResumeEnv & CopilotEnv & AdvisorEnv & MenuEnv & CuratedFeedEnv & FoodFeedEnv & FoodLiveEnv & FeedTopicEnv & AskResearchEnv & ListingPillsEnv & ListingCheckEnv & { ASSETS: { fetch(req: Request): Promise<Response> } };
@@ -82,6 +82,7 @@ async function route(req: Request, env: Env, ctx?: { waitUntil(p: Promise<unknow
     const url = new URL(req.url), p = url.pathname;
     if (needsMember(req, p) && !(await signedIn(req, env))) return json({ error: /^Bearer ./.test(req.headers.get('authorization') || '') ? 'session_expired' : 'sign_in', message: 'Sign in to Caravan to use this.' }, 401);   // Pass 335: a stale token says session_expired so the client refreshes and retries
     if (p === '/api/session-keep') return handleSessionKeep(req, env, url);   // Pass 217
+    if (p === '/api/eventbrite-status') return handleEventbriteStatus(env);   // Pass 418: public health check (no secrets returned)
     if (p === '/api/agent-mcp') return handleAgentMcp(req, env);   // Pass 274: MCP tools over HTTP, the member's own token (RLS)
     if (p === '/api/caravan-agent' || p.startsWith('/api/caravan-agent/')) return handleCaravanAgent(req, env, url, {}, ctx);   // Caravan agent, web + mobile (Nov 29, 2026)
     if (p === '/api/share' || p.startsWith('/api/share/')) return handleShareApi(req, env, url);   // journal share links

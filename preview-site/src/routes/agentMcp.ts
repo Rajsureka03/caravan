@@ -31,3 +31,22 @@ export async function handleAgentMcp(req: Request, env: AgentMcpEnv): Promise<Re
   const h = new Headers(r.headers); h.set('cache-control', 'no-store');
   return new Response(r.body, { status: r.status, headers: h });
 }
+
+/* Pass 418: GET /api/eventbrite-status — public health check. Says only whether the token works and how many live events the
+ * followed organisers have; never returns the token or any account detail. Cached 10 minutes per isolate. */
+let EB_STATUS: { at: number; body: string } | null = null;
+export async function handleEventbriteStatus(env: AgentMcpEnv): Promise<Response> {
+  const H = { 'content-type': 'application/json', 'cache-control': 'no-store' };
+  if (EB_STATUS && Date.now() - EB_STATUS.at < 60e3) return new Response(EB_STATUS.body, { headers: H });
+  const ids = String(env.EVENTBRITE_ORG_IDS || '').split(',').map(s => s.replace(/\D/g, '')).filter(Boolean);
+  const out: Record<string, unknown> = { token: !!env.EVENTBRITE_TOKEN, organisers: ids.length };
+  if (env.EVENTBRITE_TOKEN) {
+    const auth = { authorization: 'Bearer ' + env.EVENTBRITE_TOKEN };
+    try { const me = await fetch('https://www.eventbriteapi.com/v3/users/me/', { headers: auth, signal: AbortSignal.timeout(7000) }); out.tokenValid = me.ok; if (!me.ok) out.status = me.status; } catch { out.tokenValid = null; }
+    const per: Record<string, number | string> = {};
+    await Promise.all(ids.slice(0, 10).map(async id => { try { const r = await fetch(`https://www.eventbriteapi.com/v3/organizers/${id}/events/?status=live`, { headers: auth, signal: AbortSignal.timeout(7000) });
+      const j: any = await r.json().catch(() => ({})); per[id] = r.ok ? (j.events || []).length : 'http ' + r.status + ' ' + String(j.error || '') + ' ' + String(j.error_description || '').slice(0, 120); } catch { per[id] = 'timeout'; } }));
+    out.liveEvents = per;
+  }
+  const body = JSON.stringify(out); EB_STATUS = { at: Date.now(), body }; return new Response(body, { headers: H });
+}

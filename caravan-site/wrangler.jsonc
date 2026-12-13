@@ -21,6 +21,9 @@
   "vars": {
     // public values; the publishable key is safe in the page
     "SUPABASE_URL": "https://javznbuiujiywzavssiw.supabase.co",
-    "SUPABASE_ANON_KEY": "sb_publishable_DSOfwJHKa3wuzWqID9OA8g_7U5fsH1l"
+    "SUPABASE_ANON_KEY": "sb_publishable_DSOfwJHKa3wuzWqID9OA8g_7U5fsH1l",
+    // Pass 418: Eventbrite organisers the curation tools follow (language + cultural centres from Caravan's own event list).
+    // The token itself is the EVENTBRITE_TOKEN secret (Cloudflare dashboard), never here.
+    "EVENTBRITE_ORG_IDS": "19764997228,291760124,19073958583,114887333991,121852344149"
   }
 }

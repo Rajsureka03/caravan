@@ -37,7 +37,7 @@ export async function eventsAdapter(c: CurateContext): Promise<EventItem[]> {
   // api: Eventbrite organisers Raj follows. EVENTBRITE_TOKEN (secret) + EVENTBRITE_ORG_IDS="123,456" (var). Free API.
   if (c.env.EVENTBRITE_TOKEN && c.env.EVENTBRITE_ORG_IDS) {
     const ids = String(c.env.EVENTBRITE_ORG_IDS).split(',').map(s => s.replace(/\D/g, '')).filter(Boolean).slice(0, 10);
-    (await Promise.allSettled(ids.map(id => c.fetch(`https://www.eventbriteapi.com/v3/organizations/${id}/events/?status=live&order_by=start_asc&expand=venue,organizer&page_size=50`,
+    (await Promise.allSettled(ids.map(id => c.fetch(`https://www.eventbriteapi.com/v3/organizers/${id}/events/?status=live&order_by=start_asc&expand=venue,organizer`,
       { headers: { authorization: 'Bearer ' + c.env.EVENTBRITE_TOKEN }, signal: AbortSignal.timeout(7000) }).then(r => r.ok ? r.json() : null)))).forEach(r => {
       if (r.status !== 'fulfilled' || !r.value) return;
       for (const e of (r.value as any).events || []) { const v = e.venue || {}, ad = v.address || {}, desc = clip(e.description && e.description.text, 700);

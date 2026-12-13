@@ -49,5 +49,5 @@ From `caravan-site/`, run one per key and paste the value at the prompt:
 - `npx wrangler secret put YOUTUBE_API_KEY` — official YouTube search in search_feed (Google Cloud → YouTube Data API v3).
 - `npx wrangler secret put IG_GRAPH_TOKEN` and `npx wrangler secret put IG_GRAPH_BUSINESS_ID` — Instagram hashtag search (free; needs Meta's Instagram Public Content Access). Only a fixed list of 6 student hashtags is searched (Instagram allows 30 per 7 days).
 - `GOOGLE_PLACES_KEY` — already set; /api/food-live adds live rating / price / open-now (never stored).
-- `npx wrangler secret put EVENTBRITE_TOKEN` (free) plus the organisers to follow as a var in `caravan-site/wrangler.jsonc`: `"EVENTBRITE_ORG_IDS": "123,456"`.
+- `npx wrangler secret put EVENTBRITE_TOKEN` (free) plus the organisers to follow as a var in `caravan-site/wrangler.jsonc`: `"EVENTBRITE_ORG_IDS": "123,456"` — organizer ids, the number at the end of an eventbrite.com/o/<name>-<id> page. Check it at /api/eventbrite-status.
 Then redeploy with `Deploy Caravan Main Site.command`. No code change is needed.

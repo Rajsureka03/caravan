@@ -1016,6 +1016,10 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - Eventbrite (EVENTBRITE_TOKEN + EVENTBRITE_ORG_IDS) and Instagram hashtag (6 fixed tags) adapters ready; YouTube official search already wired. All activate when Raj adds keys.
 - workAuth fixes (server + src.html): "opt out/in" ≠ OPT; "sponsorship (and relocation) is/are unavailable" = no sponsorship; OPT/CPT stay true unless citizen-only/clearance. rank: "intern" ≠ "internal".
 
+### Pass 418 (Dec 13, 2026): Eventbrite live
+- EVENTBRITE_TOKEN secret (Raj, dashboard) verified valid. EVENTBRITE_ORG_IDS var in caravan-site/wrangler.jsonc = ORGANIZER ids from /o/<slug>-<id> pages; endpoint is /v3/organizers/{id}/events/?status=live (no page_size: Eventbrite rejects it).
+- GET /api/eventbrite-status: public health check (token present/valid + live event count per organiser; never returns the token).
+
 ## UI Standards.
 
 ## UI Standards
