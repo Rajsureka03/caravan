@@ -17499,7 +17499,7 @@ function spMessagesView() {   // desktop: list + thread side by side; phones: th
   const n = S.panelThread && S.threads[S.openThread] ? S.openThread : null;
   const box = mdwDrawer().replace(/class="mdock open mdw-on( mdw-fresh)?/, 'class="mdock open mdw-on mdw-page').replace('role="dialog" aria-modal="true" aria-label="Messages"', 'aria-label="Conversations"');
   const st = !lvOn() ? (SITE() ? 'Sign in to message your Caravan friends' : 'Messages are kept on this device in the preview') : LV.err ? LV.err : LV.ok ? 'Live · synced with your Caravan friends' : '';   // Pass 353: no endless 'Connecting…'
-  return `<div class="sp-view sp-inbox${n ? ' in-thread' : ''}"><header class="sp-fhead sp-inbox-h"><h1 class="sp-h1">Messages</h1><p class="sp-fcity"${st ? '' : ' hidden'}><span class="lv-dot${lvOn() && LV.ok && !LV.err ? ' on' : ''}" aria-hidden="true"></span><span>${esc(st)}</span></p>
+  return `<div class="sp-view sp-inbox${n ? ' in-thread' : ''}"><header class="sp-fhead sp-inbox-h"><h1 class="sp-h1">Messages</h1><button type="button" class="pg-close" data-pgclose aria-label="Close messages">${spSvg('x', 20)}</button><p class="sp-fcity"${st ? '' : ' hidden'}><span class="lv-dot${lvOn() && LV.ok && !LV.err ? ' on' : ''}" aria-hidden="true"></span><span>${esc(st)}</span></p>
       <button type="button" class="sp-cta sp-newmsg" data-lvnew>${spSvg(SPI.plus, 15)}New message</button></header>
     <div class="sp-inbox-pane">${box}</div></div>`;
 }
@@ -18381,6 +18381,7 @@ document.addEventListener('submit', async e => {
 // | University (last; inline typeahead editor over the sign-up SCHOOLS list). The tab is kept in the address (?pt=).
 // "Where you live" (city / hometown route) is not shown anywhere on this page. Older links to 'reach' land on Profile.
 const PF_TABS = [['passport', 'Passport'], ['profile', 'Profile'], ['contacts', 'Contacts'], ['security', 'App & security'], ['uni', 'University']];   // Pass 367 (Raj): Settings split into four screens
+const PF_PAGE = t => t === 'passport' ? 'passport' : t === 'profile' ? 'profile' : 'settings';   // Pass 409: Contacts, App & security and University make up Settings
 const PF_SLUG = { passport: 'passport', profile: 'profile-appearance', contacts: 'contacts', security: 'security', uni: 'university' };
 let PF_FORCE = null;
 function pfSums() {   // one-line status per screen (profile menu + tab bar)
@@ -18469,10 +18470,16 @@ function pfDirtyWatch(form) { if (!form || form.dataset.dw) return; form.dataset
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-pfdest]'); if (!a) return; e.preventDefault();
   const d = a.dataset.pfdest; PF_FORCE = d; SP.pft = d; SP.menu = false;
   if (SP.tab === 'profile' && document.querySelector('.pf-tabs')) { spPage('profile'); setTimeout(() => pfShow(d, true), 0); } else location.hash = '#settings/' + PF_SLUG[d]; }, true);
+document.addEventListener('click', e => {   // Pass 409: close any of the full pages (Messages, Passport, Profile, Settings) back to Ask
+  const b = e.target.closest && e.target.closest('[data-pgclose]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  SP.menu = false; location.hash = '#ask'; }, true);
 const pfTabFromUrl = () => { try { const v = new URLSearchParams(location.search).get('pt'); return PF_TABS.some(t => t[0] === v) ? v : null; } catch (x) { return null; } };
 function pfShow(t, focus) {
   if (t === 'reach') t = 'contacts'; if (t === 'settings') t = 'profile';   // Pass 367: old links
   if (!PF_TABS.some(x => x[0] === t)) t = 'profile'; SP.pft = t; document.documentElement.dataset.pft = t;   // Pass 404
+  const pg = PF_PAGE(t); document.documentElement.dataset.pfpage = pg;   // Pass 409: Passport, Profile and Settings are three pages
+  { const h = document.querySelector('.pf-pagebar .pf-pt'); if (h) h.textContent = { passport: 'Passport', profile: 'Profile', settings: 'Settings' }[pg]; }
+  document.querySelectorAll('.pf-tabs [role="tab"]').forEach(b => { b.hidden = PF_PAGE(b.dataset.pft) !== pg || pg !== 'settings'; });
   document.querySelectorAll('.pf-tabs [role="tab"]').forEach(b => { const on = b.dataset.pft === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on) { if (focus) b.focus(); try { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (x) {} } });
   document.querySelectorAll('.pf-panel').forEach(p => { p.hidden = p.dataset.pfp !== t; });
   try { const u = new URL(location.href); u.searchParams.set('pt', t); const h = SP.tab === 'profile' ? '#settings/' + PF_SLUG[t] : u.hash; if (u.searchParams.get('pt') !== new URL(location.href).searchParams.get('pt') || h !== location.hash) history.replaceState(history.state, '', u.pathname + u.search + h); } catch (x) {}
@@ -18588,7 +18595,8 @@ function pfLayout() {
   const hint = form && form.querySelector('#pf-name') && form.querySelector('#pf-name').closest('.field'); if (hint) { const s = hint.querySelector('.hint'); if (s) s.classList.add('pf-gone'); }
   const lh = form && form.querySelector('#pf-langs') && form.querySelector('#pf-langs').closest('.field'); if (lh) { const s = lh.querySelector('.hint'); if (s) s.classList.add('pf-gone'); const i = lh.querySelector('input'); if (i && !i.placeholder) i.placeholder = 'e.g. English, Hindi'; }
   if (form) { const lf = form.querySelector('#pf-langs'); if (lf) lf.closest('.field').classList.add('pf-gone'); const lk = form.querySelector('.prof-look'); if (lk) lk.classList.add('pf-gone'); }   // Pass 404
-  prof.prepend(hero, tabs, pPass, pProf, pCon, pSec, pUni); prof.classList.add('pf-on', 'editing');
+  const bar = document.createElement('header'); bar.className = 'pf-pagebar'; bar.innerHTML = `<h1 class="pf-pt">Profile</h1><button type="button" class="pg-close" data-pgclose aria-label="Close">${spSvg('x', 20)}</button>`;   // Pass 409: each screen is its own page with a close button
+  prof.prepend(bar, hero, tabs, pPass, pProf, pCon, pSec, pUni); prof.classList.add('pf-on', 'editing');
   // the phone block is added a moment later (and re-drawn when it checks your number): keep it first in Phone & invites
   const mo = new MutationObserver(() => { const n = inner.querySelector('#nt-pf'); if (n && n.parentNode !== reach && !n.closest('[data-pb]')) reach.prepend(n); if (!document.body.contains(inner)) mo.disconnect(); });
   mo.observe(inner, { childList: true, subtree: true });
@@ -18607,7 +18615,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {   // tabs: arrows / Home / End; Esc closes the details form
   const tab = e.target.closest && e.target.closest('.pf-tabs [role="tab"]');
-  if (tab && ['ArrowRight', 'ArrowLeft', 'Home', 'End'].indexOf(e.key) >= 0) { e.preventDefault(); const L = PF_TABS.map(x => x[0]), i = L.indexOf(tab.dataset.pft);
+  if (tab && ['ArrowRight', 'ArrowLeft', 'Home', 'End'].indexOf(e.key) >= 0) { e.preventDefault(); const L = PF_TABS.map(x => x[0]).filter(k => { const b = document.getElementById('pft-' + k); return b && !b.hidden; }), i = L.indexOf(tab.dataset.pft);
     pfShow(L[e.key === 'Home' ? 0 : e.key === 'End' ? L.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : L.length - 1)) % L.length], true); return; }
   if (e.key !== 'Escape') return;
   const f = document.getElementById('prof-form'); if (f && !f.hidden && f.contains(e.target)) { e.stopPropagation(); f.hidden = true; const r = document.querySelector('.pf-rows .pf-row'); if (r) r.focus(); }
@@ -27038,7 +27046,7 @@ function spShell() {
   return `<div class="sp${SP.wide ? ' sp-wide' : ''}" data-tab="${SP.tab}"><div class="sp-glow" aria-hidden="true"></div>
   <header class="sp-top"><a class="sp-word" href="#home" aria-label="Caravan, home">${SP_MARK}Caravan</a>
     <nav class="sp-dock" aria-label="Sections"><span class="sp-ind" aria-hidden="true"></span><a href="#ask" class="sp-dock-ask" aria-label="Ask Caravan AI"${SP.tab === 'ask' ? ' aria-current="page"' : ''}>${gIc('ask')}<span class="sp-l-long">Ask</span><span class="sp-l-short">Ask</span></a>${SP_TABS.map(t => `<a href="#${t[1]}" class="sp-tab-${t[0]}" data-sptab="${t[0]}" aria-label="${esc(t[2])}"${SP.tab === t[0] ? ' aria-current="page"' : ''}>${gIc(t[0])}<span class="sp-l-long">${t[2]}</span><span class="sp-l-short">${t[3]}</span></a>`).join('')}</nav>
-    <div class="sp-acts">${SP.menu ? `<div class="sp-menu" role="menu"><button type="button" class="sp-menu-x" data-spmenux aria-label="Close menu">${spSvg('x', 16)}</button><p><b>${esc(nm)}</b><span>${esc(S.account && S.account.email || '')}</span></p><p class="sp-menu-h">Settings</p>${(() => { const sm = pfSums(); return [['passport', 'Passport', 'id-card'], ['profile', 'Profile & Appearance', 'user'], ['contacts', 'Contacts', 'smartphone'], ['security', 'Security', 'lock']].map(x => `<a role="menuitem" class="sp-menu-a sp-menu-set" href="#settings/${PF_SLUG[x[0]]}" data-pfdest="${x[0]}">${spSvg(x[2], 18)}<span class="sp-menu-st"><b>${esc(x[1])}</b><small>${esc(sm[x[0]])}</small></span></a>`).join(''); })()}<button type="button" role="menuitem" class="sp-menu-a" data-empopen>For employers</button><a role="menuitem" class="sp-menu-a" href="#messages">Messages${typeof unread === 'function' && unread() ? ` <span class="sp-badge-in num">${unread()}</span>` : ''}</a>${instItem()}<button type="button" role="menuitem" data-logout>Log out</button></div>` : ''}</div></header>
+    <div class="sp-acts">${SP.menu ? `<div class="sp-menu" role="menu"><button type="button" class="sp-menu-x" data-spmenux aria-label="Close menu">${spSvg('x', 16)}</button><p><b>${esc(nm)}</b><span>${esc(S.account && S.account.email || '')}</span></p><p class="sp-menu-h">Settings</p>${(() => { const sm = pfSums(); return [['passport', 'Passport', 'id-card'], ['profile', 'Profile', 'user'], ['contacts', 'Settings', 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4']].map(x => `<a role="menuitem" class="sp-menu-a sp-menu-set" href="#settings/${PF_SLUG[x[0]]}" data-pfdest="${x[0]}">${spSvg(x[2], 18)}<span class="sp-menu-st"><b>${esc(x[1])}</b><small>${esc(sm[x[0]])}</small></span></a>`).join(''); })()}<button type="button" role="menuitem" class="sp-menu-a" data-empopen>For employers</button><a role="menuitem" class="sp-menu-a" href="#messages">Messages${typeof unread === 'function' && unread() ? ` <span class="sp-badge-in num">${unread()}</span>` : ''}</a>${instItem()}<button type="button" role="menuitem" data-logout>Log out</button></div>` : ''}</div></header>
   <main class="sp-main has-dock${S.msgOpen ? ' dock-open' : ''}" id="main"><div id="sp-view">${spView()}</div>${msgDock()}</main>
   <div id="sp-ans" class="sp-ans" role="region" aria-live="polite" aria-label="Caravan AI" hidden></div>
   <form class="sp-cmd" id="sp-cmd" role="search" autocomplete="off"><span class="sp-cmd-ic">${spSvg(SPI.spark, 18)}</span><label class="sr" for="sp-q">Ask Caravan AI</label>

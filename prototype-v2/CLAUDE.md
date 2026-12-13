@@ -934,6 +934,20 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - Connected rows open Details / Ask about this as their own kind (`conn|i` is resolved in akInspHtml and the akabout handler).
 - **Counts removed:** section headers have no numbers; "Show more x" (no count); the reply leads with "Best match: …" instead of "Found N …"; the summary strip is just Jump-to buttons (2+ sections); no count on the food summary or the videos header; the "Results per section" setting is gone (akLimD = 24).
 
+### Pass 409 (Dec 13, 2026, Raj): six pages — Notifications, Connection requests, Messages, Profile, Settings, Passport
+- **Profile, Passport and Settings are separate pages** inside the settings view (`PF_PAGE`, `html[data-pfpage]`).
+  - The `.pf-pagebar` page bar has the title and a close button (`.pg-close[data-pgclose]` → #ask).
+  - Profile = the hero + the 4 fields.
+  - Passport = the pass only.
+  - Settings = Contacts · App & security · University tabs (other tabs `hidden`; arrow keys skip hidden tabs).
+  - The account menu has three links: Passport, Profile, Settings.
+- Messages has a close button in its header. On phones (≤700 px), Notifications (#bellp) and Connection requests (.cwp-card) are full-screen pages; their own close buttons are 44 px.
+- **Look** (`…six-pages.css`, 17 guards): re-tokens the Pass 404 navy file (`--nv-*`).
+  - Background: black→#040A16→#0A1733.
+  - Glass: rgba(255,255,255,.035) with an 8 px blur.
+  - Borders: gray rgba(161,161,170,.28); white text.
+  - Chips, badges, active tabs and buttons use the homepage pill (`--pg-pill`: rgba(30,88,145,.36)→rgba(18,52,92,.48), edge rgba(110,185,255,.34), ink #F4F8FF).
+
 ## UI Standards.
 
 ## UI Standards
