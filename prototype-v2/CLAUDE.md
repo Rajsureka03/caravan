@@ -1024,6 +1024,10 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - ats_live.py: +10 Greenhouse boards (Pinterest, Lyft, Affirm, Samsara, Verkada, Cloudflare, Datadog, Scale AI, Anthropic, Brex) and +3 Workday (Visa early careers, Workday, Boeing); 150 s budget (ATS_BUDGET_S), atomic write, slow boards keep their previous rows.
 - EVENTBRITE_ORG_IDS +3: international-student networking coach (78722848333), Chicagoland Chamber of Commerce, Haibayô Language Club.
 
+### Pass 420 (Dec 13, 2026): filter pills on Feed / Events / Food + Google ratings in search_food
+- src.html: SPF / spfBar / spfApply (names chosen to avoid the existing pfOn/pfApply/pfBar at ~21339). Feed: Newest, YouTube, Instagram; Events: Soonest, Free, Online, Eventbrite, Meetup, Campus; Food: Vegetarian, Vegan, Halal, Kosher. A pill shows only if it can change the results. Feed cards get a recency pill.
+- mcp-server tools.ts placesEnrich: top 3 food results get Google rating / price / Maps link (Places API New, 6 h in-memory cache, never stored).
+
 ## UI Standards.
 
 ## UI Standards

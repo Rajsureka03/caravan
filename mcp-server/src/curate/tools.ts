@@ -47,6 +47,27 @@ export async function searchJobs(c: CurateContext, a: SearchArgs) {
   L.forEach(x => x.scores = score({ title: x.roleTitle + ' ' + x.companyName, tags: x.tags, body: x.summary + ' ' + x.location, date: x.postedAt, workAuth: x.workAuth }, 'jobs', t, a.workAuthFilters, now));
   return finish<JobItem>(L, a, 'jobs', x => x.source);
 }
+/* Google rating / price for the top results (Places API New, Text Search). Pass 420. In-memory 6 h cache per isolate so repeat
+ * searches don't spend the monthly free requests; nothing is written anywhere. */
+const PLACES = new Map<string, { at: number; v: { rating?: number; priceLevel?: string; mapsUrl?: string; reviews?: number } | null }>();
+const PRICE: Record<string, string> = { PRICE_LEVEL_FREE: 'Free', PRICE_LEVEL_INEXPENSIVE: '$', PRICE_LEVEL_MODERATE: '$$', PRICE_LEVEL_EXPENSIVE: '$$$', PRICE_LEVEL_VERY_EXPENSIVE: '$$$$' };
+async function placesEnrich(c: CurateContext, L: FoodItem[]) {
+  await Promise.all(L.map(async x => {
+    const k = x.placeName + '|' + x.address; let hit = PLACES.get(k);
+    if (!hit || Date.now() - hit.at > 6 * 3600e3) {
+      try { const r = await c.fetch('https://places.googleapis.com/v1/places:searchText', { method: 'POST', signal: AbortSignal.timeout(6000),
+          headers: { 'content-type': 'application/json', 'X-Goog-Api-Key': String(c.env.GOOGLE_PLACES_KEY), 'X-Goog-FieldMask': 'places.rating,places.priceLevel,places.googleMapsUri,places.userRatingCount' },
+          body: JSON.stringify({ textQuery: x.placeName + ', ' + x.address, maxResultCount: 1 }) });
+        const p = r.ok ? (((await r.json()) as any).places || [])[0] : null;
+        hit = { at: Date.now(), v: p ? { rating: p.rating, priceLevel: PRICE[p.priceLevel], mapsUrl: p.googleMapsUri, reviews: p.userRatingCount } : null }; PLACES.set(k, hit);
+        if (PLACES.size > 500) PLACES.delete(PLACES.keys().next().value as string);
+      } catch { return; }
+    }
+    if (hit.v) { if (hit.v.rating != null) x.rating = hit.v.rating; if (hit.v.priceLevel) x.priceLevel = hit.v.priceLevel; if (hit.v.mapsUrl) x.mapsUrl = hit.v.mapsUrl;
+      if (!x.sources.includes('google')) x.sources.push('google'); const pl = (x as any).pills as string[] | undefined;
+      if (pl) { if (x.rating != null) pl.splice(1, 0, '★ ' + x.rating.toFixed(1)); if (x.priceLevel) pl.splice(2, 0, x.priceLevel); } }
+  }));
+}
 export async function searchFood(c: CurateContext, a: SearchArgs) {
   const city = (a.city || /\bin ([a-z .'-]+?)(,\s*[a-z]{2})?$/i.exec(a.query)?.[1] || '').trim();
   if (!city) return { needCity: true, note: 'Tell me the city (for example "ramen in Austin") and I will read that city\'s restaurants.', results: [] };
@@ -54,7 +75,9 @@ export async function searchFood(c: CurateContext, a: SearchArgs) {
   const t = terms(q, a.keywords), now = c.now ?? Date.now(), feed = await feedAdapter(c, q, t).catch(() => [] as FeedItem[]);
   const L = (await foodAdapter(c, city, feed)).filter(x => !a.source || x.sources.includes(mapsSrc(S(a.source)) as any));
   L.forEach(x => x.scores = score({ title: x.placeName, tags: x.cuisineTags, body: x.address + ' ' + x.socialPosts.map(p => p.title).join(' '), date: x.lastUpdatedAt }, 'food', t, undefined, now));
-  return { city, results: finish<FoodItem>(L, { ...a, workAuthFilters: undefined }, 'food', x => x.socialPosts.length ? x.socialPosts[0].source : 'Google Maps') };
+  const results = finish<FoodItem>(L, { ...a, workAuthFilters: undefined }, 'food', x => x.socialPosts.length ? x.socialPosts[0].source : 'Google Maps');
+  if (c.mode === 'api' && c.env.GOOGLE_PLACES_KEY) await placesEnrich(c, results.slice(0, 3));   // live, never stored; 3 lookups per search
+  return { city, results };
 }
 
 export function registerCurateTools(server: McpServer, c: CurateContext) {

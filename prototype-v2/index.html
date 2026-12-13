@@ -35656,14 +35656,14 @@ function ftCard(x, i) {
   const meta = [yt ? (x.isShort ? 'YouTube Short' : 'YouTube') : 'Instagram', x.creator, ftMins(x.durationSec), when].filter(Boolean).join(' · ');
   const shape = yt ? (x.isShort ? 'ft-tall' : 'ft-wide') : 'ft-ig';
   const media = `<div class="ft-media ${shape}"><button type="button" class="ft-play" data-ftplay="${i}" aria-label="Play: ${esc(x.title)}">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="ft-pf" aria-hidden="true">${yt ? 'YouTube' : 'Instagram'}</span><span class="ft-pi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></button></div>`;
-  return `<article class="ak-card ft-card" data-fti="${i}">${media}<h3>${esc(x.title)}</h3><p class="ak-meta">${esc(meta)}</p>${(x.bullets || []).length ? `<ul class="ft-b">${x.bullets.slice(0, 2).map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}<div class="ak-act"><a class="sp-sec" href="${esc(x.url)}" target="_blank" rel="noopener">Open on ${yt ? 'YouTube' : 'Instagram'} ↗</a></div></article>`;
+  return `<article class="ak-card ft-card" data-fti="${i}">${media}<h3>${esc(x.title)}</h3><p class="ak-meta">${typeof waAgo === 'function' && waAgo(x.published) ? `<span class="wa-p wa-age">${esc(waAgo(x.published))}</span> ` : ''}${esc(meta)}</p>${(x.bullets || []).length ? `<ul class="ft-b">${x.bullets.slice(0, 2).map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}<div class="ak-act"><a class="sp-sec" href="${esc(x.url)}" target="_blank" rel="noopener">Open on ${yt ? 'YouTube' : 'Instagram'} ↗</a></div></article>`;
 }
 function ftHtml(q) {
   const r = FTP.res && FTP.key.indexOf(q.toLowerCase() + '|') === 0 ? FTP.res : null;
   if (!r && FTP.busy) return `<section class="ak-sec ft" data-aks="ftopic" aria-labelledby="ak-h-ft"><h2 id="ak-h-ft">Videos on “${esc(q)}”</h2><div class="ak-grid ak-skel" aria-hidden="true"><div></div><div></div></div><p class="ak-none" role="status">Searching YouTube and Instagram…</p></section>`;
   if (!r) return FTP.err ? `<section class="ak-sec ft" data-aks="ftopic"><h2>Videos on “${esc(q)}”</h2><p class="ak-none">${esc(FTP.err)}</p></section>` : '';
   const L = r.items || [];
-  return `<section class="ak-sec ft" data-aks="ftopic" aria-labelledby="ak-h-ft"><h2 id="ak-h-ft">Videos on “${esc(q)}”</h2>${(r.summary || []).length ? `<ul class="ft-sum">${r.summary.slice(0, 3).map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}${L.length ? `<div class="ak-grid ft-grid">${L.map(ftCard).join('')}</div>` : `<p class="ak-none">Nothing on YouTube or Instagram matched “${esc(q)}” closely. Try fewer words or another phrasing.</p>`}</section>`;
+  return `<section class="ak-sec ft" data-aks="ftopic" aria-labelledby="ak-h-ft"><h2 id="ak-h-ft">Videos on “${esc(q)}”</h2>${(r.summary || []).length ? `<ul class="ft-sum">${r.summary.slice(0, 3).map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}${spfBar('feed', L)}${L.length ? `<div class="ak-grid ft-grid">${spfApply('feed', L).map(x => ftCard(x, L.indexOf(x))).join('')}</div>` : `<p class="ak-none">Nothing on YouTube or Instagram matched “${esc(q)}” closely. Try fewer words or another phrasing.</p>`}</section>`;
 }
 document.addEventListener('click', e => {   // tap to play: the iframe replaces the thumbnail only now
   const b = e.target.closest && e.target.closest('[data-ftplay]'); if (!b) return; e.preventDefault(); e.stopPropagation();
@@ -35935,6 +35935,25 @@ const WA_F = [['opt', 'OPT'], ['cpt', 'CPT'], ['sp', 'Sponsorship'], ['hide', 'H
 function waFilter(L) { const f = AK.wa || {}; if (!L || !Object.keys(f).some(k => f[k])) return L; return L.filter(j => { const w = waParse(j); return !(f.hide && w.no) && !(f.opt && !w.opt) && !(f.cpt && !w.cpt) && !(f.sp && !w.sp); }); }
 function waBar(L) { if (!L || !L.length) return ''; const f = AK.wa || {}; return `<div class="wa-bar" role="group" aria-label="Filter jobs by work authorization">${WA_F.map(([k, l]) => `<button type="button" class="wa-f" data-waf="${k}" aria-pressed="${!!f[k]}">${l}</button>`).join('')}</div>`; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-waf]'); if (!b) return; e.preventDefault(); AK.wa = AK.wa || {}; AK.wa[b.dataset.waf] = !AK.wa[b.dataset.waf]; spRefresh(); });
+/* Pass 420 (Dec 13, 2026, Raj): navy filter pills for Feed, Events and Food (Jobs has its own work-authorization pills above).
+ * Only filters a pill can actually change are shown (a source pill appears only when that source is in the results). */
+const SPF = { feed: [['new', 'Newest'], ['youtube', 'YouTube'], ['instagram', 'Instagram']],
+  events: [['soon', 'Soonest'], ['free', 'Free'], ['online', 'Online'], ['eventbrite', 'Eventbrite'], ['meetup', 'Meetup'], ['campus', 'Campus']],
+  food: [['veg', 'Vegetarian'], ['vegan', 'Vegan'], ['halal', 'Halal'], ['kosher', 'Kosher']] };
+const SPF_SRC = { youtube: x => x.platform === 'youtube', instagram: x => x.platform === 'instagram', eventbrite: e => /eventbrite/i.test(e.source || ''), meetup: e => /meetup/i.test(e.source || ''), campus: e => /localist|campus|ical/i.test(e.source || '') };
+const SPF_DIET = { veg: 1 | 512, vegan: 2, halal: 4, kosher: 8 };
+function spfOn(k) { return ((AK.pf || {})[k]) || {}; }
+function spfApply(k, L) { if (!L) return L; const f = spfOn(k), on = x => !!f[x]; if (!Object.keys(f).some(on)) return L;
+  const srcs = SPF[k].map(p => p[0]).filter(x => SPF_SRC[x] && on(x));
+  let out = L.filter(x => (!srcs.length || srcs.some(s => SPF_SRC[s](x))) && (k !== 'events' || ((!on('free') || x.free === true) && (!on('online') || !!x.online)))
+    && (k !== 'food' || Object.keys(SPF_DIET).every(d => !on(d) || (x._nat && (x.fl & SPF_DIET[d])))));
+  if (k === 'feed' && on('new')) out = out.slice().sort((a, b) => (Date.parse(b.published || '') || 0) - (Date.parse(a.published || '') || 0));
+  if (k === 'events' && on('soon')) out = out.slice().sort((a, b) => (Date.parse(a.start || '') || 9e15) - (Date.parse(b.start || '') || 9e15));
+  return out; }
+function spfBar(k, L) { if (!L || L.length < 2) return ''; const f = spfOn(k);
+  const show = SPF[k].filter(([x]) => !SPF_SRC[x] || L.some(SPF_SRC[x])).filter(([x]) => k !== 'events' || (x !== 'free' || L.some(e => e.free === true)) && (x !== 'online' || L.some(e => e.online))).filter(([x]) => k !== 'food' || !SPF_DIET[x] || L.some(r => r._nat && (r.fl & SPF_DIET[x])));
+  return show.length ? `<div class="wa-bar pf-bar" role="group" aria-label="Filter ${k}">${show.map(([x, l]) => `<button type="button" class="wa-f" data-pf="${k}|${x}" aria-pressed="${!!f[x]}">${l}</button>`).join('')}</div>` : ''; }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pf]'); if (!b) return; e.preventDefault(); const [k, x] = b.dataset.pf.split('|'); AK.pf = AK.pf || {}; AK.pf[k] = AK.pf[k] || {}; AK.pf[k][x] = !AK.pf[k][x]; spRefresh(); });
 function akFeedHtml() {
   const R = AK.res; if (!R || AK.hide) return akPackHtml();   // Pass 384: results only under the answer they belong to
   const fit = (x, p) => (AK.F[p] || []).filter(f => afTest(p === 'community' ? 'events' : p, f, x) === true).map(f => f.label).join(' · ');
@@ -35945,13 +35964,13 @@ function akFeedHtml() {
   const nm = (d, x) => d === 'feed' ? (x.mine ? 'You' : x.who) + ': ' + String(x.body || x.event_title || 'Photo').slice(0, 60) : d === 'people' ? cwName(x) : d === 'events' ? x.title : d === 'jobs' ? x.title + ' · ' + x.company : d === 'market' ? x.t : d === 'food' ? x.n : x.name;
   const sub = (d, x) => d === 'feed' ? [x.place_name || x.city, x.at ? bnAgo(x.at) : ''].filter(Boolean).join(' · ') : d === 'people' ? cwSub(x) : d === 'events' ? spWhen(x.start).day + ' · ' + ev3Where(x) : d === 'jobs' ? [x.loc, x.workplace].filter(Boolean).join(' · ') + ' · H-1B: ' + (akH1b(x) === 'Unverified' ? 'Unverified in record' : akH1b(x)) : d === 'market' ? (x.free ? 'Free' : '$' + x.p) + (x.area ? ' · ' + x.area : '') : d === 'food' ? (x.cat || 'Spot') + (x.area ? ' · ' + x.area : '') : x.n + ' upcoming event' + (x.n === 1 ? '' : 's');
   const feed = (R.top || []).length ? `<section class="ak-sec ak-top" aria-labelledby="ak-h-feed"><h2 id="ak-h-feed">Top matches</h2><ul class="ak-toplist">${R.top.map(f => `<li><span class="ak-tag">${TAG[f.d]}</span><b>${esc(nm(f.d, f.x))}</b><span>${esc(sub(f.d, f.x))}</span></li>`).join('')}</ul></section>` : '';
-  return akPackHtml() + feed + sec('events', 'Events', R.events, e => { const w = spWhen(e.start), P = evPrice(e), hosted = typeof rsvFree === 'function' && rsvFree(e);
+  return akPackHtml() + feed + spfBar('events', R.events) + sec('events', 'Events', spfApply('events', R.events), e => { const w = spWhen(e.start), P = evPrice(e), hosted = typeof rsvFree === 'function' && rsvFree(e);
       return akCard(esc(e.title), [`${waAgo(e.start) ? `<span class="wa-p wa-age">${esc(waAgo(e.start))}</span> ` : ''}${esc(w.day + ' · ' + w.time)} · ${esc(ev3Where(e))}${e._city && e._city !== cOwn ? ' · ' + esc(e._city) : ''} · ${esc(P.t)}`, fit(e, 'events') ? 'Why: ' + esc(fit(e, 'events')) : ''], (hosted ? `<button type="button" class="sp-cta sm" data-akreg="${esc(e.id)}">RSVP</button>` : '') + ext(e.url, 'Event page')); })
     + waBar(R.jobs) + sec('jobs', 'Jobs', waFilter(R.jobs), j => { const s = akH1b(j);
       return akCard(esc(j.title), [`${esc(j.company)} · ${esc([j.loc, j.workplace].filter(Boolean).join(' · '))} · ${esc(j.type || '')}`, `<span class="ak-spons">${s === 'Unverified' ? 'H-1B unverified' : s === 'Confirmed' ? 'H-1B confirmed' : 'H-1B likely'}</span>${waPills(j)}${j.payMin != null ? ' · $' + j.payMin.toLocaleString('en-US') + '/' + esc(j.payUnit) : ' · No pay listed'}`, fit(j, 'jobs') ? 'Why: ' + esc(fit(j, 'jobs')) : ''], ext(j.apply_url, 'Apply')); })
     + sec('market', 'Market', R.market, m => { const i = items.indexOf(m);
       return akCard(esc(m.t), [`${mkModeOf(m) === 'swap' ? 'Swap' : m.free ? 'Free' : '$' + esc(String(m.p))} · ${esc(spCatName(m))}${m.cond ? ' · ' + esc(m.cond) : ''}${m.area ? ' · ' + esc(m.area) : ''}`, fit(m, 'market') ? 'Why: ' + esc(fit(m, 'market')) : ''], i >= 0 ? `<button type="button" class="sp-sec" data-spopen="item:${i}">View listing</button>` : ''); })
-    + (R.foodNat ? fdxSummary(R.foodNat) : '') + sec('food', 'Food', R.food, x => { if (x._nat) return fdxCard(x); const cs = nfKind(x) === 'cs', ri = cs ? -1 : rows.indexOf(x);
+    + (R.foodNat ? fdxSummary(R.foodNat) : '') + spfBar('food', R.food) + sec('food', 'Food', spfApply('food', R.food), x => { if (x._nat) return fdxCard(x); const cs = nfKind(x) === 'cs', ri = cs ? -1 : rows.indexOf(x);
       return akCard(esc(x.n), [`${esc(cs ? x.cat : (typeof npLabel === 'function' ? npLabel(x.cu) : '') || 'Spot')} · ${esc(cs ? x.area : x.mi != null ? spMi(x.mi) + ' away' : '')}${cs && x.price ? ' · ' + esc(x.price) : ''}`, fit(x, 'food') ? 'Why: ' + esc(fit(x, 'food')) : ''],
         cs && R.foodKey === cOwn ? `<button type="button" class="sp-sec" data-spopen="cs:${x.i}">Details</button>` : ri >= 0 ? `<button type="button" class="sp-sec" data-spopen="spot:${ri}">Details</button>` : ''); })
     + (R.foodNat ? FDX_SRC : '')
