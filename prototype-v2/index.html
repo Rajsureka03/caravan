@@ -20925,7 +20925,11 @@ html.sp-on body #ak-gbar.ak-gbar:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):no
   @media (max-width: 900px) { .sp-inbox #mdw.mdw-solo { bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; }
     .sp-inbox #mdw.mdw-solo, .sp-inbox .mdw-thread, .sp-inbox .mpanel { min-height: calc(100dvh - 250px) !important; } }
   /* Thread header: name and badge take the free width and truncate; the action buttons never overlap them */
-  .mpanel > .mh > div:not([class]) { flex: 1 1 auto !important; min-width: 0 !important; }
+  .mpanel > .mh > div:not([class]):has(> b) { flex: 1 1 auto !important; min-width: 0 !important; }
+  .mpanel > .mh :is(.pav, .mc-av, .mc-av.big) { flex: 0 0 auto !important; width: 44px !important; height: 44px !important; max-width: 44px !important; max-height: 44px !important; overflow: hidden !important; }
+  .mpanel > .mh :is(.pav, .mc-av) img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+  .mpanel > .mh > div[style*="width:36px"] { flex: 0 0 36px !important; width: 36px !important; height: 44px !important; max-height: 44px !important; overflow: hidden !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+  .mpanel > .mh > div[style*="width:36px"] > * { max-width: 36px !important; max-height: 44px !important; }
   .mh .msgi-badge { max-width: 100% !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; display: inline-flex !important; }
   .mpanel > .mh > :is(button, .ib, .nt-sh) { flex: 0 0 auto !important; }
   .sp-inbox .mpanel { display: flex !important; flex-direction: column !important; }
