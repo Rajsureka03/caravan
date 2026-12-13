@@ -903,6 +903,16 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - `/api/food-live` (Google Places live details, needs the GOOGLE_PLACES_KEY secret, nothing stored) and `/api/food-menu` (schema.org menus on the restaurant's own site, robots.txt honoured, R2 7 days), in `preview-site/src/routes/foodLive.ts`.
 - Lesson: when checking syntax, node --check EVERY inline script; the biggest one is the data blob, not the app.
 
+### Pass 406 (Dec 13, 2026, Raj): /feed topic search (YouTube + Instagram, embeds + takeaways)
+- `/api/feed-topic?q=&city=&lang=` (`preview-site/src/routes/feedTopic.ts`, signed-in members only, R2 cache 12 h).
+  - YouTube Data API search + videos.list (embeddable, public, not live; daily unit budget FEED_TOPIC_UNITS, default 3000), plus Caravan's checked seed videos.
+  - Instagram: hand-picked seeds, plus the official hashtag search when IG_GRAPH_BUSINESS_ID is set (max 25 new hashtags a week; hashtag ids cached).
+- **Relevance gate:** topic words (stop words out, light stemming, OPT/H-1B/F-1 synonyms) must appear in the item's own title, description or caption: all of them for 1–2 word topics, half for longer ones. Rank = coverage, phrase-in-title, recency, views, length; at most 3 Instagram posts and 2 videos per creator; top 10.
+- **Takeaways:** Claude writes 1–2 per item plus a 2–3 bullet summary, only from the items' own text, in the app language. If that fails, plain facts are used (what it covers, length, creator, date).
+- **Client** (`FTP`, `ftTopic`, `ftRun`, `ftHtml`, `ftCard`): in /feed (or any message naming the feed), the words left after removing feed/filler words become `AK.feedQ`. A "Videos on “…”" section sits above members' posts and shows them only when posts also match.
+  - Cards: tap-to-play (the iframe mounts on tap; youtube-nocookie or Instagram embed/captioned), fixed aspect ratios (16:9, Shorts 9:16 capped, Instagram 4:5), lazy thumbnails, and an "Open on YouTube / Instagram" link on every card.
+  - CSS: `…feed-topic.css`.
+
 ## UI Standards.
 
 ## UI Standards

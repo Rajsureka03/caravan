@@ -16288,7 +16288,7 @@ function akSend(raw) {
   AK.hide = true; AK.qs = []; AK.pack = null; AK.insp = null;   // Pass 384: a new message replaces the previous answer (FAQ-style chat)
   if (SP.tab === 'ask') spRefresh();
   let t = ' ' + text.toLowerCase() + ' ';
-  if (/\b(start over|reset|clear everything|new search)\b/.test(t)) { AK.pack = null; Object.assign(AK, { sec: null, fdxPlace: null, doms: null, city: null, F: { events: [], jobs: [], market: [], food: [], community: [], people: [], feed: [] }, done: {}, force: false, pend: null, nq: 0, cid: null, title: null, qs: [] }); AK.turns = [{ role: 'user', text }]; akReply('Cleared. What are you looking for?', true); return; }
+  if (/\b(start over|reset|clear everything|new search)\b/.test(t)) { AK.pack = null; Object.assign(AK, { sec: null, fdxPlace: null, feedQ: null, doms: null, city: null, F: { events: [], jobs: [], market: [], food: [], community: [], people: [], feed: [] }, done: {}, force: false, pend: null, nq: 0, cid: null, title: null, qs: [] }); AK.turns = [{ role: 'user', text }]; akReply('Cleared. What are you looking for?', true); return; }
   if (/\b(pack|packing|what (?:should i|to|do i) bring|luggage|suitcase)\b/.test(t)) { AK.pack = akPack(t); akReply(`Packing list for a ${AK.pack.season} arrival.
 General guidance; check your school’s list.
 Tap “Make it a checklist” to save.`); return; }   // Pass 375
@@ -16305,7 +16305,8 @@ Tap “Make it a checklist” to save.`); return; }   // Pass 375
     else if (im && !/^(the|a|my|me|town|campus|person)$/.test(im[1])) { AK.fdxPlace = im[1] + (im[2] ? ', ' + im[2] : ''); AK.city = null; t = t.replace(im[0], ' '); } }
   const named = AK_DOM.map(d => d[0]).filter(d => AK_DRE[d].test(t)), also = /^\s*(also|and|plus)\b/.test(t);
   if (/\b(jobs?|internships?|roles?)\b/.test(t) && named.indexOf('jobs') < 0) named.push('jobs');
-  if (AK.sec) { named.length = 0; named.push(AK.sec); if (AK.sec === 'food') AK.force = true; }   // Pass 404: an active /section curates every follow-up
+  if (AK.sec) { named.length = 0; named.push(AK.sec); if (AK.sec === 'food') AK.force = true; }
+  if (AK.sec === 'feed' || named.indexOf('feed') >= 0) { let fq = ftTopic(text); if (fq && AK.city) fq = fq.replace(new RegExp('\\b(?:in |near |around )?' + AK.city.split(', ')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i'), ' ').replace(/\s+/g, ' ').trim(); if (fq && fq.length >= 3) { AK.feedQ = fq; AK.force = true; } } else if (!AK.sec) AK.feedQ = null;   // Pass 406: a topic for YouTube + Instagram   // Pass 404: an active /section curates every follow-up
   const pendD0 = AK.pend && AK.doms && Object.keys(AK_SLOT).find(d => AK_SLOT[d].some(q => q[0] === AK.pend) && AK.doms.indexOf(d) >= 0);   // Pass 385: answering a question never drops a section
   if (named.length && !(pendD0 && named.every(d => AK.doms.indexOf(d) >= 0))) AK.doms = also && AK.doms ? [...new Set(AK.doms.concat(named))] : named;
   if (!AK.sec && /\b(everything|all of it|anything|all sections)\b/.test(t)) AK.doms = AK_DOM.map(d => d[0]);
@@ -16532,6 +16533,53 @@ document.addEventListener('click', async e => {   // Menu: the restaurant's own 
   if (art && !box) { box = document.createElement('div'); box.className = 'fdx-menu'; art.insertBefore(box, art.querySelector('.ak-iacts') || null); }
   if (box) box.innerHTML = `<p class="fdx-mh">Menu from ${esc(new URL(j.source).hostname)}</p><ul>${j.items.slice(0, 12).map(i => `<li><span>${esc(i.n)}</span>${i.p ? `<b>${esc(i.p)}</b>` : ''}${i.d ? `<small>${esc(i.d)}</small>` : ''}</li>`).join('')}</ul>${j.items.length > 12 ? `<a class="sp-link" href="${esc(j.source)}" target="_blank" rel="noopener">All ${j.items.length} items ↗</a>` : ''}`;
 }, true);
+// ===== /feed topic search (Pass 406, Dec 13, 2026, Raj) =====
+// "/feed STEM OPT extension" → YouTube + Instagram on that topic from /api/feed-topic (server-side search, relevance filter,
+// ranking), shown above members' posts: a 2–3 bullet summary, then cards with a tap-to-play embed and 1–2 takeaways each.
+// Takeaways come back in the app language. Thumbnails are lazy; the iframe mounts only on tap; every card keeps an
+// "Open on YouTube / Instagram" link for when a platform blocks inline playback.
+const FTP = { key: '', busy: false, res: null, err: '' };
+const FTP_FILL = /\b(show|find|get|give|me|some|any|please|videos?|reels?|clips?|posts?|content|about|on|for|the|a|an|feed|watch|latest|recent|good|helpful|info|information|youtube|instagram|ig|yt|photos?|pictures?|pics|today|this week|following|friends|near me|trending)\b/gi;
+function ftTopic(raw) {   // the member's words minus feed/filler words; '' when nothing topical is left
+  const t = String(raw || '').replace(/^\s*\/\w+\s*/, ' ').replace(FTP_FILL, ' ').replace(/[^\p{L}\p{N}\s+&'’#-]/gu, ' ').replace(/\s+/g, ' ').trim();
+  return t.replace(/[a-z]/gi, '').length === t.length || t.length < 3 ? '' : t.slice(0, 80);
+}
+function ftRun(q) {   // cached result for q, or null while it loads (Ask redraws when it arrives)
+  const lang = typeof appLang === 'function' ? appLang() : 'en', city = AK.city || (afMe() || {}).cityKey || '', key = [q.toLowerCase(), city, lang].join('|');
+  if (FTP.key === key && (FTP.res || FTP.err)) return FTP.res || { err: FTP.err, items: [] };
+  if (FTP.key === key && FTP.busy) return null;
+  Object.assign(FTP, { key, busy: true, res: null, err: '' });
+  if (typeof SRV !== 'function' || !SRV()) { Object.assign(FTP, { busy: false, err: 'Video search runs on the live site.' }); return { err: FTP.err, items: [] }; }
+  fetch('/api/feed-topic?' + new URLSearchParams({ q, city, lang })).then(r => r.json().then(j => ({ ok: r.ok, j }))).then(({ ok, j }) => {
+    if (FTP.key !== key) return; FTP.busy = false;
+    if (ok) FTP.res = j; else FTP.err = j.error === 'sign_in' || j.error === 'session_expired' ? 'Sign in to search videos.' : j.error === 'busy' ? 'Lots of searches right now. Try again in a minute.' : 'The video search didn’t finish. Try again.';
+  }).catch(() => { if (FTP.key === key) { FTP.busy = false; FTP.err = 'Couldn’t reach the video search.'; } })
+    .finally(() => { if (FTP.key !== key) return; if (AK.ftWait || (AK.res && AK.res.ftq === q)) { AK.ftWait = false; AK.turns.pop(); akRun(); if (SP.tab === 'ask') spRefresh(); } });
+  return null;
+}
+const ftMins = s => s == null ? '' : s < 60 ? s + ' sec' : Math.round(s / 60) + ' min';
+function ftCard(x, i) {
+  const yt = x.platform === 'youtube', when = x.published ? new Date(x.published).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : '';
+  const meta = [yt ? (x.isShort ? 'YouTube Short' : 'YouTube') : 'Instagram', x.creator, ftMins(x.durationSec), when].filter(Boolean).join(' · ');
+  const shape = yt ? (x.isShort ? 'ft-tall' : 'ft-wide') : 'ft-ig';
+  const media = `<div class="ft-media ${shape}"><button type="button" class="ft-play" data-ftplay="${i}" aria-label="Play: ${esc(x.title)}">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="ft-pf" aria-hidden="true">${yt ? 'YouTube' : 'Instagram'}</span><span class="ft-pi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></button></div>`;
+  return `<article class="ak-card ft-card" data-fti="${i}">${media}<h3>${esc(x.title)}</h3><p class="ak-meta">${esc(meta)}</p>${(x.bullets || []).length ? `<ul class="ft-b">${x.bullets.slice(0, 2).map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}<div class="ak-act"><a class="sp-sec" href="${esc(x.url)}" target="_blank" rel="noopener">Open on ${yt ? 'YouTube' : 'Instagram'} ↗</a></div></article>`;
+}
+function ftHtml(q) {
+  const r = FTP.res && FTP.key.indexOf(q.toLowerCase() + '|') === 0 ? FTP.res : null;
+  if (!r && FTP.busy) return `<section class="ak-sec ft" data-aks="ftopic" aria-labelledby="ak-h-ft"><h2 id="ak-h-ft">Videos on “${esc(q)}”</h2><div class="ak-grid ak-skel" aria-hidden="true"><div></div><div></div></div><p class="ak-none" role="status">Searching YouTube and Instagram…</p></section>`;
+  if (!r) return FTP.err ? `<section class="ak-sec ft" data-aks="ftopic"><h2>Videos on “${esc(q)}”</h2><p class="ak-none">${esc(FTP.err)}</p></section>` : '';
+  const L = r.items || [];
+  return `<section class="ak-sec ft" data-aks="ftopic" aria-labelledby="ak-h-ft"><h2 id="ak-h-ft">Videos on “${esc(q)}” <span class="num">${L.length}</span></h2>${(r.summary || []).length ? `<ul class="ft-sum">${r.summary.slice(0, 3).map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}${L.length ? `<div class="ak-grid ft-grid">${L.map(ftCard).join('')}</div>` : `<p class="ak-none">Nothing on YouTube or Instagram matched “${esc(q)}” closely. Try fewer words or another phrasing.</p>`}</section>`;
+}
+document.addEventListener('click', e => {   // tap to play: the iframe replaces the thumbnail only now
+  const b = e.target.closest && e.target.closest('[data-ftplay]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const x = ((FTP.res || {}).items || [])[+b.dataset.ftplay]; if (!x || !/^https:\/\/www\.(youtube-nocookie|instagram)\.com\//.test(x.embed || '')) return;
+  const box = b.parentElement, f = document.createElement('iframe');
+  f.src = x.embed; f.title = x.title || (x.platform === 'youtube' ? 'YouTube video' : 'Instagram post'); f.loading = 'lazy'; f.setAttribute('allowfullscreen', '');
+  f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+  box.replaceChildren(f); box.classList.add('on'); f.focus({ preventScroll: true });
+}, true);
 function akFoodPool() { const key = AK.city || (spcCity() || {}).key; const cur = key ? spcList(key) : []; const own = !AK.city || AK.city === (spcCity() || {}).key; let near = []; if (own) { try { near = spSpots(); } catch (x) {} } return { cur, near, key }; }
 const AK_ORG = /\b(association|society|club|council|alliance|network|union|community|collective|circle|federation|organi[sz]ation|chapter|hillel|msa|isa|csa|ksa|vsa|asa|sa|students|desi|committee|team)\b/i;
 const AK_NOTORG = /^(eventbrite|meetup|localist|luma|campusgroups|university|.*\buniversity$|.*\bcollege$|.*\blibrary$|.*\bmuseum$)/i;
@@ -16566,7 +16614,8 @@ function akRun() {
   if (D.indexOf('feed') >= 0) {   // Pass 383: members' posts (newest first)
     if (lvOn() && !FX.rows.length && !FX.busy && !AK.fxWait) { AK.fxWait = true; Promise.resolve(fxLoad(true)).then(() => { AK.fxWait = false; if (SP.tab === 'ask' && AK.res && FX.rows.length) { AK.turns.pop(); akRun(); } }).catch(() => { AK.fxWait = false; }); }
     let L = []; try { L = fxAll(); } catch (x) {} const fs = AK.F.feed.concat(AK.city && !AK.F.feed.some(f => f.k === 'fcity') ? [{ k: 'fcity', v: AK.city, label: AK.city }] : []);
-    R.feed = why('feed', L, fs, 'posts').sort((a, b) => (b.at || 0) - (a.at || 0)); AK.tot.feed = R.feed.length; R.feed = R.feed.slice(0, AK.lim.feed || akLimD()); }
+    R.feed = why('feed', L, fs, 'posts').sort((a, b) => (b.at || 0) - (a.at || 0)); AK.tot.feed = R.feed.length; R.feed = R.feed.slice(0, AK.lim.feed || akLimD());
+    if (AK.feedQ) { R.ftq = AK.feedQ; R.ft = ftRun(AK.feedQ); AK.tot.feed = (AK.tot.feed || 0) + ((R.ft && R.ft.items) || []).length; } }   // Pass 406
   if (D.indexOf('people') >= 0) {   // Pass 382: people on Caravan (the Connect directory; signed-in members only)
     if (!lvOn()) { notes.push('Sign in to see people on Caravan.'); R.people = []; }
     else if (!CW.rows) { R.people = []; notes.push('Loading people…'); if (!CW.busy && !AK.cwWait) { AK.cwWait = true; Promise.resolve(cwLoad()).then(() => { AK.cwWait = false; if (SP.tab === 'ask' && AK.res) { AK.turns.pop(); akRun(); } }).catch(() => { AK.cwWait = false; }); } }
@@ -16597,6 +16646,9 @@ function akRun() {
   const UNV = (R.jobs || []).filter(j => akH1b(j) === 'Unverified').length, MISS = TR.reduce((a, r) => a + (r.miss || 0), 0);
   AK.after = t => { t.found = T0; t.trace = TR; t.fl = FL; t.qf = QF; t.unv = UNV; t.miss = MISS; t.jump = AK_DOM.filter(d => R[d[0]] && (R[d[0]] || []).length).map(d => [d[0], d[1], tot(d[0])]); };
   setTimeout(akSaveChat, 0);
+  if (R.ftq && D.length === 1) {   // Pass 406: what the video search found
+    if (!R.ft) { AK.ftWait = true; akReply(`Searching YouTube and Instagram for “${R.ftq}”…`); return; }
+    const n = (R.ft.items || []).length; akReply(R.ft.err ? R.ft.err : n ? `${n} video${n === 1 ? '' : 's'} and posts on “${R.ftq}”.\n${(R.ft.summary || [])[0] || ''}` : `Nothing closely matched “${R.ftq}”.\nTry fewer words.`); return; }
   if (R.foodNat && D.length === 1) { akReply(fdxExplain(R.foodNat)); return; }   // Pass 405: how the filters shaped the restaurants
   if (FDX.run && D.length === 1 && D[0] === 'food') { AK.fdxWait = true; akReply('Looking across nearby restaurants…'); return; }
   akReply(`Found ${cnt2}.\n${[AK.city || 'Your area'].concat([...new Set([].concat(...D.map(d => AK.F[d] || [])).map(f => f.label))]).slice(0, 3).join(' · ')}`, false, ST.slice(0, 2));   // Pass 382: 3–4 short lines
@@ -16651,7 +16703,7 @@ function akFeedHtml() {
       return akCard(esc(x.n), [`${esc(cs ? x.cat : (typeof npLabel === 'function' ? npLabel(x.cu) : '') || 'Spot')} · ${esc(cs ? x.area : x.mi != null ? spMi(x.mi) + ' away' : '')}${cs && x.price ? ' · ' + esc(x.price) : ''}`, fit(x, 'food') ? 'Why: ' + esc(fit(x, 'food')) : ''],
         cs && R.foodKey === cOwn ? `<button type="button" class="sp-sec" data-spopen="cs:${x.i}">Details</button>` : ri >= 0 ? `<button type="button" class="sp-sec" data-spopen="spot:${ri}">Details</button>` : ''); })
     + (R.foodNat ? FDX_SRC : '')
-    + sec('feed', 'Feed', R.feed, x => fxCard(x))   // Pass 383
+    + (R.ftq ? ftHtml(R.ftq) : '') + (R.ftq && !(R.feed || []).length ? '' : sec('feed', 'Feed', R.feed, x => fxCard(x)))   // Pass 383 + Pass 406 videos on the topic
     + sec('people', 'People', R.people, r => cwCardC(r))
     + sec('community', 'Connection', R.community, g => akCard(esc(g.name), [`${g.n} upcoming event${g.n === 1 ? '' : 's'} · next: ${esc(g.next.title)}, ${esc(spWhen(g.next.start).day)}`, `${esc(ev3Where(g.next))}${g._city && g._city !== cOwn ? ' · ' + esc(g._city) : ''}${fit(g, 'community') ? ' · Why: ' + esc(fit(g, 'community')) : ''}`], ext(g.next.url, 'Next event')));
 }
@@ -16876,7 +16928,7 @@ const AK_SRC = { events: 'Event listings', jobs: 'Job postings + H-1B filings', 
 // the chips become that section's filters, the placeholder names what to add, and every follow-up is parsed only through
 // that section's lens (akSend forces named = [AK.sec]). The /jobs pill's × (or another /section, or "start over") clears it.
 const AK_SEC = {
-  feed: ['Feed', ['Latest posts', 'Trending this week', 'Posts near me', 'Photos only'], 'Topic, place or time…'],
+  feed: ['Feed', ['STEM OPT tips', 'First week on campus', 'Finding an apartment', 'Latest posts'], 'Any topic, e.g. H-1B lottery…'],
   events: ['Events', ['This weekend', 'Free only', 'In person', 'Online'], 'Date, area, price or format…'],
   jobs: ['Jobs', ['Internships only', 'With H-1B sponsorship', 'Open to OPT / CPT', 'Remote only'], 'Role, city, work mode or visa…'],
   market: ['Market', ['Furniture', 'Textbooks', 'Under $50', 'Local pickup'], 'Item, price, condition or pickup…'],
