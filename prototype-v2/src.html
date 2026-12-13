@@ -16642,7 +16642,8 @@ function akAcct() {
   const nm = (S.account && S.account.name) || 'You', em = (S.account && S.account.email) || '';
   return `<div class="ak-rg ak-acct"><p class="ak-rh">Account</p><div class="ak-me"><span class="ak-av" aria-hidden="true">${esc(initials(nm))}</span><span><b>${esc(nm)}</b>${em ? `<small>${esc(em)}</small>` : ''}</span></div><a class="ak-ri" href="#settings/profile">${spSvg('user', 16)}<span>Profile &amp; settings</span></a><a class="ak-ri" href="#settings/passport">${spSvg('id-card', 16)}<span>Passport</span></a><button type="button" class="ak-ri" data-logout>${spSvg('log-out', 16)}<span>Log out</span></button></div>`;
 }
-function akLiveN() { if (!AK.live || Date.now() - AK.live.at > 300e3) { let e = 0, j = 0; try { e = afEvPool().length; } catch (x) {} try { j = (DATA.jobs || []).length; } catch (x) {} AK.live = { at: Date.now(), e, j, t: `Live · ${e.toLocaleString('en-US')} events · ${j.toLocaleString('en-US')} jobs` }; } return AK.live.t; }
+function akLiveN() { if (!AK.live || !AK.live.e || Date.now() - AK.live.at > 300e3) {   // recount until the records have loaded
+  let e = 0, j = 0; try { e = afEvPool().length; } catch (x) {} try { j = (DATA.jobs || []).length; } catch (x) {} AK.live = { at: Date.now(), e, j, t: `Live · ${e.toLocaleString('en-US')} events · ${j.toLocaleString('en-US')} jobs` }; } return AK.live.t; }
 document.addEventListener('input', e => { if (!e.target || e.target.id !== 'ak-in') return; const b = document.querySelector('#ak-form .ak-send'); if (b && !b.classList.contains('ak-sending')) b.setAttribute('aria-disabled', e.target.value.trim() ? 'false' : 'true'); });   // Pass 391: Send shows empty vs ready
 function akPendHtml() {   // Pass 392: in-flight state in the answer slot (ring + dots + label; Cancel when slow)
   const lab = AK.busy ? (AK.slow ? 'Still working on it' : 'Checking Caravan’s records') : AK.cwWait ? 'Loading people' : AK.fxWait ? 'Loading posts' : '';

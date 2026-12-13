@@ -19875,6 +19875,10 @@ html.sp-on body aside.sp-drw .sp-err:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e
 @media (prefers-reduced-transparency: reduce){html.sp-on body aside.sp-drw:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g){background:#EAF2FF !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.sp-on body aside.sp-drw:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g){background:#EAF2FF !important}}
 @media (forced-colors: active){html.sp-on body aside.sp-drw{border:1px solid CanvasText !important}}
+/* For sale / Free / Swap: the checked radio's label is the selected pill */
+html.sp-on body aside.sp-drw .mkf-modeb > span:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g){background:transparent !important;color:#0F172A !important;border-radius:999px !important;box-shadow:none !important}
+html.sp-on body aside.sp-drw .mkf-modeb input:checked + span:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g){background:#7DD3FC !important;color:#082F49 !important;box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 0 0 1px rgba(14,116,144,.35) !important}
+html.sp-on body aside.sp-drw .mkf-modeb input:focus-visible + span:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g){outline:2px solid #2563EB !important;outline-offset:2px}
 
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
@@ -34915,7 +34919,8 @@ function akAcct() {
   const nm = (S.account && S.account.name) || 'You', em = (S.account && S.account.email) || '';
   return `<div class="ak-rg ak-acct"><p class="ak-rh">Account</p><div class="ak-me"><span class="ak-av" aria-hidden="true">${esc(initials(nm))}</span><span><b>${esc(nm)}</b>${em ? `<small>${esc(em)}</small>` : ''}</span></div><a class="ak-ri" href="#settings/profile">${spSvg('user', 16)}<span>Profile &amp; settings</span></a><a class="ak-ri" href="#settings/passport">${spSvg('id-card', 16)}<span>Passport</span></a><button type="button" class="ak-ri" data-logout>${spSvg('log-out', 16)}<span>Log out</span></button></div>`;
 }
-function akLiveN() { if (!AK.live || Date.now() - AK.live.at > 300e3) { let e = 0, j = 0; try { e = afEvPool().length; } catch (x) {} try { j = (DATA.jobs || []).length; } catch (x) {} AK.live = { at: Date.now(), e, j, t: `Live · ${e.toLocaleString('en-US')} events · ${j.toLocaleString('en-US')} jobs` }; } return AK.live.t; }
+function akLiveN() { if (!AK.live || !AK.live.e || Date.now() - AK.live.at > 300e3) {   // recount until the records have loaded
+  let e = 0, j = 0; try { e = afEvPool().length; } catch (x) {} try { j = (DATA.jobs || []).length; } catch (x) {} AK.live = { at: Date.now(), e, j, t: `Live · ${e.toLocaleString('en-US')} events · ${j.toLocaleString('en-US')} jobs` }; } return AK.live.t; }
 document.addEventListener('input', e => { if (!e.target || e.target.id !== 'ak-in') return; const b = document.querySelector('#ak-form .ak-send'); if (b && !b.classList.contains('ak-sending')) b.setAttribute('aria-disabled', e.target.value.trim() ? 'false' : 'true'); });   // Pass 391: Send shows empty vs ready
 function akPendHtml() {   // Pass 392: in-flight state in the answer slot (ring + dots + label; Cancel when slow)
   const lab = AK.busy ? (AK.slow ? 'Still working on it' : 'Checking Caravan’s records') : AK.cwWait ? 'Loading people' : AK.fxWait ? 'Loading posts' : '';
