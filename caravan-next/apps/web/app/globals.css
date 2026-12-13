@@ -2,5 +2,50 @@
 @tailwind components;
 @tailwind utilities;
 
-html { -webkit-text-size-adjust: 100%; }
-body { @apply bg-paper text-ink antialiased; }
+/* Navy glass foundation. Dark only; color-scheme tells form controls and scrollbars to match. */
+:root { color-scheme: dark; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body { @apply bg-paper text-ink antialiased; overflow-x: clip; font-feature-settings: "ss01", "cv11"; }
+h1, h2, h3 { @apply tracking-display; }
+h1 { font-weight: 600; }
+::selection { background: rgb(147 197 253 / 0.35); }
+
+@layer components {
+  /* Glass surfaces: translucent navy, blur, 1px edge, 1px inner top highlight. No drop shadow on cards (Apple/Ramp rule);
+     floating layers (bars, popovers) get one soft diffused shadow so they read as above the page. */
+  .glass {
+    @apply border border-glass-edge bg-glass backdrop-blur-xl;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), inset 0 0 0 1px rgb(255 255 255 / 0.02);
+  }
+  .glass-bar {
+    @apply border-glass-edge bg-glass-strong backdrop-blur-xl;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 12px 32px -16px rgb(0 0 0 / 0.7);
+  }
+  .glass-float {
+    @apply border border-glass-edge bg-glass backdrop-blur-xl;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 18px 48px -20px rgb(0 0 0 / 0.75);
+  }
+  /* Hover illumination for interactive cards (Greptile-style): border and surface brighten, never move. */
+  .glass-hover { @apply transition-[border-color,background-color] duration-200 ease-snap hover:border-white/20 hover:bg-[rgb(19_35_66_/_0.8)]; }
+  /* Shared control looks. Primary = the single accent action; secondary = quiet glass pill. 44px+ targets. */
+  .btn-primary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-brand/40 bg-brand-fill px-5 text-sm font-semibold text-white
+      transition-[background-color,border-color,opacity] duration-150 ease-snap hover:bg-brand-hover
+      focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand
+      disabled:cursor-default disabled:border-white/10 disabled:bg-paper-line disabled:text-ink-soft disabled:opacity-70;
+  }
+  .btn-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/15 bg-brand-soft px-5 text-sm font-semibold text-ink
+      transition-[background-color,border-color] duration-150 ease-snap hover:border-white/25 hover:bg-[#1A2E56]
+      focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand
+      disabled:cursor-default disabled:opacity-50;
+  }
+  .field {
+    @apply rounded-xl border border-white/15 bg-[#0D162B] text-ink placeholder:text-ink-faint
+      focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/40;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

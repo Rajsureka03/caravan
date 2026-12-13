@@ -1,5 +1,6 @@
 'use client';
 import { FOCUS_LABEL, type FocusCategory, type FocusItem, type RankedCategory } from '@caravan/shared';
+import { motion } from 'framer-motion';
 
 const ICON: Record<FocusCategory, string> = { feed: 'Post', events: 'Event', jobs: 'Job', restaurants: 'Food', market: 'Listing', people: 'Person' };
 
@@ -23,9 +24,9 @@ export function FocusResults({ ranked, selected, query, onOpen, panelId, labelle
   return (
     <div id={panelId} role="tabpanel" aria-labelledby={labelledBy ? `${labelledBy}-${cur.category}` : undefined} aria-label={labelledBy ? undefined : `${FOCUS_LABEL[cur.category]} matches`} className="grid gap-2">
       {cur.nearby && <p className="text-sm text-white/75 [overflow-wrap:anywhere]">No {FOCUS_LABEL[cur.category]} match “{query}”. Latest in {FOCUS_LABEL[cur.category]}:</p>}
-      <ul className="grid gap-2">
+      <motion.ul key={cur.category} className="grid gap-2" initial="hidden" animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.04 } } }}>
         {cur.top.map(it => (
-          <li key={it.id}>
+          <motion.li key={it.id} variants={{ hidden: { opacity: 0, y: 6 }, show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 420, damping: 34 } } }}>
             <button type="button" onClick={() => onOpen(cur.category, it)} title={it.title}
               className="grid min-h-14 w-full min-w-0 gap-0.5 rounded-2xl border border-white/10 bg-[#0F1B33] px-4 py-2.5 text-left text-white transition-[background-color,transform] duration-150 hover:bg-[#1A2E56] active:scale-[.99] active:bg-[#1E3A6E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#93C5FD] motion-reduce:transition-none motion-reduce:active:scale-100">
               <span className="flex min-w-0 items-center gap-2">
@@ -34,9 +35,9 @@ export function FocusResults({ ranked, selected, query, onOpen, panelId, labelle
               </span>
               {it.meta && <span className="min-w-0 truncate text-[13px] text-white/75">{it.meta}</span>}
             </button>
-          </li>
+          </motion.li>
         ))}
-      </ul>
+      </motion.ul>
       <p className="text-[13px] text-white/75">Tap a result, or press Enter for the full answer in {FOCUS_LABEL[cur.category]}.</p>
     </div>
   );

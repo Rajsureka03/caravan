@@ -44,6 +44,16 @@ TITLE=$(printf '%s' "$TITLE" | cut -c1-120)
 printf '%s\n\n%s\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01E1B4C94dzAd36xuz4gxzpt\n' "$TITLE" "$BODY" | git commit -q -F - || { echo "Commit failed (see above)."; echo "Press any key to close."; read -n1; exit 1; }
 echo "Committed: $TITLE"
 fi
+# Dec 13, 2026: GitHub may have newer commits on this branch (pushed from another copy of the project). Fetch them and
+# merge them in first. If both sides changed the same lines, stop without changing anything and list the files.
+echo "Getting newer commits from GitHub…"
+if git fetch origin "$BR" 2>/dev/null && ! git merge-base --is-ancestor "origin/$BR" HEAD; then
+  if git merge --no-edit "origin/$BR"; then echo "Merged GitHub's newer commits."
+  else
+    echo; echo "These files were changed both here and on GitHub:"; git diff --name-only --diff-filter=U
+    git merge --abort; echo; echo "Nothing was pushed. Your files are as they were."; echo "Press any key to close."; read -n1; exit 1
+  fi
+fi
 echo "Pushing to origin/$BR…"
 if git push -u origin "$BR"; then echo; echo "Done: pushed $BR to GitHub."; else echo; echo "Push failed (see above)."; fi
 echo "Press any key to close."; read -n1

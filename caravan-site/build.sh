@@ -80,4 +80,7 @@ python3 ../prototype-v2/tools/mcp_data.py site/mcp-data || echo "mcp-data skippe
 [ -f ../preview-site/site/apple-touch-icon.png ] && cp ../preview-site/site/apple-touch-icon.png site/ || true
 cp legal/privacy.html legal/data-deletion.html site/   # Pass 275: /privacy and /data-deletion (Meta app publishing needs both)
 cp pwa/_headers pwa/manifest.webmanifest pwa/icon-192.png pwa/icon-512.png pwa/icon-512-maskable.png pwa/sw.js site/   # installable app (Add to Home Screen)
+# Dec 13, 2026 (Raj): the React redesign (caravan-next, sample-data preview) at /next/. Built separately into next-preview/
+# with:  cd ../caravan-next/apps/web && NEXT_BASE_PATH=/next bash scripts-build-preview.sh && rm -rf ../../../caravan-site/next-preview && mv out-preview ../../../caravan-site/next-preview
+rm -rf site/next && { [ -d next-preview ] && cp -R next-preview site/next || true; }
 echo "build: site/ ready (index.html, camera.html, share.html)"

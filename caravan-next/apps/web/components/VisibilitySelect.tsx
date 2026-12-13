@@ -5,10 +5,10 @@ export const VIS_LABEL: Record<Visibility, string> = { public: 'Everyone', campu
 
 export function VisibilitySelect({ id, value, onChange, label }: { id: string; value: Visibility; onChange: (v: Visibility) => void; label: string }) {
   return (
-    <label htmlFor={id} className="flex items-center justify-between gap-3 py-2">
-      <span className="text-sm text-ink">{label}</span>
+    <label htmlFor={id} className="flex min-h-12 items-center justify-between gap-3 py-1.5">
+      <span className="min-w-0 text-[15px] text-ink [overflow-wrap:anywhere]">{label}</span>
       <select id={id} value={value} onChange={e => onChange(e.target.value as Visibility)}
-        className="h-9 rounded-lg border border-paper-line bg-paper px-2 text-sm text-ink">
+        className="field h-11 max-w-[55%] shrink-0 rounded-lg px-3 text-sm">
         {(Object.keys(VIS_LABEL) as Visibility[]).map(v => <option key={v} value={v}>{VIS_LABEL[v]}</option>)}
       </select>
     </label>

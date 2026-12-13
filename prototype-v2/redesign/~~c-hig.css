@@ -1,0 +1,74 @@
+/* ~~c-hig.css — Apple HIG audit fixes (Dec 13, 2026). CSS only, layered so it wins over unlayered !important.
+   Audit: scratchpad pw/hig.js (targets, contrast, names, non-text contrast, colour-only state, reduced motion,
+   200% text, focus, safe area with an emulated 47/34px notch + home indicator). */
+@layer cv-system {
+
+  /* 1. Safe area: the Ask header sits under the status bar / notch when env(safe-area-inset-top) > 0.
+        An older rule sets the 52px + inset height, a later one wipes its padding-top, so the controls
+        were centred in the notch. Keep the inset as top padding (no change when the inset is 0). */
+  html.sp-on.sp-ask body .sp .ak .ak-bar {
+    padding-top: env(safe-area-inset-top, 0px) !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 2. Safe area: Messages thread composer ended 10px from the bottom edge, under the home indicator. */
+  @media (max-width: 760px) {
+    #mdw .mdw-thread .mpanel > #composer {
+      margin-bottom: calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+  }
+
+  /* 3. Safe area: full-screen phone sheets (Sell, listing details) put their close button at top:14px,
+        inside the status bar. Push the sheet content and the close button below the inset. */
+  @media (max-width: 760px) {
+    aside.sp-drw {
+      padding-top: env(safe-area-inset-top, 0px) !important;
+    }
+    aside.sp-drw > .sp-x,
+    aside.sp-drw .sp-ib.sp-x {
+      top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+    }
+  }
+
+  /* 4. Safe area: sign-up / log-in page (fixed, scrolls itself) ran its Back link under the status bar
+        and its last link under the home indicator. "safe center" keeps the top reachable when it overflows. */
+  .sj.sj2 {
+    padding-top: calc(16px + env(safe-area-inset-top, 0px)) !important;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    align-items: safe center !important;
+  }
+
+  /* 5. Non-text contrast: the sign-up/log-in Back arrow kept the old white-theme ink (#0F172A) on navy
+        (1.04:1, the arrow was invisible). Draw it in the link colour of its button. */
+  html.sj-light .sj-white .sj-back svg,
+  html.sj-light .sj-white .sj-back svg *,
+  .sj .sj-back svg,
+  .sj .sj-back svg * {
+    color: inherit !important;
+  }
+  .sj .sj-back svg.gi *,
+  html.sj-light .sj-white .sj-back svg.gi * {
+    stroke: none !important;
+  }
+
+  /* 6. Tap target: Profile "Add a photo" pencil is a 36px label scaled to .8 (29x29 on screen).
+        Invisible hit area to 56px local = 45px on screen; the visible badge is unchanged. */
+  .pf-av .pf-av-edit::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: -10px !important;
+    border-radius: 50% !important;
+  }
+
+  /* 7. No glass on content cards (DESIGN.md / CLAUDE.md HIG rule): the side menu's "Live on Caravan"
+        card had blur(24px) saturate(1.6) on a transparent fill. */
+  #ak-side section.ak-card {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* 8. Tap target: small buttons (.btn.small, e.g. Passport "Share my card" / "Save image") were 40px tall. */
+  @media (max-width: 760px) {
+    .btn.small { min-height: 44px !important; }
+  }
+}

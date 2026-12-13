@@ -98,6 +98,8 @@
   .bellp .bn-r :is(.bn-acts, .bn-a), #bellp .bn-r :is(.bn-acts, .bn-a) { gap: 8px !important; }
   #bellp .bn-r { gap: 8px !important; }
   #bellp .bn-r > .bn-x, #bellp .bn-acts { margin: 0 !important; }
+  /* Agent 3: Messages search empty state quoted the query in #18191B on navy (invisible) */
+  .mnone q { color: var(--sys-ink) !important; -webkit-text-fill-color: var(--sys-ink) !important; }
   /* Panel headers (Notifications, Connection requests) were near-black #000 slabs on the navy page */
   #bellp .bellp-h, .cwp-card .cwp-head { background: var(--sys-s1) !important; border: 1px solid var(--sys-line) !important; box-shadow: none !important; }
   #bellp .bellp-x { color: var(--sys-ink) !important; box-shadow: none !important; }

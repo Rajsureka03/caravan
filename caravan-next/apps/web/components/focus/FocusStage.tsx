@@ -1,5 +1,7 @@
 'use client';
 import { useId, useRef } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { hudIn } from '../motion/primitives';
 import type { FocusCategory, FocusItem, FocusSources } from '@caravan/shared';
 import { useActiveEntry, type ActiveEntry } from '@/lib/useActiveEntry';
 import { useKeyboardInset } from '@/lib/useKeyboardInset';
@@ -32,12 +34,12 @@ export function FocusStage({ sources, load, lock, placeholder = 'Ask anything', 
         {f.typing ? (
           <>
             <CategoryPills ranked={f.live} selected={f.selected} onSelect={f.setSelected} panelId={panelId} idBase={tabBase} />
-            {f.error ? (
-              <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#F87171]/40 bg-[#2A1220] px-4 py-3 text-sm">
+            <AnimatePresence>{f.error ? (
+              <motion.div key="err" role="alert" {...hudIn} className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#F87171]/40 bg-[#2A1220] px-4 py-3 text-sm">
                 <p className="min-w-0 flex-1">Couldn’t reach live results. Showing what’s saved on this device.</p>
                 <button type="button" onClick={f.retry} className={secBtn}>Retry</button>
-              </div>
-            ) : null}
+              </motion.div>
+            ) : null}</AnimatePresence>
             {f.pending && !f.live.length ? <><span className="sr-only">Looking…</span><FocusSkeleton /></>
               : <div className={f.pending ? 'opacity-60 transition-opacity motion-reduce:transition-none' : undefined}>
                   <FocusResults ranked={f.live} selected={f.selected} query={f.draft.trim()} panelId={panelId} labelledBy={tabBase}

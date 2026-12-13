@@ -15,11 +15,11 @@ export function PreviewBar() {
   useEffect(() => { try { const v = sessionStorage.getItem('cv-preview-as'); if (v) setAs(v); } catch { /* ignore */ } }, []);
   if (!isPreview) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2 bg-brand-ink px-4 py-2 text-xs text-white">
-      <span className="font-semibold">Preview with sample data</span>
+    <div className="glass-bar flex flex-wrap items-center gap-2 border-b px-4 py-2 text-xs text-ink-soft">
+      <span className="font-semibold text-ink">Preview with sample data</span>
       <label className="ml-auto flex items-center gap-2">View as
         <select value={as} onChange={async e => { setAs(e.target.value); await previewAs(e.target.value); location.reload(); }}
-          className="h-8 rounded-md bg-white/10 px-2 text-white [&>option]:text-ink">
+          className="field h-11 rounded-lg px-2 text-xs [&>option]:bg-paper-card">
           {MEMBERS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}
         </select>
       </label>

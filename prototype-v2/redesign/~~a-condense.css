@@ -29,6 +29,8 @@
   /* ---------- Ask (start, Market, Food, People, Feed, everything) ---------- */
   #ak:not(.ak-jobs):not(.ak-events):not(:has(.ak-feed .ak-sec)) .ak-qs .ak-opts { flex-wrap: wrap !important; overflow-x: visible !important; }
   #ak:not(.ak-jobs):not(.ak-events):has(.ak-feed .ak-sec) .ak-qs .ak-opts, .sp-drw .mkf-src { display: flex !important; }
+  /* Agent 3: only two photo sources; as a one-line scroller "Google Photos" was cut off at 375–390px, so they wrap */
+  .sp-drw .mkf-src { flex-wrap: wrap !important; overflow-x: visible !important; }
   #ak:not(.ak-jobs):not(.ak-events) > .ak-acts { margin: 8px 0 !important; }
   #ak:not(.ak-jobs):not(.ak-events) > .ak-qs { margin: 0 0 8px !important; }
   #ak:not(.ak-jobs):not(.ak-events) .ak-q + .ak-q { margin-top: 8px !important; }
@@ -50,9 +52,8 @@
   }
   #ak:not(.ak-jobs):not(.ak-events) .ak-sec article.ak-card > * { flex: 1 1 100% !important; min-width: 0 !important; }
   #ak:not(.ak-jobs):not(.ak-events) .ak-sec article.ak-card > h3 { margin: 0 !important; }
-  #ak:not(.ak-jobs):not(.ak-events) .ak-sec article.ak-card > .ak-meta {
-    margin: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
-  }
+  /* Agent 3: no single-line ellipsis here; it cut "Price: Not found", addresses and the next event's name */
+  #ak:not(.ak-jobs):not(.ak-events) .ak-sec article.ak-card > .ak-meta { margin: 0 !important; }
   #ak:not(.ak-jobs):not(.ak-events) .ak-sec article.ak-card > .ak-why { margin: 0 !important; }
   #ak:not(.ak-jobs):not(.ak-events) .ak-sec article.ak-card > :is(.ak-act, .ak-iacts) {
     flex: 0 1 auto !important; width: auto !important; margin: 4px 0 0 !important; padding: 0 !important;

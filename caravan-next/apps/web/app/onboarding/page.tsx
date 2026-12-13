@@ -5,6 +5,8 @@ import type { LifeStage } from '@caravan/shared';
 import { api, ApiError } from '@/lib/api';
 import { useCatalog } from '@/lib/hooks';
 import { Chip } from '@/components/Chip';
+import { AnimatePresence, motion } from 'framer-motion';
+import { tap } from '@/components/motion/primitives';
 
 /**
  * Three high-signal inputs, one screen each: stage, place, interests. Lenses are an optional extra on the last step,
@@ -36,19 +38,21 @@ export default function Onboarding() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-lg flex-col px-5 py-8">
-      <p className="text-sm font-semibold text-brand">Step {step + 1} of 3</p>
-      <div className="mt-2 h-1.5 rounded-full bg-paper-line" aria-hidden><div className="h-full rounded-full bg-brand transition-all" style={{ width: `${((step + 1) / 3) * 100}%` }} /></div>
+    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col overflow-x-clip px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))]">
+      <p className="text-sm font-semibold tabular-nums text-brand">Step {step + 1} of 3</p>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper-line" aria-hidden><motion.div className="h-full rounded-full bg-brand" initial={false} animate={{ width: `${((step + 1) / 3) * 100}%` }} transition={{ type: 'spring', stiffness: 260, damping: 30 }} /></div>
+      <AnimatePresence mode="wait" initial={false}>
+      <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}>
 
       {step === 0 && (
         <section className="mt-8" aria-labelledby="s0">
-          <h1 id="s0" className="text-2xl font-bold">Where are you in your journey?</h1>
+          <h1 id="s0" className="text-[28px] font-semibold leading-tight tracking-display">Where are you in your journey?</h1>
           <div className="mt-5 grid gap-3" role="radiogroup" aria-labelledby="s0">
             {STAGES.map(s => (
-              <button key={s.v} type="button" role="radio" aria-checked={stage === s.v} onClick={() => setStage(s.v)}
-                className={`rounded-xl2 border p-4 text-left transition ${stage === s.v ? 'border-brand bg-brand-soft' : 'border-paper-line bg-paper-card hover:border-ink-faint'}`}>
-                <span className="block font-semibold">{s.t}</span><span className="text-sm text-ink-soft">{s.d}</span>
-              </button>
+              <motion.button key={s.v} type="button" role="radio" aria-checked={stage === s.v} onClick={() => setStage(s.v)} whileTap={tap}
+                className={`min-h-16 rounded-xl2 border p-4 text-left transition-[background-color,border-color] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${stage === s.v ? 'border-brand/60 bg-brand-fill' : 'glass glass-hover'}`}>
+                <span className="block text-[17px] font-semibold">{s.t}</span><span className="text-sm text-ink-soft">{s.d}</span>
+              </motion.button>
             ))}
           </div>
         </section>
@@ -56,15 +60,15 @@ export default function Onboarding() {
 
       {step === 1 && (
         <section className="mt-8" aria-labelledby="s1">
-          <h1 id="s1" className="text-2xl font-bold">Which school or city?</h1>
+          <h1 id="s1" className="text-[28px] font-semibold leading-tight tracking-display">Which school or city?</h1>
           <p className="mt-1 text-sm text-ink-soft">We use this for nearby events. Your exact location is never shown to anyone.</p>
           <label htmlFor="school" className="sr-only">Search schools</label>
           <input id="school" value={q} onChange={e => setQ(e.target.value)} placeholder="Search your school" autoComplete="off"
-            className="mt-4 h-11 w-full rounded-xl border border-paper-line bg-paper-card px-4" />
+            className="field mt-4 h-12 w-full px-4 text-base" />
           <ul className="mt-3 grid gap-2">
             {campuses.slice(0, 8).map(c => (
               <li key={c.id}><button type="button" aria-pressed={campusId === c.id} onClick={() => { setCampusId(c.id); setMetroId(c.metroId); }}
-                className={`w-full rounded-xl border px-4 py-3 text-left ${campusId === c.id ? 'border-brand bg-brand-soft' : 'border-paper-line bg-paper-card'}`}>
+                className={`min-h-12 w-full rounded-xl border px-4 py-3 text-left transition-[background-color,border-color] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [overflow-wrap:anywhere] ${campusId === c.id ? 'border-brand/60 bg-brand-fill' : 'glass glass-hover'}`}>
                 <span className="font-medium">{c.name}</span> <span className="text-sm text-ink-soft">· {cat.data?.metros.find(m => m.id === c.metroId)?.name}</span>
               </button></li>
             ))}
@@ -78,13 +82,13 @@ export default function Onboarding() {
 
       {step === 2 && (
         <section className="mt-8" aria-labelledby="s2">
-          <h1 id="s2" className="text-2xl font-bold">Pick 3 or more things you’re into</h1>
-          <p className="mt-1 text-sm text-ink-soft">This is how we find your people. {interests.length}/3 picked.</p>
+          <h1 id="s2" className="text-[28px] font-semibold leading-tight tracking-display">Pick 3 or more things you’re into</h1>
+          <p className="mt-1 text-sm text-ink-soft">This is how we find your people. <span className="tabular-nums">{interests.length}/3</span> picked.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {cat.data?.interests.map(i => <Chip key={i.id} on={interests.includes(i.id)} onClick={() => toggle(interests, setInterests, i.id)}>{i.label}</Chip>)}
           </div>
-          <details className="mt-6 rounded-xl2 border border-paper-line bg-paper-card p-4">
-            <summary className="cursor-pointer font-semibold">Optional: add context <span className="font-normal text-ink-soft">(private by default)</span></summary>
+          <details className="glass mt-6 rounded-xl2 p-4">
+            <summary className="-m-2 flex min-h-11 cursor-pointer items-center rounded-lg p-2 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Optional: add context <span className="ml-1 font-normal text-ink-soft">(private by default)</span></summary>
             <p className="mt-2 text-sm text-ink-soft">These quietly tune your feed, like holiday seasons or housing needs. Only you see them unless you choose to share in Privacy.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {cat.data?.lenses.map(l => <Chip key={l.id} tone="warm" on={lenses.includes(l.id)} onClick={() => toggle(lenses, setLenses, l.id)} title={l.description ?? undefined}>{l.label}</Chip>)}
@@ -93,11 +97,14 @@ export default function Onboarding() {
         </section>
       )}
 
+      </motion.div>
+      </AnimatePresence>
+
       {err && <p role="alert" className="mt-4 text-sm font-medium text-warm">{err}</p>}
       <div className="mt-auto flex gap-3 pt-8">
-        {step > 0 && <button type="button" onClick={() => setStep(s => s - 1)} className="h-12 rounded-full border border-paper-line px-6 font-semibold">Back</button>}
-        <button type="button" disabled={!canNext || busy} onClick={() => (step < 2 ? setStep(s => s + 1) : finish())}
-          className="h-12 flex-1 rounded-full bg-brand font-semibold text-white disabled:opacity-50">{step < 2 ? 'Continue' : busy ? 'Saving…' : 'Show me my feed'}</button>
+        {step > 0 && <motion.button type="button" onClick={() => setStep(s => s - 1)} whileTap={tap} className="btn-secondary h-12 px-6 text-base">Back</motion.button>}
+        <motion.button type="button" disabled={!canNext || busy} aria-busy={busy} onClick={() => (step < 2 ? setStep(s => s + 1) : finish())} whileTap={!canNext || busy ? undefined : tap}
+          className="btn-primary h-12 flex-1 text-base">{step < 2 ? 'Continue' : busy ? 'Saving…' : 'Show me my feed'}</motion.button>
       </div>
     </main>
   );
