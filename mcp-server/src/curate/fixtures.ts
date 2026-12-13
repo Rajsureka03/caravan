@@ -1,0 +1,13 @@
+/* Test fixtures for mode 'mock' only (refused unless CURATE_ALLOW_MOCK=1). Every row is marked "[Example]" and points at
+ * example.com, so it can never pass for a real listing. */
+import type { EventItem, FeedItem, FoodItem, JobItem } from './types.js';
+import { parseWorkAuth } from './workauth.js';
+const now = Date.now(), iso = (h: number) => new Date(now + h * 3600e3).toISOString();
+const jobs: JobItem[] = [
+  { id: 'mock:j1', source: 'greenhouse', roleTitle: '[Example] Data Analyst Intern', companyName: 'Example Co', location: 'Remote', workMode: 'remote', postedAt: iso(-6), applyUrl: 'https://example.com/j1', summary: 'Open to F-1 students on CPT; STEM OPT welcome.', tags: ['Internship'], liveStatus: 'open', workAuth: parseWorkAuth('Open to F-1 students on CPT; STEM OPT welcome.') },
+  { id: 'mock:j2', source: 'workday', roleTitle: '[Example] Software Engineer, New Grad', companyName: 'Example Co', location: 'Austin, TX', workMode: 'hybrid', postedAt: iso(-72), applyUrl: 'https://example.com/j2', summary: 'We sponsor H-1B visas for this role.', tags: ['Full-time'], liveStatus: 'open', workAuth: parseWorkAuth('We sponsor H-1B visas for this role.') },
+  { id: 'mock:j3', source: 'greenhouse', roleTitle: '[Example] Analyst', companyName: 'Example Co', location: 'New York, NY', workMode: 'onsite', postedAt: iso(-24), applyUrl: 'https://example.com/j3', summary: 'No sponsorship available. US citizens or permanent residents only.', tags: [], liveStatus: 'open', workAuth: parseWorkAuth('No sponsorship available. US citizens or permanent residents only.') }];
+const events: EventItem[] = [{ id: 'mock:e1', source: 'meetup', title: '[Example] OPT and CPT Q&A night', description: 'International students welcome.', startTime: iso(30), locationName: 'Example Hall', addressOrVirtual: 'Online', organizerName: 'Example Group', categoryTags: ['career'], isFree: true, rsvpUrl: 'https://example.com/e1', city: 'Example', workAuth: parseWorkAuth('OPT and CPT Q&A night. International students welcome.') }];
+const feed: FeedItem[] = [{ id: 'mock:f1', source: 'youtube', creatorName: 'Example Channel', creatorHandle: '', titleOrCaption: '[Example] STEM OPT extension explained', mediaUrl: 'https://example.com/v', thumbnailUrl: '', externalUrl: 'https://example.com/v', publishedAt: iso(-2), topicTags: ['immigration'] }];
+const food: FoodItem[] = [{ id: 'mock:p1', placeName: '[Example] Spice Kitchen', sources: ['openstreetmap'], cuisineTags: ['indian', 'vegetarian'], address: 'Example St', socialPosts: [], lastUpdatedAt: null }];
+export const FIXTURES = { jobs, events, feed, food };

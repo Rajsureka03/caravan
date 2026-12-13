@@ -1004,6 +1004,13 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
   - text: headings #F4F4F5, metadata #A1A1AA; active tabs glow; 200ms ease-out; 4/8 spacing.
 - Action pills keep the navy #132342 from Pass 413.
 
+### Pass 416 (Dec 13, 2026): MCP content curation + work-authorization pills
+- mcp-server/src/curate/{types,workauth,rank,adapters,tools,fixtures}.ts; tools search_feed / search_events / search_jobs / search_food / curate_platform_content registered in buildServer when ServerOpts.curate is set; /api/agent-mcp passes curateContext(env) (ASSETS reads /mcp-data + /food-idx; keys only from Worker secrets).
+- Ranking = recency + keywords only (no lat/lng/radius). workAuth parse never invents sponsorship; restrictive wording wins.
+- tools/mcp_data.py → caravan-site/site/mcp-data (build.sh). Tests: mcp-server/test/curate.ts (npm test).
+- Client: waParse/waPills/waBar/waFilter in src.html; /jobs filter pills (OPT, CPT, Sponsorship, Hide no sponsorship), job + event recency pills; CSS …z-workauth-pills.css (hover #1A2E56, active #1E3A6E, edge .22, secondary .68, navy connection buttons).
+- Adding keys later: mcp-server/README.md "Adding API keys later".
+
 ## UI Standards.
 
 ## UI Standards

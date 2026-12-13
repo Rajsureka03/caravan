@@ -20,3 +20,32 @@ Tools: prepare_outreach, log_outreach_status, create_reminder, list_due_reminder
 record_user_signal, get_interest_profile, update_interest_controls, generate_proactive_recommendations.
 Resources: caravan://me/interest-profile, caravan://me/reminders/due, caravan://me/recommendations/recent,
 caravan://me/outreach/{id}.
+
+## Content curation tools (Pass 416)
+
+`search_feed`, `search_events`, `search_jobs`, `search_food` and `curate_platform_content` take
+`{ query, keywords?, maxAgeHours?, sortBy?: 'relevance'|'recent'|'keyword', workAuthFilters?: { opt?, cpt?, sponsorship?, hideNoSponsorship? }, source?, limit }`
+(plus `city` for food and events, which only chooses which listings to read). There is no lat / lng / radius: results are ranked by
+recency + keyword match only (`relevanceScore = .35 × recencyScore + .65 × keywordScore`, + .15 per satisfied work-authorization filter).
+Every result carries `scores { recencyScore, keywordScore, relevanceScore, matchedKeywords, ageHours }`, `workAuth` when relevant and
+display `pills` ("2h ago", OPT, CPT, Sponsorship, source, matched keywords).
+
+Files: `src/curate/types.ts` (schemas) · `workauth.ts` (OPT / CPT / sponsorship / restrictive-term parser; restrictive wording wins;
+nothing that the posting does not say) · `rank.ts` (scoring) · `adapters.ts` (keyless-first sources) · `tools.ts` (registration) ·
+`fixtures.ts` (test-only examples) · `test/curate.ts`. Data: `caravan-site/build.sh` runs `prototype-v2/tools/mcp_data.py` into
+`site/mcp-data/` and the Worker reads it (and `/food-idx/`) through the ASSETS binding.
+
+### Adapter modes
+- `public` (default, no keys): Caravan's audited jobs (Workday, Greenhouse, Ashby, Lever, …), collected events (Eventbrite, Meetup,
+  Campus Labs, campus calendars), vetted YouTube/Instagram seeds + keyless YouTube channel RSS, OpenStreetMap restaurants with Google Maps links.
+  Optional keyless extras: `GREENHOUSE_BOARDS="stripe,airbnb"` and `WORKDAY_SITES="host|tenant|site,…"` (Worker vars).
+- `api`: turned on automatically when a key below exists (or `CURATE_MODE=api`); falls back to public data on any error.
+- `mock`: fixtures labelled "[Example]" for tests only; refused unless `CURATE_ALLOW_MOCK=1`.
+
+### Adding API keys later (Raj types these; never paste keys into chat or commit them)
+From `caravan-site/`, run one per key and paste the value at the prompt:
+- `npx wrangler secret put YOUTUBE_API_KEY` — official YouTube search in search_feed (Google Cloud → YouTube Data API v3).
+- `npx wrangler secret put IG_GRAPH_TOKEN` and `npx wrangler secret put IG_GRAPH_BUSINESS_ID` — Instagram hashtag search (needs Meta's Instagram Public Content Access). `TODO(api-key)` in adapters.ts.
+- `GOOGLE_PLACES_KEY` — already set; /api/food-live adds live rating / price / open-now (never stored).
+- `npx wrangler secret put EVENTBRITE_TOKEN` — live organiser events. `TODO(api-key)` in adapters.ts.
+Then redeploy with `Deploy Caravan Main Site.command`. No code change is needed.

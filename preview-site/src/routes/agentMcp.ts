@@ -5,7 +5,21 @@
 import { handleMcpHttp } from '../../../mcp-server/src/http';
 import { SupabaseStore } from '../../../mcp-server/src/store';
 
-export type AgentMcpEnv = { SUPABASE_URL: string; SUPABASE_ANON_KEY: string };
+import type { AdapterMode, CurateContext } from '../../../mcp-server/src/curate/types';
+
+/* Pass 416: curation tools read Caravan's own static data through the ASSETS binding (/mcp-data/*, /food-idx/*).
+ * Keys are optional and only ever read from Worker secrets (wrangler secret put …); none are needed for 'public' mode. */
+export type AgentMcpEnv = { SUPABASE_URL: string; SUPABASE_ANON_KEY: string; ASSETS?: { fetch(req: Request): Promise<Response> };
+  CURATE_MODE?: string; YOUTUBE_API_KEY?: string; GOOGLE_PLACES_KEY?: string; IG_GRAPH_TOKEN?: string; IG_GRAPH_BUSINESS_ID?: string; EVENTBRITE_TOKEN?: string;
+  GREENHOUSE_BOARDS?: string; WORKDAY_SITES?: string };
+
+const JCACHE = new Map<string, Promise<any>>();
+export function curateContext(env: AgentMcpEnv, origin: string): CurateContext | undefined {
+  if (!env.ASSETS) return undefined;
+  const mode = (['public', 'api'].includes(String(env.CURATE_MODE)) ? env.CURATE_MODE : (env.YOUTUBE_API_KEY || env.GOOGLE_PLACES_KEY ? 'api' : 'public')) as AdapterMode;
+  const loadJson = (path: string) => { let p = JCACHE.get(path); if (!p) { p = env.ASSETS!.fetch(new Request(origin + path)).then(r => r.ok ? r.json() : null).catch(() => null); JCACHE.set(path, p); if (JCACHE.size > 400) JCACHE.delete(JCACHE.keys().next().value as string); } return p; };
+  return { mode, loadJson, fetch: (i, n) => fetch(i, n), env: { YOUTUBE_API_KEY: env.YOUTUBE_API_KEY, GOOGLE_PLACES_KEY: env.GOOGLE_PLACES_KEY, IG_GRAPH_TOKEN: env.IG_GRAPH_TOKEN, IG_GRAPH_BUSINESS_ID: env.IG_GRAPH_BUSINESS_ID, EVENTBRITE_TOKEN: env.EVENTBRITE_TOKEN, GREENHOUSE_BOARDS: env.GREENHOUSE_BOARDS, WORKDAY_SITES: env.WORKDAY_SITES } };
+}
 
 export async function handleAgentMcp(req: Request, env: AgentMcpEnv): Promise<Response> {
   if (req.method !== 'POST') return new Response(JSON.stringify({ error: 'method_not_allowed' }), { status: 405, headers: { 'content-type': 'application/json', allow: 'POST' } });
@@ -13,7 +27,7 @@ export async function handleAgentMcp(req: Request, env: AgentMcpEnv): Promise<Re
   if (!m) return new Response(JSON.stringify({ error: 'sign_in' }), { status: 401, headers: { 'content-type': 'application/json' } });
   if (Number(req.headers.get('content-length') || 0) > 512 * 1024) return new Response(JSON.stringify({ error: 'too_large' }), { status: 413, headers: { 'content-type': 'application/json' } });
   const store = new SupabaseStore(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, m[1]);
-  const r = await handleMcpHttp(req, { store, needSponsor: req.headers.get('x-caravan-needs-sponsor') === '1', memberName: (req.headers.get('x-caravan-first-name') || '').slice(0, 40) || undefined });
+  const r = await handleMcpHttp(req, { store, needSponsor: req.headers.get('x-caravan-needs-sponsor') === '1', memberName: (req.headers.get('x-caravan-first-name') || '').slice(0, 40) || undefined, curate: curateContext(env, new URL(req.url).origin) });
   const h = new Headers(r.headers); h.set('cache-control', 'no-store');
   return new Response(r.body, { status: r.status, headers: h });
 }

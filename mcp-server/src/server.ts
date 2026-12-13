@@ -6,6 +6,8 @@ import { z } from 'zod';
 import type { Store, Features } from './store.js';
 import { loadCatalog, type Candidate } from './catalog.js';
 import { score, pick, nudgesAllowed, draftNote } from './engine.js';
+import { registerCurateTools } from './curate/tools.js';
+import type { CurateContext } from './curate/types.js';
 import { profileFrom, suggestAngles, draft as nicheDraft, type ModelCall, type NicheSettings, type UserNicheProfile } from './niche/index.js';
 
 const feat = z.object({ tags: z.array(z.string().max(40)).max(12).optional(), company: z.string().max(200).optional(), cat: z.string().max(80).optional(),
@@ -14,7 +16,7 @@ const json = (v: unknown) => ({ content: [{ type: 'text' as const, text: JSON.st
 const fail = (msg: string) => ({ content: [{ type: 'text' as const, text: msg }], isError: true });
 const isoOk = (s: string) => !Number.isNaN(Date.parse(s));
 
-export type ServerOpts = { store: Store; catalogDir?: string; city?: string; memberName?: string; needSponsor?: boolean; catalog?: Candidate[]; nicheModel?: ModelCall };
+export type ServerOpts = { store: Store; catalogDir?: string; city?: string; memberName?: string; needSponsor?: boolean; catalog?: Candidate[]; nicheModel?: ModelCall; curate?: CurateContext };
 
 export function buildServer(o: ServerOpts): McpServer {
   const { store } = o;
@@ -208,6 +210,9 @@ export function buildServer(o: ServerOpts): McpServer {
     if (!angle) return fail('Not enough activity yet to draft from.');
     return json(await nicheDraft(angle, p, o.nicheModel));
   });
+
+  // ---------- Pass 416: content curation (recency + keywords; work-authorization parse) ----------
+  if (o.curate) registerCurateTools(server, o.curate);
 
   return server;
 }
