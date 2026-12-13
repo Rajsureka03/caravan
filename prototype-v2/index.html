@@ -20911,6 +20911,25 @@ html.sp-on body #ak-gbar.ak-gbar:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):no
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
   }
+
+  /* Pass 425 (Dec 13, 2026): found on the live site with real conversations (test data had only the assistant).
+     Bubble text was painted near-black by an inherited text-fill; message text is white on both bubble colours,
+     timestamps 68%. The "Synced with WhatsApp" badge was a white pill. The open thread and the chat list fill the
+     page height instead of stopping half-way with empty space under them. */
+  .msgs .msg, .msgs .msg *:not(svg):not(path) { color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; }
+  .msgs .msg :is(small, time, .mt, .mtime, .meta) { color: rgba(255,255,255,.68) !important; -webkit-text-fill-color: rgba(255,255,255,.68) !important; }
+  .msgi-badge, .msgi-badge.wa { background: var(--sys-s2) !important; border: 1px solid var(--sys-line-3) !important; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; border-radius: var(--sys-r-pill) !important; }
+  .sp-view.sp-inbox { overflow: visible !important; }
+  .sp-inbox #mdw.mdw-solo { height: auto !important; max-height: none !important; bottom: 96px !important; }
+  .sp-inbox .mdw-thread, .sp-inbox .mpanel { height: 100% !important; max-height: none !important; min-height: 0 !important; }
+  @media (max-width: 900px) { .sp-inbox #mdw.mdw-solo { bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; }
+    .sp-inbox #mdw.mdw-solo, .sp-inbox .mdw-thread, .sp-inbox .mpanel { min-height: calc(100dvh - 250px) !important; } }
+  /* Thread header: name and badge take the free width and truncate; the action buttons never overlap them */
+  .mpanel > .mh > div:not([class]) { flex: 1 1 auto !important; min-width: 0 !important; }
+  .mh .msgi-badge { max-width: 100% !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; display: inline-flex !important; }
+  .mpanel > .mh > :is(button, .ib, .nt-sh) { flex: 0 0 auto !important; }
+  .sp-inbox .mpanel { display: flex !important; flex-direction: column !important; }
+  .sp-inbox .mpanel > .msgs, .sp-inbox .mdw-picklist { flex: 1 1 auto !important; min-height: 0 !important; max-height: none !important; overflow-y: auto !important; }
 }
 
 </style>

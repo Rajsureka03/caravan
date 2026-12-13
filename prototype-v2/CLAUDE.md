@@ -1052,6 +1052,12 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - CSS …z-platform-normalize.css: headings #F4F4F5 (were rgb(24,25,27) on navy), overlays above docks (bell 9300, requests 9310), sheet titles clear the ×, logo + bottom-bar input 44px, Messages thread stacks bubbles above suggestion chips, gbar solid.
 - Work is on branch ui-elevation (Raj: stay there, merge later).
 
+### Pass 425 (Dec 13, 2026): live signed-in check, merge, verification
+- Merged: prototype-v2-social-mobile fast-forwarded to ui-elevation (no checkout) and pushed via `Merge ui-elevation into social-mobile.command`; stale ref "prototype-v2-social-mobile (1)" (63bd072, already in history) removed, sha kept in .git/stale-ref-backup.txt.
+- The other (ui-elevation) session added redesign/~system.css: an @layer cv-system file that loads last and beats unlayered !important. New style work goes there, not into more 99z files.
+- Live signed-in check found what test data couldn't: received/sent bubble text near-black (inherited text-fill), white "Synced with WhatsApp" badge, thread and chat list stopping half-way, header badge under the action buttons. Fixed in ~system.css. Local repro: ~/t/tthr.py (seeds a human thread via localStorage caravan2.threads).
+- Verification: caudit 0 (phone + desktop), inline scripts parse, mcp-server tests 44 + 39 + curate pass, worker bundles with esbuild, dead-click crawl 0.
+
 ## UI Standards.
 
 ## UI Standards
