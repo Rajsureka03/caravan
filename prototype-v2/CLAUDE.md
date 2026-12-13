@@ -924,6 +924,16 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
   - Answers are in the app language. 20 an hour per connection; first questions cached 24 h.
 - **Rendering:** `akrHtml`. Each bullet ends with its source in parentheses: the university's IPEDS name for .edu links (else the short URL), linked.
 
+### Pass 408 (Dec 13, 2026, Raj): connected picks across domains, no per-section tallies
+- **`akConnect(D, R)`** (only when 1–2 domains were asked for) adds a "Connected" section (`R.conn`, `akConnHtml`, `…connected.css`). It is one list, ranked by shared signals (role/topic words, culture, cuisine, city) plus how soon an event is, max 8, each with a reason line:
+  - jobs → career events and members in that field;
+  - events → matching-culture food and posts from the named city;
+  - food → food or cultural events;
+  - people → culture/topic events;
+  - feed topic → events on the topic.
+- Connected rows open Details / Ask about this as their own kind (`conn|i` is resolved in akInspHtml and the akabout handler).
+- **Counts removed:** section headers have no numbers; "Show more x" (no count); the reply leads with "Best match: …" instead of "Found N …"; the summary strip is just Jump-to buttons (2+ sections); no count on the food summary or the videos header; the "Results per section" setting is gone (akLimD = 24).
+
 ## UI Standards.
 
 ## UI Standards
