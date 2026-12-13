@@ -102,9 +102,9 @@ const ago = (iso: string | null) => { if (!iso) return ''; const d = new Date(is
 const mins = (s: number | null) => s == null ? '' : s < 60 ? s + '-second' : Math.round(s / 60) + '-minute';
 function plainBullets(items: TopicItem[], q: string): string[] {
   const orig = (w: string) => (q.match(new RegExp('[\\p{L}\\p{N}-]*' + reEsc(w) + '[\\p{L}\\p{N}-]*', 'iu')) || [w])[0], all = (x: TopicItem) => x.matched.length === topicWords(q).length;
-  items.forEach(x => { x.bullets = [all(x) ? `About ${q}.` : `Touches on ${x.matched.map(orig).join(', ')}.`, [mins(x.durationSec) ? mins(x.durationSec) + (x.platform === 'youtube' ? ' video' : ' reel') : x.platform === 'instagram' ? 'Instagram post' : 'Video', x.creator ? 'from ' + x.creator : '', ago(x.published)].filter(Boolean).join(' ') + '.'].map(s => s.replace(/^./, c => c.toUpperCase())); });
+  items.forEach(x => { x.bullets = [all(x) ? `About ${q}.` : `Touches on ${x.matched.map(orig).join(', ')}.`, [mins(x.durationSec) ? mins(x.durationSec) + (x.platform === 'youtube' ? ' video' : ' reel') : x.platform === 'instagram' ? 'Instagram post' : 'Video', x.creator ? 'from ' + x.creator : ''].filter(Boolean).join(' ') + (ago(x.published) ? ', ' + ago(x.published) : '') + '.'].map(s => s.replace(/^./, c => c.toUpperCase())); });
   const yt = items.filter(x => x.platform === 'youtube').length, igc = items.length - yt, newest = items.filter(x => x.published).sort((a, b) => Date.parse(b.published!) - Date.parse(a.published!))[0];
-  return [`${yt} video${yt === 1 ? '' : 's'}${igc ? ` and ${igc} Instagram post${igc === 1 ? '' : 's'}` : ''} on “${q}”.`].concat(newest ? [`Newest: ${clip(newest.title, 70)} (${ago(newest.published)}).`] : []);
+  return [`${yt} video${yt === 1 ? '' : 's'}${igc ? ` and ${igc} Instagram post${igc === 1 ? '' : 's'}` : ''} on “${q}”.`].concat(newest ? [`Newest: ${clip(newest.title.replace(/#[\p{L}\p{N}_]+/gu, '').replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim(), 70)} (${ago(newest.published)}).`] : []);
 }
 async function claudeBullets(env: FeedTopicEnv, items: TopicItem[], q: string, lang: string): Promise<string[] | null> {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY! });
@@ -125,7 +125,7 @@ export async function handleFeedTopic(req: Request, env: FeedTopicEnv, url: URL)
     const q = clip(url.searchParams.get('q'), 80).replace(/[^\p{L}\p{N} +&/,.#'’?:-]/gu, ''), city = clip(url.searchParams.get('city'), 50), lang = /^[a-z]{2,3}(-[a-z]{2,4})?$/i.test(url.searchParams.get('lang') || '') ? String(url.searchParams.get('lang')).toLowerCase() : 'en';
     const words = topicWords(q); if (!words.length) return json({ error: 'query' }, 400);
     const ck = 'ftopic/v1/' + [q.toLowerCase(), city.toLowerCase(), lang].join('|').replace(/[^\p{L}\p{N}|]+/gu, '-');
-    if (env.SHARE_BUCKET) { try { const o = await env.SHARE_BUCKET.get(ck); if (o) { const c = JSON.parse(await o.text()); if (Date.now() - c.at < TTL) return json({ ...c.r, cached: true }); } } catch { /* refresh */ } }
+    if (env.SHARE_BUCKET) { try { const o = await env.SHARE_BUCKET.get(ck); if (o) { const c = JSON.parse(await o.text()); if (Date.now() - c.at < (c.ttl || TTL)) return json({ ...c.r, cached: true }); } } catch { /* refresh */ } }
     const ip = req.headers.get('cf-connecting-ip') || 'x', now = Date.now(), recent = (hits.get(ip) || []).filter(t => now - t < 3600e3);
     if (recent.length >= 30) return json({ error: 'busy' }, 429); recent.push(now); hits.set(ip, recent);
     const notes: string[] = [], src = { youtube: 'seed', instagram: 'seed', bullets: 'plain' }; let pool = seeds(env);
@@ -138,7 +138,7 @@ export async function handleFeedTopic(req: Request, env: FeedTopicEnv, url: URL)
     let summary = plainBullets(items, q);
     if (items.length && env.ANTHROPIC_API_KEY) { try { const s = await claudeBullets(env, items, q, lang); if (s && s.length) { summary = s; src.bullets = 'claude'; } } catch (e: any) { notes.push('bullets: ' + String(e && e.message || e).slice(0, 80)); } }
     const r = { q, items: items.map(({ text, ...x }) => x), summary: items.length ? summary : [], mode: src.youtube === 'api' ? (notes.length ? 'partial' : 'live') : 'fallback', sources: src, notes: notes.slice(0, 3) };
-    if (env.SHARE_BUCKET && items.length) { try { await env.SHARE_BUCKET.put(ck, JSON.stringify({ at: Date.now(), r })); } catch { /* optional */ } }
+    if (env.SHARE_BUCKET && items.length) { try { await env.SHARE_BUCKET.put(ck, JSON.stringify({ at: Date.now(), ttl: src.bullets === 'plain' && env.ANTHROPIC_API_KEY ? 3600e3 : TTL, r })); } catch { /* optional */ } }   // plain takeaways (Claude failed) are kept 1 h, so Claude is tried again soon
     return json({ ...r, cached: false });
   } catch (e) { console.error('feed-topic', e); return json({ error: 'server_error' }, 500); }
 }
