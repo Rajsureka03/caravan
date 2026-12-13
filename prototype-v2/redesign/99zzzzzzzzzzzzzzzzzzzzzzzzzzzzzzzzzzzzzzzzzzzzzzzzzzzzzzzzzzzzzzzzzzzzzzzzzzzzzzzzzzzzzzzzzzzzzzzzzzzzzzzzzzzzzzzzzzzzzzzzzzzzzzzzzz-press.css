@@ -1,7 +1,7 @@
 /* Pass 290: one consistent press response for primary buttons and filter chips.
    Uses the individual `scale` property so it composes with any existing transform (FAB positioning, ghost pill, etc.). */
 html body :is(button.fx-newpost,button.ev3-plus,button.ev3-qb,button.spj-apply,button.fc-btn.pri,button.cw-btn.pri,button.cm-save,button.sp-cta,button.dfd-btn,button.sp-send,button.cwc-inv,
-  button.ev3-chip,button.dfd-pill,button.mkv-pill,button.fx-sc,div.fx-tabs button,div.fx-streams button,button.jb3-qsave,button.fx-rsc):not(#_p){transition-property:scale,background-color,color,border-color,box-shadow,opacity;transition-duration:.14s;transition-timing-function:cubic-bezier(.2,.9,.3,1.2)}
+  button.ev3-chip,button.dfd-pill,button.mkv-pill,button.fx-sc,div.fx-tabs button,div.fx-streams button,button.jb3-qsave,button.fx-rsc):not(#_p){transition-property:scale,background-color,color,border-color,box-shadow,opacity;transition-duration:.14s;transition-timing-function:cubic-bezier(.22,1,.36,1)}
 html body :is(button.fx-newpost,button.ev3-plus,button.ev3-qb,button.spj-apply,button.fc-btn.pri,button.cw-btn.pri,button.cm-save,button.sp-cta,button.dfd-btn,button.sp-send,button.cwc-inv,
   button.ev3-chip,button.dfd-pill,button.mkv-pill,button.fx-sc,div.fx-tabs button,div.fx-streams button,button.jb3-qsave,button.fx-rsc):not(#_p):not(:disabled):active{scale:.96}
 @media (prefers-reduced-motion:reduce){html body button:not(#_p):active{scale:1}}

@@ -2,7 +2,7 @@
 html.fc-lock,html.fc-lock body{overflow:hidden}
 .fc{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center;background:rgba(14,20,40,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fc-in .22s ease-out}
 @keyframes fc-in{from{opacity:0}to{opacity:1}}
-.fc-card{width:100%;max-width:460px;max-height:100dvh;overflow:auto;background:var(--paper,#FBF8F1);color:var(--ink,#141B2D);border-radius:22px 22px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:fc-up .28s cubic-bezier(.2,.9,.3,1.1)}
+.fc-card{width:100%;max-width:460px;max-height:100dvh;overflow:auto;background:var(--paper,#FBF8F1);color:var(--ink,#141B2D);border-radius:22px 22px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:fc-up .28s cubic-bezier(.22,1,.36,1)}
 @keyframes fc-up{from{transform:translateY(40px)}to{transform:none}}
 @media (min-width:700px){.fc{align-items:center}.fc-card{border-radius:22px;padding:28px}}
 .fc-kick{margin:0 0 4px;font-size:var(--fs-caption);letter-spacing:.14em;text-transform:uppercase;color:var(--red,#D7262E);font-weight:var(--fw-caption);line-height:var(--lh-caption)}
@@ -44,7 +44,7 @@ html.fc-lock,html.fc-lock body{overflow:hidden}
 .fc-sim.do-smile span{box-shadow:inset -8px -10px 0 rgba(0,0,0,.08),inset 0 -28px 0 -22px #8a3b3b}
 /* done / failed */
 .fc-done{text-align:center;padding:10px 0 6px}
-.fc-big{display:inline-grid;place-items:center;width:72px;height:72px;border-radius:50%;background:rgba(43,182,115,.14);color:#12805C;font-weight:var(--fw-display);font-size:var(--fs-display);line-height:var(--lh-display);font-family:var(--font-sans);animation:fc-pop .4s cubic-bezier(.3,1.5,.5,1);letter-spacing:var(--ls-display)}
+.fc-big{display:inline-grid;place-items:center;width:72px;height:72px;border-radius:50%;background:rgba(43,182,115,.14);color:#12805C;font-weight:var(--fw-display);font-size:var(--fs-display);line-height:var(--lh-display);font-family:var(--font-sans);animation:fc-pop .4s cubic-bezier(.22,1,.36,1);letter-spacing:var(--ls-display)}
 .fc-big svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .fc-done.bad .fc-big{background:var(--tint-red,#FBE7E5);color:var(--red,#D7262E)}
 @keyframes fc-pop{from{transform:scale(.6);opacity:0}}

@@ -1040,6 +1040,12 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - Empty send (Messages composer, Ask box, bottom bar, Messages search) focuses the box instead of a dead click.
 - Tests: ~/t/t422.py (label/switch centre), t422c.py (knob), t422e.py (sheet 375/390), t422k.py (click crawler: no change = dead).
 
+### Pass 423 (Dec 13, 2026): Messages without container box; no overlapping content
+- CSS …z-no-overlap-messages.css: .sp-inbox, #mdw, .mdw-thread and the list-view .mpanel transparent and borderless (one floating layout; thread rows are their own rounded #0F1B33 cards); search input inside its pill; .sp-dock Ask label no longer clipped.
+- Desktop (≥901): #ak-form back in the page flow (was relative with top:-12px/left offsets from older layers, sitting over the section options); .ak-quick chips inside the form; no fade gradient. Phones: chips inside the docked composer's solid panel; --akdock (JS, src.html) = docked composer height, used as scroll padding.
+- Answer card: chip × 36×32 inside its row; How I found these only shows its list when open (rows wrap). .ak-bar opaque.
+- Test: ~/t/tov.py desk|phone "<queries>" (visible-element overlap detector, top + scrolled to bottom).
+
 ## UI Standards.
 
 ## UI Standards

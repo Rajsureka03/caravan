@@ -16,7 +16,7 @@ html body .jpx-ev:not(#_a):not(#_b){ background:transparent; color:#3F3F46; bord
 html body .jpx-more:not(#_a):not(#_b){ background:transparent; color:#52525B; border:1px solid #D4D4D8; padding:0 9px; }
 html body .jpx-st:not(#_a){ display:flex; margin-top:8px; }
 html body .jpx-glance .jpx-lab:not(#_a){ margin:14px 0 6px; font-size:var(--fs-caption); font-weight:var(--fw-caption); color:#71717A;line-height:var(--lh-caption); }
-html body .jpx-q:not(#_a){ margin:12px 0 0; padding:10px 12px; border-left:3px solid #BFE3CB; background:#F6FBF8; border-radius:0 10px 10px 0; font-size:var(--fs-body); line-height:var(--lh-body); color:#27272A; }
+html body .jpx-q:not(#_a){ margin:12px 0 0; padding:10px 12px; border:1px solid #BFE3CB; background:#F6FBF8; border-radius:10px; font-size:var(--fs-body); line-height:var(--lh-body); color:#27272A; }
 html body .jpx-q span:not(#_a){ display:block; font-size:var(--fs-caption); font-weight:var(--fw-caption); color:#15803D; margin-bottom:2px;line-height:var(--lh-caption); }
 html body .jpx-miss:not(#_a){ display:grid; grid-template-columns:max-content minmax(0,1fr); gap:4px 14px; margin:0; font-size:var(--fs-meta);line-height:var(--lh-meta); }
 html body .jpx-miss dt:not(#_a){ color:#3F3F46; font-weight:600; }

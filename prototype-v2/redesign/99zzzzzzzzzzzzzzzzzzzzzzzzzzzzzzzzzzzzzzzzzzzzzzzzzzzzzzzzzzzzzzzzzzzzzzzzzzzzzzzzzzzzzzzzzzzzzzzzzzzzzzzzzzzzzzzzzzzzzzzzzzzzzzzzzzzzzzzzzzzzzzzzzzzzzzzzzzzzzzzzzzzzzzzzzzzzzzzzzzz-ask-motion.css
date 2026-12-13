@@ -1,7 +1,7 @@
 /* Pass 385 (Dec 12, 2026, Raj): Ask Caravan AI motion + structure. Spec: prototype-v2/design/askcaravan-motion-spec.md
    Tokens: ink #212529 · paper #FFFFFF · fog #F1F3F5 · line #DEE2E6 · route #0B7A75 (progress, stamp, success) · amber #A35407 (left out / unverified)
-   Motion: --ak-spring cubic-bezier(.34,1.56,.64,1) 280ms for pops · --ak-out cubic-bezier(.2,.8,.2,1) 220ms for entrances · stagger 40ms (max 8) */
-html.sp-on body .sp .ak:not(#_x){--ak-route:#0B7A75;--ak-amber:#A35407;--ak-fog:#F1F3F5;--ak-line:#DEE2E6;--ak-spring:cubic-bezier(.34,1.56,.64,1);--ak-out:cubic-bezier(.2,.8,.2,1)}
+   Motion: --ak-glide cubic-bezier(.22,1,.36,1) 280ms for pops · --ak-out cubic-bezier(.2,.8,.2,1) 220ms for entrances · stagger 40ms (max 8) */
+html.sp-on body .sp .ak:not(#_x){--ak-route:#0B7A75;--ak-amber:#A35407;--ak-fog:#F1F3F5;--ak-line:#DEE2E6;--ak-glide:cubic-bezier(.22,1,.36,1);--ak-out:cubic-bezier(.2,.8,.2,1)}
 /* Ro: route rail for the follow-up questions */
 html.sp-on body .sp .ak .ak-rail:not(#_x){position:relative;display:flex;justify-content:space-between;align-items:center;height:14px;margin:2px 0 4px;max-width:220px}
 html.sp-on body .sp .ak .ak-rail .ak-track:not(#_x){position:absolute;left:5px;right:5px;top:6px;height:2px;background:var(--ak-line);border-radius:2px;overflow:hidden}
@@ -11,7 +11,7 @@ html.sp-on body .sp .ak .ak-fresh .ak-rail .ak-fill:not(#_x){animation:akFill 42
 html.sp-on body .sp .ak .ak-stop:not(#_x){position:relative;width:10px;height:10px;border-radius:50%;background:#FFFFFF;border:2px solid var(--ak-line);box-sizing:border-box}
 html.sp-on body .sp .ak .ak-stop.done:not(#_x){background:var(--ak-route);border-color:var(--ak-route)}
 html.sp-on body .sp .ak .ak-stop.now:not(#_x){border-color:var(--ak-route);box-shadow:0 0 0 3px rgba(11,122,117,.18)}
-html.sp-on body .sp .ak .ak-fresh .ak-stop.now:not(#_x){animation:akPop 320ms var(--ak-spring) 260ms both}
+html.sp-on body .sp .ak .ak-fresh .ak-stop.now:not(#_x){animation:akPop 320ms var(--ak-glide) 260ms both}
 html.sp-on body .sp .ak .ak-stepn:not(#_x){margin:0 0 6px;font-size:12px;color:#5F676E;font-variant-numeric:tabular-nums}
 /* the one memorable moment: results land as a passport stamp */
 html.sp-on body .sp .ak .ak-found:not(#_x){margin:2px 0 6px;min-height:46px}
@@ -19,12 +19,12 @@ html.sp-on body .sp .ak .ak-stamp:not(#_x){display:inline-flex;align-items:basel
 html.sp-on body .sp .ak .ak-stamp.zero:not(#_x){border-color:#868E96;color:#5F676E;background:transparent}
 html.sp-on body .sp .ak .ak-stamp b:not(#_x){font:800 28px/1 var(--font-sans);font-variant-numeric:tabular-nums;min-width:1ch}
 html.sp-on body .sp .ak .ak-stamp i:not(#_x){font:600 13px/1 var(--font-sans);font-style:normal}
-html.sp-on body .sp .ak .ak-fresh .ak-stamp:not(#_x){animation:akStamp 420ms var(--ak-spring) both}
+html.sp-on body .sp .ak .ak-fresh .ak-stamp:not(#_x){animation:akStamp 420ms var(--ak-glide) both}
 @keyframes akStamp{0%{opacity:0;transform:rotate(-12deg) scale(1.6)}60%{opacity:1}100%{opacity:1;transform:rotate(-3deg) scale(1)}}
 @keyframes akPop{0%{transform:scale(.4)}100%{transform:scale(1)}}
 /* Ramp: jump to a section, counts you can scan */
 html.sp-on body .sp .ak .ak-jump:not(#_x){display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
-html.sp-on body .sp .ak .ak-jb:not(#_x){display:inline-flex;gap:6px;align-items:center;min-height:32px;padding:4px 10px;border:1px solid var(--ak-line);border-radius:8px;background:#FFFFFF;color:var(--cv-text,#212529);font:600 13px/1.2 var(--font-sans);cursor:pointer;transition:transform 160ms var(--ak-spring),border-color 160ms}
+html.sp-on body .sp .ak .ak-jb:not(#_x){display:inline-flex;gap:6px;align-items:center;min-height:32px;padding:4px 10px;border:1px solid var(--ak-line);border-radius:8px;background:#FFFFFF;color:var(--cv-text,#212529);font:600 13px/1.2 var(--font-sans);cursor:pointer;transition:transform 160ms var(--ak-glide),border-color 160ms}
 html.sp-on body .sp .ak .ak-jb b:not(#_x){font-variant-numeric:tabular-nums;color:var(--ak-route)}
 html.sp-on body .sp .ak .ak-jb:hover:not(#_x){border-color:var(--ak-route)}
 /* Greptile: the search, step by step */
@@ -40,7 +40,7 @@ html.sp-on body .sp .ak .ak-trace[open] li:nth-child(2){animation-delay:40ms}htm
 html.sp-on body .sp .ak .ak-b:not(#_x){flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;font:700 11px/1 var(--font-sans);color:#FFFFFF;background:var(--ak-route)}
 html.sp-on body .sp .ak .warn .ak-b:not(#_x){background:var(--ak-amber)}
 /* tactile answer chips (Duolingo-style press), with number keys on keyboard devices (Raycast) */
-html.sp-on body .sp .ak .af-opt:not(#_x){transition:transform 180ms var(--ak-spring),background-color 160ms,border-color 160ms}
+html.sp-on body .sp .ak .af-opt:not(#_x){transition:transform 180ms var(--ak-glide),background-color 160ms,border-color 160ms}
 html.sp-on body .sp .ak .af-opt:active:not(#_x),html.sp-on body .sp .ak .af-opt.ak-press:not(#_x){transform:scale(.95)}
 html.sp-on body .sp .ak .ak-k:not(#_x){display:none}
 @media (hover:hover) and (pointer:fine){html.sp-on body .sp .ak .ak-k:not(#_x){display:inline-grid;place-items:center;min-width:18px;height:18px;margin-right:6px;border:1px solid #CED4DA;border-bottom-width:2px;border-radius:5px;font:600 11px/1 var(--font-sans);color:#5F676E;background:#FFFFFF}}
@@ -108,7 +108,7 @@ html.sp-on.sp-ask body:not(#_x):not(#_y):not(#_z),html.sp-on.sp-ask body .sp:not
 /* legibility: content scrolling under the composer must not compete with it */
 html.sp-on.sp-ask body .sp .ak .ak-form:not(#_x):not(#_y):not(#_z){background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6)}
 /* Pass 385d (ui-feel checklist): every control has hover, pressed, focus, loading and disabled states. Tone: calm and spacious, tactile on touch. */
-html.sp-on body .sp .ak .ak-form .sp-cta:not(#_x):not(#_y){transition:transform 140ms cubic-bezier(.34,1.56,.64,1),background-color 160ms,opacity 160ms}
+html.sp-on body .sp .ak .ak-form .sp-cta:not(#_x):not(#_y){transition:transform 140ms cubic-bezier(.22,1,.36,1),background-color 160ms,opacity 160ms}
 @media (hover:hover){html.sp-on body .sp .ak .ak-form .sp-cta:hover:not(#_x):not(#_y){background:#0B7A75}html.sp-on body .sp .ak .af-opt:hover:not(#_x){border-color:#0B7A75}html.sp-on body .sp .ak .ak-trace summary:hover:not(#_x){color:#0B7A75}}
 html.sp-on body .sp .ak .ak-form .sp-cta:active:not(#_x):not(#_y){transform:scale(.97)}
 html.sp-on body .sp .ak .ak-form:has(#ak-in:placeholder-shown) .sp-cta:not(.ak-sending):not(#_x):not(#_y){opacity:.55}
@@ -117,7 +117,7 @@ html.sp-on body .sp .ak .ak-form .sp-cta.ak-sending .ak-dots i:not(#_x){backgrou
 html.sp-on body .sp .ak .af-opt[aria-disabled="true"]:not(#_x),html.sp-on body .sp .ak .af-opt:disabled:not(#_x){opacity:.45;pointer-events:none}
 /* ---- Pass 386: past chats sidebar, source pills, quick prompts in the composer ---- */
 html.sp-on body .sp .ak .ak-titlerow:not(#_x){display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-html.sp-on body .sp .ak .ak-sidebtn:not(#_x){display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--cv-text,#212529);font:600 14px/1 var(--font-sans);cursor:pointer;transition:transform 140ms cubic-bezier(.34,1.56,.64,1),border-color 160ms}
+html.sp-on body .sp .ak .ak-sidebtn:not(#_x){display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--cv-text,#212529);font:600 14px/1 var(--font-sans);cursor:pointer;transition:transform 140ms cubic-bezier(.22,1,.36,1),border-color 160ms}
 html.sp-on body .sp .ak .ak-sidebtn b:not(#_x){font-variant-numeric:tabular-nums;color:#0B7A75}
 html.sp-on body .sp .ak .ak-sidebtn:active:not(#_x){transform:scale(.97)}
 html.sp-on body .sp .ak .ak-ham:not(#_x){display:inline-flex;flex-direction:column;gap:4px}
@@ -150,7 +150,7 @@ html.sp-on body .sp .ak .ak-pill i:not(#_x){width:6px;height:6px;border-radius:5
 /* quick prompts docked in the composer */
 html.sp-on body .sp .ak .ak-quick:not(#_x){flex:0 0 100%;display:flex;gap:6px;overflow-x:auto;padding:0 2px 8px;scrollbar-width:none}
 html.sp-on body .sp .ak .ak-quick::-webkit-scrollbar{display:none}
-html.sp-on body .sp .ak .ak-qc:not(#_x){flex:none;min-height:32px;padding:5px 12px;border-radius:999px;border:1px solid rgba(33,37,41,.10);background:rgba(255,255,255,.9);color:var(--cv-text,#212529);font:500 13px/1.2 var(--font-sans);cursor:pointer;transition:transform 140ms cubic-bezier(.34,1.56,.64,1),border-color 160ms}
+html.sp-on body .sp .ak .ak-qc:not(#_x){flex:none;min-height:32px;padding:5px 12px;border-radius:999px;border:1px solid rgba(33,37,41,.10);background:rgba(255,255,255,.9);color:var(--cv-text,#212529);font:500 13px/1.2 var(--font-sans);cursor:pointer;transition:transform 140ms cubic-bezier(.22,1,.36,1),border-color 160ms}
 html.sp-on body .sp .ak .ak-qc:hover:not(#_x){border-color:#0B7A75}
 html.sp-on body .sp .ak .ak-qc:active:not(#_x){transform:scale(.96)}
 html.sp-on body .sp .ak:not(#_x):not(#_y){padding-bottom:190px}

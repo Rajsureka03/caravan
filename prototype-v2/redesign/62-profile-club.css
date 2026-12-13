@@ -13,9 +13,9 @@
 .mc-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding-top:12px;border-top:1px solid rgba(246,195,66,.35)}
 .mc-row div{min-width:0}.mc-row dt{font-size:var(--fs-caption);font-weight:var(--fw-caption);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.72);line-height:var(--lh-caption)}
 .mc-row dd{margin:2px 0 0;font-family:var(--font-sans);font-weight:var(--fw-h2);font-size:var(--fs-h2);line-height:var(--lh-h2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:var(--ls-h2)}
-.pg-profile .prof .card{box-shadow:inset 0 3px 0 var(--gold)}
+
 /* Invite students */
-.pinv{display:flex;flex-direction:column;gap:14px;box-shadow:inset 0 3px 0 var(--gold)}
+.pinv{display:flex;flex-direction:column;gap:14px}
 .pinv .mini-h span{font-size:var(--fs-meta);font-weight:var(--fw-meta);color:var(--gold-deep);line-height:var(--lh-meta)}
 .inv-why{margin:0;font-size:var(--fs-body);color:var(--mute);line-height:var(--lh-body)}
 .inv-link{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border:1.5px solid var(--blue);border-radius:10px;background:var(--card)}

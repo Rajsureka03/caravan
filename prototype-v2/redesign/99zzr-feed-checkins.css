@@ -22,7 +22,7 @@ html.sp-on body .sp .fx-follow[aria-pressed="true"]{color:#A1A1AA;border-color:r
 html.sp-on body .sp .fx-evline{order:1;margin:0 0 8px;color:#D4D4D8;font-size:var(--fs-body);line-height:var(--lh-body)}
 /* location pin card: a small map-like tile */
 html.sp-on body .sp .fx-pin{order:1;display:flex;align-items:center;gap:12px;padding:14px;margin:0 0 6px;border-radius:12px;border:1px solid rgba(255,255,255,.08);
-  background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/22px 22px,#131317;min-height:88px}
+  background:#131317;min-height:88px}
 html.sp-on body .sp .fx-pin-ic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:#212529;color:#1A1206;box-shadow:0 0 0 6px rgba(33,37,41,.18)}
 html.sp-on body .sp .fx-pin-t{display:flex;flex-direction:column;gap:2px;min-width:0}
 html.sp-on body .sp .fx-pin-t b{color:#FAFAFA;font-size:var(--fs-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:var(--lh-body)}

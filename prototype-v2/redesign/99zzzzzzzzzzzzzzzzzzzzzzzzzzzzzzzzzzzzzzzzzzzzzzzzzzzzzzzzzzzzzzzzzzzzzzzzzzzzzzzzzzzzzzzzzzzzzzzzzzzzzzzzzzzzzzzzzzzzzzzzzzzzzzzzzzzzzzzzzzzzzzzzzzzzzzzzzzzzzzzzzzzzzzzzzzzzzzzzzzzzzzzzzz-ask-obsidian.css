@@ -1,8 +1,8 @@
 /* Pass 393 (Dec 12, 2026, Raj): the obsidian glass look from the CaravanGlassChat prototype, on the live Ask page.
    Canvas #090A0F · orbs blue rgba(59,130,246,.12) + violet rgba(139,92,246,.10) · glass rgba(255,255,255,.04) blur 24px saturate 160%
    · rim: top 1px rgba(255,255,255,.22), left .14 · shadow 0 20px 40px -15px rgba(0,0,0,.7) · active rgba(255,255,255,.08) + inset 0 1px 1px rgba(255,255,255,.25)
-   · text #F8FAFC / muted #94A3B8 · accent sky #7DD3FC · spring-like ease cubic-bezier(.22,1.2,.36,1) 320ms. Icons unchanged for now. */
-html.sp-on.sp-ask:not(#_x):not(#_y):not(#_z){--o-bg:#090A0F;--o-ink:#F8FAFC;--o-mute:#94A3B8;--o-dim:#64748B;--o-glass:rgba(255,255,255,.04);--o-glass2:rgba(255,255,255,.08);--o-edge:rgba(255,255,255,.08);--o-acc:#7DD3FC;--o-fx:blur(24px) saturate(160%);--o-spring:cubic-bezier(.22,1.2,.36,1);background:#090A0F !important;color-scheme:dark}
+   · text #F8FAFC / muted #94A3B8 · accent sky #7DD3FC · spring-like ease cubic-bezier(.22,1,.36,1) 320ms. Icons unchanged for now. */
+html.sp-on.sp-ask:not(#_x):not(#_y):not(#_z){--o-bg:#090A0F;--o-ink:#F8FAFC;--o-mute:#94A3B8;--o-dim:#64748B;--o-glass:rgba(255,255,255,.04);--o-glass2:rgba(255,255,255,.08);--o-edge:rgba(255,255,255,.08);--o-acc:#7DD3FC;--o-fx:blur(24px) saturate(160%);--o-spring:cubic-bezier(.22,1,.36,1);background:#090A0F !important;color-scheme:dark}
 html.sp-on.sp-ask #ak-amb{background:#090A0F !important}
 html.sp-on.sp-ask #ak-amb .ak-l.l1{opacity:1 !important;filter:blur(40px);background:radial-gradient(circle,rgba(59,130,246,.12),rgba(59,130,246,0) 65%) !important}
 html.sp-on.sp-ask #ak-amb .ak-l.l2{opacity:1 !important;filter:blur(40px);background:radial-gradient(circle,rgba(139,92,246,.10),rgba(139,92,246,0) 65%) !important}
@@ -76,7 +76,7 @@ html.sp-on.sp-ask body .sp .ak .ak-rail .ak-fill:not(#_x):not(#_y){background:#7
 html.sp-on.sp-ask body .sp .ak .ak-stop:not(#_x):not(#_y):not(#_z){background:#090A0F;border-color:rgba(255,255,255,.2)}
 html.sp-on.sp-ask body .sp .ak .ak-stop.done:not(#_x):not(#_y):not(#_z){background:#7DD3FC;border-color:#7DD3FC}
 html.sp-on.sp-ask body .sp .ak .ak-stop.now:not(#_x):not(#_y):not(#_z){background:#090A0F;border-color:#7DD3FC;box-shadow:0 0 0 3px rgba(125,211,252,.2)}
-html.sp-on.sp-ask body .sp .ak :is(.ak-chat,.ak-fresh,.ak-feed.ak-fresh .ak-grid > *,.ak-qs .af-opt):not(#_x){animation-timing-function:cubic-bezier(.22,1.2,.36,1) !important}
+html.sp-on.sp-ask body .sp .ak :is(.ak-chat,.ak-fresh,.ak-feed.ak-fresh .ak-grid > *,.ak-qs .af-opt):not(#_x){animation-timing-function:cubic-bezier(.22,1,.36,1) !important}
 /* result cards */
 html.sp-on.sp-ask body .sp .ak .ak-grid > *:not(#_x):not(#_y):not(#_z){border-radius:20px}
 html.sp-on.sp-ask body .sp .ak .ak-grid > * :is(.sp-sec,.sp-cta,.cw-btn,a.sp-sec):not(#_x):not(#_y){background:rgba(255,255,255,.06) !important;border:1px solid rgba(255,255,255,.12) !important;color:#F8FAFC !important;border-radius:999px !important}

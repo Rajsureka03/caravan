@@ -53,7 +53,7 @@ html.sp-on.sp-ask body .sp .ak button.ak-cell:not(#_x){cursor:pointer;transition
 html.sp-on.sp-ask body .sp .ak .ak-cell span:not(#_x){font:500 12px/1 var(--font-sans);color:#666666}
 html.sp-on.sp-ask body .sp .ak .ak-cell b:not(#_x){font:600 20px/1 var(--font-sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 html.sp-on.sp-ask body .sp .ak .ak-cell.main b:not(#_x){font-size:24px}
-html.sp-on.sp-ask body .sp .ak .ak-cell.main:not(#_x){box-shadow:inset 0 -3px 0 #FFE74C}
+
 html.sp-on.sp-ask body .sp .ak .ak-cell.warn b:not(#_x){color:#A35407}
 html.sp-on.sp-ask body .sp .ak .ak-fresh .ak-sum:not(#_x){animation:akIn 150ms cubic-bezier(.16,1,.3,1) both}
 /* Greptile query builder */

@@ -13,10 +13,10 @@
   --lift:0 1px 0 rgba(0,0,0,.35),0 10px 24px -14px rgba(0,0,0,.65);
   --lift2:0 2px 0 rgba(0,0,0,.3),0 22px 44px -18px rgba(0,0,0,.75);
   --blur:blur(12px) saturate(1.35);
-  --spring:linear(0, 0.072, 0.239, 0.44, 0.634, 0.798, 0.922, 1.006, 1.056, 1.077, 1.08, 1.071, 1.056, 1.04, 1.025, 1.013, 1.004, 0.998, 0.995, 0.994, 0.994, 0.995, 0.996, 0.997, 0.998, 1);
-  --spring-d:.5s;
+  --glide:cubic-bezier(.22,1,.36,1);
+  --glide-d:.5s;
   --glass:var(--s1);--glass-hi:var(--s1h);--line:var(--hair);--line2:var(--hair2)}
-@supports not (transition-timing-function:linear(0,1)){.sp,.sj{--spring:cubic-bezier(.34,1.45,.64,1)}}
+@supports not (transition-timing-function:linear(0,1)){.sp,.sj{--glide:cubic-bezier(.22,1,.36,1)}}
 /* display type: tighter tracking, numbers line up */
 .sp-word,.sj .sp-word{letter-spacing:-.03em}
 .sj h1,.sp-drw-b h2{letter-spacing:-.02em}
@@ -29,14 +29,14 @@
 .sp-drw,.sp-ans{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 30%),var(--s3);border-color:var(--hair2);box-shadow:var(--spec),0 30px 80px -20px rgba(0,0,0,.8)}
 .sp-m-ev .sp-row,.sp-m-fd .sp-row,.sp-m-mk .sp-tile{background:rgba(255,255,255,.022);box-shadow:var(--spec);-webkit-backdrop-filter:none;backdrop-filter:none}
 /* cards & rows: lift + border light on hover, press-in on tap (spring) */
-.sp-card,.sp-row{transition:transform var(--spring-d) var(--spring),box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
+.sp-card,.sp-row{transition:transform var(--glide-d) var(--glide),box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
 .sp-card:hover,.sp-row:hover{transform:translateY(-1px);border-color:var(--hair2);box-shadow:var(--spec),var(--lift2)}
 .sp-row::after,.sp-card::after{display:none;content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .2s ease;
   background:radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.09),transparent 55%);-webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);-webkit-mask-composite:xor;mask-composite:exclude;padding:1px}
 .sp-row:hover::after,.sp-card:hover::after{opacity:1}
 .sp-card:active,.sp-row:active{transform:scale(.99);transition-duration:.12s}
 /* controls: snappy spring press */
-.sp-go,.sp-cta,.sp-chip,.sp-msgbtn,.sp-dir,.sp-ib,.sp-send,.sp-more,.sp-sec,.sj-go,.sp-dock a{transition:transform var(--spring-d) var(--spring),background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,filter .18s ease}
+.sp-go,.sp-cta,.sp-chip,.sp-msgbtn,.sp-dir,.sp-ib,.sp-send,.sp-more,.sp-sec,.sj-go,.sp-dock a{transition:transform var(--glide-d) var(--glide),background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,filter .18s ease}
 .sp-go:active,.sp-chip:active,.sp-msgbtn:active,.sp-dir:active,.sp-ib:active,.sp-more:active,.sp-sec:active{transform:scale(.94);transition-duration:.1s}
 .sp-cta:active,.sp-send:active,.sj-go:active{transform:scale(.96);transition-duration:.1s}
 .sp-go[aria-pressed="true"]{box-shadow:0 0 0 1px rgba(33,37,41,.5)}
@@ -44,7 +44,7 @@
 .sp-go.sp-popped svg path{animation:spTick .4s ease-out both}
 @keyframes spTick{from{stroke-dashoffset:24}}
 /* Message / share: a quick directional snap of the icon */
-.sp-msgbtn svg,.sp-cta svg,.sp-send svg{transition:transform var(--spring-d) var(--spring)}
+.sp-msgbtn svg,.sp-cta svg,.sp-send svg{transition:transform var(--glide-d) var(--glide)}
 .sp-msgbtn:hover svg,.sp-cta:hover svg{transform:translate(2px,-1px) rotate(-8deg)}
 .sp-send:hover svg{transform:translateX(3px)}
 /* chips: the pressed state springs in */
@@ -53,7 +53,7 @@
 @media (min-width:761px){.sp-dock{position:relative}}   /* phones: the dock is already position:fixed at the bottom */
 .sp-ind{position:absolute;left:0;top:0;width:0;height:0;border-radius:999px;pointer-events:none;z-index:0;
   background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.06));box-shadow:0 4px 14px -6px rgba(0,0,0,.6);
-  transition:transform var(--spring-d) var(--spring),width var(--spring-d) var(--spring),height var(--spring-d) var(--spring)}
+  transition:transform var(--glide-d) var(--glide),width var(--glide-d) var(--glide),height var(--glide-d) var(--glide)}
 .sp-dock a{position:relative;z-index:1}
 .sp-dock:has(.sp-ind[style]) a[aria-current="page"]{background:transparent}
 /* skeletons: photos shimmer until they paint; the assistant shows a shaped placeholder instead of a spinner */
@@ -65,14 +65,14 @@
 @keyframes spShim2{from{background-position:100% 0}to{background-position:-200% 0}}
 .sp-skel-st{margin:0;color:var(--dim);font-size:var(--fs-caption);line-height:var(--lh-caption)}
 /* entrances: new content springs in */
-.sp-drw{animation:spIn var(--spring-d) var(--spring)}
-.sp-ans{animation:spUp var(--spring-d) var(--spring)}
-.sp-menu{transform-origin:top right;animation:spMenu .35s var(--spring)}
+.sp-drw{animation:spIn var(--glide-d) var(--glide)}
+.sp-ans{animation:spUp var(--glide-d) var(--glide)}
+.sp-menu{transform-origin:top right;animation:spMenu .35s var(--glide)}
 @keyframes spMenu{from{opacity:0;transform:scale(.94)}}
 /* Messages rail: quiet pill for the open chat instead of a heavy block + bar */
 html.sp-on .mdw .mppl > li > button[aria-current="true"]{background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 html.sp-on .mdw .mppl > li > button[aria-current="true"]::before{display:none}
-html.sp-on .mdw .mppl > li > button{transition:background-color .18s ease,transform var(--spring-d,.5s) var(--spring,ease)}
+html.sp-on .mdw .mppl > li > button{transition:background-color .18s ease,transform var(--glide-d,.5s) var(--glide,ease)}
 html.sp-on .mdw .mppl > li > button:active{transform:scale(.985)}
 html.sp-on .mdw .pav{box-shadow:0 0 0 2px rgba(255,255,255,.06)}
 /* touch: every control has a 44×44 hit area without looking bigger */
@@ -88,7 +88,7 @@ html.sp-on .mdw .pav{box-shadow:0 0 0 2px rgba(255,255,255,.06)}
   .sp-card:hover,.sp-row:hover,.sp-card:active,.sp-row:active{transform:none}
   .sp-tile-img[style*="--img"],.sp-drw-img[style*="--img"],.sp-skel i{animation:none!important}
 }
-@media (max-width:760px){.sp-drw{animation:spSheet var(--spring-d) var(--spring)}}
+@media (max-width:760px){.sp-drw{animation:spSheet var(--glide-d) var(--glide)}}
 /* toasts match the glass system */
 html.sp-on .toast{background:rgba(28,28,31,.94)!important;color:#FAFAFA!important;border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 40px -12px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:16px!important;max-width:min(420px,calc(100vw - 32px));font-size:var(--fs-body);line-height:var(--lh-body)}
 html.sp-on #toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}

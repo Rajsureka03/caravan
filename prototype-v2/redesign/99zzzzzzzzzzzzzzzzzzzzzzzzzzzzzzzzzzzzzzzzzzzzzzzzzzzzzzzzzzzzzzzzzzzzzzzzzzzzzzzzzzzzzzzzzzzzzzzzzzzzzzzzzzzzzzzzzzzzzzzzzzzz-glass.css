@@ -12,7 +12,7 @@ html.sp-light{
   --g-blur:saturate(160%) blur(14px);
   --g-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.06);
   --g-shadow-lift:0 2px 4px rgba(15,23,42,.05),0 14px 32px rgba(15,23,42,.10);
-  --g-spring:cubic-bezier(.34,1.4,.64,1);
+  --g-spring:cubic-bezier(.22,1,.36,1);
   --g-ease:cubic-bezier(.23,1,.32,1);
 }
 /* Pass 283 (Raj): page backgrounds are plain white (the gray ambient backdrop is gone) */

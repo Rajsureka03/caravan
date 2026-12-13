@@ -9,7 +9,7 @@ html.sp-on body .sp .sp-scroll>.sp-rows>:is(.sidp,.sidd){grid-column:1/-1!import
 .sidp:not(#_x) .sidp-seg button:focus-visible{outline:2px solid #212529!important;outline-offset:2px!important}
 /* the pass */
 .sidp:not(#_x) .sidp-card{position:relative!important;overflow:hidden!important;padding:20px 18px 0!important;border-radius:16px!important;border:1px solid color-mix(in srgb,var(--sid-p) 24%,#DEE2E6)!important;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--sid-p) 6%,transparent) 0 1px,transparent 1px 10px),color-mix(in srgb,var(--sid-p) 5%,#FFFFFF)!important;box-shadow:0 1px 2px rgba(16,24,40,.05)!important}
-.sidp:not(#_x) .sidp-card::before{content:""!important;position:absolute!important;inset:0 0 auto 0!important;height:6px!important;background:linear-gradient(90deg,var(--sid-p) 0 72%,var(--sid-a) 72% 100%)!important}
+.sidp:not(#_x) .sidp-card::before{content:none!important}
 .sidp:not(#_x) .sidp-top{display:flex!important;align-items:center!important;gap:12px!important}
 .sidp:not(#_x) .sidp-shield{flex:none!important;filter:drop-shadow(0 1px 1px rgba(16,24,40,.12))!important}
 .sidp:not(#_x) .sidp-id{flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:2px!important}

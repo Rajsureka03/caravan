@@ -4,7 +4,7 @@ html.tg-on,html.tg-on body{overflow:hidden}
 #tg{position:fixed;inset:0;z-index:95}
 .tg-shade{position:absolute;inset:0;background:rgba(14,31,77,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #tg.tg-modal .tg-shade{background:rgba(14,31,77,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.tg-ring{position:absolute;border-radius:14px;box-shadow:0 0 0 3px var(--gold),0 0 0 9px rgba(246,195,66,.28);pointer-events:none;animation:tgring 420ms cubic-bezier(.34,1.56,.64,1) both}
+.tg-ring{position:absolute;border-radius:14px;box-shadow:0 0 0 3px var(--gold),0 0 0 9px rgba(246,195,66,.28);pointer-events:none;animation:tgring 420ms cubic-bezier(.22,1,.36,1) both}
 @keyframes tgring{from{opacity:0;transform:scale(1.04)}}
 .tg-card{position:absolute;z-index:2;max-height:calc(100dvh - 24px);overflow:auto;padding:18px 18px 16px;border-radius:18px;background:var(--card,#fff);color:var(--ink);border:1px solid var(--rule);box-shadow:0 24px 48px -20px rgba(0,0,0,0.6);transition:top 300ms cubic-bezier(.16,1,.3,1),left 300ms cubic-bezier(.16,1,.3,1)}
 #tg.tg-modal .tg-card{left:50%!important;top:50%!important;width:min(460px,calc(100vw - 24px))!important;transform:translate(-50%,-50%);transition:none}
@@ -51,7 +51,7 @@ html.tg-on,html.tg-on body{overflow:hidden}
 #tg button:focus-visible,#tg input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* connection note + safety sheets */
 .cnn-bg{position:fixed;inset:0;z-index:74;background:rgba(14,31,77,.45)}
-.cnn{position:fixed;left:0;right:0;bottom:0;z-index:75;max-height:88vh;overflow:auto;padding:10px 20px calc(18px + env(safe-area-inset-bottom,0px));border-radius:18px 18px 0 0;background:var(--card,#fff);color:var(--ink);box-shadow:0 -12px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px;animation:ppsheet 300ms cubic-bezier(.34,1.3,.5,1) both}
+.cnn{position:fixed;left:0;right:0;bottom:0;z-index:75;max-height:88vh;overflow:auto;padding:10px 20px calc(18px + env(safe-area-inset-bottom,0px));border-radius:18px 18px 0 0;background:var(--card,#fff);color:var(--ink);box-shadow:0 -12px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px;animation:ppsheet 300ms cubic-bezier(.22,1,.36,1) both}
 .cnn .ppsh-grab{align-self:center}
 .cnn h2{margin:0;font-weight:var(--fw-display);font-size:var(--fs-display);line-height:var(--lh-display);font-family:var(--font-sans);letter-spacing:var(--ls-display)}
 .cnn-sub{margin:0;color:var(--mute);font-size:var(--fs-body);line-height:var(--lh-body)}
