@@ -987,6 +987,14 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - **Avatars:** initials tiles (were 2.6–3.1:1) are #1E3A6E with white initials.
 - **Checked:** runtime audits (light-background scan and text-contrast scan) over Ask states, drawers, side view, all six pages, the message picker and thread, Notifications and Connection requests found nothing left, apart from hidden inputs, presence dots and photo avatars.
 
+### Pass 414 (Dec 13, 2026, Raj): UI audit sweep (`.ui-audit-ledger.md` at the project root)
+- `…polish-sweep.css` (22 guards):
+  - Sign-up, log-in, school/city setup (.sj) and password reset (.ob) moved to navy; they were white or failing contrast.
+  - Welcome page: two contrast slips fixed.
+  - Polish layer: press feedback (.98), eased transitions, tracking-tight headings, tabular numbers, one focus ring, radius scale (cards 18 / inputs 14 / pills 9999), hairline top highlight, readable empty states, navy toasts and account menu.
+  - Phone Notifications / Connection requests are plain #080E1E; filter-chip × is 44×44. Reduced motion is respected.
+- Audit scripts (VM ~/t): `disc.py` (signed-out + setup routes), `tw.py` (light surfaces), `tw2.py` (contrast), `audit.py`.
+
 ## UI Standards.
 
 ## UI Standards
