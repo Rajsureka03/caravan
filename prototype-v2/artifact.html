@@ -19595,6 +19595,61 @@ html.sp-on.sp-ask body .sp .ak .ak-form .sp-cta.ak-send svg:not(#_x){stroke-widt
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.sp-on.sp-ask body .sp .ak .ak-ask:not(#_x):not(#_y):not(#_z),html.sp-on body .sp-dock .sp-dock-ask:not(#_x):not(#_y):not(#_z){background:#FFFFFF !important}html.sp-on.sp-ask body .sp .ak .ak-form .sp-cta.ak-send:not([aria-disabled="true"]):not(#_x):not(#_y):not(#_z){background:#FFE74C !important}}
 @media (prefers-reduced-transparency: reduce){html.sp-on.sp-ask body .sp .ak .ak-ask:not(#_x):not(#_y):not(#_z),html.sp-on body .sp-dock .sp-dock-ask:not(#_x):not(#_y):not(#_z){background:#FFFFFF !important;-webkit-backdrop-filter:none;backdrop-filter:none}html.sp-on.sp-ask body .sp .ak .ak-form .sp-cta.ak-send:not([aria-disabled="true"]):not(#_x):not(#_y):not(#_z){background:#FFE74C !important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-ui-loop.css */
+/* UI loop (Dec 12, 2026). One targeted fix per iteration; see UI_LEARNINGS.md. */
+/* Iteration 1: fixed chrome fits the screen. The dock is hidden on Ask, so the composer docks to the real bottom edge
+   (was floating 92px up with results showing underneath), and the breadcrumb is one line that truncates (it wrapped to 3 lines on phones). */
+html.sp-on.sp-ask body .sp .ak .ak-form:not(#_x):not(#_y):not(#_z){bottom:calc(12px + env(safe-area-inset-bottom,0px)) !important}
+html.sp-on.sp-ask body .sp .ak .ak-crumb:not(#_x):not(#_y) > *{white-space:nowrap}
+html.sp-on.sp-ask body .sp .ak .ak-crumb h1:not(#_x):not(#_y):not(#_z){min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.sp-on.sp-ask body .sp .ak .ak-crumb b:not(#_x):not(#_y){flex:none}
+@media (max-width:600px){html.sp-on.sp-ask body .sp .ak .ak-crumb > span:first-child,html.sp-on.sp-ask body .sp .ak .ak-crumb > i:first-of-type{display:none}
+  html.sp-on.sp-ask body .sp .ak .ak-primary:not(#_x):not(#_y){flex:none;padding:0 12px}}
+/* Iteration 2: tap targets. Filter-chip ×, + Add condition, How I found these and Ask about this were 24–28px tall.
+   Minimum 32px with a mouse, 44px on touch (the chip keeps its look; the × hit area grows). */
+html.sp-on.sp-ask body .sp .ak .ak-qchip:not(#_x):not(#_y){min-height:32px}
+html.sp-on.sp-ask body .sp .ak .ak-qchip .k:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-qchip .v:not(#_x):not(#_y){display:inline-flex;align-items:center}
+html.sp-on.sp-ask body .sp .ak .ak-qchip button:not(#_x):not(#_y){min-width:32px;min-height:32px}
+html.sp-on.sp-ask body .sp .ak .ak-qadd:not(#_x):not(#_y){min-height:32px}
+html.sp-on.sp-ask body .sp .ak .ak-trace summary:not(#_x):not(#_y){min-height:32px}
+html.sp-on.sp-ask body .sp .ak .ak-about:not(#_x):not(#_y){display:inline-flex;align-items:center;min-height:32px}
+html.sp-on.sp-ask body .sp .ak .ak-brand:not(#_x):not(#_y){min-height:32px}
+html.sp-on.sp-ask body .sp .ak .ak-sw:not(#_x):not(#_y){position:relative}
+html.sp-on.sp-ask body .sp .ak .ak-sw:not(#_x):not(#_y)::after{content:'';position:absolute;inset:-8px -4px}
+@media (pointer:coarse){
+  html.sp-on.sp-ask body .sp .ak .ak-qchip:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-qchip button:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-qadd:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-trace summary:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-about:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-insp:not(#_x):not(#_y):not(#_z),html.sp-on.sp-ask body .sp .ak .ak-ri:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-qc:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .af-opt:not(#_x):not(#_y){min-height:44px}
+  html.sp-on.sp-ask body .sp .ak .ak-qchip button:not(#_x):not(#_y){min-width:44px}}
+/* Iteration 3: nothing under 12px. Badges, sidebar labels and the live card used 11px. */
+html.sp-on.sp-ask body .sp .ak :is(.ak-st,.ak-kv dt,.ak-upd,.ak-av,.ak-k,.ak-ri kbd,.ak-me small,.ak-cnt,.ak-rh):not(#_x):not(#_y):not(#_z){font-size:12px !important}
+/* Iteration 4: sidebar links rest on the sidebar color (a global link style painted them grey); hover/current stay distinct. */
+html.sp-on.sp-ask body .sp .ak .ak-side a.ak-ri:not(:hover):not([aria-current="true"]):not(#_x):not(#_y):not(#_z){background:transparent !important;box-shadow:none !important}
+
+/* 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-ask-inflight.css */
+/* Pass 392 (Dec 12, 2026, Raj): in-flight state + ambient back.
+   In-flight (Greptile/Cluely): the moment Caravan is waiting, the answer slot shows a rotating ring, a label and staggered dots;
+   after 8s it says "Still working on it" with Cancel; failures and cancels offer Try again. Fixed 44px row, so no layout jump;
+   the answer fades in where the row was. Ambient (Apple-style depth): two soft light fields drift; glassy bubbles fall behind
+   the frosted controls; Motion off (sidebar) or reduced motion/transparency turns them off. */
+html.sp-on.sp-ask body .sp .ak .ak-pend:not(#_x):not(#_y){display:flex;align-items:center;gap:12px;min-height:44px;margin:0 0 12px;padding:8px 16px;max-width:100%;box-sizing:border-box;border-radius:12px;border:1px solid rgba(26,26,26,.12);background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.95);animation:akIn 150ms cubic-bezier(.16,1,.3,1) both;font:500 14px/1.2 var(--font-sans);color:#1A1A1A}
+html.sp-on.sp-ask body .sp .ak .ak-ring:not(#_x){flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #E5E5E5;border-top-color:#1A1A1A;border-right-color:#FFE74C;animation:akSpin 800ms linear infinite}
+@keyframes akSpin{to{transform:rotate(360deg)}}
+html.sp-on.sp-ask body .sp .ak .ak-pend .ak-dots:not(#_x){display:inline-flex;gap:4px;margin-left:-6px}
+html.sp-on.sp-ask body .sp .ak .ak-pend .ak-dots i:not(#_x){width:4px;height:4px;border-radius:50%;background:#1A1A1A;animation:akDot 900ms ease-in-out infinite}
+html.sp-on.sp-ask body .sp .ak .ak-pend .ak-dots i:nth-child(2){animation-delay:150ms}
+html.sp-on.sp-ask body .sp .ak .ak-pend .ak-dots i:nth-child(3){animation-delay:300ms}
+html.sp-on.sp-ask body .sp .ak .ak-pcan:not(#_x){margin-left:auto;min-height:32px;padding:0 12px;border-radius:8px;border:1px solid #E5E5E5;background:#FFFFFF;color:#1A1A1A;font:600 13px/1 var(--font-sans);cursor:pointer;transition:background-color 150ms}
+html.sp-on.sp-ask body .sp .ak .ak-pcan:hover:not(#_x){background:#F5F5F4}
+@media (pointer:coarse){html.sp-on.sp-ask body .sp .ak .ak-pcan:not(#_x){min-height:44px}}
+@media (prefers-reduced-motion: reduce){html.sp-on.sp-ask body .sp .ak .ak-ring:not(#_x){animation:none;border-top-color:#1A1A1A}html.sp-on.sp-ask body .sp .ak .ak-pend .ak-dots i:not(#_x){animation:none;opacity:.6}}
+/* ambient: two soft light fields + glassy bubbles (overrides Pass 389's flat version) */
+html.sp-on.sp-ask #ak-amb .ak-l.l1{display:block !important;opacity:.35 !important;background:radial-gradient(circle,rgba(255,231,76,.45),rgba(255,231,76,0) 70%) !important}
+html.sp-on.sp-ask #ak-amb .ak-l.l2{display:block !important;opacity:.35 !important;background:radial-gradient(circle,rgba(124,196,232,.40),rgba(124,196,232,0) 70%) !important}
+html.sp-on.sp-ask #ak-amb .ak-bub i{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,1) 0 12%,rgba(255,255,255,.35) 13% 45%,rgba(26,26,26,.04) 70%,rgba(26,26,26,.10) 100%) !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 2px 8px rgba(26,26,26,.06) !important}
+html.sp-on.sp-ask #ak-amb .ak-bub.far{filter:blur(1px) !important;opacity:.5}
+html.ak-still #ak-amb .ak-l,html.ak-still #ak-amb .ak-bub{animation:none !important}
+html.ak-still #ak-amb .ak-bub{display:none !important}
+@media (prefers-reduced-transparency: reduce){html.sp-on.sp-ask #ak-amb .ak-l,html.sp-on.sp-ask #ak-amb .ak-bub{display:none !important}html.sp-on.sp-ask body .sp .ak .ak-pend:not(#_x):not(#_y){background:#FFFFFF;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
      (bottom left), or removed completely by deleting this <style id="fx-css"> block and the <script id="fx-js"> block
@@ -34484,13 +34539,15 @@ async function akAsk(text, ref) {
   const f = ref ? akFact(ref.d, ref.x, ' ' + text.toLowerCase() + ' ') : null;
   if (f) { const nm = akName(ref.d, ref.x); let tx = f.text; if (String(nm).split(/\s+/).length > 3) tx = tx.split(nm).join('It'); akReply(tx, false, (f.S || []).slice(0, 2)); if (f.Q && f.Q.length) AK.turns[AK.turns.length - 1].ask = f.Q.slice(0, 2); spRefresh(); return; }
   if (!SRV() || !askSignedIn()) { akReply(ref ? 'Its record doesn’t say that.' : 'Ask me about dates, places, prices, sponsorship.', false, ref ? ['Open its link for full details.'] : ['Ask about a card with “Ask about this”.']); return; }
-  AK.busy = true; spRefresh();
+  const tok = AK.tok = (AK.tok || 0) + 1; AK.busy = true; AK.busyAt = Date.now(); AK.slow = false; AK.lastQ = { text, ref }; spRefresh();   // Pass 392: in-flight state
+  clearTimeout(AK.slowT); AK.slowT = setTimeout(() => { if (AK.busy && AK.tok === tok) { AK.slow = true; if (SP.tab === 'ask') spRefresh(); } }, 8000);
   try { cbLoad(); } catch (x) {}
   const n0 = (CB.turns || []).length; CB.sink = 'ak'; CB.akCtx = akCtx(ref);
-  try { await cbAsk(text); } catch (x) {} finally { CB.sink = null; CB.akCtx = null; AK.busy = false; }
+  try { await cbAsk(text); } catch (x) {} finally { if (AK.tok === tok) { CB.sink = null; CB.akCtx = null; AK.busy = false; AK.slow = false; clearTimeout(AK.slowT); } }
+  if (AK.tok !== tok) return;   // cancelled or replaced while waiting: drop the late answer
   const t = (CB.turns || []).slice(n0).reverse().find(x => x.role === 'assistant');
   if (t && t.reply) akReply(t.reply, false, []);
-  else akReply(CB.errMsg || 'Couldn’t answer right now. Try again soon.', false, ref ? ['Open its link for full details.'] : []);
+  else { akReply(CB.errMsg || 'Couldn’t answer right now.', false, ref ? ['Open its link for full details.'] : []); AK.turns[AK.turns.length - 1].retry = 1; spRefresh(); }
 }
 const akLink = h => String(h).replace(/https:\/\/www\.google\.com\/maps\/[^\s<"]+/g, u => `<a href="${u}" target="_blank" rel="noopener">Open in Maps ↗</a>`);
 const akRich = s => { const L = String(s || '').split('\n').map(l => l.replace(/^\s*[-•*]\s+/, '')), out = []; let ul = [];
@@ -34515,7 +34572,7 @@ function akDeco(t) {   // Pass 389: Ramp summary strip, Greptile query builder +
   if (t.step) h += akRail(t.step);
   if (t.found != null) { const J = t.jump || [];
     h += `<div class="ak-sum" role="group" aria-label="Summary"><div class="ak-cell main"><span>Matches</span><b class="num" data-to="${t.found}">${t.id !== AK.anim ? 0 : t.found.toLocaleString('en-US')}</b></div>${J.map(j => `<button type="button" class="ak-cell" data-akjump="${j[0]}"><span>${esc(j[1])}</span><b class="num">${j[2].toLocaleString('en-US')}</b></button>`).join('')}${t.miss ? `<div class="ak-cell warn"><span>Left out</span><b class="num">${t.miss}</b></div>` : ''}${t.unv ? `<div class="ak-cell warn"><span>H-1B unverified</span><b class="num">${t.unv}</b></div>` : ''}</div>`; }
-  h += akRich(t.found != null ? String(t.text).split('\n').slice(1).join('\n') : t.text);
+  h += akRich(t.found != null ? String(t.text).split('\n').slice(t.qf && t.qf.length ? 2 : 1).join('\n') : t.text);   // UI loop 4: the filter chips replace the repeated filter line
   if (t.qf && t.qf.length && t.id === (AK.turns.filter(x => x.role === 'ai').slice(-1)[0] || {}).id) h += `<div class="ak-qb" role="group" aria-label="Your filters">${t.qf.map(q => `<span class="ak-qchip"><span class="k">${esc(q[1])}</span><span class="v">${esc(q[2])}</span><button type="button" data-akrm="${esc(q[0])}" aria-label="Remove ${esc(q[1])}: ${esc(q[2])}">×</button></span>`).join('')}<button type="button" class="ak-qadd" data-akadd>+ Add condition</button></div>`;
   if (t.trace && t.trace.length) h += `<p class="ak-src"><span class="sr">Sources: </span>${[...new Set(t.trace.map(r => r.name))].map(n => `<span class="ak-pill"><i aria-hidden="true"></i>${esc(AK_SRC[n] || n)}</span>`).join('')}</p>`;
   if (t.trace && t.trace.length) h += `<details class="ak-trace"><summary>How I found these</summary><ol>
@@ -34616,6 +34673,14 @@ function akAcct() {
 }
 function akLiveN() { if (!AK.live || Date.now() - AK.live.at > 300e3) { let e = 0, j = 0; try { e = afEvPool().length; } catch (x) {} try { j = (DATA.jobs || []).length; } catch (x) {} AK.live = { at: Date.now(), e, j, t: `Live · ${e.toLocaleString('en-US')} events · ${j.toLocaleString('en-US')} jobs` }; } return AK.live.t; }
 document.addEventListener('input', e => { if (!e.target || e.target.id !== 'ak-in') return; const b = document.querySelector('#ak-form .ak-send'); if (b && !b.classList.contains('ak-sending')) b.setAttribute('aria-disabled', e.target.value.trim() ? 'false' : 'true'); });   // Pass 391: Send shows empty vs ready
+function akPendHtml() {   // Pass 392: in-flight state in the answer slot (ring + dots + label; Cancel when slow)
+  const lab = AK.busy ? (AK.slow ? 'Still working on it' : 'Checking Caravan’s records') : AK.cwWait ? 'Loading people' : AK.fxWait ? 'Loading posts' : '';
+  if (!lab) return '';
+  return `<div class="ak-pend" role="status" aria-live="polite"><span class="ak-ring" aria-hidden="true"></span><span class="ak-plab">${lab}</span><span class="ak-dots" aria-hidden="true"><i></i><i></i><i></i></span>${AK.busy && AK.slow ? '<button type="button" class="ak-pcan" data-akcancel>Cancel</button>' : ''}</div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-akcancel],[data-akretry]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  if (b.hasAttribute('data-akcancel')) { AK.tok = (AK.tok || 0) + 1; AK.busy = false; AK.slow = false; clearTimeout(AK.slowT); try { CB.sink = null; CB.akCtx = null; } catch (x) {} akReply('Stopped. Ask again anytime.', false, []); AK.turns[AK.turns.length - 1].retry = 1; spRefresh(); return; }
+  if (AK.lastQ) { AK.turns.push({ role: 'user', text: AK.lastQ.text }); akAsk(AK.lastQ.text, AK.lastQ.ref); } }, true);
 function akHint() {   // Cluely: a quiet, context-aware hint that shows only while you're in the box
   if (AK.qs && AK.qs[0] && AK.qs[0][3]) return `Type your own answer, or press 1–${Math.min(9, AK.qs[0][2].length)}`;
   if (AK.res && !AK.hide) return 'Ask about a result: “is the first one free?”';
@@ -34640,9 +34705,9 @@ function spAskView() {
   return `<div class="sp-view ak-view"><div class="sp-scroll ak-sc"><div class="ak${AK.side ? ' ak-sideon' : ''}" id="ak">${akSideHtml()}
     <div class="ak-bar"><button type="button" class="ak-sidebtn" data-akside aria-expanded="${!!AK.side}" aria-controls="ak-side" aria-label="${AK.side ? 'Hide' : 'Show'} sidebar"><span class="ak-ham" aria-hidden="true"><i></i><i></i></span></button><nav class="ak-crumb" aria-label="Breadcrumb"><span>Caravan</span><i aria-hidden="true">/</i><h1>Ask Caravan AI</h1>${AK.doms && AK.doms.length === 1 ? `<i aria-hidden="true">/</i><b>${esc((AK_DOM.find(z => z[0] === AK.doms[0]) || [0, ''])[1])}</b>` : ''}</nav><button type="button" class="ak-primary" data-akreset>New chat</button></div>
     <div class="ak-acts" role="group" aria-label="Quick actions"><button type="button" class="af-opt" data-fxnew="photo">Post</button><button type="button" class="af-opt" data-spmpost="sell">Sell something</button><a class="af-opt" href="#messages">Messages</a></div>
-    ${AK.turns.length ? `<ol class="ak-chat" id="ak-latest" aria-live="polite">${AK.turns.slice(-2).map((t, n, A) => `<li class="ak-${t.role}${t.id && t.id !== AK.anim ? ' ak-fresh' : ''}"><span class="sr">${t.role === 'user' ? 'You' : 'Ask Caravan AI'}: </span>${t.role === 'ai' ? akDeco(t) : esc(t.text)}${t.steps && t.steps.length && n === A.length - 1 ? `<ul class="ak-steps">${t.steps.map(x => `<li>${akLink(esc(x))}</li>`).join('')}</ul>` : ''}${t.ask && t.ask.length && n === A.length - 1 ? `<div class="ak-opts">${t.ask.map(q => `<button type="button" class="af-opt" data-akaq="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}</li>`).join('')}</ol>` : ''}
+    ${AK.turns.length ? `<ol class="ak-chat" id="ak-latest" aria-live="polite">${AK.turns.slice(-2).map((t, n, A) => `<li class="ak-${t.role}${t.id && t.id !== AK.anim ? ' ak-fresh' : ''}"><span class="sr">${t.role === 'user' ? 'You' : 'Ask Caravan AI'}: </span>${t.role === 'ai' ? akDeco(t) : esc(t.text)}${t.steps && t.steps.length && n === A.length - 1 ? `<ul class="ak-steps">${t.steps.map(x => `<li>${akLink(esc(x))}</li>`).join('')}</ul>` : ''}${t.retry && n === A.length - 1 && AK.lastQ ? '<div class="ak-opts"><button type="button" class="af-opt" data-akretry>Try again</button></div>' : ''}${t.ask && t.ask.length && n === A.length - 1 ? `<div class="ak-opts">${t.ask.map(q => `<button type="button" class="af-opt" data-akaq="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}</li>`).join('')}</ol>` : ''}
     ${qs ? `<div class="ak-qs">${qs}</div>` : ''}
-    ${AK.busy ? '<p class="ak-busy" role="status"><span class="ak-dots" aria-hidden="true"><i></i><i></i><i></i></span>Checking Caravan’s records…</p>' : ''}
+    ${akPendHtml()}
     <form class="ak-form" id="ak-form">${akQuick()}${AK.focus ? `<p class="ak-focus">Asking about: <b>${esc(akName(AK.focus.d, AK.focus.x))}</b> <button type="button" class="sp-link" data-akfx aria-label="Stop asking about this">×</button></p>` : ''}<label class="sr" for="ak-in">Ask Caravan AI</label><input id="ak-in" type="text" maxlength="300" autocomplete="off" placeholder="${AK.focus ? 'Ask anything about it…' : akHasAny() ? 'Ask about a result, or refine: another city, “only jobs”, “with H-1B”…' : 'e.g. Indian events and H-1B jobs in Atlanta this weekend'}"><button type="submit" class="sp-cta ak-send${AK.busy ? ' ak-sending' : ''}" aria-label="${AK.busy ? 'Sending' : 'Send message'}"${AK.busy ? ' aria-busy="true" aria-disabled="true"' : ''}>${AK.busy ? '<span class="ak-dots" aria-hidden="true"><i></i><i></i><i></i></span>' : '<svg class="lucide" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>'}</button><p class="ak-hint" aria-hidden="true">${esc(akHint())}</p></form>
     ${AK.turns.length ? '<p class="ak-prefs ak-new"><button type="button" class="sp-link" data-akreset>New chat</button></p>' : ''}
     <div class="ak-feed${AK.res && !AK.hide && AK.rid !== AK.ranim ? ' ak-fresh' : ''}">${AK.busy ? '<div class="ak-grid ak-skel" aria-hidden="true"><div></div><div></div><div></div></div>' : akFeedHtml()}</div>${akInspHtml()}</div></div></div>`;   // Pass 387: Ask scrolls in its own .sp-scroll (main is overflow:hidden)

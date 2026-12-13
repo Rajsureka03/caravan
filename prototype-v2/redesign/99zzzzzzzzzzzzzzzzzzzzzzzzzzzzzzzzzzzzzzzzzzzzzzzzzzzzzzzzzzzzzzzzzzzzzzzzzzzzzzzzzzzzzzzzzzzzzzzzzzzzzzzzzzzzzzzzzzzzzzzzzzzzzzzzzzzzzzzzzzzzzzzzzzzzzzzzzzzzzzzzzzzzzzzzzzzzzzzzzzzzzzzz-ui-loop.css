@@ -1,0 +1,27 @@
+/* UI loop (Dec 12, 2026). One targeted fix per iteration; see UI_LEARNINGS.md. */
+/* Iteration 1: fixed chrome fits the screen. The dock is hidden on Ask, so the composer docks to the real bottom edge
+   (was floating 92px up with results showing underneath), and the breadcrumb is one line that truncates (it wrapped to 3 lines on phones). */
+html.sp-on.sp-ask body .sp .ak .ak-form:not(#_x):not(#_y):not(#_z){bottom:calc(12px + env(safe-area-inset-bottom,0px)) !important}
+html.sp-on.sp-ask body .sp .ak .ak-crumb:not(#_x):not(#_y) > *{white-space:nowrap}
+html.sp-on.sp-ask body .sp .ak .ak-crumb h1:not(#_x):not(#_y):not(#_z){min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.sp-on.sp-ask body .sp .ak .ak-crumb b:not(#_x):not(#_y){flex:none}
+@media (max-width:600px){html.sp-on.sp-ask body .sp .ak .ak-crumb > span:first-child,html.sp-on.sp-ask body .sp .ak .ak-crumb > i:first-of-type{display:none}
+  html.sp-on.sp-ask body .sp .ak .ak-primary:not(#_x):not(#_y){flex:none;padding:0 12px}}
+/* Iteration 2: tap targets. Filter-chip ×, + Add condition, How I found these and Ask about this were 24–28px tall.
+   Minimum 32px with a mouse, 44px on touch (the chip keeps its look; the × hit area grows). */
+html.sp-on.sp-ask body .sp .ak .ak-qchip:not(#_x):not(#_y){min-height:32px}
+html.sp-on.sp-ask body .sp .ak .ak-qchip .k:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-qchip .v:not(#_x):not(#_y){display:inline-flex;align-items:center}
+html.sp-on.sp-ask body .sp .ak .ak-qchip button:not(#_x):not(#_y){min-width:32px;min-height:32px}
+html.sp-on.sp-ask body .sp .ak .ak-qadd:not(#_x):not(#_y){min-height:32px}
+html.sp-on.sp-ask body .sp .ak .ak-trace summary:not(#_x):not(#_y){min-height:32px}
+html.sp-on.sp-ask body .sp .ak .ak-about:not(#_x):not(#_y){display:inline-flex;align-items:center;min-height:32px}
+html.sp-on.sp-ask body .sp .ak .ak-brand:not(#_x):not(#_y){min-height:32px}
+html.sp-on.sp-ask body .sp .ak .ak-sw:not(#_x):not(#_y){position:relative}
+html.sp-on.sp-ask body .sp .ak .ak-sw:not(#_x):not(#_y)::after{content:'';position:absolute;inset:-8px -4px}
+@media (pointer:coarse){
+  html.sp-on.sp-ask body .sp .ak .ak-qchip:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-qchip button:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-qadd:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-trace summary:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-about:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-insp:not(#_x):not(#_y):not(#_z),html.sp-on.sp-ask body .sp .ak .ak-ri:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-qc:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .af-opt:not(#_x):not(#_y){min-height:44px}
+  html.sp-on.sp-ask body .sp .ak .ak-qchip button:not(#_x):not(#_y){min-width:44px}}
+/* Iteration 3: nothing under 12px. Badges, sidebar labels and the live card used 11px. */
+html.sp-on.sp-ask body .sp .ak :is(.ak-st,.ak-kv dt,.ak-upd,.ak-av,.ak-k,.ak-ri kbd,.ak-me small,.ak-cnt,.ak-rh):not(#_x):not(#_y):not(#_z){font-size:12px !important}
+/* Iteration 4: sidebar links rest on the sidebar color (a global link style painted them grey); hover/current stay distinct. */
+html.sp-on.sp-ask body .sp .ak .ak-side a.ak-ri:not(:hover):not([aria-current="true"]):not(#_x):not(#_y):not(#_z){background:transparent !important;box-shadow:none !important}
