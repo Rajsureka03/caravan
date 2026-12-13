@@ -188,4 +188,176 @@
   #ak.ak-jobs > #ak-form:has(> .ak-focus) > :is(#ak-in, .ak-send) { grid-row: 3 !important; }
   @media (min-width: 768px) { #ak.ak-jobs > #ak-form { grid-template-columns: auto minmax(0, 1fr) auto !important; } }
   @media (max-width: 767px) { #ak.ak-jobs #ak-in { font-size: 16px !important; } }
+  /* Pass 430 (Dec 13, 2026): Events view only (#ak.ak-events, set in spAskView when the section or the only domain is events).
+     Same compaction as Pass 429 Jobs, as its own rules so Jobs stays untouched. Older rules overridden: 99z…-navy-glass-results (card column),
+     99z…-polish-sweep (.ak-more 36px), 99z…-ask-obsidian (.ak-secx 32px), 99z…-toggles-event-sheet (Pass 422 sheet: .evs-map 32px, 3-up footer that cut "Message host"). */
+  #ak.ak-events > .ak-qs { margin-bottom: 8px !important; }
+  #ak.ak-events .ak-q > p { margin-bottom: 4px !important; }
+  #ak.ak-events .ak-opts { padding: 0 !important; }
+  #ak.ak-events > .ak-feed { padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important; }
+  #ak.ak-events .ak-sec { margin-top: 12px !important; }
+  #ak.ak-events .ak-sec > h2 { margin-bottom: 8px !important; }
+  #ak.ak-events .ak-grid { gap: 10px !important; }
+  #ak.ak-events .wa-bar { flex-wrap: nowrap !important; overflow-x: auto !important; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 0 10px !important; padding-bottom: 2px !important; max-width: 100% !important; }
+  #ak.ak-events .wa-bar::-webkit-scrollbar { display: none; }
+  #ak.ak-events .wa-f { flex: 0 0 auto !important; min-height: 44px !important; white-space: nowrap !important; }
+  #ak.ak-events .wa-f[aria-pressed="true"] { background: var(--sys-active) !important; border-color: #93C5FD !important; color: #fff !important; }
+  #ak.ak-events article.ak-card { flex-flow: row wrap !important; align-items: center !important; column-gap: 8px !important; row-gap: 6px !important; padding: 14px 16px !important; }
+  #ak.ak-events article.ak-card > * { flex: 1 1 100% !important; min-width: 0 !important; }
+  #ak.ak-events article.ak-card > h3 { margin: 0 !important; }
+  #ak.ak-events article.ak-card > .ak-why { margin: 2px 0 0 !important; }
+  #ak.ak-events article.ak-card > :is(.ak-act, .ak-iacts) { flex: 0 1 auto !important; width: auto !important; margin: 4px 0 0 !important; padding: 0 !important; flex-wrap: wrap !important; }
+  #ak.ak-events article.ak-card :is(.ak-act a, .ak-act button, .ak-iacts button) { min-height: 44px !important; min-width: 44px !important; margin: 0 !important; }
+  #ak.ak-events .ak-more { min-height: 44px !important; margin-top: 12px !important; }
+  #ak.ak-events .ak-more:disabled, #ak.ak-events .ak-more[aria-disabled="true"] { opacity: .5 !important; cursor: default !important; }
+  #ak.ak-events :is(.ak-secx, .ak-qchip > button, [data-akrm]) { min-width: 44px !important; min-height: 44px !important; display: inline-grid !important; place-items: center !important; padding: 0 !important; }
+  #ak.ak-events :is(.ak-qadd, .ak-trace > summary) { min-height: 44px !important; display: inline-flex !important; align-items: center !important; }
+  #ak.ak-events .ak-qchip { min-height: 44px !important; padding-right: 0 !important; }
+  #ak.ak-events .ak-secp { min-height: 44px !important; margin: 0 !important; padding-right: 0 !important; align-items: center !important; }
+  #ak.ak-events > #ak-form { display: grid !important; grid-template-columns: auto minmax(0, 1fr) 44px !important; column-gap: 8px !important; row-gap: 8px !important; align-items: center !important; }
+  #ak.ak-events > #ak-form > .ak-secp { grid-column: 1 !important; grid-row: 1 !important; }
+  #ak.ak-events > #ak-form > .ak-quick { grid-column: 2 / 4 !important; grid-row: 1 !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; }
+  #ak.ak-events > #ak-form > .ak-focus { grid-column: 1 / -1 !important; grid-row: 2 !important; }
+  #ak.ak-events > #ak-form > #ak-in { grid-column: 1 / 3 !important; grid-row: 2 !important; width: 100% !important; min-width: 0 !important; }
+  #ak.ak-events > #ak-form > .ak-send { grid-column: 3 !important; grid-row: 2 !important; }
+  #ak.ak-events > #ak-form:has(> .ak-focus) > :is(#ak-in, .ak-send) { grid-row: 3 !important; }
+  @media (min-width: 768px) { #ak.ak-events > #ak-form { grid-template-columns: auto minmax(0, 1fr) auto !important; } }
+  @media (max-width: 767px) { #ak.ak-events #ak-in { font-size: 16px !important; } }
+  #ak.ak-events .evs-map { display: inline-flex !important; align-items: center !important; min-height: 44px !important; padding: 0 4px !important; }
+  #ak.ak-events .evs-body { padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important; overscroll-behavior-y: contain; }
+  #ak.ak-events .evs-f { padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important; }
+  #ak.ak-events .evs-b { min-height: 44px !important; min-width: 44px !important; }
+  #ak.ak-events .evs-b:disabled { opacity: .5 !important; cursor: default !important; }
+  #ak.ak-events .evs-x { min-width: 44px !important; min-height: 44px !important; }
+  @media (max-width: 420px) {
+    #ak.ak-events .evs-f { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+    #ak.ak-events .evs-f > .evs-b { width: 100% !important; min-width: 0 !important; justify-content: center !important; }
+    #ak.ak-events .evs-f > .evs-b.pri { grid-column: 1 / -1 !important; }
+    #ak.ak-events .evs-f > .evs-b > span { white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important; }
+  }
+  /* Pass 431 (Dec 13, 2026): Food / restaurants view only (#ak.ak-food, set in spAskView when the section or the only domain is food).
+     Same compaction as Jobs and Events, as its own rules. Older rules overridden: 99z…-navy-glass-results (card column), 99z…-polish-sweep
+     (.ak-more 36px, .ak-dbtn 36px), 99z…-ask-obsidian (.ak-secx 32px). The detail drawer is a bottom sheet sized to its content on phones. */
+  #ak.ak-food > .ak-qs { margin-bottom: 8px !important; }
+  #ak.ak-food .ak-q > p { margin-bottom: 4px !important; }
+  #ak.ak-food .ak-opts { padding: 0 !important; }
+  #ak.ak-food > .ak-feed { padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important; }
+  #ak.ak-food .ak-sec { margin-top: 12px !important; }
+  #ak.ak-food .ak-sec > h2 { margin-bottom: 8px !important; }
+  #ak.ak-food .ak-grid { gap: 10px !important; }
+  #ak.ak-food .wa-bar { flex-wrap: nowrap !important; overflow-x: auto !important; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 0 10px !important; padding-bottom: 2px !important; max-width: 100% !important; }
+  #ak.ak-food .wa-bar::-webkit-scrollbar { display: none; }
+  #ak.ak-food .wa-f { flex: 0 0 auto !important; min-height: 44px !important; white-space: nowrap !important; }
+  #ak.ak-food .wa-f[aria-pressed="true"] { background: var(--sys-active) !important; border-color: #93C5FD !important; color: #fff !important; }
+  #ak.ak-food article.ak-card { flex-flow: row wrap !important; align-items: center !important; column-gap: 8px !important; row-gap: 6px !important; padding: 14px 16px !important; }
+  #ak.ak-food article.ak-card > * { flex: 1 1 100% !important; min-width: 0 !important; }
+  #ak.ak-food article.ak-card > h3 { margin: 0 !important; }
+  #ak.ak-food article.ak-card > .ak-why { margin: 2px 0 0 !important; }
+  #ak.ak-food article.ak-card > :is(.ak-act, .ak-iacts) { flex: 0 1 auto !important; width: auto !important; margin: 4px 0 0 !important; padding: 0 !important; flex-wrap: wrap !important; }
+  #ak.ak-food article.ak-card :is(.ak-act a, .ak-act button, .ak-iacts button) { min-height: 44px !important; min-width: 44px !important; margin: 0 !important; }
+  #ak.ak-food .ak-more { min-height: 44px !important; margin-top: 12px !important; }
+  #ak.ak-food .ak-more:disabled, #ak.ak-food .ak-more[aria-disabled="true"] { opacity: .5 !important; cursor: default !important; }
+  #ak.ak-food :is(.ak-secx, .ak-qchip > button, [data-akrm]) { min-width: 44px !important; min-height: 44px !important; display: inline-grid !important; place-items: center !important; padding: 0 !important; }
+  #ak.ak-food :is(.ak-qadd, .ak-trace > summary) { min-height: 44px !important; display: inline-flex !important; align-items: center !important; }
+  #ak.ak-food .ak-qchip { min-height: 44px !important; padding-right: 0 !important; }
+  #ak.ak-food .ak-secp { min-height: 44px !important; margin: 0 !important; padding-right: 0 !important; align-items: center !important; }
+  #ak.ak-food > #ak-form { display: grid !important; grid-template-columns: auto minmax(0, 1fr) 44px !important; column-gap: 8px !important; row-gap: 8px !important; align-items: center !important; }
+  #ak.ak-food > #ak-form > .ak-secp { grid-column: 1 !important; grid-row: 1 !important; }
+  #ak.ak-food > #ak-form > .ak-quick { grid-column: 2 / 4 !important; grid-row: 1 !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; }
+  #ak.ak-food > #ak-form > .ak-focus { grid-column: 1 / -1 !important; grid-row: 2 !important; }
+  #ak.ak-food > #ak-form > #ak-in { grid-column: 1 / 3 !important; grid-row: 2 !important; width: 100% !important; min-width: 0 !important; }
+  #ak.ak-food > #ak-form > .ak-send { grid-column: 3 !important; grid-row: 2 !important; }
+  #ak.ak-food > #ak-form:has(> .ak-focus) > :is(#ak-in, .ak-send) { grid-row: 3 !important; }
+  @media (min-width: 768px) { #ak.ak-food > #ak-form { grid-template-columns: auto minmax(0, 1fr) auto !important; } }
+  @media (max-width: 767px) { #ak.ak-food #ak-in { font-size: 16px !important; } }
+  #ak.ak-food .ak-fsum { margin-bottom: 8px !important; }
+  #ak.ak-food .ak-drawer .ak-dbtn { min-height: 44px !important; min-width: 44px !important; display: inline-flex !important; align-items: center !important; }
+  #ak.ak-food .ak-drawer .ak-dacts { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
+  #ak.ak-food .ak-drawer :is(.ak-x, [data-akinspx]:is(button)) { min-width: 44px !important; min-height: 44px !important; }
+  @media (max-width: 767px) {
+    #ak.ak-food .ak-drawer { top: auto !important; bottom: 0 !important; left: 0 !important; right: 0 !important; height: auto !important; max-height: 88dvh !important;
+      overflow-y: auto !important; overscroll-behavior-y: contain; border-radius: 20px 20px 0 0 !important; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important; }
+  }
+
+  /* Pass 432 (Dec 13, 2026): Ask Caravan AI, port of the caravan-next FocusStage audit. 48px composer and live-result controls,
+     visible focus and press states, long queries wrap instead of overflowing. Ask page only (html.sp-ask). */
+  html.sp-ask #ak > #ak-form :is(#ak-in, .ak-send) { min-height: 48px !important; }
+  html.sp-ask #ak > #ak-form .ak-send { min-width: 48px !important; }
+  html.sp-ask #ak > #ak-form .ak-qc { min-height: 48px !important; }
+  html.sp-ask #ak-live .aklv-p { min-height: 48px !important; }
+  html.sp-ask #ak-live .aklv-r { min-height: 56px !important; min-width: 0 !important; }
+  html.sp-ask #ak-live .aklv-r > :is(b, span) { min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+  html.sp-ask #ak-live :is(.aklv-hint, .aklv-empty) { overflow-wrap: anywhere !important; }
+  html.sp-ask #ak-live[aria-busy="true"] .aklv-list { opacity: .6; transition: opacity .15s; }
+  html.sp-ask :is(#ak-live .aklv-p, #ak-live .aklv-r, #ak-form .ak-send, #ak-form .ak-qc):focus-visible { outline: 2px solid #93C5FD !important; outline-offset: 2px !important; }
+  html.sp-ask :is(#ak-live .aklv-p, #ak-live .aklv-r, #ak-form .ak-send, #ak-form .ak-qc):active { transform: scale(.97); }
+  @media (prefers-reduced-motion: reduce) { html.sp-ask :is(#ak-live .aklv-p, #ak-live .aklv-r, #ak-form .ak-send, #ak-form .ak-qc):active { transform: none; } }
+
+  /* Pass 433 (Dec 13, 2026): phones only. The Ask sidebar drawer (#ak-side) is sized to the dynamic viewport on its own,
+     so it reaches the bottom of the screen whatever its ancestors measure, scrolls inside itself, keeps its last rows
+     clear of the home indicator, and never adds sideways scroll. Desktop (>=768px) untouched. */
+  @media (max-width: 767px) {
+    html.sp-ask .ak .ak-side { top: 0 !important; bottom: auto !important; height: 100vh !important; max-height: 100vh !important; }
+    @supports (height: 100dvh) { html.sp-ask .ak .ak-side { height: 100dvh !important; max-height: 100dvh !important; } }
+    html.sp-ask .ak .ak-side { width: min(280px, 86vw) !important; max-width: calc(100vw - 48px) !important; box-sizing: border-box !important;
+      overflow-x: hidden !important; overflow-y: auto !important; overscroll-behavior: contain !important; -webkit-overflow-scrolling: touch;
+      padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important; }
+    html.sp-ask .ak .ak-side > * { min-width: 0 !important; max-width: 100% !important; }
+  }
+}
+
+/* Pass 430 (Dec 13, 2026): one search bar for the whole app (cvSearchBar in src.html).
+   Icon on the left, the input, and a clear × only when there is text. Nothing else lives inside the bar.
+   Visual properties are !important (a layered !important beats the older unlayered search rules on #ev3-q, .dfd-q, .msearch…);
+   layout (flex, width, max-width, margin) is not, so each screen's own row still decides how wide the bar is. */
+@layer cv-system {
+  .cv-sb {
+    position: relative; flex: 1 1 auto; min-width: 0; width: 100%; box-sizing: border-box !important;
+    display: flex !important; align-items: center !important; gap: 8px !important; direction: ltr !important;
+    min-height: 44px !important; height: auto !important; padding: 0 4px 0 14px !important;
+    background: var(--sys-in) !important; border: 1px solid var(--sys-line-2) !important; border-radius: var(--sys-r-ctl) !important;
+    box-shadow: none !important; outline: 0 !important; cursor: text;
+    transition: border-color var(--sys-base) var(--sys-ease), box-shadow var(--sys-base) var(--sys-ease) !important;
+  }
+  .cv-sb:hover { border-color: var(--sys-line-3) !important; }
+  .cv-sb:focus-within { border-color: var(--sys-line-4) !important; box-shadow: 0 0 0 2px rgba(59,130,246,.5) !important; }
+  .cv-sb-ic {
+    flex: none !important; display: inline-flex !important; align-items: center; position: static !important;
+    margin: 0 !important; padding: 0 !important; color: var(--sys-ph) !important; pointer-events: none;
+  }
+  .cv-sb .cv-sb-ic svg { width: 16px !important; height: 16px !important; position: static !important; margin: 0 !important; stroke: currentColor !important; }
+  .cv-sb .cv-sb-in {
+    flex: 1 1 auto !important; min-width: 0 !important; width: auto !important; max-width: none !important;
+    height: 42px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+    border: 0 !important; border-radius: 0 !important; outline: 0 !important; box-shadow: none !important;
+    background: transparent !important; -webkit-appearance: none !important; appearance: none !important;
+    color: var(--sys-ink) !important; -webkit-text-fill-color: var(--sys-ink) !important; caret-color: var(--sys-focus) !important;
+    font-family: inherit !important; font-size: 15px !important; font-weight: 400 !important; line-height: 20px !important;
+    letter-spacing: 0 !important; text-align: start !important; text-indent: 0 !important;
+  }
+  .cv-sb .cv-sb-in::-webkit-search-cancel-button, .cv-sb .cv-sb-in::-webkit-search-decoration,
+  .cv-sb .cv-sb-in::-webkit-search-results-button { -webkit-appearance: none !important; appearance: none !important; display: none !important; }
+  .cv-sb .cv-sb-in::-ms-clear { display: none !important; }
+  .cv-sb .cv-sb-in:focus, .cv-sb .cv-sb-in:focus-visible { outline: 0 !important; box-shadow: none !important; }
+  .cv-sb-x {
+    position: relative; flex: none !important; display: inline-grid !important; place-items: center !important;
+    width: 36px !important; height: 36px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+    border: 0 !important; border-radius: var(--sys-r-pill) !important; background: transparent !important; box-shadow: none !important;
+    color: var(--sys-ink-2) !important; cursor: pointer; transition: background var(--sys-fast) var(--sys-ease), color var(--sys-fast) var(--sys-ease) !important;
+  }
+  .cv-sb-x::before { content: ""; position: absolute; inset: -4px; }   /* 44px hit area */
+  .cv-sb-x:hover { background: var(--sys-hover) !important; color: var(--sys-ink) !important; }
+  .cv-sb-x:focus-visible { outline: 2px solid var(--sys-link) !important; outline-offset: 0 !important; }
+  .cv-sb-x[hidden] { display: none !important; }
+  .cv-sb-x svg { width: 16px !important; height: 16px !important; }
+  /* Phones: 16px text so iOS Safari doesn't zoom on focus */
+  @media (max-width: 640px) { .cv-sb .cv-sb-in { font-size: 16px !important; line-height: 22px !important; } }
+  @media (prefers-reduced-motion: reduce) { .cv-sb, .cv-sb-x { transition: none !important; } }
+  /* Jobs (classic page): Experience and Visa-friendly moved out of the bar into their own row */
+  .jq-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  /* Stand-in that holds the iOS keyboard open while a search sheet draws its box (see cvSearchFocus) */
+  .cv-sb-proxy {
+    position: fixed !important; top: 0 !important; left: 0 !important; width: 1px !important; height: 1px !important;
+    opacity: 0 !important; border: 0 !important; padding: 0 !important; font-size: 16px !important; pointer-events: none !important;
+  }
 }

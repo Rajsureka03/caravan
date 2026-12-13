@@ -1979,6 +1979,72 @@ let FLAGS = /*__FLAGS__*/null;   // country flags, ISO alpha-2 -> image (flag-ic
 const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ===== Pass 430 (Dec 13, 2026, Raj): one search bar for the whole app =====
+// cvSearchBar(o) is the only search bar markup: a search icon, <input type="search">, and a clear × that shows only when there is text.
+// o: { id, label, placeholder, value, attrs (extra input attributes, e.g. data-* or combobox ARIA), cls (context classes on the wrapper),
+//      noRole (the bar already sits inside a role="search" form), labelledby (id of an existing label) }
+// Any language: no character filtering, dir="auto" so right-to-left text aligns itself, and each screen's handler still gets the raw query.
+const CV_SB_IC = '<svg class="lucide ci ci-16" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/></svg>';
+const CV_SB_X = '<svg class="lucide ci ci-16" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+function cvSearchBar(o) {
+  o = o || {};
+  const v = o.value == null ? '' : String(o.value), lab = o.label || 'Search', on = v !== '';
+  const name = o.labelledby ? ` aria-labelledby="${esc(o.labelledby)}"` : ` aria-label="${esc(lab)}"`;
+  return `<div class="cv-sb${on ? ' has-q' : ''}${o.cls ? ' ' + o.cls : ''}"${o.noRole ? '' : ' role="search"'}>`
+    + `<span class="cv-sb-ic" aria-hidden="true">${CV_SB_IC}</span>`
+    + `<input type="search" class="cv-sb-in"${o.id ? ` id="${esc(o.id)}"` : ''}${name} placeholder="${esc(o.placeholder == null ? lab : o.placeholder)}" value="${esc(v)}" dir="auto" enterkeyhint="search" autocapitalize="sentences" autocorrect="on" spellcheck="true" autocomplete="off"${o.attrs ? ' ' + o.attrs : ''}>`
+    + `<button type="button" class="cv-sb-x" data-cvsbx aria-label="Clear search"${on ? '' : ' hidden'}>${CV_SB_X}</button></div>`;
+}
+// Focus a search box so the on-screen keyboard opens at once, caret at the end.
+function cvSearchFocus(i) {
+  if (!i) return false;
+  try { i.focus({ preventScroll: true }); } catch (x) { i.focus(); }
+  try { const n = i.value.length; i.setSelectionRange(n, n); } catch (x) {}
+  return document.activeElement === i;
+}
+(() => {
+  const isSb = t => !!(t && t.classList && t.classList.contains('cv-sb-in'));
+  const sync = i => { const w = i.closest && i.closest('.cv-sb'); if (!w) return; const on = i.value !== ''; w.classList.toggle('has-q', on); const x = w.querySelector('.cv-sb-x'); if (x && x.hidden === on) x.hidden = !on; };
+  const fire = i => i.dispatchEvent(new Event('input', { bubbles: true }));
+  const clear = (i, keep) => { i.value = ''; sync(i); fire(i); if (keep) cvSearchFocus(i); };
+  // IME (Chinese, Japanese, Korean, dead-key accents): screens never see half-composed text; one input event follows compositionend.
+  window.addEventListener('compositionstart', e => { if (isSb(e.target)) e.target._cvc = 1; }, true);
+  window.addEventListener('compositionend', e => { const i = e.target; if (!isSb(i)) return; i._cvc = 0; i._cvp = 1;
+    setTimeout(() => { if (i._cvp) { i._cvp = 0; sync(i); fire(i); } }, 0); }, true);
+  window.addEventListener('input', e => { const i = e.target; if (!isSb(i)) return;
+    if (e.isComposing || i._cvc) { e.stopImmediatePropagation(); return; } i._cvp = 0; sync(i); }, true);
+  window.addEventListener('keydown', e => { const i = e.target; if (!isSb(i)) return;
+    if (e.isComposing || i._cvc || e.keyCode === 229) { e.stopImmediatePropagation(); return; }   // Enter/Escape that confirm an IME candidate belong to the IME
+    const open = i.getAttribute('aria-expanded') === 'true';   // a picker with its suggestion list open handles its own keys first
+    if (e.key === 'Escape') { if (open) return; if (i.value) { e.preventDefault(); e.stopImmediatePropagation(); clear(i, true); } else i.blur(); return; }
+    if (e.key === 'Enter' && !open && !i.value.trim()) { e.preventDefault(); e.stopImmediatePropagation(); if (i.value) clear(i, true); }   // empty or spaces only: nothing to search
+  }, true);
+  const keep = e => { if (e.target.closest && e.target.closest('.cv-sb-x')) e.preventDefault(); };   // keep focus (and the phone keyboard) in the box
+  document.addEventListener('pointerdown', keep, true); document.addEventListener('mousedown', keep, true);
+  document.addEventListener('click', e => { const t = e.target; if (!t || !t.closest) return;
+    const x = t.closest('.cv-sb-x');
+    if (x) { e.preventDefault(); e.stopPropagation(); const i = x.parentNode.querySelector('.cv-sb-in'); if (i) clear(i, true); return; }
+    const w = t.closest('.cv-sb'); if (w && !isSb(t)) { const i = w.querySelector('.cv-sb-in'); if (i && document.activeElement !== i) cvSearchFocus(i); }   // a tap on the icon or padding focuses too
+  }, true);
+  document.addEventListener('click', () => setTimeout(() => document.querySelectorAll('.cv-sb-in').forEach(sync), 0));   // screens that reset .value in code
+  // Opening a search sheet or picker: its box is drawn after the tap, and iOS only raises the keyboard for a focus made during the tap,
+  // so on touch screens a hidden stand-in takes focus during the tap and hands it to the real box when it appears.
+  const OPEN = [['[data-slopen]', '#sl-q'], ['[data-schchange]', '#sch-q'], ['[data-sidxsearch]', '#sch-q'], ['[data-cvsb-open]', '']];
+  let px = null, want = null, until = 0;
+  const proxy = () => { if (!px) { px = document.createElement('input'); px.type = 'text'; px.className = 'cv-sb-proxy'; px.tabIndex = -1; px.setAttribute('aria-hidden', 'true'); document.body.appendChild(px); }
+    try { px.focus({ preventScroll: true }); } catch (x) {} };
+  const look = () => { if (!want) return; const i = document.querySelector(want);
+    if (i && i.offsetParent !== null && !i.disabled) { want = null; cvSearchFocus(i); return; }
+    if (Date.now() < until) { requestAnimationFrame(look); return; }
+    want = null; if (px && document.activeElement === px) px.blur(); };
+  document.addEventListener('click', e => { const t = e.target; if (!t || !t.closest) return;
+    for (const [s, target] of OPEN) { const o = t.closest(s); if (!o) continue;
+      if (o.getAttribute('aria-expanded') === 'true') return;   // a toggle that is closing
+      want = target || o.getAttribute('data-cvsb-open'); if (!want) return; until = Date.now() + 1500;
+      if (matchMedia('(pointer: coarse)').matches) proxy();
+      setTimeout(() => requestAnimationFrame(look), 0); return; }
+  }, true);
+})();
 // Pass 295 (Dec 11, 2026): one safety net for the whole app. A page that throws while drawing shows a calm "Try again"
 // card instead of going blank, and an uncaught error from Caravan's own code shows a small dismissible bar (at most once
 // every 20 s). Errors from browser extensions and other sites' scripts ("Script error.") are ignored.
@@ -2719,7 +2785,7 @@ function onboarding(step) {
       ${step === 1 && !(S.account && S.loggedIn) ? '<p class="oblogin">Already have an account? <a href="#login">Log in</a></p>' : ''}
       ${step === 2 ? `      ${S.moving ? '' : `<button type="button" class="locbtn" id="obloc"${S.here && S.city ? ' aria-pressed="true"' : ''}>${IC.pin}<span>${S.here && S.city ? 'Using your current location' : 'Use my current location'}</span></button><p class="obloc-msg" id="oblocmsg" aria-live="polite"></p>`}` : ''}
       <label class="sr" for="obq" id="obql"></label>
-      <input id="obq" class="search" type="search" autocomplete="off">
+      ${cvSearchBar({ id: 'obq', cls: 'ob-sb', labelledby: 'obql', placeholder: '' })}
       <ul class="picks" id="picks"></ul>
       <div class="ob-stamp" id="obstamp"></div>
       <div style="display:flex;gap:10px;margin-top:auto">
@@ -3000,8 +3066,7 @@ function university() {
       <h2>Any universities on your list?</h2>
       <p>Optional. Add schools you’re interested in, applying to, starting at, or studying at now. They show on your profile, so people headed the same way can find you. You can change this anytime.</p>
       <div id="uni-picked"></div>
-      <label class="sr" for="uniq">Search US colleges and universities</label>
-      <input id="uniq" class="search" type="search" autocomplete="off" placeholder="Search 4,000+ US schools: Georgia Tech, NYU, UCLA…">
+      ${cvSearchBar({ id: 'uniq', cls: 'uni-sb', label: 'Search US colleges and universities', placeholder: 'Search 4,000+ US schools: Georgia Tech, NYU, UCLA…' })}
       <ul class="picks" id="unipicks"></ul>
       ${signup ? '<button type="button" class="uniskip" id="uniskip">Skip for now. I’ll add schools later</button>' : ''}
       <div style="display:flex;gap:10px">
@@ -3076,11 +3141,11 @@ function joinOne() {
     ${member ? '' : sjSsoTop()}
     <form id="acct" novalidate autocomplete="off">
       <div class="sj-f"><label for="sj-q">Add your current school / alma mater</label>
-        <div class="sj-school"><input id="sj-q" type="search" autocomplete="off" spellcheck="false" placeholder="NYU, Georgia Tech, UCLA…" value="${sch ? esc(sch.n) : ''}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sj-list"><ul id="sj-list" class="sj-list" role="listbox" hidden></ul></div></div>
+        <div class="sj-school">${cvSearchBar({ id: 'sj-q', label: 'Add your current school / alma mater', placeholder: 'NYU, Georgia Tech, UCLA…', value: sch ? sch.n : '', noRole: true, attrs: 'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sj-list"' })}<ul id="sj-list" class="sj-list" role="listbox" hidden></ul></div></div>
       <div class="sj-f"><label for="sj-country">Where you’re from</label>
         <select id="sj-country" class="sj-sel"><option value="">Choose your home country</option>${COUNTRIES.map(c => `<option value="${c.id}"${S.origin === c.id ? ' selected' : ''}>${esc(c.n)}</option>`).join('')}</select></div>
       <div class="sj-f"><label for="sj-city">Where you are in the US, or where you’re headed</label>
-        <div class="sj-school"><input id="sj-city" type="search" autocomplete="off" spellcheck="false" placeholder="Search a US city: Atlanta, Boston, Austin…" value="${city() ? esc(city().n + ', ' + city().s) : ''}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sj-clist"><ul id="sj-clist" class="sj-list" role="listbox" hidden></ul></div>
+        <div class="sj-school">${cvSearchBar({ id: 'sj-city', label: 'Where you are in the US, or where you’re headed', placeholder: 'Search a US city: Atlanta, Boston, Austin…', value: city() ? city().n + ', ' + city().s : '', noRole: true, attrs: 'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sj-clist"' })}<ul id="sj-clist" class="sj-list" role="listbox" hidden></ul></div>
         <p class="sj-hint" id="sj-near" hidden></p></div>
       ${member ? '' : `<div class="sj-f"><label for="ac-email">Email</label><input id="ac-email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@school.edu"></div>
       <div class="sj-f"><label for="ac-pw">Password</label><div class="sj-pw"><input id="ac-pw" type="password" autocomplete="new-password" placeholder="10+ characters, Aa, 1 and a symbol"><button type="button" class="sj-link" id="ac-show" aria-pressed="false">Show</button></div></div>`}
@@ -4916,8 +4981,7 @@ function npPicker() {   // "Exploring near" — search any US college, or use yo
   const an = npAnchor();
   return `<div class="np-pick" id="np-pick" role="group" aria-label="Choose where to explore">
     <div class="np-quick">${an.opts.map(o => `<button type="button" class="chip" data-npgo="${esc(o.id)}" aria-pressed="${an.pick && an.pick.id === o.id}">${o.id === 'here' ? IC.pin : ''}${esc(o.n)}${o.mine ? ' · yours' : ''}</button>`).join('')}${S.here ? '' : `<button type="button" class="chip" data-nploc>${IC.pin} Use my location</button>`}</div>
-    <label class="sr" for="np-uq">Search universities</label>
-    <input id="np-uq" class="search" type="search" autocomplete="off" placeholder="Search any university: Georgia Tech, NYU, UCLA…">
+    ${cvSearchBar({ id: 'np-uq', cls: 'np-sb', label: 'Search universities', placeholder: 'Search any university: Georgia Tech, NYU, UCLA…' })}
     <ul class="np-ures" id="np-ures" aria-live="polite"></ul>
   </div>`;
 }
@@ -5218,7 +5282,7 @@ function services() {
   const head = `<div class="pagehead svhead"><div>${cat ? `<button type="button" class="sv-back" data-svcat="">‹ All services</button>` : ''}<h1 id="sv-h">${cat ? esc(svCat(cat).n) : 'Services'}</h1>${cat && SV_DESC[cat] ? `<p class="sv-desc">${esc(SV_DESC[cat])}</p>` : ''}</div>
       <div class="sv-top"><button type="button" class="btn" data-svpost>Post what you need</button><button type="button" class="btn ghost" data-svoffer>Offer a service</button></div></div>`;
   const bar = `<div class="sv-bar"><div class="seg" role="group" aria-label="Which services">${[['student', 'Newcomer services'], ['all', 'More services']].map(a => `<button type="button" data-svaud="${a[0]}" aria-pressed="${aud === a[0] && !(cat && SV_CORE.includes(cat) !== (a[0] === 'student'))}">${a[1]}</button>`).join('')}</div>
-      <label class="msearch sv-q"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span class="sr">Search services</span><input type="search" data-svq value="${esc(S.svQ || '')}" placeholder="Search: airport, Calc 2, movers, eSIM…" autocomplete="off"></label></div>`;
+      ${cvSearchBar({ cls: 'sv-q', label: 'Search services', placeholder: 'Search: airport, Calc 2, movers, eSIM…', value: S.svQ || '', attrs: 'data-svq' })}</div>`;
   let body;
   if (!cat && aud === 'student' && !q) body = svGrid();
   else {
@@ -5459,7 +5523,7 @@ function mdwEmpty(names) {
   const go = !ppl && !real ? `<button type="button" class="sp-cta mdw-go" data-mtab="online">Find someone to message</button>` : '';
   return `<aside class="mpanel mdw-empty mdw-pick" aria-label="${ppl ? 'People' : 'Conversations'}">${x}<div class="mdw-pick-h"><span class="mdw-empty-ic" aria-hidden="true"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg></span>
     <div><h2>${h}</h2><p>${sub}</p>${go}</div></div>
-    <div class="mdw-pick-tools"><label class="msearch"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span class="sr">Search messages</span><input type="search" data-msgq value="${esc(S.msgQ || '')}" placeholder="Search by name, country or language" autocomplete="off"></label>
+    <div class="mdw-pick-tools">${cvSearchBar({ cls: 'mdw-sb', label: 'Search messages', placeholder: 'Search by name, country or language', value: S.msgQ || '', attrs: 'data-msgq' })}
       <div class="seg mtabs" role="tablist" aria-label="Messages view">${[['all', 'Chats'], ['online', 'People']].map(t => `<button type="button" role="tab" data-mtab="${t[0]}" aria-selected="${P.tab === t[0]}">${t[1]}</button>`).join('')}</div></div>
     <div class="mscroll mdw-picklist">${P.html}</div></aside>`;
 }
@@ -5562,7 +5626,7 @@ function msgHome(names, act) {   // the open sidebar: Online now / All messages
   return `<aside class="mpanel mhome" aria-label="Messages">
     <div class="mh"><h2 tabindex="-1">Messages</h2><button type="button" class="btn small ghost mclose" data-msgtoggle aria-expanded="true" aria-label="Close messages"><svg class="lucide mclose-x" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="mclose-t">Close</span></button></div>
     <div class="mtop">
-      <label class="msearch"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span class="sr">Search messages</span><input type="search" data-msgq value="${q}" placeholder="Search by name, country or language" autocomplete="off"></label>
+      ${cvSearchBar({ cls: 'mdw-sb', label: 'Search messages', placeholder: 'Search by name, country or language', value: S.msgQ || '', attrs: 'data-msgq' })}
       <div class="seg mtabs" role="tablist" aria-label="Messages view">${[['all', 'Chats'], ['online', 'People (' + on.length + ' online)']].map(t => `<button type="button" role="tab" data-mtab="${t[0]}" aria-selected="${tab === t[0]}">${esc(t[1])}</button>`).join('')}</div>
       <div class="mcalls"><b>Calls</b><label class="mav"><i class="pres ${av}" aria-hidden="true"></i><span class="sr">Your call availability</span><select data-callav>${CALL_AV.map(o => `<option value="${o[0]}" ${o[0] === av ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label></div>
     </div>
@@ -7771,7 +7835,7 @@ function people() {
 }
 // Where an event is: its university campus (IPEDS coordinates) or, failing that, a venue that's on the map (places.json).
 const EVLL = {}, EVSC = {};
-const nzS = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+const nzS = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
 function evSchool(name) {   // event calendars name schools loosely ("University of Michigan"); match IPEDS, nearest to the city
   if (name in EVSC) return EVSC[name];
   const t = nzS(name), ws = t.split(' '), a = area(), at = a && (CITIES.find(x => x.key === a.key) || {}).c;
@@ -7892,7 +7956,7 @@ function events() {
         ${e.free === true || (e.tags || []).length ? `<div class="ev-tags">${e.free === true ? '<span class="tag gold">Free</span>' : ''}${(e.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t.replace('-', ' '))}</span>`).join('')}</div>` : ''}</div>
       <div class="acts">${isReg(e.id) ? `<button type="button" class="btn small ghost regd" data-reg="${esc(e.id)}">${CK}Registered · Stamped</button>` : `<button type="button" class="btn small" data-reg="${esc(e.id)}">Register</button>`}<button type="button" class="rd-toggle" data-go="${esc(e.id)}" aria-pressed="${g}">${g ? CK + 'Going' : PLUS + 'I’m going'}</button>${u ? `<a class="rd-link ev-out" href="${esc(u)}" target="_blank" rel="noopener">Details ${IC.out}<span class="sr"> on the host’s page (opens in a new tab)</span></a>` : ''}</div>${netLine(e)}</li>`; };
   return `<div class="pagehead"><div><h1>Events</h1></div></div>
-    <label class="msearch ev-q"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span class="sr">Search events</span><input type="search" data-evq value="${esc(S.evQ || '')}" placeholder="Search events: Diwali, career fair, salsa, free food…" autocomplete="off" maxlength="80"></label>
+    ${cvSearchBar({ cls: 'ev-q', label: 'Search events', placeholder: 'Search events: Diwali, career fair, salsa, free food…', value: S.evQ || '', attrs: 'data-evq maxlength="80"' })}
     ${evWebSection()}
     <div class="ev-bar">${evFilters(a)}
     <div class="chips ev-cul" role="group" aria-label="Culture"><button type="button" class="chip" data-cul="all" aria-pressed="${S.culture === 'all'}">All cultures</button>${regionOrder.map(r => `<button type="button" class="chip" data-cul="${r}" aria-pressed="${S.culture === r}"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${LM[r === mine && o.lm ? o.lm : CULTURES[r].lm].d}"/></svg>${esc(CULTURES[r].label)}</button>`).join('')}</div></div>
@@ -7934,7 +7998,7 @@ function uniPanel() {
   const m = UNI_SP.meta, d = x => new Date(x + 'T12:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
   return `<section class="uni" aria-labelledby="uni-h"><h3 id="uni-h">Universities that sponsor H-1B visas</h3>
     <p class="uni-why"><b>No lottery.</b> Universities are cap-exempt, so they can sponsor an H-1B at any time of year, often for research, postdoc, lab, IT and staff roles.</p>
-    <label class="field uni-s" for="uni-q"><span class="sr">Search universities</span><input id="uni-q" type="search" data-unq placeholder="Search by university, city, state or role (e.g. postdoc, data)" value="${esc(S.uniq || '')}" autocomplete="off"></label>
+    ${cvSearchBar({ id: 'uni-q', cls: 'uni-s', label: 'Search universities', placeholder: 'Search by university, city, state or role (e.g. postdoc, data)', value: S.uniq || '', attrs: 'data-unq' })}
     <div id="uni-list">${uniList()}</div>
     <details class="uni-b"><summary>Academic job boards</summary><ul>${UNI_BOARDS.map(b => `<li><a href="${esc(b[1])}" target="_blank" rel="noopener">${esc(b[0])} ${IC.out}</a><span>${esc(b[2])}</span></li>`).join('')}</ul></details>
     <p class="oc-fine">Filings: ${esc(m.source)}, ${esc(d(m.range[0]))} to ${esc(d(m.range[1]))}. Past filings don’t guarantee a role will be sponsored, so check each posting or ask the department.</p>
@@ -8163,10 +8227,9 @@ function jwBoards() {
 function jwSearchBar() {
   const vis = S.jvisa !== false;
   return `<form id="jq-f" class="jq-f" role="search" novalidate>
-      <label class="msearch jq-in"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span class="sr">Search any job</span><input type="search" id="jq" value="${esc(S.jq || '')}" placeholder="Search any job: nurse, data analyst, policy director…" autocomplete="off" maxlength="80"></label>
-      <label class="jq-lv" for="jq-lv"><span class="sr">Experience</span><select id="jq-lv">${JLV.map(([k, n]) => `<option value="${k}" ${(S.jlv || 'any') === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
-      <button class="btn jq-go" type="submit">Search</button>
-      <button type="button" class="rd-toggle jq-visa" data-jvisa aria-pressed="${vis}">${vis ? '✓ ' : ''}Visa-friendly only</button>
+      ${cvSearchBar({ id: 'jq', cls: 'jq-in', label: 'Search any job', placeholder: 'Search any job: nurse, data analyst, policy director…', value: S.jq || '', noRole: true, attrs: 'maxlength="80"' })}
+      <div class="jq-opts"><label class="jq-lv" for="jq-lv"><span class="sr">Experience</span><select id="jq-lv">${JLV.map(([k, n]) => `<option value="${k}" ${(S.jlv || 'any') === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+      <button type="button" class="rd-toggle jq-visa" data-jvisa aria-pressed="${vis}">${vis ? '✓ ' : ''}Visa-friendly only</button></div>
     </form>
     ${String(S.jq || '').trim() ? `<section class="jw" aria-labelledby="jw-h"><h2 id="jw-h">Open postings across job boards</h2><div id="jw-out" aria-live="polite">${jwOut()}</div></section>` : ''}
     ${jwBoards()}`;
@@ -10508,10 +10571,10 @@ const PB_DEFS = [
   { id: 'topics', page: 'security', sel: '.cf-prof', name: 'Feed topics', sum: 'Pinned and muted topics', t: 'switch', on: true },
   { id: 'events', page: 'security', sel: '#er-sec', name: 'Event accounts', sum: 'Eventbrite · Meetup · campus', t: 'switch', on: false },
   { id: 'faceid', page: 'security', sel: '#pk-sec', name: 'Face ID sign-in', sum: 'Sign in with Face ID', t: 'switch', on: true },
-  { id: 'theme', page: 'security', sel: '.prof-theme', name: 'Appearance', sum: 'App theme · accent · density (the whole app, not your pass)', t: 'none', on: true },
+  { id: 'theme', page: 'security', sel: '.prof-theme', name: 'Appearance', sum: 'Theme · accent · density', t: 'none', on: true },
   { id: 'account', page: 'security', sel: '.sp-prof-acct', name: 'Account', sum: 'Email · Log out', t: 'none', on: true },
   { id: 'secsess', page: 'security', sel: '#sec-sess', name: 'Sign-in and devices', sum: 'Password · other devices', t: 'none', on: true, x: true },
-  { id: 'ppdesign', page: 'passport', sel: '#pp-design', name: 'Passport design', sum: 'Finish · what shows on your pass · sharing', t: 'none', on: true, x: true },
+  { id: 'ppdesign', page: 'passport', sel: '#pp-design', name: 'Passport design', sum: 'Share or save your pass', t: 'none', on: true, x: true },
   { id: 'phone', page: 'contacts', sel: '#nt-pf', name: 'Phone number', sum: 'For texts and sign-in', t: 'switch', on: true },
   { id: 'msg', page: 'contacts', sel: '#msgi-sec', name: 'Messaging apps', sum: 'WhatsApp · iMessage links', t: 'switch', on: true },
   { id: 'passport', page: 'passport', sel: '#pfp-passport section.ppw', name: 'Passport', sum: 'Stamps and badges', t: 'switch', on: true, x: true },
@@ -11877,7 +11940,7 @@ const CB_EXAMPLES = () => { const o = origin(), a = area(); return [
   `Internships in ${a ? a.n : 'New York'} that sponsor visas`,
   'Ask Mateo if he wants to get coffee Saturday',
   'Cheap furniture for my new room'];  };
-const cbNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const cbNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{M}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
 const cbWords = q => cbNorm(q).split(' ').filter(w => w.length > 2 && ['the', 'and', 'for', 'near', 'with', 'events', 'event', 'jobs', 'job', 'that'].indexOf(w) < 0);
 let CB_FZ_ON = false;   // Pass 54: the fuzzy tier, on only while a search re-runs after finding nothing
 const cbHit = (hay, q) => { const ws = cbWords(q); if (!ws.length) return true; const h = cbNorm(hay); if (ws.some(w => h.indexOf(w) >= 0)) return true; return CB_FZ_ON && cbFzScore(hay, q) >= 0.7; };
@@ -13443,7 +13506,7 @@ function cfPage() {
     <div id="cf-compose">${cfComposer()}</div>
     <div class="cf-bar" id="cf-bar">
       <div class="cf-chips" id="cf-chips" role="group" aria-label="Filter by topic (pick several)">${cfChips()}</div>
-      <div class="cf-tools"><label class="cf-search">${CF_IC.search}<span class="sr">Search posts</span><input type="search" id="cf-q" value="${esc(c.q)}" placeholder="Search posts" maxlength="80" autocomplete="off"></label>
+      <div class="cf-tools">${cvSearchBar({ id: 'cf-q', cls: 'cf-search', label: 'Search posts', placeholder: 'Search posts', value: c.q, attrs: 'maxlength="80"' })}
         <label class="cf-sort"><span class="sr">Sort</span><select id="cf-sort">${CF_SORTS.map(s => `<option value="${s[0]}"${s[0] === c.sort ? ' selected' : ''}>${s[1]}</option>`).join('')}</select></label>
         <button type="button" class="rd-link cf-clr" data-cfclear${c.topics.length || c.q ? '' : ' hidden'}>Clear filters</button></div>
     </div>
@@ -15443,7 +15506,7 @@ const foodPhotoUrl = k => '/vendor/food/' + k + '.jpg';
 function foodPhotoCredit(k) { const c = FOOD_PHOTO_CRED[k]; return c ? `<a class="dfd-credit fp-credit" href="${esc(c[2])}" target="_blank" rel="noopener noreferrer" data-spstop title="Representative photo · ${esc(c[0])} · ${esc(c[1])}" aria-label="Photo credit: representative photo by ${esc(c[0])}, ${esc(c[1])} (Wikimedia Commons)">Representative photo · ${esc(c[0])} · ${esc(c[1])}</a>` : ''; }
 // ---- real student deals on the card face (public.deals: schools' student-discount pages + restaurants' own posts) ----
 const FDL = { city: null, rows: null, busy: false, at: 0 };
-const fdNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9 ]+/g, ' ')
+const fdNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^\p{L}\p{M}\p{N} ]+/gu, ' ')
   .replace(/\b(the|restaurant|kitchen|bar and grill|cafe|atl|atlanta|midtown|downtown|location|on spring|ga|co|llc)\b/g, ' ').replace(/\s+/g, ' ').trim();
 async function fdLoad(cityKey) {
   const sb = typeof SITE === 'function' ? SITE() : null, ll = cityKey && DATA.cities[cityKey] && DATA.cities[cityKey].ll; if (!sb || !ll) return;
@@ -15784,7 +15847,7 @@ function slBuild() {
   const n = SLT.node = document.createElement('section');
   n.className = 'sl-tool'; n.id = 'sl-tool'; n.setAttribute('aria-labelledby', 'sl-h'); n.setAttribute('role', 'dialog'); n.setAttribute('aria-modal', 'true');
   n.innerHTML = `<div class="sl-top"><h2 id="sl-h">Where are you exploring from?</h2><button type="button" class="sl-done" data-sldone>Done</button></div>
-    <div class="sl-srch">${spSvg(SPI.search || SPI.pin, 15)}<input id="sl-q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sl-sug" aria-label="Search an address, neighborhood or school" placeholder="Address, neighborhood or school" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+    ${cvSearchBar({ id: 'sl-q', cls: 'sl-srch', label: 'Search an address, neighborhood or school', placeholder: 'Address, neighborhood or school', noRole: true, attrs: 'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sl-sug"' })}
     <ul id="sl-sug" class="sl-sug" role="listbox" aria-label="Matching places" hidden></ul>
     <div class="sl-acts"><button type="button" class="sl-a sl-live" data-slgps>${spSvg(SPI.pin, 14)}<span>Use my current location</span></button></div>
     <p class="sl-msg" role="status" aria-live="polite"></p>
@@ -16326,9 +16389,9 @@ function aklvPaint() {
   const box = document.getElementById('ak-live'), ak = document.getElementById('ak'); if (!box || !ak) return;
   const q = AKLV.q; if (!q) { box.hidden = true; box.innerHTML = ''; ak.classList.remove('ak-livemode'); return; }
   const cats = AKLV.cats, sel = cats.find(c => c.d === AKLV.sel) || cats[0], NAME = Object.fromEntries(AK_DOM);
-  ak.classList.add('ak-livemode'); box.hidden = false;
-  box.innerHTML = cats.length ? `<div class="aklv-pills" role="tablist" aria-label="Matching categories">${cats.map((c, i) => `<button type="button" role="tab" class="aklv-p${c === sel ? ' on' : ''}" aria-selected="${c === sel}" data-aklvcat="${c.d}">${esc(NAME[c.d] || c.d)}${i === 0 ? '<span class="aklv-best">Best match</span>' : ''}${c.near ? '<span class="aklv-n">Nearby</span>' : `<span class="aklv-n">${c.n > 99 ? '99+' : c.n}</span>`}</button>`).join('')}</div>
-    <ul class="aklv-list" role="tabpanel" aria-label="${esc(NAME[sel.d] || sel.d)} matches">${sel.near ? `<li class="aklv-empty">No ${esc(NAME[sel.d])} matches “${esc(q)}”. Latest in ${esc(NAME[sel.d])}:</li>` : ''}${sel.top.length ? sel.top.map(r => `<li><button type="button" class="aklv-r" data-aklvgo="${sel.d}"><b>${esc(r.t || '')}</b><span>${esc(r.m || '')}</span></button></li>`).join('') : `<li class="aklv-empty">${esc(NAME[sel.d])} matches the words, but nothing to preview yet.</li>`}</ul>
+  ak.classList.add('ak-livemode'); box.hidden = false; box.setAttribute('aria-busy', 'false');   // Pass 432: tabs control the panel, roving tabindex, busy flag
+  box.innerHTML = cats.length ? `<div class="aklv-pills" role="tablist" aria-label="Matching categories">${cats.map((c, i) => `<button type="button" role="tab" id="aklv-t-${c.d}" aria-controls="aklv-panel" tabindex="${c === sel ? 0 : -1}" class="aklv-p${c === sel ? ' on' : ''}" aria-selected="${c === sel}" data-aklvcat="${c.d}">${esc(NAME[c.d] || c.d)}${i === 0 ? '<span class="aklv-best">Best match</span>' : ''}${c.near ? '<span class="aklv-n">Nearby</span>' : `<span class="aklv-n">${c.n > 99 ? '99+' : c.n}</span>`}</button>`).join('')}</div>
+    <ul class="aklv-list" id="aklv-panel" role="tabpanel" aria-labelledby="aklv-t-${sel.d}">${sel.near ? `<li class="aklv-empty">No ${esc(NAME[sel.d])} matches “${esc(q)}”. Latest in ${esc(NAME[sel.d])}:</li>` : ''}${sel.top.length ? sel.top.map(r => `<li><button type="button" class="aklv-r" data-aklvgo="${sel.d}"><b>${esc(r.t || '')}</b><span>${esc(r.m || '')}</span></button></li>`).join('') : `<li class="aklv-empty">${esc(NAME[sel.d])} matches the words, but nothing to preview yet.</li>`}</ul>
     <p class="aklv-hint">Press Enter for the full answer in ${esc(NAME[sel.d] || sel.d)}. Esc clears.</p>`
     : `<p class="aklv-hint">No quick matches for “${esc(q)}”. Press Enter and Caravan AI will look further.</p>`;
 }
@@ -16336,10 +16399,17 @@ function aklvSchedule(v) {
   clearTimeout(AKLV.t); const run = ++AKLV.run, q = String(v || '').trim();
   const off = !q || q.length < 2 || q[0] === '/' || AK.pend || AK.sec === 'ask' || AK.sec === 'design' || SP.tab !== 'ask';
   if (off) { AKLV.q = ''; AKLV.cats = []; AKLV.sel = null; aklvPaint(); return; }
+  { const b = document.getElementById('ak-live'); if (b && !b.hidden) b.setAttribute('aria-busy', 'true'); }
   AKLV.t = setTimeout(() => { if (run !== AKLV.run) return; const cats = aklvRank(q); if (run !== AKLV.run) return;   // a newer keystroke wins
     const keep = cats.find(c => c.d === AKLV.sel); AKLV.q = q; AKLV.cats = cats; AKLV.sel = keep ? keep.d : cats[0] ? cats[0].d : null; aklvPaint(); }, 180);
 }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'ak-in') aklvSchedule(e.target.value); });
+document.addEventListener('keydown', e => {   // Pass 432: arrow keys / Home / End move between the live category tabs
+  const t = e.target && e.target.closest && e.target.closest('.aklv-p'); if (!t) return;
+  const all = [...document.querySelectorAll('#ak-live .aklv-p')], i = all.indexOf(t), n = all.length; if (i < 0 || !n) return;
+  const to = e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i + n - 1) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1; if (to < 0) return;
+  e.preventDefault(); const d = all[to].dataset.aklvcat; all[to].click(); requestAnimationFrame(() => { const x = document.getElementById('aklv-t-' + d); if (x) x.focus(); });
+});
 window.addEventListener('keydown', e => { if (!e.target || e.target.id !== 'ak-in' || e.key !== 'Escape' || e.isComposing) return;
   const sl = document.getElementById('ak-slash'); if (sl && !sl.hidden && sl.offsetParent && sl.children.length) return;   // the / menu handles its own Esc
   e.preventDefault(); e.stopPropagation();
@@ -17162,9 +17232,14 @@ try { if (store.get('akStill', false)) document.documentElement.classList.add('a
   setInterval(tick, 600); addEventListener('resize', tick); })();
 // Pass 428: keep the Ask composer above the on-screen keyboard. --kb = layout viewport height minus the visible part.
 (function akKeyboard() { const vv = window.visualViewport; if (!vv) return; let last = -1;
-  const f = () => { const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)); if (kb === last) return; last = kb; document.documentElement.style.setProperty('--kb', kb + 'px');
+  // Pass 433: only count a keyboard while a text field has focus, and ignore small gaps (pinch zoom, toolbar resize).
+  // A stale visualViewport height after the keyboard closed used to leave --kb at ~300px, shrinking the Ask page and
+  // leaving 2–3 inches blank above the browser's bottom bar.
+  const typing = () => { const a = document.activeElement; return !!a && a.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]), textarea, select, [contenteditable=""], [contenteditable="true"]'); };
+  const f = () => { const raw = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)), kb = typing() && raw >= 80 ? raw : 0; if (kb === last) return; last = kb; document.documentElement.style.setProperty('--kb', kb + 'px');
     if (kb > 0 && document.activeElement && document.activeElement.id === 'ak-in') requestAnimationFrame(() => document.activeElement.scrollIntoView({ block: 'nearest' })); };
-  vv.addEventListener('resize', f); vv.addEventListener('scroll', f); f(); })();
+  vv.addEventListener('resize', f); vv.addEventListener('scroll', f); window.addEventListener('orientationchange', () => setTimeout(f, 300));
+  document.addEventListener('focusin', () => setTimeout(f, 50)); document.addEventListener('focusout', () => setTimeout(f, 50)); f(); })();
 // Pass 422: an empty send (Messages composer, the bottom Ask bar) puts the cursor in the box instead of doing nothing
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#composer .enter-btn,#ak-gbar button[type=submit],#ak-gbar .ak-gsend,#sp-cmd .sp-send,#ak-form .ak-send'); if (!b) return;
   const f = b.closest('form'), i = f && f.querySelector('textarea,input[type=text],input:not([type])'); if (!i || i.value.trim()) return;
@@ -17225,7 +17300,9 @@ function akInspHtml() {   // Convallax-style slide-over: the record's details wi
   if (q.d === 'events') { const w = spWhen(x.start), P = evPrice(x); add('When', w.day + ' · ' + w.time); add('Where', ev3Where(x)); add('Price', P.t); add('Host', x.host); add('City', x._city); badge = ev3Fmt(x) === 'virtual' ? 'Online' : 'In person'; acts = link(x.url, 'Event page'); }
   else if (q.d === 'jobs') { const st = akH1b(x); add('Company', x.company); add('Location', x.loc); add('Workplace', x.workplace); add('Type', x.type); add('Pay', x.payMin != null ? '$' + x.payMin.toLocaleString('en-US') + (x.payMax ? '–' + x.payMax.toLocaleString('en-US') : '') + ' per ' + x.payUnit : 'Not stated'); add('Posted', x.posted ? String(x.posted).slice(0, 10) : ''); add('ID', x.id || (typeof jobKey === 'function' ? jobKey(x) : ''), true); badge = st === 'Unverified' ? 'H-1B unverified' : st === 'Confirmed' ? 'H-1B confirmed' : 'H-1B likely'; acts = link(x.url || x.apply || x.link, 'Apply'); }
   else if (q.d === 'market') { let i = -1; try { i = spItems().indexOf(x); } catch (e) {} add('Price', mkModeOf(x) === 'swap' ? 'Swap' : x.free ? 'Free' : '$' + x.p); add('Category', spCatName(x)); add('Condition', x.cond); add('Area', x.area); badge = mkModeOf(x) === 'swap' ? 'Swap' : x.free ? 'Free' : 'For sale'; acts = i >= 0 ? `<button type="button" class="ak-dbtn" data-spopen="item:${i}">View listing</button>` : ''; }
-  else if (q.d === 'food') { add('Kind', x.cat || (typeof npLabel === 'function' ? npLabel(x.cu) : '')); add('Area', x.area || x.addr); add('Price', x.price); add('Distance', x.mi != null ? spMi(x.mi) : ''); }
+  else if (q.d === 'food') { add('Kind', x.cat || (typeof npLabel === 'function' ? npLabel(x.cu) : '')); add('Area', x.area || x.addr || [x.ad, x.ci].filter(Boolean).join(', ')); add('Price', x.price); add('Distance', x.mi != null ? spMi(x.mi) : '');
+    const g = (FDX.live && FDX.live[x.id]) || {}, mq = [x.n || title, x.ad || x.addr, x.ci, x.st].filter(Boolean).join(', ');   // Pass 431: the drawer gets the card's Google Maps and Menu actions
+    acts = link(g.uri || (mq ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mq) : ''), 'Google Maps') + ((x.m || x.w) && x.id ? `<button type="button" class="ak-dbtn" data-fdxmenu="${esc(x.id)}">Menu</button>` : ''); }
   else if (q.d === 'people') { add('About', cwSub(x)); add('Studies', cwMeta(x)); add('Languages', cwList(x.languages).join(', ')); add('Open to', (x.open_to || []).map(cwLookN).join(', ')); if (x.bio) add('Bio', x.bio); try { acts = cwCta(x, true); } catch (e) {} }
   else if (q.d === 'feed') { add('Posted by', x.mine ? 'You' : x.who); add('Post', x.body); add('Place', x.place_name || x.city); add('When', x.at ? bnAgo(x.at) : ''); add('Likes', x.likes); add('Comments', x.comments); }
   else { add('Upcoming events', x.n); add('Next', x.next && x.next.title); add('Date', x.next && spWhen(x.next.start).day); acts = link(x.next && x.next.url, 'Next event'); }
@@ -17274,7 +17351,7 @@ function akSecSet(d, rest) {
   if (rest) { akSend(rest); return; }
   if (d === 'food') { AK.turns = AK.turns.slice(-2); AK.turns.push({ role: 'user', text: '/food' }); if (!AK.cid) { AK.cid = 'c' + Date.now().toString(36); AK.title = 'Food near me'; } AK.force = true; AK.hide = false; akRun(); if (SP.tab === 'ask') spRefresh(); return; }   // Pass 405: /food opens on restaurants near you, not a blank state
   AK.res = null; AK.hide = false;
-  akReply(AK_SEC[d][0] + ' only.' + (d === 'jobs' ? '\n' : ' ') + 'Pick a filter or type what you want.', true);   // Pass 429: on Jobs, two lines so akShort's 9-word cap doesn't cut it
+  akReply(AK_SEC[d][0] + ' only.' + (d === 'jobs' || d === 'events' ? '\n' : ' ') + 'Pick a filter or type what you want.', true);   // Pass 429: on Jobs, two lines so akShort's 9-word cap doesn't cut it
   if (SP.tab === 'ask') spRefresh(); setTimeout(() => { const x = document.getElementById('ak-in'); if (x) x.focus({ preventScroll: true }); }, 30);
 }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'ak-in') akSlashPaint(); });
@@ -17365,7 +17442,7 @@ function spAskView() {
   if (!AK.turns.length) AK.qs = [akQs()[0]];   // Pass 372: the first screen offers Events / Jobs / Marketplace / Food / Community to tap
   const qs = (AK.qs || []).map(q => `<div class="ak-q" role="group" aria-label="${esc(q[1])}">${q[3] ? '' : `<p>${esc(q[1])}</p>`}<div class="ak-opts">${q[2].map((o, k) => `<button type="button" class="af-opt" data-akans="${q[0]}|${esc(o[0])}|${esc(o[1])}">${k < 9 ? `<kbd class="ak-k" aria-hidden="true">${k + 1}</kbd>` : ''}${esc(o[1])}</button>`).join('')}${q[3] && AK.nq > 1 && q[0] !== 'dom' ? '<button type="button" class="af-opt af-skip" data-akans="force|1|Show me what you have">Show what you have</button>' : ''}</div></div>`).join('');   // Pass 382
   if (AK.side == null) { try { AK.side = store.get('akSide', true) !== false && matchMedia('(min-width: 900px)').matches; } catch (x) { AK.side = false; } }
-  return `<div class="sp-view ak-view"><div class="sp-scroll ak-sc"><div class="ak${AK.side ? ' ak-sideon' : ''}${AK.sec === 'jobs' || (AK.doms && AK.doms.length === 1 && AK.doms[0] === 'jobs') ? ' ak-jobs' : ''}" id="ak">${akSideHtml()}
+  return `<div class="sp-view ak-view"><div class="sp-scroll ak-sc"><div class="ak${AK.side ? ' ak-sideon' : ''}${AK.sec === 'jobs' || (AK.doms && AK.doms.length === 1 && AK.doms[0] === 'jobs') ? ' ak-jobs' : ''}${AK.sec === 'events' || (AK.doms && AK.doms.length === 1 && AK.doms[0] === 'events') ? ' ak-events' : ''}${AK.sec === 'food' || (AK.doms && AK.doms.length === 1 && AK.doms[0] === 'food') ? ' ak-food' : ''}" id="ak">${akSideHtml()}
     <div class="ak-bar"><button type="button" class="ak-sidebtn" data-akside aria-expanded="${!!AK.side}" aria-controls="ak-side" aria-label="${AK.side ? 'Hide' : 'Show'} sidebar">${glassIcon('menu', 20, 'ak-hamgi')}</button><nav class="ak-crumb" aria-label="Breadcrumb"><span>Caravan</span><i aria-hidden="true">/</i><h1>Ask Caravan AI</h1>${AK.doms && AK.doms.length === 1 ? `<i aria-hidden="true">/</i><b>${esc((AK_DOM.find(z => z[0] === AK.doms[0]) || [0, ''])[1])}</b>` : ''}</nav><button type="button" class="ak-primary" data-akreset>New chat</button></div>
     <div class="ak-acts" role="group" aria-label="Quick actions"><button type="button" class="af-opt" data-fxnew="photo">Post</button><button type="button" class="af-opt" data-spmpost="sell">Sell something</button><a class="af-opt" href="#messages">Messages</a></div>
     ${AK.turns.length ? `<ol class="ak-chat" id="ak-latest" aria-live="polite">${AK.turns.slice(-2).map((t, n, A) => `<li class="ak-${t.role}${t.id && t.id !== AK.anim ? ' ak-fresh' : ''}"><span class="sr">${t.role === 'user' ? 'You' : 'Ask Caravan AI'}: </span>${t.role === 'ai' ? (t.research ? akrHtml(t.research) : akDeco(t)) : esc(t.text)}${t.steps && t.steps.length && n === A.length - 1 ? `<ul class="ak-steps">${t.steps.map(x => `<li>${akLink(esc(x))}</li>`).join('')}</ul>` : ''}${t.retry && n === A.length - 1 && AK.lastQ ? '<div class="ak-opts"><button type="button" class="af-opt" data-akretry>Try again</button></div>' : ''}${t.ask && t.ask.length && n === A.length - 1 ? `<div class="ak-opts">${t.ask.map(q => `<button type="button" class="af-opt" data-akaq="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}</li>`).join('')}</ol>` : ''}
@@ -17458,7 +17535,7 @@ function fnfView(c) {
   fnfSprite(); setTimeout(fnfMount, 0);
   const pill = (a, v, on, l) => `<button type="button" class="dfd-pill" ${a}="${esc(v)}" aria-pressed="${on}">${l}</button>`;
   return `<div class="dfd fnf" id="fnf"><div class="dfd-bar" role="search">
-      <div class="dfd-row1"><label class="dfd-q">${fi('search', 18)}<span class="sr">Search Food &amp; Nightlife</span><input id="fnf-q" type="search" placeholder="Search spots, cuisines, food events…" value="${esc(FNF.q)}" autocomplete="off" enterkeyhint="search"></label></div>
+      <div class="dfd-row1">${cvSearchBar({ id: 'fnf-q', cls: 'dfd-q', label: 'Search Food & Nightlife', placeholder: 'Search spots, cuisines, food events…', value: FNF.q, noRole: true })}</div>
       <div class="dfd-pills" role="group" aria-label="Show">${FNF_SRC.map(s => pill('data-fnfsrc', s[0], FNF.src === s[0], esc(s[1]))).join('')}${typeof VEN !== 'undefined' && VEN.any ? pill('data-fnfsort', 'rated', FNF.sort === 'rated', '★ Top rated') : ''}</div>
       <div class="dfd-pills dfd-tags" role="group" aria-label="Tags">${FNF_TAGS.map(t => pill('data-fnftag', t[0], FNF.tags.indexOf(t[0]) >= 0, esc(t[1]))).join('')}</div>
     </div><div id="fnf-body" aria-live="polite" aria-busy="${FNF.busy}">${fnfBody()}</div></div>`;
@@ -17808,7 +17885,7 @@ const cwLevel = d => { const t = String(d || '').toLowerCase(); return /ph\.?d|d
 const cwLevelN = k => ({ ug: 'Undergrad', ms: 'MS', phd: 'PhD' })[k] || '';
 const cwArrN = k => (CW_ARR.find(x => x[0] === k) || [0, ''])[1];
 const cwLookN = k => (CW_LOOK.find(x => x[0] === k) || [0, k])[1];
-const cwNorm = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const cwNorm = t => String(t || '').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
 const cwName = r => { const l = String(r.last_name || ''); return [r.first_name, l.length === 1 ? l + '.' : l].filter(Boolean).join(' '); };
 const cwShort = s => String(s || '').replace(/^Georgia Institute of Technology.*$/, 'Georgia Tech').replace(/^Massachusetts Institute of Technology$/, 'MIT').replace(/^University of California[-,]? /, 'UC ');
 const cwList = v => (Array.isArray(v) ? v : String(v || '').split(',')).map(x => String(x).trim()).filter(Boolean);
@@ -18253,7 +18330,7 @@ function spConnectPage() {
   if (t === 'students' && lvOn() && !CW.busy && (!CW.rows || Date.now() - CW.at > 60e3)) setTimeout(() => cwLoad(), 0);
   return `<div class="sp-view cwc-page"><header class="cwc-head"><div><h1 class="sp-h1">Connect with people</h1><p class="cwc-sub">Find peers by country, campus, or major and send a connection request.</p></div><button type="button" class="cwc-new" data-ncmopen aria-label="New message" title="New message">${spSvg('square-pen', 18)}<span class="cwc-new-l">Message</span></button>
 </header>
-    ${t === 'students' ? `<div class="cwc-bar"><label class="cw-q cwc-q">${spSvg('search', 15)}<span class="sr">Search people</span><input type="search" id="cw-pq" value="${esc(CW.pq)}" placeholder="Search name, major, hometown" autocomplete="off"></label></div>` : ''}
+    ${t === 'students' ? `<div class="cwc-bar">${cvSearchBar({ id: 'cw-pq', cls: 'cw-q cwc-q', label: 'Search people', placeholder: 'Search name, major, hometown', value: CW.pq })}</div>` : ''}
     <div class="sp-scroll cwc-scroll"><div id="cwc-body">${t === 'students' ? cwPageStudents() : cwPageGuide()}</div></div></div>`;
 }
 function cwPagePaint() { if (SP.tab !== 'connect' || CW.ptab === 'guide') return; const b = document.getElementById('cwc-body'); if (b) b.innerHTML = cwPageStudents(); }
@@ -19855,7 +19932,7 @@ function mkFormHtml(p) {   // Pass 368: photo source picker, grouped photos, lis
       <input type="file" id="mk-file" accept="image/*" multiple hidden>
       ${n ? `<ul class="mkf-phs" aria-label="Photos in this listing">${phs}</ul>` : ''}
       <div class="mkf-gp" id="mk-gp" aria-live="polite">${gpPanel()}</div>
-      <p class="mkf-hint">${n ? `${n} of ${MK_MAXPH} photos · the first one is the cover.` : `Add up to ${MK_MAXPH} photos of the item. Screenshots are skipped.`} Location and camera details are removed from every photo.</p></div>
+      <p class="mkf-hint">${n ? `${n} of ${MK_MAXPH} photos · the first one is the cover.` : `Up to ${MK_MAXPH} photos. Screenshots are skipped.`} Location data is removed.</p></div>
     <label class="mkf-f"><span>What are you listing?</span><input id="mk-t" name="t" maxlength="90" value="${esc(p.t || '')}" required></label>
     <div class="mkf-row"><label class="mkf-f"><span>Category</span><select id="mk-cat" name="cat" required><option value=""${p.cat ? '' : ' selected'} disabled>Choose a category</option>${LCATS.map(c => `<option value="${c[0]}"${p.cat === c[0] ? ' selected' : ''}>${esc(c[1])}</option>`).join('')}</select></label>
       ${S0.cond ? `<label class="mkf-f"><span>Condition</span><select id="mk-cond" name="cond" required><option value=""${p.cond ? '' : ' selected'} disabled>Choose condition</option>${LCOND.map(c => `<option${p.cond === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>` : ''}</div>
@@ -20019,15 +20096,13 @@ document.addEventListener('submit', e => { if (e.target.id !== 'mk-form') return
 // ===== Dec 1, 2026 (Raj): a search box on Feed, Events, Market and Food & Nightlife =====
 // Filters as you type (same matching the Ask Caravan shortcuts already use: SP.eq / SP.mq / SP.fq; SP.feq for the feed).
 const SRCH_PH = { eq: 'Search events, hosts, venues', mq: 'Search listings', fq: 'Search restaurants, cuisines, bars', feq: 'Search posts and people' };
-const spSrch = k => `<form class="sp-srch" role="search" data-srchf="${k}" onsubmit="return false"><span class="sp-srch-ic" aria-hidden="true">${spSvg('search', 16)}</span>
-  <label class="sr" for="srch-${k}">${esc(SRCH_PH[k])}</label><input type="search" id="srch-${k}" data-srch="${k}" value="${esc(SP[k] || '')}" placeholder="${esc(SRCH_PH[k])}" autocomplete="off" enterkeyhint="search" maxlength="80">
-  ${SP[k] ? `<button type="button" class="sp-srch-x" data-srchx="${k}" aria-label="Clear search">${spSvg(SPI.x, 14)}</button>` : ''}</form>`;
+const spSrch = k => `<form class="sp-srch" role="search" data-srchf="${k}" onsubmit="return false">${cvSearchBar({ id: 'srch-' + k, label: SRCH_PH[k], placeholder: SRCH_PH[k], value: SP[k] || '', noRole: true, attrs: `data-srch="${k}" maxlength="80"` })}</form>`;   // Pass 430: shared bar
 const feedQ = q => { const w = String(SP.feq || '').split(/\s+/).filter(Boolean); if (!w.length) return true;
   const t = [q.body, q.who, q.note, q.title, q.src, (q.topics || []).join(' '), q.type].filter(Boolean).join(' ').toLowerCase(); return w.every(x => t.indexOf(x) >= 0); };
 function srchApply(k, v, keep) {
   SP[k] = String(v || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 80); if (k === 'feq') SP.pfAllPills = false;
   if (k === 'feq') { const sc = document.querySelector('.spf-scroll'); spFeedRefresh(true); const x = document.querySelector('[data-srchx="feq"]'), f = document.querySelector('[data-srchf="feq"]');
-    if (f && !!SP.feq !== !!x) { const d = document.createElement('div'); d.innerHTML = spSrch('feq'); const n = d.firstElementChild; f.replaceWith(n); const i = n.querySelector('input'); if (keep) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } return; }
+    return; }   // Pass 430: the shared bar shows/hides its own clear button, so the form is no longer swapped
   spRefresh();
   if (keep) { const i = document.querySelector('[data-srch="' + k + '"]'); if (i) { i.value = v; i.focus({ preventScroll: true }); try { i.setSelectionRange(v.length, v.length); } catch (x) {} } }
 }
@@ -20946,7 +21021,7 @@ function alAskShow() {
   if (typeof OBQ !== 'undefined') OBQ.state = 'PUSH_OPTIN_ACTIVE';
   const el = document.createElement('div'); el.className = 'fs-hint al-ask';
   el.innerHTML = `<div class="fs-hint-scrim" data-alaskx></div><div class="fs-hint-card" role="dialog" aria-modal="true" aria-labelledby="alask-h"><h2 id="alask-h">Turn on arrival alerts?</h2>
-    <p>Get a notification for new messages, connection requests, events you’re going to and your checklist due dates. Change it any time in Profile.</p>
+    <p>For messages, requests, your events and due dates. Change it in Settings.</p>
     <div class="an-acts"><button type="button" class="an-later" data-alaskx>Not now</button><button type="button" class="fs-hint-ok an-go" data-alaskgo>Turn on</button></div></div>`;
   document.body.appendChild(el); el.querySelector('.an-go').focus();
   const close = () => { el.remove(); if (typeof OBQ !== 'undefined') OBQ.state = 'COMPLETED'; };
@@ -21839,12 +21914,11 @@ function schPicker() {
     
     <div class="sidx-cta"><button type="button" class="sidx-open" data-sidxopen>${spSvg('camera', 16)}Scan your Student ID</button><span class="sidx-ways"><i title="Photo of your card" aria-label="Photo of your card" role="img">${spSvg('id-card', 16)}</i><i title="Screenshot from your digital wallet" aria-label="Screenshot from your digital wallet" role="img">${spSvg('wallet', 16)}</i></span></div>
     <p class="sidx-or">or search for it</p>
-    <div class="sch-combo"><label class="sr" for="sch-q">Search participating schools</label>
-      <input id="sch-q" type="search" role="combobox" aria-expanded="false" aria-controls="sch-list" aria-autocomplete="list" autocomplete="off" enterkeyhint="search" placeholder="Search ${SCH.list.length} schools">
+    <div class="sch-combo">${cvSearchBar({ id: 'sch-q', label: 'Search participating schools', placeholder: 'Search ' + SCH.list.length + ' schools', noRole: true, attrs: 'role="combobox" aria-expanded="false" aria-controls="sch-list" aria-autocomplete="list"' })}
       <ul id="sch-list" class="sch-list" role="listbox" aria-label="Schools" hidden></ul></div>
     <p class="sch-foot">${SP.schChanging ? '<button type="button" class="sp-link" data-schcancel>Cancel</button>' : '<button type="button" class="sp-link" data-schscope="all">Skip for now · show all schools</button>'}</p></section>`;
 }
-const schNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9@. ]+/g, ' ');
+const schNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{M}\p{N}@. ]+/gu, ' ');
 function schMatches(q) {
   q = schNorm(q).trim(); if (!q) return SCH.list.slice(0, 8);
   const at = q.indexOf('@') >= 0 ? resolveSchoolFromEmail(q) : null; if (at) return [at];
@@ -23745,7 +23819,7 @@ function spJobsView3() {
   return `<div class="sp-view jb3" id="jb3">
     <header class="jb3-bar">
       <h1 class="jb3-title">Visa-friendly jobs <span class="mono"><span data-jb3count>${!L.length && jobsPending() ? '…' : L.length.toLocaleString('en-US')}</span> OPEN ROLES</span></h1>
-      <div class="ev3-find jb3-find" role="search"><label class="ev3-qs"><span class="sr">Search roles</span>${spSvg('search', 15)}<input id="jb3-q" type="search" value="${esc(JB3.q)}" placeholder="Search roles, companies" autocomplete="off"></label>
+      <div class="ev3-find jb3-find">${cvSearchBar({ id: 'jb3-q', cls: 'ev3-qs', label: 'Search roles', placeholder: 'Search roles, companies', value: JB3.q })}
         <button type="button" class="ev3-plus" data-empopen aria-label="Hiring? Post a role" title="Hiring an international student? Post a role">${spSvg(SPI.plus, 18)}</button></div>
 <div id="sl-slot" class="ev3-slslot"></div>
       <div class="ev3-chips jb3-chips" role="group" aria-label="View and filters"><span class="jb3-vw" role="tablist" aria-label="View">${[['swipe', 'Swipe'], ['discover', 'Browse'], ['mine', 'Applied'], ['saved', 'Saved']].map(v => `<button type="button" class="ev3-chip" role="tab" aria-selected="${JB3.view === v[0]}" data-jb3view="${v[0]}">${v[1]}${v[0] === 'mine' || v[0] === 'saved' ? ` <span class="mono" data-jb3vc="${v[0]}">${vc[v[0]]}</span>` : ''}</button>`).join('')}</span><span class="jb3-cdiv" aria-hidden="true"></span>
@@ -24402,7 +24476,7 @@ function spEventsView3() {
   return `<div class="sp-view jb3 ev3" id="ev3">
     <header class="jb3-bar">
       <h1 class="jb3-title">Events Near You <span class="mono"><span data-ev3count>${!L.length && eventsPending() ? '…' : L.length.toLocaleString('en-US')}</span> ${EV3.view === 'mine' ? 'REGISTERED' : 'UPCOMING'}</span></h1>
-      <div class="ev3-find" role="search"><label class="ev3-qs"><span class="sr">Search events</span>${spSvg('search', 15)}<input id="ev3-q" type="search" value="${esc(EV3.q)}" placeholder="Search events" autocomplete="off"></label>
+      <div class="ev3-find">${cvSearchBar({ id: 'ev3-q', cls: 'ev3-qs', label: 'Search events', placeholder: 'Search events', value: EV3.q })}
         <button type="button" class="ev3-ib" data-ev3mode="${EV3.lay === 'cal' && EV3.view === 'discover' ? 'feed' : 'cal'}" aria-pressed="${EV3.lay === 'cal' && EV3.view === 'discover'}" aria-label="Calendar view" title="Calendar view">${spSvg('calendar', 18)}</button>
         <button type="button" class="ev3-plus" data-spmpost="newev" aria-label="Start a hangout or post an event" title="Start a hangout or post an event">${spSvg(SPI.plus, 18)}</button>${ev3SyncChip()}</div><div id="sl-slot" class="ev3-slslot"></div>
       ${EV3.lay === 'cal' && EV3.view === 'discover' ? `<div class="jb3-fx ev3-calf">${sel('when', EV3_WHEN, 'Date')}${sel('fmt', EV3_FMT, 'Format')}${sel('cat', EV3_CAT, 'Category')}${sel('src', EV3_SRC, 'Source')}${sel('cul', EV3_CUL, 'Culture')}${sel('loc', EV3_LOC, 'Location')}
@@ -25000,7 +25074,7 @@ function dfdWhere() { try { if (SLOC) return slWhere(dfdMiles() + ' mi'); } catc
 function discView() {
   const pill = (attr, v, on, label) => `<button type="button" class="dfd-pill" ${attr}="${esc(v)}" aria-pressed="${on}">${label}</button>`;
   return `<div class="dfd" id="dfd"><div class="dfd-bar" role="search">
-      <div class="dfd-row1"><label class="dfd-q">${spSvg('search', 18)}<span class="sr">Search Discover</span><input id="dfd-q" type="search" placeholder="Search events, food, videos, listings…" value="${esc(DFD.q)}" autocomplete="off" enterkeyhint="search"></label>
+      <div class="dfd-row1">${cvSearchBar({ id: 'dfd-q', cls: 'dfd-q', label: 'Search Discover', placeholder: 'Search events, food, videos, listings…', value: DFD.q, noRole: true })}
         <div class="dfd-loc">${slLine(dfdWhere())}</div></div>${slSlot()}
       <div class="dfd-pills" role="group" aria-label="Show">${DFD_SRC.map(s => pill('data-dfdsrc', s[0], DFD.src === s[0], esc(s[1]))).join('')}</div>
       <div class="dfd-pills dfd-tags" role="group" aria-label="Tags">${DFD_TAGS.map(t => pill('data-dfdtag', t[0], DFD.tags.indexOf(t[0]) >= 0, '#' + esc(t[1]))).join('')}</div>
@@ -25798,7 +25872,7 @@ function fxCompose(kind, opener, pre) {
       <div class="fx-prev" aria-live="polite"></div>
       ${ev0 ? `<p class="fx-evtag">${spSvg('calendar', 14)}<span>At ${esc(String(ev0.title).slice(0, 60))}</span><button type="button" class="sp-link" data-fxevx aria-label="Remove the event">Remove</button></p>` : ''}
       <label class="sr" for="fx-body">Caption</label><textarea id="fx-body" class="fx-capin" maxlength="200" rows="2" placeholder="Write a caption…" autocomplete="off"></textarea><span class="fx-left num" aria-live="polite"></span>
-      <p class="fx-aihint">${spSvg('sparkles', 13)}<span>Caravan adds the place and topic tags for you. You can remove a tag after posting.</span></p>
+      <p class="fx-aihint">${spSvg('sparkles', 13)}<span>Caravan adds place and topic tags; you can remove them.</span></p>
       <p class="rsv-bad" role="alert" hidden></p>
       <div class="rsv-acts"><button type="button" class="rsv-cancel" data-rsvx>Cancel</button><button type="submit" class="fs-hint-ok fx-go">Post</button></div>
     </form>`, opener);

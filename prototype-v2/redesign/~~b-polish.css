@@ -1,0 +1,192 @@
+/* ~~b-polish (Dec 13, 2026, mobile craft pass, Agent 2: visual + native polish). CSS only, every rule in @layer cv-system
+   (sorts after ~system.css, so it wins inside the layer). Hairlines instead of blurred shadows and glows, one radius
+   scale, two emphasis weights (500/600), tabular numbers, 44px touch targets, tactile press. Rules scoped to
+   #ak.ak-jobs / #ak.ak-events (Pass 429/430) are left alone: generic selectors below skip those views where they
+   would set the same property. Never transform/filter/backdrop-filter on .sp-top or an ancestor of a fixed element:
+   the press effect uses the individual `scale` property on the pressed control only. */
+@layer cv-system {
+
+  /* ---------- 1. Shadows and glows → hairlines ---------- */
+  /* Cards and answer bubbles: they already carry a 1px border; drop the blurred drop shadow */
+  :is(li.ak-ai, article.ak-card, .pf-grp, section.pb, .sheet, .sj-card, .ak-ri.ak-ask, .enter-btn) {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;
+  }
+  /* Sheets, drawers and the side menu: a top/edge hairline instead of a 24-48px black shadow */
+  :is(aside.ak-drawer, #ak-side, section.evs, aside.sp-drw, .fs-hint-card) {
+    box-shadow: 0 0 0 1px var(--sys-line-2) !important;
+  }
+  /* Selected settings tab: was a blue 18px glow; the fill already marks it */
+  :is(.pf-tabs, .pft) [aria-selected="true"], .pf-tabs button[id^="pft-"] {
+    box-shadow: none !important;
+  }
+  /* Glass icons: the soft white drop-shadow halo (Pass 394) reads as a glow on navy */
+  svg.gi, svg.lucide.gi, .pb-chev, svg.ak-hamgi { filter: none !important; }
+  /* No text glows anywhere outside the passport artwork */
+  :where(body) *:not(:is(.pp, .pp-book, .pp-cover, .pass, [class*="pp-"]) *):not([class*="pp-"]) { text-shadow: none !important; }
+
+  /* Profile rows: the divider between rows was a near-white 1px line (#E5E7EB); hairline like every other list */
+  .pf-grp .pf-row::before { background: var(--sys-line-2) !important; }
+  .pf-grp .pf-row { border-bottom-color: var(--sys-line) !important; }
+  /* Passport page: "Earn your first stamp" prompt was a white card on navy (the passport book itself is untouched) */
+  .pp-next { background: var(--sys-s2) !important; border: 1px solid var(--sys-line-2) !important; border-radius: var(--sys-r-card) !important; }
+  .pp-next, .pp-next :not(a):not(button):not(svg):not(path) { color: var(--sys-ink) !important; -webkit-text-fill-color: var(--sys-ink) !important; }
+
+  /* Sell: For sale / Free / Swap segment — a light #CED4DA right border on the segment label drew a stray arc beside "Free" */
+  .mkf-mode .mkf-modeb > span { border-color: transparent !important; }
+
+  /* ---------- 2. Radius scale: 12 controls / 14 inputs / 18 cards / 24 sheets / 9999 pills ---------- */
+  :is(li.ak-ai, article.ak-card, .pf-grp, section.pb, .sheet, .ak-feed .ak-card, .sj-card, .ak-bar, .mh, .bellp-h, .cwp-head,
+      .fx-bigb, .mkf-photos, .mkf-f, .mkf-row, .mdw-picklist button, button.is-unread, .mdw button.mrow, #msgs.msgs) { border-radius: var(--sys-r-card) !important; }
+  html .ak-side :is(.ak-ri, .ak-ri.ak-ask), .sp-send { border-radius: var(--sys-r-ctl) !important; }   /* ~system had html.sp-ask .ak-ri at 10px */
+  :is(aside.ak-drawer, section.evs, aside.sp-drw, .fs-hint-card, #ak-side) { border-top-left-radius: var(--sys-r-sheet) !important; border-top-right-radius: var(--sys-r-sheet) !important; }
+  :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { border-radius: var(--sys-r-in) !important; }
+  /* fs-hint sheets on phones sit on the bottom edge: rounded top only */
+  @media (max-width: 760px) { .fs-hint-card { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; } }
+
+  /* ---------- 3. Typography ---------- */
+  /* Two emphasis weights: anything heavier than 600 (650/700/750/800/900) becomes 600. The passport artwork (pp-*),
+     the wordmark (.sp-word, .ak-brand) and SVG text keep their own weights. */
+  :is(h1, h2, h3, h4, b, strong, .an-go, .fs-hint-ok, .fx-go, .bn-b, .pf-name, .sp-cta, .sp-cta.big, .enter-btn, .evs-st, .evs h2, .evs h3,
+      .ak-drawer h2, .ak-drawer h3, .sp-drw h2, .sp-drw h3, .mkf span, .mkf b, .mkf label, .avatar, time.num, .ak-live time, .ak-ri b, .evs-st, .an-go, .fx-go, #ac-go,
+      .cwp-card h2, #bellp h2, .fx-h2, .sj-card h1, .ak-primary, .evs-b, .ak-insp):not(.sp-word, .sp-word *, .ak-brand *, [class*="pp-"], [class*="pp-"] *, .pass *) {
+    font-weight: 600 !important;
+  }
+  /* Side menu row labels were line-height 1 inside overflow:hidden, which cut the descenders (g, y, q) */
+  .ak-side .ak-ri > span:not(.ak-ri-ic) { line-height: 1.4 !important; }
+  /* ~system's section heading weight was 650 */
+  .ak h2, .sp-main h2.sec-h, .ak-sec > h2 { font-weight: 600 !important; }
+  /* Headings: tight tracking */
+  :is(h1, h2, h3, .pf-name, .fs-hint-card h2, .ak-sec > h2, .ak-bar .ak-crumb):not(.sp-word):not([class*="pp-"]) { letter-spacing: -.015em !important; }
+  /* Numbers line up: counts, dates, times, prices, badges */
+  :is(time, .ak-meta, .ak-why, .aklv-n, .mt, .mtime, .bn-r small, .ak-live, .ak-live b, .ak-stat, .ak-stat b, .mrow small, .mrow time,
+      .sp-badge, .badge, .g-dot, .ak-ri .n, .ak-ri .ak-badge, [class*="count"], [class*="badge"], [class*="price"], .evs-when, .evs dd, .ak-drawer dd,
+      .ak-spons, .ak-card .meta, .ak-card small, .pf-counts, .cm-count, .mkf input[type="number"]) {
+    font-variant-numeric: tabular-nums !important;
+  }
+
+  /* ---------- 4. Arrival alerts sheet ("Turn on arrival alerts?") ---------- */
+  .fs-hint.al-ask .fs-hint-card {
+    background: var(--sys-s1) !important; border: 1px solid var(--sys-line-2) !important; color: var(--sys-ink) !important;
+    padding: 20px 20px max(20px, calc(12px + env(safe-area-inset-bottom, 0px))) !important;
+  }
+  .fs-hint.al-ask .fs-hint-card p { color: var(--sys-ink-2) !important; -webkit-text-fill-color: var(--sys-ink-2) !important; }
+  .fs-hint.al-ask .an-acts { display: flex !important; gap: 8px !important; margin-top: 16px !important; }
+  .fs-hint.al-ask .an-later {
+    -webkit-appearance: none !important; appearance: none !important; flex: 0 0 auto !important;
+    min-height: 44px !important; padding: 0 20px !important; border-radius: var(--sys-r-pill) !important;
+    background: transparent !important; border: 1px solid var(--sys-line-3) !important;
+    color: var(--sys-ink) !important; -webkit-text-fill-color: var(--sys-ink) !important;
+    font: inherit !important; font-size: 15px !important; font-weight: 600 !important; cursor: pointer;
+  }
+  .fs-hint.al-ask .an-go { flex: 1 1 auto !important; min-height: 44px !important; width: auto !important; margin: 0 !important; font-size: 15px !important; }
+
+  /* ---------- 5. Notifications panel (phones: full screen) ---------- */
+  .bellp .bn-mark, #bellp .bn-mark {
+    color: var(--sys-link) !important; -webkit-text-fill-color: var(--sys-link) !important;
+    min-height: 44px !important; padding: 0 4px !important; display: inline-flex !important; align-items: center !important; font-size: 13px !important; font-weight: 500 !important;
+  }
+  .bellp .bn-b, #bellp .bn-b {
+    min-height: 44px !important; padding: 0 16px !important; border-radius: var(--sys-r-pill) !important;
+    background: var(--sys-s2) !important; border: 1px solid var(--sys-line-3) !important;
+    color: var(--sys-ink) !important; -webkit-text-fill-color: var(--sys-ink) !important; font-weight: 600 !important;
+  }
+  .bellp .bn-b.pri, #bellp .bn-b.pri { background: var(--sys-primary) !important; border-color: var(--sys-line-4) !important; }
+  .bellp .bn-x, #bellp .bn-x {
+    background: transparent !important; border: 1px solid var(--sys-line-2) !important;
+    color: var(--sys-ink-2) !important; -webkit-text-fill-color: var(--sys-ink-2) !important;
+  }
+  .bellp .bn-r :is(.bn-acts, .bn-a), #bellp .bn-r :is(.bn-acts, .bn-a) { gap: 8px !important; }
+  #bellp .bn-r { gap: 8px !important; }
+  #bellp .bn-r > .bn-x, #bellp .bn-acts { margin: 0 !important; }
+  /* Panel headers (Notifications, Connection requests) were near-black #000 slabs on the navy page */
+  #bellp .bellp-h, .cwp-card .cwp-head { background: var(--sys-s1) !important; border: 1px solid var(--sys-line) !important; box-shadow: none !important; }
+  #bellp .bellp-x { color: var(--sys-ink) !important; box-shadow: none !important; }
+
+  /* ---------- 6. Touch targets (44 × 44 on touch screens) ---------- */
+  @media (pointer: coarse), (max-width: 760px) {
+    /* Ask header: section pill × (Jobs/Events keep Pass 429/430 rules) */
+    #ak:not(.ak-jobs):not(.ak-events) :is(.ak-secx, .ak-qchip > button, [data-akrm]) { min-width: 44px !important; min-height: 44px !important; display: inline-grid !important; place-items: center !important; }
+    #ak:not(.ak-jobs):not(.ak-events) .ak-qchip { min-height: 44px !important; }
+    #ak:not(.ak-jobs):not(.ak-events) :is(.ak-qadd, .ak-trace > summary) { min-height: 44px !important; display: inline-flex !important; align-items: center !important; }
+    /* Side menu */
+    .ak-side .ak-brand { min-height: 44px !important; display: inline-flex !important; align-items: center !important; }
+    .ak-side .ak-ri { min-height: 44px !important; }
+    /* Messages list: search + Chats/People */
+    label.msearch { min-height: 44px !important; }
+    .seg.mtabs > button, .mdw .seg > button { min-height: 44px !important; }
+    /* Open thread: back, close, share, suggestion chips, language selects, composer tools */
+    .mpanel > .mh .ib, .mh .msg-x, .mh .nt-sh { min-width: 44px !important; min-height: 44px !important; }
+    .mc-sugg .chip, .mpanel .chip { min-height: 44px !important; }
+    label.wl, label.wl select { min-height: 44px !important; }
+    /* Composer tool buttons keep a 36px circle but get a 44px hit area (they sit 8px apart) */
+    #composer .btn.ghost, .mcomp .btn.ghost { position: relative !important; }
+    #composer .btn.ghost::after, .mcomp .btn.ghost::after { content: "" !important; position: absolute !important; inset: -4px !important; }
+    /* Settings: show/hide switches */
+    label.pb-sw { min-height: 44px !important; min-width: 44px !important; align-items: center !important; }
+    /* Post sheet close */
+    .fx-x { min-width: 44px !important; min-height: 44px !important; }
+    /* Sign-in / sign-up: back, show password, inline links get an invisible 44px band (no layout change) */
+    .sj-back { min-width: 44px !important; min-height: 44px !important; }
+    .sj-eye { min-width: 44px !important; min-height: 44px !important; }
+    /* Settings › Security "Show" (email reveal): text link with an invisible 44px band */
+    .sec-reveal { display: inline-block !important; padding-block: 13px !important; margin-block: -13px !important; padding-inline: 6px !important; }
+    .sj-card p a, .sj-card .sj-alt a, .sj-card .sj-foot a, .sj-card a.sj-link {
+      display: inline-block !important; padding-block: 13px !important; margin-block: -13px !important;
+    }
+  }
+
+  /* ---------- 7. Spacing between neighbouring targets (8px) ---------- */
+  :is(.ak-quick, .ak-qs .ak-opts, .ak-acts, .ak-opts, .mc-sugg) { gap: 8px !important; column-gap: 8px !important; }
+  #ak:not(.ak-jobs):not(.ak-events) :is(.ak-qbar, .ak-qchips, .ak-qrow) { gap: 8px !important; }
+  /* Messages composer: 8px between the 36px tools (each gets a 44px hit area below), the box and Send.
+     Overrides the 4px gap in ~~a-condense (.mpanel #composer) on purpose: hit areas must not overlap. */
+  .mpanel #composer, #composer { column-gap: 8px !important; gap: 8px !important; }
+  #composer textarea#cmp { min-height: 44px !important; }
+  /* Ask filter chips: the chip's × and "+ Add" sat 1–3px apart */
+  #ak:not(.ak-jobs):not(.ak-events) .ak-qb { gap: 8px 12px !important; }
+  /* Messages list: search row and the Chats/People switch sit 8px above the first conversation */
+  .mdw .cv-sb-in, input.cv-sb-in { min-height: 44px !important; }
+  .mdw .seg.mtabs { margin-bottom: 8px !important; }
+  /* Sign-in / sign-up: back button 8px from the wordmark; footer link 8px below the last social button */
+  .sj-card .sj-back { margin-right: 8px !important; }
+  .sj-card .sar-btn + * , .sj-card .sj-alt, .sj-card .sj-foot { margin-top: 8px !important; }
+
+  /* ---------- 8. Thumb zone: sheet primary actions stay on the bottom edge ---------- */
+  @media (max-width: 760px) {
+    /* Sell / listing sheet: Cancel + Post ride the bottom of the scrolling sheet, above the home indicator */
+    .sp-drw .sp-drw-acts {
+      position: sticky !important; bottom: 0 !important; z-index: 2 !important;
+      background: rgb(12,17,30) !important; border-top: 1px solid var(--sys-line) !important; border-radius: 0 !important;
+      margin-inline: -4px !important; padding: 12px 4px max(12px, env(safe-area-inset-bottom, 0px)) !important; gap: 8px !important;
+    }
+    .sp-drw .sp-drw-acts > * { min-height: 44px !important; }
+    .sp-drw .sp-drw-b:has(.sp-drw-acts) { padding-bottom: 0 !important; }   /* the sheet's own bottom padding left a strip of form showing under the sticky bar */
+    /* Result Details drawer: its action row stays reachable when the record is long */
+    aside.ak-drawer .ak-dacts {
+      position: sticky !important; bottom: 0 !important; z-index: 2 !important;
+      background: rgb(12,17,30) !important; border-top: 1px solid var(--sys-line) !important;
+      padding: 12px 0 max(12px, env(safe-area-inset-bottom, 0px)) !important; gap: 8px !important;
+    }
+    /* Post sheet: Cancel + Post clear the home indicator */
+    .fx-sheet .fs-hint-card { padding-bottom: max(20px, calc(12px + env(safe-area-inset-bottom, 0px))) !important; }
+  }
+
+  /* ---------- 9. Tactile press ---------- */
+  :is(button, [role="button"], a.ak-ri, a.af-opt, .af-opt, .ak-qc, .chip, .seg > button, .mrow, .bn-r, .cwp-row, label.mkf-modeb,
+      summary, .ak-card[data-akinsp], .ak-card[data-akopen], .aklv-r, .aklv-p, .wa-f, .sp-cta, .sp-sec, a.sp-sec, .enter-btn, [data-pfdest]):not(:disabled):not([aria-disabled="true"]) {
+    transition: scale 150ms ease-out, transform 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out !important;
+  }
+  :is(button, [role="button"], a.ak-ri, a.af-opt, .af-opt, .ak-qc, .chip, .seg > button, .mrow, .bn-r, .cwp-row, label.mkf-modeb,
+      summary, .aklv-r, .aklv-p, .wa-f, .sp-cta, .sp-sec, a.sp-sec, .enter-btn, [data-pfdest]):not(:disabled):not([aria-disabled="true"]):not(.sp-top):active {
+    scale: .98 !important;
+  }
+  /* Neutral controls darken one navy step while pressed; primary ones move to the active navy */
+  :is(.af-opt, .ak-qc, .chip, .seg > button:not([aria-selected="true"]):not(.on), .mrow, .ak-ri, .bn-b:not(.pri), .wa-f, .sp-sec, .aklv-p, .aklv-r, label.mkf-modeb):active {
+    background-color: var(--sys-hover) !important;
+  }
+  :is(.enter-btn, .sp-cta, .an-go, .fs-hint-ok, .bn-b.pri, .ak-primary):not(:disabled):active { background-color: var(--sys-active) !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(button, [role="button"], a, label, summary, .mrow, .bn-r, .ak-card, .aklv-r):active { scale: none !important; }
+  }
+}

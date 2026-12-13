@@ -1076,6 +1076,36 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - src.html: akKeyboard IIFE sets --kb from visualViewport (resize + scroll) so the composer sits above the on-screen keyboard.
 - Test: ~/t/t428.py (375x667, 393x852, 412x915, 1440x900; start, typing, answered, scrolled bottom): 0 findings.
 
+### Pass 429 (Dec 13, 2026): Jobs view tightened, 44px targets
+- Scope: #ak.ak-jobs only. src.html spAskView adds the ak-jobs class when AK.sec is jobs or the only domain is jobs. akSecSet puts the Jobs intro on two lines (akShort's 9-word cap was cutting it to "type what…").
+- ~system.css: card actions (Apply, Details, Ask about this) share one row; card padding 14/16, grid gap 10px, section margin 12px; .wa-bar is one horizontally scrolling row with a clear aria-pressed state; .ak-feed padding-bottom max(16px, safe area).
+- Composer on Jobs is a grid: /jobs pill beside the quick filters on row 1, the input full width with send on row 2 (input was 159px on a 393px phone).
+- 44px on .ak-more, .ak-secx, .ak-qchip x, .ak-qadd, .ak-trace summary, card buttons; .ak-more disabled is opacity .5.
+- Overrode: 99z…-polish-sweep (.ak-more 36px), 99z…-ask-obsidian (.ak-secx 32px), 99z…-navy-glass-results (card column layout).
+- Test: ~/t/t429.py (375x667, 393x852, 412x915, 1440x900; start, live typing, Esc clears, results, filter toggle, bottom, Show more, details): 0 findings. t428 and caudit a/b still 0.
+
+### Pass 430 (Dec 13, 2026): Events view tightened, 44px targets
+- Scope: #ak.ak-events only. src.html spAskView adds ak-events when AK.sec is events or the only domain is events; akSecSet's two-line intro now covers events too.
+- ~system.css: the Pass 429 Jobs block repeated as #ak.ak-events rules (one-row card actions, one-row scrolling filter bar with aria-pressed state, /events pill beside quick filters, full-width input, 44px on .ak-more/.ak-secx/chip x/.ak-qadd/summary, max(16px, safe area) feed padding).
+- Event detail sheet (Pass 422 .evs-*): Open in Maps 44px, sheet buttons 44px, disabled .5; at <=420px the footer is Join full width over Share + Message host (the 3-up row cut "Message host"); body and footer get safe-area padding.
+- Test: ~/t/t430.py (375x667, 393x852, 412x915, 1440x900): 0 findings. t428, t429, caudit a/b still 0. t429/t430 now skip overlaps between the sticky composer and content scrolling under it.
+
+### Pass 431 (Dec 13, 2026): Food / restaurants view tightened, 44px targets
+- Scope: #ak.ak-food only. src.html spAskView adds ak-food when AK.sec is food or the only domain is food. akInspHtml's food branch now shows the address and the same Google Maps (FDX.live uri or a maps search) and Menu (data-fdxmenu) actions as the card; before, the drawer had only "Ask about this".
+- ~system.css: the Jobs/Events compaction repeated as #ak.ak-food rules, plus .ak-fsum margin 8px, drawer .ak-dbtn 44px, and on phones the drawer is a bottom sheet sized to its content (max 88dvh, safe-area padding) instead of a mostly empty full-height panel.
+- Note: another session's ~~a-condense.css (Ask rules scoped #ak:not(.ak-jobs):not(.ak-events)) also applies to Food; no conflicts found.
+- Test: ~/t/t431.py (375x667, 393x852, 412x915, 1440x900): 0 findings. t428, t429, t430, caudit a still 0.
+
+### Pass 432 (Dec 13, 2026): Ask Caravan AI audit (caravan-next FocusStage + live port)
+- caravan-next: FocusStage (composer 48px, 16px input on phones, clear-draft ×, primary Send icon button with disabled + aria-disabled, idle suggestions, skeleton + aria-busy while loading, error alert with Retry, long text wraps, docks above bottom nav --cv-dock and keyboard --kb), CategoryPills (48px, tabs linked to panel, Home/End/arrows move focus, fixed arrow keys when nothing selected), FocusResults (FocusSkeleton, tabpanel id, min-w-0 truncation), useActiveEntry (error + retry), new lib/useKeyboardInset.ts, ask/page.tsx (full-bleed navy, title, suggestions). Tests 13/13, tsc 0.
+- prototype-v2 (live): #ak-live tabs get ids, aria-controls, roving tabindex, arrow/Home/End keys, aria-busy during the debounce; ~system.css: composer input, send and quick chips 48px, live pills 48px, rows 56px, focus-visible ring, :active press (reduced-motion safe), long queries wrap. Test ~/t/t432.py at 320/375/393/412/1440: 0; t428–t431 still 0.
+
+### Pass 433 (Dec 13, 2026): phone sidebar drawer reaches the bottom; stale keyboard offset fixed
+- Cause: akKeyboard (Pass 428) set --kb = innerHeight - visualViewport.height - offsetTop on every viewport change. On phones that value can stay at keyboard height after the keyboard closes (or be non-zero from pinch zoom), and .sp is calc(100dvh - var(--kb)), so the Ask page stopped 2–3 inches above the browser's bottom bar.
+- src.html akKeyboard: --kb only while a text field has focus and only when >= 80px; re-measured on focusin/focusout/orientationchange.
+- ~system.css (phones <768px only): #ak-side top 0, height/max-height 100dvh (100vh fallback), width min(280px, 86vw) capped at 100vw - 48px, overflow-x hidden, overflow-y auto, overscroll contain, padding-bottom max(16px, safe area). Desktop untouched.
+- Test ~/t/t433.py (320x568, 375x667, 393x852, 412x915, 1440x900): 0; t428/t429/t431/t432 still 0.
+
 ## UI Standards.
 
 ## UI Standards

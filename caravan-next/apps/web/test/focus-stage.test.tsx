@@ -51,8 +51,41 @@ describe('FocusStage', () => {
     expect(aborted).toContain('indi');
     await act(async () => { vi.advanceTimersByTime(600); }); expect(screen.getAllByRole('tab')[0]!.textContent).toMatch(/Restaurants/);
   });
-  it('touch targets are at least 44px (min-h-11) on pills, results, input and buttons', async () => {
+  it('touch targets are at least 48px (min-h-12 / h-12 / min-h-14) on pills, results, input and buttons', async () => {
     const { container } = render(<FocusStage sources={S} />); type(screen.getByRole('textbox'), 'indian'); await act(async () => { vi.advanceTimersByTime(200); });
-    container.querySelectorAll('button,input').forEach(el => expect(el.className).toMatch(/min-h-(11|14)/));
+    container.querySelectorAll('button,input').forEach(el => expect(el.className).toMatch(/(min-h-(12|14)|\bh-12)\b/));
+  });
+  it('input is 16px on phones so iOS does not zoom', () => {
+    render(<FocusStage sources={S} />); expect(screen.getByRole('textbox').className).toMatch(/\btext-base\b/);
+  });
+  it('send is disabled (and aria-disabled) until there is text; clear-draft button empties the box', () => {
+    render(<FocusStage sources={S} />); const send = screen.getByRole('button', { name: 'Send' }) as HTMLButtonElement;
+    expect(send.disabled).toBe(true); expect(send.getAttribute('aria-disabled')).toBe('true');
+    const box = screen.getByRole('textbox') as HTMLInputElement; type(box, 'indian'); expect(send.disabled).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear what you typed' })); expect(box.value).toBe('');
+  });
+  it('idle state offers suggestions that fill the box', () => {
+    render(<FocusStage sources={S} suggestions={['Indian food near campus']} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Indian food near campus' }));
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('Indian food near campus');
+  });
+  it('a failed load shows an alert with Retry and falls back to local sources', async () => {
+    let n = 0; const load = () => { n++; return Promise.reject(new Error('offline')); };
+    render(<FocusStage sources={S} load={load} />); type(screen.getByRole('textbox'), 'indian');
+    await act(async () => { vi.advanceTimersByTime(200); });
+    expect(screen.getByRole('alert').textContent).toMatch(/Couldn’t reach live results/);
+    expect(screen.getAllByRole('tab')[0]!.textContent).toMatch(/Restaurants/);
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' })); await act(async () => { vi.advanceTimersByTime(200); });
+    expect(n).toBe(2);
+  });
+  it('long unbroken text never forces horizontal overflow classes off', async () => {
+    render(<FocusStage sources={S} renderEntry={() => null} />); const box = screen.getByRole('textbox');
+    type(box, 'x'.repeat(200)); fireEvent.keyDown(box, { key: 'Enter' });
+    expect(screen.getByRole('heading').className).toMatch(/overflow-wrap:anywhere/);
+  });
+  it('tabs control the results panel', async () => {
+    render(<FocusStage sources={S} />); type(screen.getByRole('textbox'), 'indian'); await act(async () => { vi.advanceTimersByTime(200); });
+    const t = screen.getAllByRole('tab')[0]!, panel = screen.getByRole('tabpanel');
+    expect(t.getAttribute('aria-controls')).toBe(panel.id); expect(panel.getAttribute('aria-labelledby')).toBe(t.id);
   });
 });

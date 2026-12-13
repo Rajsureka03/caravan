@@ -1,0 +1,156 @@
+/* Mobile condense pass (Dec 13, 2026, Agent 1: information architecture).
+   Phones only (≤760px). Removes repeated headings, stacks of paddings, and option rows that wrap onto 2–3 lines;
+   secondary choices become one-line sideways scrollers. Spacing on the 4/8px grid. No colours, radii, shadows or
+   press states here (that is ~~b-polish.css). Rules for #ak.ak-jobs / #ak.ak-events belong to ~system.css and are
+   left alone: every Ask rule below is scoped to #ak:not(.ak-jobs):not(.ak-events). */
+@layer cv-system {
+@media (max-width: 760px) {
+
+  /* ---------- Shared: one-line sideways scroller ----------
+     Question options only scroll sideways once results are on screen; on the empty start screen they wrap so every
+     section choice is visible. */
+  #ak:not(.ak-jobs):not(.ak-events) > .ak-acts,
+  #ak:not(.ak-jobs):not(.ak-events):has(.ak-feed .ak-sec) .ak-qs .ak-opts,
+  #ak:not(.ak-jobs):not(.ak-events) .wa-bar,
+  .sp-drw .mkf-src {
+    flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important;
+    overscroll-behavior-x: contain !important; scrollbar-width: none !important; gap: 8px !important;
+    max-width: 100% !important; padding-bottom: 2px !important;
+  }
+  #ak:not(.ak-jobs):not(.ak-events) > .ak-acts::-webkit-scrollbar,
+  #ak:not(.ak-jobs):not(.ak-events):has(.ak-feed .ak-sec) .ak-qs .ak-opts::-webkit-scrollbar,
+  #ak:not(.ak-jobs):not(.ak-events) .wa-bar::-webkit-scrollbar,
+  .sp-drw .mkf-src::-webkit-scrollbar { display: none !important; }
+  #ak:not(.ak-jobs):not(.ak-events) > .ak-acts > *,
+  #ak:not(.ak-jobs):not(.ak-events):has(.ak-feed .ak-sec) .ak-qs .ak-opts > *,
+  #ak:not(.ak-jobs):not(.ak-events) .wa-bar > *,
+  .sp-drw .mkf-src > * { flex: 0 0 auto !important; white-space: nowrap !important; }
+
+  /* ---------- Ask (start, Market, Food, People, Feed, everything) ---------- */
+  #ak:not(.ak-jobs):not(.ak-events):not(:has(.ak-feed .ak-sec)) .ak-qs .ak-opts { flex-wrap: wrap !important; overflow-x: visible !important; }
+  #ak:not(.ak-jobs):not(.ak-events):has(.ak-feed .ak-sec) .ak-qs .ak-opts, .sp-drw .mkf-src { display: flex !important; }
+  #ak:not(.ak-jobs):not(.ak-events) > .ak-acts { margin: 8px 0 !important; }
+  #ak:not(.ak-jobs):not(.ak-events) > .ak-qs { margin: 0 0 8px !important; }
+  #ak:not(.ak-jobs):not(.ak-events) .ak-q + .ak-q { margin-top: 8px !important; }
+  #ak:not(.ak-jobs):not(.ak-events) .ak-q > p { margin: 0 0 4px !important; }
+  #ak:not(.ak-jobs):not(.ak-events) .ak-opts { padding: 0 !important; }
+  /* One section on screen: its h2 repeats the breadcrumb ("Ask Caravan AI / Food"); kept for screen readers */
+  #ak:not(.ak-jobs):not(.ak-events):has(.ak-crumb > b) .ak-feed:not(:has(> .ak-sec:not(.ak-conn) ~ .ak-sec:not(.ak-conn))) > .ak-sec:not(.ak-conn) > h2 {
+    position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important;
+    overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; border: 0 !important;
+  }
+  #ak:not(.ak-jobs):not(.ak-events) .ak-feed > .ak-fsum { margin: 0 0 8px !important; }
+  #ak:not(.ak-jobs):not(.ak-events) .ak-sec { margin-top: 12px !important; }
+  #ak:not(.ak-jobs):not(.ak-events) .ak-sec > h2 { margin-bottom: 8px !important; }
+  #ak:not(.ak-jobs):not(.ak-events) .ak-grid { gap: 8px !important; }
+  /* Result cards: details one line, the two action groups share a row when they fit */
+  #ak:not(.ak-jobs):not(.ak-events) .ak-sec article.ak-card {
+    display: flex !important; flex-flow: row wrap !important; align-items: center !important;
+    column-gap: 8px !important; row-gap: 4px !important; padding: 12px 16px !important;
+  }
+  #ak:not(.ak-jobs):not(.ak-events) .ak-sec article.ak-card > * { flex: 1 1 100% !important; min-width: 0 !important; }
+  #ak:not(.ak-jobs):not(.ak-events) .ak-sec article.ak-card > h3 { margin: 0 !important; }
+  #ak:not(.ak-jobs):not(.ak-events) .ak-sec article.ak-card > .ak-meta {
+    margin: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+  }
+  #ak:not(.ak-jobs):not(.ak-events) .ak-sec article.ak-card > .ak-why { margin: 0 !important; }
+  #ak:not(.ak-jobs):not(.ak-events) .ak-sec article.ak-card > :is(.ak-act, .ak-iacts) {
+    flex: 0 1 auto !important; width: auto !important; margin: 4px 0 0 !important; padding: 0 !important;
+    display: flex !important; flex-wrap: wrap !important; gap: 8px !important;
+  }
+  #ak:not(.ak-jobs):not(.ak-events) .ak-sec article.ak-card :is(.ak-act, .ak-iacts) > * { margin: 0 !important; }
+  #ak:not(.ak-jobs):not(.ak-events) .ak-more { margin-top: 8px !important; }
+
+  /* ---------- Profile, Passport, Settings (.sp-view.sp-prof) ----------
+     Four bottom paddings were stacked (main 96 + #sp-view 76 + .sp-view 96 + .sp-scroll 98 = 366px), so the scroller
+     stopped at y≈576 on a 844px screen with ~190px of empty canvas above the Ask bar. #main keeps its 96px for the bar. */
+  html:has(.sp-view.sp-prof) #sp-view { padding-bottom: 0 !important; }
+  .sp-view.sp-prof { padding-bottom: 0 !important; height: 100% !important; }
+  .sp-view.sp-prof > .sp-scroll { padding-bottom: 16px !important; }
+  .pf-pagebar { padding-top: 4px !important; padding-bottom: 4px !important; margin-bottom: 8px !important; }
+  /* Hero: one row (photo · name · line) instead of a 240px centred block */
+  .prof .pf-hero {
+    flex-direction: row !important; flex-wrap: nowrap !important; justify-content: flex-start !important; align-items: center !important;
+    gap: 12px !important; text-align: left !important; padding: 8px 4px 16px !important; margin: 0 !important;
+  }
+  .prof .pf-hero .pf-av { flex: 0 0 64px !important; width: 64px !important; height: 64px !important; min-width: 64px !important; margin: 0 !important; }
+  .prof .pf-hero .pf-av .avatar { width: 100% !important; height: 100% !important; }
+  .prof .pf-hero .pf-av-edit { transform: scale(.8) !important; transform-origin: 100% 100% !important; }
+  .prof .pf-hero .pf-id { flex: 1 1 auto !important; text-align: left !important; min-width: 0 !important; align-items: flex-start !important; }
+  .prof .pf-hero .pf-name { margin: 0 !important; text-align: left !important; }
+  .prof .pf-hero .pf-sub { margin: 4px 0 0 !important; text-align: left !important; }
+  .prof .pf-hero :is(.pf-badges, .pf-counts) { justify-content: flex-start !important; margin-top: 8px !important; }
+  /* Language row: the select is labelled; its long description stays for screen readers only */
+  #pf-lang-n {
+    position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important;
+    overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; border: 0 !important;
+  }
+  /* Settings rows (.pb): ~119px tall with 26px gaps → ~64px with 8px gaps; summary on one line */
+  .prof .pf-panel { gap: 8px !important; }
+  .prof .pb { padding: 4px 12px !important; margin-bottom: 0 !important; }
+  .prof .pb .pb-h { min-height: 56px !important; padding-right: 4px !important; }
+  .prof .pb .pb-t { padding: 8px 0 8px 4px !important; flex: 1 1 auto !important; min-width: 0 !important; overflow: hidden !important; }
+  .prof .pb .pb-s { display: block !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  .prof .pb.open .pb-b { padding-top: 4px !important; padding-bottom: 8px !important; }
+  .prof .pf-tabs { margin-bottom: 12px !important; }
+  /* Passport design: "Share" label repeats the buttons below it */
+  .pp-design .ppd-lead { margin: 0 0 8px !important; }
+
+  /* ---------- Messages ---------- */
+  .sp-inbox .sp-inbox-h { padding-top: 4px !important; padding-bottom: 4px !important; margin-bottom: 8px !important; }
+  /* "Pick a conversation" restates the page title "Messages"; kept for screen readers */
+  .sp-inbox .mdw-pick .mdw-pick-h {
+    position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important;
+    overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; border: 0 !important;
+  }
+  .sp-inbox .mdw-pick-tools { margin-top: 0 !important; gap: 8px !important; }
+  /* Open thread: the page header (Messages · New message · ×) gives way to the thread's own header */
+  .sp-inbox:has(.mpanel:not(.mdw-pick)) > .sp-inbox-h { display: none !important; }
+  .mpanel:not(.mdw-pick) > .mh { flex-wrap: nowrap !important; gap: 4px !important; padding: 8px !important; min-height: 0 !important; }
+  .mpanel:not(.mdw-pick) > .mh > .pav { display: none !important; }          /* initials disc beside the name: decorative */
+  .mpanel:not(.mdw-pick) > .mh > .msg-x { display: none !important; }        /* back arrow does the same on phones */
+  .mpanel:not(.mdw-pick) > .mh > div:not([class]) { flex: 1 1 auto !important; min-width: 0 !important; padding-left: 4px !important; }
+  .mpanel:not(.mdw-pick) > .mh > div:not([class]) > :is(b, span:not(.msgi-badges)) {
+    display: block !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+  }
+  .mpanel:not(.mdw-pick) > .mh > div:not([class]) > b { font-size: 17px !important; line-height: 1.3 !important; }
+  .mpanel:not(.mdw-pick) > .mh .nt-sh > span {
+    position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important;
+  }
+  /* Write in / Read in: one row instead of two */
+  .mpanel .wlbar:not([hidden]) { flex-wrap: nowrap !important; gap: 8px !important; padding: 4px 8px !important; }
+  .mpanel .wlbar .wl { flex: 1 1 0 !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 4px !important; }
+  .mpanel .wlbar .wl select { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+  /* Composer: the arrow key alone labels Send (aria-label "Send"), giving the text box the width */
+  .mpanel #composer { flex-wrap: nowrap !important; gap: 4px !important; }
+  .mpanel #composer .enter-btn .enter-l { display: none !important; }
+  .mpanel #composer .enter-btn { flex: 0 0 auto !important; width: auto !important; min-width: 44px !important; padding: 0 12px !important; }
+  .mpanel #composer textarea { flex: 1 1 auto !important; min-width: 0 !important; }
+  /* Open thread fills the screen: the Ask bar is hidden here, so its 172px of reserved bottom space was empty */
+  html:has(.sp-inbox .mpanel:not(.mdw-pick)) #main { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important; }
+  html:has(.sp-inbox .mpanel:not(.mdw-pick)) #sp-view, .sp-inbox:has(.mpanel:not(.mdw-pick)) { padding-bottom: 0 !important; }
+  .sp-inbox:has(.mpanel:not(.mdw-pick)) :is(#mdw.mdw-solo, .mdw-thread, .mpanel) { min-height: calc(100dvh - 90px - env(safe-area-inset-bottom, 0px)) !important; }
+
+  /* ---------- Sheets: Sell, Post ---------- */
+  .sp-drw:has(#mk-form) .sp-kicker { display: none !important; }            /* "New listing" over "Sell something" */
+  .sp-drw #mk-form { gap: 8px !important; }
+  .sp-drw #mk-form > :is(.mkf-photos, .mkf-f, .mkf-row, .mkf-mode, .mkf-chk) { margin: 0 0 8px !important; }
+  .sp-drw #mk-form .mkf-f, .sp-drw #mk-form .mkf-photos { padding: 12px !important; }
+  .sp-drw #mk-form .mkf-row { gap: 8px !important; padding: 12px !important; }   /* Category over Condition: side by side truncated the choices */
+  .sp-drw #mk-form .mkf-row > .mkf-f { padding: 0 !important; margin: 0 !important; }
+  .sp-drw #mk-form .mkf-hint { margin: 8px 0 0 !important; }
+  .sp-drw #mk-form .sp-drw-acts { margin-top: 8px !important; }
+
+  /* ---------- Connection requests: the signed-out notice sat on a white box with white text (invisible) ---------- */
+  .cwp-card .cw-empty { background: transparent !important; border: 1px solid var(--sys-line-2) !important; padding: 16px !important; margin: 8px 0 !important; }
+  .cwp-card .cw-empty b { color: var(--sys-ink) !important; -webkit-text-fill-color: var(--sys-ink) !important; }
+  .cwp-card .cw-empty p { color: var(--sys-ink-2) !important; -webkit-text-fill-color: var(--sys-ink-2) !important; margin: 4px 0 0 !important; }
+
+  /* ---------- Signed out: sign-up / log-in card had 4px side padding (text touched the edge) ---------- */
+  .sj.sj-auth { padding: 16px 12px !important; }
+  .sj.sj-auth .sj-card { padding: 16px !important; }
+  .sj.sj-auth .sj-top { margin-bottom: 8px !important; }
+  .sj.sj-auth .sj-sub { margin: 4px 0 16px !important; }
+  .sj.sj-auth .sj-f { margin-bottom: 12px !important; }
+}
+}
