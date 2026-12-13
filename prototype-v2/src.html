@@ -16289,6 +16289,7 @@ function akSend(raw) {
   if (SP.tab === 'ask') spRefresh();
   let t = ' ' + text.toLowerCase() + ' ';
   if (/\b(start over|reset|clear everything|new search)\b/.test(t)) { AK.pack = null; Object.assign(AK, { sec: null, fdxPlace: null, feedQ: null, doms: null, city: null, F: { events: [], jobs: [], market: [], food: [], community: [], people: [], feed: [] }, done: {}, force: false, pend: null, nq: 0, cid: null, title: null, qs: [] }); AK.turns = [{ role: 'user', text }]; akReply('Cleared. What are you looking for?', true); return; }
+  if (AK.sec === 'ask') { akResearch(text); return; }   // Pass 407: /ask, /askcaravan, /caravan
   if (/\b(pack|packing|what (?:should i|to|do i) bring|luggage|suitcase)\b/.test(t)) { AK.pack = akPack(t); akReply(`Packing list for a ${AK.pack.season} arrival.
 General guidance; check your school’s list.
 Tap “Make it a checklist” to save.`); return; }   // Pass 375
@@ -16580,6 +16581,36 @@ document.addEventListener('click', e => {   // tap to play: the iframe replaces 
   f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'; f.referrerPolicy = 'strict-origin-when-cross-origin';
   box.replaceChildren(f); box.classList.add('on'); f.focus({ preventScroll: true });
 }, true);
+// ===== /ask, /askcaravan, /caravan: open-ended questions, .edu sources first (Pass 407, Dec 13, 2026, Raj) =====
+// Picking any of the three locks Ask into research mode (AK.sec = 'ask'): every message goes to /api/ask-research instead
+// of the section search. Answers come back as a one-line lead + 3–6 bullets, each with its source in parentheses: the
+// university's name (IPEDS list) for a .edu link, otherwise the short URL; "(no verified source)" when the server could
+// not match the link to a real search result. Another /section, the pill's ×, or New chat leaves the mode.
+const AK_ASKS = ['ask', 'askcaravan', 'caravan'];
+const akrHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+function akrLabel(u) {   // (University name) for .edu, else a short URL
+  const h = akrHost(u); if (!h) return '';
+  if (/\.edu$/.test(h)) { const base = h.split('.').slice(-2).join('.'); const sc = (typeof SCHOOLS !== 'undefined' ? SCHOOLS : []).find(s => s.web && advDomain(s.web) === base); if (sc) return sc.n; }
+  let p = ''; try { p = new URL(u).pathname.replace(/\/+$/, ''); } catch (e) {} return h + (p.length > 1 ? (p.length > 28 ? p.slice(0, 26) + '…' : p) : '');
+}
+function akrHtml(r) {
+  const li = b => `<li><span class="akr-t">${esc(b.t)}</span> <span class="akr-src">(${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener"${b.edu ? ' class="edu"' : ''}>${esc(akrLabel(b.url))}</a>` : 'no verified source'})</span></li>`;
+  return `<div class="akr">${r.lead ? `<p class="akr-lead">${esc(r.lead)}</p>` : ''}<ul class="akr-l">${(r.bullets || []).map(li).join('')}</ul>${r.note ? `<p class="akr-note">${esc(r.note)}</p>` : ''}</div>`;
+}
+async function akResearch(text) {
+  if (!SRV() || !askSignedIn()) { akReply(SRV() ? 'Sign in to ask Caravan anything.' : 'Open questions work on the live site.', false, []); return; }
+  const tok = AK.tok = (AK.tok || 0) + 1; AK.busy = true; AK.busyAt = Date.now(); AK.slow = false; AK.lastQ = { text, research: true }; if (SP.tab === 'ask') spRefresh();
+  clearTimeout(AK.slowT); AK.slowT = setTimeout(() => { if (AK.busy && AK.tok === tok) { AK.slow = true; if (SP.tab === 'ask') spRefresh(); } }, 8000);
+  const prev = AK.turns.slice(0, -1), history = []; for (let i = 0; i < prev.length - 1; i++) if (prev[i].role === 'user' && prev[i + 1].role === 'ai' && prev[i + 1].research) history.push({ q: prev[i].text, a: [prev[i + 1].research.lead].concat(prev[i + 1].research.bullets.map(b => b.t)).join(' ') });
+  let j = null, st = 0;
+  try { const r = await fetch('/api/ask-research', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: text, lang: typeof appLang === 'function' ? appLang() : 'en', history: history.slice(-2) }) }); st = r.status; j = await r.json().catch(() => null); } catch (e) { j = null; }
+  if (AK.tok !== tok) return; AK.busy = false; AK.slow = false; clearTimeout(AK.slowT);
+  if (j && j.bullets && j.bullets.length) {
+    akReply(j.lead || j.bullets[0].t, true); const T = AK.turns[AK.turns.length - 1]; T.research = { lead: j.lead || '', bullets: j.bullets, note: j.note || '' }; T.text = j.lead || j.bullets[0].t;
+    if (SP.tab === 'ask') spRefresh(); setTimeout(akSaveChat, 0); return; }
+  akReply(st === 401 ? 'Sign in to ask Caravan anything.' : st === 429 ? 'Lots of questions right now. Try again in a minute.' : 'Couldn’t find a sourced answer right now.', false, []);
+  AK.turns[AK.turns.length - 1].retry = 1; if (SP.tab === 'ask') spRefresh();
+}
 function akFoodPool() { const key = AK.city || (spcCity() || {}).key; const cur = key ? spcList(key) : []; const own = !AK.city || AK.city === (spcCity() || {}).key; let near = []; if (own) { try { near = spSpots(); } catch (x) {} } return { cur, near, key }; }
 const AK_ORG = /\b(association|society|club|council|alliance|network|union|community|collective|circle|federation|organi[sz]ation|chapter|hillel|msa|isa|csa|ksa|vsa|asa|sa|students|desi|committee|team)\b/i;
 const AK_NOTORG = /^(eventbrite|meetup|localist|luma|campusgroups|university|.*\buniversity$|.*\bcollege$|.*\blibrary$|.*\bmuseum$)/i;
@@ -16933,7 +16964,10 @@ const AK_SEC = {
   jobs: ['Jobs', ['Internships only', 'With H-1B sponsorship', 'Open to OPT / CPT', 'Remote only'], 'Role, city, work mode or visa…'],
   market: ['Market', ['Furniture', 'Textbooks', 'Under $50', 'Local pickup'], 'Item, price, condition or pickup…'],
   food: ['Food', ['Vegetarian', 'Open now', 'Indian', 'Biryani'], 'Cuisine, dish, diet, city or ZIP…'],
-  people: ['People', ['From my country', 'At my school', 'In my city', 'Shared interests'], 'Interests, background or place…']
+  people: ['People', ['From my country', 'At my school', 'In my city', 'Shared interests'], 'Interests, background or place…'],
+  ask: ['Ask anything', ['How does CPT work?', 'Cost of living for students in Boston', 'How do I open a US bank account?', 'What is a credit score?'], 'Ask anything; .edu sources first…'],   // Pass 407
+  askcaravan: ['Ask anything', [], 'Ask anything; .edu sources first…'],
+  caravan: ['Ask anything', [], 'Ask anything; .edu sources first…']
 };
 const AKS = { act: 0, list: [] };
 function akSlashPaint() {
@@ -16950,6 +16984,8 @@ function akSecSet(d, rest) {
   if (!AK_SEC[d]) return; AKS.list = [];
   const sl = document.getElementById('ak-slash'); if (sl) sl.remove();
   const i = document.getElementById('ak-in'); if (i) i.value = '';
+  if (AK_ASKS.indexOf(d) >= 0) { AK.sec = 'ask'; AK.doms = null; AK.pend = null; AK.qs = []; AK.focus = null; AK.res = null; AK.hide = true;   // Pass 407: open questions
+    if (rest) { akSend(rest); return; } akReply('Ask anything. Answers cite .edu sources first.', true); if (SP.tab === 'ask') spRefresh(); setTimeout(() => { const x = document.getElementById('ak-in'); if (x) x.focus({ preventScroll: true }); }, 30); return; }
   const fresh = AK.sec !== d; AK.sec = d; AK.doms = [d]; AK.pend = null; AK.qs = []; AK.focus = null;
   if (fresh) { AK.F[d] = []; AK.done = {}; }
   if (rest) { akSend(rest); return; }
@@ -16983,7 +17019,7 @@ function akMissing() {   // Pass 402: criteria the current results don't pin dow
 function akNudge() { const m = akMissing().map(x => x[1]); return m.length ? 'Add ' + (m.length > 1 ? m.slice(0, -1).join(', ') + ' or ' + m[m.length - 1] : m[0]) + '…' : 'Ask about a result…'; }
 function akQuick() {   // quick prompts in the composer (only when no question is open)
   if (AK.qs && AK.qs[0] && AK.qs[0][3]) return '';
-  if (AK.sec && AK_SEC[AK.sec]) { const base = AK_SEC[AK.sec][1], Q = [...new Set((AK.res && !AK.hide ? akMissing().map(m => m[0]) : []).concat(base))].slice(0, 4);   // Pass 404: section prompts
+  if (AK.sec && AK_SEC[AK.sec]) { const base = AK_SEC[AK.sec][1].length ? AK_SEC[AK.sec][1] : AK_SEC.ask[1], Q = [...new Set((AK.res && !AK.hide ? akMissing().map(m => m[0]) : []).concat(base))].slice(0, 4);   // Pass 404: section prompts
     return `<div class="ak-quick" role="group" aria-label="${esc(AK_SEC[AK.sec][0])} prompts">${Q.map(q => `<button type="button" class="ak-qc" data-akaq="${esc(q)}">${esc(q)}</button>`).join('')}</div>`; }
   const Q = AK.res && !AK.hide ? akMissing().map(m => m[0]).concat(['Is the first one free?']).slice(0, 4) : ['Free events this weekend', 'Internships with H-1B sponsors', 'Cheap eats near me', 'Students from my country'];   // Pass 402: results chips ask for what's still missing
   return `<div class="ak-quick" role="group" aria-label="Quick prompts">${Q.map(q => `<button type="button" class="ak-qc" data-akaq="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
@@ -17015,7 +17051,7 @@ function akPendHtml() {   // Pass 392: in-flight state in the answer slot (ring 
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-akcancel],[data-akretry]'); if (!b) return; e.preventDefault(); e.stopPropagation();
   if (b.hasAttribute('data-akcancel')) { AK.tok = (AK.tok || 0) + 1; AK.busy = false; AK.slow = false; clearTimeout(AK.slowT); try { CB.sink = null; CB.akCtx = null; } catch (x) {} akReply('Stopped. Ask again anytime.', false, []); AK.turns[AK.turns.length - 1].retry = 1; spRefresh(); return; }
-  if (AK.lastQ) { AK.turns.push({ role: 'user', text: AK.lastQ.text }); akAsk(AK.lastQ.text, AK.lastQ.ref); } }, true);
+  if (AK.lastQ) { AK.turns.push({ role: 'user', text: AK.lastQ.text }); if (AK.lastQ.research) akResearch(AK.lastQ.text); else akAsk(AK.lastQ.text, AK.lastQ.ref); } }, true);
 // Pass 393: obsidian glass — cursor-tracking sheen on glass cards, magnetic Send (pointer devices, motion on)
 document.addEventListener('pointermove', e => {
   if (typeof SP === 'undefined' || SP.tab !== 'ask' || e.pointerType !== 'mouse') return;
@@ -17049,7 +17085,7 @@ function spAskView() {
   return `<div class="sp-view ak-view"><div class="sp-scroll ak-sc"><div class="ak${AK.side ? ' ak-sideon' : ''}" id="ak">${akSideHtml()}
     <div class="ak-bar"><button type="button" class="ak-sidebtn" data-akside aria-expanded="${!!AK.side}" aria-controls="ak-side" aria-label="${AK.side ? 'Hide' : 'Show'} sidebar">${glassIcon('menu', 20, 'ak-hamgi')}</button><nav class="ak-crumb" aria-label="Breadcrumb"><span>Caravan</span><i aria-hidden="true">/</i><h1>Ask Caravan AI</h1>${AK.doms && AK.doms.length === 1 ? `<i aria-hidden="true">/</i><b>${esc((AK_DOM.find(z => z[0] === AK.doms[0]) || [0, ''])[1])}</b>` : ''}</nav><button type="button" class="ak-primary" data-akreset>New chat</button></div>
     <div class="ak-acts" role="group" aria-label="Quick actions"><button type="button" class="af-opt" data-fxnew="photo">Post</button><button type="button" class="af-opt" data-spmpost="sell">Sell something</button><a class="af-opt" href="#messages">Messages</a></div>
-    ${AK.turns.length ? `<ol class="ak-chat" id="ak-latest" aria-live="polite">${AK.turns.slice(-2).map((t, n, A) => `<li class="ak-${t.role}${t.id && t.id !== AK.anim ? ' ak-fresh' : ''}"><span class="sr">${t.role === 'user' ? 'You' : 'Ask Caravan AI'}: </span>${t.role === 'ai' ? akDeco(t) : esc(t.text)}${t.steps && t.steps.length && n === A.length - 1 ? `<ul class="ak-steps">${t.steps.map(x => `<li>${akLink(esc(x))}</li>`).join('')}</ul>` : ''}${t.retry && n === A.length - 1 && AK.lastQ ? '<div class="ak-opts"><button type="button" class="af-opt" data-akretry>Try again</button></div>' : ''}${t.ask && t.ask.length && n === A.length - 1 ? `<div class="ak-opts">${t.ask.map(q => `<button type="button" class="af-opt" data-akaq="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}</li>`).join('')}</ol>` : ''}
+    ${AK.turns.length ? `<ol class="ak-chat" id="ak-latest" aria-live="polite">${AK.turns.slice(-2).map((t, n, A) => `<li class="ak-${t.role}${t.id && t.id !== AK.anim ? ' ak-fresh' : ''}"><span class="sr">${t.role === 'user' ? 'You' : 'Ask Caravan AI'}: </span>${t.role === 'ai' ? (t.research ? akrHtml(t.research) : akDeco(t)) : esc(t.text)}${t.steps && t.steps.length && n === A.length - 1 ? `<ul class="ak-steps">${t.steps.map(x => `<li>${akLink(esc(x))}</li>`).join('')}</ul>` : ''}${t.retry && n === A.length - 1 && AK.lastQ ? '<div class="ak-opts"><button type="button" class="af-opt" data-akretry>Try again</button></div>' : ''}${t.ask && t.ask.length && n === A.length - 1 ? `<div class="ak-opts">${t.ask.map(q => `<button type="button" class="af-opt" data-akaq="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}</li>`).join('')}</ol>` : ''}
     ${qs ? `<div class="ak-qs">${qs}</div>` : ''}
     ${akPendHtml()}
     <form class="ak-form" id="ak-form">${akQuick()}${AK.focus ? `<p class="ak-focus">Asking about: <b>${esc(akName(AK.focus.d, AK.focus.x))}</b> <button type="button" class="sp-link" data-akfx aria-label="Stop asking about this">×</button></p>` : ''}${AK.sec && AK_SEC[AK.sec] ? `<p class="ak-secp"><span>/${AK.sec}</span><button type="button" class="ak-secx" data-aksecx aria-label="Leave ${esc(AK_SEC[AK.sec][0])}, search everything">×</button></p>` : ''}<label class="sr" for="ak-in">Ask Caravan AI</label><input id="ak-in" type="text" maxlength="300" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="ak-slash" aria-expanded="false" placeholder="${AK.focus ? 'Ask anything about it…' : AK.sec && AK_SEC[AK.sec] ? AK_SEC[AK.sec][2] : akHasAny() ? (AK.res && !AK.hide ? akNudge() : 'Ask about a result…') : 'Ask anything, or type / for a section'}"><button type="submit" class="sp-cta ak-send enter-btn${AK.busy ? ' ak-sending' : ''}" aria-label="${AK.busy ? 'Sending' : 'Enter: send your question'}"${AK.busy ? ' aria-busy="true" aria-disabled="true"' : ''}>${AK.busy ? '<span class="ak-dots" aria-hidden="true"><i></i><i></i><i></i></span>' : '<span class="enter-l">Enter</span><span class="enter-k" aria-hidden="true">↵</span>'}</button><p class="ak-hint" aria-hidden="true">${esc(akHint())}</p></form>
@@ -17064,7 +17100,7 @@ document.addEventListener('click', e => {
   if (t.dataset.akdom) { const k = t.dataset.akdom, cur = AK.doms || AK_DOM.map(x => x[0]), nx = cur.indexOf(k) >= 0 ? cur.filter(x => x !== k) : cur.concat(k); AK.doms = nx.length ? AK_DOM.map(x => x[0]).filter(x => nx.indexOf(x) >= 0) : [k]; akRun(); return; }   // Pass 372: turn sections on and off
   if (t.dataset.akmore) { const k = t.dataset.akmore; AK.lim[k] = (AK.lim[k] || akLimD()) + 24; const y = scrollY; akRun(); setTimeout(() => scrollTo(0, y), 40); return; }
   if (t.dataset.akans) { const [k, v, l] = t.dataset.akans.split('|'); akAnswer(k, v, l); return; }
-  if (t.hasAttribute('data-akreset')) { Object.assign(AK, { pack: null, turns: [], doms: null, city: null, F: { events: [], jobs: [], market: [], food: [], community: [], people: [], feed: [] }, done: {}, force: false, pend: null, nq: 0, cid: null, title: null, qs: [], res: null, visaAsked: false }); spRefresh(); return; }
+  if (t.hasAttribute('data-akreset')) { Object.assign(AK, { sec: null, fdxPlace: null, feedQ: null, focus: null, pack: null, turns: [], doms: null, city: null, F: { events: [], jobs: [], market: [], food: [], community: [], people: [], feed: [] }, done: {}, force: false, pend: null, nq: 0, cid: null, title: null, qs: [], res: null, visaAsked: false }); spRefresh(); return; }
   const k = t.dataset.akrm; if (k === 'city') { AK.city = null; AK.done.city = 1; } else { const [p, i] = k.split('|'), f = AK.F[p][+i]; if (f) { Object.keys(AK.F).forEach(q => { AK.F[q] = AK.F[q].filter(g => !(g.k === f.k && g.v === f.v)); }); Object.keys(AK_SLOT).forEach(d => AK_SLOT[d].forEach(q => { if (q[3].indexOf(f.k) >= 0) AK.done[q[0]] = 1; })); } }   // Pass 389: removing a chip never re-asks that question
   if (!akHasAny()) { spRefresh(); return; } akRun();
 }, true);

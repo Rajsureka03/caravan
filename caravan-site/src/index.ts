@@ -23,6 +23,7 @@ import { handleCuratedFeed, type CuratedFeedEnv } from '../../preview-site/src/r
 import { handleFoodFeed, type FoodFeedEnv } from '../../preview-site/src/routes/foodFeed';   // Dec 11, 2026: Food › Videos
 import { handleFoodLive, type FoodLiveEnv } from '../../preview-site/src/routes/foodLive';   // Pass 405: nationwide /food live details + public menus
 import { handleFeedTopic, type FeedTopicEnv } from '../../preview-site/src/routes/feedTopic';   // Pass 406: /feed topic search
+import { handleAskResearch, type AskResearchEnv } from '../../preview-site/src/routes/askResearch';   // Pass 407: /ask .edu-first Q&A
 import { handleListingPills, type ListingPillsEnv } from '../../preview-site/src/routes/listingPills';
 import { handleListingCheck, type ListingCheckEnv } from '../../preview-site/src/routes/listingCheck';
 import { handleFeedTags } from '../../preview-site/src/routes/feedTags';   // Pass 186: Feed post category pills + place (members only)
@@ -42,7 +43,7 @@ import { handleSessionKeep } from './sessionKeep';   // Pass 217: stay signed in
 import { handleAgentMcp } from '../../preview-site/src/routes/agentMcp';   // Pass 274: Caravan Agent MCP server (members only)
 import { handleApplyStart, handleApplyCallback } from '../../preview-site/src/routes/applyPass';   // Pass 115: external apply pass-through   // Pass 111: address search for the Food & Nightlife location tool
 
-type Env = GPhotosEnv & PlaceMediaEnv & VenuesEnv & BrowserSessionEnv & CaravanAgentEnv & ShareEnv & SocialEnv & VoiceEnv & GuideEnv & TeamEnv & ResumeEnv & CopilotEnv & AdvisorEnv & MenuEnv & CuratedFeedEnv & FoodFeedEnv & FoodLiveEnv & FeedTopicEnv & ListingPillsEnv & ListingCheckEnv & { ASSETS: { fetch(req: Request): Promise<Response> } };
+type Env = GPhotosEnv & PlaceMediaEnv & VenuesEnv & BrowserSessionEnv & CaravanAgentEnv & ShareEnv & SocialEnv & VoiceEnv & GuideEnv & TeamEnv & ResumeEnv & CopilotEnv & AdvisorEnv & MenuEnv & CuratedFeedEnv & FoodFeedEnv & FoodLiveEnv & FeedTopicEnv & AskResearchEnv & ListingPillsEnv & ListingCheckEnv & { ASSETS: { fetch(req: Request): Promise<Response> } };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 // Dec 2, 2026 (security audit): security headers on every response; CSP is report-only for now. Undo: restore backups/patches-20261130/index.ts.pre-headers
@@ -62,7 +63,7 @@ function withSecurity(res: Response): Response {
 // Dec 2, 2026 (Pass 55): AI routes need a signed-in member. The site sends the member's Supabase token on every /api/
 // call (build.sh wraps fetch); it is checked with Supabase and remembered for 5 minutes per Worker instance.
 // AI routes need a signed-in member
-const AI_ROUTES = ['/api/guide', '/api/copilotkit', '/api/menu', '/api/advisor', '/api/translate', '/api/resume', '/api/event-videos', '/api/event-search', '/api/job-search', '/api/h1b-posts', '/api/linkedin-feed', '/api/listing-pills', '/api/listing-check', '/api/feed-tags', '/api/form-help', '/api/job-brief', '/api/feed-topic'];
+const AI_ROUTES = ['/api/guide', '/api/copilotkit', '/api/menu', '/api/advisor', '/api/translate', '/api/resume', '/api/event-videos', '/api/event-search', '/api/job-search', '/api/h1b-posts', '/api/linkedin-feed', '/api/listing-pills', '/api/listing-check', '/api/feed-tags', '/api/form-help', '/api/job-brief', '/api/feed-topic', '/api/ask-research'];
 const okTokens = new Map<string, number>();
 async function signedIn(req: Request, env: { SUPABASE_URL: string; SUPABASE_ANON_KEY: string }): Promise<boolean> {
   const m = /^Bearer (.{20,4000})$/.exec(req.headers.get('authorization') || ''); if (!m) return false;
@@ -89,6 +90,7 @@ async function route(req: Request, env: Env, ctx?: { waitUntil(p: Promise<unknow
     if (p === '/api/copilotkit' || p.startsWith('/api/copilotkit/')) return handleCopilot(req, env, url);   // Ask Caravan on CopilotKit (Nov 22, 2026)
     if (p === '/api/food-live' || p === '/api/food-menu') return handleFoodLive(req, env, url);   // Pass 405
     if (p === '/api/feed-topic') return handleFeedTopic(req, env, url);   // Pass 406
+    if (p === '/api/ask-research') return handleAskResearch(req, env, url);   // Pass 407
     if (p === '/api/food-feed') return handleFoodFeed(req, env, url);   // Dec 11, 2026: Food › Videos (3 streams, confirmation-only tags)
     if (p === '/api/curated-feed') return handleCuratedFeed(req, env, url);   // Nov 27, 2026: Feed › Videos & events (YouTube + Instagram, fallback list)
     if (p === '/api/listing-pills') return handleListingPills(req, env, url);

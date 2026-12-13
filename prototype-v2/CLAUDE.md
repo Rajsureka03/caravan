@@ -913,6 +913,17 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
   - Cards: tap-to-play (the iframe mounts on tap; youtube-nocookie or Instagram embed/captioned), fixed aspect ratios (16:9, Shorts 9:16 capped, Instagram 4:5), lazy thumbnails, and an "Open on YouTube / Instagram" link on every card.
   - CSS: `…feed-topic.css`.
 
+### Pass 407 (Dec 13, 2026, Raj): /ask, /askcaravan, /caravan — open questions, .edu sources first
+- **Entering the mode:** the three commands are in the `/` menu (AK_SEC entries; `AK_ASKS`). Picking one sets `AK.sec = 'ask'`, and akSend sends every message to `akResearch()` instead of the section search.
+  - `/ask <question>` works in one step.
+  - Another `/section`, the pill's ×, "start over" or New chat leaves the mode (New chat now also clears sec/feedQ/fdxPlace).
+- **Server:** `/api/ask-research` (`preview-site/src/routes/askResearch.ts`, signed-in members only).
+  - Claude searches the web with "site:.edu" first and uses other reputable sources only for points no .edu page covers.
+  - The Worker keeps a URL only if it appeared in this answer's search results; any other link becomes url '' (shown as "no verified source").
+  - Bullets are ordered .edu, then other sources, then unsourced, with a note when no .edu page was found.
+  - Answers are in the app language. 20 an hour per connection; first questions cached 24 h.
+- **Rendering:** `akrHtml`. Each bullet ends with its source in parentheses: the university's IPEDS name for .edu links (else the short URL), linked.
+
 ## UI Standards.
 
 ## UI Standards
