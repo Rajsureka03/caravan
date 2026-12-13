@@ -995,6 +995,15 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
   - Phone Notifications / Connection requests are plain #080E1E; filter-chip × is 44×44. Reduced motion is respected.
 - Audit scripts (VM ~/t): `disc.py` (signed-out + setup routes), `tw.py` (light surfaces), `tw2.py` (contrast), `audit.py`.
 
+### Pass 415 (Dec 13, 2026, Raj): obsidian craft layer
+- `…obsidian-craft.css` (23 guards):
+  - cards: navy #0F1B33 + a white/.03 layer, white/.08 hairline (→ .16 on hover), top rim inset white/.06, 1px hover lift;
+  - overlays (drawer, side view, slash menu, account menu, /design bar): rgba(12,17,30,.9) + 24px blur;
+  - Ask composer: obsidian glass with a blue focus glow, input 48px;
+  - prompt chips: white/.04 → .08;
+  - text: headings #F4F4F5, metadata #A1A1AA; active tabs glow; 200ms ease-out; 4/8 spacing.
+- Action pills keep the navy #132342 from Pass 413.
+
 ## UI Standards.
 
 ## UI Standards
