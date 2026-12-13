@@ -8107,11 +8107,11 @@ function jwRun() {
   const q = String(S.jq || '').trim(), lv = S.jlv || 'any', vis = S.jvisa !== false, loc = jwLoc(), key = [q, loc, lv, vis].join('|').toLowerCase();
   if (q.length < 2) { Object.assign(JW, { key: '', busy: false, items: null, err: '' }); return; }
   if (JW.key === key && (JW.busy || JW.items)) return;
-  Object.assign(JW, { key, busy: true, items: null, err: '', at: null });
+  Object.assign(JW, { key, busy: true, items: null, removed: [], err: '', at: null });
   if (typeof SRV !== 'function' || !SRV()) { Object.assign(JW, { busy: false, err: 'Live search across job boards runs on the live site. The board links below work here too.' }); return; }
   fetch('/api/job-search?' + new URLSearchParams({ q, loc, level: lv, visa: vis ? '1' : '0' }))
     .then(r => r.json().then(j => ({ ok: r.ok, j }))).then(({ ok, j }) => { if (JW.key !== key) return; JW.busy = false;
-      if (ok) { JW.items = j.items || []; JW.at = j.checkedAt; } else JW.err = j.error === 'busy' || j.error === 'daily_limit' ? 'Lots of searches right now. Try again in a little while, or use the board links below.' : 'The live search didn’t finish. Try again, or use the board links below.';
+      if (ok) { JW.items = (j.items || []).slice().sort((a, b) => (a.live === 'open' ? 0 : 1) - (b.live === 'open' ? 0 : 1)); JW.removed = j.removed || []; JW.at = j.checkedAt; }   // Pass 404: verified-open first else JW.err = j.error === 'busy' || j.error === 'daily_limit' ? 'Lots of searches right now. Try again in a little while, or use the board links below.' : 'The live search didn’t finish. Try again, or use the board links below.';
       jwPaint(); })
     .catch(() => { if (JW.key !== key) return; JW.busy = false; JW.err = 'Couldn’t reach the live search. The board links below still work.'; jwPaint(); });
 }
@@ -8138,7 +8138,12 @@ function jwOut() {
   if (JW.err) return `<p class="hx-st err" role="alert">${esc(JW.err)}</p>`;
   if (!JW.items) return '';
   if (!JW.items.length) return `<p class="hx-st">No open postings turned up across the web for that search. Try a broader title or another level, or use the board links below.</p>`;
-  return `<ul class="jw-l">${JW.items.map(jwCard).join('')}</ul><p class="hx-st">${JW.items.length} open posting${JW.items.length === 1 ? '' : 's'} found across job boards${JW.at ? ', checked ' + esc(new Date(JW.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : ''}. Sponsorship can change: confirm in the posting or with the recruiter before you apply.</p>`;
+  return `<ul class="jw-l">${JW.items.map(jwCard).join('')}</ul>${jwRemoved()}<p class="hx-st">${JW.items.length} open posting${JW.items.length === 1 ? '' : 's'} found across job boards${JW.at ? ', checked ' + esc(new Date(JW.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : ''}. Sponsorship can change: confirm in the posting or with the recruiter before you apply.</p>`;
+}
+function jwRemoved() {   // Pass 404 (Dec 12, 2026, Raj): what the audit threw out, and why
+  const R = JW.removed || []; if (!R.length) return '';
+  return `<details class="jw-rm"><summary>${R.length} closed or stale posting${R.length === 1 ? '' : 's'} removed</summary><ul>${R.slice(0, 30).map(x => { const u = safeUrl(x.url);
+    return `<li><b>${esc(x.company)}</b> · ${esc(x.title)} <small>${esc(x.board)} · ${esc(x.reason)}${u ? ` · <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">link</a>` : ''}</small></li>`; }).join('')}</ul></details>`;
 }
 const jwPaint = () => { const o = document.getElementById('jw-out'); if (o) o.innerHTML = jwOut(); };
 function jwBoards() {
@@ -8779,7 +8784,7 @@ function bindTilt(root) {
 // Nov 28, 2026 (Raj): messages you receive arrive in your own language. Whatever language the other person writes in,
 // Caravan translates it into your reading language ("Read in", next to "Write in") and keeps the original one tap away.
 function readLang() {   // Pass 317 (Dec 11, 2026, Raj): default is "Any language" = posts and messages as written, nothing translated
-  if (S.readLang) return S.readLang; const c = store.get('readLang', '') || 'any';
+  if (S.readLang) return S.readLang; const c = store.get('readLang', '') || store.get('appLang', '') || 'any';   // Pass 404: follows the app language
   return (S.readLang = c);
 }
 const XLR = { busy: {}, cache: store.get('xlRead', {}) };
@@ -9809,6 +9814,104 @@ document.addEventListener('change', e => { const s = e.target.closest && e.targe
   toast('Your Feed and the messages you receive are now shown in ' + wlName(s.value) + '.'); });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fxlorig]'); if (!b) return; e.preventDefault(); e.stopPropagation();
   const card = b.closest('.cf-card, .reel, .fx-card, .disc-card'); if (!card) return; card.dataset.fxorig = card.dataset.fxorig === '1' ? '' : '1'; fxlPaint(); }, true);
+// ===== App language (Pass 404, Dec 12, 2026, Raj) =====
+// One language, picked on Profile, runs the whole app. Caravan's own words (tabs, buttons, labels, hints, placeholders,
+// aria-labels) switch at once from the built-in dictionary below; words it doesn't cover are translated once through
+// /api/translate (lines mode) and cached per language in this browser. Posts, captions and received messages follow the
+// same language through readLang() and the XLR/fxlPaint pipeline (original one tap away). Saved as appLang (+ profile
+// languages, synced) and restored on reload. Fallbacks: saved choice → first profile language → English; any phrase with
+// no translation, or a failed lookup, stays in English. People's names, posts, listings and form values are never touched.
+const UIL_K = ['Profile', 'Passport', 'Contacts', 'App & security', 'University', 'Name', 'About', 'Language', 'Phone number', 'Add your name', 'Add a few words about you', 'Add your number', 'Save profile', 'Cancel', 'Save', 'Ask', 'Messages', 'Notifications', 'Log out', 'Your details', 'About you', 'Send', 'Search', 'Settings', 'Edit', 'Close', 'Back', 'Language saved.', 'Profile saved.', 'Caravan’s menus and buttons, plus posts and messages, show in this language.'];
+const UIL_V = {
+  es: ['Perfil', 'Pasaporte', 'Contactos', 'App y seguridad', 'Universidad', 'Nombre', 'Sobre mí', 'Idioma', 'Número de teléfono', 'Añade tu nombre', 'Escribe algo sobre ti', 'Añade tu número', 'Guardar perfil', 'Cancelar', 'Guardar', 'Preguntar', 'Mensajes', 'Notificaciones', 'Cerrar sesión', 'Tus datos', 'Sobre ti', 'Enviar', 'Buscar', 'Ajustes', 'Editar', 'Cerrar', 'Atrás', 'Idioma guardado.', 'Perfil guardado.', 'Los menús y botones de Caravan, además de las publicaciones y los mensajes, se muestran en este idioma.'],
+  fr: ['Profil', 'Passeport', 'Contacts', 'App et sécurité', 'Université', 'Nom', 'À propos', 'Langue', 'Numéro de téléphone', 'Ajoutez votre nom', 'Quelques mots sur vous', 'Ajoutez votre numéro', 'Enregistrer le profil', 'Annuler', 'Enregistrer', 'Demander', 'Messages', 'Notifications', 'Se déconnecter', 'Vos informations', 'À propos de vous', 'Envoyer', 'Rechercher', 'Paramètres', 'Modifier', 'Fermer', 'Retour', 'Langue enregistrée.', 'Profil enregistré.', 'Les menus et boutons de Caravan, ainsi que les publications et les messages, s’affichent dans cette langue.'],
+  pt: ['Perfil', 'Passaporte', 'Contatos', 'App e segurança', 'Universidade', 'Nome', 'Sobre', 'Idioma', 'Número de telefone', 'Adicione seu nome', 'Escreva algo sobre você', 'Adicione seu número', 'Salvar perfil', 'Cancelar', 'Salvar', 'Perguntar', 'Mensagens', 'Notificações', 'Sair', 'Seus dados', 'Sobre você', 'Enviar', 'Pesquisar', 'Configurações', 'Editar', 'Fechar', 'Voltar', 'Idioma salvo.', 'Perfil salvo.', 'Os menus e botões do Caravan, além das publicações e mensagens, aparecem neste idioma.'],
+  de: ['Profil', 'Pass', 'Kontakte', 'App & Sicherheit', 'Universität', 'Name', 'Über mich', 'Sprache', 'Telefonnummer', 'Namen hinzufügen', 'Schreib ein paar Worte über dich', 'Nummer hinzufügen', 'Profil speichern', 'Abbrechen', 'Speichern', 'Fragen', 'Nachrichten', 'Benachrichtigungen', 'Abmelden', 'Deine Angaben', 'Über dich', 'Senden', 'Suchen', 'Einstellungen', 'Bearbeiten', 'Schließen', 'Zurück', 'Sprache gespeichert.', 'Profil gespeichert.', 'Menüs und Schaltflächen von Caravan sowie Beiträge und Nachrichten erscheinen in dieser Sprache.'],
+  hi: ['प्रोफ़ाइल', 'पासपोर्ट', 'संपर्क', 'ऐप और सुरक्षा', 'विश्वविद्यालय', 'नाम', 'परिचय', 'भाषा', 'फ़ोन नंबर', 'अपना नाम जोड़ें', 'अपने बारे में कुछ शब्द लिखें', 'अपना नंबर जोड़ें', 'प्रोफ़ाइल सहेजें', 'रद्द करें', 'सहेजें', 'पूछें', 'संदेश', 'सूचनाएँ', 'लॉग आउट', 'आपका विवरण', 'आपके बारे में', 'भेजें', 'खोजें', 'सेटिंग्स', 'बदलें', 'बंद करें', 'वापस', 'भाषा सहेजी गई।', 'प्रोफ़ाइल सहेजी गई।', 'Caravan के मेनू और बटन, साथ ही पोस्ट और संदेश, इसी भाषा में दिखते हैं।'],
+  zh: ['个人资料', '护照', '联系方式', '应用与安全', '大学', '姓名', '简介', '语言', '电话号码', '添加你的姓名', '写几句关于你的话', '添加你的号码', '保存资料', '取消', '保存', '提问', '消息', '通知', '退出登录', '你的信息', '关于你', '发送', '搜索', '设置', '编辑', '关闭', '返回', '语言已保存。', '资料已保存。', 'Caravan 的菜单和按钮，以及帖子和消息，都会以这种语言显示。'],
+  ko: ['프로필', '여권', '연락처', '앱 및 보안', '대학교', '이름', '소개', '언어', '전화번호', '이름을 추가하세요', '자신에 대해 몇 마디 적어 주세요', '번호를 추가하세요', '프로필 저장', '취소', '저장', '질문하기', '메시지', '알림', '로그아웃', '내 정보', '내 소개', '보내기', '검색', '설정', '수정', '닫기', '뒤로', '언어가 저장되었습니다.', '프로필이 저장되었습니다.', 'Caravan의 메뉴와 버튼, 게시물과 메시지가 이 언어로 표시됩니다.'],
+  ja: ['プロフィール', 'パスポート', '連絡先', 'アプリとセキュリティ', '大学', '名前', '自己紹介', '言語', '電話番号', '名前を追加', '自己紹介をひとこと', '電話番号を追加', 'プロフィールを保存', 'キャンセル', '保存', '質問する', 'メッセージ', '通知', 'ログアウト', 'あなたの情報', 'あなたについて', '送信', '検索', '設定', '編集', '閉じる', '戻る', '言語を保存しました。', 'プロフィールを保存しました。', 'Caravan のメニューやボタン、投稿やメッセージがこの言語で表示されます。'],
+  vi: ['Hồ sơ', 'Hộ chiếu', 'Liên hệ', 'Ứng dụng và bảo mật', 'Trường đại học', 'Tên', 'Giới thiệu', 'Ngôn ngữ', 'Số điện thoại', 'Thêm tên của bạn', 'Viết vài dòng về bạn', 'Thêm số của bạn', 'Lưu hồ sơ', 'Hủy', 'Lưu', 'Hỏi', 'Tin nhắn', 'Thông báo', 'Đăng xuất', 'Thông tin của bạn', 'Về bạn', 'Gửi', 'Tìm kiếm', 'Cài đặt', 'Sửa', 'Đóng', 'Quay lại', 'Đã lưu ngôn ngữ.', 'Đã lưu hồ sơ.', 'Menu và nút của Caravan, cùng bài đăng và tin nhắn, sẽ hiển thị bằng ngôn ngữ này.'],
+  ar: ['الملف الشخصي', 'جواز السفر', 'جهات الاتصال', 'التطبيق والأمان', 'الجامعة', 'الاسم', 'نبذة', 'اللغة', 'رقم الهاتف', 'أضف اسمك', 'اكتب بضع كلمات عنك', 'أضف رقمك', 'حفظ الملف الشخصي', 'إلغاء', 'حفظ', 'اسأل', 'الرسائل', 'الإشعارات', 'تسجيل الخروج', 'بياناتك', 'عنك', 'إرسال', 'بحث', 'الإعدادات', 'تعديل', 'إغلاق', 'رجوع', 'تم حفظ اللغة.', 'تم حفظ الملف الشخصي.', 'تظهر قوائم Caravan وأزرارها، وكذلك المنشورات والرسائل، بهذه اللغة.']
+};
+const UIL_HINT = UIL_K[UIL_K.length - 1];
+const UIL = { on: '', orig: new WeakMap(), oattr: new WeakMap(), q: new Set(), tried: new Set(), busy: false, t: 0, mem: {}, fails: 0, sent: 0 };
+// Caravan's own words live in these; other people's words (posts, messages, listings, names, form values) are skipped
+const UIL_EL = 'button,label,legend,h1,h2,[role="tab"],.pf-row-l,.pf-row-v.empty,.hint,.pf-hint,.pb-s,.pft-l,.pft-s,.toast,.sp-dock a,.pf-lang-n,.mini-h,.seg button,.pb-empty,.pb-t';
+const UIL_SKIP = 'script,style,textarea,select,option,code,pre,svg,[translate="no"],.notranslate,[data-fxo],.cf-card,.reel,.fx-card,.disc-card,.msg-list,.thread,.bubble,.composer,.pf-name,.pf-row-v:not(.empty),[data-user-text],#pfu-list,.mk-rail,.sp-rows-mk,.ak-res,.ak-feed,.ak-card,.ak-drw,.sp-drw .dt-body,#pp-design .pp-prev';
+const uilD = c => { if (!UIL_V[c]) return null; if (!UIL_V[c]._m) { const m = {}; UIL_K.forEach((k, i) => { m[k] = UIL_V[c][i]; }); Object.defineProperty(UIL_V[c], '_m', { value: m }); } return UIL_V[c]._m; };
+const uilCache = c => UIL.mem[c] || (UIL.mem[c] = store.get('ui18n.' + c, {}) || {});
+const uilWorth = k => k.length >= 2 && k.length <= 60 && /[A-Za-z]{2}/.test(k) && !/^(https?:\/\/|www\.)|@\S+\./.test(k);
+function appLang() {
+  if (S.appLang) return S.appLang;
+  let c = store.get('appLang', ''); const saved = !!c;
+  if (!c) { const p = ((S.account || {}).langs || [])[0]; c = (p && wlByName(p)) || ''; }
+  if (!c || !WL_NAMES[c]) c = 'en';
+  if (saved || S.account) S.appLang = c; return c;
+}
+function uilT(k) { const c = appLang(); if (c === 'en') return k; const d = uilD(c), v = (d && d[k]) || uilCache(c)[k]; return v || k; }
+function pfLangRow() {
+  const cur = appLang(), dev = String(navigator.language || '').toLowerCase().split('-')[0], home = wlHome();
+  const sug = [cur, 'en', home, WL_NAMES[dev] ? dev : ''].filter((c, i, a) => c && a.indexOf(c) === i);
+  const opt = c => `<option value="${c}"${c === cur ? ' selected' : ''}>${esc(wlNative(c))}${wlNative(c) !== wlName(c) ? ' · ' + esc(wlName(c)) : ''}</option>`;
+  const all = WL_CODES.filter(c => c !== 'any' && sug.indexOf(c) < 0).sort((a, b) => wlName(a).localeCompare(wlName(b)));
+  return `<div class="pf-row pf-lang"><span class="pf-row-ic" aria-hidden="true">${spSvg('languages', 18)}</span><span class="pf-row-m"><label class="pf-row-l" for="pf-lang1">Language</label><span class="pf-lang-sel"><select id="pf-lang1" data-applang aria-describedby="pf-lang-n">${sug.map(opt).join('')}<optgroup label="${esc(uilT('Language'))}">${all.map(opt).join('')}</optgroup></select></span><small class="pf-lang-n" id="pf-lang-n">${UIL_HINT}</small></span></div>`;
+}
+function setAppLang(c) {
+  if (!WL_NAMES[c] || c === 'any') c = 'en';
+  S.appLang = c; store.set('appLang', c);
+  const A = S.account, nm = wlName(c); if (A && ((A.langs || []).length !== 1 || A.langs[0] !== nm)) { A.langs = [nm]; save(); }   // one language on the profile (synced)
+  const lf = document.getElementById('pf-langs'); if (lf) lf.value = nm;
+  S.readLang = c; store.set('readLang', c); document.querySelectorAll('[data-flang]').forEach(x => { if ([].some.call(x.options, o => o.value === c)) x.value = c; });   // posts + received messages
+  document.querySelectorAll('[data-fxorig]').forEach(x => delete x.dataset.fxorig);
+  try { fxlPaint(); } catch (x) {} try { if (S.openThread) msgRerender(); } catch (x) {}
+  uilApply(); toast(uilT('Language saved.'));
+  const sub = document.querySelector('#pft-profile .pft-s'); if (sub) { try { sub.textContent = pfSums().profile; } catch (x) {} }
+}
+document.addEventListener('change', e => { const s = e.target.closest && e.target.closest('[data-applang]'); if (s) setAppLang(s.value); });
+function uilOne(o, src, c, d, cache) {   // translation for one string, or the English while it's being looked up
+  const k = src.trim(); if (!uilWorth(k) || c === 'en' || /Caravan AI/.test(k)) return src;   // the Ask name stays as is
+  const v = (d && d[k]) || cache[k];
+  if (v == null && !UIL.tried.has(c + '|' + k)) UIL.q.add(k);
+  return v ? src.replace(k, v) : src;
+}
+function uilApply() {
+  const c = appLang();
+  document.documentElement.lang = c === 'zh' ? 'zh-Hans' : c;
+  if (c === 'en' && !UIL.on) return;   // English and nothing switched yet: nothing to do
+  const d = uilD(c), cache = uilCache(c);
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) {
+    const p = n.parentElement; if (!p || !n.data.trim() || !p.closest(UIL_EL) || p.closest(UIL_SKIP)) continue;
+    let o = UIL.orig.get(n); if (!o || (n.data !== o.src && n.data !== o.out)) { o = { src: n.data, out: n.data }; UIL.orig.set(n, o); }   // new text from a re-render
+    const want = uilOne(o, o.src, c, d, cache); if (n.data !== want) n.data = want; o.out = want;
+  }
+  document.body.querySelectorAll('[placeholder],button[aria-label],a[aria-label],[role="tab"][aria-label],nav[aria-label]').forEach(el => {
+    if (el.closest(UIL_SKIP) && !el.matches('textarea,input')) return;
+    let m = UIL.oattr.get(el); if (!m) { m = {}; UIL.oattr.set(el, m); }
+    ['placeholder', 'aria-label'].forEach(a => { const cur = el.getAttribute(a); if (cur == null) return;
+      let o = m[a]; if (!o || (cur !== o.src && cur !== o.out)) o = m[a] = { src: cur, out: cur };
+      const want = uilOne(o, o.src, c, d, cache); if (cur !== want) el.setAttribute(a, want); o.out = want; });
+  });
+  UIL.on = c === 'en' ? '' : c;
+  if (UIL.q.size) setTimeout(uilPump, 250);
+}
+async function uilPump() {   // words the dictionary doesn't cover: 40 at a time through /api/translate, cached per language
+  const c = appLang(); if (UIL.busy || !UIL.q.size) return;
+  if (c === 'en' || UIL.fails > 2 || UIL.sent > 30 || typeof SRV !== 'function' || !SRV()) { UIL.q.forEach(k => UIL.tried.add(c + '|' + k)); UIL.q.clear(); return; }
+  UIL.busy = true; UIL.sent++; const lines = [...UIL.q].slice(0, 40); lines.forEach(k => { UIL.q.delete(k); UIL.tried.add(c + '|' + k); });
+  try {
+    const r = await fetch('/api/translate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lines, to: c }) });
+    const j = r.ok ? await r.json() : null;
+    if (j && Array.isArray(j.lines) && j.lines.length === lines.length) { const cache = uilCache(c);
+      lines.forEach((k, i) => { const v = String(j.lines[i] || '').trim(); if (v && v.length < 160) cache[k] = v; });
+      const ks = Object.keys(cache); if (ks.length > 1500) ks.slice(0, ks.length - 1500).forEach(x => delete cache[x]); store.set('ui18n.' + c, cache); }
+    else UIL.fails++;
+  } catch (e) { UIL.fails++; }
+  UIL.busy = false; uilApply(); if (UIL.q.size) setTimeout(uilPump, 1200);
+}
+new MutationObserver(() => { if (UIL.t) return; UIL.t = setTimeout(() => { UIL.t = 0; uilApply(); }, 120); }).observe(document.documentElement, { childList: true, subtree: true });
+setTimeout(uilApply, 0);
 // Pass 227 (Dec 8, 2026, Raj): Market listings sit in a left-to-right rail; computers get arrow buttons.
 const MKRL = { t: 0 };
 const MKR_IC = d => `<svg class="lucide" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -10398,17 +10501,16 @@ document.addEventListener('click', e => {
 // Off never deletes anything. Saved on this device ('pfBlocks'); "Reset layout" restores the defaults.
 const PB_DEFS = [
   { id: 'cm', page: 'contacts', sel: '#cm-sec', name: 'Communication', sum: 'Email · Mobile · WhatsApp', t: 'switch', on: true },
-  { id: 'iv', page: 'profile', sel: '#iv-sec', name: 'Invitations', sum: 'Invite people you trust', t: 'switch', on: true },
-  { id: 'fxn', page: 'profile', sel: '#fxn-sec', name: 'Feed', sum: 'Connections first', t: 'switch', on: true },
+  { id: 'iv', page: 'security', sel: '#iv-sec', name: 'Invitations', sum: 'Invite people you trust', t: 'switch', on: true },
+  { id: 'fxn', page: 'security', sel: '#fxn-sec', name: 'Feed', sum: 'Connections first', t: 'switch', on: true },
   { id: 'alerts', page: 'contacts', sel: '#al-card', name: 'Arrival alerts', sum: 'Event and deal pings', t: 'switch', on: true },
-  { id: 'topics', page: 'profile', sel: '.cf-prof', name: 'Feed topics', sum: 'Pinned and muted topics', t: 'switch', on: true },
-  { id: 'events', page: 'profile', sel: '#er-sec', name: 'Event accounts', sum: 'Eventbrite · Meetup · campus', t: 'switch', on: false },
+  { id: 'topics', page: 'security', sel: '.cf-prof', name: 'Feed topics', sum: 'Pinned and muted topics', t: 'switch', on: true },
+  { id: 'events', page: 'security', sel: '#er-sec', name: 'Event accounts', sum: 'Eventbrite · Meetup · campus', t: 'switch', on: false },
   { id: 'faceid', page: 'security', sel: '#pk-sec', name: 'Face ID sign-in', sum: 'Sign in with Face ID', t: 'switch', on: true },
-  { id: 'theme', page: 'profile', sel: '.prof-theme', name: 'Appearance', sum: 'App theme · accent · density (the whole app, not your pass)', t: 'none', on: true },
+  { id: 'theme', page: 'security', sel: '.prof-theme', name: 'Appearance', sum: 'App theme · accent · density (the whole app, not your pass)', t: 'none', on: true },
   { id: 'account', page: 'security', sel: '.sp-prof-acct', name: 'Account', sum: 'Email · Log out', t: 'none', on: true },
   { id: 'secsess', page: 'security', sel: '#sec-sess', name: 'Sign-in and devices', sum: 'Password · other devices', t: 'none', on: true, x: true },
   { id: 'ppdesign', page: 'passport', sel: '#pp-design', name: 'Passport design', sum: 'Finish · what shows on your pass · sharing', t: 'none', on: true, x: true },
-  { id: 'details', page: 'profile', sel: '.pf-rows', name: 'Your details', sum: 'Name · about · languages', t: 'locked', on: true, x: true },
   { id: 'phone', page: 'contacts', sel: '#nt-pf', name: 'Phone number', sum: 'For texts and sign-in', t: 'switch', on: true },
   { id: 'msg', page: 'contacts', sel: '#msgi-sec', name: 'Messaging apps', sum: 'WhatsApp · iMessage links', t: 'switch', on: true },
   { id: 'passport', page: 'passport', sel: '#pfp-passport section.ppw', name: 'Passport', sum: 'Stamps and badges', t: 'switch', on: true, x: true },
@@ -10442,7 +10544,7 @@ function pbSync(d) {
   const on = pbOn(d), open = on && (d.x || PBK.open[d.page] === d.id), b = sec.querySelector('.pb-b');
   sec.querySelector('.pb-hw').innerHTML = pbHead(d); sec.classList.toggle('off', !on); sec.classList.toggle('open', open); b.hidden = !open;
   if (['profile', 'contacts', 'security'].indexOf(d.page) >= 0) { const page = document.getElementById('pfp-' + d.page); if (page) { const any = PB_DEFS.some(x => x.page === d.page && x.t === 'switch' && pbOn(x) && document.querySelector(`[data-pb="${x.id}"]`));
-    let e = page.querySelector('.pb-empty'); if (!any && d.page === 'profile') { if (!e) page.insertAdjacentHTML('beforeend', '<p class="pb-empty">Turn on a section to show it here.</p>'); } else if (e) e.remove(); } }
+    let e = page.querySelector('.pb-empty'); if (!any && d.page === 'security' && false) { if (!e) page.insertAdjacentHTML('beforeend', '<p class="pb-empty">Turn on a section to show it here.</p>'); } else if (e) e.remove(); } }
 }
 function pbScan() {
   if (!document.getElementById('pfp-profile')) return;
@@ -10450,7 +10552,7 @@ function pbScan() {
   ['profile', 'contacts', 'security'].forEach(pg => { const L = PB_DEFS.filter(x => x.page === pg).map(x => document.querySelector(`[data-pb="${x.id}"]`)).filter(Boolean); if (L.length < 2) return;
     const par = L[0].parentNode; if (L.some(x => x.parentNode !== par)) return; let ok = true; for (let i = 1; i < L.length; i++) if (L[i - 1].compareDocumentPosition(L[i]) & Node.DOCUMENT_POSITION_PRECEDING) ok = false;
     if (!ok) { const anchor = L[L.length - 1].nextSibling; L.forEach(x => par.insertBefore(x, anchor)); } });
-  const set = document.getElementById('pfp-profile'); if (set && !set.querySelector('.pb-reset')) set.insertAdjacentHTML('beforeend', '<p class="pb-reset"><button type="button" class="pb-undo-b" data-pbreset>Reset layout</button></p>');
+  const set = document.getElementById('pfp-security'); if (set && !set.querySelector('.pb-reset')) set.insertAdjacentHTML('beforeend', '<p class="pb-reset"><button type="button" class="pb-undo-b" data-pbreset>Reset layout</button></p>');
 }
 function pbSet(id, on, openIt) {
   const d = PB_DEFS.find(x => x.id === id); if (!d) return; const st = pbState(); st.on[id] = !!on; store.set('pfBlocks', st);
@@ -15953,10 +16055,12 @@ function afParse(p, raw) {   // -> [{ k, v, label }]
     if (cut(/\b(bars?|pubs?|drinks|nightlife|clubs?|cocktails?|lounges?|breweries|brewery|beer|wine)\b/)) add('fkind', 'night', 'Nightlife');
     else if (cut(/\b(cafes?|caf[eé]s?|coffee|tea|boba|bubble tea|study spots?|bakery|bakeries|dessert)\b/)) add('fkind', 'cafe', 'Cafés');
     else if (cut(/\b(restaurants?|dinner|lunch|brunch|breakfast|meal|meals)\b/)) add('fkind', 'food', 'Restaurants');
+    { const dm = FDX_DISH.exec(t); if (dm && !/^(tea|coffee|curry|noodles?|ice cream)$/i.test(dm[1])) add('dish', fdxDishN(dm[1]), fdxTitle(fdxDishN(dm[1]))); }   // Pass 405: a dish (kept for the cuisine too)
     NF_CUI.forEach(c => { if (c[2].test(t)) { t = t.replace(c[2], ' '); add('cui', c[0], c[1]); } });
     if (cut(/\b(cheap|budget|affordable|inexpensive|low[- ]cost)\b/) || cut(/(?:^| )\$(?= |$)/)) add('tier', '$', 'Budget ($)');
     else if (cut(/(?:^| )\$\$(?= |$)/)) add('tier', '$$', '$$');
     if (cut(/\b(late[- ]night|open late|after midnight|24 ?hours?)\b/)) add('late', '1', 'Late night');
+    if (cut(/\b(open now|open right now|currently open)\b/)) add('open', '1', 'Open now');   // Pass 405
     [['halal', 'Halal', /\bhalal\b/], ['vegan', 'Vegan', /\bvegan\b/], ['veg', 'Vegetarian', /\b(vegetarian|veggie|veg)\b/], ['gf', 'Gluten-free', /\bgluten[- ]free\b/]].forEach(c => { if (cut(c[2])) add('diet', c[0], c[1]); });
     if (cut(/\b(live music|djs?|jazz|concerts?)\b/)) add('venue', 'music', 'Live music & DJ'); if (cut(/\b(rooftops?|patios?|terraces?|outdoor seating)\b/)) add('venue', 'rooftop', 'Rooftop / patio');
     if (cut(/\b(deals?|discounts?|specials?|happy hour)\b/)) add('deals', '1', 'Active deals');
@@ -16184,7 +16288,7 @@ function akSend(raw) {
   AK.hide = true; AK.qs = []; AK.pack = null; AK.insp = null;   // Pass 384: a new message replaces the previous answer (FAQ-style chat)
   if (SP.tab === 'ask') spRefresh();
   let t = ' ' + text.toLowerCase() + ' ';
-  if (/\b(start over|reset|clear everything|new search)\b/.test(t)) { AK.pack = null; Object.assign(AK, { doms: null, city: null, F: { events: [], jobs: [], market: [], food: [], community: [], people: [], feed: [] }, done: {}, force: false, pend: null, nq: 0, cid: null, title: null, qs: [] }); AK.turns = [{ role: 'user', text }]; akReply('Cleared. What are you looking for?', true); return; }
+  if (/\b(start over|reset|clear everything|new search)\b/.test(t)) { AK.pack = null; Object.assign(AK, { sec: null, fdxPlace: null, doms: null, city: null, F: { events: [], jobs: [], market: [], food: [], community: [], people: [], feed: [] }, done: {}, force: false, pend: null, nq: 0, cid: null, title: null, qs: [] }); AK.turns = [{ role: 'user', text }]; akReply('Cleared. What are you looking for?', true); return; }
   if (/\b(pack|packing|what (?:should i|to|do i) bring|luggage|suitcase)\b/.test(t)) { AK.pack = akPack(t); akReply(`Packing list for a ${AK.pack.season} arrival.
 General guidance; check your school’s list.
 Tap “Make it a checklist” to save.`); return; }   // Pass 375
@@ -16193,12 +16297,18 @@ Tap “Make it a checklist” to save.`); return; }   // Pass 375
   AK.focus = null;   // a new search drops the focused card
   // Pass 381: a question about the findings (or a general question) is answered here
   const c = akCityOf(t); if (c) { AK.city = c; t = t.replace(new RegExp('\\b(?:in |at |around |near |to )?' + c.split(', ')[0].toLowerCase().replace(/[.]/g, '\\.') + '\\b(?:,? ?[a-z]{2}\\b)?'), ' '); }
-  if (/\b(my city|near me|where i live|my area|home city)\b/.test(t) && !c) AK.city = null;
+  if (/\b(my city|near me|where i live|my area|home city)\b/.test(t) && !c) { AK.city = null; AK.fdxPlace = null; }
+  if (c) AK.fdxPlace = null;
+  else if (AK.sec === 'food' || AK_DRE.food.test(t)) {   // Pass 405: any US city or ZIP for food (resolved against the nationwide index)
+    const zm = /\b(\d{5})\b/.exec(t), im = /\b(?:in|near|around)\s+([a-z][a-z.'-]+(?:\s[a-z][a-z.'-]+){0,2}?)(?:,?\s+([a-z]{2}))?(?=\s*$|\s+(?:for|with|open|that|under|tonight|today)\b)/.exec(t);
+    if (zm) { AK.fdxPlace = zm[1]; AK.city = null; t = t.replace(zm[0], ' '); }
+    else if (im && !/^(the|a|my|me|town|campus|person)$/.test(im[1])) { AK.fdxPlace = im[1] + (im[2] ? ', ' + im[2] : ''); AK.city = null; t = t.replace(im[0], ' '); } }
   const named = AK_DOM.map(d => d[0]).filter(d => AK_DRE[d].test(t)), also = /^\s*(also|and|plus)\b/.test(t);
   if (/\b(jobs?|internships?|roles?)\b/.test(t) && named.indexOf('jobs') < 0) named.push('jobs');
+  if (AK.sec) { named.length = 0; named.push(AK.sec); if (AK.sec === 'food') AK.force = true; }   // Pass 404: an active /section curates every follow-up
   const pendD0 = AK.pend && AK.doms && Object.keys(AK_SLOT).find(d => AK_SLOT[d].some(q => q[0] === AK.pend) && AK.doms.indexOf(d) >= 0);   // Pass 385: answering a question never drops a section
   if (named.length && !(pendD0 && named.every(d => AK.doms.indexOf(d) >= 0))) AK.doms = also && AK.doms ? [...new Set(AK.doms.concat(named))] : named;
-  if (/\b(everything|all of it|anything|all sections)\b/.test(t)) AK.doms = AK_DOM.map(d => d[0]);
+  if (!AK.sec && /\b(everything|all of it|anything|all sections)\b/.test(t)) AK.doms = AK_DOM.map(d => d[0]);
   // the same words go through each domain's parser (city already taken out); kinds replace, keywords only from domain-relevant words
   const pendD = AK.pend && Object.keys(AK_SLOT).find(d => AK_SLOT[d].some(q => q[0] === AK.pend)), tt = t.replace(akG(AK_DRE.community), ' '), tg = pendD ? [pendD] : named.length ? named : (AK.doms || AK_DOM.map(d => d[0])), on = d => tg.indexOf(d) >= 0;
   const keep = { events: AK.F.events, jobs: AK.F.jobs, market: AK.F.market, food: AK.F.food, community: AK.F.community, people: AK.F.people, feed: AK.F.feed };
@@ -16211,7 +16321,7 @@ Tap “Make it a checklist” to save.`); return; }   // Pass 375
   if (on('people')) akMerge('people', afParse('people', tt.replace(akG(AK_DRE.events), ' ').replace(akG(AK_DRE.jobs), ' ').replace(akG(AK_DRE.market), ' ').replace(akG(AK_DRE.food), ' ')), true);   // Pass 382
   akMerge('community', afParse('events', tt.replace(akG(AK_DRE.jobs), ' ').replace(akG(AK_DRE.market), ' ').replace(akG(AK_DRE.food), ' ').replace(akG(AK_DRE.events), ' ')).filter(f => f.k === 'cult' || f.k === 'kw'), true);
   Object.keys(keep).forEach(d => { if (!on(d)) AK.F[d] = keep[d]; });
-  if (AK.pend) { AK.done[AK.pend] = 1; if (AK.pend === 'dom' && !AK.doms) AK.doms = AK_DOM.map(d => d[0]); }   // Pass 382: a typed answer (or “anything”) answers the open question   // a message about food doesn't change the events filters
+  if (AK.pend) { AK.done[AK.pend] = 1; if (AK.pend === 'dom' && !AK.doms) AK.doms = AK.sec ? [AK.sec] : AK_DOM.map(d => d[0]); }   // Pass 382: a typed answer (or “anything”) answers the open question   // a message about food doesn't change the events filters
   AK.F.food = AK.F.food.filter(f => !(f.k === 'kw' && f.v === 'free'));
   // a culture word applies everywhere it can (Indian events, Indian food, Indian student groups)
   const ch = AF_CULT.find(c => afWordRe(c[2]).test(t)), cult = ch ? { k: 'cult', v: ch[0], label: ch[1] } : null; if (cult) { akMerge('events', [cult], false); akMerge('community', [cult], false); const cui = NF_CUI.find(x => x[0] === cult.v || x[1].toLowerCase().indexOf(cult.v) === 0); if (cui && !AK.F.food.some(f => f.k === 'cui')) akMerge('food', [{ k: 'cui', v: cui[0], label: cui[1] }], false); }
@@ -16286,6 +16396,142 @@ function akQs() {
 // ---- pools per domain ----
 function akEvPool() { return AK.city ? afEvPool().filter(e => e._city === AK.city) : (typeof spEvents === 'function' ? spEvents() : []); }
 function akJobPool() { const J = (DATA.jobs || []).slice(); try { (EJ.live || []).forEach(j => J.push({ _ej: true, id: j.id, title: j.title, company: (j.employer || {}).name || '', type: j.job_type, loc: j.location || '', workplace: j.workplace, states: [], posted: j.published_at, cat: '', quote: j.description || '', ev: j.sponsorship === 'h1b' ? 'says' : '', filings: 0, f1: /opt|cpt/i.test(String(j.sponsorship || '')), payMin: j.pay_min != null ? +j.pay_min : null, payMax: j.pay_max != null ? +j.pay_max : null, payUnit: j.pay_unit || 'year' })); } catch (x) {} return J; }
+// ===== Nationwide /food (Pass 405, Dec 13, 2026, Raj) =====
+// Restaurants across the US come from a static geo-sharded index on Caravan's CDN (/food-idx, built by tools/food_index.py
+// from OpenStreetMap + the US Census gazetteer): the browser loads only the cells around the area asked about (gh4 ≈ 39×20 km,
+// dense cells split into gh5 ≈ 5×5 km, ≤1,500 places each), filters them here, and keeps them for the session. Live Google
+// Maps details (rating, price level, open now, business status) and public menus are added for the top results by
+// /api/food-live and /api/food-menu, never stored in the index. Every search returns a funnel (how each filter narrowed the
+// list) → the summary line above the results and Ask's short explanation.
+const FDX = { idx: undefined, cities: undefined, zips: undefined, cells: {}, res: null, key: '', run: null, live: {}, menu: {} };
+const FDX_B32 = '0123456789bcdefghjkmnpqrstuvwxyz';
+function fdxGh(lat, lng, p) { let la0 = -90, la1 = 90, lo0 = -180, lo1 = 180, s = '', ev = true, bit = 0, ch = 0;
+  while (s.length < p) { if (ev) { const m = (lo0 + lo1) / 2; if (lng >= m) { ch = ch * 2 + 1; lo0 = m; } else { ch *= 2; lo1 = m; } } else { const m = (la0 + la1) / 2; if (lat >= m) { ch = ch * 2 + 1; la0 = m; } else { ch *= 2; la1 = m; } }
+    ev = !ev; if (++bit === 5) { s += FDX_B32[ch]; bit = 0; ch = 0; } } return s; }
+const fdxJ = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
+const fdxKm = (a, b, c, d) => { const p = Math.PI / 180, x = (d - b) * p * Math.cos((a + c) / 2 * p), y = (c - a) * p; return 6371 * Math.hypot(x, y); };
+async function fdxLoad(k) { if (FDX[k] === undefined) FDX[k] = fdxJ('/food-idx/' + k + '.json'); return FDX[k]; }
+const fdxCell = c => FDX.cells[c] || (FDX.cells[c] = fdxJ('/food-idx/c/' + c + '.json'));
+const fdxTitle = s => String(s || '').replace(/\b\w/g, m => m.toUpperCase());
+async function fdxWhere(text) {   // "30332", "Austin, TX", "Austin" → { label, lat, lng }; null = unknown
+  const t = String(text || '').trim().toLowerCase(); if (!t) return null;
+  if (/^\d{5}$/.test(t)) { const Z = await fdxLoad('zips'); const z = Z && Z[t]; return z ? { label: 'ZIP ' + t, lat: z[0], lng: z[1], zip: t } : null; }
+  const C = await fdxLoad('cities'); if (!C) return null;
+  const key = t.replace(/\s*,\s*/, ', '); if (C[key]) return { label: fdxTitle(key.split(', ')[0]) + ', ' + key.split(', ')[1].toUpperCase(), lat: C[key][0], lng: C[key][1] };
+  const st = /,\s*([a-z]{2})$/.exec(t), nm = t.replace(/,\s*[a-z]{2}$/, '').trim(); let best = null;
+  for (const k in C) { const [a, b] = k.split(', '); if ((a === nm || a === nm + ' city') && (!st || b === st[1]) && (!best || C[k][2] > C[best][2])) best = k; }
+  return best ? { label: fdxTitle(best.split(', ')[0]) + ', ' + best.split(', ')[1].toUpperCase(), lat: C[best][0], lng: C[best][1] } : null;
+}
+async function fdxNear(lat, lng, km) {   // every indexed place within km, nearest first
+  const I = await fdxLoad('index'); if (!I || !I.cells) return null;
+  const dLa = km / 111, dLo = km / (111 * Math.max(.2, Math.cos(lat * Math.PI / 180))), want = new Set();
+  for (let a = lat - dLa; a <= lat + dLa + 1e-9; a += Math.min(dLa, .08)) for (let b = lng - dLo; b <= lng + dLo + 1e-9; b += Math.min(dLo, .08)) {
+    const c4 = fdxGh(a, b, 4); if (!(c4 in I.cells)) continue; want.add(I.cells[c4] === 0 ? fdxGh(a, b, 5) : c4); }
+  [lat - dLa, lat + dLa].forEach(a => [lng - dLo, lng + dLo].forEach(b => { const c4 = fdxGh(a, b, 4); if (c4 in I.cells) want.add(I.cells[c4] === 0 ? fdxGh(a, b, 5) : c4); }));
+  const parts = await Promise.all([...want].map(fdxCell)), out = [];
+  parts.forEach(L => (L || []).forEach(r => { const d = fdxKm(lat, lng, r[1], r[2]); if (d <= km) out.push({ n: r[0], la: r[1], lo: r[2], cu: r[3], fl: r[4], ad: r[5], ci: r[6], st: r[7], zp: r[8], hr: r[9], w: r[10], m: r[11], k: r[12], b: r[13], id: r[14], km: d, mi: d / 1.609, _nat: 1 }); }));
+  return out.sort((x, y) => x.km - y.km);
+}
+// OpenStreetMap opening_hours, common forms only ("Mo-Fr 11:00-22:00; Sa,Su 12:00-02:00", "24/7"): true/false, or null when unsure
+function fdxOpen(h, at) {
+  const s = String(h || '').trim(); if (!s) return null; if (/^24\/7$/.test(s)) return true; if (/[A-Za-z]{3,}|PH|SH|week|\[/.test(s.replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|off|closed)\b/g, ''))) return null;
+  const D = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], now = at || new Date(), wd = (now.getDay() + 6) % 7, mins = now.getHours() * 60 + now.getMinutes(); let res = false, any = false;
+  for (const rule of s.split(';')) { const r = rule.trim(); if (!r) continue; const m = /^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?,?)+)?\s*(.*)$/.exec(r); if (!m) return null;
+    const days = new Set(); if (m[1]) m[1].split(',').filter(Boolean).forEach(p => { const [a, b] = p.split('-'); let i = D.indexOf(a); const j = b ? D.indexOf(b) : i; if (i < 0 || j < 0) return; for (let k = 0; k < 8; k++) { days.add(i); if (i === j) break; i = (i + 1) % 7; } }); else D.forEach((_, i) => days.add(i));
+    const tm = m[2].trim(); if (/^(off|closed)$/i.test(tm)) { if (days.has(wd)) { res = false; any = true; } continue; }
+    for (const span of tm.split(',')) { const q = /^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})\+?$/.exec(span.trim()); if (!q) return null; const a = +q[1] * 60 + +q[2], b = +q[3] * 60 + +q[4];
+      if (b > a) { if (days.has(wd)) { any = true; if (mins >= a && mins < b) res = true; } }
+      else { if (days.has(wd)) { any = true; if (mins >= a) res = true; } if (days.has((wd + 6) % 7) && mins < b) { any = true; res = true; } } } }
+  return any ? res : null;
+}
+const fdxLate = h => /24\/7/.test(h || '') || /-(0[0-4]|2[3-4]):\d\d/.test(h || '');
+const FDX_DISH = /\b(biryani|pho|ramen|sushi|tacos?|pizza|dumplings?|falafel|shawarma|burgers?|bbq|barbecue|dosa|momos?|bubble tea|boba|curry|kebabs?|poke|pad thai|banh mi|empanadas?|arepas?|injera|hot ?pot|dim sum|bagels?|wings|noodles?|gyros?|tamales?|pupusas?|jollof|bibimbap|udon|naan|samosas?|crepes?|waffles?|donuts?|ice cream|gelato|tea|coffee)\b/i;
+const fdxDishN = d => String(d).toLowerCase().replace(/s$/, '').replace(/^bubble tea$/, 'boba').replace(/^barbecue$/, 'bbq');
+function fdxTest(f, x) {   // one Ask food filter against a nationwide record: true / false
+  const v = f.v, cu = ' ' + String(x.cu || '').replace(/[;_]/g, ' ') + ' ', txt = (cu + ' ' + x.n).toLowerCase();
+  if (f.k === 'fkind') return v === 'cafe' ? x.k === 'c' || x.k === 'i' || /\b(coffee|tea|bubble|cafe|bakery|dessert|donut)\b/.test(cu) : v === 'night' ? false : x.k === 'r' || x.k === 'f' || x.k === 'fc';
+  if (f.k === 'cui') { const c = NF_CUI.find(c => c[0] === v); return c ? c[2].test(txt) : true; }
+  if (f.k === 'diet') return v === 'veg' ? !!(x.fl & (1 | 2 | 512)) : v === 'vegan' ? !!(x.fl & 2) : v === 'halal' ? !!(x.fl & 4) : v === 'kosher' ? !!(x.fl & 8) : v === 'gf' ? !!(x.fl & 16) : true;
+  if (f.k === 'tier') return v === '$' ? x.k !== 'r' : x.k === 'r';
+  if (f.k === 'late') return fdxLate(x.hr);
+  if (f.k === 'open') return fdxOpen(x.hr) === true;
+  if (f.k === 'dish') { const d = fdxDishN(v); return new RegExp('\\b' + d.replace(/ /g, '.?') + 's?\\b', 'i').test(txt) || (FDX.menu[x.id] || '').indexOf(d) >= 0; }
+  if (f.k === 'venue') return v === 'rooftop' ? !!(x.fl & 128) : false;
+  if (f.k === 'deals') return false;
+  if (f.k === 'kw') return txt.indexOf(String(v).toLowerCase()) >= 0;
+  return true;
+}
+const FDX_FLAB = { veg: 'Vegetarian-friendly', vegan: 'Vegan', halal: 'Halal', kosher: 'Kosher', gf: 'Gluten-free' };
+function fdxKey() { return JSON.stringify([AK.fdxPlace || AK.city || (afMe() || {}).cityKey || '', (AK.F.food || []).map(f => f.k + ':' + f.v)]); }
+async function fdxQuery() {
+  const me = afMe() || {}; let place = AK.fdxPlace || AK.city || me.cityKey || (spcCity() || {}).key || '';
+  let miss = ''; if (AK.fdxPlace && !(await fdxWhere(AK.fdxPlace))) { miss = AK.fdxPlace; place = AK.city || me.cityKey || (spcCity() || {}).key || ''; }
+  const where = await fdxWhere(place) || await fdxWhere(String(place).split(',')[0]);
+  if (!where) return { none: 'place', place };
+  const fs = (AK.F.food || []).filter(f => f.k !== 'fkind' || f.v !== 'night');
+  let km = 4.8, near = null; for (const r of [4.8, 12, 24, 40]) { km = r; near = await fdxNear(where.lat, where.lng, r); if (!near) return { none: 'index' }; if (fs.reduce((L, f) => L.filter(x => fdxTest(f, x)), near).length >= 12 || r === 40) break; }
+  const funnel = [{ t: 'Within ' + Math.round(km / 1.609) + ' mi of ' + where.label, n: near.length }]; let L = near;
+  fs.forEach(f => { L = L.filter(x => fdxTest(f, x)); funnel.push({ t: f.k === 'diet' ? FDX_FLAB[f.v] || f.label : f.k === 'dish' ? fdxTitle(f.v) + ' in name or cuisine' : f.label, n: L.length, f }); });
+  let likely = []; const dish = fs.find(f => f.k === 'dish');
+  if (dish) { const rest = fs.filter(f => f !== dish), c = NF_CUI.find(c => c[2].test(dish.v)); if (c) likely = rest.reduce((M, f) => M.filter(x => fdxTest(f, x)), near).filter(x => c[2].test((' ' + x.cu.replace(/[;_]/g, ' ') + ' ' + x.n).toLowerCase()) && L.indexOf(x) < 0).map(x => Object.assign({}, x, { likely: c[1] })); }
+  const all = L.concat(likely).sort((a, b) => (!!a.likely - !!b.likely) || (a.b - b.b) || (a.km - b.km));
+  return { where, km, funnel, total: all.length, firm: L.length, likely: likely.length, items: all, at: Date.now(), miss };
+}
+function fdxRun() {   // the result for the current filters, or null while it loads (Ask redraws when it arrives)
+  const key = fdxKey(); if (FDX.res && FDX.key === key) return FDX.res;
+  if (FDX.run !== key) { FDX.run = key; fdxQuery().then(r => { if (FDX.run !== key) return; FDX.res = r; FDX.key = key; FDX.run = null;
+      if (AK.doms && AK.doms.indexOf('food') >= 0 && (AK.fdxWait || AK.res) && !AK.pend) { AK.fdxWait = false; AK.turns.pop(); akRun(); if (SP.tab === 'ask') spRefresh(); } fdxLive(r); }).catch(() => { FDX.run = null; }); }
+  return null;
+}
+function fdxSummary(r) {   // the compact line: active filters · count
+  if (!r || !r.funnel) return ''; const fs = r.funnel.slice(1).map(s => s.t);
+  return `<p class="ak-fsum" role="status"><span>${esc([r.where.label].concat(fs).join(' · '))}</span><b>${(r.total || 0).toLocaleString('en-US')} ${r.total === 1 ? 'place' : 'places'}</b></p>`;
+}
+function fdxExplain(r) {   // Ask's short explanation of how the filters shaped the list (akShort keeps ≤4 short lines)
+  if (!r || !r.funnel) return ''; const L = r.miss ? [`No US city “${fdxTitle(r.miss)}” found; showing ${r.where.label}.`] : []; L.push(`${r.funnel[0].n.toLocaleString('en-US')} places ${r.funnel[0].t.replace(/^Within/, 'within')}.`);
+  const st = r.funnel.slice(1);
+  if (st.length <= 2) st.forEach(s => L.push(`${s.t}: ${s.n.toLocaleString('en-US')} left.`));
+  else { const last = st[st.length - 1]; L.push(`${st.slice(0, -1).map(s => s.t).join(', ')}: ${st[st.length - 2].n.toLocaleString('en-US')}.`); L.push(`${last.t}: ${last.n.toLocaleString('en-US')} left.`); }
+  const z = st.findIndex(s => s.n === 0); if (z >= 0 && !r.likely) { L.length = Math.min(L.length, 2); L.push(`“${st[z].t}” left none; remove it to widen.`); }
+
+  if (r.likely) { L.length = Math.min(L.length, 2); L.push(`${r.likely} more ${r.likely === 1 ? 'is' : 'are'} likely; menus unchecked.`); }
+  const has = k => (AK.F.food || []).some(f => f.k === k), nx = [];
+  if (!has('diet')) nx.push('vegetarian'); if (!has('cui')) nx.push('a cuisine'); if (!has('open')) nx.push('open now'); if (!has('dish')) nx.push('a dish');
+  return L.slice(0, 3).join('\n') + (nx.length ? '\nNext: try ' + nx.slice(0, 2).join(' or ') + '.' : '');
+}
+async function fdxLive(r) {   // Google Maps details for the first results (only when the site's Places key is set; nothing stored)
+  if (!r || !r.items || typeof SRV !== 'function' || !SRV()) return;
+  const top = r.items.slice(0, 8).filter(x => !FDX.live[x.id]); if (!top.length) return;
+  const j = await fdxJ('/api/food-live?' + new URLSearchParams({ q: JSON.stringify(top.map(x => [x.id, x.n, x.la, x.lo])) })); if (!j || !j.places) return;
+  Object.assign(FDX.live, j.places); if (SP.tab === 'ask' && AK.res && AK.res.foodNat === r) spRefresh();
+}
+function fdxCard(x) {
+  const g = FDX.live[x.id] || {}; if (g.status === 'closed') return '';   // Google says permanently closed: hidden
+  const cu = String(x.cu || '').split(';').filter(Boolean).slice(0, 2).map(c => fdxTitle(c.replace(/_/g, ' '))).join(', ');
+  const diet = [x.fl & 512 ? 'Vegetarian only' : x.fl & 1 ? 'Vegetarian options' : '', x.fl & 2 && !(x.fl & 512) ? 'Vegan options' : '', x.fl & 4 ? 'Halal' : '', x.fl & 8 ? 'Kosher' : ''].filter(Boolean).join(' · ');
+  const open = g.open != null ? (g.open ? 'Open now' : 'Closed now') : (fdxOpen(x.hr) === true ? 'Open now' : fdxOpen(x.hr) === false ? 'Closed now' : '');
+  const line1 = [cu || { f: 'Fast food', c: 'Café', i: 'Ice cream', fc: 'Food court' }[x.k] || 'Restaurant', x.mi < 0.1 ? 'here' : x.mi.toFixed(1) + ' mi', [x.ad, x.ci].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+  const line2 = [open, g.price, g.rating ? '★ ' + g.rating + (g.n ? ' (' + g.n.toLocaleString('en-US') + ')' : '') : '', diet, x.likely ? 'Likely ' + x.likely + ' — menu unchecked' : ''].filter(Boolean).join(' · ');
+  const maps = g.uri || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([x.n, x.ad, x.ci, x.st].filter(Boolean).join(', '));
+  return akCard(esc(x.n), [esc(line1), line2 ? esc(line2) : ''], `<a class="sp-sec" href="${esc(maps)}" target="_blank" rel="noopener">Google Maps ↗</a>${x.m || x.w ? `<button type="button" class="sp-sec" data-fdxmenu="${esc(x.id)}">Menu</button>` : ''}`);
+}
+const FDX_SRC = '<p class="ak-src">Restaurants: © OpenStreetMap contributors (ODbL). Maps links open Google Maps.</p>';
+document.addEventListener('click', async e => {   // Menu: the restaurant's own public menu (schema.org Menu on its site), read by /api/food-menu
+  const b = e.target.closest && e.target.closest('[data-fdxmenu]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const x = (FDX.res && FDX.res.items || []).find(y => y.id === b.dataset.fdxmenu); if (!x) return;
+  const url = x.m || x.w; if (typeof SRV !== 'function' || !SRV()) { window.open(url, '_blank', 'noopener'); return; }
+  b.disabled = true; b.textContent = 'Reading menu…';
+  let j = await fdxJ('/api/food-menu?' + new URLSearchParams({ u: url }));
+  b.disabled = false; b.textContent = 'Menu';
+  if ((!j || !j.items || !j.items.length) && (!j || j.reason !== 'robots')) {   // no schema.org menu: Caravan's menu finder (copies the restaurant's real menu, cached 14 days)
+    try { const r = await fetch('/api/menu', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: x.n, address: [x.ad, x.ci, x.st].filter(Boolean).join(', '), city: [x.ci, x.st].filter(Boolean).join(', '), cuisine: x.cu }) }); const m = r.ok ? await r.json() : null;
+      if (m && m.found && m.sections) { const it = []; m.sections.forEach(sc => (sc.items || []).forEach(i => it.push({ n: i.name, p: i.price || '', d: i.desc || '' }))); if (it.length) j = { items: it, source: m.source_url || url }; } } catch (x2) {} }
+  if (!j || !j.items || !j.items.length) { toast(j && j.reason === 'robots' ? 'This site asks not to be read automatically. Opening it.' : 'No public menu found on their site. Opening it.'); window.open(url, '_blank', 'noopener'); return; }
+  FDX.menu[x.id] = j.items.map(i => i.n.toLowerCase()).join(' | ');
+  const art = b.closest('.ak-card'); let box = art && art.querySelector('.fdx-menu');
+  if (art && !box) { box = document.createElement('div'); box.className = 'fdx-menu'; art.insertBefore(box, art.querySelector('.ak-iacts') || null); }
+  if (box) box.innerHTML = `<p class="fdx-mh">Menu from ${esc(new URL(j.source).hostname)}</p><ul>${j.items.slice(0, 12).map(i => `<li><span>${esc(i.n)}</span>${i.p ? `<b>${esc(i.p)}</b>` : ''}${i.d ? `<small>${esc(i.d)}</small>` : ''}</li>`).join('')}</ul>${j.items.length > 12 ? `<a class="sp-link" href="${esc(j.source)}" target="_blank" rel="noopener">All ${j.items.length} items ↗</a>` : ''}`;
+}, true);
 function akFoodPool() { const key = AK.city || (spcCity() || {}).key; const cur = key ? spcList(key) : []; const own = !AK.city || AK.city === (spcCity() || {}).key; let near = []; if (own) { try { near = spSpots(); } catch (x) {} } return { cur, near, key }; }
 const AK_ORG = /\b(association|society|club|council|alliance|network|union|community|collective|circle|federation|organi[sz]ation|chapter|hillel|msa|isa|csa|ksa|vsa|asa|sa|students|desi|committee|team)\b/i;
 const AK_NOTORG = /^(eventbrite|meetup|localist|luma|campusgroups|university|.*\buniversity$|.*\bcollege$|.*\blibrary$|.*\bmuseum$)/i;
@@ -16310,10 +16556,12 @@ function akRun() {
   AK.tot = {};
   if (D.indexOf('events') >= 0) { R.events = why('events', akEvPool(), AK.F.events, 'events').sort((a, b) => Date.parse(a.start) - Date.parse(b.start)); AK.tot = AK.tot || {}; AK.tot.events = R.events.length; R.events = R.events.slice(0, AK.lim.events || akLimD()); }   // Pass 377: braces ("only jobs" crashed)
   if (D.indexOf('jobs') >= 0) { const fs = AK.F.jobs.concat(AK.city ? [{ k: 'city', v: AK.city.split(', ')[0].toLowerCase(), label: AK.city }] : []), rank = { Confirmed: 0, 'Likely/Opt-to-H1B': 1, Unverified: 2 };
-    R.jobs = why('jobs', akJobPool(), fs, 'jobs').sort((a, b) => rank[akH1b(a)] - rank[akH1b(b)] || (Date.parse(b.posted || '') || 0) - (Date.parse(a.posted || '') || 0)); AK.tot.jobs = R.jobs.length; R.jobs = R.jobs.slice(0, AK.lim.jobs || akLimD()); }
+    R.jobs = why('jobs', akJobPool(), fs, 'jobs').sort((a, b) => rank[akH1b(a)] - rank[akH1b(b)] || (a.live === 'unverified') - (b.live === 'unverified') || (Date.parse(b.posted || '') || 0) - (Date.parse(a.posted || '') || 0)); AK.tot.jobs = R.jobs.length; R.jobs = R.jobs.slice(0, AK.lim.jobs || akLimD()); }
   if (D.indexOf('market') >= 0) { let L = []; try { L = spItems().filter(it => it.status === 'live' || it.mineRemote); } catch (x) {}
     const fs = AK.F.market.concat(AK.city ? [{ k: 'kw', v: AK.city.split(', ')[0].toLowerCase(), label: AK.city }] : []); R.market = why('market', L, fs, 'Market listings'); AK.tot.market = R.market.length; R.market = R.market.slice(0, AK.lim.market || akLimD()); }
-  if (D.indexOf('food') >= 0) { const P = akFoodPool(); if (!P.key && !P.near.length) { notes.push('No food picks for ' + (AK.city || 'your city') + ' yet.'); R.food = []; }
+  const NAT = D.indexOf('food') >= 0 && !AK.F.food.some(f => f.k === 'fkind' && f.v === 'night') ? fdxRun() : null;   // Pass 405: nationwide index
+  if (NAT && NAT.items) { R.food = NAT.items.slice(0, AK.lim.food || akLimD()); AK.tot.food = NAT.total; R.foodNat = NAT; R.foodKey = 'nat'; }
+  else if (D.indexOf('food') >= 0) { const P = akFoodPool(); if (!P.key && !P.near.length) { notes.push('No food picks for ' + (AK.city || 'your city') + ' yet.'); R.food = []; }
     else { R.food = why('food', P.cur.concat(P.near), AK.F.food, 'food spots'); AK.tot.food = R.food.length; R.food = R.food.slice(0, AK.lim.food || akLimD()); } R.foodKey = P.key; }
   if (D.indexOf('feed') >= 0) {   // Pass 383: members' posts (newest first)
     if (lvOn() && !FX.rows.length && !FX.busy && !AK.fxWait) { AK.fxWait = true; Promise.resolve(fxLoad(true)).then(() => { AK.fxWait = false; if (SP.tab === 'ask' && AK.res && FX.rows.length) { AK.turns.pop(); akRun(); } }).catch(() => { AK.fxWait = false; }); }
@@ -16349,6 +16597,8 @@ function akRun() {
   const UNV = (R.jobs || []).filter(j => akH1b(j) === 'Unverified').length, MISS = TR.reduce((a, r) => a + (r.miss || 0), 0);
   AK.after = t => { t.found = T0; t.trace = TR; t.fl = FL; t.qf = QF; t.unv = UNV; t.miss = MISS; t.jump = AK_DOM.filter(d => R[d[0]] && (R[d[0]] || []).length).map(d => [d[0], d[1], tot(d[0])]); };
   setTimeout(akSaveChat, 0);
+  if (R.foodNat && D.length === 1) { akReply(fdxExplain(R.foodNat)); return; }   // Pass 405: how the filters shaped the restaurants
+  if (FDX.run && D.length === 1 && D[0] === 'food') { AK.fdxWait = true; akReply('Looking across nearby restaurants…'); return; }
   akReply(`Found ${cnt2}.\n${[AK.city || 'Your area'].concat([...new Set([].concat(...D.map(d => AK.F[d] || [])).map(f => f.label))]).slice(0, 3).join(' · ')}`, false, ST.slice(0, 2));   // Pass 382: 3–4 short lines
 }
 function akPrefs() {
@@ -16385,7 +16635,7 @@ function akFeedHtml() {
   const R = AK.res; if (!R || AK.hide) return akPackHtml();   // Pass 384: results only under the answer they belong to
   const fit = (x, p) => (AK.F[p] || []).filter(f => afTest(p === 'community' ? 'events' : p, f, x) === true).map(f => f.label).join(' · ');
   const ext = (u, l) => /^https:\/\//.test(u || '') ? `<a class="sp-sec" href="${esc(u)}" target="_blank" rel="noopener">${l} ↗</a>` : '';
-  const sec = (k, h, L, card) => { if (!L) return ''; const T = (AK.tot || {})[k] != null ? AK.tot[k] : L.length; return `<section class="ak-sec" aria-labelledby="ak-h-${k}"><h2 id="ak-h-${k}">${h} <span class="num">${T}</span></h2>${L.length ? `<div class="ak-grid">${L.map((x, i) => { const c = card(x, i), acts = `<div class="ak-iacts"><button type="button" class="ak-insp" data-akinsp="${k}|${i}">Details</button><button type="button" class="sp-link ak-about" data-akabout="${k}|${i}">Ask about this</button></div>`; return /<\/article>\s*$/.test(c) ? c.replace(/<\/article>\s*$/, acts + '</article>') : `<div class="ak-wrapc">${c}${acts}</div>`; }).join('')}</div>${T > L.length ? `<button type="button" class="sp-sec ak-more" data-akmore="${k}">Show ${Math.min(24, T - L.length)} more ${h.toLowerCase()}</button>` : ''}` : `<p class="ak-none">Nothing here matches your request yet.</p>`}</section>`; };
+  const sec = (k, h, L, card) => { if (!L) return ''; const T = (AK.tot || {})[k] != null ? AK.tot[k] : L.length; return `<section class="ak-sec" data-aks="${k}" aria-labelledby="ak-h-${k}"><h2 id="ak-h-${k}">${h} <span class="num">${T}</span></h2>${L.length ? `<div class="ak-grid">${L.map((x, i) => { const c = card(x, i), acts = `<div class="ak-iacts"><button type="button" class="ak-insp" data-akinsp="${k}|${i}">Details</button><button type="button" class="sp-link ak-about" data-akabout="${k}|${i}">Ask about this</button></div>`; return /<\/article>\s*$/.test(c) ? c.replace(/<\/article>\s*$/, acts + '</article>') : `<div class="ak-wrapc">${c}${acts}</div>`; }).join('')}</div>${T > L.length ? `<button type="button" class="sp-sec ak-more" data-akmore="${k}">Show ${Math.min(24, T - L.length)} more ${h.toLowerCase()}</button>` : ''}` : `<p class="ak-none">Nothing here matches your request yet.</p>`}</section>`; };
   const items = (() => { try { return spItems(); } catch (x) { return []; } })(), rows = (() => { try { return spRows(); } catch (x) { return []; } })(), cOwn = (spcCity() || {}).key;
   const TAG = { feed: 'Post', events: 'Event', jobs: 'Job', market: 'Market', food: 'Food', people: 'Person', community: 'Connection' };
   const nm = (d, x) => d === 'feed' ? (x.mine ? 'You' : x.who) + ': ' + String(x.body || x.event_title || 'Photo').slice(0, 60) : d === 'people' ? cwName(x) : d === 'events' ? x.title : d === 'jobs' ? x.title + ' · ' + x.company : d === 'market' ? x.t : d === 'food' ? x.n : x.name;
@@ -16397,9 +16647,10 @@ function akFeedHtml() {
       return akCard(esc(j.title), [`${esc(j.company)} · ${esc([j.loc, j.workplace].filter(Boolean).join(' · '))} · ${esc(j.type || '')}`, `${s === 'Unverified' ? 'H-1B unverified' : s === 'Confirmed' ? 'H-1B confirmed' : 'H-1B likely'}${j.payMin != null ? ' · $' + j.payMin.toLocaleString('en-US') + '/' + esc(j.payUnit) : ' · No pay listed'}`, fit(j, 'jobs') ? 'Why: ' + esc(fit(j, 'jobs')) : ''], ext(j.apply_url, 'Apply')); })
     + sec('market', 'Market', R.market, m => { const i = items.indexOf(m);
       return akCard(esc(m.t), [`${mkModeOf(m) === 'swap' ? 'Swap' : m.free ? 'Free' : '$' + esc(String(m.p))} · ${esc(spCatName(m))}${m.cond ? ' · ' + esc(m.cond) : ''}${m.area ? ' · ' + esc(m.area) : ''}`, fit(m, 'market') ? 'Why: ' + esc(fit(m, 'market')) : ''], i >= 0 ? `<button type="button" class="sp-sec" data-spopen="item:${i}">View listing</button>` : ''); })
-    + sec('food', 'Food', R.food, x => { const cs = nfKind(x) === 'cs', ri = cs ? -1 : rows.indexOf(x);
+    + (R.foodNat ? fdxSummary(R.foodNat) : '') + sec('food', 'Food', R.food, x => { if (x._nat) return fdxCard(x); const cs = nfKind(x) === 'cs', ri = cs ? -1 : rows.indexOf(x);
       return akCard(esc(x.n), [`${esc(cs ? x.cat : (typeof npLabel === 'function' ? npLabel(x.cu) : '') || 'Spot')} · ${esc(cs ? x.area : x.mi != null ? spMi(x.mi) + ' away' : '')}${cs && x.price ? ' · ' + esc(x.price) : ''}`, fit(x, 'food') ? 'Why: ' + esc(fit(x, 'food')) : ''],
         cs && R.foodKey === cOwn ? `<button type="button" class="sp-sec" data-spopen="cs:${x.i}">Details</button>` : ri >= 0 ? `<button type="button" class="sp-sec" data-spopen="spot:${ri}">Details</button>` : ''); })
+    + (R.foodNat ? FDX_SRC : '')
     + sec('feed', 'Feed', R.feed, x => fxCard(x))   // Pass 383
     + sec('people', 'People', R.people, r => cwCardC(r))
     + sec('community', 'Connection', R.community, g => akCard(esc(g.name), [`${g.n} upcoming event${g.n === 1 ? '' : 's'} · next: ${esc(g.next.title)}, ${esc(spWhen(g.next.start).day)}`, `${esc(ev3Where(g.next))}${g._city && g._city !== cOwn ? ' · ' + esc(g._city) : ''}${fit(g, 'community') ? ' · Why: ' + esc(fit(g, 'community')) : ''}`], ext(g.next.url, 'Next event')));
@@ -16615,23 +16866,73 @@ function akInspHtml() {   // Convallax-style slide-over: the record's details wi
   else if (q.d === 'people') { add('About', cwSub(x)); add('Studies', cwMeta(x)); add('Languages', cwList(x.languages).join(', ')); add('Open to', (x.open_to || []).map(cwLookN).join(', ')); if (x.bio) add('Bio', x.bio); try { acts = cwCta(x, true); } catch (e) {} }
   else if (q.d === 'feed') { add('Posted by', x.mine ? 'You' : x.who); add('Post', x.body); add('Place', x.place_name || x.city); add('When', x.at ? bnAgo(x.at) : ''); add('Likes', x.likes); add('Comments', x.comments); }
   else { add('Upcoming events', x.n); add('Next', x.next && x.next.title); add('Date', x.next && spWhen(x.next.start).day); acts = link(x.next && x.next.url, 'Next event'); }
-  return `<div class="ak-dscrim" data-akinspx aria-hidden="true"></div><aside class="ak-drawer${Date.now() - q.at < 400 ? ' in' : ''}${q.d === 'jobs' || q.d === 'events' ? ' ak-dlight' : ''}" role="dialog" aria-modal="true" aria-labelledby="ak-dh"><header><span class="ak-dk">${esc((AK_DOM.find(z => z[0] === q.d) || [0, q.d])[1])}</span><button type="button" class="ak-x" data-akinspx aria-label="Close details">×</button></header>
+  return `<div class="ak-dscrim" data-akinspx aria-hidden="true"></div><aside class="ak-drawer${Date.now() - q.at < 400 ? ' in' : ''}${q.d === 'jobs' || q.d === 'events' ? ' ak-dlight' : ''}${q.d === 'events' ? ' ak-dice' : ''}" role="dialog" aria-modal="true" aria-labelledby="ak-dh"><header><span class="ak-dk">${esc((AK_DOM.find(z => z[0] === q.d) || [0, q.d])[1])}</span><button type="button" class="ak-x" data-akinspx aria-label="Close details">×</button></header>
     <h2 id="ak-dh">${esc(title)}</h2>${badge ? `<span class="ak-st ${/unverified/i.test(badge) ? 'warn' : /confirmed/i.test(badge) ? 'ok' : 'info'}">${esc(badge)}</span>` : ''}<dl class="ak-dl">${rows.join('')}</dl>
     <div class="ak-dacts">${acts}<button type="button" class="ak-dbtn sec" data-akabout="${q.d}|${q.i}" data-akinspx>Ask about this</button></div></aside>`;
 }
 const AK_SRC = { events: 'Event listings', jobs: 'Job postings + H-1B filings', 'Market listings': 'Caravan Market', 'food spots': 'Caravan food guide', people: 'Member profiles', posts: 'Member posts', 'connection groups': 'Event hosts' };
+// ===== Slash sections (Pass 404, Dec 12, 2026, Raj) =====
+// Type / in the Ask box: the six sections drop down (filtering as you type). Picking one locks Ask to it (AK.sec):
+// the chips become that section's filters, the placeholder names what to add, and every follow-up is parsed only through
+// that section's lens (akSend forces named = [AK.sec]). The /jobs pill's × (or another /section, or "start over") clears it.
+const AK_SEC = {
+  feed: ['Feed', ['Latest posts', 'Trending this week', 'Posts near me', 'Photos only'], 'Topic, place or time…'],
+  events: ['Events', ['This weekend', 'Free only', 'In person', 'Online'], 'Date, area, price or format…'],
+  jobs: ['Jobs', ['Internships only', 'With H-1B sponsorship', 'Open to OPT / CPT', 'Remote only'], 'Role, city, work mode or visa…'],
+  market: ['Market', ['Furniture', 'Textbooks', 'Under $50', 'Local pickup'], 'Item, price, condition or pickup…'],
+  food: ['Food', ['Vegetarian', 'Open now', 'Indian', 'Biryani'], 'Cuisine, dish, diet, city or ZIP…'],
+  people: ['People', ['From my country', 'At my school', 'In my city', 'Shared interests'], 'Interests, background or place…']
+};
+const AKS = { act: 0, list: [] };
+function akSlashPaint() {
+  const i = document.getElementById('ak-in'); if (!i) return; let ul = document.getElementById('ak-slash');
+  const q = /^\/([a-z]*)$/i.exec(i.value.trim()), prev = AKS.list.join();
+  AKS.list = q ? Object.keys(AK_SEC).filter(k => k.indexOf(q[1].toLowerCase()) === 0) : [];
+  if (!AKS.list.length) { if (ul) ul.remove(); i.setAttribute('aria-expanded', 'false'); i.removeAttribute('aria-activedescendant'); return; }
+  if (prev !== AKS.list.join()) AKS.act = 0; AKS.act = Math.max(0, Math.min(AKS.act, AKS.list.length - 1));
+  if (!ul) { ul = document.createElement('ul'); ul.id = 'ak-slash'; ul.className = 'ak-slash'; ul.setAttribute('role', 'listbox'); ul.setAttribute('aria-label', 'Sections'); i.closest('form').appendChild(ul); }
+  ul.innerHTML = AKS.list.map((k, n) => `<li role="option" id="ak-sl-${k}" aria-selected="${n === AKS.act}" data-aksec="${k}"><b>/${k}</b><span>${esc(AK_SEC[k][2].replace(/…$/, ''))}</span></li>`).join('');
+  i.setAttribute('aria-expanded', 'true'); i.setAttribute('aria-activedescendant', 'ak-sl-' + AKS.list[AKS.act]);
+}
+function akSecSet(d, rest) {
+  if (!AK_SEC[d]) return; AKS.list = [];
+  const sl = document.getElementById('ak-slash'); if (sl) sl.remove();
+  const i = document.getElementById('ak-in'); if (i) i.value = '';
+  const fresh = AK.sec !== d; AK.sec = d; AK.doms = [d]; AK.pend = null; AK.qs = []; AK.focus = null;
+  if (fresh) { AK.F[d] = []; AK.done = {}; }
+  if (rest) { akSend(rest); return; }
+  if (d === 'food') { AK.turns = AK.turns.slice(-2); AK.turns.push({ role: 'user', text: '/food' }); if (!AK.cid) { AK.cid = 'c' + Date.now().toString(36); AK.title = 'Food near me'; } AK.force = true; AK.hide = false; akRun(); if (SP.tab === 'ask') spRefresh(); return; }   // Pass 405: /food opens on restaurants near you, not a blank state
+  AK.res = null; AK.hide = false;
+  akReply(AK_SEC[d][0] + ' only. Pick a filter or type what you want.', true);
+  if (SP.tab === 'ask') spRefresh(); setTimeout(() => { const x = document.getElementById('ak-in'); if (x) x.focus({ preventScroll: true }); }, 30);
+}
+document.addEventListener('input', e => { if (e.target && e.target.id === 'ak-in') akSlashPaint(); });
+document.addEventListener('keydown', e => {
+  if (!e.target || e.target.id !== 'ak-in' || !document.getElementById('ak-slash') || !AKS.list.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); AKS.act = (AKS.act + (e.key === 'ArrowDown' ? 1 : -1) + AKS.list.length) % AKS.list.length; akSlashPaint(); }
+  else if (e.key === 'Tab' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); akSecSet(AKS.list[AKS.act], ''); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); AKS.list = []; const u = document.getElementById('ak-slash'); if (u) u.remove(); e.target.setAttribute('aria-expanded', 'false'); }
+}, true);
+document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('#ak-slash')) e.preventDefault(); });
+document.addEventListener('click', e => {
+  const o = e.target.closest && e.target.closest('[data-aksec],[data-aksecx]'); if (!o) return; e.preventDefault(); e.stopPropagation();
+  if (o.dataset.aksec) { akSecSet(o.dataset.aksec, ''); return; }
+  AK.sec = null; AK.doms = null; AK.qs = []; if (SP.tab === 'ask') spRefresh(); setTimeout(() => { const x = document.getElementById('ak-in'); if (x) x.focus({ preventScroll: true }); }, 30);
+}, true);
 function akMissing() {   // Pass 402: criteria the current results don't pin down yet → [chip text that refines in chat, short word for the placeholder]
   const D = (AK.res && AK.doms) || [], has = (d, k) => (AK.F[d] || []).some(f => f.k === k), me = afMe(), out = [];
   if (D.indexOf('jobs') >= 0) { if (!has('jobs', 'visa')) out.push(['With H-1B sponsorship', 'visa']); if (!has('jobs', 'jtype')) out.push(['Internships only', 'role type']); if (!has('jobs', 'mode')) out.push(['Remote only', 'work mode']); }
   if (D.indexOf('events') >= 0) { if (!has('events', 'when')) out.push(['This weekend', 'dates']); if (!has('events', 'free') && !has('events', 'maxp')) out.push(['Free only', 'price']); }
   if (D.indexOf('food') >= 0 && !has('food', 'diet')) out.push(['Halal options', 'diet']);
   if (D.indexOf('market') >= 0 && !has('market', 'mmax') && !has('market', 'mmode')) out.push(['Under \$50', 'budget']);
-  if (!AK.city && me.cityN && D.some(d => d !== 'people')) out.push(['In ' + me.cityN, 'city']);
+  if (!AK.city && !AK.fdxPlace && me.cityN && D.some(d => d !== 'people')) out.push(['In ' + me.cityN, 'city']);
   return out.slice(0, 3);
 }
 function akNudge() { const m = akMissing().map(x => x[1]); return m.length ? 'Add ' + (m.length > 1 ? m.slice(0, -1).join(', ') + ' or ' + m[m.length - 1] : m[0]) + '…' : 'Ask about a result…'; }
 function akQuick() {   // quick prompts in the composer (only when no question is open)
   if (AK.qs && AK.qs[0] && AK.qs[0][3]) return '';
+  if (AK.sec && AK_SEC[AK.sec]) { const base = AK_SEC[AK.sec][1], Q = [...new Set((AK.res && !AK.hide ? akMissing().map(m => m[0]) : []).concat(base))].slice(0, 4);   // Pass 404: section prompts
+    return `<div class="ak-quick" role="group" aria-label="${esc(AK_SEC[AK.sec][0])} prompts">${Q.map(q => `<button type="button" class="ak-qc" data-akaq="${esc(q)}">${esc(q)}</button>`).join('')}</div>`; }
   const Q = AK.res && !AK.hide ? akMissing().map(m => m[0]).concat(['Is the first one free?']).slice(0, 4) : ['Free events this weekend', 'Internships with H-1B sponsors', 'Cheap eats near me', 'Students from my country'];   // Pass 402: results chips ask for what's still missing
   return `<div class="ak-quick" role="group" aria-label="Quick prompts">${Q.map(q => `<button type="button" class="ak-qc" data-akaq="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
 }
@@ -16699,11 +17000,13 @@ function spAskView() {
     ${AK.turns.length ? `<ol class="ak-chat" id="ak-latest" aria-live="polite">${AK.turns.slice(-2).map((t, n, A) => `<li class="ak-${t.role}${t.id && t.id !== AK.anim ? ' ak-fresh' : ''}"><span class="sr">${t.role === 'user' ? 'You' : 'Ask Caravan AI'}: </span>${t.role === 'ai' ? akDeco(t) : esc(t.text)}${t.steps && t.steps.length && n === A.length - 1 ? `<ul class="ak-steps">${t.steps.map(x => `<li>${akLink(esc(x))}</li>`).join('')}</ul>` : ''}${t.retry && n === A.length - 1 && AK.lastQ ? '<div class="ak-opts"><button type="button" class="af-opt" data-akretry>Try again</button></div>' : ''}${t.ask && t.ask.length && n === A.length - 1 ? `<div class="ak-opts">${t.ask.map(q => `<button type="button" class="af-opt" data-akaq="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}</li>`).join('')}</ol>` : ''}
     ${qs ? `<div class="ak-qs">${qs}</div>` : ''}
     ${akPendHtml()}
-    <form class="ak-form" id="ak-form">${akQuick()}${AK.focus ? `<p class="ak-focus">Asking about: <b>${esc(akName(AK.focus.d, AK.focus.x))}</b> <button type="button" class="sp-link" data-akfx aria-label="Stop asking about this">×</button></p>` : ''}<label class="sr" for="ak-in">Ask Caravan AI</label><input id="ak-in" type="text" maxlength="300" autocomplete="off" placeholder="${AK.focus ? 'Ask anything about it…' : akHasAny() ? (AK.res && !AK.hide ? akNudge() : 'Ask about a result…') : 'e.g. Indian events and H-1B jobs in Atlanta this weekend'}"><button type="submit" class="sp-cta ak-send enter-btn${AK.busy ? ' ak-sending' : ''}" aria-label="${AK.busy ? 'Sending' : 'Enter: send your question'}"${AK.busy ? ' aria-busy="true" aria-disabled="true"' : ''}>${AK.busy ? '<span class="ak-dots" aria-hidden="true"><i></i><i></i><i></i></span>' : '<span class="enter-l">Enter</span><span class="enter-k" aria-hidden="true">↵</span>'}</button><p class="ak-hint" aria-hidden="true">${esc(akHint())}</p></form>
+    <form class="ak-form" id="ak-form">${akQuick()}${AK.focus ? `<p class="ak-focus">Asking about: <b>${esc(akName(AK.focus.d, AK.focus.x))}</b> <button type="button" class="sp-link" data-akfx aria-label="Stop asking about this">×</button></p>` : ''}${AK.sec && AK_SEC[AK.sec] ? `<p class="ak-secp"><span>/${AK.sec}</span><button type="button" class="ak-secx" data-aksecx aria-label="Leave ${esc(AK_SEC[AK.sec][0])}, search everything">×</button></p>` : ''}<label class="sr" for="ak-in">Ask Caravan AI</label><input id="ak-in" type="text" maxlength="300" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="ak-slash" aria-expanded="false" placeholder="${AK.focus ? 'Ask anything about it…' : AK.sec && AK_SEC[AK.sec] ? AK_SEC[AK.sec][2] : akHasAny() ? (AK.res && !AK.hide ? akNudge() : 'Ask about a result…') : 'Ask anything, or type / for a section'}"><button type="submit" class="sp-cta ak-send enter-btn${AK.busy ? ' ak-sending' : ''}" aria-label="${AK.busy ? 'Sending' : 'Enter: send your question'}"${AK.busy ? ' aria-busy="true" aria-disabled="true"' : ''}>${AK.busy ? '<span class="ak-dots" aria-hidden="true"><i></i><i></i><i></i></span>' : '<span class="enter-l">Enter</span><span class="enter-k" aria-hidden="true">↵</span>'}</button><p class="ak-hint" aria-hidden="true">${esc(akHint())}</p></form>
     ${AK.turns.length ? '<p class="ak-prefs ak-new"><button type="button" class="sp-link" data-akreset>New chat</button></p>' : ''}
     <div class="ak-feed${AK.res && !AK.hide && AK.rid !== AK.ranim ? ' ak-fresh' : ''}">${AK.busy ? '<div class="ak-grid ak-skel" aria-hidden="true"><div></div><div></div><div></div></div>' : akFeedHtml()}</div>${akInspHtml()}</div></div></div>`;   // Pass 387: Ask scrolls in its own .sp-scroll (main is overflow:hidden)
 }
-document.addEventListener('submit', e => { if (!e.target || e.target.id !== 'ak-form') return; e.preventDefault(); e.stopPropagation(); const i = document.getElementById('ak-in'); const v = i ? i.value : ''; if (i) i.value = ''; akSend(v); }, true);
+document.addEventListener('submit', e => { if (!e.target || e.target.id !== 'ak-form') return; e.preventDefault(); e.stopPropagation(); const i = document.getElementById('ak-in'); const v = i ? i.value : '';
+  const sm = /^\s*\/([a-z]+)\s*(.*)$/i.exec(v); if (sm) { const d = AKS.list.length && document.getElementById('ak-slash') && !sm[2] ? AKS.list[AKS.act] : sm[1].toLowerCase(); if (AK_SEC[d]) { akSecSet(d, sm[2].trim()); return; } }   // Pass 404: /jobs, /events…
+  if (i) i.value = ''; akSend(v); }, true);
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-akans],[data-akrm],[data-akreset],[data-akmore],[data-akdom]'); if (!t) return; e.preventDefault(); e.stopPropagation();
   if (t.dataset.akdom) { const k = t.dataset.akdom, cur = AK.doms || AK_DOM.map(x => x[0]), nx = cur.indexOf(k) >= 0 ? cur.filter(x => x !== k) : cur.concat(k); AK.doms = nx.length ? AK_DOM.map(x => x[0]).filter(x => nx.indexOf(x) >= 0) : [k]; akRun(); return; }   // Pass 372: turn sections on and off
@@ -17943,7 +18246,7 @@ document.addEventListener('submit', async e => {
 // Passport | Profile (name, about, languages, phone, WhatsApp + invites) | Settings (preferences + event accounts + account)
 // | University (last; inline typeahead editor over the sign-up SCHOOLS list). The tab is kept in the address (?pt=).
 // "Where you live" (city / hometown route) is not shown anywhere on this page. Older links to 'reach' land on Profile.
-const PF_TABS = [['passport', 'Passport'], ['profile', 'Profile & Appearance'], ['contacts', 'Contacts'], ['security', 'Security'], ['uni', 'University']];   // Pass 367 (Raj): Settings split into four screens
+const PF_TABS = [['passport', 'Passport'], ['profile', 'Profile'], ['contacts', 'Contacts'], ['security', 'App & security'], ['uni', 'University']];   // Pass 367 (Raj): Settings split into four screens
 const PF_SLUG = { passport: 'passport', profile: 'profile-appearance', contacts: 'contacts', security: 'security', uni: 'university' };
 let PF_FORCE = null;
 function pfSums() {   // one-line status per screen (profile menu + tab bar)
@@ -18035,7 +18338,7 @@ document.addEventListener('click', e => { const a = e.target.closest && e.target
 const pfTabFromUrl = () => { try { const v = new URLSearchParams(location.search).get('pt'); return PF_TABS.some(t => t[0] === v) ? v : null; } catch (x) { return null; } };
 function pfShow(t, focus) {
   if (t === 'reach') t = 'contacts'; if (t === 'settings') t = 'profile';   // Pass 367: old links
-  if (!PF_TABS.some(x => x[0] === t)) t = 'profile'; SP.pft = t;
+  if (!PF_TABS.some(x => x[0] === t)) t = 'profile'; SP.pft = t; document.documentElement.dataset.pft = t;   // Pass 404
   document.querySelectorAll('.pf-tabs [role="tab"]').forEach(b => { const on = b.dataset.pft === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on) { if (focus) b.focus(); try { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (x) {} } });
   document.querySelectorAll('.pf-panel').forEach(p => { p.hidden = p.dataset.pfp !== t; });
   try { const u = new URL(location.href); u.searchParams.set('pt', t); const h = SP.tab === 'profile' ? '#settings/' + PF_SLUG[t] : u.hash; if (u.searchParams.get('pt') !== new URL(location.href).searchParams.get('pt') || h !== location.hash) history.replaceState(history.state, '', u.pathname + u.search + h); } catch (x) {}
@@ -18129,7 +18432,7 @@ function pfLayout() {
   const pfDone = [A2.name, A2.about, (A2.langs || []).length ? 1 : '', ph].filter(Boolean).length;   // Pass 354: profile strength, from the four detail rows
   const pfMiss = [[A2.about, 'an about line'], [(A2.langs || []).length, 'your languages'], [ph, 'your number']].filter(x => !x[0]).map(x => x[1]);
   const pfMeter = pfDone < 4 ? `<div class="pf-meter" role="group" aria-label="Profile strength"><div class="pf-meter-t"><b>Your profile is ${pfDone * 25}% done</b><span>People see it before they say hi. Add ${esc(pfMiss.slice(0, 2).join(' and ') || 'your name')}.</span></div><div class="pf-meter-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pfDone * 25}"><i style="width:${pfDone * 25}%"></i></div><button type="button" class="pf-meter-go" data-pfnext>Finish profile</button></div>` : '';
-  rows.innerHTML = `${pfMeter}<div class="pf-grp" role="group" aria-label="Your details">${row('data-pfedit="pf-name"', 'user', 'Name', A2.name, 'Add your name')}${row('data-pfedit="pf-about"', 'info', 'About', A2.about, 'Add a few words about you')}${row('data-pfedit="pf-langs"', 'languages', 'Languages', (A2.langs || []).join(', '), 'Add the languages you speak')}${row('data-pfphone', 'smartphone', 'Phone number', ph, 'Add your number')}</div>`;
+  rows.innerHTML = `<div class="pf-grp" role="group" aria-label="Your details">${row('data-pfedit="pf-name"', 'user', 'Name', A2.name, 'Add your name')}${row('data-pfedit="pf-about"', 'info', 'About', A2.about, 'Add a few words about you')}${pfLangRow()}${row('data-pfphone', 'smartphone', 'Phone number', ph, 'Add your number')}</div>`;   // Pass 404 (Raj): Name, About, one Language, Phone number. Nothing else.
   pProf.appendChild(rows);
   if (form) { form.hidden = true; form.classList.add('pf-editform'); const acts = form.querySelector('.prof-acts'); if (acts && !acts.querySelector('[data-pfeditx]')) acts.insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost" data-pfeditx>Cancel</button>'); pProf.appendChild(form); }
   const reach = document.createElement('div'); reach.className = 'pf-reach'; reach.setAttribute('aria-label', 'Phone and invites'); reach.setAttribute('role', 'group');
@@ -18138,8 +18441,8 @@ function pfLayout() {
   // Pass 367 (Raj): Contacts = email/mobile/WhatsApp preferences, phone, messaging apps, alerts; Profile & Appearance = details,
   // theme, feed and invitations; Security = sign-in and devices, Face ID, account
   pCon.insertAdjacentHTML('afterbegin', cmSec()); setTimeout(cmLoad, 0);
-  pProf.insertAdjacentHTML('beforeend', ivSec() + fxnSec() + (typeof agSec === 'function' ? agSec() : ''));
-  [$('.prof-theme'), $('.cf-prof'), $('#er-sec')].forEach(n => { if (n) pProf.appendChild(n); });
+  pSec.insertAdjacentHTML('beforeend', ivSec() + fxnSec() + (typeof agSec === 'function' ? agSec() : ''));   // Pass 404: everything that isn't one of the four profile sections lives under App & security
+  [$('.prof-theme'), $('.cf-prof'), $('#er-sec')].forEach(n => { if (n) pSec.appendChild(n); });
   { const al = $('#al-card'); if (al) pCon.appendChild(al); }
   pSec.insertAdjacentHTML('beforeend', secSessSec()); setTimeout(secSessLoad, 0);
   [$('#pk-sec'), $('.sp-prof-acct')].forEach(n => { if (n) pSec.appendChild(n); });
@@ -18150,6 +18453,7 @@ function pfLayout() {
   inner.querySelectorAll('#prof-form .prof-logout').forEach(n => n.classList.add('pf-gone'));
   const hint = form && form.querySelector('#pf-name') && form.querySelector('#pf-name').closest('.field'); if (hint) { const s = hint.querySelector('.hint'); if (s) s.classList.add('pf-gone'); }
   const lh = form && form.querySelector('#pf-langs') && form.querySelector('#pf-langs').closest('.field'); if (lh) { const s = lh.querySelector('.hint'); if (s) s.classList.add('pf-gone'); const i = lh.querySelector('input'); if (i && !i.placeholder) i.placeholder = 'e.g. English, Hindi'; }
+  if (form) { const lf = form.querySelector('#pf-langs'); if (lf) lf.closest('.field').classList.add('pf-gone'); const lk = form.querySelector('.prof-look'); if (lk) lk.classList.add('pf-gone'); }   // Pass 404
   prof.prepend(hero, tabs, pPass, pProf, pCon, pSec, pUni); prof.classList.add('pf-on', 'editing');
   // the phone block is added a moment later (and re-drawn when it checks your number): keep it first in Phone & invites
   const mo = new MutationObserver(() => { const n = inner.querySelector('#nt-pf'); if (n && n.parentNode !== reach && !n.closest('[data-pb]')) reach.prepend(n); if (!document.body.contains(inner)) mo.disconnect(); });
@@ -18162,7 +18466,7 @@ document.addEventListener('click', e => {
   if (!t) return;
   if (t.dataset.pft) { pfShow(t.dataset.pft); return; }
   if (t.dataset.pfgo) { pfShow(t.dataset.pfgo, true); return; }
-  if (t.hasAttribute('data-pfphone')) { pfShow('profile'); const i = document.getElementById('nt-num'); if (i) { i.scrollIntoView({ block: 'center', behavior: 'smooth' }); i.focus({ preventScroll: true }); } return; }
+  if (t.hasAttribute('data-pfphone')) { pfShow('contacts'); const i = document.getElementById('nt-num'); if (i) { i.scrollIntoView({ block: 'center', behavior: 'smooth' }); i.focus({ preventScroll: true }); } return; }
   const f = document.getElementById('prof-form'); if (!f) return;
   if (t.hasAttribute('data-pfeditx')) { f.hidden = true; const r = document.querySelector('.pf-rows .pf-row'); if (r) r.focus(); return; }
   pfShow('profile'); f.hidden = false; const i = document.getElementById(t.dataset.pfedit || 'pf-name'); if (i) { i.scrollIntoView({ block: 'center', behavior: 'smooth' }); i.focus({ preventScroll: true }); }

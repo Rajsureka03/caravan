@@ -888,6 +888,21 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 
 - **Pass 403 (Dec 12, 2026, Raj): Passport + Settings in blue/aqua; Jobs + Events detail sheet in white** (redesign/…-prof-aqua-detail-white.css; html.sp-prof toggled with the profile tab; drawer gets .ak-dlight for jobs/events and badge classes ok/info/warn). Settings: canvas #EFF8FF, white cards with #BAE6FD edges, active tab #0369A1 (white text), badges #E0F2FE/#075985 and aqua verified #CFFAFE/#155E75, primary #0369A1, ghost white/#7DD3FC, aqua #0891B2 toggles and row icons, sky focus rings; the passport artwork's own themes untouched. Detail sheet: #FFFFFF, ink #0F172A, labels #52525B, #E4E4E7 dividers, H-1B badge green (confirmed) / blue (likely) / amber (unverified), ink primary (Apply / Event page) and white secondary buttons at 44px; bottom sheet with rounded top on phones. Also Pass 402's results-void is in.
 
+### Pass 404 (Dec 12, 2026, Raj): Profile, app language, navy glass pages, Events ice glass, frosted result cards, /sections, job audit
+- **Profile tab = 4 sections only:** Name, About, Language (one `<select id="pf-lang1" data-applang>`), Phone number (opens Contacts). Meter, badges, invites, feed, topics, event accounts and theme moved to the **App & security** tab (PB_DEFS pages changed; `details` block wrapper dropped). `html[data-pft]` marks the open tab.
+- **App language** (`appLang()`, `setAppLang()`, `UIL_*` near the Feed language block): saved as `appLang` + `S.account.langs=[name]` (synced). Static copy: built-in dictionary (es fr pt de hi zh ko ja vi ar) applied by a TreeWalker over Caravan's own text (UIL_EL) skipping other people's words (UIL_SKIP); other words go to `/api/translate` **lines mode** (`{lines,to}` → `{lines}`), cached in `ui18n.<code>`. Dynamic: sets `readLang` so Feed posts and received messages translate through XLR/fxlPaint. "Caravan AI" is never translated. Fallback: saved → first profile language → English.
+- **Navy glass pages** (`…navy-glass-pages.css`, 15–16 guards): Messages, Passport, Settings, Profile, Notifications (#bellp), Connection requests (.cwp-card) on #070E21 with rgba(30,64,128,.42) blur 28px glass, white text, sky #7DD3FC actions. Supersedes Pass 395/400/403 light styles on these screens.
+- **Events detail** drawer gets `.ak-dice` → light ice-blue glass (`…events-ice-glass.css`); Jobs detail stays white.
+- **Events + Jobs result cards** light frosted glass with dark text and press states (`…frost-cards-slash.css`); result sections carry `data-aks`.
+- **/sections in Ask:** typing `/` opens a listbox (feed, events, jobs, market, food, people); picking one sets `AK.sec`, section chips (AK_SEC), placeholder and a `/jobs ×` pill; akSend forces `named=[AK.sec]`. `/jobs remote roles` also works in one go.
+- **Job audit:** data.json jobs checked at their ATS APIs (Greenhouse/Lever/Ashby/Workday cxs) → 838 kept (`live: open|unverified`), 420 removed with reasons in `jobs-removed.json`. `/api/job-search` now does the same per posting (30-day freshness, Workday canApply, careers-home redirects, evergreen titles) and returns `removed` with reasons; the Jobs page lists them under "N closed or stale postings removed".
+
+### Pass 405 (Dec 13, 2026, Raj): nationwide /food
+- 445,175 US food places (OpenStreetMap, ODbL) in a static geo-sharded index `food-idx/` on the CDN, queried in the browser (`FDX`, `fdxQuery`, `fdxNear`, `fdxTest`). Built by `tools/food_fetch.py` + `tools/food_index.py`; `food-idx/` is git-ignored, and `caravan-site/build.sh` copies it into the site. Architecture: `docs/food-nationwide.md`.
+- `/food` opens with results. Every filter change shows a summary line (`.ak-fsum`) plus Ask's funnel explanation (`fdxExplain`). New food filters: `open` (open now), `dish` (biryani, pho, tacos…). Any US city or ZIP typed in the message is used (`AK.fdxPlace`).
+- `/api/food-live` (Google Places live details, needs the GOOGLE_PLACES_KEY secret, nothing stored) and `/api/food-menu` (schema.org menus on the restaurant's own site, robots.txt honoured, R2 7 days), in `preview-site/src/routes/foodLive.ts`.
+- Lesson: when checking syntax, node --check EVERY inline script; the biggest one is the data blob, not the app.
+
 ## UI Standards.
 
 ## UI Standards

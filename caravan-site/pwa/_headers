@@ -15,3 +15,6 @@
   Cache-Control: public, max-age=31536000, immutable
 /d/*
   Cache-Control: public, max-age=31536000, immutable
+# Pass 405: nationwide restaurant index (rebuilt by tools/food_index.py); a day in browsers, revalidated after
+/food-idx/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
