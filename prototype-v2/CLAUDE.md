@@ -1058,6 +1058,12 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - Live signed-in check found what test data couldn't: received/sent bubble text near-black (inherited text-fill), white "Synced with WhatsApp" badge, thread and chat list stopping half-way, header badge under the action buttons. Fixed in ~system.css. Local repro: ~/t/tthr.py (seeds a human thread via localStorage caravan2.threads).
 - Verification: caudit 0 (phone + desktop), inline scripts parse, mcp-server tests 44 + 39 + curate pass, worker bundles with esbuild, dead-click crawl 0.
 
+### Pass 426 (Dec 13, 2026): single-focus Ask, live as you type
+- src.html AKLV / aklvRank / aklvPaint / aklvSchedule: typing in #ak-in (debounce 180 ms, run counter drops stale runs) shows #ak-live: 1 auto-picked category + up to 3 others (each must match every content word or be named), top 4 compact rows, Enter commits, Esc clears (window capture listener; Esc on empty box = New chat). Category words (food, jobs…) are removed before matching; word-start matching. Off in /ask, /design, slash typing and while Caravan's own follow-up question is open.
+- akSend: a new entry (not a follow-up answer, not a question about a shown result, not "also…") wipes doms, F, city, feedQ, fdxPlace, res, focus and keeps only the new turn.
+- akLimD: 6 per section on phones, 12 on desktop (was 24), "Show more" for the rest.
+- Styles in ~system.css (.aklv-*). Test: ~/t/t426.py phone|desk; caudit group e (live mode).
+
 ## UI Standards.
 
 ## UI Standards

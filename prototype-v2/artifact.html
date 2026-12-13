@@ -20929,6 +20929,23 @@ html.sp-on body #ak-gbar.ak-gbar:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):no
   .mpanel > .mh > :is(button, .ib, .nt-sh) { flex: 0 0 auto !important; }
   .sp-inbox .mpanel { display: flex !important; flex-direction: column !important; }
   .sp-inbox .mpanel > .msgs, .sp-inbox .mdw-picklist { flex: 1 1 auto !important; min-height: 0 !important; max-height: none !important; overflow-y: auto !important; }
+
+  /* Pass 426: single-focus Ask. While typing, the live view replaces the answer, the chat and the start screen. */
+  #ak.ak-livemode :is(.ak-chat, .ak-feed, .ak-qs, .ak-acts, .ak-prefs, .ak-pend, .ak-q, .ak-secp) { display: none !important; }
+  .aklv { display: grid; gap: 12px; margin: 8px 0 16px; }
+  .aklv[hidden] { display: none !important; }
+  .aklv-pills { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+  .aklv-p { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: var(--sys-r-pill); background: var(--sys-s2); border: 1px solid var(--sys-line-3); color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; transition: background-color var(--sys-base) var(--sys-ease), border-color var(--sys-base) var(--sys-ease); }
+  .aklv-p.on { background: var(--sys-active); border-color: var(--sys-line-4); }
+  .aklv-p:focus-visible, .aklv-r:focus-visible { outline: 2px solid var(--sys-link); outline-offset: 2px; }
+  .aklv-best { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: var(--sys-r-pill); background: rgba(255,255,255,.10); color: #FFFFFF; }
+  .aklv-n { font-size: 12px; color: rgba(255,255,255,.68); font-variant-numeric: tabular-nums; }
+  .aklv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .aklv-r { width: 100%; display: grid; gap: 2px; text-align: left; min-height: 56px; padding: 10px 14px; border-radius: 16px; background: var(--sys-s1); border: 1px solid var(--sys-line-2); color: #FFFFFF; font-family: inherit; cursor: pointer; }
+  .aklv-r b { font-size: 15px; font-weight: 600; line-height: 1.3; color: #FFFFFF; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .aklv-r span { font-size: 13px; line-height: 1.35; color: rgba(255,255,255,.68); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .aklv-empty, .aklv-hint { font-size: 13px; color: rgba(255,255,255,.68); margin: 0; }
+  @media (hover: hover) { .aklv-p:hover, .aklv-r:hover { background: var(--sys-hover); border-color: var(--sys-line-4); } }
 }
 
 </style>
@@ -35612,8 +35629,67 @@ function akMerge(p, add, replaceKw) {   // a new filter of a kind replaces the o
 }
 function akCityOf(t) { const c = afCity(t); return c ? c[0] : null; }
 const akG = re => new RegExp(re.source, 'gi');   // Pass 389: strip every mention, not just the first
+/* Pass 426 (Dec 13, 2026, Raj): single-focus Ask, live as you type.
+ * - While typing (debounced 180 ms, stale runs dropped by a run counter), #ak-live replaces the answer area with the matches
+ *   for the words typed so far: one auto-picked primary category plus up to 3 other categories that also match, as pills.
+ *   Results are a compact top 4 so the prompt, pills and results fit the first phone screen. Nothing is sent while typing.
+ * - Enter commits (the full answer). A new entry wipes the previous prompt, its answer and its filters (single active entry);
+ *   answering Caravan's own follow-up question or asking about a shown result refines the same entry instead.
+ * - Esc clears the box (and the live view); Esc on an empty box clears the whole entry. Section mode (/events…) keeps that
+ *   section as the only category. Scores: category words in the text (+4) plus log2(1 + matching items). */
+const AKLV = { run: 0, t: 0, q: '', sel: null, cats: [], txt: new WeakMap() };
+const AKLV_STOP = new Set('a an the and or of for to in on at by with near me my i is are be find show any some best top new latest what where how can do does get looking want need please this that'.split(' '));
+const aklvTok = q => [...new Set(String(q).toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(w => w.length > 1 && !AKLV_STOP.has(w)))].slice(0, 6);
+function aklvPools() {
+  const safe = f => { try { return f() || []; } catch (x) { return []; } };
+  return {
+    events: [safe(() => akEvPool()), e => [e.title, e.host, e.venue, e.school, e._city, (e.tags || []).join(' '), String(e.desc || '').slice(0, 240)], e => ({ t: e.title, m: [spWhen(e.start).day, ev3Where(e)].filter(Boolean).join(' · ') })],
+    jobs: [safe(() => akJobPool()), j => [j.title, j.company, j.loc, j.cat, j.type, j.workplace], j => ({ t: j.title, m: [j.company, j.loc].filter(Boolean).join(' · ') })],
+    market: [safe(() => spItems().filter(it => it.status === 'live' || it.mineRemote)), m => [m.t, m.desc, m.area, m.cond, typeof spCatName === 'function' ? spCatName(m) : ''], m => ({ t: m.t, m: [m.free ? 'Free' : m.p != null ? '$' + m.p : '', m.area].filter(Boolean).join(' · ') })],
+    food: [safe(() => spRows()), r => [r.n, String(r.cu || '').replace(/[;_]/g, ' '), r.addr, r.k], r => ({ t: r.n, m: [String(r.cu || '').split(';')[0].replace(/_/g, ' '), r.addr].filter(Boolean).join(' · ') })],
+    people: [safe(() => (typeof CW !== 'undefined' && CW.rows) ? CW.rows.filter(r => !(r.hidden && r.st === 'none')) : []), r => [typeof cwName === 'function' ? cwName(r) : '', r.major || r.field, r.school, r.home_city, r.country, (r.languages || []).join ? (r.languages || []).join(' ') : r.languages], r => ({ t: typeof cwName === 'function' ? cwName(r) : 'Member', m: typeof cwSub === 'function' ? cwSub(r) : '' })],
+    feed: [safe(() => fxAll()), p => [p.body, p.who, p.place_name, p.city, p.event_title], p => ({ t: String(p.body || p.event_title || 'Post').slice(0, 80), m: [p.who, p.place_name || p.city].filter(Boolean).join(' · ') })] };
+}
+function aklvText(d, x, f) { let s = AKLV.txt.get(x); if (s == null) { s = ' ' + f(x).filter(Boolean).join(' ').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' '); AKLV.txt.set(x, s); } return s; }
+function aklvRank(q) {
+  const all = aklvTok(q), ct = all.filter(w => !AK_DOM.some(d => AK_DRE[d[0]] && AK_DRE[d[0]].test(' ' + w + ' '))), toks = ct.length ? ct : all, P = aklvPools(), t = ' ' + q.toLowerCase() + ' ', out = [];
+  const doms = AK.sec && P[AK.sec] ? [AK.sec] : Object.keys(P);
+  doms.forEach(d => { const [L, txt, card] = P[d]; const hits = [];
+    if (toks.length) for (const x of L) { const s = aklvText(d, x, txt); let n = 0; for (const w of toks) if (s.indexOf(' ' + w) >= 0) n++; if (n) hits.push([n, x]); if (hits.length > 400) break; }
+    const full = hits.filter(h => h[0] === toks.length).length, part = hits.length - full, word = AK_DRE[d] && AK_DRE[d].test(t) ? 4 : 0;
+    const score = word + Math.log2(1 + full + part * .3);
+    if (score > 0) out.push({ d, score, strong: full > 0 || word > 0, n: hits.length, top: hits.sort((a, b) => b[0] - a[0]).slice(0, 4).map(h => card(h[1])) }); });
+  out.sort((a, b) => b.score - a.score); return out.filter((c, i) => i === 0 || c.strong).slice(0, 4);   // 1 primary + up to 3 others that match every word or are named
+}
+function aklvPaint() {
+  const box = document.getElementById('ak-live'), ak = document.getElementById('ak'); if (!box || !ak) return;
+  const q = AKLV.q; if (!q) { box.hidden = true; box.innerHTML = ''; ak.classList.remove('ak-livemode'); return; }
+  const cats = AKLV.cats, sel = cats.find(c => c.d === AKLV.sel) || cats[0], NAME = Object.fromEntries(AK_DOM);
+  ak.classList.add('ak-livemode'); box.hidden = false;
+  box.innerHTML = cats.length ? `<div class="aklv-pills" role="tablist" aria-label="Matching categories">${cats.map((c, i) => `<button type="button" role="tab" class="aklv-p${c === sel ? ' on' : ''}" aria-selected="${c === sel}" data-aklvcat="${c.d}">${esc(NAME[c.d] || c.d)}${i === 0 ? '<span class="aklv-best">Best match</span>' : ''}<span class="aklv-n">${c.n > 99 ? '99+' : c.n}</span></button>`).join('')}</div>
+    <ul class="aklv-list" role="tabpanel" aria-label="${esc(NAME[sel.d] || sel.d)} matches">${sel.top.length ? sel.top.map(r => `<li><button type="button" class="aklv-r" data-aklvgo="${sel.d}"><b>${esc(r.t || '')}</b><span>${esc(r.m || '')}</span></button></li>`).join('') : `<li class="aklv-empty">${esc(NAME[sel.d])} matches the words, but nothing to preview yet.</li>`}</ul>
+    <p class="aklv-hint">Press Enter for the full answer in ${esc(NAME[sel.d] || sel.d)}. Esc clears.</p>`
+    : `<p class="aklv-hint">No quick matches for “${esc(q)}”. Press Enter and Caravan AI will look further.</p>`;
+}
+function aklvSchedule(v) {
+  clearTimeout(AKLV.t); const run = ++AKLV.run, q = String(v || '').trim();
+  const off = !q || q.length < 2 || q[0] === '/' || AK.pend || AK.sec === 'ask' || AK.sec === 'design' || SP.tab !== 'ask';
+  if (off) { AKLV.q = ''; AKLV.cats = []; AKLV.sel = null; aklvPaint(); return; }
+  AKLV.t = setTimeout(() => { if (run !== AKLV.run) return; const cats = aklvRank(q); if (run !== AKLV.run) return;   // a newer keystroke wins
+    const keep = cats.find(c => c.d === AKLV.sel); AKLV.q = q; AKLV.cats = cats; AKLV.sel = keep ? keep.d : cats[0] ? cats[0].d : null; aklvPaint(); }, 180);
+}
+document.addEventListener('input', e => { if (e.target && e.target.id === 'ak-in') aklvSchedule(e.target.value); });
+window.addEventListener('keydown', e => { if (!e.target || e.target.id !== 'ak-in' || e.key !== 'Escape' || e.isComposing) return;
+  const sl = document.getElementById('ak-slash'); if (sl && !sl.hidden && sl.offsetParent && sl.children.length) return;   // the / menu handles its own Esc
+  e.preventDefault(); e.stopPropagation();
+  if (e.target.value) { e.target.value = ''; aklvSchedule(''); e.target.dispatchEvent(new Event('input', { bubbles: true })); }
+  else if (AK.turns.length) { const r = document.querySelector('[data-akreset]'); if (r) r.click(); } }, true);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-aklvcat],[data-aklvgo]'); if (!b) return; e.preventDefault();
+  if (b.dataset.aklvcat) { AKLV.sel = b.dataset.aklvcat; aklvPaint(); const i = document.getElementById('ak-in'); if (i) i.focus(); return; }
+  const i = document.getElementById('ak-in'), q = (i && i.value.trim()) || AKLV.q; if (!q) return;   // a result: commit this entry in that category
+  const d = b.dataset.aklvgo; AKLV.run++; AKLV.q = ''; if (i) i.value = ''; aklvPaint(); akSend(q + (AK_DRE[d] && !AK_DRE[d].test(' ' + q.toLowerCase() + ' ') ? ' ' + ({ feed: 'posts', events: 'events', jobs: 'jobs', market: 'market', food: 'food', people: 'people' })[d] : '')); });
 function akSend(raw) {
-  const text = String(raw || '').trim(); if (!text) return; AK.turns = AK.turns.slice(-2); AK.turns.push({ role: 'user', text }); if (!AK.cid) { AK.cid = 'c' + Date.now().toString(36); AK.title = text; }   // Pass 386: past chats
+  const text = String(raw || '').trim(); if (!text) return; AKLV.run++; AKLV.q = ''; AKLV.cats = []; AK.turns = AK.turns.slice(-2); AK.turns.push({ role: 'user', text }); if (!AK.cid) { AK.cid = 'c' + Date.now().toString(36); AK.title = text; }   // Pass 386: past chats
   AK.hide = true; AK.qs = []; AK.pack = null; AK.insp = null;   // Pass 384: a new message replaces the previous answer (FAQ-style chat)
   if (SP.tab === 'ask') spRefresh();
   let t = ' ' + text.toLowerCase() + ' ';
@@ -35626,6 +35702,9 @@ General guidance; check your school’s list.
 Tap “Make it a checklist” to save.`); return; }   // Pass 375
   if (/\b(just show|show (?:me )?(?:the )?results|show (?:me )?what you (?:have|found|got)|that'?s (?:all|it)|good enough|go ahead)\b/.test(t)) { if (AK.pend) AK.done[AK.pend] = 1; AK.force = true; akRun(); return; }   // Pass 382
   if (!AK.pend && akConvo(t)) { const r = akRef(t); if (r) AK.focus = r; akAsk(text, r); return; }
+  if (!AK.pend && !/^\s*(also|and|plus)\b/.test(t)) {   // Pass 426: a new entry wipes the previous prompt, answer and filters
+    Object.assign(AK, { doms: null, fdxPlace: null, feedQ: null, F: { events: [], jobs: [], market: [], food: [], community: [], people: [], feed: [] }, done: {}, force: false, nq: 0, res: null, focus: null, lim: {}, tot: {} });
+    if (!akCityOf(t)) AK.city = null; AK.turns = [AK.turns[AK.turns.length - 1]]; }
   AK.focus = null;   // a new search drops the focused card
   // Pass 381: a question about the findings (or a general question) is answered here
   const c = akCityOf(t); if (c) { AK.city = c; t = t.replace(new RegExp('\\b(?:in |at |around |near |to )?' + c.split(', ')[0].toLowerCase().replace(/[.]/g, '\\.') + '\\b(?:,? ?[a-z]{2}\\b)?'), ' '); }
@@ -36366,7 +36445,8 @@ function akDeco(t) {   // Pass 389: Ramp summary strip, Greptile query builder +
     <li><span class="ak-st">Rule</span><span>Only items matching every filter are shown</span></li></ol></details>`;
   return h;
 }
-function akAfterPaint() {   // one-time motion per answer: count up the stamp; later redraws stay still
+function akAfterPaint() { if (typeof AKLV !== 'undefined' && AKLV.q) setTimeout(aklvPaint, 0);   // Pass 426: keep the live view through re-renders
+   // one-time motion per answer: count up the stamp; later redraws stay still
   const A = AK.turns.filter(t => t.role === 'ai').slice(-1)[0]; if (!A || A.id === AK.anim) return;
   const id = A.id; setTimeout(() => { AK.anim = id; }, 60);
   const b = document.querySelector('#ak-latest .ak-fresh .ak-sum b[data-to]'); if (!b) return; const to = +b.dataset.to;
@@ -36386,7 +36466,7 @@ function akOpenChat(id) {
   Object.assign(AK, { pack: null, focus: null, res: null, qs: [], lim: {}, done: {}, force: true, pend: null, nq: 0, turns: [{ role: 'user', text: c.title }], doms: c.snap.doms, city: c.snap.city, F, cid: c.id, title: c.title });
   if (matchMedia('(max-width: 899px)').matches) AK.side = false; akRun();
 }
-const akLimD = () => 24;   // Pass 408: every section shows 24 before “Show more”; the per-section setting is gone
+const akLimD = () => (matchMedia('(max-width: 767px)').matches ? 6 : 12);   // Pass 426: short first screen; “Show more” adds the rest   // Pass 408: every section shows 24 before “Show more”; the per-section setting is gone
 function akSideHtml() {   // Pass 389: left rail (Greptile-style grouped nav + settings with instant save)
   const H = AKH.get(), one = AK.doms && AK.doms.length === 1 ? AK.doms[0] : null, lim = akLimD(), still = document.documentElement.classList.contains('ak-still');
   const nav = [['feed', 'Feed', 'house'], ['events', 'Events', 'calendar'], ['jobs', 'Jobs', 'briefcase'], ['market', 'Market', 'tag'], ['food', 'Food', 'utensils'], ['people', 'People', 'users'], ['ask', 'Ask anything', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'], ['design', 'Design', 'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z']];   // Pass 411: the same sections as the / menu
@@ -36627,7 +36707,7 @@ function spAskView() {
     ${akPendHtml()}
     <form class="ak-form" id="ak-form">${akQuick()}${AK.focus ? `<p class="ak-focus">Asking about: <b>${esc(akName(AK.focus.d, AK.focus.x))}</b> <button type="button" class="sp-link" data-akfx aria-label="Stop asking about this">×</button></p>` : ''}${AK.sec && AK_SEC[AK.sec] ? `<p class="ak-secp"><span>/${AK.sec}</span><button type="button" class="ak-secx" data-aksecx aria-label="Leave ${esc(AK_SEC[AK.sec][0])}, search everything">×</button></p>` : ''}<label class="sr" for="ak-in">Ask Caravan AI</label><input id="ak-in" type="text" maxlength="300" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="ak-slash" aria-expanded="false" placeholder="${AK.focus ? 'Ask anything about it…' : AK.sec && AK_SEC[AK.sec] ? AK_SEC[AK.sec][2] : akHasAny() ? (AK.res && !AK.hide ? akNudge() : 'Ask about a result…') : 'Ask anything, or type / for a section'}"><button type="submit" class="sp-cta ak-send enter-btn${AK.busy ? ' ak-sending' : ''}" aria-label="${AK.busy ? 'Sending' : 'Enter: send your question'}"${AK.busy ? ' aria-busy="true" aria-disabled="true"' : ''}>${AK.busy ? '<span class="ak-dots" aria-hidden="true"><i></i><i></i><i></i></span>' : '<span class="enter-l">Enter</span><span class="enter-k" aria-hidden="true">↵</span>'}</button><p class="ak-hint" aria-hidden="true">${esc(akHint())}</p></form>
     ${AK.turns.length ? '<p class="ak-prefs ak-new"><button type="button" class="sp-link" data-akreset>New chat</button></p>' : ''}
-    <div class="ak-feed${AK.res && !AK.hide && AK.rid !== AK.ranim ? ' ak-fresh' : ''}">${AK.busy ? '<div class="ak-grid ak-skel" aria-hidden="true"><div></div><div></div><div></div></div>' : akFeedHtml()}</div>${akInspHtml()}</div></div></div>`;   // Pass 387: Ask scrolls in its own .sp-scroll (main is overflow:hidden)
+    <div id="ak-live" class="aklv" aria-live="polite" hidden></div><div class="ak-feed${AK.res && !AK.hide && AK.rid !== AK.ranim ? ' ak-fresh' : ''}">${AK.busy ? '<div class="ak-grid ak-skel" aria-hidden="true"><div></div><div></div><div></div></div>' : akFeedHtml()}</div>${akInspHtml()}</div></div></div>`;   // Pass 387: Ask scrolls in its own .sp-scroll (main is overflow:hidden)
 }
 document.addEventListener('submit', e => { if (!e.target || e.target.id !== 'ak-gbar') return; e.preventDefault(); e.stopPropagation();   // Pass 410: the bottom bar on other pages hands the message to Ask
   const i = document.getElementById('ak-gin'), v = i ? i.value.trim() : ''; if (!v) return; i.value = ''; location.hash = '#ask';
