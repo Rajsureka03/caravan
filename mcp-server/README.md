@@ -39,7 +39,8 @@ nothing that the posting does not say) · `rank.ts` (scoring) · `adapters.ts` (
 - `public` (default, no keys): Caravan's audited jobs (Workday, Greenhouse, Ashby, Lever, …), collected events (Eventbrite, Meetup,
   Campus Labs, campus calendars), vetted YouTube/Instagram seeds + keyless YouTube channel RSS, OpenStreetMap restaurants with Google Maps links.
   Live company boards (Pass 417, free, no keys): `prototype-v2/tools/ats_live.py` pulls Greenhouse (Stripe, Databricks, Robinhood,
-  Coinbase, Airbnb, Figma, Duolingo) and Workday (NVIDIA, Adobe, Intel, Salesforce, Capital One) US / remote roles at every deploy
+  Coinbase, Airbnb, Figma, Duolingo, Pinterest, Lyft, Affirm, Samsara, Verkada, Cloudflare, Datadog, Scale AI, Anthropic, Brex) and Workday
+  (NVIDIA, Adobe, Intel, Salesforce, Capital One, Visa, Workday, Boeing) US / remote roles at every deploy
   into `ats-live.json`; edit the GREENHOUSE / WORKDAY lists at the top of that file to change companies. A failed board keeps its last rows.
 - `api`: turned on automatically when a key below exists (or `CURATE_MODE=api`); falls back to public data on any error.
 - `mock`: fixtures labelled "[Example]" for tests only; refused unless `CURATE_ALLOW_MOCK=1`.

@@ -1020,6 +1020,10 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - EVENTBRITE_TOKEN secret (Raj, dashboard) verified valid. EVENTBRITE_ORG_IDS var in caravan-site/wrangler.jsonc = ORGANIZER ids from /o/<slug>-<id> pages; endpoint is /v3/organizers/{id}/events/?status=live (no page_size: Eventbrite rejects it).
 - GET /api/eventbrite-status: public health check (token present/valid + live event count per organiser; never returns the token).
 
+### Pass 419 (Dec 13, 2026): more free sources
+- ats_live.py: +10 Greenhouse boards (Pinterest, Lyft, Affirm, Samsara, Verkada, Cloudflare, Datadog, Scale AI, Anthropic, Brex) and +3 Workday (Visa early careers, Workday, Boeing); 150 s budget (ATS_BUDGET_S), atomic write, slow boards keep their previous rows.
+- EVENTBRITE_ORG_IDS +3: international-student networking coach (78722848333), Chicagoland Chamber of Commerce, Haibayô Language Club.
+
 ## UI Standards.
 
 ## UI Standards
