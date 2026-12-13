@@ -34,3 +34,15 @@ html.sp-on body .sp .ak-earlier:not(#_x){margin:0 0 8px;color:#5F676E;font-size:
 html.sp-on body .sp .ak-earlier summary:not(#_x){cursor:pointer;padding:4px 0}
 html.sp-on body .sp .ak-earlier .ak-old li:not(#_x){opacity:.8}
 html.sp-on body .sp #ak-latest:not(#_x){scroll-margin-top:72px}
+html.sp-on body .sp .ak .ak-about:not(#_x){align-self:flex-start;margin-top:2px;font-size:var(--fs-meta)}
+html.sp-on body .sp .ak .ak-focus:not(#_x){position:absolute;left:8px;right:8px;bottom:100%;margin:0 0 6px;padding:6px 10px;border-radius:10px;background:#212529;color:#fff;font-size:var(--fs-meta);display:flex;gap:6px;align-items:center}
+html.sp-on body .sp .ak .ak-focus b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+html.sp-on body .sp .ak .ak-focus .sp-link:not(#_x){color:#fff !important;font-size:16px;text-decoration:none}
+html.sp-on body .sp .ak .ak-busy:not(#_x){margin:0 0 8px;color:#5F676E;font-size:var(--fs-meta)}
+html.sp-on body .sp .ak .ak-p:not(#_x){margin:0 0 4px}
+html.sp-on body .sp .ak .ak-chat .ak-opts:not(#_x){margin-top:8px}
+html.sp-on body .sp .ak .ak-chat a{text-decoration:underline;font-weight:600}
+/* Pass 382: short reply lines, no bullets */
+html.sp-on body .sp .ak .ak-chat .ak-ai .ak-p:not(#_x){margin:0 0 3px;line-height:1.4}
+html.sp-on body .sp .ak .ak-chat .ak-ai ul:not(#_x){list-style:none;padding:0;margin:0}
+html.sp-on body .sp .ak .ak-grid .fc-cw:not(#_x){max-width:none}

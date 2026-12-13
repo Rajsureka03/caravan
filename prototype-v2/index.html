@@ -19193,6 +19193,18 @@ html.sp-on body .sp .ak-earlier:not(#_x){margin:0 0 8px;color:#5F676E;font-size:
 html.sp-on body .sp .ak-earlier summary:not(#_x){cursor:pointer;padding:4px 0}
 html.sp-on body .sp .ak-earlier .ak-old li:not(#_x){opacity:.8}
 html.sp-on body .sp #ak-latest:not(#_x){scroll-margin-top:72px}
+html.sp-on body .sp .ak .ak-about:not(#_x){align-self:flex-start;margin-top:2px;font-size:var(--fs-meta)}
+html.sp-on body .sp .ak .ak-focus:not(#_x){position:absolute;left:8px;right:8px;bottom:100%;margin:0 0 6px;padding:6px 10px;border-radius:10px;background:#212529;color:#fff;font-size:var(--fs-meta);display:flex;gap:6px;align-items:center}
+html.sp-on body .sp .ak .ak-focus b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+html.sp-on body .sp .ak .ak-focus .sp-link:not(#_x){color:#fff !important;font-size:16px;text-decoration:none}
+html.sp-on body .sp .ak .ak-busy:not(#_x){margin:0 0 8px;color:#5F676E;font-size:var(--fs-meta)}
+html.sp-on body .sp .ak .ak-p:not(#_x){margin:0 0 4px}
+html.sp-on body .sp .ak .ak-chat .ak-opts:not(#_x){margin-top:8px}
+html.sp-on body .sp .ak .ak-chat a{text-decoration:underline;font-weight:600}
+/* Pass 382: short reply lines, no bullets */
+html.sp-on body .sp .ak .ak-chat .ak-ai .ak-p:not(#_x){margin:0 0 3px;line-height:1.4}
+html.sp-on body .sp .ak .ak-chat .ak-ai ul:not(#_x){list-style:none;padding:0;margin:0}
+html.sp-on body .sp .ak .ak-grid .fc-cw:not(#_x){max-width:none}
 
 </style>
 <!-- FX:START (style) "New look" preview, Nov 21, 2026. Every effect can be switched off from the "New look" button
@@ -30143,6 +30155,7 @@ const MIC = '<svg class="lucide" viewBox="0 0 24 24" width="18" height="18" fill
 const SPK = '<svg class="lucide" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>';
 function cbRender(focusSel) {
   if (CB.sink === 'msg') return mcRender();
+  if (CB.sink === 'ak') { if (SP.tab === 'ask') spRefresh(); return null; }   // Pass 381: Ask page conversation
   if (CB.sink === 'sp') return spAnsRender();
   // Nov 29, 2026 (Raj): opened with the microphone on a phone -> focus Talk, not the text box, so the keyboard stays closed
   if (CB.voice && isMob() && focusSel === '#cb-in') focusSel = '[data-cbmic]';
@@ -30170,7 +30183,7 @@ function cbRender(focusSel) {
   const f = focusSel && host.querySelector(focusSel); if (f) f.focus();
   return host;
 }
-function cbIntro() { return cbIntro0() + CB_ROUTE + CB_TRUST + CB_P375 + CB_P378 + cbPendNote(); }
+function cbIntro() { return cbIntro0() + CB_ROUTE + CB_TRUST + CB_P375 + CB_P378 + (CB.akCtx ? '\n' + CB.akCtx : '') + cbPendNote(); }
 const CB_TRUST = '\nTrust (Pass 250): If a question could mean several things (which campus, which dates, which kind of housing), ask one short question instead of guessing. When a result has a date (an event, a sublet, a job post), mention it, and say when it looks old or already past. For housing, remind them once to see the place and get a written agreement before paying any deposit, and never to pay by gift card or wire to someone they haven’t met. Never share another member’s address, phone, email, schedule or location; offer to message them on Caravan instead. Sound like a helpful senior student: warm, plain words, no corporate filler.';
 const CB_ROUTE = '\nHow sure you are decides what you do. Clearly asked (over about 75% sure): answer, or do it with the right tool, right away. Probably about a Caravan task you can do but not clearly asked (about 60 to 70% sure): answer briefly, call propose_task once with the tool, inputs and a short summary, and end by asking "It sounds like you might want me to <summary>. Want me to go ahead?" Do not run it until they say yes. Unclear (under 60%): ask one short clarifying question. Names and titles may be partial or misspelled: the find_* tools return the closest matches with match = exact, partial or fuzzy. Never say nothing was found when closest matches came back; say you didn’t find an exact match and name the closest (with a detail that tells it apart). If they wanted to act on it, call propose_task for that one (summary like "connect with Rohan Patel", other_label "Show other matches"). If 2 to 4 are close, show their refs and ask which one.';
 const cbPlain = t => String(t || '').replace(/\|\|([^|]+)\|\|/g, '$1').replace(/[\u2588\u2589\u258A\u258B\u258C\u258D\u258E\u258F\u2593]+/g, '').replace(/[ \t]{2,}/g, ' ');   // Pass 333: never show spoiler/redaction marks
@@ -30243,6 +30256,7 @@ function cbRunCard() {   // the live run, inside the chat: header with timer + S
 }
 function cbLive() {   // update only the run card, so typing in the box isn't interrupted
   if (CB.sink === 'msg') return mcLive();
+  if (CB.sink === 'ak') return null;
   if (CB.sink === 'sp') return spAnsRender();
   const li = document.querySelector('.cbd .cbm.typing'); if (!li) return cbRender();
   li.innerHTML = cbRunCard(); const list = li.closest('.cb-list'); if (list && list.scrollHeight - list.scrollTop - list.clientHeight < 120) list.scrollTop = list.scrollHeight;
@@ -33428,7 +33442,7 @@ document.addEventListener('click', e => {
 // events without a time or a place, and Market-style "for sale" posts are left out too. When nothing matches, the page names
 // the filter that ruled everything out and offers to remove it. The member's own lists (Registered, Applied, Saved) are
 // never gated. The request is kept per page on this device (store "af") so coming back shows the same results.
-const AF_PAGES = { events: 'events', jobs: 'roles', food: 'spots', market: 'listings' };
+const AF_PAGES = { events: 'events', jobs: 'roles', food: 'spots', market: 'listings', people: 'people' };   // Pass 382: + People
 // Pass 370: culture and nationality words match only events that name that culture (word match), never a whole region.
 const AF_CULT = [['indian', 'Indian', 'india|indian|indians|desi|diwali|deepavali|holi|navratri|garba|dandiya|bollywood|bhangra|onam|pongal|tamil|telugu|punjabi|gujarati|bengali|hindi|kannada|malayalam|marathi|kathak|bharatanatyam'],
   ['pakistani', 'Pakistani', 'pakistan|pakistani|urdu'], ['bangladeshi', 'Bangladeshi', 'bangladesh|bangladeshi|pohela boishakh'], ['nepali', 'Nepali', 'nepal|nepali|nepalese|dashain|tihar'], ['srilankan', 'Sri Lankan', 'sri lanka|sri lankan|sinhala'],
@@ -33454,12 +33468,25 @@ const AF_STOP = new Set(('a an the and or but for with without to of in on at by
   'student students college university campus school people friends someone anyone else what where when which who how is are be am was were do does did go going have has ' +
   'time times day days week weeks month months year years today tonight tomorrow weekend morning afternoon evening night nights late open area local nearby close ' +
   'pay paying pays paid wage wages salary hiring hire hires employer employers company companies than less more least within miles mile minutes min max maximum minimum around somewhere anything everything ones one ' +
-  'actually instead only also just now then rather switch change how okay yes maybe too well plus show stuff city cities town there sure thanks thank cool').split(' '));
+  'actually instead only also just now then rather switch change how okay yes maybe too well plus show stuff city cities town there sure thanks thank cool ' +
+  'meet meeting connect connecting connection connections peers peer classmates classmate buddy buddies person who studying study studies major majoring').split(' '));
 const AF_MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const AF_DOW = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 const AF_STATES = { alabama: 'AL', alaska: 'AK', arizona: 'AZ', arkansas: 'AR', california: 'CA', colorado: 'CO', connecticut: 'CT', delaware: 'DE', florida: 'FL', georgia: 'GA', hawaii: 'HI', idaho: 'ID', illinois: 'IL', indiana: 'IN', iowa: 'IA', kansas: 'KS', kentucky: 'KY', louisiana: 'LA', maine: 'ME', maryland: 'MD', massachusetts: 'MA', michigan: 'MI', minnesota: 'MN', mississippi: 'MS', missouri: 'MO', montana: 'MT', nebraska: 'NE', nevada: 'NV', 'new hampshire': 'NH', 'new jersey': 'NJ', 'new mexico': 'NM', 'new york': 'NY', 'north carolina': 'NC', 'north dakota': 'ND', ohio: 'OH', oklahoma: 'OK', oregon: 'OR', pennsylvania: 'PA', 'rhode island': 'RI', 'south carolina': 'SC', 'south dakota': 'SD', tennessee: 'TN', texas: 'TX', utah: 'UT', vermont: 'VT', virginia: 'VA', washington: 'WA', 'west virginia': 'WV', wisconsin: 'WI', wyoming: 'WY' };
 const afYmd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const afStem = w => w.length > 5 ? w.replace(/(ing|ers|er|es|s)$/, '') : w.length > 4 ? w.replace(/s$/, '') : w;
+const AF_MAJ = [['cs', 'Computer science', /\b(cs|computer science|comp sci|software engineering|computing)\b/], ['ds', 'Data science', /\b(data science|data analytics|machine learning)\b/],
+  ['eng', 'Engineering', /\b(engineering|engineers?|mechanical|electrical|civil|aerospace)\b/], ['bus', 'Business', /\b(business|mba|management|marketing)\b/], ['fin', 'Finance & economics', /\b(finance|economics|econ|accounting|fintech)\b/],
+  ['bio', 'Biology & health', /\b(biology|biomedical|public health|pre-?med|medicine|nursing|pharmacy|neuroscience)\b/], ['design', 'Design & HCI', /\b(design|hci|ux|architecture)\b/],
+  ['math', 'Math & physics', /\b(math|mathematics|statistics|physics)\b/], ['chem', 'Chemistry', /\bchemistry\b/], ['psych', 'Psychology', /\b(psychology|psych)\b/], ['law', 'Law & policy', /\b(law|public policy|political science|international relations)\b/]];
+// Pass 382: the member's own city, school and country, for "my city / my school / my country" (nothing guessed)
+function afMe() {
+  const m = (typeof CW === 'object' && CW && CW.me) || {}; let c = null, a = null; try { c = city(); } catch (x) {} try { a = area(); } catch (x) {}
+  const live = c && c.live ? c : a ? CITIES.find(x => x.key === a.key) || null : null;
+  let country = m.country || (typeof S === 'object' && S.originName) || ''; try { if (!country && S.origin && GEO && GEO.countries && GEO.countries[S.origin]) country = GEO.countries[S.origin].n || GEO.countries[S.origin].name || ''; } catch (x) {}
+  const school = m.school || ((typeof S === 'object' && S.uni && S.uni[0] && (S.uni[0].n || S.uni[0].name)) || '');
+  return { cityKey: live ? live.key : null, cityN: live ? live.n : c ? c.n : '', country, school, unitid: m.school_unitid || null };
+}
 function afParse(p, raw) {   // -> [{ k, v, label }]
   let t = ' ' + String(raw || '').toLowerCase().replace(/[’']/g, '\'').replace(/[^a-z0-9$\/.\-' ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
   const F = [], add = (k, v, label) => { if (!F.some(f => f.k === k && f.v === v)) F.push({ k, v, label }); };
@@ -33533,6 +33560,22 @@ function afParse(p, raw) {   // -> [{ k, v, label }]
     [['new', 'New', /\bbrand new\b|\bnew\b(?! york)/], ['likenew', 'Like new', /\blike[- ]new\b|\bbarely used\b|\bmint\b/], ['good', 'Good condition', /\bgood condition\b/]].forEach(c => { if (cut(c[2])) add('mcond', c[0], c[1]); });
     if (cut(/\b(?:with |has )?photos?\b/)) add('mphoto', '1', 'Has photos');
   }
+  if (p === 'people') {   // Pass 382: people on Caravan (the Connect directory)
+    const me = afMe(), nearF = F.findIndex(f => f.k === 'near'); if (nearF >= 0) { F.splice(nearF, 1); add('where', 'city', 'In my city'); }
+    if (cut(/\b(my school|my campus|my university|my uni|my college|same school|same campus|on campus)\b/)) add('where', 'school', me.school ? 'At ' + cwShort(me.school) : 'At my school');
+    if (cut(/\b(my city|my area|where i live|local(?:ly)?|around here)\b/)) add('where', 'city', 'In my city');
+    if (cut(/\b(from (?:my|the same) (?:country|home ?town|home)|same country|my country)\b/)) add('from', 'mine', me.country ? 'From ' + me.country : 'From my country');
+    AF_CULT.forEach(c => { if (['muslim', 'jewish', 'christian'].includes(c[0])) return; const re = afWordRe(c[2]); if (re.test(t)) { t = t.replace(new RegExp(re.source, 'gi'), ' '); add('from', c[0], c[1]); } });
+    if (cut(/\b(incoming|admitted|arriving|new admits?)\b/)) add('who', 'incoming', 'Incoming');
+    else if (cut(/\b(just arrived|newly arrived|new arrivals?|recently arrived)\b/)) add('who', 'new_arrival', 'Newly arrived');
+    else if (cut(/\b(current|enrolled|seniors?|upperclassm[ae]n)\b/)) add('who', 'current', 'Current students');
+    if (cut(/\b(ph\.?d|doctoral)\b/)) add('lvl', 'phd', 'PhD'); else if (cut(/\b(masters?|grad(?:uate)? students?|mba|meng)\b/)) add('lvl', 'ms', 'Master’s'); else if (cut(/\b(undergrads?|undergraduates?|bachelors?)\b/)) add('lvl', 'ug', 'Undergrad');
+    const LOOK = { coffee: /\bcoffee(?: chats?)?\b/, study_partner: /\bstudy (?:partners?|buddies|buddy|group)\b/, roommate: /\broom ?mates?\b|\bhousemates?\b/, local_guide: /\blocal guides?\b|\bshow me around\b/, arrival: /\barrival help\b|\bairport\b|\bpick ?up\b|\bhousing help\b/, mentor: /\bmentors?\b|\bmentoring\b/ };
+    CW_LOOK.forEach(o => { if (LOOK[o[0]] && cut(LOOK[o[0]])) add('open', o[0], 'Open to: ' + o[1]); });
+    AF_MAJ.forEach(mj => { if (cut(mj[2])) add('major', mj[0], mj[1]); });
+    if ((m = cut(/\b(?:speaks?|speaking)\s+([a-z]{3,15})\b/)) || (m = cut(/\b([a-z]{3,15})[- ]speak(?:ing|ers?)\b/))) add('lang', m[1], 'Speaks ' + m[1][0].toUpperCase() + m[1].slice(1));
+    t = t.replace(/\b(people|students?|someone|anyone|friends?|folks|others)\b/g, ' ');
+  }
   t.split(' ').map(w => w.replace(/^[.\-']+|[.\-']+$/g, '')).filter(w => w.length >= 3 && !AF_STOP.has(w) && !/^\$?\d/.test(w)).slice(0, 6).forEach(w => add('kw', w, 'Keyword: ' + w));
   return F;
 }
@@ -33544,7 +33587,8 @@ const AF_Q = {
   food: [['fkind', 'What are you in the mood for?', [['food', 'Restaurants'], ['cafe', 'Cafés'], ['night', 'Nightlife']]], ['tier', 'Any budget?', [['$', 'Budget ($)'], ['$$', '$$']]]] };
 const afNextQ = p => { const a = AF[p] || AF.draft[p]; if (!a) return null; return AF_Q[p].find(q => !a.f.some(f => f.k === q[0]) && (a.skip || []).indexOf(q[0]) < 0) || null; };
 // ---- tests: true = matches, false = doesn't, null = the record doesn't say ----
-const afTxt = x => x && x.company !== undefined && x.title !== undefined && x.start === undefined ? (x.title + ' ' + x.company + ' ' + (x.cat || '') + ' ' + (x.loc || '') + ' ' + (x.quote || '')).toLowerCase() : (typeof nfTxt === 'function' ? nfTxt(x) : '');   // jobs carry their own fields
+const afTxt = x => x && x.first_name !== undefined && x.st !== undefined ? [x.first_name, x.last_name, x.country, x.home_city, x.current_city, x.school, x.degree, x.major, x.field, x.bio, x.ask_me_about, cwList(x.interests).join(' '), cwList(x.hobbies).join(' '), cwList(x.orgs).join(' '), cwList(x.languages).join(' ')].join(' ').toLowerCase()   // Pass 382: a person
+  : x && x.company !== undefined && x.title !== undefined && x.start === undefined ? (x.title + ' ' + x.company + ' ' + (x.cat || '') + ' ' + (x.loc || '') + ' ' + (x.quote || '')).toLowerCase() : (typeof nfTxt === 'function' ? nfTxt(x) : '');   // jobs carry their own fields
 const afKw = (x, w) => { const s = afStem(w).replace(/[^a-z0-9]/g, ''); return new RegExp('(^|[^a-z0-9])(' + s + '|' + w.replace(/[^a-z0-9]/g, '') + ')(s|es|e|ed|er|ers|ing|ings|ion|ions|al)?(?![a-z0-9])', 'i').test(afTxt(x)); };   // Pass 370: "indian" never matches "Indiana"
 const afDietRe = { halal: /\bhalal\b/, vegan: /\bvegan\b/, veg: /\b(vegetarian|veggie|vegan)\b/, kosher: /\bkosher\b/, gf: /gluten[- ]free|celiac/ };
 const afNf = (p, facet, val, x) => { try { const f = NF_SUB[p].find(f => f[0] === facet), o = f && f[2].find(o => o[0] === val); return o ? !!o[2](x, nfV(p)) : null; } catch (e) { return null; } };
@@ -33578,6 +33622,17 @@ function afTest(p, f, x) {
     if (f.k === 'pay') { const need = afPayNeed(v); if (!need || x.payMin == null) return null;   // only roles that state their pay (Caravan employer posts); an employer's H-1B wage isn't this role's pay
       const toY = (a, u) => u === 'hour' ? a * 2080 : u === 'month' ? a * 12 : a; return toY(x.payMax != null ? x.payMax : x.payMin, x.payUnit) >= toY(need.amt, need.unit); }
   }
+  if (p === 'people') {   // Pass 382
+    const me = afMe(), n = cwNorm;
+    if (f.k === 'where') { if (v === 'any') return true; if (v === 'school') { if (!x.school && !x.school_unitid) return null; return !!((me.unitid && x.school_unitid && String(me.unitid) === String(x.school_unitid)) || (me.school && n(me.school) === n(x.school))); }
+      const cn = v === 'city' ? me.cityN : String(v).split(', ')[0]; if (!cn || !x.current_city) return null; return n(x.current_city).indexOf(n(cn)) >= 0; }
+    if (f.k === 'from') { if (!x.country && !x.home_city) return null; if (v === 'mine') return !!me.country && n(x.country) === n(me.country); const c = AF_CULT.find(c => c[0] === v); return c ? afWordRe(c[2]).test((x.country || '') + ' ' + (x.home_city || '')) : null; }
+    if (f.k === 'who') { const a = x.arrival_status || x.segment; return a ? a === v : null; }
+    if (f.k === 'lvl') { const l = cwLevel(x.degree); return l ? l === v : null; }
+    if (f.k === 'open') return (x.open_to || []).indexOf(v) >= 0;
+    if (f.k === 'major') { const mj = AF_MAJ.find(m => m[0] === v), t = ((x.major || '') + ' ' + (x.field || '')).toLowerCase(); return t.trim() ? !!(mj && mj[2].test(' ' + t + ' ')) : null; }
+    if (f.k === 'lang') { const L = cwList(x.languages).join(' ').toLowerCase(); return L ? L.indexOf(String(v).toLowerCase()) >= 0 : null; }
+  }
   if (p === 'market') {
     if (f.k === 'mcat') return nfMkCat(x) === v;
     if (f.k === 'mmode') return mkModeOf(x) === v;
@@ -33603,6 +33658,7 @@ function afBoundary(p, x) {   // page fit: returns '' (fits), 'missing' or 'boun
     if (/\b(for sale|selling|obo|price drop|sublease|sublet)\b/i.test(x.title)) return 'boundary'; return ''; }
   if (p === 'jobs') return x.title && x.company && x.type && (x.loc || x.workplace) ? '' : 'missing';
   if (p === 'market') { if (!x.t) return 'missing'; if (x.status === 'sold' || x.status === 'removed') return 'missing'; if (/\b(we'?re hiring|now hiring|job opening|internship|rsvp|tickets? on sale for our)\b/i.test(x.t)) return 'boundary'; return ''; }
+  if (p === 'people') return x.first_name ? '' : 'missing';   // Pass 382
   return x.n || x.name ? '' : 'missing';
 }
 function afRun(p, L, fs) {   // -> { R, ex: { filter_mismatch, market_or_food_page_boundary, missing_required_fields } }
@@ -33683,13 +33739,14 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 // the records (no group directory is invented). Jobs carry an H-1B label: Confirmed (the posting says it sponsors),
 // Likely (the employer has U.S. H-1B filings, or the posting names OPT/CPT) or Unverified — confirm with employer.
 // window.askCaravanState() returns the current state in the AskCaravan JSON contract.
-const AK_DOM = [['events', 'Events'], ['jobs', 'Jobs'], ['market', 'Market'], ['food', 'Food'], ['community', 'Connection']];   // Pass 377: Market, Connection
+const AK_DOM = [['events', 'Events'], ['jobs', 'Jobs'], ['market', 'Market'], ['food', 'Food'], ['people', 'People'], ['community', 'Connection']];   // Pass 382: + People (the Connect directory)   // Pass 377: Market, Connection
 const AK_DRE = { events: /\b(events?|meet ?ups?|parties|party|festivals?|celebrations?|workshops?|things to do|happening|concerts?|mixers?|orientation|gatherings?|hangouts?)\b/,
   jobs: /\b(jobs?|internships?|interns?|roles?|careers?|hiring|positions?|employment|h-?1b|sponsors?|sponsorship|opt|cpt|full[- ]time|part[- ]time|co-?ops?|new grad)\b/,
   market: /\b(market(?:place)?|buy|buying|sell|selling|for sale|listings?|furniture|desks?|chairs?|textbooks?|laptops?|sublease|sublet|housing|apartments?|rooms?|bikes?|used|second[- ]hand|essentials)\b/,
   food: /\b(food|eat|eating|restaurants?|dinner|lunch|brunch|breakfast|grocer(?:y|ies)?|cuisine|cafes?|coffee|boba|bars?|drinks|nightlife|halal|vegan|vegetarian|snacks?|dessert)\b/,
-  community: /\b(connections?|connect|roommates?|study buddy|study buddies|mentors?|community|communities|groups?|clubs?|associations?|societ(?:y|ies)|organizations?|orgs?|meet people|make friends|friends|peers?|newcomers?|alumni|buddy|network(?:ing)? group|support)\b/ };
-const AK = { lim: {}, turns: [], doms: null, city: null, F: { events: [], jobs: [], market: [], food: [], community: [] }, qs: [], asked: false, res: null };
+  people: /\b(people|students|peers?|classmates?|roommates?|study (?:buddy|buddies|partners?)|mentors?|meet (?:people|students|someone)|make friends|friends|someone from|anyone from|coffee chats?|alumni|newcomers?)\b/,   // Pass 382
+  community: /\b(connections?|connect|community|communities|groups?|clubs?|associations?|societ(?:y|ies)|organizations?|orgs?|network(?:ing)? group|support)\b/ };
+const AK = { lim: {}, turns: [], doms: null, city: null, F: { events: [], jobs: [], market: [], food: [], community: [], people: [] }, done: {}, force: false, pend: null, nq: 0, qs: [], asked: false, res: null };
 const akHasAny = () => AK.turns.some(t => t.role === 'user');
 function akMerge(p, add, replaceKw) {   // a new filter of a kind replaces the old one of that kind
   const kinds = new Set(add.map(f => f.k)); let cur = AK.F[p].filter(f => !kinds.has(f.k) || (f.k === 'kw' && !replaceKw));
@@ -33699,8 +33756,14 @@ function akCityOf(t) { const c = afCity(t); return c ? c[0] : null; }
 function akSend(raw) {
   const text = String(raw || '').trim(); if (!text) return; AK.turns.push({ role: 'user', text });
   let t = ' ' + text.toLowerCase() + ' ';
-  if (/\b(start over|reset|clear everything|new search)\b/.test(t)) { AK.pack = null; Object.assign(AK, { doms: null, city: null, F: { events: [], jobs: [], market: [], food: [], community: [] }, qs: [] }); AK.turns = [{ role: 'user', text }]; akReply('Cleared. What are you looking for?', true); return; }
-  if (/\b(pack|packing|what (?:should i|to|do i) bring|luggage|suitcase)\b/.test(t)) { AK.pack = akPack(t); akReply(`Here’s a packing list for a ${AK.pack.season} arrival (general guidance). Tap “Make it a checklist” to save it.`); return; }   // Pass 375
+  if (/\b(start over|reset|clear everything|new search)\b/.test(t)) { AK.pack = null; Object.assign(AK, { doms: null, city: null, F: { events: [], jobs: [], market: [], food: [], community: [], people: [] }, done: {}, force: false, pend: null, nq: 0, qs: [] }); AK.turns = [{ role: 'user', text }]; akReply('Cleared. What are you looking for?', true); return; }
+  if (/\b(pack|packing|what (?:should i|to|do i) bring|luggage|suitcase)\b/.test(t)) { AK.pack = akPack(t); akReply(`Packing list for a ${AK.pack.season} arrival.
+General guidance; check your school’s list.
+Tap “Make it a checklist” to save.`); return; }   // Pass 375
+  if (/\b(just show|show (?:me )?(?:the )?results|show (?:me )?what you (?:have|found|got)|that'?s (?:all|it)|good enough|go ahead)\b/.test(t)) { if (AK.pend) AK.done[AK.pend] = 1; AK.force = true; akRun(); return; }   // Pass 382
+  if (!AK.pend && akConvo(t)) { const r = akRef(t); if (r) AK.focus = r; akAsk(text, r); return; }
+  AK.focus = null;   // a new search drops the focused card
+  // Pass 381: a question about the findings (or a general question) is answered here
   const c = akCityOf(t); if (c) { AK.city = c; t = t.replace(new RegExp('\\b(?:in |at |around |near |to )?' + c.split(', ')[0].toLowerCase().replace(/[.]/g, '\\.') + '\\b(?:,? ?[a-z]{2}\\b)?'), ' '); }
   if (/\b(my city|near me|where i live|my area|home city)\b/.test(t) && !c) AK.city = null;
   const named = AK_DOM.map(d => d[0]).filter(d => AK_DRE[d].test(t)), also = /^\s*(also|and|plus)\b/.test(t);
@@ -33709,29 +33772,65 @@ function akSend(raw) {
   if (/\b(everything|all of it|anything|all sections)\b/.test(t)) AK.doms = AK_DOM.map(d => d[0]);
   // the same words go through each domain's parser (city already taken out); kinds replace, keywords only from domain-relevant words
   const tt = t.replace(AK_DRE.community, ' '), tg = named.length ? named : (AK.doms || AK_DOM.map(d => d[0])), on = d => tg.indexOf(d) >= 0;
-  const keep = { events: AK.F.events, jobs: AK.F.jobs, market: AK.F.market, food: AK.F.food, community: AK.F.community };
+  const keep = { events: AK.F.events, jobs: AK.F.jobs, market: AK.F.market, food: AK.F.food, community: AK.F.community, people: AK.F.people };
   akMerge('events', afParse('events', (on('food') ? tt.replace(/\b(food|restaurants?|eat|eating|dinner|lunch|brunch)\b/g, ' ') : tt).replace(AK_DRE.jobs, ' ').replace(AK_DRE.market, ' ')).filter(f => f.k !== 'scope'), true);   // Pass 379: "events and food" isn't "food events"
   const noCult = x => AF_CULT.reduce((a, c) => a.replace(new RegExp(afWordRe(c[2]).source, 'gi'), ' '), x);   // culture words aren't job keywords
   akMerge('jobs', afParse('jobs', noCult(tt).replace(AK_DRE.events, ' ').replace(AK_DRE.food, ' ').replace(AK_DRE.market, ' ')).filter(f => f.k !== 'city' || !AK.city), true);
   akMerge('market', afParse('market', tt.replace(AK_DRE.events, ' ').replace(AK_DRE.jobs, ' ').replace(AK_DRE.food, ' ')), true);
   akMerge('food', afParse('food', tt.replace(AK_DRE.events, ' ').replace(AK_DRE.jobs, ' ').replace(AK_DRE.market, ' ')), true);
+  if (on('people')) akMerge('people', afParse('people', tt.replace(AK_DRE.events, ' ').replace(AK_DRE.jobs, ' ').replace(AK_DRE.market, ' ').replace(AK_DRE.food, ' ')), true);   // Pass 382
   akMerge('community', afParse('events', tt.replace(AK_DRE.jobs, ' ').replace(AK_DRE.market, ' ').replace(AK_DRE.food, ' ').replace(AK_DRE.events, ' ')).filter(f => f.k === 'cult' || f.k === 'kw'), true);
-  Object.keys(keep).forEach(d => { if (!on(d)) AK.F[d] = keep[d]; });   // a message about food doesn't change the events filters
+  Object.keys(keep).forEach(d => { if (!on(d)) AK.F[d] = keep[d]; });
+  if (AK.pend) { AK.done[AK.pend] = 1; if (AK.pend === 'dom' && !AK.doms) AK.doms = AK_DOM.map(d => d[0]); }   // Pass 382: a typed answer (or “anything”) answers the open question   // a message about food doesn't change the events filters
   AK.F.food = AK.F.food.filter(f => !(f.k === 'kw' && f.v === 'free'));
   // a culture word applies everywhere it can (Indian events, Indian food, Indian student groups)
   const ch = AF_CULT.find(c => afWordRe(c[2]).test(t)), cult = ch ? { k: 'cult', v: ch[0], label: ch[1] } : null; if (cult) { akMerge('events', [cult], false); akMerge('community', [cult], false); const cui = NF_CUI.find(x => x[0] === cult.v || x[1].toLowerCase().indexOf(cult.v) === 0); if (cui && !AK.F.food.some(f => f.k === 'cui')) akMerge('food', [{ k: 'cui', v: cui[0], label: cui[1] }], false); }
   akRun();
 }
 function akAnswer(key, v, label) {
-  AK.turns.push({ role: 'user', text: label });
-  if (key === 'dom') { AK.doms = v === 'all' ? AK_DOM.map(d => d[0]) : [v]; AK.lim = {}; }
+  AK.turns.push({ role: 'user', text: label }); AK.done[key] = 1; AK.pend = null;   // Pass 382
+  if (key === 'force') { AK.force = true; akRun(); return; }
+  if (key === 'jtype') { if (v !== 'any') akMerge('jobs', [{ k: 'jtype', v, label }], false); }
+  else if (key === 'mcat') { if (v !== 'any') akMerge('market', [{ k: 'mcat', v, label }], false); }
+  else if (key === 'fkind') { if (v !== 'any') akMerge('food', [{ k: 'fkind', v, label }], false); }
+  else if (key === 'who') { if (v !== 'any') akMerge('people', [{ k: 'who', v, label }], false); }
+  else if (key === 'pwhere') { if (v !== 'any') akMerge('people', [{ k: 'where', v, label: v === 'school' ? (afMe().school ? 'At ' + cwShort(afMe().school) : 'At my school') : 'In my city' }], false); }
+  else if (key === 'dom') { AK.doms = v === 'all' ? AK_DOM.map(d => d[0]) : [v]; AK.lim = {}; }
   else if (key === 'when') akMerge('events', [{ k: 'when', v, label }], false);
-  else if (key === 'visa') { if (v !== 'none') akMerge('jobs', [{ k: 'visa', v, label }], false); else AK.F.jobs = AK.F.jobs.filter(f => f.k !== 'visa'); AK.visaAsked = true; }
-  else if (key === 'city') { AK.cityAsked = true; if (v === 'all') { AK.city = null; akMerge('events', [{ k: 'scope', v: 'all', label: 'All cities' }], false); } else AK.city = v === 'mine' ? null : v; }
-  else if (key === 'fmt') akMerge('events', [{ k: 'fmt', v, label }], false);
+  else if (key === 'visa') { label = v === 'h1b' ? 'H-1B sponsor' : v === 'opt-cpt' ? 'Names OPT / CPT' : label; if (v !== 'none') akMerge('jobs', [{ k: 'visa', v, label }], false); else AK.F.jobs = AK.F.jobs.filter(f => f.k !== 'visa'); AK.visaAsked = true; }
+  else if (key === 'city') { AK.cityAsked = true; if (v === 'all') { AK.city = null; akMerge('events', [{ k: 'scope', v: 'all', label: 'All cities' }], false); } else AK.city = v === 'mine' ? (afMe().cityKey || null) : v; }
+  else if (key === 'fmt') { if (v !== 'any') akMerge('events', [{ k: 'fmt', v, label }], false); }
   else if (key === 'diet') { AK.dietAsked = true; if (v !== 'none') akMerge('food', [{ k: 'diet', v, label }], false); }
   else if (key === 'budget') { if (v === 'free') akMerge('market', [{ k: 'mmode', v: 'free', label: 'Free' }], false); else if (v !== 'any') akMerge('market', [{ k: 'mmax', v, label: 'Under $' + v }], false); else AK.F.market = AK.F.market.filter(f => f.k !== 'mmax'); }
   akRun();
+}
+const AK_SLOT = {   // Pass 382: what Caravan asks before it shows a section (skipped when you already said it)
+  events: [['when', 'When are you free?', [['today', 'Today'], ['weekend', 'This weekend'], ['week', 'Next 7 days'], ['month', 'Next 30 days']], ['when']], ['fmt', 'In person or online?', [['in', 'In person'], ['virtual', 'Online'], ['any', 'Either']], ['fmt']]],
+  jobs: [['jtype', 'What kind of role?', [['intern', 'Internship'], ['ft', 'Full-time'], ['pt', 'Part-time'], ['coop', 'Co-op'], ['any', 'Any']], ['jtype']], ['visa', 'Do you need H-1B sponsorship?', [['h1b', 'Yes, H-1B'], ['opt-cpt', 'OPT / CPT'], ['none', 'Not needed']], ['visa']]],
+  market: [['mcat', 'What are you looking for on the Market?', [['home', 'Furniture & home'], ['elec', 'Computers & tech'], ['books', 'Textbooks'], ['apparel', 'Apparel'], ['housing', 'Housing'], ['any', 'Anything']], ['mcat']], ['budget', 'What’s your budget?', [['free', 'Free only'], ['25', 'Under $25'], ['100', 'Under $100'], ['any', 'Any']], ['mmax', 'mmode']]],
+  food: [['fkind', 'What are you in the mood for?', [['food', 'Restaurants'], ['cafe', 'Cafés'], ['night', 'Nightlife'], ['any', 'Anything']], ['fkind', 'cui']], ['diet', 'Any dietary needs?', [['halal', 'Halal'], ['veg', 'Vegetarian'], ['vegan', 'Vegan'], ['none', 'None']], ['diet']]],
+  people: [['who', 'Who would you like to meet?', [['incoming', 'Incoming students'], ['new_arrival', 'Newly arrived'], ['current', 'Current students'], ['any', 'Anyone']], ['who']], ['pwhere', 'Where should they be?', [['school', 'At my school'], ['city', 'In my city'], ['any', 'Anywhere']], ['where']]],
+  community: [] };
+function akNeed() {
+  if (AK.force || AK.nq >= 8) return null;
+  if (!AK.doms) return AK.done.dom ? null : ['dom', 'What are you looking for?', AK_DOM.map(d => [d[0], d[1]]).concat([['all', 'Everything']])];
+  const D = AK.doms, me = afMe();
+  const placed = AK.city || AK.F.events.some(f => f.k === 'scope' || f.k === 'near') || AK.F.people.some(f => f.k === 'where') || D.every(d => d === 'people' || d === 'jobs' && AK.F.jobs.some(f => f.k === 'mode' && f.v === 'Remote'));
+  if (!placed && !AK.done.city) return ['city', 'Which city should I look in?', [['mine', me.cityN ? 'My city (' + me.cityN + ')' : 'My city'], ['all', 'Anywhere']]];
+  for (const d of D) { const L = (AK_SLOT[d] || []).slice(0, D.length <= 2 ? 2 : 1);
+    for (const q of L) if (!AK.done[q[0]] && !AK.F[d].some(f => q[3].indexOf(f.k) >= 0)) return [q[0], q[1], q[2]]; }
+  return null;
+}
+function akGot() {   // what Caravan understood so far, in plain words
+  const D = (AK.doms || []).map(d => (AK_DOM.find(x => x[0] === d) || [0, d])[1].toLowerCase());
+  const L = [...new Set([].concat(...Object.keys(AK.F).filter(d => !AK.doms || AK.doms.indexOf(d) >= 0).map(d => AK.F[d].map(f => f.label))))];
+  return [D.join(' + '), AK.city ? 'in ' + AK.city.split(', ')[0] : '', L.slice(0, 2).join(', ')].filter(Boolean).join(' · ');
+}
+const AK_TABD = { events: 'events', jobs: 'jobs', market: 'market', food: 'food', connect: 'people' };
+function akOpenDom(d) {   // Pass 382: Events / Jobs / Market / Food / Connect open Ask Caravan AI with that section, and it starts asking
+  Object.assign(AK, { pack: null, focus: null, res: null, turns: [], doms: [d], city: null, lim: {}, F: { events: [], jobs: [], market: [], food: [], community: [], people: [] }, done: {}, force: false, pend: null, nq: 0, visaAsked: false });
+  AK.turns.push({ role: 'user', text: (AK_DOM.find(x => x[0] === d) || [0, d])[1] });
+  if (location.hash !== '#ask') location.hash = '#ask'; setTimeout(() => akRun(), 30);
 }
 function akBroad() {   // nothing but (maybe) a city: ask instead of guessing
   const specific = Object.values(AK.F).some(L => L.length);
@@ -33767,7 +33866,10 @@ function akCommunity(pool) {   // student / cultural organizations that host eve
 function akH1b(j) { const q = String(j.quote || ''); if (j.ev === 'says' && !/\b(not|no|unable|cannot|can't|won't|does not|do not)\b[^.]{0,40}sponsor/i.test(q)) return 'Confirmed';
   if ((j.filings || 0) > 0 || j.f1) return 'Likely/Opt-to-H1B'; return 'Unverified'; }
 function akRun() {
-  if (akBroad()) { AK.res = null; AK.qs = akQs(); akReply(AK.city ? `Got it, ${AK.city}. What would you like to see there?` : 'Tell me a bit more so I only show what fits.', true); return; }
+  const need = akNeed();   // Pass 382: ask follow-up questions, one at a time, until Caravan is sure what you want
+  if (need) { AK.res = null; AK.pend = need[0]; AK.nq++; AK.qs = [need.concat([true])]; const got = akGot();
+    akReply((got ? 'Got it: ' + got + '\n' : '') + need[1] + (need[0] === 'dom' ? '' : '\nTap one, or type your answer.'), true); return; }
+  AK.pend = null;
   const D = AK.doms || AK_DOM.map(d => d[0]), R = {}, notes = [];
   const why = (p, L, fs, name) => { const run = afRun(p, L, fs); if (!run.R.length && fs.length) { let best = null; fs.forEach((f, i) => { const n = afRun(p, L, fs.filter((_, j) => j !== i)).R.length; if (n && (!best || n > best.n)) best = { f, n }; }); if (best) notes.push(`No ${name} match all of that; “${best.f.label}” ruled out ${best.n}.`); else notes.push(`No ${name} match${AK.city ? ' in ' + AK.city : ''}.`); }
     else if (run.ex.missing_required_fields) notes.push(`${run.ex.missing_required_fields} more ${run.ex.missing_required_fields === 1 ? name.replace(/s$/, '').replace(/ies$/, 'y') : name} left out because ${run.ex.missing_required_fields === 1 ? 'it doesn’t' : 'they don’t'} state something you asked for.`); return run.R; };
@@ -33779,34 +33881,48 @@ function akRun() {
     const fs = AK.F.market.concat(AK.city ? [{ k: 'kw', v: AK.city.split(', ')[0].toLowerCase(), label: AK.city }] : []); R.market = why('market', L, fs, 'Market listings'); AK.tot.market = R.market.length; R.market = R.market.slice(0, AK.lim.market || 12); }
   if (D.indexOf('food') >= 0) { const P = akFoodPool(); if (!P.key && !P.near.length) { notes.push('No food picks for ' + (AK.city || 'your city') + ' yet.'); R.food = []; }
     else { R.food = why('food', P.cur.concat(P.near), AK.F.food, 'food spots'); AK.tot.food = R.food.length; R.food = R.food.slice(0, AK.lim.food || 12); } R.foodKey = P.key; }
+  if (D.indexOf('people') >= 0) {   // Pass 382: people on Caravan (the Connect directory; signed-in members only)
+    if (!lvOn()) { notes.push('Sign in to see people on Caravan.'); R.people = []; }
+    else if (!CW.rows) { R.people = []; notes.push('Loading people…'); if (!CW.busy && !AK.cwWait) { AK.cwWait = true; Promise.resolve(cwLoad()).then(() => { AK.cwWait = false; if (SP.tab === 'ask' && AK.res) { AK.turns.pop(); akRun(); } }).catch(() => { AK.cwWait = false; }); } }
+    else { const fs = AK.F.people.concat(AK.city && !AK.F.people.some(f => f.k === 'where') ? [{ k: 'where', v: AK.city, label: AK.city }] : []);
+      R.people = why('people', CW.rows.filter(r => !(r.hidden && r.st === 'none')), fs, 'people'); AK.tot.people = R.people.length; R.people = R.people.slice(0, AK.lim.people || 12); } }
   if (D.indexOf('community') >= 0) { const pool = AK.city ? afEvPool().filter(e => e._city === AK.city) : (typeof spEvents === 'function' ? spEvents() : []);
     R.community = why('events', akCommunity(pool), AK.F.community, 'connection groups').sort((a, b) => b.n - a.n); AK.tot.community = R.community.length; R.community = R.community.slice(0, AK.lim.community || 12); }
   // Pass 377: "feed" = the top matches across the sections shown (only when more than one section is on)
   R.feed = []; const shown = AK_DOM.map(d => d[0]).filter(d => (R[d] || []).length);
   if (shown.length > 1) for (let k = 0; k < 2; k++) shown.forEach(d => { const x = (R[d] || [])[k]; if (x && R.feed.length < 6) R.feed.push({ d, x }); });
   AK.res = R; AK.qs = akQs().filter(q => q[0] !== 'dom');
-  const NOUN = { events: ['event', 'events'], jobs: ['job', 'jobs'], market: ['Market listing', 'Market listings'], food: ['food spot', 'food spots'], community: ['connection group', 'connection groups'] };
+  const NOUN = { people: ['person', 'people'], events: ['event', 'events'], jobs: ['job', 'jobs'], market: ['Market listing', 'Market listings'], food: ['food spot', 'food spots'], community: ['connection group', 'connection groups'] };
   const tot = d => (AK.tot[d] != null ? AK.tot[d] : (R[d] || []).length), cnt = AK_DOM.filter(d => R[d[0]]).map(d => `${tot(d[0])} ${NOUN[d[0]][tot(d[0]) === 1 ? 0 : 1]}`).join(', ');
   const focus = [AK.city || 'your area'].concat([...new Set([].concat(...D.map(d => AK.F[d] || [])).map(f => f.label))]).join(' · ');   // only what applies to the sections shown
   const ST = [], has = d => (R[d] || []).length, F = [].concat(...D.map(d => AK.F[d] || []));   // Pass 379: 2-4 small steps, do-now + check
-  if (!AK_DOM.some(d => has(d[0])) && F.length) ST.push('Remove one of the chips under “Showing” to widen the search.');
-  if (has('events')) { ST.push((R.events || []).some(e => typeof rsvFree === 'function' && rsvFree(e)) ? 'Tap RSVP on a Caravan-hosted event, or open an event page to register.' : 'Open an event page to register; the host’s page has the final details.');
-    if ((R.events || []).some(e => evPrice(e).s === 'not_found')) ST.push('Check the price on the event page for any event marked “Price: Not found”.'); }
-  if (has('jobs')) ST.push((R.jobs || []).some(j => akH1b(j) !== 'Confirmed') ? 'For roles marked Likely or Unverified, search the posting for “sponsor” before you apply.' : 'Open a role’s Apply link and save the ones you like.');
-  if (has('market')) ST.push('Tap View listing and message the seller; meet in a public place and pay in person.');
-  if (has('food')) ST.push('Tap Details on a spot and check today’s hours before you go.');
-  if (has('community')) ST.push('Open a group’s next event to meet them in person.');
-  akReply(`For ${focus}: ${cnt}.${notes.length ? ' ' + notes.slice(0, 2).join(' ') : ''}`, false, ST.slice(0, 4));
+  if (!AK_DOM.some(d => has(d[0])) && F.length) ST.push('Remove a chip to widen results.');
+  if (has('events')) { ST.push((R.events || []).some(e => typeof rsvFree === 'function' && rsvFree(e)) ? 'RSVP here, or register on the event page.' : 'Register on the event page.');
+    if ((R.events || []).some(e => evPrice(e).s === 'not_found')) ST.push('Confirm prices marked “Not found”.'); }
+  if (has('jobs')) ST.push((R.jobs || []).some(j => akH1b(j) !== 'Confirmed') ? 'Check postings for “sponsor” before applying.' : 'Open Apply and save favorites.');
+  if (has('market')) ST.push('Message sellers; meet in public.');
+  if (has('food')) ST.push('Check today’s hours before going.');
+  if (has('community')) ST.push('Visit a group’s next event.');
+  if (has('people')) ST.push('Tap Connect to send a request.');
+  const SH = { people: 'people', events: 'events', jobs: 'jobs', market: 'listings', food: 'food spots', community: 'groups' }, cnt2 = AK_DOM.filter(d => R[d[0]]).map(d => tot(d[0]) + ' ' + (tot(d[0]) === 1 ? { people: 'person', events: 'event', jobs: 'job', market: 'listing', food: 'food spot', community: 'group' }[d[0]] : SH[d[0]])).join(' · ');
+  akReply(`Found ${cnt2}.\n${[AK.city || 'Your area'].concat([...new Set([].concat(...D.map(d => AK.F[d] || [])).map(f => f.label))]).slice(0, 3).join(' · ')}`, false, ST.slice(0, 2));   // Pass 382: 3–4 short lines
 }
 function akPrefs() {
   const all = [].concat(AK.F.events, AK.F.jobs, AK.F.market, AK.F.food, AK.F.community), cult = all.find(f => f.k === 'cult'), visa = AK.F.jobs.find(f => f.k === 'visa');
   const other = [...new Set(all.filter(f => f.k !== 'cult' && f.k !== 'visa' && !(cult && f.label === cult.label)).map(f => f.label))];
   return { city: AK.city || null, cultural_or_demographic_focus: cult ? cult.label : null, h1b_or_visa_requirement: visa ? (visa.v === 'h1b' ? 'H-1B sponsorship required' : 'OPT / CPT named') : null, other_constraints: other };
 }
-function akReply(text, noFeed, steps) { AK.turns.push({ role: 'ai', text, steps: steps || [] }); setTimeout(() => { const l = document.getElementById('ak-latest'); if (l && SP.tab === 'ask') l.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 80); if (noFeed) AK.res = null; if (SP.tab === 'ask') { spRefresh(); setTimeout(() => { const i = document.getElementById('ak-in'); if (i) i.focus({ preventScroll: true }); const c = document.querySelector('.ak-chat'); if (c) c.scrollTop = c.scrollHeight; }, 30); } }
+function akShort(text, steps) {   // Pass 382 (Raj): at most 4 short lines, about 5–8 words each, no bullet symbols
+  const L = [];
+  String(text || '').split('\n').forEach(l => { l = l.replace(/^\s*(?:[-•*]|\d+[.)])\s+/, '').replace(/\*\*/g, '').trim(); if (!l) return;
+    (l.length > 60 ? l.replace(/([.!?])\s+(?=[A-Z“"(])/g, '$1\u0001').split('\u0001') : [l]).forEach(x => { x = x.trim(); if (x) L.push(x); }); });
+  (steps || []).forEach(x => L.push(String(x).trim()));
+  return L.filter(Boolean).slice(0, 4).map(l => { if (/https?:\/\//.test(l)) return l; const w = l.split(/\s+/).filter(x => x !== '·'); if (w.length <= 9) return l; return w.length > 9 ? w.slice(0, 8).join(' ').replace(/[,;:·–—-]+$/, '') + '…' : l; });
+}
+function akReply(text, noFeed, steps) { AK.turns.push({ role: 'ai', text: akShort(text, steps).join('\n'), steps: [] }); setTimeout(() => { const l = document.getElementById('ak-latest'); if (l && SP.tab === 'ask') l.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 80); if (noFeed) AK.res = null; if (SP.tab === 'ask') { spRefresh(); setTimeout(() => { const i = document.getElementById('ak-in'); if (i) i.focus({ preventScroll: true }); const c = document.querySelector('.ak-chat'); if (c) c.scrollTop = c.scrollHeight; }, 30); } }
 window.askCaravanState = () => {   // Pass 377: the single-page contract (page / search_query / needs_clarification / compiled_sections)
   const R = AK.res || {}, pr = akPrefs(), q = (AK.turns.filter(t => t.role === 'user').slice(-1)[0] || {}).text || '';
-  const fit = (x, p) => AK.F[p].filter(f => afTest(p === 'community' ? 'events' : p, f, x) === true).map(f => f.label).join(' · ') || 'Matches your search';
+  const fit = (x, p) => (AK.F[p] || []).filter(f => afTest(p === 'community' ? 'events' : p, f, x) === true).map(f => f.label).join(' · ') || 'Matches your search';
   const ev = e => ({ id: e.id, title: e.title, summary: String(e.desc || '').replace(/\s+/g, ' ').slice(0, 160), location_or_mode: ev3Where(e) + (e._city ? ' · ' + e._city : ''), meta_tag: spWhen(e.start).day + ' · ' + evPrice(e).t, match_reason: fit(e, 'events') });
   const jb = j => ({ id: j.id || jobKey(j), title: j.title + ' · ' + j.company, summary: (j.type || '') + (j.payMin != null ? ' · $' + j.payMin + ' per ' + j.payUnit : ' · Pay not stated'), location_or_mode: [j.loc, j.workplace].filter(Boolean).join(' · '), meta_tag: 'H-1B: ' + (akH1b(j) === 'Unverified' ? 'Unverified in record' : akH1b(j)), match_reason: fit(j, 'jobs') });
   const mk = m => ({ id: m.id, title: m.t, summary: String(m.desc || '').slice(0, 160), location_or_mode: m.area || '', meta_tag: (mkModeOf(m) === 'swap' ? 'Swap' : m.free ? 'Free' : '$' + m.p) + ' · ' + spCatName(m), match_reason: fit(m, 'market') });
@@ -33823,13 +33939,13 @@ window.askCaravanState = () => {   // Pass 377: the single-page contract (page /
 function akCard(title, lines, act) { return `<article class="ak-card"><h3>${title}</h3>${lines.filter(Boolean).map((l, i) => `<p class="${i === 0 ? 'ak-meta' : 'ak-why'}">${l}</p>`).join('')}${act ? `<div class="ak-act">${act}</div>` : ''}</article>`; }
 function akFeedHtml() {
   const R = AK.res; if (!R) return akPackHtml();
-  const fit = (x, p) => AK.F[p].filter(f => afTest(p === 'community' ? 'events' : p, f, x) === true).map(f => f.label).join(' · ');
+  const fit = (x, p) => (AK.F[p] || []).filter(f => afTest(p === 'community' ? 'events' : p, f, x) === true).map(f => f.label).join(' · ');
   const ext = (u, l) => /^https:\/\//.test(u || '') ? `<a class="sp-sec" href="${esc(u)}" target="_blank" rel="noopener">${l} ↗</a>` : '';
-  const sec = (k, h, L, card) => { if (!L) return ''; const T = (AK.tot || {})[k] != null ? AK.tot[k] : L.length; return `<section class="ak-sec" aria-labelledby="ak-h-${k}"><h2 id="ak-h-${k}">${h} <span class="num">${T}</span></h2>${L.length ? `<div class="ak-grid">${L.map(card).join('')}</div>${T > L.length ? `<button type="button" class="sp-sec ak-more" data-akmore="${k}">Show ${Math.min(24, T - L.length)} more ${h.toLowerCase()}</button>` : ''}` : `<p class="ak-none">Nothing here matches your request yet.</p>`}</section>`; };
+  const sec = (k, h, L, card) => { if (!L) return ''; const T = (AK.tot || {})[k] != null ? AK.tot[k] : L.length; return `<section class="ak-sec" aria-labelledby="ak-h-${k}"><h2 id="ak-h-${k}">${h} <span class="num">${T}</span></h2>${L.length ? `<div class="ak-grid">${L.map((x, i) => card(x, i).replace(/<\/article>$/, `<button type="button" class="sp-link ak-about" data-akabout="${k}|${i}">Ask about this</button></article>`)).join('')}</div>${T > L.length ? `<button type="button" class="sp-sec ak-more" data-akmore="${k}">Show ${Math.min(24, T - L.length)} more ${h.toLowerCase()}</button>` : ''}` : `<p class="ak-none">Nothing here matches your request yet.</p>`}</section>`; };
   const items = (() => { try { return spItems(); } catch (x) { return []; } })(), rows = (() => { try { return spRows(); } catch (x) { return []; } })(), cOwn = (spcCity() || {}).key;
-  const TAG = { events: 'Event', jobs: 'Job', market: 'Market', food: 'Food', community: 'Connection' };
-  const nm = (d, x) => d === 'events' ? x.title : d === 'jobs' ? x.title + ' · ' + x.company : d === 'market' ? x.t : d === 'food' ? x.n : x.name;
-  const sub = (d, x) => d === 'events' ? spWhen(x.start).day + ' · ' + ev3Where(x) : d === 'jobs' ? [x.loc, x.workplace].filter(Boolean).join(' · ') + ' · H-1B: ' + (akH1b(x) === 'Unverified' ? 'Unverified in record' : akH1b(x)) : d === 'market' ? (x.free ? 'Free' : '$' + x.p) + (x.area ? ' · ' + x.area : '') : d === 'food' ? (x.cat || 'Spot') + (x.area ? ' · ' + x.area : '') : x.n + ' upcoming event' + (x.n === 1 ? '' : 's');
+  const TAG = { events: 'Event', jobs: 'Job', market: 'Market', food: 'Food', people: 'Person', community: 'Connection' };
+  const nm = (d, x) => d === 'people' ? cwName(x) : d === 'events' ? x.title : d === 'jobs' ? x.title + ' · ' + x.company : d === 'market' ? x.t : d === 'food' ? x.n : x.name;
+  const sub = (d, x) => d === 'people' ? cwSub(x) : d === 'events' ? spWhen(x.start).day + ' · ' + ev3Where(x) : d === 'jobs' ? [x.loc, x.workplace].filter(Boolean).join(' · ') + ' · H-1B: ' + (akH1b(x) === 'Unverified' ? 'Unverified in record' : akH1b(x)) : d === 'market' ? (x.free ? 'Free' : '$' + x.p) + (x.area ? ' · ' + x.area : '') : d === 'food' ? (x.cat || 'Spot') + (x.area ? ' · ' + x.area : '') : x.n + ' upcoming event' + (x.n === 1 ? '' : 's');
   const feed = (R.feed || []).length ? `<section class="ak-sec ak-top" aria-labelledby="ak-h-feed"><h2 id="ak-h-feed">Top matches</h2><ul class="ak-toplist">${R.feed.map(f => `<li><span class="ak-tag">${TAG[f.d]}</span><b>${esc(nm(f.d, f.x))}</b><span>${esc(sub(f.d, f.x))}</span></li>`).join('')}</ul></section>` : '';
   return akPackHtml() + feed + sec('events', 'Events', R.events, e => { const w = spWhen(e.start), P = evPrice(e), hosted = typeof rsvFree === 'function' && rsvFree(e);
       return akCard(esc(e.title), [`${esc(w.day + ' · ' + w.time)} · ${esc(ev3Where(e))}${e._city && e._city !== cOwn ? ' · ' + esc(e._city) : ''} · ${esc(P.t)}`, fit(e, 'events') ? 'Why: ' + esc(fit(e, 'events')) : ''], (hosted ? `<button type="button" class="sp-cta sm" data-akreg="${esc(e.id)}">RSVP</button>` : '') + ext(e.url, 'Event page')); })
@@ -33840,6 +33956,7 @@ function akFeedHtml() {
     + sec('food', 'Food', R.food, x => { const cs = nfKind(x) === 'cs', ri = cs ? -1 : rows.indexOf(x);
       return akCard(esc(x.n), [`${esc(cs ? x.cat : (typeof npLabel === 'function' ? npLabel(x.cu) : '') || 'Spot')} · ${esc(cs ? x.area : x.mi != null ? spMi(x.mi) + ' away' : '')}${cs && x.price ? ' · ' + esc(x.price) : ''}`, fit(x, 'food') ? 'Why: ' + esc(fit(x, 'food')) : ''],
         cs && R.foodKey === cOwn ? `<button type="button" class="sp-sec" data-spopen="cs:${x.i}">Details</button>` : ri >= 0 ? `<button type="button" class="sp-sec" data-spopen="spot:${ri}">Details</button>` : ''); })
+    + sec('people', 'People', R.people, r => cwCardC(r))
     + sec('community', 'Connection', R.community, g => akCard(esc(g.name), [`${g.n} upcoming event${g.n === 1 ? '' : 's'} · next: ${esc(g.next.title)}, ${esc(spWhen(g.next.start).day)}`, `${esc(ev3Where(g.next))}${g._city && g._city !== cOwn ? ' · ' + esc(g._city) : ''}${fit(g, 'community') ? ' · Why: ' + esc(fit(g, 'community')) : ''}`], ext(g.next.url, 'Next event')));
 }
 
@@ -33865,17 +33982,119 @@ document.addEventListener('click', async e => { const t = e.target.closest && e.
   if (!(mkUid() && SITE())) { toast('Sign in to save it to your checklist.'); return; }
   t.disabled = true; try { if (!ACK.items) await ackLoad(true); if (ACK.off) throw new Error('off'); const ids = []; for (const x of AK.pack.items) { try { const r = await ackAdd(x[0][0].toUpperCase() + x[0].slice(1) + ': ' + x[1], null, 'ask'); if (r && r.id) ids.push(r.id); } catch (y) {} }
     AK.pack.ids = ids; AK.pack.saved = ids.length; toast(ids.length + ' items added to your arrival checklist.'); spRefresh(); } catch (x) { t.disabled = false; toast('The checklist isn’t available right now. Try again soon.'); } }, true);
+// ===== Pass 381 (Dec 12, 2026, Raj): talk about any finding right inside Ask Caravan AI =====
+// Every card has "Ask about this". Questions about what's on screen ("when is the first event?", "is this job remote?",
+// "how do I get there?") are answered here from the item's own record, instantly, in the answer + steps + questions
+// pattern. Anything the record can't answer, and general questions ("how do I open a bank account?"), go to Ask Caravan AI
+// (the same agent as the chat, CB.sink 'ak') with the findings on screen as context; its reply lands in this chat.
+const AK_ORD = { first: 0, '1st': 0, one: 0, second: 1, '2nd': 1, two: 1, third: 2, '3rd': 2, three: 2, fourth: 3, '4th': 3, fifth: 4, '5th': 4, last: -1 };
+const AK_KIND = { people: /\b(people|person|students?|profiles?)\b/, events: /\bevents?\b/, jobs: /\b(jobs?|roles?|internships?|positions?)\b/, market: /\b(listings?|items?)\b/, food: /\b(spots?|restaurants?|places?|cafes?|bars?)\b/, community: /\b(groups?|clubs?|orgs?|associations?)\b/ };
+const akName = (d, x) => d === 'people' ? cwName(x) : d === 'events' ? x.title : d === 'jobs' ? x.title + ' at ' + x.company : d === 'market' ? x.t : d === 'food' ? x.n : x.name;
+function akRef(t) {   // which finding the message is about: the one picked with "Ask about this", an ordinal, or a title match
+  const R = AK.res || {}, order = AK_DOM.map(d => d[0]).filter(d => (R[d] || []).length);
+  let d = order.find(k => AK_KIND[k].test(t)) || null;
+  const m = t.match(/\b(first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th|last|one|two|three)\b|#\s?(\d)/);
+  if (m) { d = d || (AK.focus && AK.focus.d) || order[0]; const L = R[d] || []; const i = m[2] ? +m[2] - 1 : AK_ORD[m[1]]; const x = i === -1 ? L[L.length - 1] : L[i]; if (x) return { d, x }; }
+  let best = null; order.forEach(k => (R[k] || []).forEach(x => { const words = String(akName(k, x)).toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 3); const hit = words.filter(w => t.indexOf(w) >= 0).length; if (hit >= 2 && (!best || hit > best.h)) best = { d: k, x, h: hit }; }));
+  if (best) return { d: best.d, x: best.x };
+  if (AK.focus && /\b(it|this|that|they|them|there|its|this one|that one)\b/.test(t)) return AK.focus;
+  return AK.focus && !order.some(k => AK_KIND[k].test(t)) ? AK.focus : null;
+}
+function akConvo(t) {   // a question about findings or a general question, not a new search
+  if (/^\s*(find|show|search|look(ing)? for|get me|list|any|are there|is there|what about|how about|only|also|and|actually)\b/.test(t)) return false;
+  const refd = /\b(it|this|that|they|them|there|first|second|third|last|1st|2nd|3rd|#\s?\d)\b/.test(t);
+  if (!refd && (afCity(t) || ['events', 'jobs', 'food', 'market'].some(p => afParse(p, t).some(f => f.k !== 'kw')))) return false;   // a refinement, not a question
+  const q = /\?\s*$/.test(t) || /^\s*(what|when|where|how|is|are|does|do|can|could|should|tell me|more about|which|who|why|explain)\b/.test(t);
+  if (!q) return !!AK.focus && !Object.values(AK_DRE).some(re => re.test(t));
+  const ref = /\b(it|this|that|they|them|there|first|second|third|last|1st|2nd|3rd|#\s?\d)\b/.test(t);
+  return ref || !Object.values(AK_DRE).some(re => re.test(t));
+}
+const akMap = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s);
+function akFact(d, x, t) {   // -> { text, steps, qs } from the record, or null if the record can't answer
+  const nm = akName(d, x), S = [], Q = [];
+  if (d === 'events') { const w = spWhen(x.start), P = evPrice(x), where = ev3Where(x), on = ev3Fmt(x) === 'virtual';
+    if (/\b(when|time|date|day|start|what time)\b/.test(t)) { S.push(on ? 'Open the event page for the join link.' : 'Add it to your calendar from the event page.'); Q.push('Want directions or the price?'); return { text: `${nm} is ${w.day} at ${w.time}.`, S, Q }; }
+    if (/\b(where|address|location|directions|get there|how far|venue)\b/.test(t)) { if (on) return { text: `${nm} is online.`, S: ['Open the event page for the link.'], Q: ['Want to know when it starts?'] };
+      S.push(`Open directions: ${akMap(where)}`); if (x._mi != null) S.push(`It’s about ${spMi(x._mi)} from you.`); Q.push('Want the time or price?'); return { text: `It’s at ${where}${x._city ? ', ' + x._city : ''}.`, S, Q }; }
+    if (/\b(price|cost|free|ticket|how much|pay)\b/.test(t)) { if (P.s === 'not_found') return { text: `The listing doesn’t state a price for ${nm}.`, S: ['Check the price on the event page before you go.'], Q: ['Want only free events instead?'] };
+      return { text: `${nm}: ${P.t}${P.src ? ' (from ' + P.src + ')' : ''}.`, S: ['Register on the event page.'], Q: ['Want to see similar events?'] }; }
+    if (/\b(host|who|organi[sz]er|organized)\b/.test(t)) return { text: x.host ? `${nm} is hosted by ${x.host}.` : `The listing doesn’t name a host.`, S: ['Open the event page to contact the host.'], Q: [] };
+    if (/\b(register|rsvp|sign ?up|join|go|attend|book)\b/.test(t)) return { text: (typeof rsvFree === 'function' && rsvFree(x)) ? `${nm} is hosted on Caravan, so you can RSVP here.` : `${nm} registers on the host’s page.`, S: [(typeof rsvFree === 'function' && rsvFree(x)) ? 'Tap RSVP on its card and confirm.' : 'Tap “Event page” on its card and finish there.'], Q: ['Want me to find more like it?'] };
+    if (/\b(more|about|details|describe|what is|what's|tell me)\b/.test(t)) return { text: `${nm}: ${w.day} at ${w.time}, ${where}. ${P.t}. ${String(x.desc || '').replace(/\s+/g, ' ').slice(0, 280) || 'The listing has no description.'}`, S: ['Open the event page for the full details.'], Q: ['Want directions, or similar events?'] };
+  }
+  if (d === 'jobs') { const h = akH1b(x);
+    if (/\b(sponsor|h-?1b|visa|opt|cpt)\b/.test(t)) return { text: h === 'Confirmed' ? `The posting says it sponsors${x.quote ? ': “' + String(x.quote).slice(0, 180) + '”' : '.'}` : h === 'Likely/Opt-to-H1B' ? `${x.company} has U.S. H-1B filings${x.f1 ? ' and the posting names OPT/CPT' : ''}, but this posting doesn’t confirm sponsorship for this role.` : `Sponsorship is unverified in the record for this role.`, S: ['Search the posting for “sponsor” before you apply.', 'Ask the recruiter directly if it isn’t stated.'], Q: ['Want only roles that confirm sponsorship?'] };
+    if (/\b(pay|salary|wage|how much|compensation)\b/.test(t)) return { text: x.payMin != null ? `It pays from $${x.payMin.toLocaleString('en-US')}${x.payMax ? ' to $' + x.payMax.toLocaleString('en-US') : ''} per ${x.payUnit}.` : `The posting doesn’t state pay.`, S: ['Check the employer’s posting for a pay range.'], Q: [] };
+    if (/\b(remote|hybrid|on-?site|office|where|location)\b/.test(t)) return { text: `${nm}: ${[x.loc, x.workplace].filter(Boolean).join(' · ') || 'location not stated'}.`, S: [], Q: ['Want only remote roles?'] };
+    if (/\b(apply|application|how do i)\b/.test(t)) return { text: `You apply on the employer’s own page.`, S: ['Tap “Apply” on its card.', 'Have your resume ready as a PDF.'], Q: ['Want me to find similar roles?'] };
+    if (/\b(posted|when|date|new)\b/.test(t)) return { text: x.posted ? `It was posted ${x.posted}.` : `The record has no post date.`, S: [], Q: [] };
+    if (/\b(more|about|details|describe|tell me)\b/.test(t)) return { text: `${nm}: ${x.type || 'role'}, ${[x.loc, x.workplace].filter(Boolean).join(' · ')}. H-1B: ${h === 'Unverified' ? 'Unverified in record' : h}. ${x.payMin != null ? 'Pay stated.' : 'Pay not stated.'}`, S: ['Open the posting with “Apply” for the full description.'], Q: ['Want only roles like this one?'] };
+  }
+  if (d === 'market') {
+    if (/\b(price|cost|how much|free|swap)\b/.test(t)) return { text: `${nm}: ${mkModeOf(x) === 'swap' ? 'swap' + (x.swapFor ? ' for ' + x.swapFor : '') : x.free ? 'free' : '$' + x.p}.`, S: ['Tap View listing to message the seller.'], Q: [] };
+    if (/\b(condition|state|used|new)\b/.test(t)) return { text: x.cond ? `The seller lists it as “${x.cond}”.` : `The listing doesn’t state the condition.`, S: ['Ask the seller for a photo of any wear.'], Q: [] };
+    if (/\b(where|pickup|pick up|location|area)\b/.test(t)) return { text: x.area ? `Pickup is around ${x.area}.` : `The listing doesn’t give a pickup area.`, S: ['Meet somewhere public and pay in person.'], Q: [] };
+    if (/\b(seller|who|contact|message|buy)\b/.test(t)) return { text: `${x.by || 'The seller'} listed it.`, S: ['Tap View listing, then Message.'], Q: [] };
+    if (/\b(more|about|details|describe|tell me)\b/.test(t)) return { text: `${nm}: ${x.free ? 'free' : '$' + x.p}${x.cond ? ', ' + x.cond : ''}${x.area ? ', pickup ' + x.area : ''}. ${String(x.desc || '').slice(0, 240)}`, S: ['Tap View listing for photos.'], Q: [] };
+  }
+  if (d === 'food') { const cs = nfKind(x) === 'cs';
+    if (/\b(where|address|location|directions|get there|how far)\b/.test(t)) return { text: `${nm} is ${cs ? 'in ' + x.area : x.addr ? 'at ' + x.addr : 'nearby'}${x.mi != null ? ', about ' + spMi(x.mi) + ' away' : ''}.`, S: [`Open directions: ${x.ll ? 'https://www.google.com/maps/dir/?api=1&destination=' + x.ll[1] + ',' + x.ll[0] : akMap(nm + ' ' + (x.area || x.addr || ''))}`], Q: ['Want the price range or what to order?'] };
+    if (/\b(hours|open|close|closing|tonight|now)\b/.test(t)) return { text: `Caravan doesn’t have ${nm}’s hours${cs && x.best ? '; best time: ' + x.best : ''}.`, S: ['Check today’s hours on Google Maps before you go.'], Q: [] };
+    if (/\b(price|cost|cheap|expensive|how much)\b/.test(t)) return { text: cs && x.price ? `${nm} is ${x.price} (on a $–$$$$ scale).` : `The record doesn’t give a price level for ${nm}.`, S: [], Q: [] };
+    if (/\b(order|eat|dish|menu|recommend|good)\b/.test(t)) return { text: cs && x.order ? `Caravan’s pick to order at ${nm}: ${x.order}.` : `Caravan doesn’t list a must-order dish for ${nm}.`, S: ['Tap Details on its card for the menu.'], Q: [] };
+    if (/\b(halal|vegan|vegetarian|veg|gluten|diet)\b/.test(t)) { const tg = ((x.tags || []).join(', ') + ' ' + (x.cu || '')).trim(); return { text: tg ? `The record lists: ${tg}.` : `The record doesn’t mention dietary options.`, S: ['Call ahead or check the menu to confirm.'], Q: [] }; }
+    if (/\b(more|about|details|describe|tell me)\b/.test(t)) return { text: `${nm}: ${cs ? [x.cat, x.area, x.price].filter(Boolean).join(' · ') + '. ' + (x.desc || '') : (typeof npLabel === 'function' ? npLabel(x.cu) : '') + (x.mi != null ? ', ' + spMi(x.mi) + ' away' : '')}`, S: ['Tap Details on its card.'], Q: [] };
+  }
+  if (d === 'community') { const n = x.next, w = spWhen(n.start);
+    if (/\b(when|next|meet|event)\b/.test(t)) return { text: `${x.name}’s next event is ${n.title}, ${w.day} at ${w.time}, ${ev3Where(n)}.`, S: ['Open its next event to RSVP or register.'], Q: [] };
+    if (/\b(join|contact|member|how)\b/.test(t)) return { text: `Caravan doesn’t list ${x.name}’s contact details; the easiest way in is one of their events.`, S: ['Go to their next event and say hi.', 'Check the host’s page on the event for their socials.'], Q: [] };
+    if (/\b(more|about|details|tell me|who)\b/.test(t)) return { text: `${x.name} hosts ${x.n} upcoming event${x.n === 1 ? '' : 's'} on Caravan; next: ${n.title}, ${w.day}.`, S: ['Open their next event.'], Q: [] };
+  }
+  return null;
+}
+function akCtx(focus) {   // what's on screen, for the AI
+  const R = AK.res || {}, out = [];
+  AK_DOM.forEach(([d, h]) => (R[d] || []).slice(0, 6).forEach((x, i) => {
+    const line = d === 'events' ? `${x.title} | ${spWhen(x.start).day} ${spWhen(x.start).time} | ${ev3Where(x)} | ${evPrice(x).t}` : d === 'jobs' ? `${x.title} | ${x.company} | ${[x.loc, x.workplace].filter(Boolean).join(', ')} | H-1B: ${akH1b(x)} | pay ${x.payMin != null ? '$' + x.payMin : 'not stated'}`
+      : d === 'market' ? `${x.t} | ${x.free ? 'free' : '$' + x.p} | ${x.cond || ''} | ${x.area || ''}` : d === 'food' ? `${x.n} | ${x.cat || (typeof npLabel === 'function' ? npLabel(x.cu) : '')} | ${x.area || x.addr || ''} | ${x.price || ''}` : `${x.name} | ${x.n} upcoming events | next: ${x.next.title}`;
+    out.push(`${h} #${i + 1}: ${line}`); }));
+  const f = focus ? `The member is asking about: ${AK_DOM.find(z => z[0] === focus.d)[1]} — ${akName(focus.d, focus.x)}.` : '';
+  return `${f}\nAsk page reply style (required): 3–4 short lines, 5–8 words each, no bullet symbols, no intro, no headings.\nFindings on the member's Ask page now (from Caravan's records; answer about these when they ask; don't invent details they don't have):\n${out.join('\n') || '(none yet)'}`;
+}
+async function akAsk(text, ref) {
+  const f = ref ? akFact(ref.d, ref.x, ' ' + text.toLowerCase() + ' ') : null;
+  if (f) { const nm = akName(ref.d, ref.x); let tx = f.text; if (String(nm).split(/\s+/).length > 3) tx = tx.split(nm).join('It'); akReply(tx, false, (f.S || []).slice(0, 2)); if (f.Q && f.Q.length) AK.turns[AK.turns.length - 1].ask = f.Q.slice(0, 2); spRefresh(); return; }
+  if (!SRV() || !askSignedIn()) { akReply(ref ? 'Its record doesn’t say that.' : 'Ask me about dates, places, prices, sponsorship.', false, ref ? ['Open its link for full details.'] : ['Ask about a card with “Ask about this”.']); return; }
+  AK.busy = true; spRefresh();
+  try { cbLoad(); } catch (x) {}
+  const n0 = (CB.turns || []).length; CB.sink = 'ak'; CB.akCtx = akCtx(ref);
+  try { await cbAsk(text); } catch (x) {} finally { CB.sink = null; CB.akCtx = null; AK.busy = false; }
+  const t = (CB.turns || []).slice(n0).reverse().find(x => x.role === 'assistant');
+  if (t && t.reply) akReply(t.reply, false, []);
+  else akReply(CB.errMsg || 'Couldn’t answer right now. Try again soon.', false, ref ? ['Open its link for full details.'] : []);
+}
+const akLink = h => String(h).replace(/https:\/\/www\.google\.com\/maps\/[^\s<"]+/g, u => `<a href="${u}" target="_blank" rel="noopener">Open in Maps ↗</a>`);
+const akRich = s => { const L = String(s || '').split('\n').map(l => l.replace(/^\s*[-•*]\s+/, '')), out = []; let ul = [];
+  const flush = () => { if (ul.length) { out.push('<ul class="ak-steps">' + ul.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>'); ul = []; } };
+  L.forEach(l => { const m = l.match(/^\s*[-•*]\s+(.*)$/); if (m) ul.push(m[1]); else { flush(); if (l.trim()) out.push(`<p class="ak-p">${esc(l.trim())}</p>`); } }); flush();
+  return out.join('').replace(/https:\/\/www\.google\.com\/maps\/[^\s<"]+/g, u => `<a href="${u.replace(/&amp;/g, '&')}" target="_blank" rel="noopener">Open in Maps ↗</a>`); };
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-akabout],[data-akfx],[data-akaq]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+  if (t.dataset.akaq) { akSend(t.dataset.akaq); return; }
+  if (t.hasAttribute('data-akfx')) { AK.focus = null; spRefresh(); return; }
+  const [d, i] = t.dataset.akabout.split('|'), x = ((AK.res || {})[d] || [])[+i]; if (!x) return;
+  AK.focus = { d, x }; spRefresh(); setTimeout(() => { const el = document.getElementById('ak-in'); if (el) el.focus(); }, 40); }, true);
 function spAskView() {
   const pr = akPrefs(), chips = [pr.city ? ['city', pr.city] : null].concat([].concat(...Object.keys(AK.F).map(p => AK.F[p].map((f, i) => [p + '|' + i, f.label])))).filter(Boolean);
   const seen = new Set(), uniq = chips.filter(c => { if (seen.has(c[1])) return false; seen.add(c[1]); return true; });
   if (!AK.turns.length) AK.qs = [akQs()[0]];   // Pass 372: the first screen offers Events / Jobs / Marketplace / Food / Community to tap
-  const qs = (AK.qs || []).map(q => `<div class="ak-q" role="group" aria-label="${esc(q[1])}"><p>${esc(q[1])}</p><div class="ak-opts">${q[2].map(o => `<button type="button" class="af-opt" data-akans="${q[0]}|${esc(o[0])}|${esc(o[1])}">${esc(o[1])}</button>`).join('')}</div></div>`).join('');
+  const qs = (AK.qs || []).map(q => `<div class="ak-q" role="group" aria-label="${esc(q[1])}">${q[3] ? '' : `<p>${esc(q[1])}</p>`}<div class="ak-opts">${q[2].map(o => `<button type="button" class="af-opt" data-akans="${q[0]}|${esc(o[0])}|${esc(o[1])}">${esc(o[1])}</button>`).join('')}${q[3] && AK.nq > 1 && q[0] !== 'dom' ? '<button type="button" class="af-opt af-skip" data-akans="force|1|Show me what you have">Show what you have</button>' : ''}</div></div>`).join('');   // Pass 382
   return `<div class="sp-view ak" id="ak">
-    <header class="ak-head"><h1>Ask Caravan AI</h1><p>Say what you’re looking for: a city, your culture or community, H-1B needs, a budget, or dates. Caravan shows only what matches.</p></header>
+    <header class="ak-head"><h1>Ask Caravan AI</h1><p>Events, jobs, the Market, food and people, all in one place. Tell me what you’re looking for; I’ll ask a few questions, then show only what fits.</p></header>
     ${AK.turns.length > 2 ? `<details class="ak-earlier"><summary>Earlier messages (${AK.turns.length - 2})</summary><ol class="ak-chat ak-old">${AK.turns.slice(0, -2).slice(-10).map(t => `<li class="ak-${t.role}">${esc(t.text)}</li>`).join('')}</ol></details>` : ''}
-    ${AK.turns.length ? `<ol class="ak-chat" id="ak-latest" aria-live="polite">${AK.turns.slice(-2).map((t, n, A) => `<li class="ak-${t.role}"><span class="sr">${t.role === 'user' ? 'You' : 'Ask Caravan AI'}: </span>${esc(t.text)}${t.steps && t.steps.length && n === A.length - 1 ? `<ul class="ak-steps">${t.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ol>` : ''}
+    ${AK.turns.length ? `<ol class="ak-chat" id="ak-latest" aria-live="polite">${AK.turns.slice(-2).map((t, n, A) => `<li class="ak-${t.role}"><span class="sr">${t.role === 'user' ? 'You' : 'Ask Caravan AI'}: </span>${t.role === 'ai' ? akRich(t.text) : esc(t.text)}${t.steps && t.steps.length && n === A.length - 1 ? `<ul class="ak-steps">${t.steps.map(x => `<li>${akLink(esc(x))}</li>`).join('')}</ul>` : ''}${t.ask && t.ask.length && n === A.length - 1 ? `<div class="ak-opts">${t.ask.map(q => `<button type="button" class="af-opt" data-akaq="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}</li>`).join('')}</ol>` : ''}
     ${qs ? `<div class="ak-qs">${qs}</div>` : ''}
-    <form class="ak-form" id="ak-form"><label class="sr" for="ak-in">Ask Caravan AI</label><input id="ak-in" type="text" maxlength="300" autocomplete="off" placeholder="${akHasAny() ? 'Refine: another city, “only jobs”, “under $50”, “with H-1B”…' : 'e.g. Indian events and H-1B jobs in Atlanta this weekend'}"><button type="submit" class="sp-cta">Send</button></form>
+    ${AK.busy ? '<p class="ak-busy" role="status">Ask Caravan AI is thinking…</p>' : ''}
+    <form class="ak-form" id="ak-form">${AK.focus ? `<p class="ak-focus">Asking about: <b>${esc(akName(AK.focus.d, AK.focus.x))}</b> <button type="button" class="sp-link" data-akfx aria-label="Stop asking about this">×</button></p>` : ''}<label class="sr" for="ak-in">Ask Caravan AI</label><input id="ak-in" type="text" maxlength="300" autocomplete="off" placeholder="${AK.focus ? 'Ask anything about it…' : akHasAny() ? 'Ask about a result, or refine: another city, “only jobs”, “with H-1B”…' : 'e.g. Indian events and H-1B jobs in Atlanta this weekend'}"><button type="submit" class="sp-cta">Send</button></form>
     ${AK.res ? `<div class="ak-doms" role="group" aria-label="Sections to show">${AK_DOM.map(d => { const on = (AK.doms || AK_DOM.map(x => x[0])).indexOf(d[0]) >= 0; return `<button type="button" class="af-opt${on ? ' on' : ''}" data-akdom="${d[0]}" aria-pressed="${on}">${d[1]}</button>`; }).join('')}</div>` : ''}
     ${uniq.length || AK.turns.length ? `<div class="ak-prefs">${uniq.length ? '<span>Showing:</span>' : ''}${uniq.map(c => `<button type="button" class="af-chip on" data-akrm="${esc(c[0])}" aria-label="Remove ${esc(c[1])}">${esc(c[1])} <span aria-hidden="true">×</span></button>`).join('')}<button type="button" class="sp-link" data-akreset>Start over</button></div>` : ''}
     <div class="ak-feed">${akFeedHtml()}</div></div>`;
@@ -33886,7 +34105,7 @@ document.addEventListener('click', e => {
   if (t.dataset.akdom) { const k = t.dataset.akdom, cur = AK.doms || AK_DOM.map(x => x[0]), nx = cur.indexOf(k) >= 0 ? cur.filter(x => x !== k) : cur.concat(k); AK.doms = nx.length ? AK_DOM.map(x => x[0]).filter(x => nx.indexOf(x) >= 0) : [k]; akRun(); return; }   // Pass 372: turn sections on and off
   if (t.dataset.akmore) { const k = t.dataset.akmore; AK.lim[k] = (AK.lim[k] || 12) + 24; const y = scrollY; akRun(); setTimeout(() => scrollTo(0, y), 40); return; }
   if (t.dataset.akans) { const [k, v, l] = t.dataset.akans.split('|'); akAnswer(k, v, l); return; }
-  if (t.hasAttribute('data-akreset')) { Object.assign(AK, { pack: null, turns: [], doms: null, city: null, F: { events: [], jobs: [], market: [], food: [], community: [] }, qs: [], res: null, visaAsked: false }); spRefresh(); return; }
+  if (t.hasAttribute('data-akreset')) { Object.assign(AK, { pack: null, turns: [], doms: null, city: null, F: { events: [], jobs: [], market: [], food: [], community: [], people: [] }, done: {}, force: false, pend: null, nq: 0, qs: [], res: null, visaAsked: false }); spRefresh(); return; }
   const k = t.dataset.akrm; if (k === 'city') AK.city = null; else { const [p, i] = k.split('|'), f = AK.F[p][+i]; if (f) Object.keys(AK.F).forEach(q => { AK.F[q] = AK.F[q].filter(g => !(g.k === f.k && g.v === f.v)); }); }
   if (!akHasAny()) { spRefresh(); return; } akRun();
 }, true);
@@ -44279,6 +44498,7 @@ function spBind() {
       return; }
     const t = e.target.closest('[data-spmenux],[data-sptab],[data-spgo],[data-spopen],[data-spclose],[data-spmsg],[data-spchip],[data-spevf],[data-spmkc],[data-spmenu],[data-spclassic],[data-spansx],[data-sppost],[data-spphoto],[data-spclearq],[data-spstop]'); if (!t) { if (SP.menu && !e.target.closest('.sp-menu')) { SP.menu = false; spPage(S.page); } return; }
     if (t.hasAttribute('data-spstop')) return;   // Directions link: open, don't open the card
+    if (t.dataset.sptab && AK_TABD[t.dataset.sptab]) { e.preventDefault(); SP.menu = false; akOpenDom(AK_TABD[t.dataset.sptab]); return; }   // Pass 382: one page
     if (t.dataset.sptab) { e.preventDefault(); SP.menu = false; const h = '#' + SP_TABS.find(x => x[0] === t.dataset.sptab)[1]; if (location.hash !== h) location.hash = h; else spPage(S.page); return; }
     if (t.dataset.spgo) { e.stopPropagation(); const gid = t.dataset.spgo; goingToggle(gid); spRefresh(); if (SP.drw && SP.drw.k === 'ev') spDrw();
       document.querySelectorAll('[data-spgo="' + (window.CSS && CSS.escape ? CSS.escape(gid) : gid) + '"]').forEach(b => { spPop(b); if (b.getAttribute('aria-pressed') === 'true') b.classList.add('sp-popped'); }); return; }
