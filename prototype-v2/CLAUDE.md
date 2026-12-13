@@ -873,6 +873,9 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 
 - **Pass 395 (Dec 12, 2026, Raj): Messages, Notifications and Connection requests on light frosted blue glass** (redesign/…-frost-blue-panels.css). Shared tokens (--fb-*): fill rgba(232,242,255,.82) + blur 24px saturate 160%, unread/raised rgba(219,234,254,.92), 1px rgba(96,165,250,.38) edge, top light, soft lift, ink #0F172A, muted #475569, sky actions. Panels: #bellp, .cwp-card, .mdw, .mpanel; items: li.bn-r (unread = brighter + blue rail + bold), .cwp-row, .mrow; bubbles .msg.them (white glass) / .msg.me (ink); inputs, Accept (sky) / Decline (white glass), hover/press/focus; fallbacks for reduced transparency, no backdrop-filter, forced colors. Content still comes only from real records (empty states unchanged).
 
+- **Pass 396 (Dec 12, 2026, Raj): Messages on the same obsidian canvas as Ask** (html.sp-msg; redesign/…-messages-canvas.css): ambient orbs + bubbles behind the light frosted blue panels, dark glass top bar with the light logo, light page heading. Don't hide .sp-top on Messages: the inbox pane's height is laid out below it (hiding it collapsed the pane to 0px).
+- **Pass 397 (Dec 12, 2026, Raj): arrow-free Enter button** (.enter-btn, redesign/…-enter-button.css). Ask's Send is now "Enter ↵" (aria-label "Enter: send your question"); the Messages composer's paper-plane is now "Send ↵". Light frosted blue glass (ice-blue fill .86, blur 20px saturate 160%, 1px blue edge, top light, soft lift), ink #0F172A; hover lifts tint/edge, pressed moves 1px down, focus ring, disabled dims, submitting shows dots; solid fallback, reduced motion/transparency and forced-colors handled.
+
 ## UI Standards.
 
 ## UI Standards

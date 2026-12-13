@@ -33,3 +33,7 @@ Read this and `CLAUDE.md` › `## UI Standards` before changing the UI. Audit sc
 - Change: obsidian glass theme on Ask.
 - Found: older light-theme rules with `!important` kept dark text (#1A1A1A / #212529) on headings, the breadcrumb, card titles, link buttons and the logo circle, so they vanished on the dark canvas.
 - Never repeat: when switching a surface's theme, screenshot every text role (headings, crumbs, card titles, buttons, summary toggles, logos) and fix contrast before deploying; check SVG fills, not just CSS color.
+
+## 2026-12-12 — Pass 396–397: specificity wars and hidden layout anchors
+- Found: hiding the top bar on Messages collapsed the inbox pane to 0px (its height is computed below the bar); and a light-theme rule with five `:not(#id)` guards beat a four-guard override.
+- Never repeat: before hiding a shell element, measure the main content's height with and without it; when an override doesn't apply, list the matching rules in CSSOM (Playwright) instead of guessing specificity.

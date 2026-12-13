@@ -1,0 +1,21 @@
+/* Pass 396 (Dec 12, 2026, Raj): Messages lives on the same obsidian canvas as Ask Caravan AI (ambient orbs + bubbles), so the
+   light frosted blue panels read as part of one platform instead of the old light page. No old top bar here either. */
+html.sp-on.sp-msg:not(#_x):not(#_y):not(#_z){background:#090A0F !important;color-scheme:dark}
+html.sp-on.sp-msg #ak-amb{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#090A0F !important}
+html.sp-on.sp-msg #ak-amb .ak-l.l1{display:block !important;opacity:1 !important;filter:blur(40px);background:radial-gradient(circle,rgba(59,130,246,.12),rgba(59,130,246,0) 65%) !important}
+html.sp-on.sp-msg #ak-amb .ak-l.l2{display:block !important;opacity:1 !important;filter:blur(40px);background:radial-gradient(circle,rgba(139,92,246,.10),rgba(139,92,246,0) 65%) !important}
+html.sp-on.sp-msg #ak-amb .ak-l.l3{display:none !important}
+html.sp-on.sp-msg #ak-amb .ak-bub{opacity:.3}
+html.sp-on.sp-msg body:not(#_x):not(#_y):not(#_z),html.sp-on.sp-msg body .sp:not(#_x):not(#_y):not(#_z),html.sp-on.sp-msg body .sp .sp-main:not(#_x):not(#_y):not(#_z),html.sp-on.sp-msg body .sp #sp-view:not(#_x):not(#_y):not(#_z),html.sp-on.sp-msg body .sp .sp-view:not(#_x):not(#_y):not(#_z),html.sp-on.sp-msg body .sp .sp-scroll:not(#_x):not(#_y):not(#_z),html.sp-on.sp-msg body .sp .sp-inbox:not(#_x):not(#_y):not(#_z){background:transparent !important;background-color:transparent !important}
+/* page heading on the dark canvas */
+html.sp-on.sp-msg body .sp .sp-inbox-h :is(h1,.sp-h1):not(#_w):not(#_x):not(#_y):not(#_z){color:#F8FAFC !important;letter-spacing:-.015em}
+html.sp-on.sp-msg body .sp .sp-inbox-h :is(p,span,.sp-fcity):not(.sp-cta):not(#_w):not(#_x):not(#_y){color:#94A3B8 !important}
+/* the dock's Ask button already uses the glass pill; keep the bar itself glass on this canvas */
+html.sp-on.sp-msg body .sp-dock:not(#_x):not(#_y):not(#_z){background:rgba(255,255,255,.06) !important;-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.1) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 20px 40px -15px rgba(0,0,0,.7) !important}
+html.sp-on.sp-msg body .sp-dock .sp-dock-ask:not(#_w):not(#_x):not(#_y):not(#_z){background:rgba(232,242,255,.82) !important;color:#0F172A !important}
+@media (prefers-reduced-transparency: reduce){html.sp-on.sp-msg #ak-amb .ak-l,html.sp-on.sp-msg #ak-amb .ak-bub{display:none !important}}
+/* the top bar stays (the page's height is laid out below it) but reads as part of the canvas */
+html.sp-on.sp-msg body .sp .sp-top:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g){background:rgba(9,10,15,.55) !important;-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.08) !important;box-shadow:none !important}
+html.sp-on.sp-msg body .sp .sp-top .sp-word:not(#_w):not(#_x):not(#_y):not(#_z){color:#F8FAFC !important;background:transparent !important}
+html.sp-on.sp-msg body .sp .sp-top .sp-word svg circle{fill:rgba(255,255,255,.12)}
+html.sp-on.sp-msg body .sp .sp-inbox-h .sp-fcity:not(#_a):not(#_b):not(#_c):not(#_d){background:transparent !important;color:#94A3B8 !important}
