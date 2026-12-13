@@ -1064,6 +1064,10 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
 - akLimD: 6 per section on phones, 12 on desktop (was 24), "Show more" for the rest.
 - Styles in ~system.css (.aklv-*). Test: ~/t/t426.py phone|desk; caudit group e (live mode).
 
+### Pass 427 (Dec 13, 2026): 2–3 other categories, word matching, React/TS version in caravan-next
+- Live app: aklvRank always offers the best match + 2–3 others (full matches, then partial ≥2 hits, then the best match's neighbours shown as "Nearby" with the latest items); words match whole words or a common ending (AKLV_SUF) so "indian" no longer hits "Indiana".
+- caravan-next (React/Next/TS/Tailwind, not deployed): packages/shared/src/focus.ts (rankCategories, contentTokens, hasWord) + test/focus.test.ts; apps/web/lib/useActiveEntry.ts (debounce 180 ms, AbortController + run id, Enter commit = full wipe, Esc/Esc, Clear); components/focus/{FocusStage,CategoryPills,FocusResults}.tsx; app/(main)/ask/page.tsx (labelled sample data); apps/web/test/focus-stage.test.tsx (jsdom). Verified in a scratch copy: tsc strict 0 errors, 17/17 vitest tests. apps/web needs `npm install` for vitest/jsdom/testing-library before `npm test`.
+
 ## UI Standards.
 
 ## UI Standards
