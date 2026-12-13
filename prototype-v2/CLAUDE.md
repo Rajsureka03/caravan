@@ -974,6 +974,19 @@ Playwright sweeps (layout/a11y, sheets, click-every-handler twice, empty/invalid
   - Bubbles: sent #A8C7FA / #041E49 on the right; received #0F2A5C / white on the left. Max 75% width, 18px radius with a 6px tail corner on the last bubble of a run; timestamps 11.5px and muted.
   - CSS: `…spons-pill-chat.css` (20 guards).
 
+### Pass 413 (Dec 13, 2026, Raj): no white surfaces — one navy palette everywhere
+- `…navy-everywhere.css` (21 guards) sets the palette:
+  - canvas #080E1E; elevated #0F1B33 (result/People/Connected cards, drawers incl. the Jobs/Events detail sheets, side drawer, Connection-requests "you" card, design bar);
+  - pills #132342 + rgba(255,255,255,.15) border, 9999px; hover/focus #1D3564; active #1E3A6E bold; primary actions #1B325E;
+  - inputs #0D162B; borders rgba(255,255,255,.12); text #FFFFFF, secondary rgba(255,255,255,.65).
+- It re-tokens the --nv-* / --pg-pill variables. The sponsorship pill stays #061A44.
+- **Messages:**
+  - The picker's header is a pill; search is a #0D162B pill; the Chats|People track is #0D162B with the active tab #1E3A6E.
+  - Names and the typing indicator are white.
+  - Bubbles: sent #1E3A6E, received #132342, both white text (replaces Pass 412's light blue).
+- **Avatars:** initials tiles (were 2.6–3.1:1) are #1E3A6E with white initials.
+- **Checked:** runtime audits (light-background scan and text-contrast scan) over Ask states, drawers, side view, all six pages, the message picker and thread, Notifications and Connection requests found nothing left, apart from hidden inputs, presence dots and photo avatars.
+
 ## UI Standards.
 
 ## UI Standards
