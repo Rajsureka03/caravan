@@ -1,0 +1,53 @@
+/* Pass 402 (Dec 12, 2026, Raj): phones — the results area on a near-black void. No boxes around the summary, the filters
+   or the results; spacing, faint surface shifts and type do the work. Missing criteria are asked for in the composer
+   (chips + placeholder from akMissing / akNudge), never with extra on-screen fields. */
+@media (max-width:600px){
+  html.sp-on.sp-ask:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){background:#09090B !important}
+  html.sp-on.sp-ask #ak-amb:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){background:#09090B !important}
+  html.sp-on.sp-ask #ak-amb .ak-l:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){opacity:.35 !important}
+  /* the answer that holds sections 1–2: no card */
+  html.sp-on.sp-ask body .sp .ak .ak-chat .ak-ai:has(.ak-sum):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){background:transparent !important;border:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;padding:4px 0 0 !important;border-radius:0 !important}
+  html.sp-on.sp-ask body .sp .ak .ak-chat .ak-ai:has(.ak-sum) > .sr:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){display:none}
+  /* section 1: one stat line — "27 matches · 27 jobs · 5 left out" */
+  html.sp-on.sp-ask body .sp .ak .ak-sum:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){display:flex !important;flex-wrap:wrap;align-items:baseline;gap:0 !important;margin:0 0 10px !important;padding:0 !important;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+  html.sp-on.sp-ask body .sp .ak .ak-cell:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){display:inline-flex !important;flex-direction:row-reverse;align-items:baseline;gap:5px;min-width:0 !important;padding:0 !important;border:0 !important;background:transparent !important;box-shadow:none !important;min-height:28px}
+  html.sp-on.sp-ask body .sp .ak .ak-cell + .ak-cell::after{content:'·';margin:0 8px;color:#52525B;order:3}
+  html.sp-on.sp-ask body .sp .ak .ak-cell b:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){font:700 20px/1 var(--font-sans) !important;color:#FAFAFA !important;letter-spacing:-.02em}
+  html.sp-on.sp-ask body .sp .ak .ak-cell.main b:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){font-size:24px !important}
+  html.sp-on.sp-ask body .sp .ak .ak-cell span:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){font:500 14px/1 var(--font-sans) !important;color:#A1A1AA !important;text-transform:lowercase}
+  html.sp-on.sp-ask body .sp .ak .ak-cell.warn b:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){color:#FCD34D !important}
+  html.sp-on.sp-ask body .sp .ak .ak-cell.warn span:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){color:#A1A1AA !important}
+  /* trimmed: guidance prose, sources caption (still in "How I found these") */
+  html.sp-on.sp-ask body .sp .ak .ak-chat .ak-ai:has(.ak-sum) .ak-p:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){display:none}
+  html.sp-on.sp-ask body .sp .ak .ak-chat .ak-ai:has(.ak-sum) .ak-src:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){display:none}
+  /* section 2: bare tokens on a faint fill, value only (key stays in the × label for screen readers) */
+  html.sp-on.sp-ask body .sp .ak .ak-qb:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){gap:6px !important;margin:0 0 6px !important}
+  html.sp-on.sp-ask body .sp .ak .ak-qchip:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){border:0 !important;background:rgba(255,255,255,.07) !important;border-radius:10px !important;min-height:32px;padding:0 2px 0 10px !important}
+  html.sp-on.sp-ask body .sp .ak .ak-qchip .k:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){display:none !important}
+  html.sp-on.sp-ask body .sp .ak .ak-qchip .v:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){font-weight:500 !important;color:#FAFAFA !important}
+  html.sp-on.sp-ask body .sp .ak .ak-qchip button:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){width:28px !important;min-width:28px !important;height:28px !important;min-height:28px !important;color:#A1A1AA !important}
+  html.sp-on.sp-ask body .sp .ak .ak-qadd:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){min-height:32px !important;padding:0 8px !important;border:0 !important;background:transparent !important;color:#7DD3FC !important}
+  html.sp-on.sp-ask body .sp .ak .ak-trace summary:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){min-height:32px !important;font-size:13px !important;color:#A1A1AA !important}
+  /* section 3: results without boxes — faint surface, spacing, high-contrast facts */
+  html.sp-on.sp-ask body .sp .ak .ak-sec:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){margin-top:20px}
+  html.sp-on.sp-ask body .sp .ak .ak-sec h2:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){font:600 15px/1 var(--font-sans) !important;color:#FAFAFA !important;margin:0 0 10px !important}
+  html.sp-on.sp-ask body .sp .ak .ak-sec h2 .num:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){font-family:var(--font-sans) !important;color:#71717A !important}
+  html.sp-on.sp-ask body .sp .ak .ak-grid:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){gap:8px !important}
+  html.sp-on.sp-ask body .sp .ak .ak-grid > *:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){border:0 !important;border-radius:12px !important;background:rgba(255,255,255,.035) !important;background-image:none !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;padding:14px !important}
+  html.sp-on.sp-ask body .sp .ak .ak-grid > * h3:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){font:600 15px/1.3 var(--font-sans) !important;color:#FAFAFA !important;margin:0 0 4px !important}
+  html.sp-on.sp-ask body .sp .ak .ak-grid > * .ak-meta:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){font:500 13px/1.4 var(--font-sans) !important;color:#D4D4D8 !important}
+  html.sp-on.sp-ask body .sp .ak .ak-grid > * .ak-why:not(:nth-of-type(2)):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){display:none}
+  html.sp-on.sp-ask body .sp .ak .ak-grid > * .ak-why:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){font:500 13px/1.4 var(--font-sans) !important;color:#E4E4E7 !important}
+  html.sp-on.sp-ask body .sp .ak .ak-grid > * :is(.sp-sec,.sp-cta,.cw-btn,.ak-insp):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){border:0 !important;background:rgba(255,255,255,.08) !important;border-radius:10px !important;min-height:40px}
+  html.sp-on.sp-ask body .sp .ak .ak-iacts:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){gap:4px !important}
+  html.sp-on.sp-ask body .sp .ak .ak-more:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){border:0 !important;background:transparent !important;color:#7DD3FC !important}
+}
+@media (max-width:600px){
+  /* touch targets stay 44px without making the tokens look bigger */
+  html.sp-on.sp-ask body .sp .ak .ak-cell:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){min-height:44px !important;align-items:center !important}
+  html.sp-on.sp-ask body .sp .ak .ak-qchip button:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){position:relative}
+  html.sp-on.sp-ask body .sp .ak .ak-qchip button:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m)::after{content:'';position:absolute;inset:-8px}
+  html.sp-on.sp-ask body .sp .ak .ak-qadd:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){min-height:44px !important}
+  html.sp-on.sp-ask body .sp .ak .ak-trace summary:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){min-height:44px !important}
+}
+@media (max-width:600px){ html.sp-on.sp-ask body .sp .ak .ak-grid > * :is(.sp-sec,.sp-cta,.cw-btn,.ak-insp,a):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){color:#FAFAFA !important} html.sp-on.sp-ask body .sp .ak .ak-grid > * .ak-about:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m){color:#7DD3FC !important} }
