@@ -1,13 +1,11 @@
 'use client';
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
-import { useCallback, useRef, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type PointerEvent, type ReactNode } from 'react';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { useCallback, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type PointerEvent, type ReactNode } from 'react';
 import { tap } from '../motion/primitives';
+import { useSpatialTilt } from './useSpatialTilt';
 
-/** Spring for the cursor tilt and glare (spatial-glass-3d spec). */
-const TILT_SPRING = { stiffness: 260, damping: 24 } as const;
 /** Apple-calibrated spring for hover scale and press. */
 const SPRING = { type: 'spring', stiffness: 320, damping: 28, mass: 0.9 } as const;
-const MAX_TILT = 6; // degrees, desktop mouse only
 const HOVER_SCALE = 1.015;
 
 function subscribeHoverNone(cb: () => void) {
@@ -38,43 +36,36 @@ export interface SpatialGlassCardProps extends Omit<HTMLAttributes<HTMLElement>,
 
 /**
  * Spatial glass card: white frosted glass with a directional 1px rim, inner bevel and soft elevation shadow, a desktop cursor tilt (±6°), a 1.015 hover lift
- * with a sheen that tracks the pointer, and a 3D content plane so <GlassLift> children float above the glass.
+ * with a specular glare opposite the tilt (useSpatialTilt), and a 3D content plane so <GlassLift> children float above the glass.
  * It only wraps presentation: children, handlers and ARIA pass straight through.
  */
 export function SpatialGlassCard({ children, as = 'article', className, wrapperClassName, tilt = true, pressable = false, style, ...rest }: SpatialGlassCardProps) {
-  const stage = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion() ?? false;
   const touch = useTouchOnly();
+  const t = useSpatialTilt();
+  const reduce = t.prefersReducedMotion;
   const live = tilt && !touch && !reduce;
-
-  const mx = useMotionValue(0), my = useMotionValue(0);
-  const sx = useSpring(mx, TILT_SPRING), sy = useSpring(my, TILT_SPRING);
-  const rotateY = useTransform(sx, [-0.5, 0.5], [-MAX_TILT, MAX_TILT]);
-  const rotateX = useTransform(sy, [-0.5, 0.5], [MAX_TILT, -MAX_TILT]);
-  // The sheen tracks the pointer. Its layer is 200% of the card, so moving it by p*50% of itself puts the highlight
-  // centre at p*100% of the card: directly under the cursor. Transform only, never background-position.
-  const sheenX = useTransform(sx, v => `${v * 50}%`), sheenY = useTransform(sy, v => `${v * 50}%`);
 
   // Hover scale is driven from the stage, which never moves, so a tilted corner swinging out from under the cursor can't drop it.
   const hs = useMotionValue(1), scale = useSpring(hs, { stiffness: 320, damping: 28, mass: 0.9 });
   const onMove = useCallback((e: PointerEvent<HTMLDivElement>) => {
     if (!live || e.pointerType !== 'mouse') return;
-    const r = stage.current?.getBoundingClientRect(); // the stage never transforms, so this rect is stable
-    if (!r) return;
     hs.set(HOVER_SCALE);
-    mx.set((e.clientX - r.left) / r.width - 0.5);
-    my.set((e.clientY - r.top) / r.height - 0.5);
-  }, [live, mx, my, hs]);
+    t.handlePointerMove(e);
+  }, [live, hs, t]);
   const onEnter = useCallback((e: PointerEvent<HTMLDivElement>) => { if (live && e.pointerType === 'mouse') hs.set(HOVER_SCALE); }, [live, hs]);
-  const onLeave = useCallback(() => { mx.set(0); my.set(0); hs.set(1); }, [mx, my, hs]);
+  const onLeave = useCallback(() => { t.handlePointerLeave(); hs.set(1); }, [hs, t]);
 
   const Card = motion[as] as typeof motion.article;
   return (
-    <div ref={stage} className={['sg-stage h-full', wrapperClassName].filter(Boolean).join(' ')} onPointerEnter={onEnter} onPointerMove={onMove} onPointerLeave={onLeave}>
-      <Card {...rest} className="sg-card h-full" style={{ ...(live ? { rotateX, rotateY, scale } : null), ...(style as object) }}
+    <div className={['sg-stage h-full', wrapperClassName].filter(Boolean).join(' ')} onPointerEnter={onEnter} onPointerMove={onMove} onPointerLeave={onLeave}>
+      <Card {...rest} data-pressable={pressable || undefined} className="sg-card h-full"
+        style={{ ...(live ? { rotateX: t.rotateX, rotateY: t.rotateY, scale } : null), ...(style as object) }}
         whileTap={pressable && !reduce ? tap : undefined} transition={SPRING}>
+        {/* Raised shadow for hover: pre-painted, fades in by opacity (never an animated box-shadow). */}
+        <span aria-hidden className="sg-elev" />
         <span aria-hidden className="sg-surface">
-          {live && <motion.span className="sg-sheen" style={{ x: sheenX, y: sheenY }} />}
+          {/* Specular glare, opposite the tilt; moved by transform only. */}
+          {live && <motion.span className="sg-sheen" style={{ x: t.glareShiftX, y: t.glareShiftY }} />}
         </span>
         <div className={['sg-content h-full', className].filter(Boolean).join(' ')}>{children}</div>
       </Card>

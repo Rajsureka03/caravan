@@ -4,8 +4,23 @@
 
 /* White spatial glass foundation (SpatialGlassCard.md). #FFFFFF canvas; color-scheme keeps form controls light. */
 :root {
+  /* spatial-glass-3d skill tokens */
+  --spatial-canvas: #ffffff;
+  --spatial-glass-blur: blur(24px) saturate(180%);
+  --spatial-glass-fill-light: rgba(255, 255, 255, 0.65);
+  --spatial-glass-fill-dark: rgba(18, 20, 28, 0.65); /* reserved: caravan-next has no dark mode */
+  /* Tuned for the white canvas (founder, Dec 14, 2026): the skill's white .25 / black .35 rim and .5 shadow suit a dark
+     canvas; on white they read heavy, so caravan-next uses a soft slate rim and a lighter shadow in the same directions. */
+  --spatial-rim-top-left: rgba(15, 23, 42, 0.06);
+  --spatial-rim-bottom-right: rgba(15, 23, 42, 0.14);
+  --spatial-bevel-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.7),
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 28px -14px rgba(15, 23, 42, 0.18);
+  --spatial-noise-opacity: 0.03; /* baked into --sg-noise (a data URI can't read a variable) */
+  --spatial-perspective: 1200px;
   --sg-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E"); color-scheme: light; }
-html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: #FFFFFF; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--spatial-canvas); }
 body { @apply bg-paper font-sans text-ink antialiased; overflow-x: clip; text-rendering: optimizeLegibility; }
 /* SF optical tightening only on large headings (>= 24px); SF handles smaller sizes itself. */
 h1 { @apply tracking-display; font-weight: 600; }
@@ -20,8 +35,8 @@ time { font-variant-numeric: tabular-nums; }
    * faintest and the bottom/right edge the darkest. Inner bevel: 1px white top highlight. Soft elevation shadow.
    */
   .glass, .glass-bar, .glass-float, .sg-surface {
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: var(--spatial-glass-blur);
+    backdrop-filter: var(--spatial-glass-blur);
   }
   .glass, .glass-float, .sg-surface {
     @apply bg-glass;
@@ -35,10 +50,15 @@ time { font-variant-numeric: tabular-nums; }
     @apply border-glass-edge bg-glass-strong;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 8px 28px -14px rgb(15 23 42 / 0.16);
   }
-  .glass-float {
-    @apply bg-glass-strong;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), 0 2px 6px rgb(15 23 42 / 0.05), 0 24px 48px -16px rgb(15 23 42 / 0.24);
+  .glass-float { @apply bg-glass-strong; }
+  /* Cards and modals (spatial-glass-3d): directional rim lit from the top-left plus the skill's bevel and elevation.
+     Small panels, rows and sticky bars (.glass, .glass-bar) keep the lighter rim above. */
+  .sg-surface, .glass-float {
+    border-color: var(--spatial-rim-top-left) var(--spatial-rim-bottom-right) var(--spatial-rim-bottom-right) var(--spatial-rim-top-left);
+    box-shadow: var(--spatial-bevel-shadow);
   }
+  /* Legibility scrim behind dense text and small badges on glass. */
+  .sg-scrim { background: rgb(255 255 255 / 0.55); border-radius: max(8px, calc(var(--sg-r, 20px) - var(--sg-pad, 16px))); }
   /* Hover illumination: the surface brightens and the rim firms up. Tilt (SpatialGlassCard) supplies the movement. */
   /* Hover illumination is a pre-painted layer that fades in: opacity only, never background, border or box-shadow. */
   .glass-hover { position: relative; isolation: isolate; }
@@ -89,24 +109,32 @@ time { font-variant-numeric: tabular-nums; }
 /* ---- SpatialGlassCard (components/glass) ----
    The tilting element keeps transform-style: preserve-3d, so it never carries backdrop-filter/overflow/filter/opacity
    (each flattens 3D). The glass is a leaf sibling (.sg-surface) behind the content plane. */
-.sg-stage { perspective: 1200px; }
+.sg-stage { perspective: var(--spatial-perspective); }
 .sg-card { position: relative; transform-style: preserve-3d; border-radius: var(--sg-r, 20px); }
 .sg-surface { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
 .sg-sheen {
   position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-  background: radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.75), rgb(239 246 255 / 0.25) 30%, transparent 55%);
+  background: radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.18), transparent 60%);
   opacity: 0; transition: opacity 200ms cubic-bezier(.2,.8,.2,1);
 }
 .sg-stage:hover .sg-sheen { opacity: 1; }
 .sg-content { position: relative; transform-style: preserve-3d; border-radius: inherit; }
 /* Wrappers between the card and a lifted element keep the 3D context. */
 .sg-content :where(:has(.sg-lift)) { transform-style: preserve-3d; }
-.sg-lift { transform: translateZ(var(--sg-z, 24px)); }
+.sg-lift { transform: translateZ(var(--sg-z, 24px)); filter: drop-shadow(0 4px 6px rgb(15 23 42 / 0.10)); }
+/* Hover: a deeper shadow under the card fades in (opacity only). */
+.sg-elev { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: 0 22px 40px -18px rgb(15 23 42 / 0.22); transition: opacity 200ms cubic-bezier(.2,.8,.2,1); }
+.sg-stage:hover .sg-elev { opacity: 1; }
+/* Press: the inner glow compresses (a darker inner layer fades in) while the card scales to 0.98. */
+.sg-surface::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; z-index: 1;
+  box-shadow: inset 0 2px 6px rgb(15 23 42 / 0.08), inset 0 -1px 2px rgb(255 255 255 / 0.4); transition: opacity 120ms cubic-bezier(.2,.8,.2,1); }
+.sg-card[data-pressable]:active > .sg-surface::before { opacity: 1; }
 
 /* Touch screens and Reduce motion: no tilt, no sheen, lifted parts sit flush (keeps text crisp). Rim and bevel stay. */
 @media (hover: none), (prefers-reduced-motion: reduce) {
-  .sg-sheen { display: none; }
-  .sg-lift { transform: none; }
+  .sg-sheen, .sg-elev { display: none; }
+  .sg-lift { transform: none; filter: none; }
 }
 
 /* ---- Ambient mesh: faint blue luminance shifts on the white canvas so the glass has something to refract. ---- */

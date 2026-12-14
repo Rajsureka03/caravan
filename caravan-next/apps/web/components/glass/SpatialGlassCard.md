@@ -38,15 +38,18 @@ div.sg-stage                 perspective: 1200px. Never transforms, so pointer m
 | Fill | `rgb(255 255 255 / 0.65)` | `bg-glass` |
 | Grain | `0.03` SVG fractal noise, 160px tile, static | `--sg-noise` background-image on every glass class |
 | Blur | `blur(24px) saturate(180%)` | `.sg-surface` |
-| Rim, top and left (lit side) | `1px rgb(15 23 42 / 0.06)` top, `0.07` left | `.sg-surface` border-color |
-| Rim, bottom and right (depth) | `1px rgb(15 23 42 / 0.13)` bottom, `0.11` right | `.sg-surface` border-color |
-| Inner bevel | `inset 0 1px 0 rgb(255 255 255 / 0.9)` | `.sg-surface` box-shadow |
-| Elevation shadow | `0 1px 2px rgb(15 23 42 / 0.04), 0 10px 28px -14px rgb(15 23 42 / 0.16)` | `.sg-surface` box-shadow |
+| Rim, top and left (lit side) | `1px rgba(15,23,42,0.06)` (`--spatial-rim-top-left`) | `.sg-surface`, `.glass-float` border-color |
+| Rim, bottom and right (depth) | `1px rgba(15,23,42,0.14)` (`--spatial-rim-bottom-right`) | same |
+| Bevel + elevation | `inset 0 1px 1px rgba(255,255,255,0.7), 0 1px 2px rgba(15,23,42,0.04), 0 12px 28px -14px rgba(15,23,42,0.18)` (`--spatial-bevel-shadow`) | `.sg-surface`, `.glass-float` box-shadow |
+| Hover Z-shadow | `0 22px 40px -18px rgba(15,23,42,0.22)`, pre-painted, fades in by opacity | `.sg-elev` |
+| Press glow | inner shade layer fades in on `:active` (pressable cards) | `.sg-surface::before` |
+| Lift shadow | `drop-shadow(0 4px 6px rgba(15,23,42,0.10))` on lifted parts | `.sg-lift` |
+| Small rows and bars | lighter slate rim `rgb(15 23 42 / .06–.13)` | `.glass`, `.glass-bar` |
 | Hover illumination | pre-painted `::after` (white 0.45 + firmer inset rim) that fades in by **opacity** over 200ms | `.sg-stage:hover .sg-surface::after` |
-| Sheen | radial `rgb(255 255 255 / 0.75)` → `rgb(239 246 255 / 0.25)` at 30% → transparent at 55% | `.sg-sheen` |
+| Glare | radial `rgba(255,255,255,0.18)` → transparent at 60% | `.sg-sheen` |
 | Radius | `var(--sg-r, 20px)` (= `rounded-xl2`, 1.25rem) | `.sg-card` |
 
-Light comes from the top-left: the rim is faintest on the top and left edges and darkest on the bottom and right, and the bevel is a white line along the top. On white, the rim and the soft shadow are what separate the glass from the canvas, so never drop both. Keep that direction on any new glass surface.
+Light comes from the top-left: the slate rim is faintest on the top and left edges and darker on the bottom and right, with a white bevel along the top. The spatial-glass-3d skill's own values (white .25 / black .35 rim, `0 20px 40px -15px rgba(0,0,0,.5)` shadow) suit a dark canvas; on white they read heavy, so on Dec 14, 2026 the founder chose this softer slate rim and lighter shadow, in the same directions. On white, the rim and the soft shadow are what separate the glass from the canvas, so never drop both. Keep that direction on any new glass surface.
 
 The canvas is `#FFFFFF`. `AmbientMesh` adds three very pale, slow-drifting blue orbs (alpha 0.22–0.30) so the glass has a luminance shift to blur; the page still reads as white.
 
@@ -62,7 +65,7 @@ Related surfaces: `.glass-bar` (sticky filter bars, white at 82%), `.glass-float
 | Tilt input | mouse pointer only (`pointerType === 'mouse'`), relative to the untransformed stage |
 | Spring | Tilt and glare: `useMotionValue` → `useSpring({ stiffness: 260, damping: 24 })`. Hover scale, press and sheets: `apple` (`stiffness 320, damping 28, mass 0.9`) in `components/motion/primitives.tsx` |
 | Return | pointer leave springs back to 0° |
-| Sheen | follows the pointer; moved by `transform` (`x/y = p × 50%` of a 200% layer), never by `background-position`. Fades in over 200ms on hover |
+| Glare | opposite the tilt (centre 80% → 20% of the card, from `useSpatialTilt`); moved by `transform` on a 200% layer (`glareShiftX/Y`), never by repainting the gradient. Fades in over 200ms on hover |
 | Depth planes | Ambient orbs `translateZ(-40px)` (`.sg-mesh-plane`), glass card `0`, `GlassLift` `translateZ(24px)` by default (`zDepth` prop) |
 | Press | `pressable` adds `whileTap` scale 0.98. Off by default, because cards contain buttons that already press |
 

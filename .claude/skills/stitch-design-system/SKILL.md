@@ -10,7 +10,7 @@ The spec is `caravan-next/apps/web/components/glass/SpatialGlassCard.md`; the 3D
 ## Canvas and surfaces
 - The canvas is `#FFFFFF` (`bg-paper`). No navy, dark or cyan backgrounds. `AmbientMesh` adds faint blue light only; keep its orbs at alpha ≤ 0.30.
 - Content cards use `<SpatialGlassCard>`. Floating layers use the CSS classes: `.glass-bar` (sticky bars), `.glass-float` (dock, sheets, toasts, popovers), `.glass` (small panels and rows).
-- Glass = `bg-glass` (white at 65%) + a static `0.03` fractal-noise grain (`--sg-noise`) + `blur(24px) saturate(180%)` + a 1px rim lit from the top-left (top/left `rgb(15 23 42 / .06–.07)`, bottom/right `.11–.13`) + an inner white top bevel + a soft shadow. Never invent a new fill or rim. Change it in `app/globals.css` only.
+- Glass = `bg-glass` (white at 65%) + `blur(24px) saturate(180%)` + a static `0.03` fractal-noise grain. Cards and modals (`.sg-surface`, `.glass-float`) use the `--spatial-*` rim and bevel tokens (soft slate rim `.06` top/left, `.14` bottom/right, `0 12px 28px -14px` slate shadow: the white-canvas override of the skill's values); small rows and sticky bars (`.glass`, `.glass-bar`) keep a lighter slate rim. Never invent a new fill or rim. Change it in `app/globals.css` only.
 - Never put `backdrop-filter`, `overflow`, `filter` or `opacity` on `.sg-card` or on a wrapper around a `<GlassLift>`. They flatten the 3D lift.
 
 ## Radii (concentric)

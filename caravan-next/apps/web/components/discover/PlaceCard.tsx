@@ -30,7 +30,7 @@ export const PlaceCard = forwardRef<HTMLLIElement, {
             {p.sample && <span className="rounded-full border border-dashed border-ink/25 bg-white/85 px-2 text-[11px] font-semibold text-ink-soft">Sample</span>}
           </p>
           <h3 className="mt-0.5 text-[17px] font-semibold leading-snug text-ink [overflow-wrap:anywhere]">{p.name}</h3>
-          <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">{p.blurb}</p>
+          <p className="sg-scrim -mx-2 mt-1 px-2 py-0.5 text-[15px] leading-relaxed text-ink-soft">{p.blurb}</p>
           <p className="mt-2 flex items-start gap-1.5 text-sm text-ink-soft"><TramFront size={16} aria-hidden className="mt-0.5 shrink-0 text-brand" />{p.transit}</p>
           {p.tags.length > 0 && (
             <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Good for">

@@ -53,7 +53,7 @@ export function ListingSheet({ listing: l, open, onClose }: { listing: Listing |
               <p className="mt-1.5 text-sm text-ink-soft">{LISTING_CATEGORY_LABEL[l.category]} · {l.condition}</p>
             </div>
           </div>
-          <p className="text-[15px] leading-relaxed text-ink">{l.description}</p>
+          <p className="sg-scrim -mx-2 px-2 py-1 text-[15px] leading-relaxed text-ink">{l.description}</p>
           <dl className="glass grid gap-3 rounded-2xl p-4 text-sm">
             <div className="flex items-start justify-between gap-3"><dt className="text-ink-soft">Seller</dt><dd className="text-right"><span className="font-semibold text-ink">{l.seller}</span> · {l.campus}<br /><VerifiedBadge verified={l.verified} /></dd></div>
             <div className="flex items-start justify-between gap-3"><dt className="text-ink-soft">Area</dt><dd className="flex items-center gap-1 font-medium text-ink"><MapPin size={14} aria-hidden />{l.area}</dd></div>
