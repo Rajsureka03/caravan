@@ -3,7 +3,7 @@ import json
 import os
 BASE=os.environ.get('BASE','file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','index.html')))
 SEED={'account':{'name':'Raj Test','email':'raj@test.dev','created':1733000000000,'pledged':True,'tourSeen':True,'setupLater':False},
- 'loggedIn':True,'origin':'356','city':'atlanta-ga','theme':'dark','tourDone':True,'alAsked':'2026-12-01T00:00:00Z','appNudge':{'never':True}}
+ 'loggedIn':True,'origin':'356','city':'atlanta-ga','theme':'dark','tourDone':True,'alAsked':'2026-12-01T00:00:00Z','appNudge':{'never':True},'themeV':2}   # themeV: skip the Dec 14 one-time switch to Light so the seeded theme holds
 INIT="(()=>{try{const s=%s;for(const k in s)localStorage.setItem('caravan2.'+k,JSON.stringify(s[k]));localStorage.setItem('caravan2.tg.done','1');}catch(e){}})()"%json.dumps(SEED)
 async def ctx(p,w,h):
     b=await p.chromium.launch(**({'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}))

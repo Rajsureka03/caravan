@@ -4590,9 +4590,13 @@ three/build/three.module.js:
 <script>/* Appearance (Nov 22, 2026): Dark by default (Nov 29, 2026), or Light; saved on this device as caravan2.theme.
    Runs before the styles so the page never flashes the wrong theme. */
 (function(){var K='caravan2.theme',m=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
-function dev(){return 'dark'}   /* Nov 29, 2026 (Raj): dark is the default for everyone; Light stays available in Profile › Appearance */function pref(){try{var v=JSON.parse(localStorage.getItem(K));return v==='light'||v==='dark'?v:dev()}catch(e){return dev()}}
+function dev(){return 'light'}   /* Dec 14, 2026 (Raj): Crisp Light is the default for everyone (was dark since Nov 29); Navy = Midnight in Profile › Appearance */
+/* Dec 14, 2026: one-time switch to Light. Every sign-in used to save 'dark' (darkOnSignIn), so a stored 'dark' isn't a choice;
+   only members who picked Midnight / High Contrast (or Match device on a dark device) in Appearance keep Navy. */
+try{if(localStorage.getItem('caravan2.themeV')!=='2'){var lk={};try{lk=JSON.parse(localStorage.getItem('caravan2.look'))||{}}catch(e){}
+var keep=lk.skin==='midnight'||lk.skin==='contrast'||(lk.skin==='device'&&m&&m.matches);localStorage.setItem(K,JSON.stringify(keep?'dark':'light'));localStorage.setItem('caravan2.themeV','2')}}catch(e){}function pref(){try{var v=JSON.parse(localStorage.getItem(K));return v==='light'||v==='dark'?v:dev()}catch(e){return dev()}}
 function apply(){var p=pref(),d=p==='dark';document.documentElement.setAttribute('data-theme',d?'dark':'light');
-var t=document.querySelector('meta[name=theme-color]');if(t)t.setAttribute('content','#080E1E')}
+var t=document.querySelector('meta[name=theme-color]');if(t)t.setAttribute('content',d?'#080E1E':'#EEF2F7')}
 apply();if(m&&m.addEventListener)m.addEventListener('change',apply);
 window.caravanTheme={get:pref,set:function(v){try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}apply()}};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-themeset]');if(!b)return;var v=b.getAttribute('data-themeset');window.caravanTheme.set(v);
@@ -22640,7 +22644,7 @@ async function sbPushNow() {   // Dec 2, 2026: create/update this member's row n
   return false;
 }
 // Nov 29, 2026 (Raj): signing up or logging in always starts in dark mode (members can switch to Light in Profile › Appearance)
-const darkOnSignIn = () => { try { if (window.caravanTheme) caravanTheme.set('dark'); } catch (x) {} };
+const darkOnSignIn = () => {};   // Dec 14, 2026: signing in no longer switches the theme (Crisp Light is the default; the member's Appearance choice stays)
 // Pass 211 (Dec 7, 2026, Raj): one sign-out for every Sign out / Log out button. Ends the Supabase session (on the
 // server, and on this device even when offline), removes the saved session from storage, clears this member's data on
 // the device, and reloads on the log-in screen, so a reload or a new tab never signs them back in by itself.

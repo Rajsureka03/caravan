@@ -1146,3 +1146,4 @@ Rules promoted from `UI_LEARNINGS.md` (they came up more than once). Every UI ch
   that matches what's on screen (with nothing saved that's Midnight).
 - Checks: t428 123/123; audit.py phone/desk all 0 (dark); light audit 0 except the passport cover gradient (false positive);
   contrast scans 0 both themes; theme round-trip e2e 32/32, no console errors.
+- Dec 14, 2026 (later, Raj): Crisp Light is the DEFAULT. Boot script `dev()` returns 'light'; one-time switch (`caravan2.themeV` = 2) sets every member to Light unless their Appearance look is Midnight / High Contrast (or Match device on a dark device), because `darkOnSignIn` used to save 'dark' at every sign-in; `darkOnSignIn` is now a no-op; theme-color meta follows the theme. tests/ui/h.py seeds themeV 2 so the seeded theme holds.

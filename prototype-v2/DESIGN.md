@@ -19,10 +19,10 @@ layers are the `99z…` files, which win by load order plus `:not(#_x)` guard ch
 | Link / focus | focus ring `2px #93C5FD` (or `0 0 0 2px rgba(59,130,246,.5)` on inputs) |
 | Status | sponsorship pill `#061A44`; "No sponsorship" `#2A1420` with `#FECACA` text |
 
-Rules (Navy, the default theme): no white or light backgrounds anywhere (checked by `caudit.py` → `light=0`, `palette=0`);
+Rules (Navy = the Midnight / High Contrast looks): no white or light backgrounds anywhere (checked by `caudit.py` → `light=0`, `palette=0`);
 text is white or a white alpha; no purple, no gradients on surfaces; switch knobs are gray `#94A3B8`.
 
-## 1b. Light glass (Dec 14, 2026 — the founder chose "Add a real Light theme"; Navy stays the default)
+## 1b. Light glass (Dec 14, 2026 — added as a real theme; later the same day Raj made Crisp Light the DEFAULT, Navy = Midnight)
 
 Profile › App & security › Appearance: Crisp Light and Warm Daylight = Light glass; Midnight and High Contrast = Navy;
 Match device follows the device and its changes. Everything lives in `redesign/~~d-light-glass.css` (cv-system layer, only
