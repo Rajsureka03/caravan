@@ -1,9 +1,8 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUp, Globe2, Info, MessagesSquare, Mic, PanelRight, ShieldAlert, Sparkles } from 'lucide-react';
+import { ArrowUp, ChevronDown, Globe2, Info, MessagesSquare, Mic, ShieldAlert, Sparkles } from 'lucide-react';
 import { Segmented } from '@/components/ui/Segmented';
-import { GlassSheet } from '@/components/glass/GlassSheet';
 import { apple, tap } from '@/components/motion/primitives';
 import { useToast } from '@/components/shell/Toast';
 import { findSensitive } from '@/lib/sensitive';
@@ -73,7 +72,7 @@ export default function ChatPage() {
   const [orb, setOrb] = useState<OrbState>('idle');
   const [hubId, setHubId] = useState<string | null>(null);
   const [draft, setDraft] = useState(''), [warn, setWarn] = useState<string | null>(null);
-  const [ctxOpen, setCtxOpen] = useState(false);
+  const [ctxOpen, setCtxOpen] = useState(false), [chipsEnd, setChipsEnd] = useState(true), chipsRef = useRef<HTMLUListElement>(null);
   const [voice, setVoice] = useState(false);
   const n = useRef(0), timers = useRef<number[]>([]), rec = useRef<Rec | null>(null), box = useRef<HTMLTextAreaElement>(null), side = useRef<HTMLElement>(null);
   useFitAboveDock(side, lg);
@@ -137,6 +136,12 @@ export default function ChatPage() {
   };
 
   const busy = orb === 'thinking' || orb === 'streaming', showChips = mode === 'ask' && !turns.length;
+  // The suggested questions scroll sideways when they don't fit; a soft right-edge fade says so until the end is reached.
+  useEffect(() => {
+    const el = chipsRef.current; if (!el) return;
+    const check = () => setChipsEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+    check(); const ro = new ResizeObserver(check); ro.observe(el); return () => ro.disconnect();
+  }, [showChips]);
   const context = <ContextPanel topic={topic} hub={hub} onSelectHub={pickHub} onSay={sayHi} globe={mode !== 'hubs'} />;
 
   return (
@@ -153,14 +158,33 @@ export default function ChatPage() {
             <p className="mt-0.5 flex items-start gap-1.5 text-[13px] text-ink-faint"><Info size={14} aria-hidden className="mt-px shrink-0" /><span>{GUIDE_DISCLAIMER}</span></p>
           </div>
         </div>
-        {!lg && (
-          <button type="button" onClick={() => setCtxOpen(true)} aria-haspopup="dialog" className="btn-secondary h-11 px-4">
-            <PanelRight size={16} aria-hidden />Around you
-          </button>
-        )}
       </header>
 
-      <Segmented label="View" value={mode} options={MODES} onChange={setMode} />
+      <Segmented label="View" value={mode} options={MODES} onChange={setMode} fill />
+
+      {/* Phones and tablets: the desktop side panel folds into one glass accordion under the views, same content. */}
+      {!lg && (
+        <section className="glass overflow-hidden rounded-[28px]">
+          <h2>
+            <button type="button" onClick={() => setCtxOpen(o => !o)} aria-expanded={ctxOpen} aria-controls="ctx-body"
+              className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand">
+              <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-soft text-brand"><Globe2 size={18} /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-semibold text-ink">Around you</span>
+                <span className="block truncate text-[13px] text-ink-soft">{hub ? `${hub.flag} ${hub.city} · ` : ''}Live pulses, students{topic === 'housing' ? ', roommates' : topic === 'visa' ? ', where to check' : ''} · Sample</span>
+              </span>
+              <motion.span aria-hidden animate={{ rotate: ctxOpen ? 180 : 0 }} transition={apple} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-soft"><ChevronDown size={20} /></motion.span>
+            </button>
+          </h2>
+          <AnimatePresence initial={false}>
+            {ctxOpen && (
+              <motion.div id="ctx-body" key="ctx" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={apple}>
+                <div className="px-3 pb-4 pt-1">{context}</div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </section>
+      )}
 
       <LayoutGroup>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -240,7 +264,8 @@ export default function ChatPage() {
             </AnimatePresence>
             <div className="glass-float flex min-w-0 flex-wrap items-end gap-1.5 rounded-[28px] p-1.5">
               {showChips && (
-              <ul className="flex w-full min-w-0 basis-full gap-2 overflow-x-auto px-1 pb-1 pt-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Suggested questions">
+              <ul onScroll={e => { const el = e.currentTarget; setChipsEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4); }} ref={chipsRef}
+                className={`flex w-full min-w-0 basis-full gap-2 overflow-x-auto px-1 pb-1 pt-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${chipsEnd ? '' : '[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)]'}`} aria-label="Suggested questions">
                 {PROMPTS.map(p => (
                   <li key={p} className="shrink-0"><Magnetic>
                     <motion.button type="button" whileTap={tap} disabled={busy} onClick={() => ask(p)} className="btn-secondary h-11 whitespace-nowrap px-4 font-medium disabled:opacity-60">
@@ -276,11 +301,6 @@ export default function ChatPage() {
       </LayoutGroup>
 
 
-      {!lg && (
-        <GlassSheet open={ctxOpen} onClose={() => setCtxOpen(false)} title="Around you" description="Live pulses, students and circles for what you’re asking about. Sample data.">
-          {context}
-        </GlassSheet>
-      )}
     </div>
   );
 }

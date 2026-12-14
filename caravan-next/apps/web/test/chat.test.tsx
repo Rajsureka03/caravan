@@ -92,6 +92,20 @@ describe('chat page', () => {
     expect(screen.getByRole('note').textContent).toMatch(/festival of lights/);
   });
 
+  it('folds the side panel into an accordion on phones that opens and closes', async () => {
+    vi.useRealTimers();   // the collapse waits for its exit animation
+    await load();
+    const toggle = screen.getByRole('button', { name: /Around you/ });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('heading', { level: 3, name: /Live pulses/ })).toBeNull();
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('heading', { level: 3, name: /Live pulses/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Active now' })).toBeTruthy();
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('labels sample data on the items', async () => {
     await load();
     expect(screen.getAllByText('Sample').length).toBeGreaterThan(0);

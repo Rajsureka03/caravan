@@ -122,13 +122,13 @@ export function CircleCard({ c }: { c: Circle }) {
         <Pill icon={<CalendarDays size={13} aria-hidden />}>{c.next}</Pill>
         <Pill icon={<MapPin size={13} aria-hidden />}>{c.place}</Pill>
       </div>
-      <div className="mt-auto flex items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 text-[13px] text-ink-soft">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-ink-soft">
           <span aria-hidden className="flex -space-x-1">{c.flags.map((f, i) => <span key={i} className="grid h-6 w-6 place-items-center rounded-full bg-white text-[13px] ring-2 ring-white">{f}</span>)}</span>
           <span className="tabular-nums">{c.members + (on ? 1 : 0)} members</span>
         </span>
-        <GlassLift zDepth={20}>
-          <motion.button type="button" whileTap={tap} onClick={toggle} aria-pressed={on} className={on ? 'btn-secondary h-11 px-4' : 'btn-primary h-11 px-4'}>
+        <GlassLift zDepth={20} className="ml-auto">
+          <motion.button type="button" whileTap={tap} onClick={toggle} aria-pressed={on} className={`whitespace-nowrap ${on ? 'btn-secondary h-11 px-4' : 'btn-primary h-11 px-4'}`}>
             {on ? <><Check size={16} aria-hidden />Joined</> : 'Join Wave'}
           </motion.button>
         </GlassLift>

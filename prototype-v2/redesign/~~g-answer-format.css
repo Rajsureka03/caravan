@@ -1,0 +1,5 @@
+/* Dec 14, 2026 (Raj): Ask Caravan answers use "### " headings, "- " bullets and **bold** lead words. */
+html body .ak-chat .ak-h:not(#_l){margin:14px 0 4px;font-size:inherit;line-height:1.35;font-weight:700;letter-spacing:normal}
+html body .ak-chat .ak-h:first-child:not(#_l){margin-top:0}
+html body .ak-chat .ak-steps li b:not(#_l),html body .ak-chat .ak-p b:not(#_l),html body .cb-h:not(#_l){font-weight:700}
+html body .cb-h:not(#_l){display:inline-block;margin-top:6px}
