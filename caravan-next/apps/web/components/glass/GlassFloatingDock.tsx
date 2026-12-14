@@ -4,7 +4,6 @@ import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { CalendarDays, Compass, Newspaper, ShoppingBag, Sparkles, Users, type LucideIcon } from 'lucide-react';
 import { apple } from '../motion/primitives';
-import { useShell } from '../shell/Shell';
 
 const TABS: [string, string, LucideIcon][] = [
   ['/discover', 'Discover', Compass], ['/feed', 'Feed', Newspaper], ['/events', 'Events', CalendarDays],
@@ -19,16 +18,17 @@ const pill = <motion.span layoutId="dock-pill" aria-hidden className="absolute i
 
 /**
  * Floating glass navigation dock: centred, pill-shaped, above the home indicator. The active pill glides between views
- * on the Apple spring (layoutId). Ask AI opens the assistant drawer instead of navigating, so it marks itself active while open.
+ * on the Apple spring (layoutId). Ask AI opens the Liquid Glass chat page (/chat; Dec 14, 2026, Raj). The older Ask
+ * drawer (shell/AskDrawer) is kept but no longer opened from here.
  */
 export function GlassFloatingDock() {
-  const path = usePathname(), shell = useShell();
-  const askOpen = shell.panel?.kind === 'ask';
+  const path = usePathname();
+  const askOn = path.startsWith('/chat');
   return (
     <nav aria-label="Main" className="pointer-events-none fixed inset-x-0 z-30 flex justify-center px-2" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 0.75rem)' }}>
       <ul className="glass-float pointer-events-auto flex w-full max-w-[34rem] items-center gap-0.5 rounded-full p-1 md:w-auto md:max-w-none">
         {TABS.map(([href, label, Icon]) => {
-          const on = !askOpen && path.startsWith(href);
+          const on = path.startsWith(href);
           return (
             <li key={href} className="flex min-w-0 flex-1 md:flex-none">
               <Link href={href} aria-current={on ? 'page' : undefined} className={`${item} w-full ${on ? 'text-brand-ink' : 'text-ink-soft hover:text-ink'}`}>
@@ -40,12 +40,12 @@ export function GlassFloatingDock() {
           );
         })}
         <li className="flex min-w-0 flex-1 md:flex-none md:border-l md:border-ink/[0.08] md:pl-0.5">
-          <button type="button" onClick={() => (askOpen ? shell.close() : shell.openAsk())} aria-haspopup="dialog" aria-expanded={askOpen}
-            className={`${item} w-full ${askOpen ? 'text-brand-ink' : 'text-brand hover:text-brand-hover'}`}>
-            {askOpen && pill}
+          <Link href="/chat" aria-current={askOn ? 'page' : undefined}
+            className={`${item} w-full ${askOn ? 'text-brand-ink' : 'text-brand hover:text-brand-hover'}`}>
+            {askOn && pill}
             <Sparkles aria-hidden size={20} strokeWidth={2} className="relative shrink-0" />
             <span className="relative max-w-full truncate pb-px leading-[1.25]">Ask AI</span>
-          </button>
+          </Link>
         </li>
       </ul>
     </nav>
