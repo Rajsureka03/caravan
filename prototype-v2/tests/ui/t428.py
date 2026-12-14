@@ -18,7 +18,8 @@ async def run(p, w, h, tag):
         a = await pg.evaluate(BAR); await pg.evaluate(SCROLL); await pg.wait_for_timeout(500); z = await pg.evaluate(BAR)
         check(f'{tag} {route}: bar shown', bool(a), a)
         if a and z:
-            gap = h - a['bottom']
+            tb = await pg.evaluate("(()=>{const t=document.querySelector('.cv-tabs');return t&&getComputedStyle(t).display!=='none'?t.getBoundingClientRect().top:null})()")
+            gap = (tb if tb is not None else h) - a['bottom']   # Dec 14: on phones the bar sits above the tab bar
             check(f'{tag} {route}: at the bottom ({gap:.0f}px)', 4 <= gap <= 52, gap)  # sticky composer keeps its 8/16px offset + margin
             check(f'{tag} {route}: stays put while scrolling', abs(a['y'] - z['y']) < 1 and abs(a['x'] - z['x']) < 1, (a, z))
             check(f'{tag} {route}: inside the screen', a['x'] >= 0 and a['x'] + a['w'] <= w + .5, a)
@@ -66,7 +67,8 @@ async def run(p, w, h, tag):
         check(f'{tag} keyboard up: suggestion chips step aside', chips == 'none', chips)
         await pg.evaluate("Object.defineProperty(window,'visualViewport',{configurable:true,value:{height:%d,offsetTop:0,addEventListener(){}}}); window.akPinTick()" % h)
         await pg.wait_for_timeout(300); k2 = await pg.evaluate(BAR)
-        check(f'{tag} keyboard down: bar back at the bottom', k2 and 4 <= h - k2['bottom'] <= 52, k2)
+        tb2 = await pg.evaluate("(()=>{const t=document.querySelector('.cv-tabs');return t&&getComputedStyle(t).display!=='none'?t.getBoundingClientRect().top:null})()")
+        check(f'{tag} keyboard down: bar back at the bottom', k2 and 4 <= (tb2 if tb2 is not None else h) - k2['bottom'] <= 52, (k2, tb2))
     # 8) one composer at a time: an open conversation hides the Ask bar; overlays sit above it
     await pg.goto(BASE + '#messages'); await pg.wait_for_timeout(2000)
     row = await pg.query_selector('.mpanel li button, [data-thread], .mrow, .mdw-pick li')

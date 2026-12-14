@@ -1157,3 +1157,16 @@ Rules promoted from `UI_LEARNINGS.md` (they came up more than once). Every UI ch
   "Nothing matched, so here’s what’s related". Checked: the bar covers no results at the end of the scroll (only mid-scroll);
   body font IS Plus Jakarta Sans (review was wrong). Not done (needs a decision): phone tab bar (phones navigate via the menu).
   Checks: t428 123/123, dark audits 0/0, light audit only the 7 passport-gradient false positives, contrast 0 both sizes, e2e 32/32.
+- **Dec 14, 2026 (Raj): phone tab bar + platform-first Ask Caravan (LIVE: caravan 59bc5db1, Dec 14).** Phones (≤767px) get a
+  bottom tab bar `nav.cv-tabs` (Home · Events · Chat · Jobs · Messages) from `cvTabs()` in `spShell`; `cvTabOn()` reads the
+  `.ak` section class (#events/#jobs become #ask), Chat = `botOpen()` (the pinned Ask Caravan conversation), Home clears the
+  section, Messages has the unread badge. `cvTabsSync` only touches attributes (giUpgrade rewrites icons). The bar hides while
+  typing (`html.cv-kb` from visualViewport, or the pinned bar's `ak-kb`). CSS `redesign/~~f-tabbar.css`: `.sp` ends above the
+  bar, ✦ fab + header dock hidden on phones, `#ak-gbar` lifted above it, the Messages pane's full-screen min-height cleared.
+  Ask Caravan: `cbScan(text)` runs find_events/jobs/listings/places/services before every answer (status "Checking Caravan…"),
+  keeps only rows containing the member's words (≤3-letter words whole, fuzzy ≥0.7 only for 5+ letter words, fuzzy retry when
+  nothing matched, "under $60" → Market max_price) and adds `<platform_scan>` to `cbIntro()` with `CB_GROUND` rules (closest
+  match says what differs, current items first, .edu via ask_school_advisor, no invention, phone: ≤2 follow-ups). Server prompt
+  (caravanAgent.ts SYSTEM) has the same platform-first block. t428 now measures the bar from the tab bar's top on phones.
+  Checks: t428 123/123, dark audits 0/0, contrast 0 both sizes, e2e 32/32, light audit 7 (passport gradient), preview-site
+  62 tests + typecheck. Backup: scratchpad src.pre-tabbar.html.

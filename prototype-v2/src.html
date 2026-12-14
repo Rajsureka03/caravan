@@ -12757,7 +12757,36 @@ function cbRender(focusSel) {
   const f = focusSel && host.querySelector(focusSel); if (f) f.focus();
   return host;
 }
-function cbIntro() { return cbIntro0() + CB_ROUTE + CB_TRUST + CB_P375 + CB_P378 + (CB.akCtx ? '\n' + CB.akCtx : '') + cbPendNote(); }
+function cbIntro() { return cbIntro0() + CB_ROUTE + CB_TRUST + CB_P375 + CB_P378 + CB_GROUND + (CB.akCtx ? '\n' + CB.akCtx : '') + (CB.scanCtx ? '\n' + CB.scanCtx : '') + cbPendNote(); }
+// ===== Dec 14, 2026 (Raj): platform-first chat agent (phone tab bar "Chat"). Every turn, Caravan searches its own content for the
+// member's words BEFORE the model answers (cbScan → <platform_scan> in the context; its refs are real result refs, so they can be shown
+// as cards), and the model grounds its answer in that and in its own tool calls. Same rules in the server prompt (caravanAgent.ts).
+const CB_GROUND = '\nPlatform-first (Dec 14, 2026): every turn, (1) work out what the member is looking for, comparing, deciding or asking, even when it is broad or casual; (2) before a substantive answer, check Caravan\u2019s own content: read <platform_scan> (Caravan already searched events, jobs, Market listings, food & nightlife and services for this message) and call the find_* tools with narrower inputs when it helps; for school or campus rules use ask_school_advisor (the school\u2019s own .edu pages) and prefer .edu / official campus sources over secondary summaries; (3) answer from what was found and the member\u2019s stated constraints (budget, place, dates, preferences, exclusions), and say plainly when Caravan has nothing on it; (4) end with 1-2 concrete next steps or narrowing questions. No exact match: give the closest Caravan items, and say what matches and what differs; never present a partial match as exact. Rank current items first (upcoming events, live listings, deals checked recently) and mention dates or availability windows; say when something looks past or unverified. Never invent availability, prices, schedules, rules, ratings or details. On a phone keep it short: the direct answer or the matching items first, then short "- " bullets, then at most 2 follow-ups.';
+const CB_SCAN_STOP = new Set('what whats where when which who whom why how can could would should will you your yours are was were any some good best find show tell give need needs want wants looking look help about there here this these those from have has had get got does did doing into just like more most much really please thanks thank hey hello also than then them they our out over very dont cant know list anything something everything things thing today tonight tomorrow week weekend month year cheap free around ask caravan app platform maybe kind sort coming upcoming soon next under below less over above than near nearby around close closest place places spot spots anyone someone people food foods restaurant restaurants eat eats eating drink drinks buy sell selling stuff item items listing listings options option'.split(' '));
+async function cbScan(text) {   // Caravan's own content first: one local search per area for the member's words (no network for most areas)
+  const kw = [...new Set(cbWords(text).filter(w => !CB_SCAN_STOP.has(w)))].slice(0, 6), q = kw.join(' ');
+  const T = {}; cbTools().forEach(t => { T[t.name] = t; });
+  const run = async (n, i) => { if (!T[n]) return null; try { return await Promise.race([Promise.resolve().then(() => T[n].execute(i)), new Promise(r => setTimeout(() => r(null), 2500))]); } catch (e) { return { error: String((e && e.message) || e).slice(0, 140) }; } };
+  const today = iso(new Date()), qi = q ? { query: q } : {}, pm = /(?:under|below|less than|up to|max(?:imum)?|<)\s*\$?\s*(\d{1,5})/i.exec(text), mi = Object.assign({}, qi, pm ? { max_price: +pm[1] } : {});   // "under $60" = a budget for Market
+  const all = () => Promise.all([run('find_events', Object.assign({ from_date: today }, qi)), run('find_jobs', qi), run('find_listings', mi), run('find_places', qi), run('find_services', qi)]);
+  const none = R => R.every(r => !r || r.error || !((r.total != null ? r.total : 0) || (r.deals || []).length || (r.places || []).length));
+  let [ev, jb, mk, pl, sv] = await all();
+  if (q && none([ev, jb, mk, pl, sv]) && typeof CB_FZ_ON !== 'undefined') { CB_FZ_ON = true; try { [ev, jb, mk, pl, sv] = await all(); } finally { CB_FZ_ON = false; } }   // misspellings ("biryanni"): the fuzzy tier, as the tools do on a retry
+  const line = (lab, R, L) => {
+    if (!R) return `${lab}: not checked (no data on this device)`; if (R.error) return `${lab}: ${R.error}`;
+    const hits = c => { const hay = cbNorm([c.t, c.sub].join(' ')); return kw.filter(w => w.length <= 3 ? new RegExp('\\b' + w + '\\b').test(hay) : hay.indexOf(w) >= 0).length; };   // "opt" ≠ "Optical"
+    const rows = (L || []).filter(x => x && x.ref && CB.refs[x.ref]).map(x => ({ ref: x.ref, c: CB.refs[x.ref], n: q ? hits(CB.refs[x.ref]) : 0, sc: q ? cbFzScore([CB.refs[x.ref].t, CB.refs[x.ref].sub].join(' '), q) : 0 })).filter(r => !q || r.n || (r.sc >= 0.7 && kw.some(w => w.length >= 5)));   // fuzzy only for longer words ("biryanni" → Biryani, but "desk" ≠ "Desi")
+    if (q) rows.sort((a, b) => b.n - a.n || b.sc - a.sc);   // the most of the member's words first ("Indian food": Indian places before "Nick's Food To Go")
+    const tot = R.total != null ? R.total : (L || []).length, top = rows.slice(0, 3);
+    if (!tot || !top.length) return `${lab}: nothing on Caravan matches` + (q ? ` "${q}"` : '');
+    if (q && top[0].sc < 0.45) return `${lab}: nothing close on Caravan for "${q}"`;
+    const close = q && top[0].sc < 0.7 ? ' (no exact match; closest)' : '';
+    return `${lab}: ${tot} match${tot === 1 ? '' : 'es'}${close}; top: ` + top.map(x => `[${x.ref}] ${x.c.t}${x.c.sub ? ' \u2014 ' + x.c.sub : ''}`).join(' | ');
+  };
+  return '<platform_scan>\nCaravan searched its own content for this message' + (q ? ' (keywords: ' + q + (pm ? '; Market budget: $' + pm[1] : '') + ')' : ' (no specific keywords: overview of what is on Caravan)') + '. Refs below are real results and can go in "show".\n'
+    + [line('Events (upcoming)', ev, ev && ev.events), line('Jobs (F-1/H-1B friendly)', jb, jb && jb.jobs), line('Market listings (live)', mk, mk && mk.listings),
+      line('Food & nightlife', pl, pl && [].concat(pl.deals || [], pl.places || [])), line('Services', sv, sv && sv.providers)].join('\n') + '\n</platform_scan>';
+}
 const CB_TRUST = '\nTrust (Pass 250): If a question could mean several things (which campus, which dates, which kind of housing), ask one short question instead of guessing. When a result has a date (an event, a sublet, a job post), mention it, and say when it looks old or already past. For housing, remind them once to see the place and get a written agreement before paying any deposit, and never to pay by gift card or wire to someone they haven’t met. Never share another member’s address, phone, email, schedule or location; offer to message them on Caravan instead. Sound like a helpful senior student: warm, plain words, no corporate filler.';
 const CB_ROUTE = '\nHow sure you are decides what you do. Clearly asked (over about 75% sure): answer, or do it with the right tool, right away. Probably about a Caravan task you can do but not clearly asked (about 60 to 70% sure): answer briefly, call propose_task once with the tool, inputs and a short summary, and end by asking "It sounds like you might want me to <summary>. Want me to go ahead?" Do not run it until they say yes. Unclear (under 60%): ask one short clarifying question. Names and titles may be partial or misspelled: the find_* tools return the closest matches with match = exact, partial or fuzzy. Never say nothing was found when closest matches came back; say you didn’t find an exact match and name the closest (with a detail that tells it apart). If they wanted to act on it, call propose_task for that one (summary like "connect with Rohan Patel", other_label "Show other matches"). If 2 to 4 are close, show their refs and ask which one.';
 const cbPlain = t => String(t || '').replace(/\|\|([^|]+)\|\|/g, '$1').replace(/[\u2588\u2589\u258A\u258B\u258C\u258D\u258E\u258F\u2593]+/g, '').replace(/[ \t]{2,}/g, ' ');   // Pass 333: never show spoiler/redaction marks
@@ -12794,6 +12823,7 @@ async function cbAsk(userText) {
   { const m = acMask(userText); if (m.hit.length) { userText = m.s; toast('For your safety, Caravan hid the ' + m.hit.join(' and ') + ' you typed. Don’t share it in chat.'); } }   // Pass 375
   CB.turns.push({ role: 'user', content: userText });
   CB.errMsg = ''; CB.busy = true; CB.status = 'Working on it…'; CB.refs = {}; CB.acts = []; CB.nav = null; CB.after = null; cbRender();
+  CB.scanCtx = ''; CB.status = 'Checking Caravan…'; cbLive(); try { CB.scanCtx = await cbScan(userText); } catch (x) { CB.scanCtx = ''; } CB.status = 'Working on it…';   // Dec 14, 2026: platform content first
   const hist = CB.turns.slice(-8).map(t => t.role === 'user' ? { role: 'user', content: t.content } : { role: 'assistant', content: JSON.stringify({ reply: t.reply, show: (t.cards || []).map(c => c.t) }) });
   const msgs = [{ role: 'user', content: cbIntro() }].concat(hist.length && hist[0].role === 'assistant' ? hist.slice(1) : hist);
   const label = { recommend_for_me: 'Picking for you…', get_interest_profile: 'Checking what Caravan learned…', update_interest_controls: 'Updating your settings…', list_due_reminders: 'Checking your reminders…', create_reminder: 'Setting a reminder…', snooze_or_complete_reminder: 'Updating the reminder…', prepare_outreach: 'Drafting your note…', prepare_listing: 'Getting your listing ready…', prepare_sublease: 'Getting your sublease ready…', prepare_event: 'Getting your event ready…', plan_food: 'Finding food that fits…', finish_onboarding: 'Saving your setup…', propose_task: 'Thinking…', list_checklist: 'Checking your checklist…', add_checklist_item: 'Adding it to your checklist…', complete_checklist_item: 'Updating your checklist…', save_place: 'Saving the place…', list_saved_places: 'Checking your saved places…', get_directions: 'Getting directions…', find_events: 'Looking through events…', find_jobs: 'Checking sponsored jobs…', find_listings: 'Searching the marketplace…', find_places: 'Finding places to eat…', find_people: 'Looking for people…',
@@ -12802,7 +12832,7 @@ async function cbAsk(userText) {
   const tools = cbFzWrap(cbDirTools(cbTools().concat(cbActionTools(), [cbProposeTool()], p55Tools(), p375Tools(), typeof hoTools === 'function' ? hoTools() : [], typeof agTools === 'function' ? agTools() : []))).map(acWrap).map(t => Object.assign({}, t, { execute(i) { CB.status = label[t.name]; cbRender(); return t.execute(i || {}); } }));
   CB.ctl = new AbortController();
   try { if (sample) await cbRun(sample, msgs, tools, userText); else if (AG() && !CB.agOff) await cbRunAgent(hist, tools, userText); else await cbRunServer(hist, tools); }   /* Pass 335: CopilotKit path retired on the website (its script threw uncaught errors); /api/guide is the fallback */
-  finally { CB.pendingGo = null; if (CB.queue && !CB.busy) { const q = CB.queue; CB.queue = null; cbAsk(q); } }
+  finally { CB.pendingGo = null; CB.scanCtx = ''; if (CB.queue && !CB.busy) { const q = CB.queue; CB.queue = null; cbAsk(q); } }
 }
 // ===== Nov 29, 2026: Caravan agent, web + mobile, on /api/caravan-agent (preview-site/src/routes/caravanAgent.ts) =====
 // Streams each step (SSE), keeps signed-in members' conversations as threads in Supabase (same history on phone and
@@ -27395,6 +27425,45 @@ document.addEventListener('click', e => {
 }, true);
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const pn = e.target && e.target.closest && e.target.closest('.cb-panel'); if (!pn) return;
   const p = pn.id.replace('cb-panel-', ''); SP.cbOpen[p] = false; pn.hidden = true; const b = document.querySelector(`[data-cbtog="${p}"]`); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); } });
+// ===== Dec 14, 2026 (Raj): phone tab bar (≤767px): Home · Events · Chat · Jobs · Messages. Chat opens the Ask Caravan AI
+// conversation (botOpen: the pinned thread in Messages, same assistant and history), which answers from Caravan's own content.
+const CV_TABS = [['home', '#home', 'Home', () => spSvg(SPI.home, 22)], ['events', '#events', 'Events', () => gIc('events', 22)], ['chat', '', 'Chat', () => spSvg('sparkles', 22)],
+  ['jobs', '#jobs', 'Jobs', () => gIc('jobs', 22)], ['inbox', '#messages', 'Messages', () => spSvg(SPI.msg, 22)]];
+function cvTabOn() {
+  const h = (location.hash || '#home').replace(/^#/, '').split(/[/?]/)[0] || 'home';
+  if (h === 'messages') return S.panelThread && S.openThread === BOT_DM ? 'chat' : 'inbox';
+  if (h === 'events' || h === 'jobs') return h;
+  if (h === 'home' || h === 'ask') { const ak = document.querySelector('.ak'), m = ak && /\bak-([a-z]+)\b/.exec(ak.className.replace(/\bak-side\w*/g, '')); const sec = m ? m[1] : '';   // #events / #jobs become #ask (section class ak-events / ak-jobs)
+    return sec === 'events' || sec === 'jobs' ? sec : sec && !/^(fresh|new|empty|busy)$/.test(sec) ? '' : 'home'; }
+  return '';
+}
+function cvTabs() {
+  const on = cvTabOn(), n = (() => { try { return unread(); } catch (x) { return 0; } })();
+  return `<nav class="cv-tabs" aria-label="Main">${CV_TABS.map(t => { const cur = on === t[0] ? ' aria-current="page"' : '';
+    const badge = t[0] === 'inbox' ? `<span class="cv-tb-n"${n ? '' : ' hidden'}>${n > 9 ? '9+' : n || ''}</span>` : '';
+    return t[0] === 'chat' ? `<button type="button" class="cv-tb cv-tb-chat" data-cvchat${cur} aria-label="Chat with Ask Caravan AI"><span class="cv-tb-ic">${t[3]()}</span><span class="cv-tb-l">Chat</span></button>`
+      : `<a class="cv-tb" href="${t[1]}" data-cvtab="${t[0]}"${cur}><span class="cv-tb-ic">${t[3]()}${badge}</span><span class="cv-tb-l">${t[2]}</span></a>`; }).join('')}</nav>`;
+}
+function cvTabsSync() {   // only the current tab and the unread badge change (icons are left alone: giUpgrade redraws them)
+  const nav = document.querySelector('.cv-tabs'); if (!nav) return; const on = cvTabOn();
+  nav.querySelectorAll('.cv-tb').forEach(el => { const k = el.hasAttribute('data-cvchat') ? 'chat' : el.dataset.cvtab, want = k === on;
+    if (want !== (el.getAttribute('aria-current') === 'page')) { if (want) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current'); } });
+  const b = nav.querySelector('.cv-tb-n'); if (b) { let n = 0; try { n = unread(); } catch (x) {} const t = n ? (n > 9 ? '9+' : String(n)) : '';
+    if (b.textContent !== t) b.textContent = t; if (b.hidden !== !n) b.hidden = !n; const lab = n ? 'Messages, ' + n + ' unread' : 'Messages', a = b.closest('a'); if (a && a.getAttribute('aria-label') !== lab) a.setAttribute('aria-label', lab); }
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest && e.target.closest('[data-cvchat]');
+  if (c) { e.preventDefault(); try { botOpen(); } catch (x) {} setTimeout(cvTabsSync, 120); return; }
+  const hm = e.target.closest && e.target.closest('[data-cvtab="home"]');
+  if (hm) { try { AK.sec = null; AK.doms = null; AK.qs = []; } catch (x) {} if (/^#(home|ask)?$/.test(location.hash)) { e.preventDefault(); try { spRefresh(); } catch (x) {} } setTimeout(cvTabsSync, 120); return; }   // Home = Ask Caravan with no section (like × on the section chip), keyboard stays closed
+  const a = e.target.closest && e.target.closest('[data-cvtab="inbox"]');
+  if (a) { S.panelThread = false; S.openThread = null; save(); if (location.hash === '#messages') { e.preventDefault(); try { spPage('messages'); } catch (x) {} } setTimeout(cvTabsSync, 120); }
+});
+addEventListener('hashchange', () => setTimeout(cvTabsSync, 60));
+{ let raf = 0; new MutationObserver(() => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; cvTabsSync(); }); }).observe(document.documentElement, { childList: true, subtree: true }); }
+{ const kb = () => { const vv = window.visualViewport, a = document.activeElement, typing = a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|range|file)$/.test(a.type)) || a.isContentEditable);
+    document.documentElement.classList.toggle('cv-kb', !!(typing && vv && vv.height < innerHeight * 0.82)); };
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', kb); addEventListener('focusin', () => setTimeout(kb, 250)); addEventListener('focusout', () => setTimeout(kb, 250)); }
 function spShell() {
   const u = typeof unread === 'function' ? unread() : 0, nm = S.account && S.account.name || 'You';
   return `<div class="sp${SP.wide ? ' sp-wide' : ''}" data-tab="${SP.tab}"><div class="sp-glow" aria-hidden="true"></div>
@@ -27406,6 +27475,7 @@ function spShell() {
   <form class="sp-cmd" id="sp-cmd" role="search" autocomplete="off"><span class="sp-cmd-ic">${spSvg(SPI.spark, 18)}</span><label class="sr" for="sp-q">Ask Caravan AI</label>
     <input id="sp-q" maxlength="300" placeholder="Ask Caravan AI" enterkeyhint="go"><button type="submit" class="sp-send" aria-label="Go">${spSvg(SPI.send, 18)}</button><button type="button" class="sp-askx" data-askx aria-label="Close Ask Caravan">${spSvg(SPI.x, 16)}</button></form>
   <button type="button" class="sp-askfab" data-askfab aria-label="Ask Caravan AI" title="Ask Caravan AI (/)">${spSvg(SPI.spark, 22)}</button>
+  ${cvTabs()}
   <div id="sp-drwhost"></div></div>`;
 }
 // ================= SPATIAL FEED (Nov 30, 2026, Raj) =================
