@@ -26,3 +26,18 @@ Motion (framer-motion, components/motion)
 - `Stagger`/`StaggerItem` for list reveals (staggerChildren .04).
 - Shared `layoutId` glides: bottom tab pill (`nav-pill`) and Ask category pills.
 - Micro-reactions: chip checkmark pop, filter-count roll, RSVP label swap, onboarding step slide and progress spring.
+
+Liquid Glass chat, /chat (Dec 14, 2026, from Raj's brief; not linked from the dock yet)
+- Route `apps/web/app/(main)/chat/page.tsx`, components in `apps/web/components/chat/`, sample data `lib/samples/hubs.ts`.
+- Views (Segmented, sliding pill): Ask & Explore (conversation), Live Hubs (globe), My Circles (peer groups + translated thread).
+- Answers are generative cards from local agents (`agents.ts`: visa navigator, community connector, housing guide, peer
+  guides); no network, no model. Visa answers give general steps and send people to their DSO; the countdown counts to a
+  date the member enters (saved on the device), never a rule-derived deadline.
+- Globe: 2D canvas, orthographic dotted sphere, great-circle arcs, drag to turn, tap a node. Paints only on change (no
+  idle loop); arcs draw in once; a picked hub glides into view with one ripple. Hubs are also buttons beside it.
+  Measures its layout size (clientWidth), because the shared `cv-globe` layoutId glide scales the box with a transform.
+- Thinking orb: still when idle; breathes only while thinking, waveform only while answering or listening.
+- Departures from the brief, per this design system: white canvas only (no dark variant), the shared `apple` spring
+  instead of 380/30, no looping pulses, sensitive-text check + hint on the prompt bar, "Sample" on every made-up item.
+- Checks: typecheck, 23 web tests (`test/chat.test.tsx`), next build, audit.js at 320/375/390/412/1440 across all three
+  views and the phone sheet: all counts 0 except the expected `light` and `pinned`.
