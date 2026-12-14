@@ -2,6 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* Dec 14, 2026 (Raj): the live site's front door is the new app (/next/). Only a bare visit to the site root moves:
+   any #route or ?query (sign-in returns, email links, invites, shares, the installed app's /#home) stays in this app,
+   as does a sign-in that is halfway through (the saved "sso" note). Signed-in members move too (Raj, Dec 14);
+   /#home still opens this app for them. Only on the standalone site. */
+(function () { try { var l = location;
+  if (l.hostname !== 'caravan.rajsureka03.workers.dev' || l.pathname !== '/' || l.search || (l.hash && l.hash !== '#')) return;
+  if (localStorage.getItem('caravan2.sso')) return;
+  l.replace('/next/');
+} catch (e) {} })();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080E1E">
 <script id="wl-js">/*__CULTURE__*/</script>
