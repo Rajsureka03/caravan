@@ -34,7 +34,7 @@ export function FacetBar({ facets, onChange, onReset, catalog, quickTopics, view
           More filters
           <AnimatePresence initial={false} mode="popLayout">
             {active > 0 && <motion.span key={active} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 6, opacity: 0 }} transition={{ duration: 0.16 }}
-              className="grid h-6 min-w-6 place-items-center rounded-full bg-brand-fill px-1.5 text-xs tabular-nums text-ink">{active}</motion.span>}
+              className="grid h-6 min-w-6 place-items-center rounded-full bg-brand px-1.5 text-xs tabular-nums text-white">{active}</motion.span>}
           </AnimatePresence>
         </motion.button>
         {active > 0 && <button type="button" onClick={onReset} className="ml-auto inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear</button>}
@@ -100,7 +100,7 @@ export function FacetBar({ facets, onChange, onReset, catalog, quickTopics, view
           </div>
           {view === 'events' && (
             <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
-              <input type="checkbox" checked={!!facets.freeOnly} onChange={e => onChange({ ...facets, freeOnly: e.target.checked || undefined })} className="h-5 w-5 accent-[#93C5FD]" />
+              <input type="checkbox" checked={!!facets.freeOnly} onChange={e => onChange({ ...facets, freeOnly: e.target.checked || undefined })} className="check" />
               Free events only
             </label>
           )}

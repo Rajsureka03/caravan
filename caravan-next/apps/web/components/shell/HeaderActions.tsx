@@ -1,0 +1,31 @@
+'use client';
+import Link from 'next/link';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Bookmark, Search, ShieldCheck } from 'lucide-react';
+import { useSaved } from '@/lib/saved';
+import { useShell } from './Shell';
+
+/** Search and Saved sit with the brand at the top; Privacy stays one tap away. All 44px targets. */
+export function HeaderActions() {
+  const shell = useShell(), { items } = useSaved();
+  return (
+    <div className="flex items-center gap-1">
+      <button type="button" className="btn-icon" aria-label="Search Caravan" aria-haspopup="dialog" onClick={() => shell.openSearch()}><Search size={20} aria-hidden /></button>
+      <button type="button" className="btn-icon" aria-haspopup="dialog" onClick={() => shell.openSaved()}
+        aria-label={items.length ? `Saved, ${items.length} item${items.length === 1 ? '' : 's'}` : 'Saved'}>
+        <Bookmark size={20} aria-hidden />
+        <AnimatePresence initial={false}>
+          {items.length > 0 && (
+            <motion.span key="n" aria-hidden initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
+              className="absolute right-1 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[11px] font-semibold leading-none tabular-nums text-white">
+              {items.length > 99 ? '99+' : items.length}
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </button>
+      <Link href="/settings/privacy" aria-label="Privacy settings" className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full text-ink-soft transition-colors duration-150 hover:bg-ink/[0.05] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:px-3 sm:text-sm sm:font-medium">
+        <ShieldCheck size={20} aria-hidden /><span className="hidden sm:inline">Privacy</span>
+      </Link>
+    </div>
+  );
+}

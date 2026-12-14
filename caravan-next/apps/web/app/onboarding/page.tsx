@@ -6,7 +6,8 @@ import { api, ApiError } from '@/lib/api';
 import { useCatalog } from '@/lib/hooks';
 import { Chip } from '@/components/Chip';
 import { AnimatePresence, motion } from 'framer-motion';
-import { tap } from '@/components/motion/primitives';
+import { apple, tap } from '@/components/motion/primitives';
+import { AmbientMesh } from '@/components/glass/AmbientMesh';
 
 /**
  * Three high-signal inputs, one screen each: stage, place, interests. Lenses are an optional extra on the last step,
@@ -39,8 +40,9 @@ export default function Onboarding() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col overflow-x-clip px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))]">
+      <AmbientMesh />
       <p className="text-sm font-semibold tabular-nums text-brand">Step {step + 1} of 3</p>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper-line" aria-hidden><motion.div className="h-full rounded-full bg-brand" initial={false} animate={{ width: `${((step + 1) / 3) * 100}%` }} transition={{ type: 'spring', stiffness: 260, damping: 30 }} /></div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper-line" aria-hidden><motion.div className="h-full rounded-full bg-brand" initial={false} animate={{ width: `${((step + 1) / 3) * 100}%` }} transition={apple} /></div>
       <AnimatePresence mode="wait" initial={false}>
       <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}>
 
@@ -50,7 +52,7 @@ export default function Onboarding() {
           <div className="mt-5 grid gap-3" role="radiogroup" aria-labelledby="s0">
             {STAGES.map(s => (
               <motion.button key={s.v} type="button" role="radio" aria-checked={stage === s.v} onClick={() => setStage(s.v)} whileTap={tap}
-                className={`min-h-16 rounded-xl2 border p-4 text-left transition-[background-color,border-color] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${stage === s.v ? 'border-brand/60 bg-brand-fill' : 'glass glass-hover'}`}>
+                className={`min-h-16 rounded-xl2 border p-4 text-left transition-[background-color,border-color] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${stage === s.v ? 'border-brand bg-brand-soft' : 'glass glass-hover'}`}>
                 <span className="block text-[17px] font-semibold">{s.t}</span><span className="text-sm text-ink-soft">{s.d}</span>
               </motion.button>
             ))}
@@ -68,7 +70,7 @@ export default function Onboarding() {
           <ul className="mt-3 grid gap-2">
             {campuses.slice(0, 8).map(c => (
               <li key={c.id}><button type="button" aria-pressed={campusId === c.id} onClick={() => { setCampusId(c.id); setMetroId(c.metroId); }}
-                className={`min-h-12 w-full rounded-xl border px-4 py-3 text-left transition-[background-color,border-color] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [overflow-wrap:anywhere] ${campusId === c.id ? 'border-brand/60 bg-brand-fill' : 'glass glass-hover'}`}>
+                className={`min-h-12 w-full rounded-xl border px-4 py-3 text-left transition-[background-color,border-color] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [overflow-wrap:anywhere] ${campusId === c.id ? 'border-brand bg-brand-soft' : 'glass glass-hover'}`}>
                 <span className="font-medium">{c.name}</span> <span className="text-sm text-ink-soft">· {cat.data?.metros.find(m => m.id === c.metroId)?.name}</span>
               </button></li>
             ))}

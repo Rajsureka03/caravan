@@ -5,6 +5,9 @@ import { api } from '@/lib/api';
 import { motion } from 'framer-motion';
 import { Reasons } from './Reasons';
 import { tap } from './motion/primitives';
+import { SpatialGlassCard } from './glass/SpatialGlassCard';
+import { useSaved } from '@/lib/saved';
+import { useToast } from './shell/Toast';
 
 const KIND: Record<string, string> = { post: 'Post', thread: 'Question', curated: 'Guide', resource: 'Resource', event_promo: 'Event', listing: 'Listing' };
 
@@ -14,13 +17,14 @@ function ago(iso: string) {
 }
 
 export function FeedCard({ r, topicLabel }: { r: Ranked<FeedItem>; topicLabel: (id: string) => string }) {
-  const f = r.item; const [hidden, setHidden] = useState(false); const [saved, setSaved] = useState(false);
+  const f = r.item; const [hidden, setHidden] = useState(false);
+  const store = useSaved(), toast = useToast(), saved = store.has('feed', f.id);
   if (hidden) return (
-    <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="rounded-xl2 border border-dashed border-white/15 p-4 text-sm text-ink-soft" role="status">Hidden. You’ll see less like this.</motion.div>
+    <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="rounded-xl2 border border-dashed border-ink/15 p-4 text-sm text-ink-soft" role="status">Hidden. You’ll see less like this.</motion.div>
   );
   const by = f.authorName ?? f.sourceName ?? 'Caravan';
   return (
-    <article className="glass glass-hover rounded-xl2 p-4 sm:p-5">
+    <SpatialGlassCard className="p-4 sm:p-5 [--sg-pad:1rem] sm:[--sg-pad:1.25rem]">
       <p className="text-[13px] font-medium text-ink-faint [overflow-wrap:anywhere]">
         {KIND[f.kind] ?? f.kind} · {by}{f.evergreen ? '' : ` · ${ago(f.publishedAt)}`}{f.audience !== 'public' ? ` · ${f.audience === 'campus' ? 'Campus only' : 'Connections only'}` : ''}
       </p>
@@ -29,10 +33,10 @@ export function FeedCard({ r, topicLabel }: { r: Ranked<FeedItem>; topicLabel: (
       {f.topics.length > 0 && <p className="mt-2 text-xs text-ink-faint">{f.topics.map(topicLabel).join(' · ')}</p>}
       <Reasons reasons={r.reasons} />
       <div className="-mb-2 mt-2 flex items-center gap-2 text-sm font-medium text-ink-soft">
-        <motion.button type="button" aria-pressed={saved} whileTap={tap} onClick={() => { setSaved(true); void api.interact('feed', f.id, 'save'); }} className={`-ml-3 inline-flex min-h-11 items-center rounded-full px-3 transition-colors duration-150 hover:bg-white/5 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand ${saved ? 'text-brand' : ''}`}>{saved ? 'Saved ✓' : 'Save'}</motion.button>
+        <motion.button type="button" aria-pressed={saved} whileTap={tap} onClick={() => { const on = store.toggle({ kind: 'feed', id: f.id, title: f.title, meta: f.authorName ?? f.sourceName ?? 'Caravan', href: `/feed?item=${f.id}` }); if (on) void api.interact('feed', f.id, 'save'); toast(on ? 'Saved' : 'Removed from Saved'); }} className={`-ml-3 inline-flex min-h-11 items-center rounded-full px-3 transition-colors duration-150 hover:bg-ink/5 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand ${saved ? 'text-brand' : ''}`}>{saved ? 'Saved ✓' : 'Save'}</motion.button>
         {f.replies > 0 && <span className="tabular-nums">{f.replies} replies</span>}
-        <motion.button type="button" whileTap={tap} onClick={() => { setHidden(true); void api.interact('feed', f.id, 'hide'); }} className="-mr-3 ml-auto inline-flex min-h-11 items-center rounded-full px-3 transition-colors duration-150 hover:bg-white/5 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Not for me</motion.button>
+        <motion.button type="button" whileTap={tap} onClick={() => { setHidden(true); void api.interact('feed', f.id, 'hide'); }} className="-mr-3 ml-auto inline-flex min-h-11 items-center rounded-full px-3 transition-colors duration-150 hover:bg-ink/5 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Not for me</motion.button>
       </div>
-    </article>
+    </SpatialGlassCard>
   );
 }

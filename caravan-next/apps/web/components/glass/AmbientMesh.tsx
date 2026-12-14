@@ -1,0 +1,29 @@
+'use client';
+import { motion, useReducedMotion, type MotionStyle } from 'framer-motion';
+
+/**
+ * Faint, slow-drifting blue light on the white canvas, so translucent glass has a luminance shift to refract.
+ * Blues only (the accent stays the one hue); pale enough that the canvas still reads as #FFFFFF and text keeps AA. Only `transform` animates.
+ */
+const ORBS = [
+  { color: 'rgb(191 219 254 / 0.30)', size: '70vmax', top: '-30vmax', left: '-25vmax', x: [0, 60, -30], y: [0, 40, 10], d: 38 },
+  { color: 'rgb(199 210 254 / 0.24)', size: '65vmax', bottom: '-35vmax', right: '-30vmax', x: [0, -50, 20], y: [0, -40, 15], d: 44 },
+  { color: 'rgb(186 230 253 / 0.22)', size: '50vmax', top: '30%', left: '40%', x: [0, -40, 30], y: [0, 30, -25], d: 32 },
+] as const;
+
+export function AmbientMesh() {
+  const still = useReducedMotion() ?? false;
+  return (
+    <div aria-hidden className="sg-mesh">
+      <div className="sg-mesh-plane">
+      {ORBS.map((o, i) => (
+        <motion.span key={i} className="sg-orb"
+          style={{ '--sg-orb': o.color, width: o.size, top: 'top' in o ? o.top : undefined, left: 'left' in o ? o.left : undefined,
+            bottom: 'bottom' in o ? o.bottom : undefined, right: 'right' in o ? o.right : undefined } as MotionStyle}
+          animate={still ? undefined : { x: [...o.x], y: [...o.y] }}
+          transition={{ duration: o.d, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }} />
+      ))}
+      </div>
+    </div>
+  );
+}

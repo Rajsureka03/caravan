@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { serializeFacets } from '@caravan/shared';
 import { api } from '@/lib/api';
 import { labelMaps, useAsync, useCatalog, useFacets } from '@/lib/hooks';
+import { useItemFocus } from '@/lib/useItemFocus';
 import { FacetBar } from '@/components/FacetBar';
 import { FeedCard } from '@/components/FeedCard';
 import { RelaxationNotice } from '@/components/RelaxationNotice';
@@ -15,6 +16,7 @@ function Feed() {
   const [facets, setFacets, reset] = useFacets(), cat = useCatalog(), L = labelMaps(cat.data);
   const qs = serializeFacets(facets).toString();
   const res = useAsync(() => api.feed(qs), [qs]);
+  const focusId = useItemFocus(!!res.data);
   return (
     <>
       <h1 className="mt-5 text-[28px] font-semibold leading-tight tracking-display">Your feed</h1>
@@ -23,7 +25,7 @@ function Feed() {
       {res.data && <RelaxationNotice relaxations={res.data.relaxations} labels={L} onTighten={reset} />}
       {res.loading && !res.data ? <Skeleton /> : res.error ? <ErrorBox error={res.error} retry={res.reload} /> : (
         <Stagger key={qs} className="mt-4 grid gap-3" aria-live="polite">
-          {res.data?.items.map(r => <StaggerItem key={r.item.id}><FeedCard r={r} topicLabel={L.topic} /></StaggerItem>)}
+          {res.data?.items.map(r => <StaggerItem key={r.item.id} id={`item-${r.item.id}`} tabIndex={-1} className={`scroll-mt-32 rounded-xl2 outline-none ${focusId === r.item.id ? 'shadow-[0_0_0_2px_#1D4ED8]' : ''}`}><FeedCard r={r} topicLabel={L.topic} /></StaggerItem>)}
           {res.data && !res.data.items.length && <p className="py-12 text-center text-[15px] text-ink-soft">Nothing here yet. Try fewer filters.</p>}
         </Stagger>
       )}

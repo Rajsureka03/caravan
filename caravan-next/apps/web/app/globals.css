@@ -2,48 +2,121 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Navy glass foundation. Dark only; color-scheme tells form controls and scrollbars to match. */
-:root { color-scheme: dark; }
-html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
-body { @apply bg-paper text-ink antialiased; overflow-x: clip; font-feature-settings: "ss01", "cv11"; }
-h1, h2, h3 { @apply tracking-display; }
-h1 { font-weight: 600; }
-::selection { background: rgb(147 197 253 / 0.35); }
+/* White spatial glass foundation (SpatialGlassCard.md). #FFFFFF canvas; color-scheme keeps form controls light. */
+:root {
+  --sg-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E"); color-scheme: light; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: #FFFFFF; }
+body { @apply bg-paper font-sans text-ink antialiased; overflow-x: clip; text-rendering: optimizeLegibility; }
+/* SF optical tightening only on large headings (>= 24px); SF handles smaller sizes itself. */
+h1 { @apply tracking-display; font-weight: 600; }
+h2, h3 { font-weight: 600; }
+time { font-variant-numeric: tabular-nums; }
+::selection { background: rgb(29 78 216 / 0.18); }
 
 @layer components {
-  /* Glass surfaces: translucent navy, blur, 1px edge, 1px inner top highlight. No drop shadow on cards (Apple/Ramp rule);
-     floating layers (bars, popovers) get one soft diffused shadow so they read as above the page. */
-  .glass {
-    @apply border border-glass-edge bg-glass backdrop-blur-xl;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), inset 0 0 0 1px rgb(255 255 255 / 0.02);
+  /*
+   * Spatial glass material on white (SpatialGlassCard.md §3).
+   * Fill: 68% white + blur(24px) saturate(180%). Directional 1px rim: light from the top-left, so the top/left edge is the
+   * faintest and the bottom/right edge the darkest. Inner bevel: 1px white top highlight. Soft elevation shadow.
+   */
+  .glass, .glass-bar, .glass-float, .sg-surface {
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
   }
+  .glass, .glass-float, .sg-surface {
+    @apply bg-glass;
+    border: 1px solid;
+    border-color: rgb(15 23 42 / 0.06) rgb(15 23 42 / 0.11) rgb(15 23 42 / 0.13) rgb(15 23 42 / 0.07);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 28px -14px rgb(15 23 42 / 0.16);
+  }
+  /* 0.03 fractal-noise grain on every glass surface: a static background layer (painted once, never animated). */
+  .glass, .glass-bar, .glass-float, .sg-surface { background-image: var(--sg-noise); background-size: 160px 160px; }
   .glass-bar {
-    @apply border-glass-edge bg-glass-strong backdrop-blur-xl;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 12px 32px -16px rgb(0 0 0 / 0.7);
+    @apply border-glass-edge bg-glass-strong;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 8px 28px -14px rgb(15 23 42 / 0.16);
   }
   .glass-float {
-    @apply border border-glass-edge bg-glass backdrop-blur-xl;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 18px 48px -20px rgb(0 0 0 / 0.75);
+    @apply bg-glass-strong;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), 0 2px 6px rgb(15 23 42 / 0.05), 0 24px 48px -16px rgb(15 23 42 / 0.24);
   }
-  /* Hover illumination for interactive cards (Greptile-style): border and surface brighten, never move. */
-  .glass-hover { @apply transition-[border-color,background-color] duration-200 ease-snap hover:border-white/20 hover:bg-[rgb(19_35_66_/_0.8)]; }
+  /* Hover illumination: the surface brightens and the rim firms up. Tilt (SpatialGlassCard) supplies the movement. */
+  /* Hover illumination is a pre-painted layer that fades in: opacity only, never background, border or box-shadow. */
+  .glass-hover { position: relative; isolation: isolate; }
+  .glass-hover::after, .sg-surface::after {
+    content: ''; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
+    background: rgb(255 255 255 / 0.45); box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.05), inset 0 -1px 0 rgb(15 23 42 / 0.06);
+    transition: opacity 200ms cubic-bezier(.2,.8,.2,1);
+  }
+  .sg-surface::after { z-index: 0; }
+  .glass-hover:hover::after, .sg-stage:hover .sg-surface::after { opacity: 1; }
+
   /* Shared control looks. Primary = the single accent action; secondary = quiet glass pill. 44px+ targets. */
   .btn-primary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-brand/40 bg-brand-fill px-5 text-sm font-semibold text-white
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-brand bg-brand-fill px-5 text-sm font-semibold text-white
       transition-[background-color,border-color,opacity] duration-150 ease-snap hover:bg-brand-hover
       focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand
-      disabled:cursor-default disabled:border-white/10 disabled:bg-paper-line disabled:text-ink-soft disabled:opacity-70;
+      disabled:cursor-default disabled:border-paper-line disabled:bg-paper-line disabled:text-ink-soft disabled:opacity-80;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(29 78 216 / 0.25);
   }
   .btn-secondary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/15 bg-brand-soft px-5 text-sm font-semibold text-ink
-      transition-[background-color,border-color] duration-150 ease-snap hover:border-white/25 hover:bg-[#1A2E56]
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-ink/[0.12] bg-white/80 px-5 text-sm font-semibold text-ink
+      transition-[background-color,border-color] duration-150 ease-snap hover:border-ink/20 hover:bg-white
       focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand
-      disabled:cursor-default disabled:opacity-50;
+      disabled:cursor-default disabled:opacity-60;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(15 23 42 / 0.05);
   }
+  /* Icon-only control: 44px circle on glass. Always pair with aria-label. */
+  .btn-icon {
+    @apply relative inline-grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-soft transition-[background-color,color] duration-150 ease-snap
+      hover:bg-ink/[0.05] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  }
+  /* Checkbox with a 44px hit area and a 24px visible box. Negative margin keeps the layout of the old 24px box. */
+  .check {
+    appearance: none; -webkit-appearance: none; flex-shrink: 0; width: 44px; height: 44px; margin: -10px; border-radius: 9999px; cursor: pointer;
+    background: center / 24px 24px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='7' fill='%23FFFFFF' stroke='%2364748B' stroke-width='1.5'/%3E%3C/svg%3E");
+  }
+  .check:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='7' fill='%231D4ED8'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  .check:focus-visible { outline: 2px solid #1D4ED8; outline-offset: -6px; }
+  .check:disabled { cursor: default; opacity: .45; }
   .field {
-    @apply rounded-xl border border-white/15 bg-[#0D162B] text-ink placeholder:text-ink-faint
-      focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/40;
+    @apply rounded-xl border border-ink/15 bg-white text-ink placeholder:text-ink-faint
+      focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/30;
   }
+}
+
+/* ---- SpatialGlassCard (components/glass) ----
+   The tilting element keeps transform-style: preserve-3d, so it never carries backdrop-filter/overflow/filter/opacity
+   (each flattens 3D). The glass is a leaf sibling (.sg-surface) behind the content plane. */
+.sg-stage { perspective: 1200px; }
+.sg-card { position: relative; transform-style: preserve-3d; border-radius: var(--sg-r, 20px); }
+.sg-surface { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.sg-sheen {
+  position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.75), rgb(239 246 255 / 0.25) 30%, transparent 55%);
+  opacity: 0; transition: opacity 200ms cubic-bezier(.2,.8,.2,1);
+}
+.sg-stage:hover .sg-sheen { opacity: 1; }
+.sg-content { position: relative; transform-style: preserve-3d; border-radius: inherit; }
+/* Wrappers between the card and a lifted element keep the 3D context. */
+.sg-content :where(:has(.sg-lift)) { transform-style: preserve-3d; }
+.sg-lift { transform: translateZ(var(--sg-z, 24px)); }
+
+/* Touch screens and Reduce motion: no tilt, no sheen, lifted parts sit flush (keeps text crisp). Rim and bevel stay. */
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .sg-sheen { display: none; }
+  .sg-lift { transform: none; }
+}
+
+/* ---- Ambient mesh: faint blue luminance shifts on the white canvas so the glass has something to refract. ---- */
+.sg-mesh { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; perspective: 1200px; }
+/* Depth plane for the ambient light: 40px behind the glass (cards sit at 0, lifts at +24px). */
+.sg-mesh-plane { position: absolute; inset: 0; transform: translateZ(-40px); transform-style: preserve-3d; }
+.sg-orb {
+  position: absolute; border-radius: 9999px; aspect-ratio: 1;
+  background: radial-gradient(circle, var(--sg-orb) 0%, transparent 68%);
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
