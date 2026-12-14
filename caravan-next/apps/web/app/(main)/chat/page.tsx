@@ -30,6 +30,30 @@ const MODES = [
 function subscribeLg(cb: () => void) { const m = matchMedia('(min-width: 1024px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); }
 const useLg = () => useSyncExternalStore(subscribeLg, () => matchMedia('(min-width: 1024px)').matches, () => false);
 
+/**
+ * Keeps the side panel ending above the floating dock wherever it sits: before it sticks (below the header, or below a
+ * preview bar) as well as once stuck. Its own content scrolls inside it. Reads layout once per frame; writes only on change.
+ */
+function useFitAboveDock(ref: React.RefObject<HTMLElement>, on: boolean) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!on || !el) return;
+    let raf = 0, last = -1;
+    const fit = () => {
+      raf = 0;
+      const dock = document.querySelector('nav[aria-label="Main"]')?.getBoundingClientRect();
+      const floor = (dock && dock.top > 0 ? dock.top : window.innerHeight) - 12;
+      const h = Math.max(240, Math.round(floor - Math.max(el.getBoundingClientRect().top, 16)));
+      if (h !== last) { last = h; el.style.maxHeight = `${h}px`; }
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(fit); };
+    fit();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', queue); window.removeEventListener('resize', queue); el.style.maxHeight = ''; };
+  }, [ref, on]);
+}
+
 type Rec = { start: () => void; stop: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; lang: string; interimResults: boolean };
 const speechCtor = (): (new () => Rec) | null => {
   const w = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
@@ -51,7 +75,8 @@ export default function ChatPage() {
   const [draft, setDraft] = useState(''), [warn, setWarn] = useState<string | null>(null);
   const [ctxOpen, setCtxOpen] = useState(false);
   const [voice, setVoice] = useState(false);
-  const n = useRef(0), timers = useRef<number[]>([]), rec = useRef<Rec | null>(null), box = useRef<HTMLTextAreaElement>(null);
+  const n = useRef(0), timers = useRef<number[]>([]), rec = useRef<Rec | null>(null), box = useRef<HTMLTextAreaElement>(null), side = useRef<HTMLElement>(null);
+  useFitAboveDock(side, lg);
 
   const hub = hubById(hubId);
   const lastAi = [...turns].reverse().find((t): t is Extract<Turn, { kind: 'ai' }> => t.kind === 'ai');
@@ -246,7 +271,7 @@ export default function ChatPage() {
           </form>
           </div>
 
-          {lg && <aside aria-label="Around you" className="sticky top-4 -mx-2 max-h-[calc(100dvh-6.5rem)] self-start overflow-y-auto overscroll-contain px-2 pb-4 [scrollbar-width:thin]">{context}</aside>}
+          {lg && <aside ref={side} aria-label="Around you" className="sticky top-4 -mx-2 max-h-[calc(100dvh-6.5rem)] self-start overflow-y-auto overscroll-contain px-2 pb-10 [mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)] [scrollbar-width:thin]">{context}</aside>}
         </div>
       </LayoutGroup>
 
