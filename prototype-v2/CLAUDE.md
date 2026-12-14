@@ -1135,3 +1135,14 @@ Rules promoted from `UI_LEARNINGS.md` (they came up more than once). Every UI ch
 
 ### Merge (Dec 14, 2026)
 - Local ui-elevation (Pass 428–433 + Mobile craft/HIG) merged with origin's Pass 428 pinned Ask bar. One controller (`akPin`): origin's pinned bar on every page + textarea growth + desktop column, with local Pass 433's keyboard guard (focused text field, ≥80px); it sets both `--akkb` (~zpinned-ask.css) and `--kb` (~system.css, 99i-agent.css). Local `akDockPad`/`akKeyboard` removed (akPin covers both).
+
+### Light glass theme (Dec 14, 2026; built on ui-elevation, NOT committed or deployed)
+- Founder chose "Add a real Light theme": Navy stays the default. `redesign/~~d-light-glass.css` (cv-system layer, only under
+  `html[data-theme="light"]`): tokens, base text/edge reset, role rules generated from a dark-mode inventory of 310 selectors
+  (scratchpad gen.py/mkcss.py), id-weight overrides for the Ask composer/side rows, printed things (passport cover) pinned to
+  their own ink, conversations (incoming white glass, outgoing navy). Tokens: DESIGN.md §1b.
+- src.html: `spPage` no longer forces `data-theme="dark"` on every page (reads `caravanTheme.get()`); `lookTheme()` connects the
+  Appearance cards (Crisp/Warm → Light, Midnight/Contrast → Navy, Match device follows the device); `skinPicker` ticks the card
+  that matches what's on screen (with nothing saved that's Midnight).
+- Checks: t428 123/123; audit.py phone/desk all 0 (dark); light audit 0 except the passport cover gradient (false positive);
+  contrast scans 0 both themes; theme round-trip e2e 32/32, no console errors.

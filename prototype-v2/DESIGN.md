@@ -19,8 +19,31 @@ layers are the `99z…` files, which win by load order plus `:not(#_x)` guard ch
 | Link / focus | focus ring `2px #93C5FD` (or `0 0 0 2px rgba(59,130,246,.5)` on inputs) |
 | Status | sponsorship pill `#061A44`; "No sponsorship" `#2A1420` with `#FECACA` text |
 
-Rules: no white or light backgrounds anywhere (checked by `caudit.py` → `light=0`, `palette=0`); text is white or a white
-alpha; no purple, no gradients on surfaces; switch knobs are gray `#94A3B8`.
+Rules (Navy, the default theme): no white or light backgrounds anywhere (checked by `caudit.py` → `light=0`, `palette=0`);
+text is white or a white alpha; no purple, no gradients on surfaces; switch knobs are gray `#94A3B8`.
+
+## 1b. Light glass (Dec 14, 2026 — the founder chose "Add a real Light theme"; Navy stays the default)
+
+Profile › App & security › Appearance: Crisp Light and Warm Daylight = Light glass; Midnight and High Contrast = Navy;
+Match device follows the device and its changes. Everything lives in `redesign/~~d-light-glass.css` (cv-system layer, only
+under `html[data-theme="light"]`). The "no light surfaces" rule above applies to Navy only.
+
+| Role | Value |
+|---|---|
+| Canvas | `#EEF2F7` + two fixed, very soft fields (navy 7% top-left, sky 8% bottom-right) so the glass has something to frost |
+| Glass (cards, bars, composer, side menu) | `rgba(255,255,255,.72)`, `blur(20px) saturate(160%)`; rim `inset 0 1px 0 #fff` + `0 10px 24px -14px rgba(15,23,42,.18)` |
+| Strong glass (overlays, quick actions) | `rgba(255,255,255,.88)` |
+| Nested (pills, secondary buttons) | `#E4EAF3`; hover `#DCE4EF`; tint `rgba(15,23,42,.05)` |
+| Input | `#FFFFFF`, edge `rgba(15,23,42,.16)`, focus edge `#1D4ED8` + 2px ring at 25–35% |
+| Edges | `rgba(15,23,42,.10)` / `.16` / `.24` (slate, never white) |
+| Ink | `#0F172A`; secondary `#475569` (7.5:1 on white); placeholder `#64748B` |
+| Link / focus | `#1D4ED8`; focus outline 2px `#1D4ED8`, offset 2px |
+| Navy (carries over) | selected rows, primary/send buttons, your own messages, switch "on": `#1B325E` (hover `#23407A`) with white text |
+| Switch "off" track | `#74839A` (3.9:1 against white, non-text contrast) |
+| Status | ok `#047857`, warn `#A16207`, error `#B91C1C` |
+
+Printed things keep their own ink in both themes: the passport cover (white type, tier metal `--tm2`), stamps, flags.
+The one bold move is navy: whatever you chose or sent is the same Caravan navy in both themes; everything else is quiet glass.
 
 ## 2. Type
 
@@ -66,3 +89,7 @@ square, overlap, target, font-size scale, clipped text, horizontal scroll. Plus 
 `tov.py` (overlap), `t422k.py` (dead clicks). Exit gate: every count 0 on phone 390 and desktop 1440.
 In the repo (Pass 428): `tests/ui/audit.py` (16 surfaces, same detectors plus cut descenders, text left under the
 pinned bar and a missing bar) and `tests/ui/t428.py` (the pinned bar's behaviour). See `tests/ui/README.md`.
+Light glass (Dec 14, 2026): the same `audit.py` with the seed's theme set to `light` (the `light` detector doesn't apply;
+the passport cover's type shows as a contrast hit because the audit can't read its gradient — it's white on blue), plus a
+light/dark contrast scan of 16 screens and open conversations, and a theme round-trip (Appearance → Light at once,
+survives navigation and reload, Ask and Messages work, Midnight brings Navy back).

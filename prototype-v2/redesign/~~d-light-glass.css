@@ -1,0 +1,121 @@
+/* Light glass theme (Dec 14, 2026, ui-elevation). Profile › Appearance › Light now really changes the app.
+   Navy stays the default; this file only acts under html[data-theme="light"]. Tokens: prototype-v2/DESIGN.md §1b.
+   How it works: one cv-system layer rule set, lowest specificity first:
+     1. tokens (and the --sys-* ones ~system.css reads), canvas and a quiet ambient field so the glass has something to frost;
+     2. every element's text and edge colour reset to light ink / slate hairline (layered !important beats the old unlayered passes);
+     3. role rules generated from a dark-mode inventory of 284 selectors on 16 screens (card → glass, nested → mist, input → white,
+        tint → slate tint, secondary text → ink-2, link → blue);
+     4. navy: selected and primary things stay Caravan navy with white text in both themes — the one thing that carries over. */
+@layer cv-system {
+  html[data-theme="light"] {
+    --lt-canvas: #EEF2F7; --lt-glass: rgba(255,255,255,.72); --lt-glass-strong: rgba(255,255,255,.88); --lt-s2: #E4EAF3;
+    --lt-input: #FFFFFF; --lt-hover: #DCE4EF; --lt-tint: rgba(15,23,42,.05); --lt-blue-tint: rgba(29,78,216,.10);
+    --lt-blue: #1D4ED8; --lt-knob: #94A3B8; --lt-navy: #1B325E; --lt-navy-hover: #23407A;
+    --lt-ink: #0F172A; --lt-ink-2: #475569; --lt-ph: #64748B; --lt-link: #1D4ED8;
+    --lt-line: rgba(15,23,42,.10); --lt-line-2: rgba(15,23,42,.16); --lt-line-3: rgba(15,23,42,.24);
+    --lt-blur: blur(20px) saturate(160%);
+    --lt-rim: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(15,23,42,.05), 0 10px 24px -14px rgba(15,23,42,.18);
+    /* the system layer's own tokens */
+    --sys-canvas: var(--lt-canvas); --sys-s1: #FFFFFF; --sys-s2: var(--lt-s2); --sys-in: var(--lt-input);
+    --sys-hover: var(--lt-hover); --sys-active: var(--lt-navy); --sys-primary: var(--lt-navy); --sys-overlay: var(--lt-glass-strong);
+    --sys-line: var(--lt-line); --sys-line-2: var(--lt-line-2); --sys-line-3: var(--lt-line-2); --sys-line-4: var(--lt-line-3);
+    --sys-ink: var(--lt-ink); --sys-ink-2: var(--lt-ink-2); --sys-ph: var(--lt-ph); --sys-link: var(--lt-link); --sys-focus: var(--lt-blue);
+    --sys-ok: #047857; --sys-warn: #A16207; --sys-err: #B91C1C;
+    color-scheme: light;
+    background: var(--lt-canvas) !important;
+  }
+  /* canvas: flat cool paper plus two soft, fixed colour fields (navy top-left, sky bottom-right) for the glass to frost */
+  html[data-theme="light"] body {
+    background-color: var(--lt-canvas) !important; color: var(--lt-ink) !important;
+    background-image: radial-gradient(60vw 50vh at 0% 0%, rgba(27,50,94,.07), transparent 70%),
+                      radial-gradient(50vw 50vh at 100% 100%, rgba(56,189,248,.08), transparent 70%) !important;
+    background-attachment: fixed !important;
+  }
+  html[data-theme="light"] body :where(.sp, #main, #sp-view, .sp-view, .sp-scroll, #ak) { background-color: transparent !important; }
+
+  /* 2. base text + edges */
+  html[data-theme="light"] body :where(*) { color: var(--lt-ink) !important; -webkit-text-fill-color: currentColor !important; border-color: var(--lt-line) !important; }
+  html[data-theme="light"] body :where(input, textarea)::placeholder { color: var(--lt-ph) !important; -webkit-text-fill-color: var(--lt-ph) !important; }
+  html[data-theme="light"] body :where(a[href]:not([class])) { color: var(--lt-link) !important; }
+
+  /* 3. roles (generated: scratchpad gen.py + mkcss.py from a dark inventory) */
+  html[data-theme="light"] body :where(span.ak-stop.now, span.ak-stop, header.sp-top, div#msgs) { background-color: var(--lt-canvas) !important; background-image: none !important; }
+  html[data-theme="light"] body :where(aside#ak-side) { background-color: var(--lt-glass-strong) !important; background-image: none !important; }
+  html[data-theme="light"] body :where(div.ak-bar, form#ak-form, .ak-toplist > li, article.ak-card, .msw > button, form#ak-gbar, div.pf-grp, section.pb, section#pp-design, section#sec-sess, section#pfu-sec, div.mh, form#composer) { background-color: var(--lt-glass) !important; background-image: none !important; }
+  html[data-theme="light"] body :where(button.ak-primary, button.sp-cta.ak-send, span.ak-qchip, button.ak-qadd, span.ak-tag, button.ak-insp, button.sp-link.ak-about, button.wa-f, a.sp-sec, button.sp-cta.sp-newmsg, div.mdw-pick-h, span.g-av, label.pf-av-edit, div.pp-next, button.btn.small, button.ppd-btn, button.sp-sec, button.ib, button.ib.msg-x, button.nt-sh.nt-th, div.msg.them, button.chip, button.btn.ghost, button.btn.enter-btn) { background-color: var(--lt-s2) !important; background-image: none !important; }
+  html[data-theme="light"] body :where(textarea#ak-in, span.wa-p.wa-age, div.cv-sb.mdw-sb, div.seg.mtabs, textarea#ak-gin, select#pf-lang1, .wl > select, textarea#cmp) { background-color: var(--lt-input) !important; background-image: none !important; }
+  html[data-theme="light"] body :where(button.ak-ri.ak-ask, .ak-ri > kbd, span.ak-av, button.af-opt, button.ak-qc, span.enter-k, li.ak-user, li.ak-ai, span.ak-track, button.pg-close, button.pf-row, div.pf-row.pf-lang, div.pf-tabs, a.af-opt) { background-color: var(--lt-tint) !important; background-image: none !important; }
+  html[data-theme="light"] body :where(button.ak-sidebtn, kbd.ak-k) { background-color: var(--lt-blue-tint) !important; background-image: none !important; }
+  html[data-theme="light"] body :where(b.ak-cnt.num, span.g-dot) { background-color: var(--lt-blue) !important; background-image: none !important; }
+  html[data-theme="light"] body :where(.ak-sw > i) { background-color: var(--lt-knob) !important; background-image: none !important; }
+  html[data-theme="light"] body :where(.ak-brand > b, .ak-ri > span, p.ak-ch, dd.num, span#ak-pl-mo, span.ak-av, span > b, .ak-crumb > h1, button.ak-primary, .ak-q > p, button.af-opt, kbd.ak-k, button.ak-qc, span.enter-l, span.enter-k, .ak-crumb > b, p.ak-p, span.v, .ak-qchip > button, button.ak-qadd, h2#ak-h-events, h2#ak-h-conn, span.ak-tag, li > b, li > span, button.ak-insp, button.sp-link.ak-about, button > span, button.wa-f, h2#ak-h-jobs, .ak-card > h3, span.ak-spons, a.sp-sec, h2#ak-h-market, h2#ak-h-food, h2#ak-h-people, a.sp-word, h1.sp-h1, button.sp-cta.sp-newmsg, div > h2, div > p, .seg > button, .pl > b, span.g-av, .ak-gsend > span, h1.pf-pt, span.avatar, h1.pf-name, span.pf-row-l, label.pf-row-l, span.pb-n, div > b, a.pp-next-go, span.pp-cv-top, span.pp-cv-title, span.pp-cv-sub, span.pp-cv-name, svg > text, span.pp-sticker.s3, span.pp-cv-tap, button.btn.small, p.ppd-lead, button.ppd-btn, span.pft-l, span#sec-email, button.sec-reveal, dd#sec-method, dd#sec-last, dd#sec-created, button.pb-undo-b, p.pfu-none, button.sp-sec, .msg > span, button.chip, a.af-opt) { color: var(--lt-ink) !important; }
+  html[data-theme="light"] body :where(button.ak-x, .ak-ri > kbd, div > dt, p.ak-upd, time.num, p.ak-rh, li.ak-side-e, span > small, .ak-crumb > span, .ak-crumb > i, li.ak-user, span.k, span.sr, span.ak-pill, .ak-trace > summary, p.ak-none, p.ak-meta, p.ak-why, span.wa-p.wa-age, p.ak-stepn, .pl > small, time.mt-at, p.pf-sub, span.pf-row-v, span.pf-row-v.empty, small#pf-lang-n, span.pb-s, div > span, span.ppd-lab, p.ro-dim, small.pft-s, .nt-sh > span, .mqa > button, .wl > span) { color: var(--lt-ink-2) !important; }
+  html[data-theme="light"] body :where(span.akc-why) { color: var(--lt-link) !important; }
+  html[data-theme="light"] body :where(span.pp-sticker.s2) { color: #8A4B12 !important; }
+  html[data-theme="light"] body :where(button.ak-sw, span.ak-spons, .seg > button, span.pav.mc-av, button.ak-gsend, span.avatar, span.pb-track, a.pp-next-go), html[data-theme="light"] body :where(button.ak-ri, li > button, button#pft-contacts, button#pft-security, button#pft-uni):is(.on, .active, .sel, [aria-pressed="true"], [aria-current="page"], [aria-current="true"], [aria-selected="true"]) { background-color: var(--lt-navy) !important; color: #fff !important; }
+  html[data-theme="light"] body :where(button.ak-sw, span.ak-spons, .seg > button, span.pav.mc-av, button.ak-gsend, span.avatar, span.pb-track, a.pp-next-go) *, html[data-theme="light"] body :where(button.ak-ri, li > button, button#pft-contacts, button#pft-security, button#pft-uni):is(.on, .active, .sel, [aria-pressed="true"], [aria-current="page"], [aria-current="true"], [aria-selected="true"]) * { color: #fff !important; }
+
+  /* glass: cards and floating bars frost what's behind them; one rim, one soft shadow */
+  html[data-theme="light"] body :where(div.ak-bar, form#ak-form, form#ak-gbar, article.ak-card, aside#ak-side, header.sp-top, .ak-toplist > li) {
+    -webkit-backdrop-filter: var(--lt-blur) !important; backdrop-filter: var(--lt-blur) !important;
+    border-color: var(--lt-line) !important; box-shadow: var(--lt-rim) !important;
+  }
+  html[data-theme="light"] body :is(#ak-form, .ak-form):focus-within { box-shadow: var(--lt-rim), 0 0 0 2px rgba(29,78,216,.35) !important; }
+  html[data-theme="light"] body :where(textarea#ak-in, textarea#ak-gin) { border-color: var(--lt-line-2) !important; }
+  html[data-theme="light"] body :where(textarea#ak-in, textarea#ak-gin):focus { border-color: var(--lt-blue) !important; }
+  html[data-theme="light"] body :where(button, a, [role="button"]):focus-visible { outline: 2px solid var(--lt-blue) !important; outline-offset: 2px !important; }
+  html[data-theme="light"] body :where(button.ak-ri, button.af-opt, button.ak-qc, span.ak-qchip, button.ak-qadd, a.sp-sec, button.ak-insp, button.ak-primary):hover { background-color: var(--lt-hover) !important; }
+  html[data-theme="light"] body :where(button.ak-gsend, button.sp-cta.ak-send):hover { background-color: var(--lt-navy-hover) !important; }
+  html[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(15,23,42,.18) !important; }
+
+  /* 5. the Ask composer and side rows: older passes pin these with id-weight selectors (:not(#_x)… chains), so these
+        rules carry two extra ids (:not(#_l):not(#_m)) to stay ahead. Nothing else in this file needs it. */
+  html[data-theme="light"].sp-on body :is(#ak-form, #ak-gbar):not(#_l):not(#_m) {
+    background: var(--lt-glass) !important; -webkit-backdrop-filter: var(--lt-blur) !important; backdrop-filter: var(--lt-blur) !important;
+    border: 1px solid var(--lt-line) !important; box-shadow: var(--lt-rim) !important;
+  }
+  html[data-theme="light"].sp-on body :is(#ak-form, #ak-gbar):focus-within:not(#_l):not(#_m) { box-shadow: var(--lt-rim), 0 0 0 2px rgba(29,78,216,.30) !important; }
+  html[data-theme="light"].sp-on body :is(#ak-in, #ak-gin):not(#_l):not(#_m) { background: var(--lt-input) !important; border: 1px solid var(--lt-line-2) !important; color: var(--lt-ink) !important; }
+  html[data-theme="light"].sp-on body :is(#ak-in, #ak-gin):focus:not(#_l):not(#_m) { border-color: var(--lt-blue) !important; box-shadow: 0 0 0 2px rgba(29,78,216,.25) !important; }
+  html[data-theme="light"].sp-on body :is(#ak-form .ak-send, #ak-form .enter-btn, #ak-gbar .ak-gsend):not(#_l):not(#_m) {
+    background: var(--lt-navy) !important; border: 1px solid var(--lt-navy) !important; color: #fff !important;
+  }
+  html[data-theme="light"].sp-on body :is(#ak-form .ak-send, #ak-form .enter-btn, #ak-gbar .ak-gsend):not(#_l):not(#_m) * { color: #fff !important; border-color: rgba(255,255,255,.5) !important; background: transparent !important; }
+  html[data-theme="light"].sp-on body :is(#ak-form .ak-send, #ak-form .enter-btn, #ak-gbar .ak-gsend):hover:not(#_l):not(#_m) { background: var(--lt-navy-hover) !important; }
+  html[data-theme="light"].sp-on body #ak :is(.ak-qc, .ak-qchip):not(#_l):not(#_m) { background: var(--lt-input) !important; border: 1px solid var(--lt-line-2) !important; color: var(--lt-ink) !important; }
+  html[data-theme="light"].sp-on body #ak :is(.ak-qc, .ak-qchip):hover:not(#_l):not(#_m) { background: var(--lt-hover) !important; }
+  html[data-theme="light"].sp-on body .ak-side button.ak-ri:not(#_l):not(#_m) { background: transparent !important; }
+  html[data-theme="light"].sp-on body .ak-side button.ak-ri:hover:not(#_l):not(#_m) { background: var(--lt-tint) !important; }
+  html[data-theme="light"].sp-on body .ak-side button.ak-ri:is(.on, .active, [aria-current="page"], [aria-current="true"]):not(#_l):not(#_m) { background: var(--lt-navy) !important; color: #fff !important; }
+  html[data-theme="light"].sp-on body .ak-side button.ak-ri:is(.on, .active, [aria-current="page"], [aria-current="true"]):not(#_l):not(#_m) * { color: #fff !important; }
+  html[data-theme="light"] body :is(b.ak-cnt, .ak-cnt):not(#_l) { background: var(--lt-blue) !important; color: #fff !important; }
+  html[data-theme="light"] body :is(#pft-security, #pft-uni, #pft-contacts, #pft-passport, #pft-profile):not(#_l):not(#_m) { background: var(--lt-input) !important; color: var(--lt-ink) !important; border: 1px solid var(--lt-line-2) !important; }
+  html[data-theme="light"] body :is(#pft-security, #pft-uni, #pft-contacts, #pft-passport, #pft-profile):is([aria-selected="true"], [aria-pressed="true"], .on):not(#_l):not(#_m) { background: var(--lt-navy) !important; color: #fff !important; }
+  html[data-theme="light"] body :is(.pb-track):not(#_l) { background: var(--lt-s2) !important; }
+  html[data-theme="light"] body :is(.pp-next, .pp-next-go):not(#_l) { background: var(--lt-glass) !important; color: var(--lt-ink) !important; }
+
+  /* 6. printed things keep their own ink in both themes: the passport cover is navy-blue paper with white type and a
+        metal tier sticker; stamps and flags are pictures. */
+  html[data-theme="light"] body .pp-cover :where(*):not(#_l) { color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; border-color: rgba(255,255,255,.55) !important; }
+  html[data-theme="light"] body .pp-cover :where([class*="pp-tier-"]):not(#_l) { color: var(--tm2, #E0A66A) !important; -webkit-text-fill-color: var(--tm2, #E0A66A) !important; border-color: var(--tm2, #E0A66A) !important; }
+  html[data-theme="light"] body :is(.stampfx, .cstamp, .flag, .fi) :where(*) { color: revert-layer !important; -webkit-text-fill-color: revert-layer !important; }
+  html[data-theme="light"] body .pp-next :where(*):not(#_l) { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; opacity: 1 !important; }
+  html[data-theme="light"] body .pp-next :is(small, span, p):not(#_l) { color: var(--lt-ink-2) !important; -webkit-text-fill-color: var(--lt-ink-2) !important; }
+  html[data-theme="light"] body .pp-next .pp-next-go:not(#_l) { background: var(--lt-navy) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border-color: var(--lt-navy) !important; }
+  /* switches: the off track needs 3:1 against white glass (slate #74839A = 3.9:1); on = navy */
+  html[data-theme="light"] body .pb-sw .pb-track:not(#_l) { background: #74839A !important; border-color: transparent !important; }
+  html[data-theme="light"] body .pb-sw input:checked + .pb-track:not(#_l), html[data-theme="light"] body .pb-sw input[aria-checked="true"] + .pb-track:not(#_l) { background: var(--lt-navy) !important; }
+  html[data-theme="light"] body .mppl > li > button:not(#_l):not(#_m) {
+    background: var(--lt-glass) !important; border: 1px solid var(--lt-line) !important; box-shadow: var(--lt-rim) !important;
+  }
+  html[data-theme="light"] body .mppl > li > button:hover:not(#_l):not(#_m) { background: var(--lt-input) !important; }
+
+  /* 7. conversations: incoming = white glass with ink, outgoing = navy with white (the same navy as everything you chose) */
+  html[data-theme="light"] body :is(.mdw, #mdock, .mpanel) .msg.them:not(#_l):not(#_m) { background: var(--lt-input) !important; border: 1px solid var(--lt-line) !important; box-shadow: 0 1px 2px rgba(15,23,42,.05) !important; }
+  html[data-theme="light"] body :is(.mdw, #mdock, .mpanel) .msg.them:not(#_l):not(#_m) :where(*), html[data-theme="light"] body :is(.mdw, #mdock, .mpanel) .msg.them:not(#_l):not(#_m) { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; }
+  html[data-theme="light"] body :is(.mdw, #mdock, .mpanel) .msg:not(.them):not(#_l):not(#_m) { background: var(--lt-navy) !important; border-color: var(--lt-navy) !important; }
+  html[data-theme="light"] body :is(.mdw, #mdock, .mpanel) .msg:not(.them):not(#_l):not(#_m) :where(*), html[data-theme="light"] body :is(.mdw, #mdock, .mpanel) .msg:not(.them):not(#_l):not(#_m) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+  html[data-theme="light"] body .mqa:not(#_l):not(#_m) { background: var(--lt-glass-strong) !important; -webkit-backdrop-filter: var(--lt-blur) !important; backdrop-filter: var(--lt-blur) !important; border: 1px solid var(--lt-line) !important; box-shadow: var(--lt-rim) !important; }
+  html[data-theme="light"] body .mqa button:not(#_l):not(#_m) { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; background: transparent !important; }
+  html[data-theme="light"] body .mqa button:hover:not(#_l):not(#_m) { background: var(--lt-tint) !important; }
+}
