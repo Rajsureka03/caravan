@@ -1,0 +1,15 @@
+/* Dec 14, 2026: layout fixes from the ui-ux-designer review, both themes (colours live in ~~d-light-glass.css). */
+@layer cv-system {
+  /* the heart / reply / copy bar sits next to its message, not at the far edge of the row */
+  html.sp-on body .mrow > .mqa:not(#_l) { margin-inline: 8px !important; align-self: center !important; }
+  html.sp-on body .mrow:has(> .mqa) > .msg:not(#_l) { margin-inline: 0 !important; }
+  /* Messages › Chats / People: the switch is as wide as its two labels (People was cut off) */
+  html.sp-on body .seg.mtabs:not(#_l) { width: max-content !important; min-width: max-content !important; flex: none !important; }
+  /* phones: the message box gets its own full-width row; attach, event, mic and Send sit underneath */
+  @media (max-width: 480px) {
+    html.sp-on body :is(.mdw, #mdock) .composer:not(#_l) { display: grid !important; grid-template-columns: auto auto 1fr auto !important; gap: 8px !important; align-items: center !important; }
+    html.sp-on body :is(.mdw, #mdock) .composer > textarea:not(#_l) { grid-column: 1 / -1 !important; grid-row: 1 !important; width: 100% !important; min-width: 0 !important; }
+    html.sp-on body :is(.mdw, #mdock) .composer > .cmp-mic:not(#_l) { grid-column: 3 !important; justify-self: end !important; }
+    html.sp-on body :is(.mdw, #mdock) .composer > .enter-btn:not(#_l) { grid-column: 4 !important; }
+  }
+}

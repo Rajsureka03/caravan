@@ -16923,7 +16923,7 @@ function akRun() {
   const tot = d => (AK.tot[d] != null ? AK.tot[d] : (R[d] || []).length), cnt = AK_DOM.filter(d => R[d[0]]).map(d => `${tot(d[0])} ${NOUN[d[0]][tot(d[0]) === 1 ? 0 : 1]}`).join(', ');
   const focus = [AK.city || 'your area'].concat([...new Set([].concat(...D.map(d => AK.F[d] || [])).map(f => f.label))]).join(' · ');   // only what applies to the sections shown
   const ST = [], has = d => (R[d] || []).length, F = [].concat(...D.map(d => AK.F[d] || []));   // Pass 379: 2-4 small steps, do-now + check
-  if (!AK_DOM.some(d => has(d[0])) && F.length) ST.push('Remove a chip to widen results.');
+  if (!AK_DOM.some(d => has(d[0])) && F.length) ST.push('Remove “' + F[F.length - 1].label + '” to see more.');   // Dec 14, 2026 review: name a chip to drop
   if (has('events')) { ST.push((R.events || []).some(e => typeof rsvFree === 'function' && rsvFree(e)) ? 'RSVP here, or register on the event page.' : 'Register on the event page.');
     if ((R.events || []).some(e => evPrice(e).s === 'not_found')) ST.push('Confirm prices marked “Not found”.'); }
   if (has('jobs')) ST.push((R.jobs || []).some(j => akH1b(j) !== 'Confirmed') ? 'Check postings for “sponsor” before applying.' : 'Open Apply and save favorites.');
@@ -16979,7 +16979,7 @@ window.askCaravanState = () => {   // Pass 377: the single-page contract (page /
 function akCard(title, lines, act) { return `<article class="ak-card"><h3>${title}</h3>${lines.filter(Boolean).map((l, i) => `<p class="${i === 0 ? 'ak-meta' : 'ak-why'}">${l}</p>`).join('')}${act ? `<div class="ak-act">${act}</div>` : ''}</article>`; }
 function akConnHtml(R, nm, sub, TAG) {   // Pass 408: connected picks from adjacent domains, strongest first, each with its reason
   const L = R.conn || []; if (!L.length) return '';
-  return `<section class="ak-sec ak-conn" data-aks="conn" aria-labelledby="ak-h-conn"><h2 id="ak-h-conn">Connected</h2><ul class="ak-toplist akc-l">${L.map((c, i) => `<li><span class="ak-tag">${TAG[c.d] || ''}</span><b>${esc(nm(c.d, c.x))}</b><span>${esc(sub(c.d, c.x))}</span><span class="akc-why">${esc(c.why)}</span><span class="akc-acts"><button type="button" class="ak-insp" data-akinsp="conn|${i}">Details</button><button type="button" class="sp-link ak-about" data-akabout="conn|${i}">Ask about this</button></span></li>`).join('')}</ul></section>`;
+  return `<section class="ak-sec ak-conn" data-aks="conn" aria-labelledby="ak-h-conn"><h2 id="ak-h-conn">${AK_DOM.some(d => (R[d[0]] || []).length) ? 'Connected' : 'Nothing matched, so here’s what’s related'}</h2><ul class="ak-toplist akc-l">${L.map((c, i) => `<li><span class="ak-tag">${TAG[c.d] || ''}</span><b>${esc(nm(c.d, c.x))}</b><span>${esc(sub(c.d, c.x))}</span><span class="akc-why">${esc(c.why)}</span><span class="akc-acts"><button type="button" class="ak-insp" data-akinsp="conn|${i}">Details</button><button type="button" class="sp-link ak-about" data-akabout="conn|${i}">Ask about this</button></span></li>`).join('')}</ul></section>`;
 }
 /* Pass 416 (Dec 13, 2026, Raj): work-authorization parse of a posting's OWN words (same rules as mcp-server/src/curate/workauth.ts),
  * navy filter pills on /jobs (OPT, CPT, Sponsorship, Hide no sponsorship) and recency pills ("2d ago", "in 15h"). Never guesses:
@@ -17420,9 +17420,10 @@ function akMissing() {   // Pass 402: criteria the current results don't pin dow
 function akNudge() { const m = akMissing().map(x => x[1]); return m.length ? 'Add ' + (m.length > 1 ? m.slice(0, -1).join(', ') + ' or ' + m[m.length - 1] : m[0]) + '…' : 'Ask about a result…'; }
 function akQuick() {   // quick prompts in the composer (only when no question is open)
   if (AK.qs && AK.qs[0] && AK.qs[0][3]) return '';
-  if (AK.sec && AK_SEC[AK.sec]) { const base = AK_SEC[AK.sec][1].length ? AK_SEC[AK.sec][1] : AK_SEC.ask[1], Q = [...new Set((AK.res && !AK.hide ? akMissing().map(m => m[0]) : []).concat(base))].slice(0, 4);   // Pass 404: section prompts
+  if (AK.sec && AK_SEC[AK.sec]) { const base = AK_SEC[AK.sec][1].length ? AK_SEC[AK.sec][1] : AK_SEC.ask[1], Q = [...new Set((AK.res && !AK.hide ? akMissing().map(m => m[0]) : []).concat(base))].filter(q => !/first one free/i.test(q) || (AK.res && AK_DOM.some(d => (AK.res[d[0]] || []).length))).slice(0, 4);   // Pass 404: section prompts
     return `<div class="ak-quick" role="group" aria-label="${esc(AK_SEC[AK.sec][0])} prompts">${Q.map(q => `<button type="button" class="ak-qc" data-akaq="${esc(q)}">${esc(q)}</button>`).join('')}</div>`; }
-  const Q = AK.res && !AK.hide ? akMissing().map(m => m[0]).concat(['Is the first one free?']).slice(0, 4) : ['Free events this weekend', 'Internships with H-1B sponsors', 'Cheap eats near me', 'Students from my country'];   // Pass 402: results chips ask for what's still missing
+  const any = AK.res && AK_DOM.some(d => (AK.res[d[0]] || []).length);   // Dec 14, 2026 review: no follow-ups about results when there are none
+  const Q = AK.res && !AK.hide ? akMissing().map(m => m[0]).concat(any ? ['Is the first one free?'] : []).slice(0, 4) : ['Free events this weekend', 'Internships with H-1B sponsors', 'Cheap eats near me', 'Students from my country'];   // Pass 402: results chips ask for what's still missing
   return `<div class="ak-quick" role="group" aria-label="Quick prompts">${Q.map(q => `<button type="button" class="ak-qc" data-akaq="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-akside],[data-akchat]'); if (!b) return; e.preventDefault(); e.stopPropagation();

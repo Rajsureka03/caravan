@@ -1147,3 +1147,13 @@ Rules promoted from `UI_LEARNINGS.md` (they came up more than once). Every UI ch
 - Checks: t428 123/123; audit.py phone/desk all 0 (dark); light audit 0 except the passport cover gradient (false positive);
   contrast scans 0 both themes; theme round-trip e2e 32/32, no console errors.
 - Dec 14, 2026 (later, Raj): Crisp Light is the DEFAULT. Boot script `dev()` returns 'light'; one-time switch (`caravan2.themeV` = 2) sets every member to Light unless their Appearance look is Midnight / High Contrast (or Match device on a dark device), because `darkOnSignIn` used to save 'dark' at every sign-in; `darkOnSignIn` is now a no-op; theme-color meta follows the theme. tests/ui/h.py seeds themeV 2 so the seeded theme holds.
+- Dec 14, 2026 (Raj: "fix the review findings"): ui-ux-designer review fixes (agent: `.claude/agents/ui-ux-designer.md`, gitignored).
+  `~~d-light-glass.css` §8: Chats/People switch shows only the chosen side navy; pinned Ask bar is 88% glass; duotone icons
+  slate ink with a firmer back layer; cards' first action (Apply ↗ / Event page ↗) is the navy primary, "H-1B likely" is a tint;
+  your own Ask messages are navy bubbles; content cards solid white (glass stays on bars/menus/overlays).
+  New `~~e-review-layout.css` (both themes): Chats/People no longer cut off; heart/reply/copy bar sits next to its bubble;
+  phones: message box on its own row above attach/event/mic/Send. src.html Ask: empty result names a chip to drop
+  ("Remove “In person” to see more."), no "Is the first one free?" when nothing matched, fallback heading reads
+  "Nothing matched, so here’s what’s related". Checked: the bar covers no results at the end of the scroll (only mid-scroll);
+  body font IS Plus Jakarta Sans (review was wrong). Not done (needs a decision): phone tab bar (phones navigate via the menu).
+  Checks: t428 123/123, dark audits 0/0, light audit only the 7 passport-gradient false positives, contrast 0 both sizes, e2e 32/32.

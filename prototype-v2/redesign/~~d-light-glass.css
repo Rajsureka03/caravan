@@ -118,4 +118,27 @@
   html[data-theme="light"] body .mqa:not(#_l):not(#_m) { background: var(--lt-glass-strong) !important; -webkit-backdrop-filter: var(--lt-blur) !important; backdrop-filter: var(--lt-blur) !important; border: 1px solid var(--lt-line) !important; box-shadow: var(--lt-rim) !important; }
   html[data-theme="light"] body .mqa button:not(#_l):not(#_m) { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; background: transparent !important; }
   html[data-theme="light"] body .mqa button:hover:not(#_l):not(#_m) { background: var(--lt-tint) !important; }
+
+  /* 8. Dec 14 review fixes (ui-ux-designer review of the live Light theme) */
+  /* segmented controls (Messages › Chats / People): only the chosen segment is navy */
+  html[data-theme="light"] body .seg > button:not(#_l):not(#_m) { background: transparent !important; color: var(--lt-ink-2) !important; border-color: transparent !important; }
+  html[data-theme="light"] body .seg > button:is([aria-selected="true"], [aria-pressed="true"], .on):not(#_l):not(#_m) { background: var(--lt-navy) !important; color: #fff !important; }
+  html[data-theme="light"] body .seg > button:not([aria-selected="true"]):not([aria-pressed="true"]):not(.on):hover:not(#_l):not(#_m) { background: var(--lt-tint) !important; color: var(--lt-ink) !important; }
+  /* the pinned composer is strong glass, so results scrolling under it don't show through the chips */
+  html[data-theme="light"].sp-on body :is(#ak-form, #ak-gbar):not(#_l):not(#_m) { background: var(--lt-glass-strong) !important; box-shadow: var(--lt-rim), 0 -12px 24px -14px rgba(15,23,42,.14) !important; }
+  /* duotone icons: in ink the pale back layer carried the shape and read as a smudge at 16px; slate ink + a firmer back layer */
+  html[data-theme="light"] body :where(.ak-side, .mdw, #mdock, .pf-grp, .pb, .sp-top) svg.gi { color: #1E293B !important; }
+  html[data-theme="light"] body :where(.ak-side, .mdw, #mdock, .pf-grp, .pb, .sp-top) svg.gi .gi-2 { opacity: .5 !important; }
+  html[data-theme="light"] body :where(.ak-side) button.ak-ri:is(.on, .active, [aria-current="page"], [aria-current="true"]) svg.gi:not(#_l) { color: #fff !important; }
+  /* Jobs/Events cards: the first action (Apply ↗, Event page ↗) is the navy primary; "H-1B likely" is a status, so a tint, not a button */
+  html[data-theme="light"] body .ak-card .ak-act > a.sp-sec:first-child:not(#_l):not(#_m) { background: var(--lt-navy) !important; color: #fff !important; border-color: var(--lt-navy) !important; }
+  html[data-theme="light"] body .ak-card .ak-act > a.sp-sec:first-child:hover:not(#_l):not(#_m) { background: var(--lt-navy-hover) !important; }
+  html[data-theme="light"] body span.ak-spons:not(#_l):not(#_m) { background: var(--lt-blue-tint) !important; color: var(--lt-navy) !important; border: 1px solid rgba(27,50,94,.25) !important; }
+  html[data-theme="light"] body span.ak-spons :where(*):not(#_l) { color: var(--lt-navy) !important; }
+  /* your own messages in Ask read as yours (navy bubble), not as a disabled grey pill */
+  html[data-theme="light"] body li.ak-user:not(#_l):not(#_m) { background: var(--lt-navy) !important; color: #fff !important; border-color: var(--lt-navy) !important; border-radius: 18px 18px 6px 18px !important; }
+  html[data-theme="light"] body li.ak-user :where(*):not(#_l) { color: #fff !important; }
+  /* content cards are solid white: glass stays on what floats (top bar, side menu, composer, overlays) */
+  html[data-theme="light"] body :where(article.ak-card, .ak-toplist > li, div.pf-grp, section.pb):not(#_l) { background: #FFFFFF !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  html[data-theme="light"] body :where(.ak-sum, .ak-src, section.ak-card):not(#_l) { background: #FFFFFF !important; border: 1px solid var(--lt-line) !important; }
 }
