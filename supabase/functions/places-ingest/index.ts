@@ -1,4 +1,4 @@
-// places-ingest (Dec 16, 2026): collects Google place IDs for one area. NOT DEPLOYED until the founder approves gate 2.
+// places-ingest (Dec 16, 2026): collects Google place IDs for one area. DEPLOYED Dec 16, 2026 (gate 2, verify_jwt off: own token check).
 //
 // POST { key, action, area, kind? , ... }   (key = public.places_config.token, read in SQL by cron / the operator)
 //   plan     dry run: the grid only, no Google calls.
