@@ -154,6 +154,25 @@ describe('workspace', () => {
     expect(screen.queryByRole('region', { name: 'Conversation' })).toBeNull();
   });
 
+  it('People: near the member’s own city by default, a typed place overrides it, every card says why', async () => {
+    signIn();
+    const base = reply;
+    reply = (url, b) => url.includes('/rpc/student_directory') ? [
+      { id: 'p1', first_name: 'Priya', last_name: null, country: 'India', current_city: 'Atlanta', school: 'Emory University', school_unitid: 1, grad_year: '2027', major: 'Biology', avatar_url: null, interests: ['Hiking'], languages: [], verified: true, state: 'none', request_id: null, hidden: false },
+      { id: 'p2', first_name: 'Tom', last_name: null, country: 'Kenya', current_city: 'Boston', school: null, school_unitid: null, grad_year: null, major: null, avatar_url: null, interests: [], languages: [], verified: false, state: 'connected', request_id: null, hidden: false },
+    ] : url.includes('/profiles?id=eq.me') ? [{ country: 'India', school: 'Georgia Institute of Technology', school_unitid: 139755, major: 'Computer Science', field: null, grad_year: '2027', languages: [], interests: ['Hiking'], hobbies: [], current_city: 'Atlanta' }] : base(url, b);
+    await load();
+    await send('find people to meet');
+    expect(document.body.textContent).toMatch(/Near you in Atlanta \(your profile city\)/);
+    const first = screen.getByRole('list', { name: 'People' }).querySelector('li')!;
+    expect(first.textContent).toMatch(/Priya/); expect(first.textContent).toMatch(/On Caravan/);
+    expect(first.textContent).toMatch(/Near you in Atlanta/); expect(first.textContent).toMatch(/Also from India/); expect(first.textContent).toMatch(/Both into Hiking/);
+    expect(typed('')).toBe(true);
+    await send('people in Boston');
+    expect(document.body.textContent).toMatch(/Near Boston, as you asked/);
+    expect(screen.getByRole('list', { name: 'People' }).querySelector('li')!.textContent).toMatch(/Tom.*In Boston.*Message/);
+  });
+
   it('My history needs sign-in', async () => {
     await load();
     await send('show my past searches');

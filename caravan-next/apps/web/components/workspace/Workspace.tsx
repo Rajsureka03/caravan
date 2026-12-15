@@ -5,7 +5,6 @@ import { motion } from 'framer-motion';
 import { ArrowUp, House, ShieldAlert, X } from 'lucide-react';
 import { useWorkspace, workspace } from '@/lib/workspace';
 import { intentLabel, routeQuery, searchWords, type PrimaryIntent } from '@/lib/router';
-import { peopleWant } from '@/components/chat/intents';
 import { findSensitive } from '@/lib/sensitive';
 import { archive } from '@/lib/archive';
 import { tap } from '@/components/motion/primitives';
@@ -13,7 +12,8 @@ import { AskSection } from '@/components/sections/AskSection';
 import { MapLayout } from '@/components/map/MapLayout';
 import { EventsPage } from '@/components/features/EventsPage';
 import { MarketPage } from '@/components/features/MarketPage';
-import { BuyFlow, PeopleMatches, SellFlow } from '@/components/chat/IntentFlows';
+import { BuyFlow, SellFlow } from '@/components/chat/IntentFlows';
+import { PeopleFeed } from './PeopleFeed';
 import { HubView } from './HubView';
 import { HistoryView } from './HistoryView';
 import { DiscoverView } from './DiscoverView';
@@ -56,7 +56,7 @@ export function Workspace() {
       {query && <ResultsFor />}
       <div key={viewKey} className="min-w-0">
         {intent === 'physical_hub' && <HubView query={query} />}
-        {intent === 'people' && <section aria-label="People" className="grid gap-3"><h1 className="text-[26px] font-semibold tracking-display text-ink">People</h1><PeopleMatches want={route.legacy?.kind === 'people' ? route.legacy.want : peopleWant(query)} /></section>}
+        {intent === 'people' && <section aria-label="People" className="grid gap-3"><h1 className="text-[26px] font-semibold tracking-display text-ink">People</h1><PeopleFeed query={query} /></section>}
         {intent === 'events' && <EventsPage initialQuery={words} bare />}
         {intent === 'market' && <MarketView />}
         {intent === 'history' && <HistoryView query={query} />}
