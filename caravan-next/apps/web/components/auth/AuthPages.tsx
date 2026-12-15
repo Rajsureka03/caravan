@@ -132,7 +132,8 @@ function Providers({ onDone, onError, mode, row = false }: { onDone: () => void;
     <div className={`grid gap-2.5 ${row ? 'sm:grid-cols-2' : ''}`}>
       {google === 'elsewhere' || google === 'blocked'
         ? <a href={`${MAIN_APP}/#${mode === 'up' ? 'start' : 'login'}`} className="btn-secondary h-12 w-full text-[15px]"><GoogleMark />Continue with Google<span className="sr-only"> in the Caravan app</span></a>
-        : <div ref={box} className="flex h-12 w-full items-center justify-center [color-scheme:normal]" aria-busy={google === 'loading'} />}
+        /* color-scheme must match Google's frame (light): a mismatch makes Chrome paint an opaque white box behind the button (Dec 15, 2026) */
+        : <div ref={box} className="flex h-12 w-full items-center justify-center [color-scheme:light]" aria-busy={google === 'loading'} />}
       <a href={providerUrl('facebook', here())} className="btn-secondary h-12 w-full text-[15px]"><FacebookMark />Continue with Facebook</a>
     </div>
   );
