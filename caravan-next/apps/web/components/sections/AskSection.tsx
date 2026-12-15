@@ -14,19 +14,21 @@ import { HASH_MODULE, ModuleBlock, moduleByKind, moduleFor, type ModuleKind } fr
 function subscribeSm(cb: () => void) { const m = matchMedia('(min-width: 640px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); }
 const useSm = () => useSyncExternalStore(subscribeSm, () => matchMedia('(min-width: 640px)').matches, () => true);
 import { GuideCard, HousingCard, VisaCard } from '@/components/chat/GenCards';
-import { IntentResults } from '@/components/chat/IntentResults';
-import { classify, type Intent } from '@/lib/intent';
-import { classifyRemote, hasRemoteIntent } from '@/lib/intent-llm';
+import { UniversalResults } from '@/components/search/UniversalResults';
+import { useShell } from '@/components/shell/Shell';
 import { queryWords } from '@/lib/match';
 import { matchGuide } from '@/lib/samples/guides';
+import { SearchError, universalSearch, type SearchResponse } from '@/lib/search';
 
 type Turn =
   | { id: number; kind: 'user'; text: string }
   | { id: number; kind: 'ai'; reply: AgentReply; shown: number }
   /** A Caravan screen (places, events, market …) answered inside the chat. `seed`: opened from an old link, so it reads that link's filters. */
   | { id: number; kind: 'mod'; mod: ModuleKind; seed: boolean }
-  /** A classified search: the intent engine's payload, rendered as the matching category cards. */
-  | { id: number; kind: 'intent'; intent: Intent };
+  /** Universal search (Dec 14, 2026): people, events, immigration and general answers from /api/search. */
+  | { id: number; kind: 'search'; res: SearchResponse }
+  /** A one-line status from Caravan (search unavailable, filters cleared). */
+  | { id: number; kind: 'note'; text: string };
 
 type Rec = { start: () => void; stop: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; lang: string; interimResults: boolean };
 const speechCtor = (): (new () => Rec) | null => {
@@ -49,6 +51,9 @@ export function AskSection() {
   const sm = useSm();
   const [voice, setVoice] = useState(false);
   const n = useRef(0), timers = useRef<number[]>([]), rec = useRef<Rec | null>(null), box = useRef<HTMLTextAreaElement>(null);
+  /** The last search's criteria (sent back so follow-ups keep their filters) and the last few questions. */
+  const last = useRef<SearchResponse | null>(null), asked = useRef<string[]>([]);
+  const shell = useShell();
 
   const lastAi = [...turns].reverse().find((t): t is Extract<Turn, { kind: 'ai' }> => t.kind === 'ai');
 
@@ -86,32 +91,27 @@ export function AskSection() {
     if (bad) { setWarn(bad); return; }
     setWarn(null); setDraft('');
     setTurns(t => [...t, { id: ++n.current, kind: 'user', text: q }]);
-    // Routing (Dec 14, 2026 intent engine):
-    // 1. Visa questions, and housing questions that aren't a marketplace search, go to the local guide agents.
-    // 2. A bare screen name ("Marketplace", "people and groups", "places near campus") opens that whole screen.
-    // 3. Peer-guide questions ("how do I open a bank account") go to the guide agent.
-    // 4. Everything else, community questions included, is classified into events / feed / marketplace / people / groups
-    //    and answered with those cards; a query with no clear category gets blended results.
-    const agent = route(q), local = classify(q), mod = moduleFor(q);
-    const market = local.primary_category === 'marketplace' && (local.extracted_entities.price_max !== undefined || !!local.extracted_entities.item || /\b(buy|sell|sublet|sublease|for rent|listing)/i.test(q));
-    if (agent === 'visa' || (agent === 'housing' && !market)) { run(q); return; }
-    if (mod && (['places', 'checklist'].includes(mod) || (queryWords(q).length <= 2 && !Object.keys(local.extracted_entities).length))) { openModule(mod, false); return; }
-    if (agent === 'guide' || (matchGuide(q) && local.confidence < 0.5)) { run(q); return; }
+    // Routing (Dec 14, 2026 universal search): a bare screen name ("places near campus", "checklist", "events") or any
+    // marketplace question opens that screen; everything else goes to universal search, which can answer several categories at once.
+    const mod = moduleFor(q);
+    if (mod && (['places', 'checklist', 'market'].includes(mod) || queryWords(q).length <= 2)) { openModule(mod, false); return; }
     search(q);
   };
 
-  /** A classified search: on-device at once, or the LLM route when NEXT_PUBLIC_INTENT_URL is set (falls back on-device). */
+  /** Universal search. The previous criteria ride along so "only free ones" keeps the last search's filters. */
   const search = useCallback((q: string) => {
     setOrb('thinking');
-    const show = (intent: Intent, wait: number) => timers.current.push(window.setTimeout(() => { setTurns(t => [...t, { id: ++n.current, kind: 'intent', intent }]); setOrb('idle'); }, reduce ? 0 : wait));
-    if (!hasRemoteIntent) { show(classify(q), 450); return; }
-    const started = Date.now();
-    void classifyRemote(q).then(intent => show(intent, Math.max(0, 450 - (Date.now() - started))));
-  }, [reduce]);
+    const push = (t: Turn) => { setTurns(x => [...x, t]); setOrb('idle'); };
+    universalSearch(q, last.current, asked.current).then(res => {
+      last.current = res; asked.current = [...asked.current, q].slice(-3);
+      push({ id: ++n.current, kind: 'search', res });
+      // Web answers off and the question matches one of Caravan's own guides: show that guide too.
+      if (res.categories.length === 1 && res.general?.status === 'off' && (matchGuide(q) || route(q))) run(q);
+    }).catch(e => push({ id: ++n.current, kind: 'note', text: e instanceof SearchError && e.status === 429 ? 'That’s a lot of searches at once. Wait a minute and try again.' : 'Search isn’t reachable right now. Try again in a moment.' }));
+  }, [run]);
 
-  /** Follow-up search from an answer: shows as the member's own question, then runs. */
-  const followUp = (q: string) => { if (orb === 'thinking' || orb === 'streaming') return; setTurns(t => [...t, { id: ++n.current, kind: 'user', text: q }]); search(q); };
-  const openFromResults = (m: ModuleKind) => { setTurns(t => [...t, { id: ++n.current, kind: 'user', text: moduleByKind(m).label }]); openModule(m, false); };
+  const clearFilters = () => { last.current = null; setTurns(t => [...t, { id: ++n.current, kind: 'note', text: 'Filters cleared. Your next search starts fresh.' }]); };
+
 
   /** A screen as an answer: a short thinking beat, then the block (straight away with Reduce motion). */
   const openModule = useCallback((mod: ModuleKind, seed: boolean) => {
@@ -155,8 +155,8 @@ export function AskSection() {
           {/* ---- Dynamic results ----
               Every question appends turns here. A question about a screen (events, places, people & groups, marketplace,
               feed, checklist: see moduleFor in ChatModules) answers with that screen's actionable cards via <ModuleBlock>;
-              visa, housing and guide questions answer through the local agents (<AiTurn>); everything else is a search
-              (<IntentResults>) over the Caravan API (api.feed / api.events / api.matches). */}
+              everything else is universal search (<UniversalResults>, POST /api/search): people, events, immigration
+              (official sources only) and general answers. */}
           {!fresh && (
           <section aria-label="Conversation" className="grid flex-1 content-start gap-5">
             <ol className="grid gap-5" aria-live="polite">
@@ -173,7 +173,8 @@ export function AskSection() {
                       <ModuleBlock kind={t.mod} uid={`t${t.id}`} seed={t.seed} />
                     </div>
                   )}
-                  {t.kind === 'intent' && <IntentResults intent={t.intent} uid={`t${t.id}`} onOpen={openFromResults} onAsk={followUp} />}
+                  {t.kind === 'search' && <UniversalResults r={t.res} uid={`t${t.id}`} onClear={clearFilters} onSignIn={shell.openSignIn} />}
+                  {t.kind === 'note' && <p className="text-[15px] text-ink-soft">{t.text}</p>}
                 </motion.li>
               ))}
             </ol>
@@ -194,7 +195,7 @@ export function AskSection() {
             <div className="glass-input flex min-w-0 items-end gap-1.5 rounded-[28px] p-1.5">
               <label htmlFor="cv-q" className="sr-only">Ask Caravan</label>
               <textarea id="cv-q" ref={box} value={draft} rows={1} maxLength={400}
-                placeholder={sm ? 'Search events, people, groups, marketplace, or ask anything…' : 'Search or ask anything…'}
+                placeholder={sm ? 'Find people, events, communities, or get answers...' : 'Find people, events, or answers...'}
                 onChange={e => { setDraft(e.target.value); if (warn) setWarn(null); }}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(draft); } }}
                 className="max-h-36 min-h-11 flex-1 resize-none rounded-3xl bg-transparent px-4 py-2.5 text-base text-ink placeholder:text-zinc-500 focus:outline-none [field-sizing:content]" />

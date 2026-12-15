@@ -68,29 +68,11 @@ export const PLACES: Place[] = [
   { id: 's-central', name: 'Central Library (Atlanta-Fulton)', kind: 'study', sample: false, lat: 33.7575, lon: -84.3883, area: 'Downtown',
     blurb: 'The city’s main public library. Free to visit; ask at the desk what you need for a library card.',
     transit: 'Near Peachtree Center and Five Points', tags: ['quiet', 'near_transit', 'budget'] },
-  { id: 's-sample-cafe', name: 'Sample: late-night study café', kind: 'study', sample: true, lat: 33.7795, lon: -84.3895, area: 'Midtown',
-    blurb: 'Example of a café students use for evening study: long tables, outlets, open past midnight.',
-    transit: 'Near Midtown station', tags: ['late', 'near_transit'] },
 
   { id: 'f-ponce', name: 'Ponce City Market', kind: 'food', sample: false, lat: 33.7726, lon: -84.3655, area: 'Old Fourth Ward',
     blurb: 'A large food hall in a historic building, on the BeltLine Eastside Trail. Many cuisines under one roof.',
     transit: 'Bus, bike or the BeltLine on foot', tags: ['vegetarian', 'late'] },
-  { id: 'f-sample-grocery', name: 'Sample: international grocery', kind: 'food', sample: true, lat: 33.8600, lon: -84.3000, area: 'Buford Highway',
-    blurb: 'Example of a large international supermarket: spices, rice in bulk, produce and snacks from home.',
-    transit: 'Easiest by car or bus', tags: ['groceries', 'budget', 'halal'] },
-  { id: 'f-sample-thali', name: 'Sample: vegetarian thali spot', kind: 'food', sample: true, lat: 33.7790, lon: -84.4060, area: 'Home Park',
-    blurb: 'Example of a small family-run restaurant with a filling lunch plate under $15.',
-    transit: 'Walk from Georgia Tech', tags: ['vegetarian', 'budget'] },
-  { id: 'f-sample-halal', name: 'Sample: halal cart', kind: 'food', sample: true, lat: 33.7560, lon: -84.3860, area: 'Downtown',
-    blurb: 'Example of a lunch cart near Georgia State: rice plates, quick and cheap.',
-    transit: 'Near Five Points', tags: ['halal', 'budget', 'near_transit'] },
 
-  { id: 'e-sample-phone', name: 'Sample: phone store', kind: 'essentials', sample: true, lat: 33.7770, lon: -84.3890, area: 'Midtown',
-    blurb: 'Example of a carrier store where you can buy a prepaid SIM. Prepaid plans usually don’t need a US credit history.',
-    transit: 'Near North Avenue station', tags: ['near_transit'] },
-  { id: 'e-sample-pharmacy', name: 'Sample: 24-hour pharmacy', kind: 'essentials', sample: true, lat: 33.7840, lon: -84.3830, area: 'Midtown',
-    blurb: 'Example of a pharmacy open all night for medicine, toiletries and basic groceries.',
-    transit: 'Near Midtown station', tags: ['late', 'near_transit'] },
 ];
 
 /** Simplified MARTA lines between the stations above, drawn straight. Not route-accurate. */

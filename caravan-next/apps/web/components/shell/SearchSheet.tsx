@@ -1,9 +1,8 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { CalendarDays, MapPin, Newspaper, Search, type LucideIcon } from 'lucide-react';
-import type { CaravanEvent, FeedItem } from '@caravan/shared';
-import { api } from '@/lib/api';
+import { CalendarDays, MapPin, Search, type LucideIcon } from 'lucide-react';
+import { listEvents, type EventHit } from '@/lib/search';
 import { PLACES, PLACE_KIND_ONE } from '@/lib/samples/places';
 import { GlassSheet } from '@/components/glass/GlassSheet';
 
@@ -22,16 +21,16 @@ function search(list: Hit[], q: string) {
   }).filter((x): x is { h: Hit; s: number } => !!x).sort((a, b) => b.s - a.s).slice(0, 5).map(x => x.h);
 }
 
-/** Global search across Discover, the feed and events. Feed and events load once when search first opens. */
+/** Quick search across places and upcoming events (Caravan's event sources). Events load once when search first opens. */
 export function SearchSheet({ open, initial, onClose }: { open: boolean; initial?: string; onClose: () => void }) {
-  const [q, setQ] = useState(''), [remote, setRemote] = useState<{ feed: FeedItem[]; events: CaravanEvent[] } | null>(null);
+  const [q, setQ] = useState(''), [remote, setRemote] = useState<{ events: EventHit[] } | null>(null);
   const [err, setErr] = useState(false);
   useEffect(() => { if (open) setQ(initial ?? ''); }, [open, initial]);
   useEffect(() => {
     if (!open || remote) return;
     let live = true; setErr(false);
-    Promise.all([api.feed(''), api.events('')])
-      .then(([f, e]) => { if (live) setRemote({ feed: f.items.map(r => r.item), events: e.items.map(r => r.item) }); })
+    listEvents('')
+      .then(e => { if (live) setRemote({ events: e.exact }); })
       .catch(() => { if (live) setErr(true); });
     return () => { live = false; };
   }, [open, remote]);
@@ -39,12 +38,10 @@ export function SearchSheet({ open, initial, onClose }: { open: boolean; initial
   const groups = useMemo<Group[]>(() => {
     if (q.trim().length < 2) return [];
     const places: Hit[] = PLACES.map(p => ({ key: p.id, title: p.name, meta: `${PLACE_KIND_ONE[p.kind]} · ${p.area}`, href: `/chat/?place=${p.id}#discover`, text: `${p.blurb} ${p.transit} ${p.tags.join(' ')}` }));
-    const feed: Hit[] = (remote?.feed ?? []).map(f => ({ key: f.id, title: f.title, meta: f.authorName ?? f.sourceName ?? 'Caravan', href: `/chat/?f_item=${f.id}#feed`, text: `${f.body ?? ''} ${f.topics.join(' ')}` }));
-    const events: Hit[] = (remote?.events ?? []).map(e => ({ key: e.id, title: e.title, meta: new Date(e.startsAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + (e.venueName ? ` · ${e.venueName}` : ''), href: `/chat/?e_item=${e.id}#events`, text: `${e.description ?? ''} ${e.topics.join(' ')}` }));
+    const events: Hit[] = (remote?.events ?? []).map(e => ({ key: e.id, title: e.title, meta: new Date(e.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + (e.venue !== 'Not specified' ? ` · ${e.venue}` : ''), href: `/chat/?e_q=${encodeURIComponent(e.title)}#events`, text: `${e.summary ?? ''} ${e.host} ${e.tags.join(' ')}` }));
     return ([
       { id: 'places', label: 'Places', icon: MapPin, hits: search(places, q) },
       { id: 'events', label: 'Events', icon: CalendarDays, hits: search(events, q) },
-      { id: 'feed', label: 'Feed', icon: Newspaper, hits: search(feed, q) },
     ] satisfies Group[]).filter(g => g.hits.length);
   }, [q, remote]);
   const total = groups.reduce((n, g) => n + g.hits.length, 0);
@@ -52,16 +49,16 @@ export function SearchSheet({ open, initial, onClose }: { open: boolean; initial
   return (
     <GlassSheet open={open} onClose={onClose} title="Search Caravan" initialFocus="#search-q">
       <div role="search" className="sticky top-0 z-10 -mx-5 bg-zinc-950/70 px-5 pb-3 pt-1 backdrop-blur-xl">
-        <label htmlFor="search-q" className="sr-only">Search places, events and posts</label>
+        <label htmlFor="search-q" className="sr-only">Search places and events</label>
         <div className="relative">
           <Search size={18} aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-faint" />
-          <input id="search-q" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Places, events, posts" autoComplete="off" enterKeyHint="search" maxLength={120}
+          <input id="search-q" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Places and events" autoComplete="off" enterKeyHint="search" maxLength={120}
             className="field h-12 w-full rounded-full pl-11 pr-4 text-base md:text-[15px]" />
         </div>
       </div>
       <div aria-live="polite" className="grid gap-5">
-        {q.trim().length < 2 ? <p className="text-[15px] text-ink-soft">Try “halal”, “MARTA” or “housing”.</p>
-          : !total ? <p className="text-[15px] text-ink-soft">Nothing matches “{q.trim()}”. Try a shorter word{err ? ', or check your connection: posts and events didn’t load' : ''}.</p>
+        {q.trim().length < 2 ? <p className="text-[15px] text-ink-soft">Try “MARTA”, “library” or “career fair”.</p>
+          : !total ? <p className="text-[15px] text-ink-soft">Nothing matches “{q.trim()}”. Try a shorter word{err ? ', or check your connection: events didn’t load' : ''}.</p>
           : <p className="sr-only">{total} results</p>}
         {groups.map(g => (
           <section key={g.id} aria-labelledby={`sg-${g.id}`}>

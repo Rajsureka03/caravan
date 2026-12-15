@@ -1,0 +1,240 @@
+'use client';
+import { BadgeCheck, ExternalLink, Globe2, Landmark, ShieldCheck } from 'lucide-react';
+import type { EventHit, GeneralAnswer, ImmigrationAnswer, PeopleResult, PersonHit, PublicProfile, SearchResponse, Source } from '@/lib/search';
+
+/**
+ * Universal search results (Dec 14, 2026). One block per category the query asked for, in the order the search returned
+ * them. Exact matches come first; related ones sit under their own "Related" heading with the reason on each card.
+ * Every detail shown comes from the source; anything missing reads "Not specified".
+ */
+
+const MAIN_APP = 'https://caravan.rajsureka03.workers.dev';
+const NS = 'Not specified';
+const H = 'text-[17px] font-semibold tracking-tight text-ink';
+const SUB = 'text-[14px] font-semibold text-ink-soft';
+const LINK = 'inline-flex min-h-11 items-center gap-1 font-medium text-ink underline decoration-white/30 underline-offset-4 hover:decoration-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand';
+
+export function UniversalResults({ r, uid, onClear, onSignIn }: { r: SearchResponse; uid: string; onClear: () => void; onSignIn: () => void }) {
+  return (
+    <div className="grid min-w-0 gap-6" data-categories={r.categories.join(' ')}>
+      {r.filters.length > 0 && (
+        <p className="flex flex-wrap items-center gap-x-2 text-[13px] text-ink-faint">
+          <span>Filters: {r.filters.join(' · ')}{r.followUp ? ' (kept from your last search)' : ''}</span>
+          <button type="button" onClick={onClear} className="min-h-11 font-medium text-ink-soft underline decoration-white/30 underline-offset-4 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear filters</button>
+        </p>
+      )}
+      {r.categories.map(c => (
+        <section key={c} aria-labelledby={`${uid}-${c}`} className="grid min-w-0 gap-3">
+          {c === 'people' && r.people && <People p={r.people} id={`${uid}-${c}`} onSignIn={onSignIn} />}
+          {c === 'events' && r.events && <Events e={r.events} id={`${uid}-${c}`} />}
+          {c === 'immigration' && r.immigration && <Immigration a={r.immigration} id={`${uid}-${c}`} />}
+          {c === 'general' && r.general && <General a={r.general} id={`${uid}-${c}`} />}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ people */
+
+export function People({ p, id, onSignIn }: { p: PeopleResult; id: string; onSignIn: () => void }) {
+  return (
+    <>
+      <h3 id={id} className={H}>People</h3>
+      {!p.signedIn ? (
+        <div className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-xl2 px-4 py-3">
+          <p className="text-[15px] text-ink-soft">Sign in to search Caravan members.</p>
+          <button type="button" className="btn-tonal" onClick={onSignIn}>Sign in</button>
+        </div>
+      ) : p.exact.length ? (
+        <ul className="grid gap-3 sm:grid-cols-2" aria-label="Caravan members">{p.exact.map(m => <li key={m.id} className="min-w-0"><PersonCard m={m} /></li>)}</ul>
+      ) : <p className="text-[15px] text-ink-soft">No members match all of this yet.</p>}
+      {p.related.length > 0 && <>
+        <h4 className={SUB}>Related</h4>
+        <ul className="grid gap-3 sm:grid-cols-2" aria-label="Related members">{p.related.map(m => <li key={m.id} className="min-w-0"><PersonCard m={m} /></li>)}</ul>
+      </>}
+      {p.publicProfiles.length > 0 && <>
+        <h4 className={SUB}>Public profiles, not on Caravan</h4>
+        <ul className="grid gap-3 sm:grid-cols-2" aria-label="Public profiles">{p.publicProfiles.map(x => <li key={x.url} className="min-w-0"><PublicCard x={x} /></li>)}</ul>
+      </>}
+    </>
+  );
+}
+
+const CONNECT_LABEL: Record<PersonHit['connection'], string> = { connected: 'Message in Caravan', incoming: 'Answer their request', pending: 'Request sent', none: 'Connect in Caravan' };
+
+function PersonCard({ m }: { m: PersonHit }) {
+  const line = [m.school, m.major, m.gradYear ? `’${m.gradYear.slice(-2)}` : null].filter(Boolean).join(' · ');
+  return (
+    <article className="glass-card grid h-full gap-2 rounded-xl2 p-4">
+      <div className="flex min-w-0 items-start gap-3">
+        {m.avatarUrl
+          ? <img src={m.avatarUrl} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
+          : <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 text-[15px] font-semibold text-ink">{m.name.slice(0, 1)}</span>}
+        <div className="min-w-0">
+          <p className="flex items-center gap-1 font-semibold text-ink">
+            <span className="truncate">{m.name}</span>
+            {m.verified && <BadgeCheck size={16} className="shrink-0 text-ink-soft" aria-label="School email verified" />}
+          </p>
+          <p className="text-[13px] text-ink-faint">Caravan member</p>
+        </div>
+      </div>
+      {line && <p className="text-[14px] text-ink-soft">{line}</p>}
+      {m.matched.length > 0 && <p className="text-[13px] text-ink-soft">Matched: {m.matched.join(' · ')}</p>}
+      {m.askMeAbout.length > 0 && <p className="text-[13px] text-ink-faint">Ask me about: {m.askMeAbout.join(', ')}</p>}
+      {m.why && <p className="text-[13px] text-ink-faint">{m.why}</p>}
+      <div className="mt-auto pt-1">
+        {m.connection === 'pending'
+          ? <span className="inline-flex min-h-11 items-center text-[14px] text-ink-faint">Request sent</span>
+          : <a href={`${MAIN_APP}/#connect`} target="_blank" rel="noopener" className="btn-tonal">{CONNECT_LABEL[m.connection]}</a>}
+      </div>
+    </article>
+  );
+}
+
+function PublicCard({ x }: { x: PublicProfile }) {
+  return (
+    <article className="glass-card grid h-full gap-1 rounded-xl2 p-4">
+      <p className="font-semibold text-ink">{x.name}</p>
+      <p className="text-[13px] text-ink-faint">Public profile · not a Caravan member</p>
+      <p className="text-[14px] text-ink-soft">{[x.title, x.department].filter(Boolean).join(' · ') || NS}</p>
+      <p className="text-[14px] text-ink-soft">{x.organization}</p>
+      <a href={x.url} target="_blank" rel="noopener noreferrer" className={`${LINK} text-[14px]`}>View on {x.sourceHost}<ExternalLink size={14} aria-hidden /></a>
+    </article>
+  );
+}
+
+/* ------------------------------------------------------------------ events */
+
+const fmtDay = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const fmtTime = (iso: string) => new Date(iso).toLocaleString(undefined, { hour: 'numeric', minute: '2-digit' });
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+const sameDay = (a: string, b: string) => new Date(a).toDateString() === new Date(b).toDateString();
+
+function Events({ e, id }: { e: NonNullable<SearchResponse['events']>; id: string }) {
+  return (
+    <>
+      <header className="grid gap-0.5">
+        <h3 id={id} className={H}>Events</h3>
+        <p className="text-[13px] text-ink-faint">{e.place ? `${e.place} · ` : ''}From Caravan’s event sources, collected {fmtDate(e.checkedAt)}</p>
+      </header>
+      {e.exact.length
+        ? <ul className="grid gap-3" aria-label="Events">{e.exact.map(x => <li key={x.id}><EventHitCard e={x} /></li>)}</ul>
+        : <p className="text-[15px] text-ink-soft">No events match all your filters.</p>}
+      {e.web.length > 0 && <>
+        <h4 className={SUB}>From the web</h4>
+        <ul className="grid gap-3" aria-label="Events from the web">{e.web.map(x => <li key={x.id}><EventHitCard e={x} /></li>)}</ul>
+      </>}
+      {e.related.length > 0 && <>
+        <h4 className={SUB}>Related</h4>
+        <ul className="grid gap-3" aria-label="Related events">{e.related.map(x => <li key={x.id}><EventHitCard e={x} /></li>)}</ul>
+      </>}
+    </>
+  );
+}
+
+function Field({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="grid grid-cols-[5.5rem_1fr] gap-2 text-[14px]">
+      <dt className="text-ink-faint">{k}</dt>
+      <dd className={v === NS ? 'text-ink-faint' : 'text-ink-soft'}>{v}</dd>
+    </div>
+  );
+}
+
+export function EventHitCard({ e }: { e: EventHit }) {
+  const when = e.end === NS ? `${fmtDay(e.start)} · end time not specified` : `${fmtDay(e.start)} – ${sameDay(e.start, e.end) ? fmtTime(e.end) : fmtDay(e.end)}`;
+  const web = e.id.startsWith('web:');
+  return (
+    <article className="glass-card grid gap-2 rounded-xl2 p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h4 className="min-w-0 text-[16px] font-semibold text-ink">{e.title}</h4>
+        {e.cancelled && <span className="text-[13px] font-semibold text-ink">Cancelled</span>}
+      </div>
+      {e.why && <p className="text-[13px] text-ink-faint">{e.why}</p>}
+      <dl className="grid gap-1">
+        <Field k="When" v={when} />
+        <Field k="Where" v={e.venue} />
+        <Field k="Cost" v={e.cost} />
+        <Field k="Format" v={e.online} />
+        <Field k="Host" v={e.host} />
+      </dl>
+      {e.summary && <p className="line-clamp-2 text-[14px] text-ink-soft">{e.summary}</p>}
+      <p className="flex flex-wrap items-center gap-x-3 text-[13px] text-ink-faint">
+        <span>{web ? `Found on the web, checked ${fmtDate(e.checkedAt)}` : `Source: ${e.sources.map(s => s.name).join(', ')}`}</span>
+        {e.url && <a href={e.url} target="_blank" rel="noopener noreferrer" className={`${LINK} text-[14px]`}>Event page<ExternalLink size={14} aria-hidden /></a>}
+      </p>
+    </article>
+  );
+}
+
+/* ------------------------------------------------------------------ immigration */
+
+const STARTS: Source[] = [
+  { url: 'https://studyinthestates.dhs.gov/', title: 'Study in the States (DHS)', host: 'studyinthestates.dhs.gov', official: true },
+  { url: 'https://www.uscis.gov/', title: 'U.S. Citizenship and Immigration Services', host: 'www.uscis.gov', official: true },
+];
+
+function Sources({ list }: { list: Source[] }) {
+  return (
+    <ul className="grid gap-1">
+      {list.map(s => (
+        <li key={s.url}>
+          <a href={s.url} target="_blank" rel="noopener noreferrer" className={`${LINK} text-[14px]`}>
+            {s.official ? <Landmark size={14} aria-hidden /> : <Globe2 size={14} aria-hidden />}
+            <span className="min-w-0 break-words">{s.title}</span>
+          </a>
+          <span className="block text-[12px] text-ink-faint">{s.host}{s.official ? ' · official' : ''}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Part({ t, children }: { t: string; children: React.ReactNode }) {
+  return <div className="grid gap-1"><h4 className={SUB}>{t}</h4>{children}</div>;
+}
+const List = ({ items }: { items: string[] }) => items.length
+  ? <ul className="grid list-disc gap-1 pl-5 text-[15px] text-ink-soft">{items.map((x, i) => <li key={i}>{x}</li>)}</ul>
+  : <p className="text-[15px] text-ink-faint">{NS}</p>;
+
+function Immigration({ a, id }: { a: ImmigrationAnswer; id: string }) {
+  const head = <h3 id={id} className={`${H} flex items-center gap-2`}><ShieldCheck size={18} aria-hidden />Immigration</h3>;
+  if (a.status !== 'answered') {
+    const msg = a.status === 'off'
+      ? 'Immigration answers aren’t switched on in this preview yet. These official sites are the right place to start, and your international student office (DSO) can answer for your case.'
+      : 'I couldn’t confirm this from official government or university pages, so I’m not giving an answer. Please ask your international student office (DSO).';
+    return <>{head}<div className="glass-card grid gap-3 rounded-xl2 p-4"><p className="text-[15px] text-ink-soft">{msg}</p><Sources list={STARTS} /></div></>;
+  }
+  return (
+    <>
+      {head}
+      <article className="glass-card grid gap-4 rounded-xl2 p-4">
+        <Part t="Question"><p className="text-[15px] text-ink">{a.question}</p></Part>
+        <Part t="Short answer"><p className="text-[15px] text-ink">{a.shortAnswer}</p></Part>
+        <Part t="Eligibility and requirements"><List items={a.eligibility} /></Part>
+        <Part t="Important considerations"><List items={a.considerations} /></Part>
+        <Part t="University-specific guidance"><List items={a.university} /></Part>
+        <Part t="Official sources"><Sources list={a.sources} /></Part>
+        <Part t="Last verified"><p className="text-[14px] text-ink-soft">{new Date(a.lastVerified).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}, from the official pages above. General information, not legal advice.</p></Part>
+      </article>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ general */
+
+function General({ a, id }: { a: GeneralAnswer; id: string }) {
+  return (
+    <>
+      <h3 id={id} className={H}>Answer</h3>
+      <article className="glass-card grid gap-3 rounded-xl2 p-4">
+        {a.status === 'answered' ? <>
+          <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink">{a.answer}</p>
+          {a.sources.length > 0 && <Part t="Sources"><Sources list={a.sources} /></Part>}
+          <p className="text-[12px] text-ink-faint">Checked {new Date(a.checkedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</p>
+        </> : <p className="text-[15px] text-ink-soft">{a.status === 'off' ? 'Web answers aren’t switched on in this preview yet. Try searching for people or events.' : 'I couldn’t find a reliable answer to that.'}</p>}
+      </article>
+    </>
+  );
+}

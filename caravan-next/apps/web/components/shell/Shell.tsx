@@ -3,9 +3,10 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { AskDrawer } from './AskDrawer';
 import { SearchSheet } from './SearchSheet';
 import { SavedSheet } from './SavedSheet';
+import { SignInSheet } from './SignInSheet';
 
-type Panel = null | { kind: 'ask' | 'search'; q?: string } | { kind: 'saved' };
-interface ShellApi { panel: Panel; openAsk: (q?: string) => void; openSearch: (q?: string) => void; openSaved: () => void; close: () => void }
+type Panel = null | { kind: 'ask' | 'search'; q?: string } | { kind: 'saved' } | { kind: 'signin' };
+interface ShellApi { panel: Panel; openAsk: (q?: string) => void; openSearch: (q?: string) => void; openSaved: () => void; openSignIn: () => void; close: () => void }
 const Ctx = createContext<ShellApi | null>(null);
 
 export function useShell() {
@@ -14,7 +15,7 @@ export function useShell() {
   return c;
 }
 
-/** One floating layer at a time: the Ask drawer, global search or Saved. Opening one closes the others. */
+/** One floating layer at a time: the Ask drawer, global search, Saved or Sign in. Opening one closes the others. */
 export function ShellProvider({ children }: { children: ReactNode }) {
   const [panel, setPanel] = useState<Panel>(null);
   const close = useCallback(() => setPanel(null), []);
@@ -23,6 +24,7 @@ export function ShellProvider({ children }: { children: ReactNode }) {
     openAsk: q => setPanel({ kind: 'ask', q }),
     openSearch: q => setPanel({ kind: 'search', q }),
     openSaved: () => setPanel({ kind: 'saved' }),
+    openSignIn: () => setPanel({ kind: 'signin' }),
   }), [panel, close]);
   return (
     <Ctx.Provider value={api}>
@@ -30,6 +32,7 @@ export function ShellProvider({ children }: { children: ReactNode }) {
       <AskDrawer open={panel?.kind === 'ask'} initial={panel?.kind === 'ask' ? panel.q : undefined} onClose={close} />
       <SearchSheet open={panel?.kind === 'search'} initial={panel?.kind === 'search' ? panel.q : undefined} onClose={close} />
       <SavedSheet open={panel?.kind === 'saved'} onClose={close} />
+      <SignInSheet open={panel?.kind === 'signin'} onClose={close} />
     </Ctx.Provider>
   );
 }

@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { emptyFacets, parseFacets, serializeFacets, type Facets } from '@caravan/shared';
-import { api, type Catalog } from './api';
 
 /** Facets live in the URL: shareable, back-button friendly, and the exact same parser the Worker uses. */
 /**
@@ -39,19 +38,4 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]) {
   }, deps);
   useEffect(run, [run]);
   return { ...state, reload: run };
-}
-
-let catalogP: Promise<Catalog> | null = null;
-export function useCatalog() {
-  return useAsync(() => (catalogP ??= api.catalog().catch(e => { catalogP = null; throw e; })), []);
-}
-
-export function labelMaps(c?: Catalog) {
-  return {
-    topic: (id: string) => c?.topics.find(t => t.id === id)?.label ?? id,
-    lens: (id: string) => c?.lenses.find(l => l.id === id)?.label ?? id,
-    interest: (id: string) => c?.interests.find(i => i.id === id)?.label ?? id,
-    metro: (id: string) => c?.metros.find(m => m.id === id)?.name ?? id,
-    campus: (id: string) => c?.campuses.find(m => m.id === id)?.name ?? id,
-  };
 }

@@ -8,11 +8,9 @@ import { apple, tap, Stagger, StaggerItem } from '@/components/motion/primitives
 import { useToast } from '@/components/shell/Toast';
 import { DSO_NOTE, type Guide } from '@/lib/samples/guides';
 import { NEIGHBORHOODS, OPT_STEPS, VISA_RESOURCES } from '@/lib/samples/hubs';
-import { isPreview } from '@/lib/api';
 
 /** "Sample" tag on the item itself. In the static preview, where every item is a sample, the one "Sample data" badge in
     the preview bar covers them all instead (Dec 14, 2026 declutter brief). */
-export const SampleTag = () => isPreview ? null : <span className="rounded-full glass-chip px-2 py-0.5 text-[11px] font-semibold text-ink-soft">Sample</span>;
 
 /** Small glass pill for times, distances and counts. */
 function Pill({ icon, children, tone = 'plain' }: { icon?: ReactNode; children: ReactNode; tone?: 'plain' | 'brand' }) {
@@ -110,7 +108,7 @@ export function HousingCard() {
         {NEIGHBORHOODS.map(n => (
           <StaggerItem key={n.id} className="h-full">
             <SpatialGlassCard className="grid h-full content-start gap-2 p-4 [--sg-pad:1rem]">
-              <div className="flex items-start justify-between gap-2"><h4 className="text-[16px] font-semibold text-ink">{n.name}</h4><SampleTag /></div>
+              <div className="flex items-start justify-between gap-2"><h4 className="text-[16px] font-semibold text-ink">{n.name}</h4></div>
               <p className="text-[14px] text-ink-soft">{n.feel}</p>
               <div className="flex flex-wrap gap-1.5">
                 <Pill icon={<Footprints size={13} aria-hidden />}>{n.walk}</Pill>

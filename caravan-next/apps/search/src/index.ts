@@ -1,0 +1,212 @@
+/**
+ * caravan-search-preview (Dec 14, 2026): one universal search for Caravan.
+ *
+ *   POST /api/search  { q, context?, history?, schoolId?, tzOffset? }  (Authorization: Bearer <Supabase token> when signed in)
+ *     -> { query, criteria, followUp, filters, categories, people?, events?, immigration?, general? }
+ *   GET  /api/events?q=&free=1          pipeline events for the Events screen (same filters as search)
+ *   GET  /api/health                    which parts are switched on
+ *
+ * Everything else is the /next web app (static assets). Same-site only; size caps; 30 searches a minute per IP; answers that
+ * use Claude are limited to 40 a day per IP and cached for 24 hours per school and question.
+ */
+import { eduDomain, GOV_DOMAINS, immigrationDomains } from './allowlist';
+import { describe, isPublicRoleQuery, mergeFollowUp, parse, toSchool, type Category, type Criteria, type School, type SchoolRow } from './criteria';
+import { flatten, searchEvents, type EventsFile, type EventHit, type FlatEvent } from './events';
+import { loadDirectory, searchPeople, type PeopleResult } from './people';
+import { generalAnswer, immigrationAnswer, publicProfiles, webEvents, type GeneralAnswer, type ImmigrationAnswer } from './ai';
+
+export interface Env {
+  ASSETS: { fetch(req: Request | string): Promise<Response> };
+  SUPABASE_URL: string; SUPABASE_ANON: string;
+  ANTHROPIC_API_KEY?: string; SEARCH_MODEL?: string;
+  /** Other sites allowed to call the API from a browser (comma-separated origins), e.g. the main site serving /next. */
+  ALLOWED_ORIGINS?: string;
+}
+
+export interface SearchResponse {
+  query: string; criteria: Criteria; followUp: boolean; filters: string[]; categories: Category[];
+  people?: PeopleResult; events?: { exact: EventHit[]; related: EventHit[]; web: EventHit[]; total: number; checkedAt: string; place: string | null };
+  immigration?: ImmigrationAnswer; general?: GeneralAnswer;
+}
+
+const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra } });
+class HttpError extends Error { constructor(public status: number, public code: string) { super(code); } }
+
+/* ------------------------------------------------------------------ data (per isolate) */
+
+let data: Promise<{ events: FlatEvent[]; checkedAt: string; schools: SchoolRow[]; cityKeys: string[] }> | null = null;
+function loadData(env: Env) {
+  return (data ??= (async () => {
+    const get = async (p: string) => { const r = await env.ASSETS.fetch(new Request('https://assets.local' + p)); if (!r.ok) throw new Error('data_missing ' + p); return r.json(); };
+    const [ev, sc, rm] = await Promise.all([get('/_data/events.json') as Promise<EventsFile>, get('/_data/schools.json') as Promise<{ s: SchoolRow[] }>, get('/_data/events-removed.json').catch(() => []) as Promise<unknown>]);
+    const removed = new Set<string>(Array.isArray(rm) ? rm.map(String) : Array.isArray((rm as { ids?: unknown }).ids) ? (rm as { ids: unknown[] }).ids.map(String) : []);
+    return { events: flatten(ev, removed), checkedAt: ev.generated, schools: sc.s, cityKeys: Object.keys(ev.cities) };
+  })().catch(e => { data = null; throw e; }));
+}
+
+/* ------------------------------------------------------------------ limits and cache */
+
+const hits = new Map<string, number[]>();
+function perMinute(ip: string, max: number) {
+  const now = Date.now(), recent = (hits.get(ip) || []).filter(t => now - t < 60_000);
+  if (recent.length >= max) throw new HttpError(429, 'busy');
+  recent.push(now); hits.set(ip, recent);
+}
+async function sha(s: string) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const cache = () => (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
+/** Best-effort daily counter in the edge cache (per data centre). Returns false once the IP is over the limit. */
+async function aiAllowed(ip: string, max = 40): Promise<boolean> {
+  const c = cache(); if (!c) return true;
+  const key = `https://search-limit.local/${new Date().toISOString().slice(0, 10)}/${await sha('ai:' + ip)}`;
+  const r = await c.match(key), n = r ? Number(await r.text()) || 0 : 0;
+  if (n >= max) return false;
+  await c.put(key, new Response(String(n + 1), { headers: { 'cache-control': 'max-age=86400' } }));
+  return true;
+}
+async function cached<T>(key: string, make: () => Promise<T>, keep: (v: T) => boolean): Promise<T> {
+  const c = cache(); const url = `https://search-cache.local/v1/${await sha(key)}`;
+  if (c) { const r = await c.match(url); if (r) return r.json() as Promise<T>; }
+  const v = await make();
+  if (c && keep(v)) await c.put(url, new Response(JSON.stringify(v), { headers: { 'content-type': 'application/json', 'cache-control': 'max-age=86400' } }));
+  return v;
+}
+
+/* ------------------------------------------------------------------ request parsing */
+
+const allowed = (env: Env) => (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+/** Same site, or one of ALLOWED_ORIGINS (exact match). Anything else is refused before any work is done. */
+function sameSite(req: Request, env: Env) {
+  const o = req.headers.get('origin');
+  if (o && o !== new URL(req.url).origin && !allowed(env).includes(o)) throw new HttpError(403, 'cross_site');
+}
+function cors(req: Request, env: Env): Record<string, string> {
+  const o = req.headers.get('origin');
+  return o && allowed(env).includes(o)
+    ? { 'access-control-allow-origin': o, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'authorization, content-type', 'access-control-max-age': '86400', vary: 'Origin' }
+    : {};
+}
+const bearer = (req: Request) => { const a = req.headers.get('authorization') || ''; return /^Bearer [\w.-]{20,4096}$/.test(a) ? a.slice(7) : null; };
+
+/** Previous criteria sent back by the page. Only known keys with the right types survive; the school is re-looked-up here. */
+function cleanContext(raw: unknown, schools: SchoolRow[]): Criteria | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, any>, h = (r.hard && typeof r.hard === 'object' ? r.hard : {}) as Record<string, any>;
+  const cats = Array.isArray(r.categories) ? r.categories.filter((c: unknown) => ['people', 'events', 'immigration', 'general'].includes(String(c))) : [];
+  if (!cats.length) return null;
+  const s = (v: unknown, n = 80) => (typeof v === 'string' && v.length <= n ? v : undefined);
+  const iso = (v: unknown) => (typeof v === 'string' && Number.isFinite(Date.parse(v)) ? v : undefined);
+  const row = typeof h.school?.unitid === 'number' ? schools.find(x => x[0] === h.school.unitid) : undefined;
+  const hard: Criteria['hard'] = {
+    ...(h.free === true ? { free: true as const } : {}), ...(typeof h.online === 'boolean' ? { online: h.online } : {}),
+    ...(iso(h.from) && iso(h.to) ? { from: iso(h.from), to: iso(h.to), when: s(h.when, 30) } : {}),
+    ...(row ? { school: toSchool(row, eduDomain) } : {}), ...(s(h.city) ? { city: s(h.city) } : {}),
+    ...(s(h.country) ? { country: s(h.country) } : {}), ...(s(h.language) ? { language: s(h.language) } : {}), ...(s(h.major) ? { major: s(h.major) } : {}),
+  };
+  const terms = Array.isArray(r.terms) ? r.terms.filter((t: unknown) => typeof t === 'string' && t.length <= 40).slice(0, 8) : [];
+  return { text: s(r.text, 300) || '', categories: cats, terms, hard };
+}
+
+/* ------------------------------------------------------------------ search */
+
+export async function search(req: Request, env: Env, fetcher: typeof fetch = fetch): Promise<SearchResponse> {
+  const text = await req.text();
+  if (text.length > 8_000) throw new HttpError(413, 'too_large');
+  let body: Record<string, unknown>;
+  try { body = JSON.parse(text); } catch { throw new HttpError(400, 'bad_json'); }
+  const q = String(body.q || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  if (!q) throw new HttpError(400, 'empty');
+  const d = await loadData(env), now = new Date();
+  const tz = Number(body.tzOffset), tzOffset = Number.isFinite(tz) && Math.abs(tz) <= 840 ? tz : -300;
+  const parsed = parse(q, { now, tzOffset, schools: d.schools, cityKeys: d.cityKeys, eduDomain });
+  const { criteria, followUp } = mergeFollowUp(cleanContext(body.context, d.schools), parsed, q);
+  const history = (Array.isArray(body.history) ? body.history : []).map(String).filter(Boolean).slice(-3).map(s => s.slice(0, 300));
+
+  // The member's own school (from their profile) sets the official domain for answers and a default place for events.
+  const homeRow = typeof body.schoolId === 'number' ? d.schools.find(x => x[0] === body.schoolId) : undefined;
+  const home: School | null = homeRow ? toSchool(homeRow, eduDomain) : null;
+  const named = criteria.hard.school ?? home;
+  const schoolSite = named?.domain ? { name: named.short, domain: named.domain } : null;
+  const ip = req.headers.get('cf-connecting-ip') || 'local', token = bearer(req);
+  const out: SearchResponse = { query: q, criteria, followUp, filters: describe(criteria.hard), categories: criteria.categories };
+  let aiOk: boolean | null = null;
+  const ai = async () => (aiOk ??= !!env.ANTHROPIC_API_KEY && await aiAllowed(ip));
+
+  await Promise.all(criteria.categories.map(async cat => {
+    if (cat === 'events') {
+      // No place named: events near the member's school when we know it, otherwise everywhere Caravan collects.
+      const c2: Criteria = structuredClone(criteria);
+      let place: string | null = c2.hard.school?.short ?? c2.hard.city ?? null;
+      if (!c2.hard.school && !c2.hard.city && home) {
+        const key = d.cityKeys.find(k => k === `${home.city}, ${home.state}`);
+        if (key) { c2.hard.city = key; place = `${key} (near ${home.short})`; out.filters.push(`Near ${home.short}`); }
+      }
+      const res = searchEvents(d.events, c2, now, d.checkedAt);
+      let web: EventHit[] = [];
+      if (res.exact.length < 3 && c2.terms.length && await ai()) {
+        const where = c2.hard.school ? `${c2.hard.school.name}, ${c2.hard.school.city}` : c2.hard.city ?? null;
+        web = await cached(`webev|${where}|${c2.hard.from?.slice(0, 13)}|${c2.hard.to?.slice(0, 13)}|${c2.hard.free}|${c2.hard.online}|${c2.terms.join(' ')}`,
+          () => webEvents(env, c2, where, now).catch(() => []), v => v.length > 0);
+        web = web.filter(w => Date.parse(w.start) >= now.getTime() && !res.exact.some(e => e.url && e.url === w.url));
+      }
+      out.events = { ...res, web, place };
+    }
+    if (cat === 'people') {
+      const rows = await loadDirectory(env, token, fetcher).catch(() => null);
+      const found = rows ? searchPeople(rows, criteria) : { exact: [], related: [] };
+      let pub: PeopleResult['publicProfiles'] = [];
+      if (isPublicRoleQuery(q) && schoolSite && await ai())
+        pub = await cached(`pub|${schoolSite.domain}|${q.toLowerCase()}`, () => publicProfiles(env, q, schoolSite).catch(() => []), v => v.length > 0);
+      out.people = { signedIn: rows !== null, ...found, publicProfiles: pub };
+    }
+    if (cat === 'immigration') {
+      const domains = immigrationDomains(schoolSite?.domain ?? null);
+      if (!(await ai())) { out.immigration = { status: 'off', question: q, shortAnswer: '', eligibility: [], considerations: [], university: [], sources: [], lastVerified: new Date().toISOString(), school: schoolSite }; return; }
+      const make = () => immigrationAnswer(env, q, schoolSite, domains, history, fetcher);
+      out.immigration = history.length ? await make() : await cached(`imm|${schoolSite?.domain}|${q.toLowerCase()}`, make, v => v.status === 'answered');
+    }
+    if (cat === 'general') {
+      if (!(await ai())) { out.general = { status: 'off', answer: '', sources: [], checkedAt: new Date().toISOString() }; return; }
+      const official = [...GOV_DOMAINS, ...(schoolSite ? [schoolSite.domain] : [])];
+      const make = () => generalAnswer(env, q, schoolSite, official, history);
+      out.general = history.length ? await make() : await cached(`gen|${schoolSite?.domain}|${q.toLowerCase()}`, make, v => v.status === 'answered');
+    }
+  }));
+  return out;
+}
+
+async function eventsList(url: URL, env: Env) {
+  const d = await loadData(env), now = new Date();
+  const q = (url.searchParams.get('q') || '').slice(0, 200);
+  const schoolId = Number(url.searchParams.get('school'));
+  const c = parse(q || 'events', { now, tzOffset: Number(url.searchParams.get('tz')) || -300, schools: d.schools, cityKeys: d.cityKeys, eduDomain });
+  if (url.searchParams.get('free') === '1') c.hard.free = true;
+  const home = Number.isFinite(schoolId) ? d.schools.find(x => x[0] === schoolId) : undefined;
+  if (!c.hard.school && !c.hard.city && home) { const k = d.cityKeys.find(k => k === `${home[3]}, ${home[4]}`); if (k) c.hard.city = k; }
+  const res = searchEvents(d.events, c, now, d.checkedAt, { exact: 30, related: 0 });
+  return { ...res, filters: describe(c.hard) };
+}
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const url = new URL(req.url);
+    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    const h = cors(req, env);
+    if (req.method === 'OPTIONS') return new Response(null, { status: Object.keys(h).length ? 204 : 403, headers: h });
+    try {
+      if (url.pathname === '/api/health' && req.method === 'GET')
+        return json({ ok: true, ai: !!env.ANTHROPIC_API_KEY, people: !!env.SUPABASE_URL }, 200, h);
+      perMinute(req.headers.get('cf-connecting-ip') || 'local', 30);
+      if (url.pathname === '/api/search' && req.method === 'POST') { sameSite(req, env); return json(await search(req, env), 200, h); }
+      if (url.pathname === '/api/events' && req.method === 'GET') { sameSite(req, env); return json(await eventsList(url, env), 200, h); }
+      return json({ error: 'not_found' }, 404, h);
+    } catch (e) {
+      if (e instanceof HttpError) return json({ error: e.code }, e.status, h);
+      console.error('search_error', e instanceof Error ? e.message : String(e));
+      return json({ error: 'server_error' }, 500, h);
+    }
+  },
+};

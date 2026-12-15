@@ -1,0 +1,20 @@
+# Universal search preview (Dec 14, 2026). Its own Worker: never the live site.
+# Serves the /next web build (assets, built with NEXT_PUBLIC_API_URL=/api) and answers /api/*.
+name = "caravan-search-preview"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "../web/out-search"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/api/*"]
+
+[vars]
+# Public values (the same ones the live Caravan site ships to every browser).
+SUPABASE_URL = "https://javznbuiujiywzavssiw.supabase.co"
+SUPABASE_ANON = "sb_publishable_DSOfwJHKa3wuzWqID9OA8g_7U5fsH1l"
+# The main site serves the same web app at /next and calls this API from there.
+ALLOWED_ORIGINS = "https://caravan.rajsureka03.workers.dev"
+# Secret, set in the Cloudflare dashboard: ANTHROPIC_API_KEY. Without it, immigration and general answers say they are off.

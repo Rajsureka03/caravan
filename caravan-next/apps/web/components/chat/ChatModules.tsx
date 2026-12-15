@@ -5,19 +5,14 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   CalendarDays, CheckSquare, Compass, Map as MapIcon, Newspaper, Search, ShoppingBag, Users, type LucideIcon,
 } from 'lucide-react';
-import { emptyFacets, parseFacets, serializeFacets, type Facets } from '@caravan/shared';
-import { api, ApiError, isPreview } from '@/lib/api';
-import { labelMaps, useAsync, useCatalog } from '@/lib/hooks';
+import { useAsync } from '@/lib/hooks';
+import { listEvents, universalSearch } from '@/lib/search';
+import { EventHitCard, People as PeopleList } from '@/components/search/UniversalResults';
+import { useShell } from '@/components/shell/Shell';
 import { PLACES, PLACE_KIND_LABEL, PLACE_TAG_LABEL, type PlaceKind, type PlaceTag } from '@/lib/samples/places';
 import { CampusMap } from '@/components/discover/CampusMap';
 import { PlaceCard } from '@/components/discover/PlaceCard';
 import { ArrivalChecklist } from '@/components/discover/ArrivalChecklist';
-import { FeedCard } from '@/components/FeedCard';
-import { EventCard } from '@/components/EventCard';
-import { MatchCard } from '@/components/MatchCard';
-import { PodCard } from '@/components/PodCard';
-import { FacetBar } from '@/components/FacetBar';
-import { RelaxationNotice } from '@/components/RelaxationNotice';
 import { Chip } from '@/components/Chip';
 import { ErrorBox, Skeleton } from '@/components/States';
 import { apple, tap } from '@/components/motion/primitives';
@@ -30,11 +25,11 @@ import { apple, tap } from '@/components/motion/primitives';
 export type ModuleKind = 'places' | 'feed' | 'events' | 'market' | 'people' | 'checklist';
 
 export const MODULES: { kind: ModuleKind; label: string; icon: LucideIcon; intro: string }[] = [
-  { kind: 'places', label: 'Places near campus', icon: Compass, intro: `Neighborhoods, transit, study spots and food near campus.${isPreview ? '' : ' Places marked Sample are examples, not real businesses.'}` },
-  { kind: 'events', label: 'Events near me', icon: CalendarDays, intro: 'Campus, neighborhood and city events, with transit time and cost up front.' },
-  { kind: 'feed', label: 'My feed', icon: Newspaper, intro: 'Questions, guides and posts ranked for your stage, place and interests.' },
+  { kind: 'places', label: 'Places near campus', icon: Compass, intro: 'Neighborhoods, transit and campus resources near Georgia Tech.' },
+  { kind: 'events', label: 'Events near me', icon: CalendarDays, intro: 'Upcoming events from campus calendars, Eventbrite, Meetup and Luma.' },
+  { kind: 'feed', label: 'My feed', icon: Newspaper, intro: 'Posts from Caravan members.' },
   { kind: 'market', label: 'Marketplace', icon: ShoppingBag, intro: 'Furniture, kitchen basics, bikes and rooms from students moving in and out.' },
-  { kind: 'people', label: 'People & groups', icon: Users, intro: 'Matched on hobbies, habits and languages first. Cultural lenses only count when both people choose to share them.' },
+  { kind: 'people', label: 'People & groups', icon: Users, intro: 'Caravan members who chose to be shown to other members.' },
   { kind: 'checklist', label: 'Arrival checklist', icon: CheckSquare, intro: 'Ticks stay on this device.' },
 ];
 export const moduleByKind = (k: ModuleKind) => MODULES.find(m => m.kind === k)!;
@@ -105,8 +100,8 @@ function useSeed(prefix: string) {
 export function ModuleBlock({ kind, uid, seed }: { kind: ModuleKind; uid: string; seed: boolean }) {
   switch (kind) {
     case 'places': return <Places uid={uid} seed={seed} />;
-    case 'feed': return <Ranked view="feed" uid={uid} seed={seed} />;
-    case 'events': return <Ranked view="events" uid={uid} seed={seed} />;
+    case 'feed': return <Feed />;
+    case 'events': return <Events seed={seed} />;
     case 'market': return <Market />;
     case 'people': return <People />;
     case 'checklist': return <ArrivalChecklist anchor={`arrival-${uid}`} />;
@@ -171,41 +166,34 @@ function Places({ uid, seed }: { uid: string; seed: boolean }) {
   );
 }
 
-const QUICK = { feed: ['housing', 'sublease', 'opt', 'h1b', 'immigration', 'arrival', 'food', 'jobs'], events: ['festival', 'food', 'transit', 'arrival', 'jobs', 'cpt', 'nightlife'] };
-
-/** Feed and Events: ranked lists with the full filter bar, opened short. */
-function Ranked({ view, uid, seed }: { view: 'feed' | 'events'; uid: string; seed: boolean }) {
-  const seeded = useSeed(view === 'feed' ? 'f_' : 'e_');
-  const [facets, setFacets] = useState<Facets>(() => (seed ? parseFacets(seeded) : emptyFacets()));
-  const cat = useCatalog(), L = labelMaps(cat.data), qs = serializeFacets(facets).toString();
-  const res = useAsync<{ items: { item: { id: string } }[]; relaxations: Parameters<typeof RelaxationNotice>[0]['relaxations'] }>(() => (view === 'feed' ? api.feed(qs) : api.events(qs)), [qs, view]);
-  const focus = seed ? seeded.get('item') : null;
-  const items = res.data?.items ?? [], more = useMore(items.length);
-  const shown = items.filter((r, i) => i < more.limit || r.item.id === focus);
-  useEffect(() => {
-    if (!focus || !res.data) return;
-    const el = document.getElementById(`item-${uid}-${focus}`); if (!el) return;
-    requestAnimationFrame(() => { el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); });
-  }, [focus, res.data, uid]);
+/** Events: the next upcoming events from Caravan's event sources, near the member's school when signed in. */
+function Events({ seed }: { seed: boolean }) {
+  const sp = useSearchParams() ?? new URLSearchParams();
+  const first = seed ? (sp.get('e_q') ?? '') : '';
+  const [q, setQ] = useState(first), [free, setFree] = useState(seed && sp.get('e_free') === '1');
+  const [typed, setTyped] = useState(first);
+  useEffect(() => { const t = window.setTimeout(() => setQ(typed.trim()), 300); return () => clearTimeout(t); }, [typed]);
+  const res = useAsync(() => listEvents(q, free), [q, free]);
+  const items = res.data?.exact ?? [], more = useMore(items.length);
   return (
     <div className="grid min-w-0 gap-3">
-      <FacetBar view={view} idBase={`${view}-${uid}`} sticky={false} facets={facets} onChange={setFacets} onReset={() => setFacets(emptyFacets())} catalog={cat.data} quickTopics={QUICK[view]} />
-      {res.data && <RelaxationNotice relaxations={res.data.relaxations} labels={L} onTighten={() => setFacets(emptyFacets())} />}
+      <SearchBox value={typed} onChange={setTyped} label="Search events" placeholder="Search events, like “career fair” or “Diwali”" />
+      <Row label="Event filters"><Chip on={free} onClick={() => setFree(f => !f)}>Free</Chip></Row>
       {res.loading && !res.data ? <Skeleton /> : res.error ? <ErrorBox error={res.error} retry={res.reload} /> : (
         <>
-          <ul className="grid gap-3" aria-label={view === 'feed' ? 'Posts' : 'Events'}>
-            {shown.map(r => (
-              <li key={r.item.id} id={`item-${uid}-${r.item.id}`} tabIndex={-1} className={`rounded-xl2 outline-none ${focus === r.item.id ? 'shadow-[0_0_0_2px_#F4F4F5]' : ''}`}>
-                {view === 'feed' ? <FeedCard r={r as never} topicLabel={L.topic} /> : <EventCard r={r as never} topicLabel={L.topic} />}
-              </li>
-            ))}
-          </ul>
-          {!items.length && <p className="py-4 text-center text-[15px] text-ink-soft">{view === 'feed' ? 'Nothing here yet. Try fewer filters.' : 'No events in the next few weeks. Try a wider distance.'}</p>}
-          <MoreButton more={more} noun={view === 'feed' ? 'posts' : 'events'} />
+          {res.data?.filters.length ? <p className="text-[13px] text-ink-faint">{res.data.filters.join(' · ')}</p> : null}
+          <ul className="grid gap-3" aria-label="Events">{items.slice(0, more.limit).map(e => <li key={e.id}><EventHitCard e={e} /></li>)}</ul>
+          {!items.length && <p className="py-4 text-center text-[15px] text-ink-soft">No upcoming events match.</p>}
+          <MoreButton more={more} noun="events" />
         </>
       )}
     </div>
   );
+}
+
+/** Feed: there's no member posts source in this app yet, so it says so plainly. */
+function Feed() {
+  return <p className="glass-card rounded-xl2 px-4 py-6 text-center text-[15px] text-ink-soft">No posts yet.</p>;
 }
 
 /** Marketplace: there is no listings source yet (the sample listings were removed Dec 14, 2026), so it says so plainly. */
@@ -213,32 +201,11 @@ function Market() {
   return <p className="glass-card rounded-xl2 px-4 py-6 text-center text-[15px] text-ink-soft">No listings yet.</p>;
 }
 
+/** People: Caravan members from the live directory (only people who chose to be shown; sign-in needed). */
 function People() {
-  const cat = useCatalog(), L = labelMaps(cat.data), res = useAsync(() => api.matches(), []);
-  const n = res.data?.matches.length ?? 0, more = useMore(n);
-  if (res.error instanceof ApiError && res.error.status === 401) {
-    return <div className="glass grid justify-items-center gap-3 rounded-xl2 p-6 text-center text-ink-soft"><p>Sign in to meet people.</p><a href="/onboarding" className="btn-primary">Get started</a></div>;
-  }
-  if (res.loading) return <Skeleton />;
-  if (res.error) return <ErrorBox error={res.error} retry={res.reload} />;
-  if (!res.data) return null;
-  return (
-    <div className="grid min-w-0 gap-5">
-      <section className="grid gap-3">
-        <div><h3 className="text-[17px] font-semibold text-ink">Small groups</h3><p className="text-sm text-ink-soft">Low-pressure: a few people, one shared thing.</p></div>
-        {res.data.pods.existing.map(p => <PodCard key={p.id} pod={p} campusLabel={L.campus} />)}
-        {res.data.pods.proposed.map(p => (
-          <div key={p.interestId} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl2 border border-dashed border-brand/40 p-4 text-sm">
-            <p className="min-w-0 flex-1 text-ink-soft"><b className="font-semibold text-ink">Start a {p.label} group?</b> <span className="tabular-nums">{p.memberIds.length}</span> people you match with are into it too.</p>
-            <button type="button" className="btn-secondary border-brand/40 text-brand">Start it</button>
-          </div>
-        ))}
-      </section>
-      <section className="grid gap-3">
-        <h3 className="text-[17px] font-semibold text-ink">People you might click with</h3>
-        {res.data.matches.slice(0, more.limit).map(m => <MatchCard key={m.candidate.userId} m={m} interestLabel={L.interest} campusLabel={L.campus} />)}
-        <MoreButton more={more} noun="people" />
-      </section>
-    </div>
-  );
+  const shell = useShell();
+  const res = useAsync(() => universalSearch('students', null, []), []);
+  if (res.loading && !res.data) return <Skeleton />;
+  if (res.error || !res.data?.people) return <ErrorBox error={res.error ?? new Error('not loaded')} retry={res.reload} />;
+  return <div className="grid min-w-0 gap-3"><PeopleList p={res.data.people} id="people-module" onSignIn={shell.openSignIn} /></div>;
 }

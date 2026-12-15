@@ -3,4 +3,4 @@
 const staticExport = process.env.CV_STATIC_EXPORT === '1'
   ? { output: 'export', trailingSlash: true, images: { unoptimized: true } }
   : {};
-export default { reactStrictMode: true, transpilePackages: ['@caravan/shared', '@caravan/worker'], ...staticExport };
+export default { reactStrictMode: true, transpilePackages: ['@caravan/shared'], ...staticExport };

@@ -1,8 +1,8 @@
 /**
- * Text matching for the search intent engine (Dec 14, 2026): re-ranks what the Caravan API returns (events, posts,
- * people, groups) by the words in the query. Pure functions, so they are deterministic and unit-tested.
+ * Text matching helpers (Dec 14, 2026): content words of a query, and a stable re-rank by those words. Pure functions, so they are deterministic and unit-tested.
  */
-import { normalize } from './intent';
+/** Lower-case, accents stripped, punctuation to spaces, padded with spaces so ` word` matches a word start. */
+const normalize = (s: string) => ' ' + s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}$]+/gu, ' ').replace(/\s+/g, ' ').trim() + ' ';
 
 const STOP = new Set(['the', 'a', 'an', 'in', 'on', 'at', 'for', 'to', 'of', 'and', 'or', 'with', 'me', 'my', 'i', 'is', 'are', 'any',
   'find', 'show', 'looking', 'want', 'need', 'who', 'what', 'where', 'near', 'some', 'students', 'student', 'people', 'from', 'this', 'that']);

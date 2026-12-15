@@ -3,17 +3,13 @@ import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bookmark, Search, ShieldCheck, UserRound } from 'lucide-react';
 import { useSaved } from '@/lib/saved';
+import { useSession } from '@/lib/auth';
 import { useShell } from './Shell';
 
-/**
- * The existing Caravan app, where real accounts, messages and saved items live (Dec 14, 2026, Raj). Absolute on purpose:
- * on the preview site a plain "/#home" would land back in this app. Its #home route skips the live site's front-door move.
- */
-const ACCOUNT_URL = 'https://caravan.rajsureka03.workers.dev/#home';
 
-/** Search and Saved sit with the brand at the top; Privacy and your real account stay one tap away. All 44px targets. */
+/** Search and Saved sit with the brand at the top; Privacy and sign-in stay one tap away. All 44px targets. */
 export function HeaderActions() {
-  const shell = useShell(), { items } = useSaved();
+  const shell = useShell(), { items } = useSaved(), session = useSession();
   return (
     <div className="flex items-center gap-1">
       <button type="button" className="btn-icon" aria-label="Search Caravan" aria-haspopup="dialog" onClick={() => shell.openSearch()}><Search size={20} aria-hidden /></button>
@@ -32,9 +28,9 @@ export function HeaderActions() {
       <Link href="/settings/privacy" aria-label="Privacy settings" className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full text-ink-soft transition-colors duration-150 hover:bg-ink/[0.05] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:px-3 sm:text-sm sm:font-medium">
         <ShieldCheck size={20} aria-hidden /><span className="hidden sm:inline">Privacy</span>
       </Link>
-      <a href={ACCOUNT_URL} aria-label="Your account, in the Caravan app" className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full text-ink-soft transition-colors duration-150 hover:bg-ink/[0.05] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:px-3 sm:text-sm sm:font-medium">
-        <UserRound size={20} aria-hidden /><span className="hidden sm:inline">Your account</span>
-      </a>
+      <button type="button" onClick={() => shell.openSignIn()} aria-haspopup="dialog" aria-label={session ? 'Your account' : 'Sign in'} className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full text-ink-soft transition-colors duration-150 hover:bg-ink/[0.05] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:px-3 sm:text-sm sm:font-medium">
+        <UserRound size={20} aria-hidden /><span className="hidden sm:inline">{session ? (session.profile?.first_name || 'Account') : 'Sign in'}</span>
+      </button>
     </div>
   );
 }
