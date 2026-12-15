@@ -51,7 +51,7 @@ export function EventCard({ e }: { e: CvEvent }) {
         <div className="ml-auto flex items-center gap-1">
           {on ? (
             <motion.span key="done" initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={apple}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-emerald-50 px-4 text-sm font-semibold text-emerald-800" role="status">
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full glass-pill px-4 text-sm font-semibold !text-zinc-100" role="status">
               <Check className="h-4 w-4" aria-hidden />Registered
             </motion.span>
           ) : full ? (
@@ -108,7 +108,7 @@ export function PersonCard({ p, why, area }: { p: Person; why: string; area?: st
         </div>
       </div>
       <Reveal show={open && !req}>
-        <div className="mt-3 rounded-xl border border-white/45 bg-white/15 p-3">
+        <div className="mt-3 rounded-xl glass-card p-3">
           <label htmlFor={`note-${p.id}`} className="text-xs font-semibold text-ink-soft">Your note to {p.name} (optional)</label>
           <textarea id={`note-${p.id}`} value={note} onChange={e => setNote(e.target.value.slice(0, 250))} rows={2} className="field mt-1 w-full resize-none px-3 py-2 text-sm" />
           <p className="mt-1 text-xs text-ink-faint">{p.name} will see your first name, school and this note. They can accept or ignore it.</p>
@@ -171,7 +171,7 @@ export function ListingRow({ l }: { l: Listing }) {
         )}
       </div>
       <Reveal show={open && !sent}>
-        <div className="mt-2 rounded-xl border border-white/45 bg-white/15 p-3">
+        <div className="mt-2 rounded-xl glass-card p-3">
           <label htmlFor={`msg-${l.id}`} className="text-xs font-semibold text-ink-soft">Message to {l.seller}</label>
           <textarea id={`msg-${l.id}`} value={msg} onChange={e => setMsg(e.target.value.slice(0, 400))} rows={2} className="field mt-1 w-full resize-none px-3 py-2 text-sm" />
           {err && <p role="alert" className="mt-1 text-xs font-semibold text-warm">{err}</p>}
@@ -243,7 +243,7 @@ export function ChipRow({ chips, onChip, label }: { chips: Chip[]; onChip: (c: C
   return (
     <ul className="flex flex-wrap gap-2" aria-label={label}>
       {chips.map(c => <li key={c.label}><button type="button" onClick={() => onChip(c)}
-        className="inline-flex min-h-11 items-center rounded-full border border-brand/25 bg-white/[0.18] px-4 text-sm font-semibold text-brand transition-colors duration-150 hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{c.label}</button></li>)}
+        className="inline-flex min-h-11 items-center rounded-full border border-brand/25 bg-zinc-900/55 px-4 text-sm font-semibold text-brand transition-colors duration-150 hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{c.label}</button></li>)}
     </ul>
   );
 }
@@ -282,7 +282,7 @@ export function DraftListingCard({ draft, onDone }: { draft: ListingDraft; onDon
           <button type="button" className={ghost} onClick={() => setState('discarded')}><X className="h-4 w-4" aria-hidden />Discard</button>
           <button type="button" className="btn-primary" onClick={publish}>Publish listing</button>
         </div>
-      ) : <p role="status" className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-emerald-800"><Check className="h-4 w-4" aria-hidden />Published. In this preview it stays on this device.</p>}
+      ) : <p role="status" className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-zinc-100"><Check className="h-4 w-4" aria-hidden />Published. In this preview it stays on this device.</p>}
     </article>
   );
 }
@@ -299,7 +299,7 @@ export function DraftPostCard({ draft, onDone }: { draft: PostDraft; onDone?: ()
     <article className="glass rounded-2xl p-4 ring-1 ring-brand/20" aria-label="Your post preview">
       <p className="text-xs font-semibold text-ink-soft">{state === 'published' ? 'Posted to the feed' : 'Preview: how it will look in the feed'}</p>
       <div className="mt-2 flex items-center gap-2">
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-fill text-xs font-semibold text-white" aria-hidden>You</span>
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-fill text-xs font-semibold text-zinc-950" aria-hidden>You</span>
         <p className="text-sm"><span className="font-semibold text-ink">You</span> <span className="text-ink-faint">· just now</span></p>
       </div>
       {state === 'draft' ? (
@@ -313,7 +313,7 @@ export function DraftPostCard({ draft, onDone }: { draft: PostDraft; onDone?: ()
           <button type="button" className={ghost} onClick={() => setState('discarded')}><X className="h-4 w-4" aria-hidden />Discard</button>
           <button type="button" className="btn-primary" onClick={publish}>Post</button>
         </div>
-      ) : <p role="status" className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-emerald-800"><Check className="h-4 w-4" aria-hidden />Posted. In this preview it stays on this device.</p>}
+      ) : <p role="status" className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-zinc-100"><Check className="h-4 w-4" aria-hidden />Posted. In this preview it stays on this device.</p>}
     </article>
   );
 }

@@ -6,6 +6,7 @@ import { PLACE_KIND_ONE, PLACE_TAG_LABEL, type Place, type PlaceKind } from '@/l
 import { SpatialGlassCard, GlassLift } from '../glass/SpatialGlassCard';
 import { apple } from '../motion/primitives';
 import { BookmarkButton } from '../shell/BookmarkButton';
+import { isPreview } from '@/lib/api';
 
 export const KIND_ICON: Record<PlaceKind, LucideIcon> = { neighborhood: Building2, transit: TramFront, study: BookOpen, food: Utensils, essentials: ShoppingBasket };
 
@@ -19,15 +20,15 @@ export const PlaceCard = forwardRef<HTMLLIElement, {
       onPointerEnter={() => onHover(p.id)} onPointerLeave={() => onHover(null)}
       className="relative scroll-mt-28 rounded-xl2 outline-none">
       {/* Selected ring: a pre-drawn layer that fades (opacity only), never an animated box-shadow. */}
-      <span aria-hidden className={`pointer-events-none absolute -inset-px z-10 rounded-xl2 shadow-[0_0_0_2px_#1D4ED8] transition-opacity duration-200 ease-snap ${selected ? 'opacity-100' : 'opacity-0'}`} />
+      <span aria-hidden className={`pointer-events-none absolute -inset-px z-10 rounded-xl2 shadow-[0_0_0_2px_#F4F4F5] transition-opacity duration-200 ease-snap ${selected ? 'opacity-100' : 'opacity-0'}`} />
       <SpatialGlassCard as="div" className="flex gap-3 p-4 [--sg-pad:1rem]">
-        <GlassLift className="grid h-11 w-11 shrink-0 place-items-center rounded-nested border border-ink/[0.06] bg-brand-soft text-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.9)]" aria-hidden>
+        <GlassLift className="grid h-11 w-11 shrink-0 place-items-center rounded-nested border border-ink/[0.06] bg-brand-soft text-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14)]" aria-hidden>
           <Icon size={20} />
         </GlassLift>
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-ink-faint">
             {PLACE_KIND_ONE[p.kind]} · {p.area}
-            {p.sample && <span className="rounded-full border border-dashed border-ink/25 bg-white/15 px-2 text-[11px] font-semibold text-ink-soft">Sample</span>}
+            {p.sample && !isPreview && <span className="rounded-full border border-dashed border-ink/25 bg-zinc-900/50 px-2 text-[11px] font-semibold text-ink-soft">Sample</span>}
           </p>
           <h3 className="mt-0.5 text-[17px] font-semibold leading-snug text-ink [overflow-wrap:anywhere]">{p.name}</h3>
           <p className="sg-scrim -mx-2 mt-1 px-2 py-0.5 text-[15px] leading-relaxed text-ink-soft">{p.blurb}</p>

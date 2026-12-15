@@ -1,7 +1,7 @@
 import type { Config } from 'tailwindcss';
 
 /**
- * Caravan "White spatial glass" theme (Dec 14, 2026: replaces the dark-only Navy theme at the founder's request).
+ * Caravan monochrome charcoal Liquid Glass (Dec 14, 2026 founder brief; replaces the white spatial glass theme).
  * #FFFFFF canvas, translucent white glass with a 1px directional rim and soft elevation shadows. Spec:
  * components/glass/SpatialGlassCard.md. Token names are unchanged so every component keeps its classes.
  * Layout, type and motion discipline follow DESIGN-apple.md (Apple) and the Ramp reference: one accent, tight display
@@ -12,11 +12,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: { DEFAULT: '#0F172A', soft: '#334155', faint: '#475569' },          // headings+body / secondary / metadata (AA on glass over the wash)
-        paper: { DEFAULT: '#EEF2FF', card: 'rgb(255 255 255 / 0.15)', line: '#E2E8F0' }, // canvas / glass card / 1px hairline
-        brand: { DEFAULT: '#1D4ED8', soft: 'rgb(219 234 254 / 0.55)', ink: '#1E3A8A', fill: '#1D4ED8', hover: '#1E40AF' }, // one accent: text, links, focus, primary fill (white text)
-        warm: { DEFAULT: '#9A3412', soft: '#FFF4EC' },
-        glass: { DEFAULT: 'rgb(255 255 255 / 0.15)', strong: 'rgb(255 255 255 / 0.25)', edge: 'rgb(255 255 255 / 0.45)' },
+        // Monochrome charcoal (Dec 14, 2026). Text: zinc-100 primary, zinc-400 secondary; "faint" is #9F9FA8, one step
+        // lighter than zinc-500, so 12-13px metadata keeps 4.5:1 on charcoal glass (zinc-500 is placeholders only).
+        ink: { DEFAULT: '#F4F4F5', soft: '#A1A1AA', faint: '#9F9FA8' },
+        paper: { DEFAULT: '#08080A', card: 'rgb(24 24 27 / 0.50)', line: '#27272A' },
+        // The accent is value, not hue: near-white for links, focus rings and the one primary action; "soft" is the
+        // selected-pill charcoal.
+        brand: { DEFAULT: '#F4F4F5', soft: 'rgb(39 39 42 / 0.85)', ink: '#E4E4E7', fill: '#F4F4F5', hover: '#FFFFFF' },
+        // Warnings keep a muted amber so "remove that card number" still reads as a warning, not by colour alone (icon + words).
+        warm: { DEFAULT: '#FCD34D', soft: 'rgb(69 26 3 / 0.55)' },
+        glass: { DEFAULT: 'rgb(24 24 27 / 0.50)', strong: 'rgb(9 9 11 / 0.78)', edge: 'rgb(255 255 255 / 0.10)' },
       },
       // SF-style system stack (apple-spatial-glass skill). No webfont download: SF on Apple devices, the platform UI font elsewhere.
       fontFamily: { sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'system-ui', 'Segoe UI', 'Roboto', 'sans-serif'] },

@@ -46,7 +46,7 @@ function ContextBar({ ctx, set }: { ctx: Ctx; set: (c: Ctx) => void }) {
     if (edit) set({ ...ctx, [edit]: v });
   };
   const empty = !pills.length && !ctx.interests.length && !ctx.looking.length;
-  const pillCls = 'inline-flex h-11 items-center gap-1.5 rounded-full border border-white/45 bg-white/[0.18] pl-3 text-[13px] font-medium text-ink';
+  const pillCls = 'inline-flex h-11 items-center gap-1.5 rounded-full glass-pill pl-3 text-[13px] font-medium text-ink';
   const xBtn = (label: string, run: () => void) => (
     <button type="button" onClick={run} aria-label={`Remove ${label}`} className="-ml-2 grid h-11 w-11 place-items-center rounded-full text-ink-faint hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"><X className="h-3.5 w-3.5" aria-hidden /></button>
   );
@@ -91,7 +91,7 @@ function ActivityPill() {
       <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}
         className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-ink-soft hover:bg-ink/[0.05] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
         <ListChecks className="h-4 w-4 min-[400px]:hidden" aria-hidden /><span className="hidden min-[400px]:inline sm:hidden">Activity</span><span className="hidden sm:inline">My activity</span><span className="sr-only min-[400px]:hidden">My activity</span>
-        <span className="rounded-full bg-brand-fill px-2 py-0.5 text-xs tabular-nums text-white" aria-label={`${a.registered.length} events, ${reqs.length} requests`}>{n}</span>
+        <span className="rounded-full bg-brand-fill px-2 py-0.5 text-xs tabular-nums text-zinc-950" aria-label={`${a.registered.length} events, ${reqs.length} requests`}>{n}</span>
       </button>
       <AnimatePresence>
         {open && (
@@ -124,7 +124,7 @@ function BlockView({ b, ctx, onChip }: { b: Block; ctx: Ctx; onChip: (c: Chip) =
     case 'market': return <div className="space-y-2">{b.items.map(l => <ListingRow key={l.id} l={l} />)}</div>;
     case 'feed': return <div className="space-y-2">{b.items.map(p => <FeedRow key={p.id} p={p} />)}</div>;
     case 'zero': return (
-      <div className="rounded-2xl border border-dashed border-white/45 bg-white/15 p-4">
+      <div className="rounded-2xl border border-dashed border-white/[0.14] bg-zinc-900/50 p-4">
         <p className="text-sm text-ink">{b.text}</p>
         <div className="mt-2"><ChipRow chips={b.relax} onChip={onChip} label="Widen the search" /></div>
       </div>
@@ -192,7 +192,7 @@ export function Workspace() {
             {turns.map((t, i) => (
               <li key={t.id} className="scroll-mt-40">
                 <div ref={i === turns.length - 1 ? lastQ : undefined} className="flex justify-end scroll-mt-40">
-                  <p className="max-w-[85%] rounded-3xl rounded-br-lg bg-brand-fill px-4 py-2.5 text-[15px] text-white">{t.q}</p>
+                  <p className="max-w-[85%] rounded-3xl rounded-br-lg glass-pill px-4 py-2.5 text-[15px] !text-zinc-100 [background-color:var(--gp-fill-on)] [border-color:var(--gp-edge-on)]">{t.q}</p>
                 </div>
                 {!t.a ? (
                   <p className="mt-3 text-sm text-ink-faint" role="status">Looking across events, people, the market and the feed…</p>
@@ -221,8 +221,8 @@ export function Workspace() {
             <textarea id="ac-box" ref={box} rows={1} value={text} onChange={e => setText(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(text); } }}
               placeholder="Ask, share plans, or sell something"
-              className="min-h-11 min-w-0 flex-1 resize-none bg-transparent px-3 py-2.5 text-base text-ink placeholder:overflow-hidden placeholder:text-ellipsis placeholder:whitespace-nowrap placeholder:text-ink-faint focus:outline-none" />
-            <button type="submit" disabled={!text.trim() || busy} aria-label="Send" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-fill text-white transition-opacity disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><ArrowUp className="h-5 w-5" aria-hidden /></button>
+              className="min-h-11 min-w-0 flex-1 resize-none bg-transparent px-3 py-2.5 text-base text-ink placeholder:overflow-hidden placeholder:text-ellipsis placeholder:whitespace-nowrap placeholder:text-zinc-500 focus:outline-none" />
+            <button type="submit" disabled={!text.trim() || busy} aria-label="Send" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-fill text-zinc-950 transition-opacity disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><ArrowUp className="h-5 w-5" aria-hidden /></button>
         </CommandDock>
       </form>
     </div>

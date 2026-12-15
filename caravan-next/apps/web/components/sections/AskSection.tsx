@@ -2,29 +2,38 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUp, ChevronDown, Globe2, Info, Mic, ShieldAlert, Sparkles } from 'lucide-react';
+import { ArrowUp, ChevronDown, Globe2, Mic, ShieldAlert } from 'lucide-react';
 import { apple, tap } from '@/components/motion/primitives';
 import { useToast } from '@/components/shell/Toast';
 import { findSensitive } from '@/lib/sensitive';
 import { GUIDE_DISCLAIMER } from '@/lib/samples/guides';
 import { HUBS, hubById, type Hub, type Student } from '@/lib/samples/hubs';
-import { ACTIVE_TOTAL, PROMPTS, answer, circlesFor, route, studentsFor, type AgentReply } from '@/components/chat/agents';
+import { answer, circlesFor, route, studentsFor, type AgentReply } from '@/components/chat/agents';
 import { ThinkingOrb, type OrbState } from '@/components/chat/ThinkingOrb';
-import { SpatialOrb } from '@/components/liquid/SpatialOrb';
-import { HASH_MODULE, MODULES, ModuleBlock, moduleByKind, moduleFor, type ModuleKind } from '@/components/chat/ChatModules';
+import { HASH_MODULE, ModuleBlock, moduleByKind, moduleFor, type ModuleKind } from '@/components/chat/ChatModules';
 import { ContextPanel } from '@/components/chat/ContextPanel';
 
 /** Wide screens (1024px+) show "Around you" as a side panel beside the chat; narrower screens fold it into an accordion. */
 function subscribeLg(cb: () => void) { const m = matchMedia('(min-width: 1024px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); }
 const useLg = () => useSyncExternalStore(subscribeLg, () => matchMedia('(min-width: 1024px)').matches, () => false);
-import { CommunityCard, GuideCard, HousingCard, Magnetic, SampleTag, VisaCard } from '@/components/chat/GenCards';
+/** Phones (under 640px) get the short placeholder so the search bar stays one line. */
+function subscribeSm(cb: () => void) { const m = matchMedia('(min-width: 640px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); }
+const useSm = () => useSyncExternalStore(subscribeSm, () => matchMedia('(min-width: 640px)').matches, () => true);
+import { CommunityCard, GuideCard, HousingCard, VisaCard } from '@/components/chat/GenCards';
+import { IntentResults } from '@/components/chat/IntentResults';
+import { classify, type Intent } from '@/lib/intent';
+import { classifyRemote, hasRemoteIntent } from '@/lib/intent-llm';
+import { queryWords } from '@/lib/match';
+import { matchGuide } from '@/lib/samples/guides';
 
 type Turn =
   | { id: number; kind: 'user'; text: string }
   | { id: number; kind: 'ai'; reply: AgentReply; shown: number }
   | { id: number; kind: 'hub'; hub: Hub }
   /** A Caravan screen (places, events, market …) answered inside the chat. `seed`: opened from an old link, so it reads that link's filters. */
-  | { id: number; kind: 'mod'; mod: ModuleKind; seed: boolean };
+  | { id: number; kind: 'mod'; mod: ModuleKind; seed: boolean }
+  /** A classified search: the intent engine's payload, rendered as the matching category cards. */
+  | { id: number; kind: 'intent'; intent: Intent };
 
 type Rec = { start: () => void; stop: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; lang: string; interimResults: boolean };
 const speechCtor = (): (new () => Rec) | null => {
@@ -35,8 +44,8 @@ const speechCtor = (): (new () => Rec) | null => {
 /**
  * Ask Caravan (Dec 14, 2026 brief): the only page. A calm conversation whose answers arrive as generative cards from local
  * agents (visa navigator, community connector, housing guide, peer guides). Every other screen (places, feed, events,
- * market, people, checklist, live hubs, circles) is also an answer here, opened from the quick replies above the prompt
- * bar or by asking; no tabs. One phone-width column at every screen size.
+ * market, people, checklist, live hubs, circles) is also an answer here, opened by asking; no tabs, no suggestion pills.
+ * The landing view is the search bar alone, centred on the grid; results unfold above it after the first question.
  * Everything runs on labelled sample data. Nothing is sent anywhere; text that looks like an ID or card number is stopped.
  */
 export function AskSection() {
@@ -45,8 +54,8 @@ export function AskSection() {
   const [orb, setOrb] = useState<OrbState>('idle');
   const [hubId, setHubId] = useState<string | null>(null);
   const [draft, setDraft] = useState(''), [warn, setWarn] = useState<string | null>(null);
-  const lg = useLg();
-  const [ctxOpen, setCtxOpen] = useState(false), [chipsEnd, setChipsEnd] = useState(true), chipsRef = useRef<HTMLUListElement>(null);
+  const lg = useLg(), sm = useSm();
+  const [ctxOpen, setCtxOpen] = useState(false);
   const [voice, setVoice] = useState(false);
   const n = useRef(0), timers = useRef<number[]>([]), rec = useRef<Rec | null>(null), box = useRef<HTMLTextAreaElement>(null);
 
@@ -88,9 +97,32 @@ export function AskSection() {
     if (bad) { setWarn(bad); return; }
     setWarn(null); setDraft('');
     setTurns(t => [...t, { id: ++n.current, kind: 'user', text: q }]);
-    const mod = route(q) === 'visa' || route(q) === 'housing' ? null : moduleFor(q);
-    if (mod) openModule(mod, false); else run(q, hubId);
+    // Routing (Dec 14, 2026 intent engine):
+    // 1. Visa questions, and housing questions that aren't a marketplace search, go to the local guide agents.
+    // 2. A bare screen name ("Marketplace", "my circles", "places near campus") opens that whole screen.
+    // 3. Peer-guide questions ("how do I open a bank account") go to the guide agent.
+    // 4. Everything else is classified into events / feed / marketplace / people / groups and answered with those cards;
+    //    a query with no clear category gets blended results, never an empty state.
+    const agent = route(q), local = classify(q), mod = moduleFor(q);
+    const market = local.primary_category === 'marketplace' && (local.extracted_entities.price_max !== undefined || !!local.extracted_entities.item || /\b(buy|sell|sublet|sublease|for rent|listing)/i.test(q));
+    if (agent === 'visa' || (agent === 'housing' && !market)) { run(q, hubId); return; }
+    if (mod && (['places', 'checklist', 'hubs'].includes(mod) || (queryWords(q).length <= 2 && !Object.keys(local.extracted_entities).length))) { openModule(mod, false); return; }
+    if (agent === 'guide' || (matchGuide(q) && local.confidence < 0.5)) { run(q, hubId); return; }
+    search(q);
   };
+
+  /** A classified search: on-device at once, or the LLM route when NEXT_PUBLIC_INTENT_URL is set (falls back on-device). */
+  const search = useCallback((q: string) => {
+    setOrb('thinking');
+    const show = (intent: Intent, wait: number) => timers.current.push(window.setTimeout(() => { setTurns(t => [...t, { id: ++n.current, kind: 'intent', intent }]); setOrb('idle'); }, reduce ? 0 : wait));
+    if (!hasRemoteIntent) { show(classify(q), 450); return; }
+    const started = Date.now();
+    void classifyRemote(q).then(intent => show(intent, Math.max(0, 450 - (Date.now() - started))));
+  }, [reduce]);
+
+  /** Follow-up search from an answer: shows as the member's own question, then runs. */
+  const followUp = (q: string) => { if (orb === 'thinking' || orb === 'streaming') return; setTurns(t => [...t, { id: ++n.current, kind: 'user', text: q }]); search(q); };
+  const openFromResults = (m: ModuleKind) => { setTurns(t => [...t, { id: ++n.current, kind: 'user', text: moduleByKind(m).label }]); openModule(m, false); };
 
   /** A screen as an answer: a short thinking beat, then the block (straight away with Reduce motion). */
   const openModule = useCallback((mod: ModuleKind, seed: boolean) => {
@@ -128,39 +160,24 @@ export function AskSection() {
   };
 
   const busy = orb === 'thinking' || orb === 'streaming', fresh = !turns.length;
-  // The suggested questions scroll sideways when they don't fit; a soft right-edge fade says so until the end is reached.
-  useEffect(() => {
-    const el = chipsRef.current; if (!el) return;
-    const check = () => setChipsEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
-    check(); const ro = new ResizeObserver(check); ro.observe(el); return () => ro.disconnect();
-  }, [fresh]);
   const context = <ContextPanel topic={topic} hub={hub} onSelectHub={pickHub} onSay={sayHi} globe />;
+  // The search bar glides from the centre of the landing view to the bottom of the results (no motion with Reduce motion).
+  const glide = reduce ? undefined : 'position' as const;
 
   return (
     <div className="grid gap-4 pt-2">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <SpatialOrb state={orb} size={44} />
-          <div className="min-w-0">
-            <h2 className="text-[22px] font-semibold leading-tight tracking-display text-ink">Ask & Explore</h2>
-            <p className="flex items-center gap-1.5 text-[13px] text-ink-faint max-sm:hidden">
-              <span aria-hidden className="h-2 w-2 rounded-full bg-brand/70" />
-              <span><span className="tabular-nums">{ACTIVE_TOTAL}</span> students active across {HUBS.length} hubs · Sample</span>
-            </p>
-            <p className="mt-0.5 flex items-start gap-1.5 text-[13px] text-ink-faint"><Info size={14} aria-hidden className="mt-px shrink-0" /><span>{GUIDE_DISCLAIMER}</span></p>
-          </div>
-        </div>
-      </header>
+      <h1 className="sr-only">Ask Caravan</h1>
 
-      {/* Around you: a side panel on wide screens (below), one glass accordion on phones and tablets. */}
-      {!lg && <section className="glass overflow-hidden rounded-[28px]">
+      {/* Around you (live pulses, students): context for an answer, so it appears once there is one.
+          Phones and tablets fold it into one accordion; wide screens show it as the side panel below. */}
+      {!fresh && !lg && <section className="glass overflow-hidden rounded-[28px]">
           <h2>
             <button type="button" onClick={() => setCtxOpen(o => !o)} aria-expanded={ctxOpen} aria-controls="ctx-body"
               className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand">
               <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-soft text-brand"><Globe2 size={18} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[15px] font-semibold text-ink">Around you</span>
-                <span className="block truncate text-[13px] text-ink-soft">{hub ? `${hub.flag} ${hub.city} · ` : ''}Live pulses, students{topic === 'housing' ? ', roommates' : topic === 'visa' ? ', where to check' : ''} · Sample</span>
+                <span className="block truncate text-[13px] text-ink-soft">{hub ? `${hub.flag} ${hub.city} · ` : ''}Live pulses, students{topic === 'housing' ? ', roommates' : topic === 'visa' ? ', where to check' : ''}</span>
               </span>
               <motion.span aria-hidden animate={{ rotate: ctxOpen ? 180 : 0 }} transition={apple} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-soft"><ChevronDown size={20} /></motion.span>
             </button>
@@ -174,35 +191,23 @@ export function AskSection() {
           </AnimatePresence>
         </section>}
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className={`grid gap-8 ${fresh ? '' : 'lg:grid-cols-[minmax(0,1fr)_20rem]'}`}>
       <LayoutGroup>
-        <div className="flex min-h-[calc(100dvh-17rem)] min-w-0 flex-col">
+        <div className={`flex min-w-0 flex-col ${fresh ? 'min-h-[calc(100dvh-11rem)] justify-center' : 'min-h-[calc(100dvh-17rem)]'}`}>
+          {/* ---- Dynamic results ----
+              Every question appends turns here. A question about a screen (events, places, people & groups, marketplace,
+              feed, checklist, hubs, circles: see moduleFor in ChatModules) answers with that screen's actionable cards via
+              <ModuleBlock>; visa, housing, community and guide questions answer through the local agents (<AiTurn>). To hook in
+              a real search backend, return its results from ModuleBlock's loaders (api.feed / api.events / api.matches). */}
+          {!fresh && (
           <section aria-label="Conversation" className="grid flex-1 content-start gap-5">
-            {!turns.length && (
-              <div className="grid gap-3 py-1">
-                <p className="text-[22px] font-semibold leading-snug tracking-display text-ink">What do you need help with?</p>
-                <nav aria-label="Ask about" className="grid gap-2">
-                  <h2 className="sr-only">Ask about</h2>
-                  <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-                    {MODULES.map(m => (
-                      <li key={m.kind} className="flex">
-                        <motion.button type="button" whileTap={tap} disabled={busy} onClick={() => ask(m.label)}
-                          className="btn-secondary min-h-11 w-full justify-start px-3 text-left text-[14px] font-medium leading-tight disabled:opacity-60">
-                          <m.icon size={16} aria-hidden className="shrink-0 text-brand" />{m.label}
-                        </motion.button>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              </div>
-            )}
             <ol className="grid gap-5" aria-live="polite">
               {turns.map(t => (
                 <motion.li key={t.id} id={`turn-${t.id}`} layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={apple} className="grid scroll-mt-4 gap-3">
-                  {t.kind === 'user' && <p className="ml-auto max-w-[85%] rounded-3xl rounded-br-lg bg-brand px-4 py-2.5 text-[15px] text-white [overflow-wrap:anywhere]">{t.text}</p>}
+                  {t.kind === 'user' && <p className="ml-auto max-w-[85%] rounded-3xl rounded-br-lg glass-pill px-4 py-2.5 text-[15px] !text-zinc-100 [background-color:var(--gp-fill-on)] [border-color:var(--gp-edge-on)] [overflow-wrap:anywhere]">{t.text}</p>}
                   {t.kind === 'hub' && (
                     <p className="mx-auto inline-flex items-start gap-2 rounded-3xl bg-brand-soft px-3 py-1.5 text-[13px] font-medium text-brand-ink">
-                      <Globe2 size={14} aria-hidden className="shrink-0" /><span>Now in {t.hub.flag} {t.hub.city}: <span className="tabular-nums">{t.hub.active}</span> students {t.hub.pulse} (sample)</span>
+                      <Globe2 size={14} aria-hidden className="shrink-0" /><span>Now in {t.hub.flag} {t.hub.city}: <span className="tabular-nums">{t.hub.active}</span> students {t.hub.pulse}</span>
                     </p>
                   )}
                   {t.kind === 'ai' && <AiTurn t={t} busy={busy && t.id === lastAi?.id} hub={hub} onSay={sayHi} />}
@@ -215,14 +220,15 @@ export function AskSection() {
                       <ModuleBlock kind={t.mod} uid={`t${t.id}`} seed={t.seed} hubId={hubId} onPickHub={pickHub} />
                     </div>
                   )}
+                  {t.kind === 'intent' && <IntentResults intent={t.intent} uid={`t${t.id}`} onOpen={openFromResults} onAsk={followUp} />}
                 </motion.li>
               ))}
             </ol>
           </section>
-          {/* Floating glass prompt bar, held just above the dock. */}
-          <form onSubmit={e => { e.preventDefault(); ask(draft); }}
-            className="cv-band sticky bottom-0 z-20 -mx-4 mt-6 grid min-w-0 gap-2 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3">
-            {/* the band is see-through; the glass dock below carries the prompt, the chips and the privacy hint */}
+          )}
+          {/* The search bar: centred alone on the landing view; after the first question it docks at the bottom as clear glass. */}
+          <motion.form layout={glide} transition={apple} onSubmit={e => { e.preventDefault(); ask(draft); }}
+            className={`cv-band grid min-w-0 gap-2 ${fresh ? 'mx-auto w-full max-w-2xl' : 'sticky bottom-0 z-20 -mx-4 mt-6 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3'}`}>
             <AnimatePresence initial={false}>
               {warn && (
                 <motion.p key="warn" role="alert" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={apple}
@@ -232,30 +238,13 @@ export function AskSection() {
                 </motion.p>
               )}
             </AnimatePresence>
-            <div className="lg-overlay flex min-w-0 flex-wrap items-end gap-1.5 rounded-[28px] p-1.5 [--glass-fill-overlay:rgb(255_255_255/0.15)] [--glass-blur-xl:var(--glass-blur-dock)]">
-              <ul onScroll={e => { const el = e.currentTarget; setChipsEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4); }} ref={chipsRef}
-                className={`flex w-full min-w-0 basis-full gap-2 overflow-x-auto px-1 pb-1 pt-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} aria-label="Quick replies">
-                {(fresh ? PROMPTS : []).map(p => (
-                  <li key={p} className="shrink-0"><Magnetic>
-                    <motion.button type="button" whileTap={tap} disabled={busy} onClick={() => ask(p)} className="btn-secondary h-11 whitespace-nowrap px-4 font-medium disabled:opacity-60">
-                      <Sparkles size={15} aria-hidden className="text-brand" />{p}
-                    </motion.button>
-                  </Magnetic></li>
-                ))}
-                {(fresh ? [] : MODULES).map(m => (
-                  <li key={m.kind} className="shrink-0">
-                    <motion.button type="button" whileTap={tap} disabled={busy} onClick={() => ask(m.label)} className="btn-secondary h-11 whitespace-nowrap px-4 font-medium disabled:opacity-60">
-                      <m.icon size={15} aria-hidden className="text-brand" />{m.label}
-                    </motion.button>
-                  </li>
-                ))}
-              </ul>
+            <div className="glass-input flex min-w-0 items-end gap-1.5 rounded-[28px] p-1.5">
               <label htmlFor="cv-q" className="sr-only">Ask Caravan</label>
               <textarea id="cv-q" ref={box} value={draft} rows={1} maxLength={400}
-                placeholder={hub ? `Ask about ${hub.city}…` : 'Ask about visas, housing, people…'}
+                placeholder={hub ? `Ask about ${hub.city}…` : sm ? 'Search events, people, groups, marketplace, or ask anything…' : 'Search or ask anything…'}
                 onChange={e => { setDraft(e.target.value); if (warn) setWarn(null); }}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(draft); } }}
-                className="max-h-36 min-h-11 flex-1 resize-none rounded-3xl bg-transparent px-4 py-2.5 text-base text-ink placeholder:text-ink-faint focus:outline-none [field-sizing:content]" />
+                className="max-h-36 min-h-11 flex-1 resize-none rounded-3xl bg-transparent px-4 py-2.5 text-base text-ink placeholder:text-zinc-500 focus:outline-none [field-sizing:content]" />
               {voice && (
                 <motion.button type="button" whileTap={tap} onClick={listen} aria-pressed={orb === 'listening'} aria-label={orb === 'listening' ? 'Stop listening' : 'Speak your question'}
                   className={`btn-icon ${orb === 'listening' ? 'bg-brand-soft text-brand-ink' : ''}`}>
@@ -263,17 +252,15 @@ export function AskSection() {
                 </motion.button>
               )}
               <motion.button type="submit" whileTap={tap} aria-label="Ask" disabled={!draft.trim() || busy}
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-colors duration-150 hover:bg-brand-hover disabled:bg-paper-line disabled:text-ink-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-zinc-950 shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-colors duration-150 hover:bg-brand-hover disabled:bg-paper-line disabled:text-ink-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
                 <ArrowUp size={20} aria-hidden />
               </motion.button>
-              <p className="w-full basis-full px-4 pb-1 text-[12px] text-ink-faint">Don’t include ID, visa, bank or card numbers.</p>
             </div>
-          </form>
+          </motion.form>
         </div>
       </LayoutGroup>
-      {lg && <aside aria-label="Around you" className="sticky top-4 -mx-2 max-h-[calc(100dvh-2rem)] self-start overflow-y-auto overscroll-contain px-2 pb-10 [scrollbar-width:thin]">{context}</aside>}
+      {!fresh && lg && <aside aria-label="Around you" className="sticky top-4 -mx-2 max-h-[calc(100dvh-2rem)] self-start overflow-y-auto overscroll-contain px-2 pb-10 [scrollbar-width:thin]">{context}</aside>}
       </div>
-
     </div>
   );
 }
@@ -297,6 +284,7 @@ function AiTurn({ t, busy, hub, onSay }: { t: Extract<Turn, { kind: 'ai' }>; bus
             {r.agent === 'community' && <CommunityCard circles={circlesFor(r.hub ?? hub)} students={studentsFor('community')} onSay={onSay} />}
             {r.agent === 'housing' && <HousingCard onSay={onSay} />}
             {r.agent === 'guide' && r.guide && <GuideCard g={r.guide} />}
+            <p className="mt-2 text-[12px] text-ink-faint">{GUIDE_DISCLAIMER}</p>
           </motion.div>
         )}
       </AnimatePresence>

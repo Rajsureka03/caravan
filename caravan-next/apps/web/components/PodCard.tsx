@@ -16,7 +16,7 @@ export function PodCard({ pod, campusLabel }: { pod: Pod; campusLabel: (id: stri
       </div>
       <GlassLift className="shrink-0">
       <motion.button type="button" disabled={joined || left <= 0} onClick={() => setJoined(true)} whileTap={joined || left <= 0 ? undefined : tap}
-        className={`btn-primary ${joined ? 'disabled:border-brand/30 disabled:bg-brand-soft disabled:text-brand-ink disabled:opacity-100' : ''}`}>{joined ? 'Joined ✓' : 'Join'}</motion.button>
+        aria-pressed={joined} className="btn-tonal">{joined ? 'Joined ✓' : 'Join'}</motion.button>
       </GlassLift>
     </SpatialGlassCard>
   );

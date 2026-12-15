@@ -42,7 +42,7 @@ export function EventCard({ r, topicLabel }: { r: Ranked<CaravanEvent>; topicLab
           <GlassLift>
           <motion.button type="button" disabled={busy || going} aria-pressed={going} aria-busy={busy} whileTap={busy || going ? undefined : tap}
             onClick={async () => { setBusy(true); try { await api.interact('event', e.id, 'rsvp'); setGoing(true); toast('You’re going ✓'); } catch { toast('Couldn’t save your RSVP. Try again.'); } finally { setBusy(false); } }}
-            className={`btn-primary ${going ? 'disabled:border-brand/30 disabled:bg-brand-soft disabled:text-brand-ink disabled:opacity-100' : ''}`}>
+            className="btn-tonal">
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span key={going ? 'g' : busy ? 'b' : 'i'} initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -8, opacity: 0 }} transition={{ duration: 0.18 }}>
                 {going ? 'Going ✓' : 'I’m going'}

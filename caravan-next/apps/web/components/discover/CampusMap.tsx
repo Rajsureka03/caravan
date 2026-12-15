@@ -61,12 +61,12 @@ export function CampusMap({ places, selected, hovered, onSelect, onShowCard }: {
 
   return (
     <div className="glass relative h-full overflow-hidden rounded-xl2">
-      <div aria-hidden ref={box} className="absolute inset-0 [background-image:linear-gradient(rgb(15_23_42/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(15_23_42/0.04)_1px,transparent_1px)] [background-size:32px_32px]">
+      <div aria-hidden ref={box} className="absolute inset-0 [background-image:linear-gradient(rgb(0_0_0/0.45)_1px,transparent_1px),linear-gradient(90deg,rgb(0_0_0/0.45)_1px,transparent_1px)] [background-size:32px_32px]">
         {ready && (
           <svg width={size.w} height={size.h} className="absolute inset-0">
             {TRANSIT_LINES.map(l => {
               const pts = l.stops.map(id => { const p = byId(id); return proj(p.lat, p.lon); });
-              return <polyline key={l.id} points={pts.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke="rgb(29 78 216 / 0.28)" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />;
+              return <polyline key={l.id} points={pts.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke="rgb(255 255 255 / 0.22)" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />;
             })}
           </svg>
         )}
@@ -86,7 +86,7 @@ export function CampusMap({ places, selected, hovered, onSelect, onShowCard }: {
               initial={false} animate={{ x: p.x - 24, y: p.y - 24 }} transition={apple}
               className="pointer-events-auto absolute left-0 top-0 grid h-12 w-12 place-items-center rounded-full" style={{ zIndex: on ? 3 : hi ? 2 : 1 }}>
               <motion.span animate={{ scale: on ? 1.35 : hi ? 1.2 : 1 }} transition={apple}
-                className={`block h-4 w-4 rounded-full border-2 shadow-[0_1px_3px_rgb(15_23_42/0.25)] ${on ? 'border-white bg-brand' : pl.sample ? 'border-dashed border-brand bg-white/40' : 'border-brand bg-white/40'}`} />
+                className={`block h-4 w-4 rounded-full border-2 shadow-[0_1px_3px_rgb(0_0_0/0.45)] ${on ? 'border-zinc-950 bg-brand' : pl.sample ? 'border-dashed border-brand bg-zinc-800/70' : 'border-brand bg-zinc-800/70'}`} />
               {isFar && <span className="absolute -bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center whitespace-nowrap rounded-full glass-chip px-1 text-[11px] font-semibold tabular-nums text-ink-soft"><ArrowUpRight size={12} aria-hidden />{Math.round(km(pl, HOME))} km</span>}
             </motion.button>
           );
@@ -97,7 +97,7 @@ export function CampusMap({ places, selected, hovered, onSelect, onShowCard }: {
             return (
               <span key={sel.id} className="pointer-events-none absolute z-10 -translate-x-1/2" style={{ left: p.x, top: p.y - 40 }}>
                 <motion.span initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={apple}
-                  className="block whitespace-nowrap rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-white shadow-md">{sel.name}</motion.span>
+                  className="block whitespace-nowrap rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-zinc-950 shadow-md">{sel.name}</motion.span>
               </span>
             );
           })()}

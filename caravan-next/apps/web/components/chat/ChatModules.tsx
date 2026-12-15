@@ -6,7 +6,7 @@ import {
   CalendarDays, CheckSquare, Compass, Globe2, Map as MapIcon, MessagesSquare, Newspaper, Search, ShoppingBag, Users, type LucideIcon,
 } from 'lucide-react';
 import { emptyFacets, parseFacets, serializeFacets, type Facets } from '@caravan/shared';
-import { api, ApiError } from '@/lib/api';
+import { api, ApiError, isPreview } from '@/lib/api';
 import { labelMaps, useAsync, useCatalog } from '@/lib/hooks';
 import { PLACES, PLACE_KIND_LABEL, PLACE_TAG_LABEL, type PlaceKind, type PlaceTag } from '@/lib/samples/places';
 import { LISTINGS, LISTING_CATEGORY_LABEL, type ListingCategory } from '@/lib/samples/listings';
@@ -37,12 +37,12 @@ import { PulseButton } from './ContextPanel';
 export type ModuleKind = 'places' | 'feed' | 'events' | 'market' | 'people' | 'checklist' | 'hubs' | 'circles';
 
 export const MODULES: { kind: ModuleKind; label: string; icon: LucideIcon; intro: string }[] = [
-  { kind: 'places', label: 'Places near campus', icon: Compass, intro: 'Neighborhoods, transit, study spots and food near campus. Places marked Sample are examples, not real businesses.' },
+  { kind: 'places', label: 'Places near campus', icon: Compass, intro: `Neighborhoods, transit, study spots and food near campus.${isPreview ? '' : ' Places marked Sample are examples, not real businesses.'}` },
   { kind: 'events', label: 'Events near me', icon: CalendarDays, intro: 'Campus, neighborhood and city events, with transit time and cost up front.' },
   { kind: 'feed', label: 'My feed', icon: Newspaper, intro: 'Questions, guides and posts ranked for your stage, place and interests.' },
   { kind: 'market', label: 'Marketplace', icon: ShoppingBag, intro: 'Furniture, kitchen basics, bikes and rooms from students moving in and out. Every listing here is a sample for the preview.' },
   { kind: 'people', label: 'People & groups', icon: Users, intro: 'Matched on hobbies, habits and languages first. Cultural lenses only count when both people choose to share them.' },
-  { kind: 'checklist', label: 'Arrival checklist', icon: CheckSquare, intro: 'Your first-week errands. Ticks stay on this device.' },
+  { kind: 'checklist', label: 'Arrival checklist', icon: CheckSquare, intro: 'Ticks stay on this device.' },
   { kind: 'hubs', label: 'Live hubs', icon: Globe2, intro: 'Student hubs around the world. Tap a dot or a hub and I’ll answer for that city.' },
   { kind: 'circles', label: 'My circles', icon: MessagesSquare, intro: 'Peer groups you can join, and a sample thread with translation.' },
 ];
@@ -57,11 +57,12 @@ const norm = (s: string) => ' ' + s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' 
 const KEYS: [ModuleKind, string[]][] = [
   ['checklist', ['checklist', 'first week', 'errands']],
   ['market', ['marketplace', 'market', 'buy', 'sell', 'selling', 'for sale', 'furniture', 'desk', 'bike', 'listing', 'listings', 'textbook', 'monitor', 'fridge']],
-  ['events', ['events', 'this weekend', 'tonight', 'workshop', 'things to do', 'what s on']],
+  ['events', ['events', 'event', 'meetup', 'meetups', 'happening', 'this weekend', 'tonight', 'workshop', 'things to do', 'what s on']],
   ['feed', ['feed', 'posts', 'my feed']],
   ['places', ['places', 'discover', 'transit', 'marta', 'station', 'study spot', 'study spots', 'library', 'groceries', 'grocery', 'halal', 'vegetarian', 'pharmacy', 'food near', 'map']],
   ['hubs', ['hubs', 'live hubs', 'globe']],
-  ['people', ['small groups', 'matches', 'click with', 'people and groups']],
+  ['circles', ['circles', 'circle', 'my circles']],
+  ['people', ['small groups', 'groups', 'matches', 'click with', 'people and groups']],
 ];
 
 /** A tap on a shortcut, or a question about one of the screens, opens that screen as the answer. */
@@ -135,7 +136,7 @@ export function ModuleBlock({ kind, uid, seed, hubId, onPickHub }: { kind: Modul
         <section aria-labelledby={`thread-${uid}`} className="glass grid gap-4 rounded-[28px] p-4">
           <header className="grid gap-0.5">
             <h3 id={`thread-${uid}`} className="text-[17px] font-semibold text-ink">Diwali night crew <SampleTag /></h3>
-            <p className="text-[13px] text-ink-faint">Messages show in the language they were written in. Tap “Show in English” to switch.</p>
+            <p className="text-[13px] text-ink-faint">Messages show in the language they were written in.</p>
           </header>
           {THREAD.map(m => <TranslatedMessage key={m.id} m={m} />)}
         </section>
@@ -226,7 +227,7 @@ function Ranked({ view, uid, seed }: { view: 'feed' | 'events'; uid: string; see
         <>
           <ul className="grid gap-3" aria-label={view === 'feed' ? 'Posts' : 'Events'}>
             {shown.map(r => (
-              <li key={r.item.id} id={`item-${uid}-${r.item.id}`} tabIndex={-1} className={`rounded-xl2 outline-none ${focus === r.item.id ? 'shadow-[0_0_0_2px_#1D4ED8]' : ''}`}>
+              <li key={r.item.id} id={`item-${uid}-${r.item.id}`} tabIndex={-1} className={`rounded-xl2 outline-none ${focus === r.item.id ? 'shadow-[0_0_0_2px_#F4F4F5]' : ''}`}>
                 {view === 'feed' ? <FeedCard r={r as never} topicLabel={L.topic} /> : <EventCard r={r as never} topicLabel={L.topic} />}
               </li>
             ))}

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { answer, circlesFor, route, studentsFor } from '../components/chat/agents';
 import { hubById } from '../lib/samples/hubs';
@@ -79,13 +79,15 @@ describe('chat page', () => {
     await send('my card is 4111 1111 1111 1111');
     expect(screen.getByRole('alert').textContent).toMatch(/card or account number/);
     expect(screen.getByRole('alert').textContent).not.toMatch(/4111/);
-    expect(screen.getByRole('region', { name: 'Conversation' }).textContent).not.toMatch(/4111/);
+    expect(screen.queryByRole('region', { name: 'Conversation' })).toBeNull();   // nothing was sent, so nothing is shown
+    expect([...document.body.querySelectorAll('p, li, span')].some(e => /4111/.test(e.textContent ?? ''))).toBe(false);   // only the user's own text box holds it
   });
 
   it('switches circle messages to English and shows the cultural note', async () => {
     vi.useRealTimers();   // the language swap waits for an exit animation, which runs on real animation frames
     await load();
-    fireEvent.click(screen.getByRole('button', { name: 'My circles' }));
+    fireEvent.change(screen.getByLabelText('Ask Caravan'), { target: { value: 'My circles' } });
+    fireEvent.submit(screen.getByLabelText('Ask Caravan').closest('form')!);
     fireEvent.click((await screen.findAllByRole('button', { name: 'Show in English' }, { timeout: 3000 }))[0]!);
     expect(await screen.findByText('Is anyone going together to Diwali night on Saturday?', {}, { timeout: 3000 })).toBeTruthy();
     expect(screen.getAllByRole('button', { name: /Show Hindi/ })[0]!.getAttribute('aria-pressed')).toBe('true');
@@ -96,7 +98,10 @@ describe('chat page', () => {
   it('folds the side panel into an accordion on phones that opens and closes', async () => {
     vi.useRealTimers();   // the collapse waits for its exit animation
     await load();
-    const toggle = screen.getByRole('button', { name: /Around you/ });
+    expect(screen.queryByRole('button', { name: /Around you/ })).toBeNull();   // the landing view is the search bar alone
+    fireEvent.change(screen.getByLabelText('Ask Caravan'), { target: { value: 'How does OPT work?' } });
+    fireEvent.submit(screen.getByLabelText('Ask Caravan').closest('form')!);
+    const toggle = await screen.findByRole('button', { name: /Around you/ }, { timeout: 3000 });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByRole('heading', { level: 3, name: /Live pulses/ })).toBeNull();
     fireEvent.click(toggle);
@@ -107,26 +112,50 @@ describe('chat page', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('has no tabs: every screen is a quick reply that answers inside the chat', async () => {
+  it('opens on the search bar alone: no tabs, no suggestion pills, no helper copy', async () => {
     await load();
     expect(screen.queryByRole('radio', { name: /My Circles|Live Hubs/ })).toBeNull();
     expect(screen.queryByRole('navigation', { name: 'Sections' })).toBeNull();
-    const replies = screen.getByRole('navigation', { name: 'Ask about' });
-    for (const l of ['Places near campus', 'Events near me', 'My feed', 'Marketplace', 'People & groups', 'Arrival checklist', 'Live hubs', 'My circles'])
-      expect(replies.textContent).toContain(l);
+    expect(screen.queryByRole('navigation', { name: 'Ask about' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Quick replies' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Conversation' })).toBeNull();
+    expect(screen.queryByText(/Don’t include ID/)).toBeNull();
+    expect(screen.getByLabelText('Ask Caravan').getAttribute('placeholder')).toMatch(/ask anything…$/);   // short form on phones
   });
 
-  it('keeps every screen one tap away in the quick replies after the first answer', async () => {
+  it('reaches every screen by asking, with no pills after the first answer either', async () => {
     await load();
     await send('How does OPT work?');
-    const replies = screen.getByRole('list', { name: 'Quick replies' });
-    for (const l of ['Places near campus', 'Marketplace', 'My circles']) expect(replies.textContent).toContain(l);
+    expect(screen.queryByRole('list', { name: 'Quick replies' })).toBeNull();
+    expect(screen.getByText(/not legal, immigration or financial advice/)).toBeTruthy();   // the disclaimer sits with the answer
+    await send('show me the marketplace');
+    expect(screen.getByRole('region', { name: 'Conversation' }).textContent).toContain('Every listing here is a sample');
+  });
+
+  it('classifies a search and answers with the matching cards and a Connect flow', async () => {
+    await load();
+    await send('students from Nigeria in Atlanta');
+    const convo = screen.getByRole('region', { name: 'Conversation' });
+    expect(within(convo).getByRole('heading', { name: 'International students' })).toBeTruthy();
+    expect(within(convo).getByText('U.S. • Atlanta')).toBeTruthy();
+    const connect = within(convo).getByRole('button', { name: /Connect/ });
+    fireEvent.click(connect);
+    expect(within(convo).getByRole('button', { name: /Requested/ }).getAttribute('aria-pressed')).toBe('true');   // a request, never auto-accepted
+    expect(within(convo).getByRole('heading', { name: 'Groups' })).toBeTruthy();
+  });
+
+  it('answers a marketplace search with listings and a message button, and blends vague queries', async () => {
+    await load();
+    await send('cheap desk under $50');
+    expect(screen.getByRole('article', { name: /Desk with drawer/ })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /Message seller/ }).length).toBeGreaterThan(0);
+    await send('hello there');
+    expect(screen.getAllByText(/Top matches across/).length).toBe(1);
   });
 
   it('answers Marketplace inside the conversation, short first, all listings in place', async () => {
     await load();
-    fireEvent.click(screen.getByRole('button', { name: 'Marketplace' }));
-    await act(async () => { vi.advanceTimersByTime(1000); });
+    await send('Marketplace');
     const convo = screen.getByRole('region', { name: 'Conversation' });
     const list = () => convo.querySelectorAll('ul[aria-label="Listings"] > li').length;
     expect(list()).toBe(3);
@@ -141,6 +170,9 @@ describe('chat page', () => {
     expect(moduleFor('any events this weekend?')).toBe('events');
     expect(moduleFor('halal food near campus')).toBe('places');
     expect(moduleFor('Arrival checklist')).toBe('checklist');
+    expect(moduleFor('any meetups happening?')).toBe('events');
+    expect(moduleFor('my circles')).toBe('circles');
+    expect(moduleFor('small groups for new arrivals')).toBe('people');
     expect(moduleFor('How does OPT work?')).toBeNull();
     expect(moduleFor('Find people from home near me')).toBeNull();
   });
@@ -155,8 +187,7 @@ describe('chat page', () => {
 
   it('labels sample data on the items', async () => {
     await load();
-    fireEvent.click(screen.getByRole('button', { name: 'Live hubs' }));
-    await act(async () => { vi.advanceTimersByTime(1000); });
+    await send('Live hubs');
     expect(screen.getAllByText('Sample').length).toBeGreaterThan(0);
   });
 });

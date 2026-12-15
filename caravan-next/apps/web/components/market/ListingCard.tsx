@@ -6,6 +6,7 @@ import { LISTING_CATEGORY_LABEL, LISTING_STATUS_LABEL, type Listing, type Listin
 import { SpatialGlassCard, GlassLift } from '../glass/SpatialGlassCard';
 import { apple } from '../motion/primitives';
 import { BookmarkButton } from '../shell/BookmarkButton';
+import { isPreview } from '@/lib/api';
 
 export const CATEGORY_ICON: Record<ListingCategory, LucideIcon> = { furniture: Armchair, electronics: Laptop, books: BookOpen, kitchen: CookingPot, bikes: Bike, clothing: Shirt, housing: Home };
 export const price = (l: Listing) => l.price === 0 ? 'Free' : `$${l.price}${l.per ? ' / month' : ''}`;
@@ -31,11 +32,11 @@ export const ListingCard = forwardRef<HTMLLIElement, { listing: Listing; onOpen:
     <motion.li ref={ref} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }} transition={apple} className="h-full">
       <SpatialGlassCard as="div" pressable className="flex h-full flex-col p-4 [--sg-pad:1rem]">
         <div className="flex items-start gap-3">
-          <GlassLift className="grid h-14 w-14 shrink-0 place-items-center rounded-nested border border-ink/[0.06] bg-brand-soft text-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.9)]" aria-hidden>
+          <GlassLift className="grid h-14 w-14 shrink-0 place-items-center rounded-nested border border-ink/[0.06] bg-brand-soft text-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14)]" aria-hidden>
             <Icon size={24} />
           </GlassLift>
           <div className="min-w-0 flex-1">
-            <p className="flex flex-wrap items-center gap-2"><StatusPill status={l.status} /><span className="rounded-full border border-dashed border-ink/25 bg-white/15 px-2 text-[11px] font-semibold text-ink-soft">Sample</span></p>
+            <p className="flex flex-wrap items-center gap-2">{l.status !== 'available' && <StatusPill status={l.status} />}{!isPreview && <span className="rounded-full border border-dashed border-ink/25 bg-zinc-900/50 px-2 text-[11px] font-semibold text-ink-soft">Sample</span>}</p>
             <h3 className="mt-1 text-[17px] font-semibold leading-snug text-ink [overflow-wrap:anywhere]">
               {/* The title button covers the card (after:inset-0), so the card is one large target and Save stays separate. */}
               <button type="button" onClick={() => onOpen(l.id)} aria-haspopup="dialog"

@@ -10,7 +10,7 @@ import { FocusResults, FocusSkeleton } from './FocusResults';
 
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
 const press = 'transition-[background-color,transform,opacity] duration-150 active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100';
-const secBtn = `inline-flex min-h-12 shrink-0 items-center justify-center rounded-full border border-white/45 bg-white/[0.18] px-4 text-sm font-semibold text-ink hover:bg-white/[0.28] ${ring} ${press}`;
+const secBtn = `inline-flex min-h-12 shrink-0 items-center justify-center rounded-full glass-pill px-4 text-sm font-semibold text-ink hover:bg-zinc-800/70 ${ring} ${press}`;
 
 /**
  * The single-focus stage used on every page with a prompt or search box.
@@ -65,19 +65,19 @@ export function FocusStage({ sources, load, lock, placeholder = 'Ask anything', 
       </div>
       <form role="search" onSubmit={e => { e.preventDefault(); f.commit(); }}
         style={{ bottom: 'calc(max(var(--kb, 0px), var(--cv-dock, 0px)) + max(.5rem, env(safe-area-inset-bottom)))' }}
-        className="sticky z-10 order-2 mt-auto flex items-center gap-2 rounded-3xl border border-white/45 bg-white/15 p-2 backdrop-blur-xl shadow-[0_-8px_24px_rgba(15,23,42,.12)] md:static md:order-1 md:mt-0 md:shadow-none">
+        className="sticky z-10 order-2 mt-auto flex items-center gap-2 rounded-3xl glass-card p-2 backdrop-blur-xl shadow-[0_-8px_24px_rgb(0_0_0/0.45)] md:static md:order-1 md:mt-0 md:shadow-none">
         <label htmlFor={inputId} className="sr-only">{placeholder}</label>
         <div className="relative min-w-0 flex-1">
           <input ref={box} id={inputId} value={f.draft} onChange={e => f.setDraft(e.target.value)} onKeyDown={f.onKeyDown} placeholder={placeholder}
             autoComplete="off" enterKeyHint="search" maxLength={300}
-            className="min-h-12 w-full min-w-0 rounded-full border border-white/45 bg-white/15 py-0 pl-4 pr-12 text-base text-ink placeholder:text-ink-faint focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/50 md:text-[15px]" />
+            className="min-h-12 w-full min-w-0 glass-input rounded-full py-0 pl-4 pr-12 text-base text-ink placeholder:text-zinc-500 focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/50 md:text-[15px]" />
           {!empty && (
             <button type="button" aria-label="Clear what you typed" onClick={() => { f.setDraft(''); box.current?.focus(); }}
               className={`absolute right-0 top-0 grid h-12 w-12 place-items-center rounded-full text-lg text-ink-soft hover:text-ink ${ring}`}>×</button>
           )}
         </div>
         <button type="submit" disabled={empty} aria-disabled={empty} aria-label="Send"
-          className={`grid h-12 min-w-12 shrink-0 place-items-center rounded-full border border-brand bg-brand px-3 text-sm font-semibold text-white hover:bg-brand-hover disabled:cursor-default disabled:border-paper-line disabled:bg-paper-line disabled:text-ink-soft md:px-4 ${ring} ${press}`}>
+          className={`grid h-12 min-w-12 shrink-0 place-items-center rounded-full border border-brand bg-brand px-3 text-sm font-semibold text-zinc-950 hover:bg-brand-hover disabled:cursor-default disabled:border-paper-line disabled:bg-paper-line disabled:text-ink-soft md:px-4 ${ring} ${press}`}>
           <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="md:hidden"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           <span className="hidden md:inline">Enter</span>
         </button>

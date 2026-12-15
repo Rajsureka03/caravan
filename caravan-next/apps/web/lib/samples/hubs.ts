@@ -44,6 +44,9 @@ export const CIRCLES: Circle[] = [
   { id: 'c-lunar', name: 'Lunar New Year potluck', hub: 'bos', topic: 'culture', members: 19, flags: ['🇨🇳', '🇰🇷', '🇻🇳', '🇹🇼'], next: 'Sun, Jan 18 · 5:00 PM', place: 'Campus kitchen' },
   { id: 'c-rooms', name: 'Spring roommates', hub: 'nyc', topic: 'housing', members: 24, flags: ['🇧🇷', '🇮🇳', '🇲🇽', '🇰🇷'], next: 'Wed, Jan 7 · 8:00 PM', place: 'Online' },
   { id: 'c-arrive', name: 'Arriving in January', hub: 'atl', topic: 'arrival', members: 38, flags: ['🇳🇬', '🇬🇭', '🇮🇳', '🇵🇰'], next: 'Mon, Jan 5 · 5:30 PM', place: 'Library steps' },
+  { id: 'c-cs', name: 'CS study group', hub: 'atl', topic: 'community', members: 27, flags: ['🇮🇳', '🇨🇳', '🇲🇽', '🇺🇸'], next: 'Tue, Jan 6 · 7:00 PM', place: 'Library, 2nd floor' },
+  { id: 'c-lang', name: 'Language exchange: Spanish, Korean, Hindi', hub: 'nyc', topic: 'culture', members: 33, flags: ['🇲🇽', '🇰🇷', '🇮🇳', '🇨🇴'], next: 'Thu, Jan 8 · 6:30 PM', place: 'Online' },
+  { id: 'c-brasil', name: 'Brazilian students network', hub: 'nyc', topic: 'community', members: 21, flags: ['🇧🇷', '🇵🇹'], next: 'Sat, Jan 10 · 4:00 PM', place: 'Washington Square' },
   { id: 'c-seoul', name: 'Seoul to Boston', hub: 'seo', topic: 'community', members: 12, flags: ['🇰🇷'], next: 'Fri, Jan 9 · 9:00 AM (Seoul time)', place: 'Online' },
 ];
 

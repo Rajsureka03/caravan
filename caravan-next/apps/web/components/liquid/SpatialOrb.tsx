@@ -109,7 +109,7 @@ export function SpatialOrb({ state, size = 44, showLabel = false }: { state: Orb
   const busy = state !== 'idle';
   return (
     <span className="inline-flex items-center gap-2" role="status" aria-live="polite">
-      <span aria-hidden className="relative shrink-0 rounded-full shadow-[0_6px_18px_-8px_rgb(29_78_216/0.5)]" style={{ width: size, height: size }}>
+      <span aria-hidden className="relative shrink-0 rounded-full shadow-[0_6px_18px_-8px_rgb(0_0_0/0.6)]" style={{ width: size, height: size }}>
         <canvas ref={cv} className="block h-full w-full rounded-full" />
       </span>
       <span className={showLabel ? 'text-[13px] font-medium text-ink-soft' : 'sr-only'}>{LABEL[state]}{busy ? '…' : ''}</span>

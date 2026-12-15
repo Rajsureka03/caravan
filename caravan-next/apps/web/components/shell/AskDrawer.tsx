@@ -51,7 +51,7 @@ export function AskDrawer({ open, initial, onClose }: { open: boolean; initial?:
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(draft); } }}
               className="field max-h-32 min-h-12 flex-1 resize-none rounded-3xl px-4 py-3 text-base md:text-[15px]" />
             <button type="submit" aria-label="Ask" disabled={!draft.trim()}
-              className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-[background-color,transform] duration-150 hover:bg-brand-hover active:scale-95 disabled:bg-paper-line disabled:text-ink-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:active:scale-100">
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand text-zinc-950 shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-[background-color,transform] duration-150 hover:bg-brand-hover active:scale-95 disabled:bg-paper-line disabled:text-ink-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:active:scale-100">
               <ArrowUp size={20} aria-hidden />
             </button>
           </div>
@@ -71,7 +71,7 @@ export function AskDrawer({ open, initial, onClose }: { open: boolean; initial?:
         )}
         {turns.map(t => (
           <motion.article key={t.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={apple} className="grid gap-2">
-            <p className="ml-auto max-w-[85%] rounded-3xl rounded-br-lg bg-brand px-4 py-2.5 text-[15px] text-white [overflow-wrap:anywhere]">{t.q}</p>
+            <p className="ml-auto max-w-[85%] rounded-3xl rounded-br-lg glass-pill px-4 py-2.5 text-[15px] !text-zinc-100 [background-color:var(--gp-fill-on)] [border-color:var(--gp-edge-on)] [overflow-wrap:anywhere]">{t.q}</p>
             {t.guide ? (
               <div className="glass rounded-3xl rounded-bl-lg p-4 [--sg-r:24px] [--sg-pad:16px]">
                 <h3 className="text-[17px] font-semibold text-ink">{t.guide.title}</h3>

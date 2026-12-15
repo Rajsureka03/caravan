@@ -14,7 +14,7 @@ import { ARCS, HUBS, type Hub } from '@/lib/samples/hubs';
  */
 
 const RAD = Math.PI / 180;
-const BRAND = '29 78 216';
+const BRAND = '228 228 231';
 
 interface View { lon: number; lat: number }
 
@@ -78,9 +78,9 @@ export function GlobeCanvas({ selected, onSelect, compact = false, className = '
 
     // Sphere: pale glass disc lit from the top left, with a soft slate rim (same direction as the cards).
     const g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
-    g.addColorStop(0, 'rgb(255 255 255 / 0.45)'); g.addColorStop(0.7, 'rgb(238 243 255 / 0.35)'); g.addColorStop(1, 'rgb(219 230 254 / 0.5)'); // see-through sphere: the glass card shows behind the arcs
+    g.addColorStop(0, 'rgb(63 63 70 / 0.55)'); g.addColorStop(0.7, 'rgb(39 39 42 / 0.45)'); g.addColorStop(1, 'rgb(24 24 27 / 0.6)'); // see-through sphere: the glass card shows behind the arcs
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
-    ctx.lineWidth = 1; ctx.strokeStyle = 'rgb(15 23 42 / 0.12)'; ctx.stroke();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgb(0_0_0/0.45)'; ctx.stroke();
 
     // Lattice dots, fading toward the edge.
     for (const [lat, lon] of DOTS) {
@@ -117,7 +117,7 @@ export function GlobeCanvas({ selected, onSelect, compact = false, className = '
       const x = cx + p.x * r, y = cy + p.y * r, on = hub.id === selected;
       ctx.beginPath(); ctx.arc(x, y, on ? 11 : 8, 0, Math.PI * 2); ctx.fillStyle = `rgb(${BRAND} / ${on ? 0.18 : 0.1})`; ctx.fill();
       ctx.beginPath(); ctx.arc(x, y, on ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fillStyle = `rgb(${BRAND})`; ctx.fill();
-      if (on) { ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgb(255 255 255 / 0.95)'; ctx.stroke(); }
+      if (on) { ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgb(9 9 11 / 0.95)'; ctx.stroke(); }
       if (ripple.current?.id === hub.id) {
         const t = ripple.current.t;
         ctx.beginPath(); ctx.arc(x, y, 8 + 22 * t, 0, Math.PI * 2); ctx.lineWidth = 1.5; ctx.strokeStyle = `rgb(${BRAND} / ${(0.5 * (1 - t)).toFixed(3)})`; ctx.stroke();
@@ -126,7 +126,7 @@ export function GlobeCanvas({ selected, onSelect, compact = false, className = '
         ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif';
         const lw = ctx.measureText(hub.city).width, box: [number, number, number, number] = [x + 8, y - 8, x + 12 + lw, y + 8];
         if (!taken.some(t => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) {
-          taken.push(box); ctx.fillStyle = 'rgb(11 18 32 / 0.85)'; ctx.fillText(hub.city, x + 9, y + 4);
+          taken.push(box); ctx.fillStyle = 'rgb(244 244 245 / 0.92)'; ctx.fillText(hub.city, x + 9, y + 4);
         }
       }
     }

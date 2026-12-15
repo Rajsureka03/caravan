@@ -14,7 +14,7 @@ const TABS: [string, string, LucideIcon][] = [
 const SHORT: Record<string, string> = { Marketplace: 'Market' };
 
 const item = 'relative flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[11px] font-semibold transition-colors duration-150 ease-snap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand md:h-11 md:flex-none md:flex-row md:gap-2 md:px-4 md:text-sm';
-const pill = <motion.span layoutId="dock-pill" aria-hidden className="absolute inset-0 rounded-full bg-brand-soft ring-1 ring-inset ring-brand/15 shadow-[inset_0_1px_0_rgb(255_255_255/0.9)]" transition={apple} />;
+const pill = <motion.span layoutId="dock-pill" aria-hidden className="absolute inset-0 rounded-full bg-brand-soft ring-1 ring-inset ring-brand/15 shadow-[inset_0_1px_0_rgb(255_255_255/0.14)]" transition={apple} />;
 
 /**
  * Floating glass navigation dock: centred, pill-shaped, above the home indicator. The active pill glides between views

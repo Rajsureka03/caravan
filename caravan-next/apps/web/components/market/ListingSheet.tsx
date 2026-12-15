@@ -10,6 +10,7 @@ import { GlassSheet } from '@/components/glass/GlassSheet';
 import { BookmarkButton } from '../shell/BookmarkButton';
 import { useToast } from '../shell/Toast';
 import { CATEGORY_ICON, StatusPill, VerifiedBadge, price } from './ListingCard';
+import { isPreview } from '@/lib/api';
 
 const EMPTY: string[] = [];
 export const asked = createLocalStore<string[]>('cv-market-asked-v1', EMPTY);
@@ -31,7 +32,7 @@ export function ListingSheet({ listing: l, open, onClose }: { listing: Listing |
 
   return (
     <GlassSheet open={open && !!l} onClose={onClose} variant="dialog" title={l?.title ?? ''}
-      description={l && <span className="flex flex-wrap items-center gap-2"><StatusPill status={l.status} /><span className="text-ink-faint">Sample listing</span></span>}
+      description={l && <span className="flex flex-wrap items-center gap-2"><StatusPill status={l.status} />{!isPreview && <span className="text-ink-faint">Sample listing</span>}</span>}
       footer={l && (
         <div className="flex items-center gap-2">
           <BookmarkButton item={{ kind: 'listing', id: l.id, title: l.title, meta: `${price(l)} · Sample listing`, href: `/chat/?m_item=${l.id}#market` }} />
@@ -47,7 +48,7 @@ export function ListingSheet({ listing: l, open, onClose }: { listing: Listing |
       {l && Icon && (
         <div className="grid gap-4">
           <div className="flex items-center gap-4">
-            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-ink/[0.06] bg-brand-soft text-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.9)]" aria-hidden><Icon size={28} /></span>
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-ink/[0.06] bg-brand-soft text-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14)]" aria-hidden><Icon size={28} /></span>
             <div className="min-w-0">
               <p className="text-[28px] font-semibold leading-none tabular-nums tracking-display text-ink">{price(l)}</p>
               <p className="mt-1.5 text-sm text-ink-soft">{LISTING_CATEGORY_LABEL[l.category]} · {l.condition}</p>

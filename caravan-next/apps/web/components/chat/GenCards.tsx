@@ -9,9 +9,11 @@ import { useToast } from '@/components/shell/Toast';
 import { DSO_NOTE, type Guide } from '@/lib/samples/guides';
 import { NEIGHBORHOODS, OPT_STEPS, ROOMMATES, VISA_RESOURCES, type Circle, type Student, type ThreadMsg } from '@/lib/samples/hubs';
 import { hubById } from '@/lib/samples/hubs';
+import { isPreview } from '@/lib/api';
 
-/** "Sample" tag: on the item itself, as the privacy skill asks. */
-export const SampleTag = () => <span className="rounded-full glass-chip px-2 py-0.5 text-[11px] font-semibold text-ink-soft">Sample</span>;
+/** "Sample" tag on the item itself. In the static preview, where every item is a sample, the one "Sample data" badge in
+    the preview bar covers them all instead (Dec 14, 2026 declutter brief). */
+export const SampleTag = () => isPreview ? null : <span className="rounded-full glass-chip px-2 py-0.5 text-[11px] font-semibold text-ink-soft">Sample</span>;
 
 /** Small glass pill for times, distances and counts. */
 function Pill({ icon, children, tone = 'plain' }: { icon?: ReactNode; children: ReactNode; tone?: 'plain' | 'brand' }) {
@@ -124,12 +126,12 @@ export function CircleCard({ c }: { c: Circle }) {
       </div>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-ink-soft">
-          <span aria-hidden className="flex -space-x-1">{c.flags.map((f, i) => <span key={i} className="grid h-6 w-6 place-items-center rounded-full bg-white/60 text-[13px] ring-2 ring-white/70">{f}</span>)}</span>
+          <span aria-hidden className="flex -space-x-1">{c.flags.map((f, i) => <span key={i} className="grid h-6 w-6 place-items-center rounded-full bg-zinc-800/80 text-[13px] ring-2 ring-zinc-950">{f}</span>)}</span>
           <span className="tabular-nums">{c.members + (on ? 1 : 0)} members</span>
         </span>
         <GlassLift zDepth={20} className="ml-auto">
-          <motion.button type="button" whileTap={tap} onClick={toggle} aria-pressed={on} className={`whitespace-nowrap ${on ? 'btn-secondary h-11 px-4' : 'btn-primary h-11 px-4'}`}>
-            {on ? <><Check size={16} aria-hidden />Joined</> : 'Join Wave'}
+          <motion.button type="button" whileTap={tap} onClick={toggle} aria-pressed={on} className="btn-tonal h-11 whitespace-nowrap px-4">
+            {on ? <><Check size={16} aria-hidden />Joined</> : 'Join group'}
           </motion.button>
         </GlassLift>
       </div>
@@ -146,7 +148,7 @@ export function StudentChip({ s, onSay }: { s: Student; onSay?: (s: Student) => 
         <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-brand-soft text-[16px]">{s.flag}</span>
         <span className="grid leading-tight">
           <span className="text-[14px] font-semibold text-ink">{s.name}</span>
-          <span className="text-[12px] text-ink-faint">{s.distance} · Sample</span>
+          <span className="text-[12px] text-ink-faint">{s.distance}{isPreview ? '' : ' · Sample'}</span>
         </span>
       </motion.button>
     </Magnetic>
@@ -240,7 +242,7 @@ export function TranslatedMessage({ m }: { m: ThreadMsg }) {
     <div className="flex items-start gap-2">
       <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-soft text-[16px]">{m.flag}</span>
       <div className="grid min-w-0 gap-1">
-        <span className="text-[13px] text-ink-faint"><b className="font-semibold text-ink-soft">{m.name}</b> · Sample</span>
+        <span className="text-[13px] text-ink-faint"><b className="font-semibold text-ink-soft">{m.name}</b>{isPreview ? '' : ' · Sample'}</span>
         <motion.div layout transition={apple} className="glass rounded-3xl rounded-tl-lg px-4 py-2.5">
           {/* The new language fades in as the bubble resizes (layout); no exit wait, so the text always swaps at once. */}
           <motion.p key={en ? 'en' : 'o'} lang={en ? 'en' : undefined} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={apple}
