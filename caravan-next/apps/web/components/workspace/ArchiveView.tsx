@@ -41,7 +41,7 @@ export function ArchiveView() {
   const searches = useMemo(() => data.searches.filter(x => hit(x.q)), [data.searches, t]); // eslint-disable-line react-hooks/exhaustive-deps
   const members = useMemo(() => (convos ?? []).filter(c => hit(c.first_name, c.last_name, c.school, c.last_body)), [convos, t]); // eslint-disable-line react-hooks/exhaustive-deps
   const show = (f: Filter) => filter === 'all' || filter === f;
-  const nothing = (!show('chats') || !chats.length) && (!show('searches') || !searches.length) && (!show('members') || !members.length);
+  const nothing = filter !== 'members' && (!show('chats') || !chats.length) && (!show('searches') || !searches.length) && (!show('members') || !members.length) || (filter === 'members' && !!t && !members.length);
 
   return (
     <section aria-labelledby="arch-h" className="mx-auto grid w-full max-w-3xl gap-4 pb-6">
@@ -51,7 +51,7 @@ export function ArchiveView() {
         {(data.chats.length > 0 || data.searches.length > 0) && <ClearAll />}
       </header>
       <div className="flex flex-wrap items-center gap-2">
-        <SearchField value={q} onChange={setQ} label="Search the archive" placeholder="Search chats, searches and messages" />
+        <div className="flex w-full min-w-0 sm:w-auto sm:flex-1"><SearchField value={q} onChange={setQ} label="Search the archive" placeholder="Search chats, searches and messages" /></div>
         <div role="group" aria-label="Show" className="flex gap-1">
           {FILTERS.map(([f, l]) => (
             <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className="btn-tonal h-11 px-3.5">{l}</button>
@@ -72,7 +72,7 @@ export function ArchiveView() {
         <Group title="Previous searches" n={searches.length}>
           {searches.map(x => (
             <Row key={x.id} icon={<SearchIcon size={18} aria-hidden />} title={x.q} meta={[x.kinds.join(', '), when(x.at)].filter(Boolean).join(' · ')}
-              action={<button type="button" onClick={() => workspace.askAgain(x.q)} className="btn-tonal h-11 gap-1.5 px-4"><RotateCcw size={15} aria-hidden />Search again</button>}
+              action={<button type="button" onClick={() => workspace.askAgain(x.q)} className="btn-tonal h-11 min-w-11 gap-1.5 px-4 max-sm:px-0"><RotateCcw size={15} aria-hidden /><span className="max-sm:sr-only">Search again</span></button>}
               onRemove={() => archive.remove('search', x.id)} removeLabel={`Remove search “${x.q}”`} />
           ))}
         </Group>
@@ -93,6 +93,8 @@ export function ArchiveView() {
           <Group title="Chats with members" n={members.length}>
             {members.map(c => <MemberRow key={c.friend_id} c={c} open={open === c.friend_id} onToggle={() => setOpen(o => (o === c.friend_id ? null : c.friend_id))} />)}
           </Group>
+        ) : !t && filter === 'members' ? (
+          <Group title="Chats with members"><li className="px-4 py-3 text-[15px] text-ink-soft">No chats with other members yet. Message someone from People and it shows up here.</li></Group>
         ) : null
       )}
 

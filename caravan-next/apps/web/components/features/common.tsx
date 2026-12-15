@@ -23,7 +23,7 @@ export function SearchField({ value, onChange, label, placeholder }: { value: st
   return (
     <label className="relative block min-w-0 flex-1">
       <span className="sr-only">{label}</span>
-      <Search size={18} aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-faint" />
+      <Search size={18} aria-hidden className="pointer-events-none absolute left-4 top-1/2 z-[1] -translate-y-1/2 text-ink-faint" />
       <input type="search" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} maxLength={80}
         className="field h-11 w-full rounded-full pl-11 pr-4 text-base" />
     </label>
