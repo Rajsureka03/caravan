@@ -159,7 +159,7 @@ describe('workspace', () => {
     const base = reply;
     reply = (url, b) => url.includes('/rpc/student_directory') ? [
       { id: 'p1', first_name: 'Priya', last_name: null, country: 'India', current_city: 'Atlanta', school: 'Emory University', school_unitid: 1, grad_year: '2027', major: 'Biology', avatar_url: null, interests: ['Hiking'], languages: [], verified: true, state: 'none', request_id: null, hidden: false },
-      { id: 'p2', first_name: 'Tom', last_name: null, country: 'Kenya', current_city: 'Boston', school: null, school_unitid: null, grad_year: null, major: null, avatar_url: null, interests: [], languages: [], verified: false, state: 'connected', request_id: null, hidden: false },
+      { id: 'p2', first_name: 'Tom', last_name: null, country: 'Kenya', current_city: 'Boston', school: null, school_unitid: null, grad_year: null, major: null, avatar_url: null, interests: [], languages: [], verified: false, state: 'connected', request_id: null, hidden: false, linkedin_url: 'https://www.linkedin.com/in/tom-k' },
     ] : url.includes('/profiles?id=eq.me') ? [{ country: 'India', school: 'Georgia Institute of Technology', school_unitid: 139755, major: 'Computer Science', field: null, grad_year: '2027', languages: [], interests: ['Hiking'], hobbies: [], current_city: 'Atlanta' }] : base(url, b);
     await load();
     await send('find people to meet');
@@ -171,6 +171,7 @@ describe('workspace', () => {
     await send('people in Boston');
     expect(document.body.textContent).toMatch(/Near Boston, as you asked/);
     expect(screen.getByRole('list', { name: 'People' }).querySelector('li')!.textContent).toMatch(/Tom.*In Boston.*Message/);
+    expect(screen.getByRole('link', { name: 'Tom on LinkedIn (opens LinkedIn)' }).getAttribute('href')).toBe('https://www.linkedin.com/in/tom-k');
   });
 
   it('People asks for a city first when the profile has none; saving it shows matches; "online" skips it', async () => {

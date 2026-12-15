@@ -130,7 +130,7 @@ export interface DirectoryRow {
   id: string; first_name: string | null; last_name: string | null; segment?: string | null; arrival_status?: string | null; country: string | null;
   home_city?: string | null; current_city: string | null; school: string | null; school_unitid: number | null; degree?: string | null; grad_year: string | null;
   major: string | null; field?: string | null; avatar_url: string | null; bio?: string | null; interests: string[] | null; hobbies?: string[] | null; languages: string[] | null;
-  verified: boolean; state: 'connected' | 'incoming' | 'pending' | 'none'; request_id: string | null; hidden: boolean;
+  verified: boolean; state: 'connected' | 'incoming' | 'pending' | 'none'; request_id: string | null; hidden: boolean; linkedin_url?: string | null;
 }
 const year = (s: string | null | undefined) => { const m = (s ?? '').match(/20\d{2}/); return m ? Number(m[0]) : null; };
 const stageOf = (segment: string | null | undefined, arrival: string | null | undefined) => {
@@ -143,6 +143,6 @@ export function fromDirectory(r: DirectoryRow): CandidateMatchProfile {
     headline: [r.major, r.school].filter(Boolean).join(' · ') || null, city: r.current_city || null, school: r.school, schoolId: r.school_unitid,
     major: r.major || r.field || null, gradYear: year(r.grad_year), country: r.country, languages: r.languages ?? [],
     interests: [...(r.interests ?? []), ...(r.hobbies ?? [])], stage: stageOf(r.segment, r.arrival_status),
-    memberId: r.id, state: r.state, requestId: r.request_id, avatarUrl: r.avatar_url, verified: r.verified,
+    memberId: r.id, state: r.state, requestId: r.request_id, avatarUrl: r.avatar_url, verified: r.verified, url: r.linkedin_url ?? null,
   };
 }

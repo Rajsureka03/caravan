@@ -99,7 +99,7 @@ export function PeopleFeed({ query }: { query: string }) {
     <form onSubmit={saveCity} aria-label="Your city" className="glass-card grid gap-3 rounded-xl2 p-4">
       <div>
         <p className="font-semibold text-ink">Where do you live?</p>
-        <p className="text-[14px] text-ink-soft">People are matched near you, so add your city first. It goes on your profile, and you can change it in Settings.</p>
+        <p className="text-[14px] text-ink-soft">People are matched near you, so add your city first. It goes on your profile, and you can change it in Settings › Profile.</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <input value={city} onChange={e => setCity(e.target.value)} placeholder="Your city, like Atlanta" aria-label="Your city" autoComplete="address-level2"
@@ -147,13 +147,14 @@ export function PeopleFeed({ query }: { query: string }) {
                     {reasons.slice(0, 5).map(r => <li key={r} className="rounded-lg bg-white/[0.07] px-2 py-1 text-[13px] font-medium text-ink">{r}</li>)}
                   </ul>
                 )}
-                <div className="pt-0.5">
+                <div className="flex flex-wrap gap-2 pt-0.5">
                   {!m ? (c.url ? <a href={c.url} target="_blank" rel="noopener noreferrer" className="btn-secondary h-11 px-4"><ExternalLink size={16} aria-hidden />Open on LinkedIn</a>
                       : <span className="text-[14px] text-ink-faint">Not on Caravan yet</span>)
                     : s === 'connected' ? <button type="button" className="btn-secondary h-11 px-4" onClick={() => setMsg(m)}><MessageCircle size={16} aria-hidden />Message</button>
                     : s === 'incoming' ? <span className="flex gap-2"><button type="button" className="btn-primary h-11 px-4" onClick={() => respond(c, true)}>Accept</button><button type="button" className="btn-secondary h-11 px-4" onClick={() => respond(c, false)}>Decline</button></span>
                     : s === 'pending' ? <span className="inline-flex min-h-11 items-center gap-1 text-[14px] text-ink-faint"><Check size={16} aria-hidden />Request sent</span>
                     : <button type="button" className="btn-primary h-11 px-4" onClick={() => setConnect(m)}><UserPlus size={16} aria-hidden />Connect</button>}
+                  {m && c.url && <a href={c.url} target="_blank" rel="noopener noreferrer" className="btn-secondary h-11 px-4" aria-label={`${c.name} on LinkedIn (opens LinkedIn)`}><ExternalLink size={16} aria-hidden />LinkedIn</a>}
                 </div>
               </li>
             );

@@ -205,3 +205,42 @@ describe('shared sign-in', () => {
     expect(window.localStorage.getItem('sb-javznbuiujiywzavssiw-auth-token')).not.toBeNull();
   });
 });
+
+describe('Settings › where you live and LinkedIn', () => {
+  it('accepts only the member’s own profile link and saves it with their city', async () => {
+    const { normalizeLinkedIn } = await import('../lib/linkedin/link');
+    expect(normalizeLinkedIn('linkedin.com/in/priya-rao')).toEqual({ ok: true, url: 'https://www.linkedin.com/in/priya-rao' });
+    expect(normalizeLinkedIn('https://in.linkedin.com/in/priya-rao/?utm_source=x')).toEqual({ ok: true, url: 'https://www.linkedin.com/in/priya-rao' });
+    expect(normalizeLinkedIn('')).toEqual({ ok: true, url: null });
+    for (const bad of ['https://www.linkedin.com/company/acme', 'https://evil.com/in/priya', 'priya rao', 'javascript:alert(1)']) expect(normalizeLinkedIn(bad).ok, bad).toBe(false);
+
+    signIn();
+    route = url => url.includes('/profiles?id=eq.me-1&select=current_city,linkedin_url') ? [{ current_city: 'Atlanta', linkedin_url: null }] : [];
+    await mount(async () => { const { WhereAndLinkedIn } = await import('../components/settings/WhereAndLinkedIn'); return <WhereAndLinkedIn />; });
+    expect((screen.getByLabelText('City you live in') as HTMLInputElement).value).toBe('Atlanta');
+    fireEvent.change(screen.getByLabelText('LinkedIn profile link (optional)'), { target: { value: 'linkedin.com/company/acme' } });
+    fireEvent.submit(screen.getByRole('form', { name: 'Where you live and LinkedIn' }));
+    await flush();
+    expect(screen.getByText(/Paste your profile link/)).toBeTruthy();
+    expect(calls.some(c => c.method === 'PATCH')).toBe(false);
+    fireEvent.change(screen.getByLabelText('LinkedIn profile link (optional)'), { target: { value: 'www.linkedin.com/in/ana-m/' } });
+    fireEvent.change(screen.getByLabelText('City you live in'), { target: { value: ' Decatur ' } });
+    fireEvent.submit(screen.getByRole('form', { name: 'Where you live and LinkedIn' }));
+    await flush();
+    const p = calls.find(c => c.method === 'PATCH')!;
+    expect(p.url).toBe('https://db.example/rest/v1/profiles?id=eq.me-1');
+    expect(p.body).toEqual({ current_city: 'Decatur', linkedin_url: 'https://www.linkedin.com/in/ana-m' });
+    expect(within(screen.getByRole('form', { name: 'Where you live and LinkedIn' })).getByRole('status').textContent).toMatch(/Saved/);
+  });
+
+  it('still saves the city before the LinkedIn column exists', async () => {
+    signIn();
+    route = url => url.includes('linkedin_url') ? new Response(JSON.stringify({ message: 'column profiles.linkedin_url does not exist' }), { status: 400 }) : url.includes('select=current_city') ? [{ current_city: null }] : [];
+    await mount(async () => { const { WhereAndLinkedIn } = await import('../components/settings/WhereAndLinkedIn'); return <WhereAndLinkedIn />; });
+    expect(screen.queryByLabelText('LinkedIn profile link (optional)')).toBeNull();
+    fireEvent.change(screen.getByLabelText('City you live in'), { target: { value: 'Atlanta' } });
+    fireEvent.submit(screen.getByRole('form', { name: 'Where you live and LinkedIn' }));
+    await flush();
+    expect(calls.find(c => c.method === 'PATCH')!.body).toEqual({ current_city: 'Atlanta' });
+  });
+});

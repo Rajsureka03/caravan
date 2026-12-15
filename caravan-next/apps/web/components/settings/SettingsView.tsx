@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Shield, UserRound } from 'lucide-react';
 import { apple } from '@/components/motion/primitives';
 import { ProfileSettings } from './ProfileSettings';
+import { WhereAndLinkedIn } from './WhereAndLinkedIn';
 import { PrivacySettings } from './PrivacySettings';
 
 /**
@@ -43,7 +44,7 @@ export function SettingsView({ fixed }: { fixed?: Tab }) {
         })}
       </div>
       <div id="st-panel" role="tabpanel" aria-labelledby={`st-tab-${tab}`} className="mt-1">
-        {tab === 'profile' ? <ProfileSettings key="profile" /> : <PrivacySettings key="privacy" />}
+        {tab === 'profile' ? <><ProfileSettings key="profile" /><WhereAndLinkedIn /></> : <PrivacySettings key="privacy" />}
       </div>
     </div>
   );
