@@ -29,11 +29,11 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   return j as T;
 }
 
-export function universalSearch(q: string, prev: SearchResponse | null, history: string[]) {
+export function universalSearch(q: string, prev: SearchResponse | null, history: string[], opts: { more?: boolean } = {}) {
   const schoolId = getSession()?.profile?.school_unitid ?? undefined;
   return call<SearchResponse>('/api/search', {
     method: 'POST',
-    body: JSON.stringify({ q, context: prev?.criteria ?? null, history: history.slice(-3), schoolId, tzOffset: -new Date().getTimezoneOffset() }),
+    body: JSON.stringify({ q, context: prev?.criteria ?? null, history: history.slice(-3), schoolId, tzOffset: -new Date().getTimezoneOffset(), ...(opts.more ? { more: true } : {}) }),
   });
 }
 

@@ -32,12 +32,12 @@ function guard(f: () => void) {
  * Pins as small charcoal pills inside a clear 44 px-tall tap area (Apple's minimum touch size), so a thumb can hit them on
  * phones without making the pills themselves bigger and crowding the map.
  */
-function pinEl(p: Pin, on: boolean) {
+function pinEl(p: Pin, on: boolean, hov = false) {
   const hit = document.createElement('div');
   hit.className = 'cv-pin-hit flex min-h-11 min-w-11 items-center justify-center px-1';
   const el = document.createElement('div');
   el.className = `cv-pin flex max-w-[11rem] items-center gap-1 whitespace-nowrap rounded-full border px-2 py-1 text-[12px] font-semibold shadow-[0_2px_8px_rgb(0_0_0/0.5)] transition-transform duration-150 ${
-    on ? 'scale-110 border-white bg-zinc-100 text-zinc-950' : p.sample ? 'border-dashed border-zinc-400 bg-zinc-900/95 text-zinc-100' : 'border-white/20 bg-zinc-900/95 text-zinc-100'}`;
+    on ? 'scale-110 border-white bg-zinc-100 text-zinc-950' : hov ? 'scale-105 border-white bg-zinc-800 text-zinc-50' : p.sample ? 'border-dashed border-zinc-400 bg-zinc-900/95 text-zinc-100' : 'border-white/20 bg-zinc-900/95 text-zinc-100'}`;
   const g = document.createElement('span'); g.textContent = KIND_GLYPH[p.kind]; g.setAttribute('aria-hidden', 'true'); g.className = 'text-[10px] opacity-70';
   const t = document.createElement('span'); t.className = 'truncate'; t.textContent = p.sample ? `${p.label} (Sample)` : p.label;
   el.append(g, t); hit.append(el);
@@ -53,7 +53,7 @@ function youEl(estimated: boolean) {
 }
 
 /**
- * The always-visible map (Dec 15, 2026). Real Google map (vector, dark, Advanced Markers) when the key works; when it
+ * The map inside the split drawer (Dec 15, 2026; drawer rules in lib/maps/drawer.ts). Real Google map (vector, dark, Advanced Markers) when the key works; when it
  * doesn't, Caravan's drawn campus map with a line saying why, so the space never turns into a grey box. Everything on
  * it comes from the map store: Ask Caravan's answers add pins, focus it and plan trips from the member's location.
  */
@@ -80,6 +80,8 @@ export function LiveMap({ className = '' }: { className?: string }) {
         });
         g.current = { map, Marker: marker.AdvancedMarkerElement, markers: new Map(), you: null, line: null, mapsLib: maps };
         map.addListener('click', () => mapStore.select(null));
+        // Viewport sync: after every pan or zoom settles, lists can show what's on screen.
+        map.addListener('idle', () => { const b = map.getBounds(); if (b) mapStore.setBounds(b.toJSON()); });
         mapStore.setStatus('ready');
         void locateIfAllowed();
       } catch (e) {
@@ -91,7 +93,7 @@ export function LiveMap({ className = '' }: { className?: string }) {
 
   // Pins: add, restyle and drop to match the store (circle pins only while the circle toggle is on).
   const pins = Object.entries(s.pins).flatMap(([grp, ps]) => (grp === 'circle' && !s.circle ? [] : ps));
-  const pinKey = pins.map(p => p.id).join('|') + '#' + s.selected;
+  const pinKey = pins.map(p => p.id).join('|') + '#' + s.selected + '#' + s.hovered;
   useEffect(() => guard(() => {
     const G = g.current; if (!G) return;
     const want = new Map(pins.map(p => [p.id, p]));
@@ -101,10 +103,10 @@ export function LiveMap({ className = '' }: { className?: string }) {
       let m = G.markers.get(p.id);
       if (!m) {
         m = new G.Marker({ map: G.map, position: { lat: p.lat, lng: p.lng }, title: p.label, gmpClickable: true, collisionBehavior: 'OPTIONAL_AND_HIDES_LOWER_PRIORITY' });
-        m.addEventListener('gmp-click', () => mapStore.select(p.id));
+        m.addEventListener('gmp-click', () => mapStore.select(p.id, 'map'));
         G.markers.set(p.id, m);
       }
-      m.content = pinEl(p, on);
+      m.content = pinEl(p, on, p.id === s.hovered);
       m.zIndex = on ? 1000 : p.kind === 'circle' ? 500 : 100;
     }
   }), [pinKey, s.status]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -123,6 +125,7 @@ export function LiveMap({ className = '' }: { className?: string }) {
   // Focus requests from the chat.
   useEffect(() => guard(() => {
     const G = g.current; if (!G || !s.focus) return;
+    if (s.focus.bounds) { G.map.fitBounds(s.focus.bounds, 48); return; }
     G.map.panTo({ lat: s.focus.at.lat, lng: s.focus.at.lng }); G.map.setZoom(s.focus.zoom);
   }), [s.focus?.n, s.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -159,11 +162,11 @@ export function LiveMap({ className = '' }: { className?: string }) {
   const offlineWhy = s.offline === 'no_key' ? 'Google Maps isn’t set up for this page' : s.offline === 'auth' ? 'Google refused this page’s map key' : 'Google Maps didn’t load';
   return (
     <div className={`glass relative overflow-hidden rounded-xl2 ${className}`} aria-label="Map">
-      <div ref={box} className={`absolute inset-0 [&_img]:max-w-none ${offline ? 'hidden' : ''}`} />
+      <div ref={box} id="map" className={`absolute inset-0 [&_img]:max-w-none ${offline ? 'hidden' : ''}`} />
       {offline && (
         <div className="absolute inset-0">
           <CampusMap places={PLACES} selected={PLACES.some(p => p.id === s.selected) ? s.selected : null} hovered={null}
-            onSelect={id => mapStore.select(id)} onShowCard={() => {}} note={false} />
+            onSelect={id => mapStore.select(id, 'map')} onShowCard={() => {}} note={false} />
         </div>
       )}
 

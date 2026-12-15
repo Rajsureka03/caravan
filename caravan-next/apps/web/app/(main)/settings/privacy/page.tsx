@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { refreshProfile, setDiscoverable, useSession } from '@/lib/auth';
 import { useShell } from '@/components/shell/Shell';
+import { LocationShare } from '@/components/map/LocationShare';
 
 /**
  * Privacy & context (Dec 14, 2026): the member's real settings on their Caravan account. "Show me to other members" is the
@@ -46,6 +47,8 @@ export default function PrivacyPage() {
             <input type="checkbox" checked={shown} disabled={busy || !p} onChange={e => void toggle(e.target.checked)} className="check" />
           </label>
         </section>
+
+        <LocationShare className={`mt-4 ${CARD}`} />
 
         <section className={`mt-4 ${CARD}`} aria-labelledby="seen-h">
           <h2 id="seen-h" className="text-[17px] font-semibold">What members see</h2>

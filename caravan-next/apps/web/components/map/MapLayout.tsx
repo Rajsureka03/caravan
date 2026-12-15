@@ -1,21 +1,46 @@
 'use client';
 import type { ReactNode } from 'react';
+import { motion } from 'framer-motion';
+import { Map as MapIcon, X } from 'lucide-react';
 import { useMap } from '@/lib/maps/store';
+import { closeMapDrawer, reopenMapDrawer } from '@/lib/maps/drawer';
+import { apple } from '@/components/motion/primitives';
 import { LiveMap } from './LiveMap';
+import { PlaceSearch } from './PlaceSearch';
 
 /**
- * Ask Caravan with the map always in view (Dec 15, 2026). Laptops: chat on the left, the map filling the right column,
- * pinned while the chat scrolls. Phones and tablets: the map is a strip pinned under the header (taller on request),
- * the chat scrolls beneath it. The map is never unmounted or hidden.
+ * Ask Caravan with a map split drawer (Dec 15, 2026, Raj's spec; rules in lib/maps/drawer.ts). Hidden until a question
+ * needs a place. Laptops: chat | divider | map side by side, the map pinned while the chat scrolls. Phones: the map is
+ * a strip pinned under the header. Hide map closes it; the Show map pill (or Show on map on any card) brings it back.
+ * The map is only built the first time it opens, then kept so reopening is instant.
  */
 export function MapLayout({ children }: { children: ReactNode }) {
-  const { tall } = useMap();
+  const { drawer, tall, pins } = useMap();
+  const open = drawer.open, hasPins = Object.values(pins).some(p => p.length > 0);
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:gap-5">
-      <div className="cv-band sticky top-0 z-30 -mx-4 px-4 pb-2 pt-1 lg:order-2 lg:mx-0 lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-2 lg:[background:none] lg:[backdrop-filter:none]">
-        <LiveMap className={`${tall ? 'h-[58dvh]' : 'h-[30dvh] min-h-[200px]'} transition-[height] duration-300 ease-out motion-reduce:transition-none lg:h-[calc(100dvh-5.5rem)]`} />
-      </div>
+    <div className={open ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_1px_minmax(0,1.1fr)] lg:items-start lg:gap-5' : ''}>
+      {drawer.everOpened && (
+        <motion.aside aria-label="Map" key={String(open)} initial={open ? { opacity: 0, x: 16 } : false} animate={{ opacity: 1, x: 0 }} transition={apple}
+          className={`${open ? '' : 'hidden'} cv-band sticky top-0 z-30 -mx-4 px-4 pb-2 pt-1 lg:order-3 lg:top-3 lg:mx-0 lg:px-0 lg:pb-0 lg:pt-2 lg:[background:none] lg:[backdrop-filter:none]`}>
+          <header className="mb-1.5 grid gap-1.5">
+            <div className="flex min-h-11 items-center gap-2">
+              <MapIcon size={16} aria-hidden className="shrink-0 text-ink-faint" />
+              <h2 className="min-w-0 flex-1 truncate text-[15px] font-semibold text-ink">{drawer.title ?? 'Map'}</h2>
+              <button type="button" onClick={closeMapDrawer} className="btn-secondary h-11 shrink-0 gap-1.5 px-3"><X size={16} aria-hidden />Hide map</button>
+            </div>
+            <PlaceSearch />
+          </header>
+          <LiveMap className={`${tall ? 'h-[52dvh]' : 'h-[26dvh] min-h-[180px]'} transition-[height] duration-300 ease-out motion-reduce:transition-none lg:h-[calc(100dvh-13rem)]`} />
+        </motion.aside>
+      )}
+      {open && <div aria-hidden className="hidden self-stretch bg-white/10 lg:order-2 lg:block" />}
       <div className="min-w-0 lg:order-1">{children}</div>
+      {!open && (hasPins || drawer.manuallyClosed) && (
+        <button type="button" onClick={() => reopenMapDrawer()}
+          className="glass-pill fixed bottom-[calc(env(safe-area-inset-bottom)+7rem)] right-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-ink shadow-[0_8px_24px_rgb(0_0_0/0.45)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+          <MapIcon size={17} aria-hidden />Show map
+        </button>
+      )}
     </div>
   );
 }

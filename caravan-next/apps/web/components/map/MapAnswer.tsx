@@ -14,6 +14,8 @@ import { Chip } from '@/components/Chip';
 import { Skeleton } from '@/components/States';
 import { originLabel } from './LiveMap';
 import { RouteSummary } from './RouteSummary';
+import { InViewToggle, MapRow } from './MapList';
+import { inView, reopenMapDrawer } from '@/lib/maps/drawer';
 
 type MapIntent = Extract<Intent, { kind: 'map' }>;
 type Show = 'events' | 'circle' | 'food' | null;
@@ -146,7 +148,7 @@ function Events() {
       {rows.length ? (
         <ul className="grid gap-2" aria-label="Events on the map">
           {rows.map(({ e, why, at }) => (
-            <li key={e.id} className="flex items-start gap-3 rounded-2xl glass-chip p-3">
+            <MapRow key={e.id} id={at ? `ev-${e.id}` : null} className="flex items-start gap-3 glass-chip p-3">
               <div className="min-w-0 flex-1">
                 <p className="text-[15px] font-semibold text-ink">{e.title}</p>
                 <p className="text-[13px] text-ink-soft">{when(e.start)} · {e.venue}{at ? ` · ${fmtDistance(meters(user, at))} away` : ''}</p>
@@ -156,9 +158,9 @@ function Events() {
                   {why && <span className="rounded-full bg-zinc-100 px-2 py-0.5 font-semibold text-zinc-950">{why}</span>}
                 </p>
               </div>
-              {at ? <button type="button" onClick={() => mapStore.focus(at, 16, `ev-${e.id}`)} className="btn-secondary h-11 shrink-0 gap-1.5"><MapPin size={16} aria-hidden />Show</button>
+              {at ? <button type="button" onClick={() => reopenMapDrawer({ id: `ev-${e.id}`, kind: 'event', label: e.title, sub: [when(e.start), e.venue].join(' · '), ...at })} className="btn-secondary h-11 shrink-0 gap-1.5"><MapPin size={16} aria-hidden />Show on map</button>
                 : e.url ? <a href={e.url} target="_blank" rel="noopener noreferrer" className="btn-secondary h-11 shrink-0">Details</a> : null}
-            </li>
+            </MapRow>
           ))}
         </ul>
       ) : <p className="text-[15px] text-ink-soft">No upcoming events found near you.</p>}
@@ -191,13 +193,17 @@ function Circle() {
 function PinList({ pins, walkTimes = false }: { pins: Pin[]; walkTimes?: boolean }) {
   const m = useMap();
   const est = useMemo(() => new Map(pins.map(p => [p.id, walkEstimate(m.user, p)])), [pins, m.user]);
+  const [only, setOnly] = useState(false);
+  const list = only ? inView(pins, m.bounds) : pins;
   return (
+    <div className="grid gap-1">
+    <InViewToggle pins={pins} only={only} setOnly={setOnly} />
     <ul className="grid gap-2" aria-label="On the map">
-      {pins.map(p => {
+      {list.map(p => {
         const on = m.selected === p.id, trip = m.trip?.to.id === p.id ? m.trip : null, w = est.get(p.id)!;
         return (
-          <li key={p.id} className={`grid gap-2 rounded-2xl p-3 ${on ? 'glass-pill [background-color:var(--gp-fill-on)]' : 'glass-chip'}`}>
-            <button type="button" onClick={() => mapStore.focus(p, 16, p.id)} aria-pressed={on} className="min-h-11 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+          <MapRow key={p.id} id={p.id} className={`grid gap-2 p-3 ${on ? 'glass-pill [background-color:var(--gp-fill-on)]' : 'glass-chip'}`}>
+            <button type="button" onClick={() => reopenMapDrawer(p)} aria-pressed={on} className="min-h-11 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
               <span className="block text-[15px] font-semibold text-ink">{p.label}{p.sample && <span className="font-normal text-ink-faint"> · Sample</span>}</span>
               <span className="block text-[13px] text-ink-soft">
                 {walkTimes && <span className="tabular-nums">About {fmtMinutes(w.minutes)} walk · </span>}{fmtDistance(meters(m.user, p))} away{p.sub ? ` · ${p.sub}` : ''}
@@ -205,15 +211,16 @@ function PinList({ pins, walkTimes = false }: { pins: Pin[]; walkTimes?: boolean
             </button>
             {p.kind !== 'circle' && (
               <div className="flex gap-2">
-                <button type="button" onClick={() => planTrip(p, 'walk')} aria-pressed={trip?.mode === 'walk'} className="btn-secondary h-11 flex-1 justify-center gap-1.5"><Footprints size={16} aria-hidden />Walk</button>
-                <button type="button" onClick={() => planTrip(p, 'transit')} aria-pressed={trip?.mode === 'transit'} className="btn-secondary h-11 flex-1 justify-center gap-1.5"><Bus size={16} aria-hidden />Bus or train</button>
+                <button type="button" onClick={() => { reopenMapDrawer(p); void planTrip(p, 'walk'); }} aria-pressed={trip?.mode === 'walk'} className="btn-secondary h-11 flex-1 justify-center gap-1.5"><Footprints size={16} aria-hidden />Walk</button>
+                <button type="button" onClick={() => { reopenMapDrawer(p); void planTrip(p, 'transit'); }} aria-pressed={trip?.mode === 'transit'} className="btn-secondary h-11 flex-1 justify-center gap-1.5"><Bus size={16} aria-hidden />Bus or train</button>
               </div>
             )}
             {trip && <RouteSummary trip={trip} />}
-          </li>
+          </MapRow>
         );
       })}
     </ul>
+    </div>
   );
 }
 

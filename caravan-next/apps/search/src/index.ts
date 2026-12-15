@@ -37,7 +37,11 @@ async function allEvents(env: WorkerEnv, d: { events: FlatEvent[]; cityLL: Recor
 
 export interface SearchResponse {
   query: string; criteria: Criteria; followUp: boolean; filters: string[]; categories: Category[];
-  people?: PeopleResult; events?: { exact: EventHit[]; related: EventHit[]; web: EventHit[]; total: number; checkedAt: string; place: string | null };
+  people?: PeopleResult; events?: { exact: EventHit[]; related: EventHit[]; web: EventHit[]; total: number; checkedAt: string; place: string | null;
+    /** Whether a web search for more events can run (the "Look on the web for more" button). */
+    webOn?: boolean;
+    /** This answer already looked on the web (the member asked for more). */
+    webTried?: boolean };
   immigration?: ImmigrationAnswer; general?: GeneralAnswer;
 }
 
@@ -135,6 +139,8 @@ export async function search(req: Request, env: Env, fetcher: typeof fetch = fet
   const tz = Number(body.tzOffset), tzOffset = Number.isFinite(tz) && Math.abs(tz) <= 840 ? tz : -300;
   const parsed = parse(q, { now, tzOffset, schools: d.schools, cityKeys: d.cityKeys, eduDomain });
   const { criteria, followUp } = mergeFollowUp(cleanContext(body.context, d.schools), parsed, q);
+  // `more`: the member asked to look on the web because few events came back (Dec 15, 2026).
+  const more = body.more === true;
   const history = (Array.isArray(body.history) ? body.history : []).map(String).filter(Boolean).slice(-3).map(s => s.slice(0, 300));
 
   // The member's own school (from their profile) sets the official domain for answers and a default place for events.
@@ -158,13 +164,13 @@ export async function search(req: Request, env: Env, fetcher: typeof fetch = fet
       }
       const res = searchEvents(await allEvents(env, d), c2, now, d.checkedAt);
       let web: EventHit[] = [];
-      if (res.exact.length < 3 && c2.terms.length && await ai()) {
+      if ((res.exact.length < 3 && c2.terms.length || more && res.exact.length < 8) && await ai()) {
         const where = c2.hard.school ? `${c2.hard.school.name}, ${c2.hard.school.city}` : c2.hard.city ?? null;
         web = await cached(`webev|${where}|${c2.hard.from?.slice(0, 13)}|${c2.hard.to?.slice(0, 13)}|${c2.hard.free}|${c2.hard.online}|${c2.terms.join(' ')}`,
           () => webEvents(env, c2, where, now).catch(() => []), v => v.length > 0);
         web = web.filter(w => Date.parse(w.start) >= now.getTime() && !res.exact.some(e => e.url && e.url === w.url));
       }
-      out.events = { ...res, web, place };
+      out.events = { ...res, web, place, webOn: !!env.ANTHROPIC_API_KEY, ...(more ? { webTried: true } : {}) };
     }
     if (cat === 'people') {
       const rows = await loadDirectory(env, token, fetcher).catch(() => null);

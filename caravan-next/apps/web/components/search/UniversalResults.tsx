@@ -1,6 +1,10 @@
 'use client';
-import { useState } from 'react';
-import { BadgeCheck, Check, ExternalLink, Globe2, Landmark, ShieldCheck, UserPlus } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { BadgeCheck, Check, ExternalLink, Globe2, Landmark, LoaderCircle, MapPin, ShieldCheck, UserPlus } from 'lucide-react';
+import { findVenue } from '@/lib/maps/find';
+import { inView, reopenMapDrawer } from '@/lib/maps/drawer';
+import { mapStore, useMap, type Pin } from '@/lib/maps/store';
+import { InViewToggle, MapRow } from '@/components/map/MapList';
 import { ConnectSheet, type Member } from '@/components/features/PeoplePage';
 import { EventActions, useRegistrations } from '@/components/features/EventsPage';
 import type { EventHit, GeneralAnswer, ImmigrationAnswer, PeopleResult, PersonHit, PublicProfile, SearchResponse, Source } from '@/lib/search';
@@ -17,7 +21,7 @@ const H = 'text-[17px] font-semibold tracking-tight text-ink';
 const SUB = 'text-[14px] font-semibold text-ink-soft';
 const LINK = 'inline-flex min-h-11 items-center gap-1 font-medium text-ink underline decoration-white/30 underline-offset-4 hover:decoration-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand';
 
-export function UniversalResults({ r, uid, onClear, onSignIn }: { r: SearchResponse; uid: string; onClear: () => void; onSignIn: () => void }) {
+export function UniversalResults({ r, uid, onClear, onSignIn, onMoreWeb }: { r: SearchResponse; uid: string; onClear: () => void; onSignIn: () => void; onMoreWeb?: () => void }) {
   return (
     <div className="grid min-w-0 gap-6" data-categories={r.categories.join(' ')}>
       {r.filters.length > 0 && (
@@ -29,7 +33,7 @@ export function UniversalResults({ r, uid, onClear, onSignIn }: { r: SearchRespo
       {r.categories.map(c => (
         <section key={c} aria-labelledby={`${uid}-${c}`} className="grid min-w-0 gap-3">
           {c === 'people' && r.people && <People p={r.people} id={`${uid}-${c}`} onSignIn={onSignIn} />}
-          {c === 'events' && r.events && <Events e={r.events} id={`${uid}-${c}`} />}
+          {c === 'events' && r.events && <Events e={r.events} id={`${uid}-${c}`} onMoreWeb={onMoreWeb} />}
           {c === 'immigration' && r.immigration && <Immigration a={r.immigration} id={`${uid}-${c}`} />}
           {c === 'general' && r.general && <General a={r.general} id={`${uid}-${c}`} />}
         </section>
@@ -119,26 +123,99 @@ const fmtTime = (iso: string) => new Date(iso).toLocaleString(undefined, { hour:
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 const sameDay = (a: string, b: string) => new Date(a).toDateString() === new Date(b).toDateString();
 
-function Events({ e, id }: { e: NonNullable<SearchResponse['events']>; id: string }) {
-  const reg = useRegistrations();
+/** An event as a map pin, when it has a place: the source's venue point, else Google's match for the venue name. */
+const evPin = (x: EventHit, at: { lat: number; lng: number }): Pin =>
+  ({ id: `ev-${x.id}`, kind: 'event', label: x.title, sub: [fmtDay(x.start), x.venue].filter(v => v && v !== NS).join(' · '), ...at });
+const placeable = (x: EventHit) => x.online !== 'Online' && x.venue !== NS && !/^online$/i.test(x.venue);
+const SPARSE = 8;
+
+function Events({ e, id, onMoreWeb }: { e: NonNullable<SearchResponse['events']>; id: string; onMoreWeb?: () => void }) {
+  const reg = useRegistrations(), m = useMap();
+  const [nearby, setNearby] = useState(false), [only, setOnly] = useState(false), [asked, setAsked] = useState(false);
+  const [at, setAt] = useState<Record<string, { lat: number; lng: number }>>(() =>
+    Object.fromEntries([...e.exact, ...e.web, ...e.related].filter(x => x.ll).map(x => [x.id, { lat: x.ll![0], lng: x.ll![1] }])));
+  const shownRelated = nearby ? e.related : e.related.slice(0, 2);
+  const onMap = [...e.exact, ...e.web, ...(nearby ? e.related : [])];
+
+  // Venues without a point: Google looks up a few (cached per visit), only once the map is open.
+  useEffect(() => {
+    if (!m.drawer.open) return;
+    let dead = false;
+    const todo = onMap.filter(x => !at[x.id] && placeable(x)).slice(0, 6);
+    if (!todo.length) return;
+    void Promise.all(todo.map(async x => [x.id, await findVenue(x.venue, x.city, m.user)] as const)).then(found => {
+      if (dead) return;
+      const add = Object.fromEntries(found.filter(([, v]) => v).map(([k, v]) => [k, { lat: v!.lat, lng: v!.lng }]));
+      if (Object.keys(add).length) setAt(a => ({ ...a, ...add }));
+    });
+    return () => { dead = true; };
+  }, [m.drawer.open, nearby]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pins = onMap.filter(x => at[x.id]).map(x => evPin(x, at[x.id]!));
+  const pinKey = pins.map(p => p.id).join('|');
+  useEffect(() => { mapStore.setPins('events', pins); }, [pinKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const show = async (x: EventHit) => {
+    const spot = at[x.id] ?? (placeable(x) ? await findVenue(x.venue, x.city, m.user) : null);
+    if (!spot) return false;
+    if (!at[x.id]) setAt(a => ({ ...a, [x.id]: { lat: spot.lat, lng: spot.lng } }));
+    reopenMapDrawer(evPin(x, { lat: spot.lat, lng: spot.lng }));
+    return true;
+  };
+  const exact = only ? e.exact.filter(x => at[x.id] && inView([at[x.id]!], m.bounds).length) : e.exact;
+  const card = (x: EventHit, actions?: React.ReactNode) => (
+    <MapRow key={x.id} id={at[x.id] ? `ev-${x.id}` : null}>
+      <EventHitCard e={x} actions={<>{actions}{placeable(x) && <ShowOnMap onShow={() => show(x)} />}</>} />
+    </MapRow>
+  );
+  const total = e.exact.length + e.web.length;
   return (
     <>
       <header className="grid gap-0.5">
         <h3 id={id} className={H}>Events</h3>
         <p className="text-[13px] text-ink-faint">{e.place ? `${e.place} · ` : ''}Eventbrite, Luma, Meetup and campus calendars · updated {fmtDate(e.checkedAt)}</p>
       </header>
-      {e.exact.length
-        ? <ul className="grid gap-3" aria-label="Events">{e.exact.map(x => <li key={x.id}><EventHitCard e={x} actions={<EventActions e={x} reg={reg} />} /></li>)}</ul>
-        : <p className="text-[15px] text-ink-soft">No events match all your filters.</p>}
+      {total < SPARSE && (
+        <div role="status" className="grid gap-2 rounded-2xl border border-white/15 p-3">
+          <p className="text-[14px] text-ink-soft">
+            {total === 0 ? 'No events found' : `Only ${total} event${total === 1 ? '' : 's'} found`}{e.place ? ` near ${e.place}` : ''}. Campus calendars go quiet during breaks.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {e.related.length > 2 && !nearby && <button type="button" onClick={() => setNearby(true)} className="btn-secondary h-11">Include nearby areas ({e.related.length})</button>}
+            {e.webTried && !e.web.length && <p className="text-[14px] text-ink-soft">Looked on the web too: nothing upcoming that matches.</p>}
+            {e.webOn && !e.webTried && !e.web.length && onMoreWeb && (asked
+              ? <p className="text-[14px] text-ink-soft">Looking on the web: the answer appears below.</p>
+              : <button type="button" onClick={() => { setAsked(true); onMoreWeb(); }} className="btn-secondary h-11 gap-1.5"><Globe2 size={15} aria-hidden />Look on the web for more</button>)}
+          </div>
+        </div>
+      )}
+      <InViewToggle pins={pins.filter(p => e.exact.some(x => `ev-${x.id}` === p.id))} only={only} setOnly={setOnly} />
+      {exact.length
+        ? <ul className="grid gap-3" aria-label="Events">{exact.map(x => card(x, <EventActions e={x} reg={reg} />))}</ul>
+        : <p className="text-[15px] text-ink-soft">{only ? 'None of these events are in the part of the map you’re looking at.' : 'No events match all your filters.'}</p>}
       {e.web.length > 0 && <>
         <h4 className={SUB}>From the web</h4>
-        <ul className="grid gap-3" aria-label="Events from the web">{e.web.map(x => <li key={x.id}><EventHitCard e={x} /></li>)}</ul>
+        <ul className="grid gap-3" aria-label="Events from the web">{e.web.map(x => card(x))}</ul>
       </>}
-      {e.related.length > 0 && <>
-        <h4 className={SUB}>Related</h4>
-        <ul className="grid gap-3" aria-label="Related events">{e.related.map((x, i) => <li key={x.id} className={i > 1 ? 'max-sm:hidden' : undefined}><EventHitCard e={x} /></li>)}</ul>
+      {shownRelated.length > 0 && <>
+        <h4 className={SUB}>{nearby ? 'Nearby areas' : 'Related'}</h4>
+        <ul className="grid gap-3" aria-label="Related events">{shownRelated.map(x => card(x))}</ul>
       </>}
     </>
+  );
+}
+
+/** "Show on map" on an event card; says so plainly when Google can't place the venue. */
+function ShowOnMap({ onShow }: { onShow: () => Promise<boolean> }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'none'>('idle');
+  return (
+    <p className="flex flex-wrap items-center gap-2">
+      <button type="button" disabled={state === 'busy'} onClick={async () => { setState('busy'); setState((await onShow()) ? 'idle' : 'none'); }}
+        className="btn-secondary h-11 gap-1.5">
+        {state === 'busy' ? <LoaderCircle size={15} aria-hidden className="animate-spin motion-reduce:animate-none" /> : <MapPin size={15} aria-hidden />}Show on map
+      </button>
+      {state === 'none' && <span role="status" className="text-[13px] text-ink-faint">Couldn’t find this venue on the map.</span>}
+    </p>
   );
 }
 

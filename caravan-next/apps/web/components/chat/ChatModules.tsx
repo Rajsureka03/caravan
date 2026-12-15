@@ -15,6 +15,7 @@ import { MarketPage } from '@/components/features/MarketPage';
 import { PeoplePage } from '@/components/features/PeoplePage';
 import { PLACES, PLACE_KIND_LABEL, PLACE_TAG_LABEL, type PlaceKind, type PlaceTag } from '@/lib/samples/places';
 import { mapStore } from '@/lib/maps/store';
+import { reopenMapDrawer } from '@/lib/maps/drawer';
 import { PlaceCard } from '@/components/discover/PlaceCard';
 import { ArrivalChecklist } from '@/components/discover/ArrivalChecklist';
 import { Chip } from '@/components/Chip';
@@ -134,7 +135,10 @@ export function Places({ uid, seed, first: shownFirst = 3, preset, controls = tr
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   const showCard = (id: string) => { if (!more.all && visible.findIndex(p => p.id === id) >= shownFirst) more.toggle(); requestAnimationFrame(() => { const el = cards.current.get(id); el?.scrollIntoView({ block: 'center', behavior: reduce() as ScrollBehavior }); el?.focus({ preventScroll: true }); }); };
   // The places go on the always-visible map (Dec 15, 2026: the drawn map inside the answer is gone); "Show on map" focuses it.
-  const showOnMap = (id: string) => { setSelected(id); const p = PLACES.find(x => x.id === id); if (p) mapStore.focus({ lat: p.lat, lng: p.lon }, 16, id); };
+  const showOnMap = (id: string) => {
+    setSelected(id); const p = PLACES.find(x => x.id === id);
+    if (p) reopenMapDrawer({ id: p.id, kind: 'place', label: p.name, sub: `${PLACE_KIND_LABEL[p.kind]} · ${p.area}`, lat: p.lat, lng: p.lon, sample: p.sample });
+  };
   const pinIds = visible.map(p => p.id).join('|');
   useEffect(() => {
     mapStore.setPins('places', visible.map(p => ({ id: p.id, kind: 'place', label: p.name, sub: `${PLACE_KIND_LABEL[p.kind]} · ${p.area}`, lat: p.lat, lng: p.lon, sample: p.sample })));

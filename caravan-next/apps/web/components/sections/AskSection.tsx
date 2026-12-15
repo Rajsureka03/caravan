@@ -10,6 +10,8 @@ import { answer, route, type AgentReply } from '@/components/chat/agents';
 import { ThinkingOrb, type OrbState } from '@/components/chat/ThinkingOrb';
 import { HASH_MODULE, ModuleBlock, moduleByKind, type ModuleKind } from '@/components/chat/ChatModules';
 import { intentFor, type Intent } from '@/components/chat/intents';
+import { handleNewPrompt, handleResults } from '@/lib/maps/drawer';
+import { useMap } from '@/lib/maps/store';
 import { IntentBlock, intentLine } from '@/components/chat/IntentFlows';
 
 /** Phones (under 640px) get the short placeholder so the search bar stays one line. */
@@ -66,6 +68,8 @@ export function AskSection({ variant = 'page', withMap = false }: { variant?: 'p
   const panel = variant === 'panel';
   const reduce = useReducedMotion() ?? false, sp = useSearchParams();
   const turns = useStore(TURNS), setTurns = TURNS.set;
+  // The phone map strip takes the top of the screen only while the drawer is open.
+  const drawerOpen = useMap().drawer.open, mapOpen = withMap && drawerOpen;
   const orb = useStore(ORB), setOrb = ORB.set;
   const [draft, setDraft] = useState(''), [warn, setWarn] = useState<string | null>(null);
   const sm = useSm();
@@ -117,22 +121,25 @@ export function AskSection({ variant = 'page', withMap = false }: { variant?: 'p
     // Routing (Dec 15, 2026, intents.ts): discover, buy / sell, feed and people answer in the chat; events and everything
     // else go to universal search (Eventbrite, Luma, Meetup and campus calendars, plus people, immigration, general answers).
     const it = intentFor(q);
+    // The map drawer (Dec 15, 2026): opens for place questions, hides (and clears) for everything else.
+    if (withMap) handleNewPrompt(q, { intent: it });
     if (!it || it.kind === 'events') { search(q); return; }
     if (it.kind === 'checklist') { openModule('checklist', false); return; }
     openIntent(it);
   };
 
   /** Universal search. The previous criteria ride along so "only free ones" keeps the last search's filters. */
-  const search = useCallback((q: string) => {
+  const search = useCallback((q: string, more = false) => {
     setOrb('thinking');
     const push = (t: Turn) => { setTurns(x => [...x, t]); setOrb('idle'); };
-    universalSearch(q, last.current, asked.current).then(res => {
+    universalSearch(q, more ? null : last.current, asked.current, { more }).then(res => {
       last.current = res; asked.current = [...asked.current, q].slice(-3);
       push({ id: ++n.current, kind: 'search', res });
+      if (withMap) handleResults(q, { search: res });
       // Web answers off and the question matches one of Caravan's own guides: show that guide too.
       if (res.categories.length === 1 && res.general?.status === 'off' && (matchGuide(q) || route(q))) run(q);
     }).catch(e => push({ id: ++n.current, kind: 'note', text: e instanceof SearchError && e.status === 429 ? 'That’s a lot of searches at once. Wait a minute and try again.' : 'Search isn’t reachable right now. Try again in a moment.' }));
-  }, [run]);
+  }, [run, withMap]);
 
   const clearFilters = () => { last.current = null; setTurns(t => [...t, { id: ++n.current, kind: 'note', text: 'Filters cleared. Your next search starts fresh.' }]); };
 
@@ -185,7 +192,7 @@ export function AskSection({ variant = 'page', withMap = false }: { variant?: 'p
 
       <div className={panel ? 'flex min-h-0 flex-1 flex-col' : 'mx-auto grid w-full max-w-3xl'}>
       <LayoutGroup>
-        <div className={panel ? 'flex min-h-0 flex-1 flex-col' : `flex min-w-0 flex-col ${fresh ? (withMap ? 'min-h-[calc(70dvh-11rem)] justify-center lg:min-h-[calc(100dvh-11rem)]' : 'min-h-[calc(100dvh-11rem)] justify-center') : withMap ? 'min-h-[calc(70dvh-17rem)] lg:min-h-[calc(100dvh-17rem)]' : 'min-h-[calc(100dvh-17rem)]'}`}>
+        <div className={panel ? 'flex min-h-0 flex-1 flex-col' : `flex min-w-0 flex-col ${fresh ? (mapOpen ? 'min-h-[calc(70dvh-11rem)] justify-center lg:min-h-[calc(100dvh-11rem)]' : 'min-h-[calc(100dvh-11rem)] justify-center') : mapOpen ? 'min-h-[calc(70dvh-17rem)] lg:min-h-[calc(100dvh-17rem)]' : 'min-h-[calc(100dvh-17rem)]'}`}>
           {panel && fresh && <div className="flex-1" />}
           {/* ---- Dynamic results ----
               Every question appends turns here. A question about a screen (events, places, people & groups, marketplace,
@@ -196,7 +203,7 @@ export function AskSection({ variant = 'page', withMap = false }: { variant?: 'p
           <section aria-label="Conversation" className={`grid flex-1 content-start gap-5 ${panel ? 'min-h-0 overflow-y-auto overscroll-contain px-1 pb-2' : ''}`}>
             <ol className="grid gap-5" aria-live="polite">
               {turns.map(t => (
-                <motion.li key={t.id} id={`${idp}turn-${t.id}`} layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={apple} className={`grid gap-3 ${withMap ? 'scroll-mt-[calc(30dvh+1.5rem)] lg:scroll-mt-4' : 'scroll-mt-4'}`}>
+                <motion.li key={t.id} id={`${idp}turn-${t.id}`} layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={apple} className={`grid gap-3 ${mapOpen ? 'scroll-mt-[calc(26dvh+8rem)] lg:scroll-mt-4' : 'scroll-mt-4'}`}>
                   {t.kind === 'user' && <p className="ml-auto max-w-[85%] rounded-3xl rounded-br-lg glass-pill px-4 py-2.5 text-[15px] !text-zinc-100 [background-color:var(--gp-fill-on)] [border-color:var(--gp-edge-on)] [overflow-wrap:anywhere]">{t.text}</p>}
                   {t.kind === 'ai' && <AiTurn t={t} busy={busy && t.id === lastAi?.id} />}
                   {t.kind === 'mod' && (
@@ -215,7 +222,7 @@ export function AskSection({ variant = 'page', withMap = false }: { variant?: 'p
                       <IntentBlock intent={t.intent} uid={`${idp}t${t.id}`} />
                     </div>
                   )}
-                  {t.kind === 'search' && <UniversalResults r={t.res} uid={`${idp}t${t.id}`} onClear={clearFilters} onSignIn={shell.openSignIn} />}
+                  {t.kind === 'search' && <UniversalResults r={t.res} uid={`${idp}t${t.id}`} onClear={clearFilters} onSignIn={shell.openSignIn} onMoreWeb={() => search(t.res.query, true)} />}
                   {t.kind === 'note' && <p className="text-[15px] text-ink-soft">{t.text}</p>}
                 </motion.li>
               ))}

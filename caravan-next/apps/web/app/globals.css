@@ -265,3 +265,8 @@ time { font-variant-numeric: tabular-nums; }
   .glass-input, .glass-pill, .glass-card, .glass-drawer { border-color: #FAFAFA; }
   .glass-scrim { background-color: rgb(0 0 0 / 0.85); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* Google Maps (Dec 15, 2026): global image resets must never clip or squash map tiles. */
+#map img { max-width: none; }
+/* Google's place search box in the map drawer, dark to match. */
+gmp-place-autocomplete { color-scheme: dark; width: 100%; }

@@ -14,7 +14,7 @@
  *  5. Paste the key below. Never commit a real key to a public repo.
  * ============================================================================================
  */
-export const GOOGLE_MAPS_API_KEY = 'YOUR_API_KEY';
+export const GOOGLE_MAPS_API_KEY = 'AIzaSyDPxGorZQ2IGOq-7-K1KR8wVVpTJxsoXYA';
 export const MAP_ID = 'DEMO_MAP_ID';
 
 /** Where the map opens, and where distances are measured from until the visitor shares their location. */

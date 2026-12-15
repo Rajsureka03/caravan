@@ -1,6 +1,6 @@
 /**
- * One map for the whole visit (Dec 15, 2026). Ask Caravan's answers put pins on it, focus it and draw routes; the
- * always-visible <LiveMap> draws whatever is here. Plain store + useSyncExternalStore, like the chat's own turns.
+ * One map for the whole visit (Dec 15, 2026). Ask Caravan's answers put pins on it, focus it and draw routes; <LiveMap>
+ * draws whatever is here. The map lives in a split drawer that is hidden until a question needs a place (lib/maps/drawer.ts). Plain store + useSyncExternalStore, like the chat's own turns.
  */
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_LOC, type LL, type UserLoc } from './geo';
@@ -21,7 +21,7 @@ export interface MapState {
   pins: Record<string, Pin[]>;
   selected: string | null;
   /** Bumped on every focus request so asking for the same spot twice still pans. */
-  focus: { at: LL; zoom: number; n: number } | null;
+  focus: { at: LL; zoom: number; n: number; bounds?: { north: number; south: number; east: number; west: number } } | null;
   trip: Trip | null;
   /** Circle pins are drawn only while this is on (and only for members who share their location). */
   circle: boolean;
@@ -31,9 +31,18 @@ export interface MapState {
   offline: 'no_key' | 'load_failed' | 'auth' | null;
   /** Phones: the map strip is taller while the member is looking at it. */
   tall: boolean;
+  /** The split drawer: hidden by default, opened by location questions (drawer.ts). */
+  drawer: { open: boolean; manuallyClosed: boolean; title: string | null; everOpened: boolean };
+  /** The row the pointer is over, so its pin lights up too. */
+  hovered: string | null;
+  /** Where the last selection came from: a pin click scrolls the matching row into view. */
+  selectedFrom: 'map' | 'list' | null;
+  /** The map's visible area after it settles (the 'idle' event), for "what's on screen" lists. */
+  bounds: { north: number; south: number; east: number; west: number } | null;
 }
 
-let state: MapState = { user: DEFAULT_LOC, pins: {}, selected: null, focus: null, trip: null, circle: false, circleNote: null, status: 'loading', offline: null, tall: false };
+let state: MapState = { user: DEFAULT_LOC, pins: {}, selected: null, focus: null, trip: null, circle: false, circleNote: null, status: 'loading', offline: null, tall: false,
+  drawer: { open: false, manuallyClosed: false, title: null, everOpened: false }, hovered: null, selectedFrom: null, bounds: null };
 const subs = new Set<() => void>();
 const set = (p: Partial<MapState>) => { state = { ...state, ...p }; subs.forEach(s => s()); };
 let n = 0;
@@ -44,8 +53,16 @@ export const mapStore = {
   setPins: (group: string, pins: Pin[]) => set({ pins: { ...state.pins, [group]: pins } }),
   clearPins: (group: string) => { if (!state.pins[group]) return; const { [group]: _, ...rest } = state.pins; set({ pins: rest }); },
   /** Pans/zooms to a point (or a pin) and selects it. */
-  focus: (at: LL, zoom = 15, select: string | null = null) => set({ focus: { at, zoom, n: ++n }, selected: select }),
-  select: (id: string | null) => set({ selected: id }),
+  focus: (at: LL, zoom = 15, select: string | null = null) => set({ focus: { at, zoom, n: ++n }, selected: select, selectedFrom: 'list' }),
+  /** Fits the map to an area (a place's viewport from Google), selecting a pin in it. */
+  fit: (bounds: { north: number; south: number; east: number; west: number }, select: string | null = null) =>
+    set({ focus: { at: { lat: (bounds.north + bounds.south) / 2, lng: (bounds.east + bounds.west) / 2 }, zoom: 0, n: ++n, bounds }, selected: select, selectedFrom: 'list' }),
+  select: (id: string | null, from: 'map' | 'list' = 'list') => set({ selected: id, selectedFrom: id ? from : null }),
+  hover: (id: string | null) => { if (state.hovered !== id) set({ hovered: id }); },
+  setBounds: (bounds: MapState['bounds']) => set({ bounds }),
+  setDrawer: (d: Partial<MapState['drawer']>) => set({ drawer: { ...state.drawer, ...d, everOpened: state.drawer.everOpened || d.open === true } }),
+  /** Back to an empty map: no pins (the circle switch stays), no selection, no route. */
+  clearAll: () => set({ pins: {}, selected: null, selectedFrom: null, hovered: null, trip: null, focus: null }),
   setUser: (user: UserLoc) => set({ user }),
   setTrip: (trip: Trip | null) => set({ trip }),
   setCircle: (circle: boolean, circleNote: string | null = state.circleNote) => set({ circle, circleNote }),
@@ -53,7 +70,8 @@ export const mapStore = {
   setTall: (tall: boolean) => set({ tall }),
   allPins: () => Object.values(state.pins).flat(),
   /** Tests only. */
-  reset: () => { state = { user: DEFAULT_LOC, pins: {}, selected: null, focus: null, trip: null, circle: false, circleNote: null, status: 'loading', offline: null, tall: false }; subs.forEach(s => s()); },
+  reset: () => { state = { user: DEFAULT_LOC, pins: {}, selected: null, focus: null, trip: null, circle: false, circleNote: null, status: 'loading', offline: null, tall: false,
+  drawer: { open: false, manuallyClosed: false, title: null, everOpened: false }, hovered: null, selectedFrom: null, bounds: null }; subs.forEach(s => s()); },
 };
 
 export const useMap = () => useSyncExternalStore(mapStore.sub, mapStore.get, mapStore.get);
