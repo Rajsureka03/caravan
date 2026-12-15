@@ -54,12 +54,12 @@ describe('event registration keys', () => {
 });
 
 describe('navigation', () => {
-  it('lists the six sections and marks the current one', async () => {
+  it('lists the sections (no Feed since Dec 15) and marks the current one', async () => {
     path = '/market/';
     const { AppNav } = await import('../components/shell/AppNav');
     render(<AppNav />);
     const nav = screen.getByRole('navigation', { name: 'Sections' });
-    expect(within(nav).getAllByRole('link').map(a => a.textContent)).toEqual(['Ask', 'Discover', 'Events', 'Marketplace', 'Feed', 'People']);
+    expect(within(nav).getAllByRole('link').map(a => a.textContent)).toEqual(['Ask', 'Discover', 'Events', 'Marketplace', 'People']);
     expect(within(nav).getByRole('link', { name: 'Marketplace' }).getAttribute('aria-current')).toBe('page');
     path = '/connect/'; cleanup(); render(<AppNav />);
     expect(screen.getByRole('link', { name: 'People' }).getAttribute('aria-current')).toBe('page');

@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { CalendarDays, Compass, Newspaper, ShoppingBag, Sparkles, Users, type LucideIcon } from 'lucide-react';
+import { CalendarDays, Compass, ShoppingBag, Sparkles, Users, type LucideIcon } from 'lucide-react';
 import { apple } from '../motion/primitives';
 
 /** The app's sections (Dec 14, 2026 migration). Ask stays first: it is the home of the app and searches everything at once. */
@@ -11,7 +11,6 @@ export const NAV: { href: string; label: string; icon: LucideIcon; match: string
   { href: '/discover/', label: 'Discover', icon: Compass, match: ['/discover'] },
   { href: '/events/', label: 'Events', icon: CalendarDays, match: ['/events'] },
   { href: '/market/', label: 'Marketplace', icon: ShoppingBag, match: ['/market'] },
-  { href: '/feed/', label: 'Feed', icon: Newspaper, match: ['/feed'] },
   { href: '/people/', label: 'People', icon: Users, match: ['/people', '/connect'] },
 ];
 

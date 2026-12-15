@@ -2,11 +2,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { CalendarDays, Compass, Newspaper, ShoppingBag, Sparkles, Users, type LucideIcon } from 'lucide-react';
+import { CalendarDays, Compass, ShoppingBag, Sparkles, Users, type LucideIcon } from 'lucide-react';
 import { apple } from '../motion/primitives';
 
 const TABS: [string, string, LucideIcon][] = [
-  ['/discover', 'Discover', Compass], ['/feed', 'Feed', Newspaper], ['/events', 'Events', CalendarDays],
+  ['/discover', 'Discover', Compass], ['/events', 'Events', CalendarDays],
   ['/market', 'Marketplace', ShoppingBag], ['/connect', 'People', Users],
 ];
 

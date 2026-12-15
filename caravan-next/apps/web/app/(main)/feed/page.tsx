@@ -1,8 +1,10 @@
 'use client';
-import { Suspense } from 'react';
-import { FeedPage } from '@/components/features/FeedPage';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
-/** Feed (Dec 14, 2026 feature migration): its own page again, on Caravan's live data. */
+/** Feed is no longer a page of its own (Dec 15, 2026): member posts show in Discover, your own posts in My history. */
 export default function Page() {
-  return <Suspense fallback={null}><FeedPage /></Suspense>;
+  const router = useRouter();
+  useEffect(() => { router.replace('/chat/'); }, [router]);
+  return null;
 }

@@ -45,10 +45,10 @@ type Sort = 'new' | 'low' | 'high';
  * through submit_listing, so every listing waits for the Caravan team's review before anyone else sees it.
  * Messaging a seller uses send_message, which the database allows for sellers of live listings.
  */
-export function MarketPage({ compact = false }: { compact?: boolean }) {
+export function MarketPage({ compact = false, initialQuery = '' }: { compact?: boolean; /** words from a workspace prompt (Dec 15, 2026) */ initialQuery?: string }) {
   const session = useSession(), shell = useShell(), toast = useToast(), saved = useSaved();
   const res = useAsync(() => loadListings(session?.user.id ?? null), [session?.user.id]);
-  const [q, setQ] = useState(''), [cat, setCat] = useState(''), [sort, setSort] = useState<Sort>('new');
+  const [q, setQ] = useState(initialQuery), [cat, setCat] = useState(''), [sort, setSort] = useState<Sort>('new');
   const [open, setOpen] = useState<Listing | null>(null), [msg, setMsg] = useState<Listing | null>(null), [sell, setSell] = useState(false);
   // Dec 15, 2026: the full Marketplace shows one campus (profile, or location after a tap); the small copies in chat answers don't.
   const cscope = useCampusScope(), campus = compact ? null : cscope.campus;

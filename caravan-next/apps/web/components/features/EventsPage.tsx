@@ -93,9 +93,10 @@ export function EventActions({ e, reg }: { e: EventHit; reg: ReturnType<typeof u
  * Luma), near the member's school when signed in. Filters live in the URL so links, Back and Forward keep them.
  * Missing details read "Not specified"; nothing is filled in.
  */
-export function EventsPage() {
+/** `initialQuery`: the words of a workspace prompt (Dec 15, 2026), used in place of the address's ?q=. */
+export function EventsPage({ initialQuery }: { initialQuery?: string } = {}) {
   const sp = useSearchParams(), router = useRouter(), path = usePathname();
-  const [typed, setTyped] = useState(sp.get('q') ?? '');
+  const [typed, setTyped] = useState(initialQuery ?? sp.get('q') ?? '');
   const when = WHEN.some(w => w[0] === sp.get('when')) ? sp.get('when')! : '', free = sp.get('free') === '1', online = sp.get('online') === '1';
   const q = useDebounced(typed.trim());
   const setParam = useCallback((k: string, v: string) => {

@@ -47,70 +47,111 @@ const send = async (text: string) => {
   fireEvent.submit(screen.getByLabelText('Ask Caravan').closest('form')!);
   await flush();
 };
-const tab = (name: string): HTMLButtonElement => [...screen.getByRole('navigation', { name: 'Workspace' }).querySelectorAll('button')].find(b => b.textContent === name)!;
+const L = (id: string, title: string, extra: Any = {}) => ({ id, seller_id: 's1', seller_first: 'Ana', kind: 'item', school: 'Georgia Institute of Technology', title,
+  description: 'In good shape, pick up any evening.', price_cents: 2000, details: { cat: 'furniture', cond: 'Good', area: 'Midtown' }, media: [], status: 'live', created_at: '2026-12-10T10:00:00Z', ...extra });
+const LISTINGS = [L('a', 'IKEA desk'), L('b', 'Winter jacket', { price_cents: 0, details: { cat: 'clothes', free: true, cond: 'Like new', area: 'Home Park' } }),
+  L('c', 'Nike running shoes', { details: { cat: 'clothes', cond: 'Good' } }), L('d', 'Room in a 2BR', { kind: 'sublease', details: { cat: 'housing' } }),
+  L('e', 'Netflix gift card', { details: { cat: 'other' } }), L('f', 'Homemade biryani', { details: { cat: 'food' } })];
+const typed = (q: string) => (screen.getByLabelText('Ask Caravan') as HTMLInputElement).value === q;
+const pill = (name: string): HTMLButtonElement => [...screen.getByRole('navigation', { name: 'Answer this prompt with' }).querySelectorAll('button')].find(b => b.textContent?.startsWith(name))!;
+const signIn = () => mem.set(MAIN, JSON.stringify({ access_token: 'at', refresh_token: 'rt', expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'me' } }));
 
 describe('workspace', () => {
-  it('opens on Ask with the welcome prompt and the search bar, map hidden', async () => {
-    await load();
-    expect(screen.getByRole('heading', { name: 'Welcome to Caravan' })).toBeTruthy();
-    expect(screen.getByText('Your primary hub for international students.')).toBeTruthy();
-    expect(screen.getByLabelText('Ask Caravan')).toBeTruthy();
-    expect(screen.queryByLabelText('Map')).toBeNull();
-    expect(tab('Ask').getAttribute('aria-current')).toBe('page');
+  beforeEach(() => {
+    const base = reply;
+    reply = (url, b) => url.includes('market_listings?status=eq.live') ? LISTINGS : base(url, b);
   });
 
-  it('switching tabs unmounts the previous section and hides and clears the map', async () => {
+  it('lands on the Primary Hub: physical items only, no Archive, no Feed tab, no map', async () => {
+    await load();
+    expect(screen.getByRole('heading', { name: 'Primary Hub for International Students' })).toBeTruthy();
+    const items = screen.getByRole('list', { name: 'Items' }).textContent!;
+    expect(items).toMatch(/IKEA desk/); expect(items).toMatch(/Winter jacket/); expect(items).toMatch(/Nike running shoes/);
+    expect(items).not.toMatch(/Room in a 2BR|Netflix gift card|biryani/);
+    expect(items).toMatch(/Free/); expect(items).toMatch(/Condition: Good/); expect(items).toMatch(/Pickup: Midtown/);
+    expect(screen.queryByRole('button', { name: /Archive/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Feed' })).toBeNull();
+    expect(screen.queryByLabelText('Map')).toBeNull();
+    // Free vs paid and categories
+    fireEvent.click(screen.getByRole('button', { name: 'Free' }));
+    expect(screen.getByRole('list', { name: 'Items' }).textContent).not.toMatch(/IKEA desk/);
+    fireEvent.click(screen.getByRole('button', { name: 'Any price' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Shoes' }));
+    expect(screen.getByRole('list', { name: 'Items' }).textContent).toMatch(/^.*Nike running shoes.*$/);
+    expect(screen.getByRole('list', { name: 'Items' }).textContent).not.toMatch(/Winter jacket/);
+  });
+
+  it('a prompt narrows the Hub, stays in the bar, and Back to the Hub clears it', async () => {
+    await load();
+    await send('free winter jacket');
+    expect(typed('free winter jacket')).toBe(true);
+    expect(screen.getByText('Matched:').textContent).toMatch(/Hub/);
+    const items = screen.getByRole('list', { name: 'Items' }).textContent!;
+    expect(items).toMatch(/Winter jacket/); expect(items).not.toMatch(/IKEA desk/);
+    fireEvent.click(screen.getByRole('button', { name: /Back to the Hub/ })); await flush();
+    expect(typed('')).toBe(true);
+    expect(screen.getByRole('list', { name: 'Items' }).textContent).toMatch(/IKEA desk/);
+  });
+
+  it('routes each prompt to its view, and a pill re-answers the same prompt', async () => {
+    await load();
+    await send('Diwali events this weekend');
+    expect(screen.getByRole('heading', { name: 'Events' })).toBeTruthy();
+    expect(calls.some(c => c.url.includes('/api/events') && /diwali/i.test(c.url))).toBe(true);
+    fireEvent.click(pill('Market')); await flush();
+    expect(screen.getByText(/you picked it; we matched Events/)).toBeTruthy();
+    expect(typed('Diwali events this weekend')).toBe(true);
+    await send('I want to sell my desk');
+    expect(screen.getByRole('heading', { name: 'Sell or offer something' })).toBeTruthy();
+    await send('show me around');
+    expect(screen.getByRole('heading', { name: 'Discover' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Things to do' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'People to meet' })).toBeTruthy();
+  });
+
+  it('Ask answers questions in the chat; leaving it hides and clears the map', async () => {
     const { mapStore } = await import('../lib/maps/store');
     const { handleNewPrompt } = await import('../lib/maps/drawer');
     await load();
+    await send('Can I work off campus on F-1?');
+    expect(calls.some(c => c.url.endsWith('/api/search') && c.body?.q === 'Can I work off campus on F-1?')).toBe(true);
+    expect(screen.getByRole('region', { name: 'Conversation' }).textContent).toMatch(/Can I work off campus/);
+    expect(screen.getAllByLabelText('Ask Caravan')).toHaveLength(1);
     act(() => { handleNewPrompt('restaurants near me', {}); mapStore.setPins('food', [{ id: 'p', kind: 'place', label: 'X', lat: 33.7, lng: -84.4 }]); });
-    expect(mapStore.get().drawer.open).toBe(true);
-    fireEvent.click(tab('People')); await flush();
-    expect(tab('People').getAttribute('aria-current')).toBe('page');
-    expect(screen.queryByLabelText('Ask Caravan')).toBeNull();
+    fireEvent.click(pill('People')); await flush();
     expect(mapStore.get().drawer.open).toBe(false);
     expect(Object.values(mapStore.get().pins).flat()).toHaveLength(0);
-    fireEvent.click(tab('Events')); await flush();
-    expect(screen.getByRole('heading', { name: 'Events' })).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/Members you have things in common/);
-  });
-
-  it('saves chats and searches to the Archive, which replaces the workspace and reopens them', async () => {
-    await load();
-    await send('Can I work off campus on F-1?');
-    expect(screen.getByRole('region', { name: 'Conversation' }).textContent).toMatch(/Can I work off campus on F-1\?/);
-    await flush();
-    fireEvent.click(tab('Archive')); await flush();
-    expect(screen.getByRole('heading', { name: 'Archive' })).toBeTruthy();
-    expect(screen.queryByLabelText('Ask Caravan')).toBeNull();
-    expect(screen.getByRole('region', { name: 'Previous chats' }).textContent).toMatch(/Can I work off campus on F-1\?/);
-    expect(screen.getByRole('region', { name: 'Previous searches' }).textContent).toMatch(/Can I work off campus on F-1\?/);
-    expect(screen.getByRole('region', { name: 'Chats with members' }).textContent).toMatch(/Sign in to see your chats/);
-    // Filter + search
-    fireEvent.change(screen.getByLabelText('Search the archive'), { target: { value: 'zzz' } });
-    expect(screen.getByText(/Nothing in your archive matches/)).toBeTruthy();
-    fireEvent.change(screen.getByLabelText('Search the archive'), { target: { value: 'off campus' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Searches' }));
-    expect(screen.queryByRole('region', { name: 'Previous chats' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'All' }));
-    // Reopen the chat: back in Ask with the old turns
-    fireEvent.click(screen.getByRole('button', { name: 'Open' })); await flush();
-    expect(tab('Ask').getAttribute('aria-current')).toBe('page');
-    expect(screen.getByRole('region', { name: 'Conversation' }).textContent).toMatch(/Can I work off campus on F-1\?/);
-  });
-
-  it('leaving Ask starts a fresh chat; Search again re-asks from the Archive', async () => {
-    await load();
-    await send('computer science professors at Georgia Tech');
-    fireEvent.click(tab('Feed')); await flush();
-    fireEvent.click(tab('Ask')); await flush();
     expect(screen.queryByRole('region', { name: 'Conversation' })).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Welcome to Caravan' })).toBeTruthy();
-    fireEvent.click(tab('Archive')); await flush();
-    const before = calls.filter(c => c.url.endsWith('/api/search')).length;
-    fireEvent.click(screen.getByRole('button', { name: /Search again/ })); await flush();
-    expect(calls.filter(c => c.url.endsWith('/api/search')).length).toBe(before + 1);
-    expect(screen.getByRole('region', { name: 'Conversation' }).textContent).toMatch(/computer science professors at Georgia Tech/);
+  });
+
+  it('My history needs sign-in', async () => {
+    await load();
+    await send('show my past searches');
+    expect(screen.getByRole('heading', { name: 'My history' })).toBeTruthy();
+    expect(document.body.textContent).toMatch(/Sign in to see your own history/);
+  });
+
+  it('My history shows only the member’s own activity', async () => {
+    signIn();
+    const base = reply;
+    reply = (url, b) => url.includes('/rpc/feed_checkins') ? [
+      { id: 'p1', author: 'Me', body: 'Found a great study spot', activity: null, place_name: null, created_at: '2026-12-14T10:00:00Z', mine: true },
+      { id: 'p2', author: 'Friend', body: 'Friend went to a concert', activity: null, place_name: null, created_at: '2026-12-14T11:00:00Z', mine: false }]
+      : url.includes('market_listings?seller_id=eq.me') ? [L('m1', 'My old lamp', { seller_id: 'me', status: 'pending' }), L('x', 'Someone else’s chair')]
+      : url.includes('event_registrations?user_id=eq.me') ? [{ event_key: 'k', origin: 'manual', title: 'Career fair', starts_at: '2026-12-20T15:00:00Z', url: null }]
+      : base(url, b);
+    await load();
+    await send('Diwali party');
+    await send('my history');
+    const txt = screen.getByRole('heading', { name: 'My history' }).closest('section')!.textContent!;
+    expect(txt).toMatch(/Found a great study spot/); expect(txt).not.toMatch(/Friend went to a concert/);
+    expect(txt).toMatch(/My old lamp/); expect(txt).not.toMatch(/Someone else’s chair/);
+    expect(txt).toMatch(/Career fair/); expect(txt).toMatch(/Diwali party/);
+    expect(calls.some(c => c.url.includes('market_listings?seller_id=eq.me'))).toBe(true);
+    expect(calls.some(c => c.url.includes('event_registrations?user_id=eq.me'))).toBe(true);
+    // Search again re-routes the old prompt
+    fireEvent.click(screen.getAllByRole('button', { name: /Search again/ }).find(b => b.closest('li')!.textContent!.includes('Diwali party'))!); await flush();
+    expect(screen.getByRole('heading', { name: 'Events' })).toBeTruthy();
   });
 
   it('keeps each account’s archive separate', async () => {

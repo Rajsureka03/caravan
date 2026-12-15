@@ -80,7 +80,7 @@ export function restoreChat(c: ArchivedChat) {
   const lastSearch = [...t].reverse().find((x): x is Extract<Turn, { kind: 'search' }> => x.kind === 'search');
   MEM.last = lastSearch?.res ?? null; MEM.asked = t.filter((x): x is Extract<Turn, { kind: 'user' }> => x.kind === 'user').map(x => x.text).slice(-3);
   ORB.set('idle'); TURNS.set(t);
-  workspace.setView('ask', { keepChat: true });
+  workspace.setIntent('ask', { keepChat: true });
 }
 const useStore = <T,>(s: ReturnType<typeof store<T>>) => useSyncExternalStore(s.sub, s.get, s.get);
 
@@ -91,7 +91,7 @@ const useStore = <T,>(s: ReturnType<typeof store<T>>) => useSyncExternalStore(s.
  * The landing view is the search bar alone, centred on the grid; results unfold above it after the first question.
  * Nothing typed is sent anywhere; text that looks like an ID or card number is stopped.
  */
-export function AskSection({ variant = 'page', withMap = false }: { variant?: 'page' | 'panel'; withMap?: boolean }) {
+export function AskSection({ variant = 'page', withMap = false, bar = true }: { variant?: 'page' | 'panel'; withMap?: boolean; /** false: the workspace's one prompt bar asks (Dec 15, 2026) */ bar?: boolean }) {
   const panel = variant === 'panel';
   const reduce = useReducedMotion() ?? false, sp = useSearchParams();
   const turns = useStore(TURNS), setTurns = TURNS.set;
@@ -224,7 +224,7 @@ export function AskSection({ variant = 'page', withMap = false }: { variant?: 'p
 
       <div className={panel ? 'flex min-h-0 flex-1 flex-col' : 'mx-auto grid w-full max-w-3xl'}>
       <LayoutGroup>
-        <div className={panel ? 'flex min-h-0 flex-1 flex-col' : `flex min-w-0 flex-col ${fresh ? (mapOpen ? 'min-h-[calc(70dvh-11rem)] justify-center lg:min-h-[calc(100dvh-11rem)]' : 'min-h-[calc(100dvh-11rem)] justify-center') : mapOpen ? 'min-h-[calc(70dvh-17rem)] lg:min-h-[calc(100dvh-17rem)]' : 'min-h-[calc(100dvh-17rem)]'}`}>
+        <div className={panel ? 'flex min-h-0 flex-1 flex-col' : `flex min-w-0 flex-col ${!bar ? '' : fresh ? (mapOpen ? 'min-h-[calc(70dvh-11rem)] justify-center lg:min-h-[calc(100dvh-11rem)]' : 'min-h-[calc(100dvh-11rem)] justify-center') : mapOpen ? 'min-h-[calc(70dvh-17rem)] lg:min-h-[calc(100dvh-17rem)]' : 'min-h-[calc(100dvh-17rem)]'}`}>
           {panel && fresh && <div className="flex-1" />}
           {/* ---- Dynamic results ----
               Every question appends turns here. A question about a screen (events, places, people & groups, marketplace,
@@ -261,9 +261,9 @@ export function AskSection({ variant = 'page', withMap = false }: { variant?: 'p
             </ol>
           </section>
           )}
-          {!panel && fresh && <Welcome />}
+          {!panel && fresh && bar && <Welcome />}
           {/* The search bar: centred alone on the landing view; after the first question it docks at the bottom as clear glass. */}
-          <motion.form layout={glide} transition={apple} onSubmit={e => { e.preventDefault(); ask(draft); }}
+          {bar && <motion.form layout={glide} transition={apple} onSubmit={e => { e.preventDefault(); ask(draft); }}
             className={panel ? 'grid shrink-0 gap-2 pt-2' : `cv-band grid min-w-0 gap-2 ${fresh ? 'mx-auto w-full max-w-2xl' : 'sticky bottom-0 z-20 -mx-4 mt-6 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3'}`}>
             <AnimatePresence initial={false}>
               {warn && (
@@ -292,7 +292,7 @@ export function AskSection({ variant = 'page', withMap = false }: { variant?: 'p
                 <ArrowUp size={20} aria-hidden />
               </motion.button>
             </div>
-          </motion.form>
+          </motion.form>}
         </div>
       </LayoutGroup>
       </div>
