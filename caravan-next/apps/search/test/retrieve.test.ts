@@ -100,6 +100,29 @@ describe('answers from retrieved pages', () => {
   });
 });
 
+describe('when Claude is refused (e.g. out of API credit)', () => {
+  const broke = () => Response.json({ type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low to access the Anthropic API.' } }, { status: 400 });
+  it('immigration shows the official pages found; the search still answers', async () => {
+    const { f } = net({ tavily: () => tav([{ url: 'https://www.uscis.gov/o-1', title: 'O-1 visa', content: LONG, score: 0.9 }]), anthropic: broke });
+    vi.stubGlobal('fetch', f);
+    const a = await immigrationAnswer({ TAVILY_API_KEY: 't', ANTHROPIC_API_KEY: 'k' }, 'information about the o1 visa', null, immigrationDomains(null), [], f as never);
+    expect(a.status).toBe('sources');
+    expect(a.sources[0]!.url).toBe('https://www.uscis.gov/o-1');
+  });
+  it('immigration with nothing found and Claude refused is "unverified", not an error', async () => {
+    const { f } = net({ tavily: () => tav([]), anthropic: broke });
+    vi.stubGlobal('fetch', f);
+    const a = await immigrationAnswer({ TAVILY_API_KEY: 't', ANTHROPIC_API_KEY: 'k' }, 'h1b visa', null, immigrationDomains(null), [], f as never);
+    expect(a.status).toBe('unverified');
+  });
+  it('general uses the search service summary', async () => {
+    const { f } = net({ tavily: () => tav([{ url: 'https://admission.gatech.edu/apply', title: 'Apply', content: LONG, score: 0.9 }], 'Apply with the Common App.'), anthropic: broke });
+    vi.stubGlobal('fetch', f);
+    const g = await generalAnswer({ TAVILY_API_KEY: 't', ANTHROPIC_API_KEY: 'k' }, 'What do I need to apply to gatech', null, ['gatech.edu'], [], f as never);
+    expect(g).toMatchObject({ status: 'answered', via: 'tavily-answer' });
+  });
+});
+
 describe('school nicknames from web addresses', () => {
   it('finds gatech, umich and utexas, but not a state or a plain word', async () => {
     const { parse } = await import('../src/criteria'); const { eduDomain } = await import('../src/allowlist');
@@ -126,7 +149,9 @@ describe('search API', () => {
     vi.stubGlobal('fetch', f);
     const out: string[] = [];
     for (const q of ['Find me information about h1b visa', 'What is the f1 visa', 'What do I need to apply to gatech']) {
-      const r = await (await worker.fetch(post(q), env({ TAVILY_API_KEY: 't' }))).json() as Any;
+      const res = await worker.fetch(post(q), env({ TAVILY_API_KEY: 't' }));
+      expect(res.status).toBe(200);
+      const r = await res.json() as Any;
       out.push(`${q} → ${r.categories.join('+')}: ${r.immigration?.status ?? ''}${r.general?.status ?? ''}`);
       expect(r.immigration?.status ?? r.general?.status).not.toBe('off');
     }

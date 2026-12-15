@@ -21,6 +21,7 @@ export interface Env {
   ASSETS: { fetch(req: Request | string): Promise<Response> };
   SUPABASE_URL: string; SUPABASE_ANON: string;
   ANTHROPIC_API_KEY?: string; SEARCH_MODEL?: string;
+  /** Written answers per connection per day (default 40). */ AI_DAILY_MAX?: string;
   /** Retrieval tiers for answers (retrieve.ts), each optional. */ TAVILY_API_KEY?: string; FIRECRAWL_API_KEY?: string; EXA_API_KEY?: string;
   /** Other sites allowed to call the API from a browser (comma-separated origins), e.g. the main site serving /next. */
   ALLOWED_ORIGINS?: string;
@@ -153,10 +154,10 @@ export async function search(req: Request, env: Env, fetcher: typeof fetch = fet
   const ip = req.headers.get('cf-connecting-ip') || 'local', token = bearer(req);
   const out: SearchResponse = { query: q, criteria, followUp, filters: describe(criteria.hard), categories: criteria.categories };
   let aiOk: boolean | null = null;
-  const ai = async () => (aiOk ??= !!env.ANTHROPIC_API_KEY && await aiAllowed(ip));
+  const ai = async () => (aiOk ??= !!env.ANTHROPIC_API_KEY && await aiAllowed(ip, Number(env.AI_DAILY_MAX) || 40));
   // Answers: 'off' only when no answer service is configured at all; over the daily limit is 'limited', said plainly.
   let ansOk: 'ok' | 'off' | 'limited' | null = null;
-  const answers = async () => (ansOk ??= !(env.ANTHROPIC_API_KEY || anyRetrieval(env)) ? 'off' : (aiOk ??= await aiAllowed(ip)) ? 'ok' : 'limited');
+  const answers = async () => (ansOk ??= !(env.ANTHROPIC_API_KEY || anyRetrieval(env)) ? 'off' : (aiOk ??= await aiAllowed(ip, Number(env.AI_DAILY_MAX) || 40)) ? 'ok' : 'limited');
 
   await Promise.all(criteria.categories.map(async cat => {
     if (cat === 'events') {
@@ -190,14 +191,16 @@ export async function search(req: Request, env: Env, fetcher: typeof fetch = fet
       const st = await answers();
       if (st !== 'ok') { out.immigration = { status: st, question: q, shortAnswer: '', eligibility: [], considerations: [], university: [], sources: [], lastVerified: new Date().toISOString(), school: schoolSite }; return; }
       const make = () => immigrationAnswer(env, q, schoolSite, domains, history, fetcher);
-      out.immigration = history.length ? await make() : await cached(`imm|${schoolSite?.domain}|${q.toLowerCase()}`, make, v => v.status === 'answered');
+      try { out.immigration = history.length ? await make() : await cached(`imm|${schoolSite?.domain}|${q.toLowerCase()}`, make, v => v.status === 'answered'); }
+      catch (e) { console.error('immigration_failed', String(e).slice(0, 200)); out.immigration = { status: 'off', question: q, shortAnswer: '', eligibility: [], considerations: [], university: [], sources: [], lastVerified: new Date().toISOString(), school: schoolSite }; }
     }
     if (cat === 'general') {
       const st = await answers();
       if (st !== 'ok') { out.general = { status: st, answer: '', sources: [], checkedAt: new Date().toISOString() }; return; }
       const official = [...GOV_DOMAINS, ...(schoolSite ? [schoolSite.domain] : [])];
       const make = () => generalAnswer(env, q, schoolSite, official, history, fetcher);
-      out.general = history.length ? await make() : await cached(`gen|${schoolSite?.domain}|${q.toLowerCase()}`, make, v => v.status === 'answered');
+      try { out.general = history.length ? await make() : await cached(`gen|${schoolSite?.domain}|${q.toLowerCase()}`, make, v => v.status === 'answered'); }
+      catch (e) { console.error('general_failed', String(e).slice(0, 200)); out.general = { status: 'off', answer: '', sources: [], checkedAt: new Date().toISOString() }; }
     }
   }));
   return out;

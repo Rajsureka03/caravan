@@ -94,6 +94,7 @@ export function parseSections(text: string): Record<(typeof IMM_SECTIONS)[number
 const IMM_COVER = [
   'When the pages address them, cover:',
   'H-1B: specialty occupation (a job that needs at least a bachelor\'s degree in a specific field); the employer sponsors and files (Labor Condition Application with the Department of Labor, then Form I-129); the annual cap and registration lottery versus cap-exempt employers (such as universities and affiliated nonprofits); timeline and key steps; and student pathways (F-1 OPT, the STEM OPT extension, cap-gap).',
+  'O-1: extraordinary ability or achievement, the evidence criteria, and the U.S. employer or agent who petitions.',
   'F-1: what the status is for, the Form I-20 and SEVIS, the DSO\'s role, maintaining status, and work rules (on-campus work, CPT, OPT).',
   'Admissions questions: application requirements, deadlines, English-test and financial documents, and the I-20 steps after admission.',
 ].join(' ');
@@ -115,15 +116,21 @@ export async function immigrationAnswer(env: AiEnv, q: string, school: { name: s
     IMM_COVER,
   ].join('\n');
   // Tiers 1-3 (Tavily, Firecrawl, Exa), locked to the official sites; Claude writes from those pages.
+  // If Claude can't be reached (no key, out of credit, outage), the official pages found are shown instead.
+  let found: Doc[] = [];
+  const pagesOnly = async (): Promise<ImmigrationAnswer> => {
+    const sources = found.length ? await validateSources(found, domains, fetcher, 6).catch(() => []) : [];
+    return sources.length ? { ...base, status: 'sources', sources, via: found[0]!.tier } : { ...base, status: 'unverified' };
+  };
   if (anyRetrieval(env)) {
     const r = await retrieve(env, q, { lockTo: domains, prefer: domains }, fetcher).catch(() => null);
     if (r?.docs.length) {
+      found = r.docs;
       const via = r.docs[0]!.tier;
-      if (!env.ANTHROPIC_API_KEY) {
-        const sources = await validateSources(r.docs, domains, fetcher, 6);
-        if (sources.length) return { ...base, status: 'sources', sources, via };
-      } else {
-        const w = await writeFromDocs(env, system, q, r.docs, history, 3000).catch(() => null);
+      if (!env.ANTHROPIC_API_KEY) return pagesOnly();
+      else {
+        const w = await writeFromDocs(env, system, q, r.docs, history, 3000).catch(e => { console.error('claude_failed', String(e).slice(0, 200)); return null; });
+        if (!w) return pagesOnly();
         if (w?.refused) return { ...base, status: 'refused' };
         const sec = w ? parseSections(w.text) : null;
         const sources = w ? await validateSources(w.used, domains, fetcher, 6) : [];
@@ -136,14 +143,15 @@ export async function immigrationAnswer(env: AiEnv, q: string, school: { name: s
     }
   }
   // 4. Last resort: Claude's own web search, locked to the same sites.
-  if (!env.ANTHROPIC_API_KEY) return { ...base, status: 'unverified' };
+  if (!env.ANTHROPIC_API_KEY) return pagesOnly();
   const ctx = history.length ? `Earlier questions in this conversation: ${history.slice(-3).join(' | ')}\n\n` : '';
-  const out = await run(env, system, ctx + q, { max_uses: 5, allowed_domains: domains }, 'medium', 8000);
+  const out = await run(env, system, ctx + q, { max_uses: 5, allowed_domains: domains }, 'medium', 8000).catch(e => { console.error('claude_failed', String(e).slice(0, 200)); return null; });
+  if (!out) return pagesOnly();
   if (out.refused) return { ...base, status: 'refused' };
   const sec = parseSections(out.text);
   // Sources: what the answer cites first, then pages the search returned. Every one is re-checked; the model's word isn't enough.
   const sources = await validateSources([...out.cited, ...out.seen], domains, fetcher, 6);
-  if (!sources.length || !sec['SHORT ANSWER']) return { ...base, status: 'unverified' };
+  if (!sources.length || !sec['SHORT ANSWER']) return found.length ? pagesOnly() : { ...base, status: 'unverified' };
   return {
     status: 'answered', via: 'claude-web', question: sec.QUESTION || q, shortAnswer: sec['SHORT ANSWER'].replace(/\*\*/g, ''),
     eligibility: bullets(sec['ELIGIBILITY AND REQUIREMENTS']), considerations: bullets(sec['IMPORTANT CONSIDERATIONS']), university: bullets(sec['UNIVERSITY-SPECIFIC GUIDANCE']),
@@ -176,21 +184,27 @@ export async function generalAnswer(env: AiEnv, q: string, school: { name: strin
     return out.sort((a, b) => Number(b.official) - Number(a.official));
   };
   // Tiers 1-3: the school's and government pages first, then the wider web.
+  // If Claude can't be reached, Tavily's own summary of the pages it found is used instead.
+  let quick: GeneralAnswer | null = null;
+  const fallback = (): GeneralAnswer => quick ?? { status: 'empty', answer: '', sources: [], checkedAt };
   if (anyRetrieval(env)) {
     const r = await retrieve(env, q, { lockTo: null, prefer: officialDomains }, fetcher).catch(() => null);
     if (r?.docs.length) {
+      if (r.quickAnswer) quick = { status: 'answered', answer: r.quickAnswer, sources: toSources(r.docs), checkedAt, via: 'tavily-answer' };
       if (env.ANTHROPIC_API_KEY) {
-        const w = await writeFromDocs(env, system, q, r.docs, history, 1500).catch(() => null);
-        if (w?.refused) return { status: 'refused', answer: '', sources: [], checkedAt };
-        const answer = (w?.text ?? '').replace(/\*\*/g, '').trim().slice(0, 1600);
-        if (answer && !/^i (could not|couldn['’]t) find/i.test(answer)) return { status: 'answered', answer, sources: toSources(w!.used), checkedAt, via: r.docs[0]!.tier };
-      } else if (r.quickAnswer) return { status: 'answered', answer: r.quickAnswer, sources: toSources(r.docs), checkedAt, via: 'tavily-answer' };
+        const w = await writeFromDocs(env, system, q, r.docs, history, 1500).catch(e => { console.error('claude_failed', String(e).slice(0, 200)); return null; });
+        if (!w) return fallback();
+        if (w.refused) return { status: 'refused', answer: '', sources: [], checkedAt };
+        const answer = w.text.replace(/\*\*/g, '').trim().slice(0, 1600);
+        if (answer && !/^i (could not|couldn['’]t) find/i.test(answer)) return { status: 'answered', answer, sources: toSources(w.used), checkedAt, via: r.docs[0]!.tier };
+      } else if (quick) return quick;
     }
   }
   // 4. Last resort: Claude's own web search.
-  if (!env.ANTHROPIC_API_KEY) return { status: 'empty', answer: '', sources: [], checkedAt };
+  if (!env.ANTHROPIC_API_KEY) return fallback();
   const ctx = history.length ? `Earlier questions in this conversation: ${history.slice(-3).join(' | ')}\n\n` : '';
-  const out = await run(env, system, ctx + q, { max_uses: 4 }, 'low', 4000);
+  const out = await run(env, system, ctx + q, { max_uses: 4 }, 'low', 4000).catch(e => { console.error('claude_failed', String(e).slice(0, 200)); return null; });
+  if (!out) return fallback();
   if (out.refused) return { status: 'refused', answer: '', sources: [], checkedAt };
   const answer = out.text.replace(/\*\*/g, '').trim().slice(0, 1600);
   return { status: answer ? 'answered' : 'empty', answer, sources: toSources([...out.cited, ...out.seen]), checkedAt, via: 'claude-web' };
