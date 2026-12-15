@@ -45,7 +45,7 @@ type Sort = 'new' | 'low' | 'high';
  * through submit_listing, so every listing waits for the Caravan team's review before anyone else sees it.
  * Messaging a seller uses send_message, which the database allows for sellers of live listings.
  */
-export function MarketPage({ compact = false, initialQuery = '' }: { compact?: boolean; /** words from a workspace prompt (Dec 15, 2026) */ initialQuery?: string }) {
+export function MarketPage({ compact = false, initialQuery = '', bare = false }: { compact?: boolean; /** words from a workspace prompt (Dec 15, 2026) */ initialQuery?: string; /** no header, search field or category chips: the workspace's search box asks */ bare?: boolean }) {
   const session = useSession(), shell = useShell(), toast = useToast(), saved = useSaved();
   const res = useAsync(() => loadListings(session?.user.id ?? null), [session?.user.id]);
   const [q, setQ] = useState(initialQuery), [cat, setCat] = useState(''), [sort, setSort] = useState<Sort>('new');
@@ -65,20 +65,20 @@ export function MarketPage({ compact = false, initialQuery = '' }: { compact?: b
 
   return (
     <div className={compact ? 'grid min-w-0 gap-3' : 'mx-auto grid w-full max-w-5xl gap-4'}>
-      {!compact && (
+      {!compact && !bare && (
         <PageHeader title="Marketplace" intro="Furniture, kitchen basics, bikes and rooms from Caravan members. New listings appear once the Caravan team has reviewed them.">
           <button type="button" onClick={startSell} className="btn-primary h-11 px-5"><Plus size={18} aria-hidden />Sell something</button>
         </PageHeader>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <SearchField value={q} onChange={setQ} label="Search listings" placeholder="Search listings, like “desk” or “bike”" />
+        {!bare && <SearchField value={q} onChange={setQ} label="Search listings" placeholder="Search listings, like “desk” or “bike”" />}
         <label className="sr-only" htmlFor="mk-sort">Sort</label>
         <select id="mk-sort" value={sort} onChange={e => setSort(e.target.value as Sort)} className="field h-11 rounded-full px-4 text-sm">
           <option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
         </select>
       </div>
       {!compact && <CampusScopePill scope={cscope} />}
-      {cats.length > 1 && (
+      {cats.length > 1 && !bare && (
         <div role="group" aria-label="Category" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <Chip on={!cat} onClick={() => setCat('')}>All <span className="tabular-nums">{live.length}</span></Chip>
           {cats.map(([k, l]) => <Chip key={k} on={cat === k} onClick={() => setCat(cat === k ? '' : k)}>{l}</Chip>)}

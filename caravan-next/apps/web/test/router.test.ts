@@ -40,6 +40,15 @@ describe('intent router', () => {
     expect(r('find people from India').secondaryIntents).not.toContain('people');
   });
 
+  it('says whether to empty the box, and gates history behind sign-in', () => {
+    expect(r('free desk').clearInput).toBe(false);
+    expect(r('events this weekend').clearInput).toBe(true);
+    expect(r('my history')).toMatchObject({ requiresAuth: true, blocked: true });
+    expect(routeQuery('my history', { signedIn: true })).toMatchObject({ requiresAuth: true, blocked: false });
+    expect(r('random stuff').primaryIntent).toBe('discover');
+    expect(r('browsing').primaryIntent).toBe('discover');
+  });
+
   it('says when it is not sure', () => {
     expect(r('zxqv').confidence).toBe('low');
     expect(r('zxqv').primaryIntent).toBe('discover');

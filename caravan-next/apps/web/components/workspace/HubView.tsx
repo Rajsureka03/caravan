@@ -52,7 +52,7 @@ export function HubView({ query }: { query: string }) {
   const words = useMemo(() => searchWords(query).map(stem), [query]);
   const p0 = useMemo(() => priceFilter(query), [query]);
   const [cost, setCost] = useState<'any' | 'free' | 'paid'>(p0.free ? 'free' : p0.paid ? 'paid' : 'any');
-  const [cat, setCat] = useState<HubCat | ''>(() => {
+  const [cat] = useState<HubCat | ''>(() => {
     const t = ` ${query.toLowerCase()} `;
     return HUB_CATS.find(([k, l]) => t.includes(` ${k} `) || t.includes(` ${l.toLowerCase()} `))?.[0] ?? (SHOES.test(query) ? 'shoes' : '');
   });
@@ -63,8 +63,7 @@ export function HubView({ query }: { query: string }) {
     return words.every(w => hay.includes(w));
   }), [items, words]);
   const shown = textHits.filter(l => (cost === 'any' || (cost === 'free') === isFree(l)) && (!cat || hubCat(l) === cat) && (p0.max == null || isFree(l) || l.price_cents <= p0.max * 100));
-  const cats = HUB_CATS.filter(([k]) => textHits.some(l => hubCat(l) === k));
-  const clear = () => { setCost('any'); setCat(''); };
+  const clear = () => { setCost('any'); if (cat) workspace.submit('all items'); };
   const message = (l: Listing) => { if (!session) { shell.openSignIn(); return; } setMsg(l); };
 
   return (
@@ -72,7 +71,7 @@ export function HubView({ query }: { query: string }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
           <h1 id="hub-h" className="text-[28px] font-semibold leading-tight tracking-display text-ink sm:text-[34px]">Primary Hub for International Students</h1>
-          <p className="text-[15px] text-ink-soft">Clothes, shoes, furniture, kitchen basics and more from members, free or paid.</p>
+          <p className="text-[15px] text-ink-soft">Clothes, shoes, furniture, kitchen basics and more from members, free or paid. Type what you need, like “shoes” or “free desk”.</p>
         </div>
         <button type="button" onClick={() => workspace.submit('I want to sell')} className="btn-secondary h-11 gap-1.5 px-4"><Plus size={18} aria-hidden />Sell an item</button>
       </div>
@@ -82,12 +81,6 @@ export function HubView({ query }: { query: string }) {
           {([['any', 'Any price'], ['free', 'Free'], ['paid', 'Paid']] as const).map(([k, l]) => <Chip key={k} on={cost === k} onClick={() => setCost(k)}>{l}</Chip>)}
           {p0.max != null && <span className="inline-flex min-h-11 items-center px-2 text-sm text-ink-soft">Up to <span className="ml-1 tabular-nums">${p0.max}</span></span>}
         </div>
-        {cats.length > 0 && (
-          <div role="group" aria-label="Category" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <Chip on={!cat} onClick={() => setCat('')}>All <span className="tabular-nums">{textHits.length}</span></Chip>
-            {cats.map(([k, l]) => <Chip key={k} on={cat === k} onClick={() => setCat(cat === k ? '' : k)}>{l}</Chip>)}
-          </div>
-        )}
       </div>
 
       {res.loading && !res.data ? <Skeleton rows={3} /> : res.error ? <ErrorBox error={res.error} retry={res.reload} /> : (

@@ -28,11 +28,19 @@ export interface Route {
   confidence: 'high' | 'low';
   /** What the older question rules made of the prompt (People matching and Ask use it). */
   legacy: Intent | null;
+  /** Empty the search box after submitting: every view except the physical Hub, which keeps the text as its filter. */
+  clearInput: boolean;
+  /** History is personal: shown only to a signed-in member. */
+  requiresAuth: boolean;
+  /** True when `requiresAuth` and nobody is signed in: the view asks them to sign in instead. */
+  blocked: boolean;
 }
+export interface RouteContext { signedIn: boolean }
 
+/** How each view names itself above its results (there are no tabs: the layout says what it is). */
 export const INTENTS: { id: PrimaryIntent; label: string }[] = [
-  { id: 'physical_hub', label: 'Hub' }, { id: 'people', label: 'People' }, { id: 'events', label: 'Events' }, { id: 'market', label: 'Market' },
-  { id: 'history', label: 'My history' }, { id: 'discover', label: 'Discover' }, { id: 'ask', label: 'Ask' },
+  { id: 'physical_hub', label: 'Items' }, { id: 'people', label: 'People' }, { id: 'events', label: 'Events' }, { id: 'market', label: 'Market' },
+  { id: 'history', label: 'Your history' }, { id: 'discover', label: 'Browsing' }, { id: 'ask', label: 'Answer' },
 ];
 export const intentLabel = (i: PrimaryIntent) => INTENTS.find(x => x.id === i)!.label;
 
@@ -50,7 +58,7 @@ export const PHYSICAL_WORDS = [
 ];
 
 const HISTORY = /\b(my (history|past|previous|recent|old|own) |my (searches|search history|prompts|questions|posts|listings|rsvps|registrations|saved|saves|bookmarks|messages|inquiries|activity|check ins|checkins)|what (did|have) i (search|searched|ask|asked|post|posted|list|listed|save|saved|rsvp|register)|(things|stuff|items|events|posts) i (saved|liked|posted|listed|rsvpd|registered|searched|bookmarked)|past (searches|prompts|questions|chats)|search history|i searched (for )?|i asked (before|earlier|yesterday|last)|show (me )?my (history|past))/;
-const BROAD = /^ (show me around|anything (going on|happening|new|fun|interesting)|what s (new|going on|happening|up)|whats (new|going on|happening|up)|surprise me|browse|just browsing|explore|let me explore|i m bored|im bored|what can i do here|discover|show me something|show me what s new|whats around|what s around|who s around|whos around)( (here|around|on caravan|today|right now))? $/;
+const BROAD = /^ (browsing|i m browsing|im browsing|just looking|random stuff|random|something random|show me random stuff|show me anything|anything|show me around|anything (going on|happening|new|fun|interesting)|what s (new|going on|happening|up)|whats (new|going on|happening|up)|surprise me|browse|just browsing|explore|let me explore|i m bored|im bored|what can i do here|discover|show me something|show me what s new|whats around|what s around|who s around|whos around)( (here|around|on caravan|today|right now))? $/;
 const WHEN_WORDS = /\b(tonight|today|tomorrow|this weekend|weekend|this week|friday|saturday|sunday|event|events|meetup|meetups|party|parties)\b/;
 const BUY_VERB = /\b(buy|buying|purchase|purchasing|shop for|shopping for|looking to buy|want to buy|need to buy|order)\b/;
 const RENT = /\b(rent|renting|for rent|sublease|subleasing|sublet|subletting|lease takeover|take over my lease|room for rent|roommate wanted)\b/;
@@ -62,15 +70,16 @@ const has = (t: string, words: string[]) => words.some(w => t.includes(` ${w} `)
 const FREE_ITEM = /\b(free|cheap|used|second hand|secondhand)\b/;
 
 /** Classifies one prompt. An empty prompt is the landing view. */
-export function routeQuery(raw: string): Route {
+export function routeQuery(raw: string, ctx: RouteContext = { signedIn: false }): Route {
   const query = raw.trim(), t = n(query);
-  if (!query) return { query, primaryIntent: 'physical_hub', secondaryIntents: [], confidence: 'high', legacy: null };
+  const meta = (i: PrimaryIntent) => ({ clearInput: i !== 'physical_hub', requiresAuth: i === 'history', blocked: i === 'history' && !ctx.signedIn });
+  if (!query) return { query, primaryIntent: 'physical_hub', secondaryIntents: [], confidence: 'high', legacy: null, ...meta('physical_hub') };
   const legacy = intentFor(query);
   const physical = has(t, PHYSICAL_WORDS);
   const sec = new Set<PrimaryIntent>();
   const out = (primaryIntent: PrimaryIntent, extra: Partial<Route> = {}): Route => {
     sec.delete(primaryIntent);
-    return { query, primaryIntent, secondaryIntents: [...sec], confidence: 'high', legacy, ...extra };
+    return { query, primaryIntent, secondaryIntents: [...sec], confidence: 'high', legacy, ...meta(primaryIntent), ...extra };
   };
   // Everything else the prompt also hints at, for the "also" pills.
   if (physical) sec.add('physical_hub');

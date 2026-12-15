@@ -1,13 +1,14 @@
 'use client';
 /**
- * The /chat workspace (Dec 15, 2026, "unified prompt-driven experience"). One prompt bar; whatever is typed is routed
- * (lib/router.ts) to one view: the Primary Hub (physical items, also the landing view), People, Events, Market, My history,
- * Discover or Ask. The member can override the detected intent for the same query with one tap; the query stays.
+ * The /chat workspace (Dec 15, 2026). One search box and no tabs: whatever is typed is routed (lib/router.ts) to one
+ * view: the Primary Hub (physical items, only when searched for), People, Events, Market, Your history, Discover or Ask.
+ * setIntent is for links inside views ("All events") and old /chat#section addresses, not for tabs.
  * Only the active view is mounted. Changing view hides and clears the map (clearMapForView); leaving Ask starts a fresh chat.
  */
 import { useSyncExternalStore } from 'react';
 import { clearMapForView } from './maps/drawer';
 import { routeQuery, type PrimaryIntent, type Route } from './router';
+import { getSession } from './auth';
 
 type State = {
   query: string; route: Route; intent: PrimaryIntent; /** true when the member picked the intent with a pill */ overridden: boolean;
@@ -33,7 +34,7 @@ export const workspace = {
   /** A prompt from the bar: route it, keep the exact text, show the matching view. */
   submit(raw: string) {
     const query = raw.trim(); if (!query) { workspace.home(); return; }
-    const route = routeQuery(query);
+    const route = routeQuery(query, { signedIn: !!getSession() });
     leave(route.primaryIntent);
     set({ query, route, intent: route.primaryIntent, overridden: false, pending: route.primaryIntent === 'ask' ? query : null, seq: state.seq + 1 });
   },

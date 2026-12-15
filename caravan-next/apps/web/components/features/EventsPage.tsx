@@ -94,7 +94,7 @@ export function EventActions({ e, reg }: { e: EventHit; reg: ReturnType<typeof u
  * Missing details read "Not specified"; nothing is filled in.
  */
 /** `initialQuery`: the words of a workspace prompt (Dec 15, 2026), used in place of the address's ?q=. */
-export function EventsPage({ initialQuery }: { initialQuery?: string } = {}) {
+export function EventsPage({ initialQuery, bare = false }: { initialQuery?: string; /** no search field of its own: the workspace's one search box asks (Dec 15, 2026) */ bare?: boolean } = {}) {
   const sp = useSearchParams(), router = useRouter(), path = usePathname();
   const [typed, setTyped] = useState(initialQuery ?? sp.get('q') ?? '');
   const when = WHEN.some(w => w[0] === sp.get('when')) ? sp.get('when')! : '', free = sp.get('free') === '1', online = sp.get('online') === '1';
@@ -113,9 +113,9 @@ export function EventsPage({ initialQuery }: { initialQuery?: string } = {}) {
   const filtered = !!(q || when || free || online);
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-4">
-      <PageHeader title="Events" intro="Upcoming events from campus calendars, Eventbrite, Meetup and Luma. Details come from each event’s own page." />
+      {!bare && <PageHeader title="Events" intro="Upcoming events from campus calendars, Eventbrite, Meetup and Luma. Details come from each event’s own page." />}
       <div className="grid gap-3">
-        <SearchField value={typed} onChange={setTyped} label="Search events" placeholder="Search events, like “career fair” or “Diwali”" />
+        {!bare && <SearchField value={typed} onChange={setTyped} label="Search events" placeholder="Search events, like “career fair” or “Diwali”" />}
         <div role="group" aria-label="When" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {WHEN.map(([k, l]) => <Chip key={l} on={when === k} onClick={() => setParam('when', when === k ? '' : k)}>{l}</Chip>)}
         </div>

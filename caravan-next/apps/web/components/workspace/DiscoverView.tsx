@@ -40,7 +40,7 @@ export function DiscoverView({ lowConfidence, share }: { lowConfidence: boolean;
     <section aria-labelledby="disc-h" className="grid gap-5">
       <div className="grid gap-1">
         <h1 id="disc-h" className="text-[26px] font-semibold tracking-display text-ink">Discover</h1>
-        <p className="text-[15px] text-ink-soft">{lowConfidence ? 'Not sure what you meant, so here’s a bit of everything. Pick a view above to narrow it.' : 'Posts from members, things to do and people to meet.'}</p>
+        <p className="text-[15px] text-ink-soft">{lowConfidence ? 'Here’s a bit of everything. To narrow it, type what you’re after, like “events this weekend” or “free desk”.' : 'Posts from members, things to do and people to meet. Browse again for a fresh mix.'}</p>
       </div>
       {share && <FeedPage compact share />}
       <Part title="From members" more="discover" moreLabel={null}>

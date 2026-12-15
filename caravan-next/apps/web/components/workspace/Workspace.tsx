@@ -4,11 +4,11 @@ import { usePathname, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { ArrowUp, House, ShieldAlert, X } from 'lucide-react';
 import { useWorkspace, workspace } from '@/lib/workspace';
-import { INTENTS, intentLabel, routeQuery, searchWords, type PrimaryIntent } from '@/lib/router';
+import { intentLabel, routeQuery, searchWords, type PrimaryIntent } from '@/lib/router';
 import { peopleWant } from '@/components/chat/intents';
 import { findSensitive } from '@/lib/sensitive';
 import { archive } from '@/lib/archive';
-import { apple, tap } from '@/components/motion/primitives';
+import { tap } from '@/components/motion/primitives';
 import { AskSection } from '@/components/sections/AskSection';
 import { MapLayout } from '@/components/map/MapLayout';
 import { EventsPage } from '@/components/features/EventsPage';
@@ -24,8 +24,8 @@ const HASH_INTENT: Record<string, PrimaryIntent> = { events: 'events', market: '
 
 /**
  * The /chat workspace (Dec 15, 2026, "unified prompt-driven experience"). One prompt bar replaces the tab row. The exact
- * text typed is routed (lib/router.ts) and passed to the view that answers it; the text stays in the bar to edit, the
- * matched view is named, pills re-answer the same text with another view, and Home returns to the landing view: the
+ * text typed is routed (lib/router.ts) and passed to the view that answers it. No tabs: each view's layout says what it is,
+ * the box empties after anything but an item search (the prompt is repeated above the results), and Home returns to the
  * prompt bar alone. The Primary Hub for International Students (physical items only) opens when items are searched for. No Archive and no Feed tab: the member's own
  * past opens when a prompt asks for it (My history), member posts appear in Discover.
  */
@@ -53,15 +53,20 @@ export function Workspace() {
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-4 pt-2">
       <PromptBar />
-      {query && <IntentRow />}
+      {query && <ResultsFor />}
       <div key={viewKey} className="min-w-0">
         {intent === 'physical_hub' && <HubView query={query} />}
         {intent === 'people' && <section aria-label="People" className="grid gap-3"><h1 className="text-[26px] font-semibold tracking-display text-ink">People</h1><PeopleMatches want={route.legacy?.kind === 'people' ? route.legacy.want : peopleWant(query)} /></section>}
-        {intent === 'events' && <EventsPage initialQuery={words} />}
+        {intent === 'events' && <EventsPage initialQuery={words} bare />}
         {intent === 'market' && <MarketView />}
         {intent === 'history' && <HistoryView query={query} />}
         {intent === 'discover' && <DiscoverView lowConfidence={route.confidence === 'low' && !ws.overridden} share={route.legacy?.kind === 'feed' && route.legacy.mode === 'share'} />}
-        {intent === 'ask' && <MapLayout><AskSection withMap bar={false} /></MapLayout>}
+        {intent === 'ask' && <>
+          <MapLayout><AskSection withMap bar={false} /></MapLayout>
+          <p role="note" className="mt-4 rounded-2xl border border-white/10 px-4 py-3 text-[14px] text-ink-soft">
+            Informational only, not legal or official advice. Rules change and every case is different: check the official source (USCIS, the State Department, SEVP), and for decisions about your status talk to your school’s international student office (your DSO) or an immigration attorney.
+          </p>
+        </>}
       </div>
     </div>
   );
@@ -76,50 +81,39 @@ function MarketView() {
     <section aria-labelledby="mkt-h" className="grid gap-4">
       <div className="grid gap-1">
         <h1 id="mkt-h" className="text-[26px] font-semibold tracking-display text-ink">{a === 'sell' ? 'Sell or offer something' : a === 'buy' ? 'Buy something' : a === 'rent' ? 'Rooms and subleases' : a === 'trade' ? 'Trade with members' : 'Market'}</h1>
-        {service && <p className="text-[15px] text-ink-soft">Services and information aren’t listed on Caravan yet. For now the Market has items and rooms from members.</p>}
+        {service && <p className="text-[15px] text-ink-soft">{a === 'sell' ? 'Offering services and information isn’t open on Caravan yet, so there’s nothing to publish. To pass on a physical item, type “sell” and what it is, like “sell my desk”.' : 'Services and information aren’t listed on Caravan yet. For now the Market has items and rooms from members.'}</p>}
       </div>
-      {a === 'sell' ? <SellFlow item={route.item ?? ''} />
+      {a === 'sell' && service ? null : a === 'sell' ? <SellFlow item={route.item ?? ''} />
         : a === 'buy' ? <BuyFlow item={route.item ?? ''} />
-        : <MarketPage initialQuery={a === 'rent' || a === 'trade' || service ? '' : searchWords(query).join(' ')} />}
+        : <MarketPage bare initialQuery={a === 'rent' || a === 'trade' || service ? '' : searchWords(query).join(' ')} />}
     </section>
   );
 }
 
-/** The matched view, pills to answer the same prompt another way, and one tap back to the Hub. */
-function IntentRow() {
-  const { intent, route, overridden } = useWorkspace();
+/**
+ * What is showing and what for, with one tap home. Not tabs (Dec 15, 2026 spec "zero visible tabs"): the search box is the
+ * only way to change view. The search box is emptied after anything but an item search, so the prompt is repeated here.
+ */
+function ResultsFor() {
+  const { intent, route, query } = useWorkspace();
+  const what = intent === 'market' && route.marketAction && route.marketAction !== 'browse'
+    ? { buy: 'Buying', sell: 'Selling', rent: 'Rooms and subleases', trade: 'Trading', browse: 'Market' }[route.marketAction] : intentLabel(intent);
   return (
-    <div className="grid gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-      <p className="min-w-0 text-[14px] text-ink-soft" aria-live="polite">
-        {overridden ? <>Showing <span className="font-medium text-ink">{intentLabel(intent)}</span> (you picked it; we matched {intentLabel(route.primaryIntent)})</>
-          : <>Matched: <span className="font-medium text-ink">{intentLabel(intent)}</span>{route.marketAction && intent === 'market' && route.marketAction !== 'browse' ? ` · ${route.marketAction}` : ''}{route.confidence === 'low' ? ' · not sure, pick another view if this isn’t it' : ''}</>}
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <p className="min-w-0 text-[14px] text-ink-soft [overflow-wrap:anywhere]" aria-live="polite">
+        <span className="font-medium text-ink">{what}</span> for “{query}”{route.confidence === 'low' ? '. Not sure what you meant, so here’s a mix.' : ''}
       </p>
-        <button type="button" onClick={() => workspace.home()} className="btn-secondary h-11 shrink-0 gap-1.5 px-3.5"><House size={16} aria-hidden />Home</button>
-      </div>
-      <nav aria-label="Answer this prompt with" className="-mx-4 flex min-w-0 items-center gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
-        {INTENTS.map(i => {
-          const on = i.id === intent, also = !on && route.secondaryIntents.includes(i.id);
-          return (
-            <span key={i.id} className="relative shrink-0">
-              {on && <motion.span layoutId="intent-on" transition={apple} aria-hidden className="absolute inset-0 rounded-full glass-pill [background-color:var(--gp-fill-on)] [border-color:var(--gp-edge-on)]" />}
-              <button type="button" aria-pressed={on} onClick={() => workspace.setIntent(i.id)}
-                className={`relative inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${on ? 'text-zinc-100' : also ? 'border border-white/20 text-ink' : 'text-ink-soft hover:text-ink'}`}>
-                {i.label}{also && <span className="sr-only"> (also matches)</span>}
-              </button>
-            </span>
-          );
-        })}
-      </nav>
+      <button type="button" onClick={() => workspace.home()} className="btn-secondary h-11 shrink-0 gap-1.5 px-3.5"><House size={16} aria-hidden />Home</button>
     </div>
   );
 }
 
 /** The one prompt bar. Keeps the submitted text so it can be edited and sent again; Escape clears it and goes home. */
 function PromptBar() {
-  const { query, seq } = useWorkspace();
-  const [draft, setDraft] = useState(query), [warn, setWarn] = useState<string | null>(null);
-  useEffect(() => { setDraft(query); }, [query, seq]);
+  const { query, seq, route } = useWorkspace();
+  const [draft, setDraft] = useState(route.clearInput ? '' : query), [warn, setWarn] = useState<string | null>(null);
+  // Item searches keep their text (it is the Hub's filter); every other prompt empties the box, ready for the next one.
+  useEffect(() => { setDraft(route.clearInput ? '' : query); }, [query, seq, route.clearInput]);
   const send = () => {
     const q = draft.trim(); if (!q) { workspace.home(); return; }
     const bad = findSensitive(q); if (bad) { setWarn(bad); return; }

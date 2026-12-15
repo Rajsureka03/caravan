@@ -53,7 +53,6 @@ const LISTINGS = [L('a', 'IKEA desk'), L('b', 'Winter jacket', { price_cents: 0,
   L('c', 'Nike running shoes', { details: { cat: 'clothes', cond: 'Good' } }), L('d', 'Room in a 2BR', { kind: 'sublease', details: { cat: 'housing' } }),
   L('e', 'Netflix gift card', { details: { cat: 'other' } }), L('f', 'Homemade biryani', { details: { cat: 'food' } })];
 const typed = (q: string) => (screen.getByLabelText('Ask Caravan') as HTMLInputElement).value === q;
-const pill = (name: string): HTMLButtonElement => [...screen.getByRole('navigation', { name: 'Answer this prompt with' }).querySelectorAll('button')].find(b => b.textContent?.startsWith(name))!;
 const signIn = () => mem.set(MAIN, JSON.stringify({ access_token: 'at', refresh_token: 'rt', expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'me' } }));
 
 describe('workspace', () => {
@@ -78,15 +77,16 @@ describe('workspace', () => {
     await load();
     await send('all items');
     expect(screen.getByRole('heading', { name: 'Primary Hub for International Students' })).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'Category' })).toBeNull();
     const items = screen.getByRole('list', { name: 'Items' }).textContent!;
     expect(items).toMatch(/IKEA desk/); expect(items).toMatch(/Winter jacket/); expect(items).toMatch(/Nike running shoes/);
     expect(items).not.toMatch(/Room in a 2BR|Netflix gift card|biryani/);
     expect(items).toMatch(/Free/); expect(items).toMatch(/Condition: Good/); expect(items).toMatch(/Pickup: Midtown/);
-    // Free vs paid and categories
+    // Free vs paid; a category is typed, not tapped
     fireEvent.click(screen.getByRole('button', { name: 'Free' }));
     expect(screen.getByRole('list', { name: 'Items' }).textContent).not.toMatch(/IKEA desk/);
     fireEvent.click(screen.getByRole('button', { name: 'Any price' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Shoes' }));
+    await send('shoes');
     expect(screen.getByRole('list', { name: 'Items' }).textContent).toMatch(/^.*Nike running shoes.*$/);
     expect(screen.getByRole('list', { name: 'Items' }).textContent).not.toMatch(/Winter jacket/);
   });
@@ -95,7 +95,7 @@ describe('workspace', () => {
     await load();
     await send('free winter jacket');
     expect(typed('free winter jacket')).toBe(true);
-    expect(screen.getByText('Matched:').textContent).toMatch(/Hub/);
+    expect(document.body.textContent).toMatch(/Items for “free winter jacket”/);
     const items = screen.getByRole('list', { name: 'Items' }).textContent!;
     expect(items).toMatch(/Winter jacket/); expect(items).not.toMatch(/IKEA desk/);
     fireEvent.click(screen.getByRole('button', { name: 'Home' })); await flush();
@@ -104,32 +104,51 @@ describe('workspace', () => {
     expect(screen.getByRole('heading', { name: 'Welcome to Caravan' })).toBeTruthy();
   });
 
-  it('routes each prompt to its view, and a pill re-answers the same prompt', async () => {
+  it('no tabs: each prompt opens its own layout, and the box empties after anything but an item search', async () => {
     await load();
+    expect(screen.queryByRole('navigation')).toBeNull();
     await send('Diwali events this weekend');
-    expect(screen.getByRole('heading', { name: 'Events' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Event results' })).toBeTruthy();
+    expect(screen.queryByLabelText('Search events')).toBeNull();
     expect(calls.some(c => c.url.includes('/api/events') && /diwali/i.test(c.url))).toBe(true);
-    fireEvent.click(pill('Market')); await flush();
-    expect(screen.getByText(/you picked it; we matched Events/)).toBeTruthy();
-    expect(typed('Diwali events this weekend')).toBe(true);
+    expect(typed('')).toBe(true);
+    expect(document.body.textContent).toMatch(/Events for “Diwali events this weekend”/);
+    await send('free desk');
+    expect(typed('free desk')).toBe(true);
+    expect(screen.getByRole('heading', { name: 'Primary Hub for International Students' })).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'Category' })).toBeNull();
     await send('I want to sell my desk');
-    expect(screen.getByRole('heading', { name: 'Sell or offer something' })).toBeTruthy();
-    await send('show me around');
-    expect(screen.getByRole('heading', { name: 'Discover' })).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'Things to do' })).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'People to meet' })).toBeTruthy();
+    expect(typed('')).toBe(true);
+    expect(document.body.textContent).toMatch(/Selling for “I want to sell my desk”/);
+    await send('I offer tutoring in calculus');
+    expect(document.body.textContent).toMatch(/Offering services and information isn’t open on Caravan yet/);
   });
 
-  it('Ask answers questions in the chat; leaving it hides and clears the map', async () => {
+  it('browsing shows a mix of posts, events and people, fresh on every browse', async () => {
+    await load();
+    await send('show me around');
+    expect(screen.getByRole('heading', { name: 'Discover' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'From members' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Things to do' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'People to meet' })).toBeTruthy();
+    const n = calls.filter(c => c.url.includes('/api/events')).length;
+    await send('random stuff');
+    expect(screen.getByRole('heading', { name: 'Discover' })).toBeTruthy();
+    expect(calls.filter(c => c.url.includes('/api/events')).length).toBe(n + 1);
+  });
+
+  it('Ask answers with an informational-only note; leaving it hides and clears the map', async () => {
     const { mapStore } = await import('../lib/maps/store');
     const { handleNewPrompt } = await import('../lib/maps/drawer');
     await load();
     await send('Can I work off campus on F-1?');
     expect(calls.some(c => c.url.endsWith('/api/search') && c.body?.q === 'Can I work off campus on F-1?')).toBe(true);
     expect(screen.getByRole('region', { name: 'Conversation' }).textContent).toMatch(/Can I work off campus/);
+    expect(screen.getByRole('note').textContent).toMatch(/Informational only, not legal or official advice/);
+    expect(typed('')).toBe(true);
     expect(screen.getAllByLabelText('Ask Caravan')).toHaveLength(1);
     act(() => { handleNewPrompt('restaurants near me', {}); mapStore.setPins('food', [{ id: 'p', kind: 'place', label: 'X', lat: 33.7, lng: -84.4 }]); });
-    fireEvent.click(pill('People')); await flush();
+    await send('find people from India');
     expect(mapStore.get().drawer.open).toBe(false);
     expect(Object.values(mapStore.get().pins).flat()).toHaveLength(0);
     expect(screen.queryByRole('region', { name: 'Conversation' })).toBeNull();
@@ -162,7 +181,7 @@ describe('workspace', () => {
     expect(calls.some(c => c.url.includes('event_registrations?user_id=eq.me'))).toBe(true);
     // Search again re-routes the old prompt
     fireEvent.click(screen.getAllByRole('button', { name: /Search again/ }).find(b => b.closest('li')!.textContent!.includes('Diwali party'))!); await flush();
-    expect(screen.getByRole('heading', { name: 'Events' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Event results' })).toBeTruthy();
   });
 
   it('keeps each account’s archive separate', async () => {
