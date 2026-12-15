@@ -26,7 +26,8 @@ h1, h2, h3, p { margin: 0; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* The map. CSS resets must never shrink Google's tiles or controls. */
-#map { position: fixed; inset: 0; }
+/* Google sets an inline position on the map box, so size it explicitly as well. */
+#map { position: fixed !important; inset: 0; width: 100%; height: 100vh; height: 100dvh; }
 #map img { max-width: none; }
 
 /* ----------------------------------------------------------------------------------------------- frosted glass */
