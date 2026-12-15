@@ -1,5 +1,7 @@
 'use client';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { getSession } from '@/lib/auth';
 import { AskPanel } from './AskPanel';
 import { SearchSheet } from './SearchSheet';
 import { SavedSheet } from './SavedSheet';
@@ -18,14 +20,20 @@ export function useShell() {
 /** One floating layer at a time: the Ask AI panel, global search, Saved or Sign in. Opening one closes the others. */
 export function ShellProvider({ children }: { children: ReactNode }) {
   const [panel, setPanel] = useState<Panel>(null);
+  const router = useRouter(), path = usePathname() || '/';
   const close = useCallback(() => setPanel(null), []);
   const api = useMemo<ShellApi>(() => ({
     panel, close,
     openAsk: q => setPanel({ kind: 'ask', q }),
     openSearch: q => setPanel({ kind: 'search', q }),
     openSaved: () => setPanel({ kind: 'saved' }),
-    openSignIn: () => setPanel({ kind: 'signin' }),
-  }), [panel, close]);
+    openSignIn: () => {
+      if (getSession()) { setPanel({ kind: 'signin' }); return; }
+      setPanel(null);
+      if (path.startsWith('/signin') || path.startsWith('/signup')) return;
+      router.push(`/signin/?next=${encodeURIComponent(path + (typeof location === 'undefined' ? '' : location.search))}`);
+    },
+  }), [panel, close, path, router]);
   return (
     <Ctx.Provider value={api}>
       {children}

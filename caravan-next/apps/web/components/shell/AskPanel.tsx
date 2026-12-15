@@ -10,8 +10,8 @@ import { apple } from '../motion/primitives';
 function subscribeLg(cb: () => void) { const m = matchMedia('(min-width: 1024px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); }
 export const useLg = () => useSyncExternalStore(subscribeLg, () => matchMedia('(min-width: 1024px)').matches, () => false);
 
-/** Ask AI belongs to every page except the Ask page itself, which already is the full conversation. */
-export const askPage = (path: string) => path.startsWith('/chat') || path.startsWith('/ask');
+/** Ask AI belongs to every page except the Ask page itself (already the full conversation) and Sign in / Sign up. */
+export const askPage = (path: string) => path.startsWith('/chat') || path.startsWith('/ask') || path.startsWith('/signin') || path.startsWith('/signup');
 
 /**
  * Ask AI on every page (Dec 14, 2026 migration): a right-side panel with the same conversation as the Ask page (one store,

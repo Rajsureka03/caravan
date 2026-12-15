@@ -59,7 +59,107 @@ export async function signIn(email: string, password: string) {
   const s = await tokenCall('password', { email: email.trim(), password });
   s.profile = await loadProfile(s).catch(() => null);
   save(s);
+  void fillCityFromSignUp(s);
   return s;
+}
+
+/* ---- Sign-up, Google, confirm-email links and password reset (Dec 14, 2026: /next/signup and /next/signin).
+   Same Supabase accounts and the same sign-up details the main app sends, so the database trigger (handle_new_user)
+   fills the member's profile the same way. Nothing here is stored except the session, as above. ---- */
+
+/** The main Caravan app: password resets finish there (it has the "set a new password" screen). */
+export const MAIN_APP = 'https://caravan.rajsureka03.workers.dev';
+
+export interface SignUpInput {
+  email: string; password: string; firstName: string; lastName: string; country: string;
+  school: { unitid: number; name: string } | null; city: string;
+}
+const authHeaders = { apikey: ANON, 'content-type': 'application/json' };
+const sayCode = (j: Record<string, any>, status: number) => {
+  const m = `${j.error_code || ''} ${j.code || ''} ${j.msg || ''} ${j.error_description || ''} ${j.message || ''}`;
+  return /already|exists|registered/i.test(m) ? 'exists' : /weak_password|password/i.test(m) ? 'weak' : /invalid.*email|email_address_invalid/i.test(m) ? 'bad_email'
+    : /signup_disabled/i.test(m) ? 'closed' : status === 429 || /rate/i.test(m) ? 'busy' : 'failed';
+};
+
+/** Creates the account. 'confirm' = Supabase sent a confirmation link (the member opens it, then is signed in here). */
+export async function signUp(i: SignUpInput, back: string): Promise<'signed_in' | 'confirm'> {
+  if (!authReady) throw new AuthError('off');
+  const first = i.firstName.trim().slice(0, 100), last = i.lastName.trim().slice(0, 100);
+  const r = await fetch(`${URL_}/auth/v1/signup?redirect_to=${encodeURIComponent(back)}`, {
+    method: 'POST', headers: authHeaders,
+    body: JSON.stringify({ email: i.email.trim(), password: i.password, data: {
+      first_name: first, last_name: last || null, full_name: [first, last].filter(Boolean).join(' '), country: i.country,
+      school: i.school?.name ?? null, school_unitid: i.school ? String(i.school.unitid) : null, current_city: i.city.trim().slice(0, 100) || null, caravan_new: true,
+    } }),
+  });
+  const j = await r.json().catch(() => ({})) as Record<string, any>;
+  if (!r.ok) throw new AuthError(sayCode(j, r.status));
+  const user = j.user ?? j;
+  if (Array.isArray(user?.identities) && user.identities.length === 0) throw new AuthError('exists');   // Supabase hides existing emails this way
+  if (!j.access_token) return 'confirm';
+  await adopt(j);
+  return 'signed_in';
+}
+
+/** Sends the password-reset email; the link opens the main app's "set a new password" screen. */
+export async function sendReset(email: string) {
+  if (!authReady) throw new AuthError('off');
+  const r = await fetch(`${URL_}/auth/v1/recover?redirect_to=${encodeURIComponent(MAIN_APP + '/')}`, { method: 'POST', headers: authHeaders, body: JSON.stringify({ email: email.trim() }) });
+  if (!r.ok) throw new AuthError(sayCode(await r.json().catch(() => ({})), r.status));
+}
+
+/** Google's account picker answer (an ID token) exchanged for a Caravan session; `nonce` is the unhashed one. */
+export async function signInWithGoogle(idToken: string, nonce: string) {
+  if (!authReady) throw new AuthError('off');
+  const r = await fetch(`${URL_}/auth/v1/token?grant_type=id_token`, { method: 'POST', headers: authHeaders, body: JSON.stringify({ provider: 'google', id_token: idToken, nonce }) });
+  const j = await r.json().catch(() => ({})) as Record<string, any>;
+  if (!r.ok) throw new AuthError(sayCode(j, r.status));
+  return adopt(j);
+}
+
+/** The address Supabase sends Facebook sign-in through; it comes back to `back` with the session in the URL. */
+export const providerUrl = (provider: 'facebook', back: string) => `${URL_}/auth/v1/authorize?provider=${provider}&redirect_to=${encodeURIComponent(back)}`;
+
+/**
+ * Back from a confirmation email or a Facebook sign-in: Supabase puts the session (or an error) in the address.
+ * Signs the member in, then removes the tokens from the address bar. null = nothing to finish.
+ */
+export async function finishFromUrl(): Promise<{ ok: true; type: string } | { ok: false; message: string } | null> {
+  if (typeof window === 'undefined') return null;
+  const h = new URLSearchParams(location.hash.replace(/^#/, '')), q = new URLSearchParams(location.search);
+  const err = h.get('error_description') || q.get('error_description');
+  const clean = () => history.replaceState(null, '', location.pathname + location.search.replace(/([?&])(error|error_code|error_description)=[^&]*/g, '$1').replace(/[?&]+$/, ''));
+  if (err) { clean(); return { ok: false, message: err.replace(/\+/g, ' ') }; }
+  const at = h.get('access_token'), rt = h.get('refresh_token');
+  if (!at || !rt) return null;
+  clean();
+  try {
+    const r = await fetch(`${URL_}/auth/v1/user`, { headers: { apikey: ANON, authorization: 'Bearer ' + at } });
+    if (!r.ok) throw new Error('user');
+    const user = await r.json();
+    await adopt({ access_token: at, refresh_token: rt, expires_at: Number(h.get('expires_at')) || undefined, expires_in: Number(h.get('expires_in')) || 3600, user });
+    return { ok: true, type: h.get('type') || 'signin' };
+  } catch { return { ok: false, message: 'That link has expired or was already used.' }; }
+}
+
+async function adopt(j: Record<string, any>) {
+  const s: Session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at ?? Math.floor(Date.now() / 1000) + (j.expires_in ?? 3600), user: { id: j.user?.id, email: j.user?.email } };
+  s.profile = await loadProfile(s).catch(() => null);
+  save(s);
+  void fillCityFromSignUp(s, j.user?.user_metadata);
+  return s;
+}
+
+/** The sign-up trigger doesn't copy the US city, so the first sign-in puts it on the member's own profile (own-row update). */
+async function fillCityFromSignUp(s: Session, meta?: Record<string, any>) {
+  try {
+    const city = meta?.current_city ?? (await (await fetch(`${URL_}/auth/v1/user`, { headers: { apikey: ANON, authorization: 'Bearer ' + s.access_token } })).json())?.user_metadata?.current_city;
+    if (!city || !s.profile || s.profile.current_city) return;
+    const r = await fetch(`${URL_}/rest/v1/profiles?id=eq.${encodeURIComponent(s.user.id)}`, {
+      method: 'PATCH', headers: { apikey: ANON, authorization: 'Bearer ' + s.access_token, 'content-type': 'application/json', prefer: 'return=minimal' }, body: JSON.stringify({ current_city: String(city).slice(0, 100) }),
+    });
+    if (r.ok && getSession()?.user.id === s.user.id) save({ ...getSession()!, profile: { ...s.profile, current_city: String(city) } });
+  } catch { /* the member can add it later */ }
 }
 
 export async function signOut() {

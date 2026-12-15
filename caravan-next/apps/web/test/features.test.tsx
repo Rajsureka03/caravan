@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 let path = '/events/';
 vi.mock('next/link', () => ({ default: ({ children, href, ...p }: { children: React.ReactNode; href: string }) => <a href={href} {...p}>{children}</a> }));
-vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ replace: () => {}, push: () => {} }), usePathname: () => path }));
+vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ replace: (u: string) => void replaced.push(u), push: (u: string) => void pushed.push(u) }), usePathname: () => path }));
+const pushed: string[] = [], replaced: string[] = [];
 
 type Any = Record<string, any>;
 const calls: { url: string; method: string; body: Any | null; auth: string | null }[] = [];
@@ -91,7 +92,7 @@ describe('Marketplace', () => {
     expect(screen.getByText('Midtown')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Message Raj' }));
     await flush();
-    expect(screen.getByRole('dialog', { name: 'Sign in to Caravan' })).toBeTruthy();
+    expect(pushed.at(-1)).toBe('/signin/?next=%2Fmarket%2F');   // to the Sign in page, and back here afterwards
   });
   it('messages the seller as the member, through send_message', async () => {
     signIn();
