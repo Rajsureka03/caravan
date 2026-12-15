@@ -13,6 +13,8 @@ import type { Criteria } from './criteria';
 export interface RawEvent {
   id: string; title: string; start: string; end?: string | null; venue?: string | null; host?: string | null; school?: string | null;
   url?: string | null; free?: boolean | null; online?: boolean | null; tags?: string[]; source?: string | null; desc?: string | null;
+  /** Venue [lat, lon], when the source gives it (live providers). */
+  ll?: [number, number] | null;
 }
 export interface EventsFile { generated: string; cities: Record<string, { ll: [number, number]; ev: Record<string, RawEvent[]> }> }
 

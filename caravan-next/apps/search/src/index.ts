@@ -11,7 +11,7 @@
  */
 import { eduDomain, GOV_DOMAINS, immigrationDomains } from './allowlist';
 import { describe, isPublicRoleQuery, mergeFollowUp, parse, toSchool, type Category, type Criteria, type School, type SchoolRow } from './criteria';
-import { liveEvents, type ProviderEnv } from './providers';
+import { liveEvents, toCaravanCities, type ProviderEnv } from './providers';
 import { flatten, searchEvents, type EventsFile, type EventHit, type FlatEvent } from './events';
 import { loadDirectory, searchPeople, type PeopleResult } from './people';
 import { generalAnswer, immigrationAnswer, publicProfiles, webEvents, type GeneralAnswer, type ImmigrationAnswer } from './ai';
@@ -24,10 +24,15 @@ export interface Env {
   ALLOWED_ORIGINS?: string;
 }
 type WorkerEnv = Env & ProviderEnv;
+/** Live events per Caravan city after the 30-mile mapping (what search sees). */
+async function liveCityCounts(env: WorkerEnv) {
+  const d = await loadData(env), live = await liveEvents(env);
+  return toCaravanCities(live.events, d.cityLL).reduce<Record<string, number>>((m, e) => (m[e.city || 'no city'] = (m[e.city || 'no city'] || 0) + 1, m), {});
+}
 /** Pipeline events plus live provider events (Eventbrite now). Live records come first so a duplicate shows Eventbrite's own fresh copy. */
-async function allEvents(env: WorkerEnv, pipeline: FlatEvent[]) {
+async function allEvents(env: WorkerEnv, d: { events: FlatEvent[]; cityLL: Record<string, [number, number]> }) {
   const live = await liveEvents(env);
-  return live.events.length ? [...live.events, ...pipeline] : pipeline;
+  return live.events.length ? [...toCaravanCities(live.events, d.cityLL), ...d.events] : d.events;
 }
 
 export interface SearchResponse {
@@ -42,13 +47,13 @@ class HttpError extends Error { constructor(public status: number, public code: 
 
 /* ------------------------------------------------------------------ data (per isolate) */
 
-let data: Promise<{ events: FlatEvent[]; checkedAt: string; schools: SchoolRow[]; cityKeys: string[] }> | null = null;
+let data: Promise<{ events: FlatEvent[]; checkedAt: string; schools: SchoolRow[]; cityKeys: string[]; cityLL: Record<string, [number, number]> }> | null = null;
 function loadData(env: Env) {
   return (data ??= (async () => {
     const get = async (p: string) => { const r = await env.ASSETS.fetch(new Request('https://assets.local' + p)); if (!r.ok) throw new Error('data_missing ' + p); return r.json(); };
     const [ev, sc, rm] = await Promise.all([get('/_data/events.json') as Promise<EventsFile>, get('/_data/schools.json') as Promise<{ s: SchoolRow[] }>, get('/_data/events-removed.json').catch(() => []) as Promise<unknown>]);
     const removed = new Set<string>(Array.isArray(rm) ? rm.map(String) : Array.isArray((rm as { ids?: unknown }).ids) ? (rm as { ids: unknown[] }).ids.map(String) : []);
-    return { events: flatten(ev, removed), checkedAt: ev.generated, schools: sc.s, cityKeys: Object.keys(ev.cities) };
+    return { events: flatten(ev, removed), checkedAt: ev.generated, schools: sc.s, cityKeys: Object.keys(ev.cities), cityLL: Object.fromEntries(Object.entries(ev.cities).map(([k, c]) => [k, c.ll])) };
   })().catch(e => { data = null; throw e; }));
 }
 
@@ -151,7 +156,7 @@ export async function search(req: Request, env: Env, fetcher: typeof fetch = fet
         const key = d.cityKeys.find(k => k === `${home.city}, ${home.state}`);
         if (key) { c2.hard.city = key; place = `${key} (near ${home.short})`; out.filters.push(`Near ${home.short}`); }
       }
-      const res = searchEvents(await allEvents(env, d.events), c2, now, d.checkedAt);
+      const res = searchEvents(await allEvents(env, d), c2, now, d.checkedAt);
       let web: EventHit[] = [];
       if (res.exact.length < 3 && c2.terms.length && await ai()) {
         const where = c2.hard.school ? `${c2.hard.school.name}, ${c2.hard.school.city}` : c2.hard.city ?? null;
@@ -193,7 +198,7 @@ async function eventsList(url: URL, env: Env) {
   if (url.searchParams.get('free') === '1') c.hard.free = true;
   const home = Number.isFinite(schoolId) ? d.schools.find(x => x[0] === schoolId) : undefined;
   if (!c.hard.school && !c.hard.city && home) { const k = d.cityKeys.find(k => k === `${home[3]}, ${home[4]}`); if (k) c.hard.city = k; }
-  const res = searchEvents(await allEvents(env, d.events), c, now, d.checkedAt, { exact: 30, related: 0 });
+  const res = searchEvents(await allEvents(env, d), c, now, d.checkedAt, { exact: 30, related: 0 });
   return { ...res, filters: describe(c.hard) };
 }
 
@@ -205,7 +210,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: Object.keys(h).length ? 204 : 403, headers: h });
     try {
       if (url.pathname === '/api/health' && req.method === 'GET')
-        return json({ ok: true, ai: !!env.ANTHROPIC_API_KEY, people: !!env.SUPABASE_URL, events: (await liveEvents(env as WorkerEnv)).status }, 200, h);
+        return json({ ok: true, ai: !!env.ANTHROPIC_API_KEY, people: !!env.SUPABASE_URL, events: (await liveEvents(env as WorkerEnv)).status, liveCities: await liveCityCounts(env as WorkerEnv) }, 200, h);
       perMinute(req.headers.get('cf-connecting-ip') || 'local', 30);
       if (url.pathname === '/api/search' && req.method === 'POST') { sameSite(req, env); return json(await search(req, env), 200, h); }
       if (url.pathname === '/api/events' && req.method === 'GET') { sameSite(req, env); return json(await eventsList(url, env), 200, h); }

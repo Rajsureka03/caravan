@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { liveEvents, fromEventbrite, resetLive } from '../src/providers';
+import { liveEvents, fromEventbrite, resetLive, toCaravanCities } from '../src/providers';
 import { searchEvents } from '../src/events';
 
 const eb = (id: string, over: Record<string, unknown> = {}) => ({
@@ -48,5 +48,12 @@ describe('event providers', () => {
     const r = await liveEvents({ EVENTBRITE_TOKEN: 't', EVENTBRITE_ORG_IDS: '1' }, mk({ '/organizers/1/': ok({ events: [eb('a')] }) }), 0);
     const res = searchEvents(r.events, { terms: ['career'], hard: { free: true } } as never, new Date('2026-12-15T12:00:00Z'), 'now');
     expect(res.exact.map(h => [h.title, h.cost, h.sources[0]!.name])).toEqual([['Career Fair a', 'Free', 'Eventbrite']]);
+  });
+
+  it('suburbs join the nearest Caravan city within 30 miles, far places keep their own', () => {
+    const base = fromEventbrite(eb('n', { venue: { name: 'Hall', latitude: '42.337', longitude: '-71.209', address: { city: 'Newton', region: 'MA' } } }) as never)!;
+    const far = { ...base, id: 'far', city: 'Nowhere, KS', ll: [38.5, -98.0] as [number, number] };
+    const out = toCaravanCities([base, far], { 'Boston, MA': [42.3601, -71.0589], 'Atlanta, GA': [33.749, -84.388] });
+    expect(out.map(e => e.city)).toEqual(['Boston, MA', 'Nowhere, KS']);
   });
 });
