@@ -15,7 +15,31 @@ export interface Profile {
   first_name: string | null; school: string | null; school_unitid: number | null; show_in_community: boolean | null;
   country: string | null; languages: string[] | null; major: string | null; current_city: string | null;
 }
-export interface Session { access_token: string; refresh_token: string; expires_at: number; user: { id: string; email?: string }; profile?: Profile | null }
+/** `shared`: the session is the main Caravan app's (same site, same account), read from and written back to its storage. */
+export interface Session { access_token: string; refresh_token: string; expires_at: number; user: { id: string; email?: string }; profile?: Profile | null; shared?: boolean }
+
+/**
+ * One sign-in for both apps (Dec 15, 2026): the main Caravan app keeps its Supabase session under MAIN_KEY on this same
+ * site. When /next has no session of its own it uses that one, and writes refreshed tokens back there so the two apps
+ * stay on one token chain (a stale copy would sign the other app out on its next refresh).
+ */
+const MAIN_KEY = 'sb-javznbuiujiywzavssiw-auth-token';
+function readMain(): Session | null {
+  try {
+    const raw = JSON.parse(localStorage.getItem(MAIN_KEY) || 'null');
+    const j = raw?.currentSession ?? raw;   // older supabase-js kept it under currentSession
+    if (!j?.access_token || !j?.refresh_token || !j?.user?.id) return null;
+    return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at ?? Math.floor(Date.now() / 1000) + 60, user: { id: j.user.id, email: j.user.email }, shared: true };
+  } catch { return null; }
+}
+function writeMain(s: Session) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(MAIN_KEY) || 'null') ?? {};
+    const old = raw.currentSession ? raw.currentSession : raw;
+    const next = { ...old, access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at, expires_in: Math.max(0, s.expires_at - Math.floor(Date.now() / 1000)) };
+    localStorage.setItem(MAIN_KEY, JSON.stringify(raw.currentSession ? { ...raw, currentSession: next, expiresAt: s.expires_at } : next));
+  } catch { /* private mode */ }
+}
 
 let cur: Session | null = null, loaded = false;
 const subs = new Set<() => void>();
@@ -23,10 +47,23 @@ function load() {
   if (loaded || typeof window === 'undefined') return;
   loaded = true;
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s?.access_token && s?.refresh_token && s?.user?.id) cur = s; } catch { /* ignore */ }
+  if (!cur) cur = readMain();
+  // Signing in or out of the main app in another tab: follow it while /next has no session of its own.
+  window.addEventListener('storage', e => {
+    if (e.key !== MAIN_KEY || (cur && !cur.shared)) return;
+    const m = readMain();
+    if (m?.refresh_token === cur?.refresh_token) return;
+    cur = m ? { ...m, profile: m.user.id === cur?.user.id ? cur?.profile : undefined } : null; subs.forEach(f => f());
+  });
 }
 function save(s: Session | null) {
+  const wasShared = cur?.shared;
   cur = s;
-  try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch { /* private mode */ }
+  try {
+    if (s?.shared) { const { profile: _p, ...rest } = s; void _p; writeMain(rest as Session); }
+    else if (s) localStorage.setItem(KEY, JSON.stringify(s));
+    else { localStorage.removeItem(KEY); if (wasShared) localStorage.removeItem(MAIN_KEY); }
+  } catch { /* private mode */ }
   subs.forEach(f => f());
 }
 export function getSession() { load(); return cur; }
@@ -170,10 +207,13 @@ export async function signOut() {
 let refreshing: Promise<Session | null> | null = null;
 /** A valid access token, refreshed a minute before it expires; null when signed out or the refresh fails. */
 export async function accessToken(): Promise<string | null> {
-  const s = getSession(); if (!s) return null;
+  let s = getSession(); if (!s) return null;
+  // Shared with the main app: it may have refreshed since; use its newer tokens rather than our older copy.
+  if (s.shared) { const m = readMain(); if (m && m.user.id === s.user.id && m.refresh_token !== s.refresh_token) { cur = s = { ...m, profile: s.profile }; } }
   if (s.expires_at - 60 > Date.now() / 1000) return s.access_token;
-  refreshing ??= tokenCall('refresh_token', { refresh_token: s.refresh_token })
-    .then(n => { n.profile = s.profile; save(n); return n; })
+  const was = s;
+  refreshing ??= tokenCall('refresh_token', { refresh_token: was.refresh_token })
+    .then(n => { n.profile = was.profile; if (was.shared) n.shared = true; save(n); return n; })
     .catch(e => { if (e instanceof AuthError && e.code === 'invalid') save(null); return null; })
     .finally(() => { refreshing = null; });
   return (await refreshing)?.access_token ?? null;

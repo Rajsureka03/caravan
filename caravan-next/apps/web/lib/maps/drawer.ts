@@ -64,8 +64,8 @@ function titleFor(prompt: string, meta: PromptMeta): string {
  */
 export function handleNewPrompt(prompt: string, meta: PromptMeta = {}): boolean {
   const show = shouldShowMap(prompt, meta);
-  if (show) mapStore.setDrawer({ open: true, manuallyClosed: false, title: titleFor(prompt, meta) });
-  else { mapStore.clearAll(); mapStore.setDrawer({ open: false, manuallyClosed: false, title: null }); }
+  if (show) mapStore.setDrawer({ open: true, manuallyClosed: false, collapsed: false, title: titleFor(prompt, meta) });
+  else { mapStore.clearAll(); mapStore.setDrawer({ open: false, manuallyClosed: false, collapsed: false, title: null }); }
   return show;
 }
 
@@ -85,7 +85,7 @@ export function closeMapDrawer() {
 /** "Show map" pill, or "Show on map" on a card or pin: open, and focus that pin when there is one. */
 export function reopenMapDrawer(pin?: Pin, zoom = 16) {
   const s = mapStore.get();
-  mapStore.setDrawer({ open: true, manuallyClosed: false, title: pin?.label ?? s.drawer.title ?? 'Map' });
+  mapStore.setDrawer({ open: true, manuallyClosed: false, collapsed: false, title: pin?.label ?? s.drawer.title ?? 'Map' });
   if (pin) {
     // An earlier answer's pin may have been cleared by a later question: put it back before focusing it.
     if (!mapStore.allPins().some(p => p.id === pin.id)) mapStore.setPins('focus', [...(s.pins.focus ?? []), pin]);
@@ -99,3 +99,9 @@ export function inView<T extends { lat: number; lng: number }>(items: T[], b = m
   const lngIn = (x: number) => b.west <= b.east ? x >= b.west && x <= b.east : x >= b.west || x <= b.east;
   return items.filter(p => p.lat >= b.south && p.lat <= b.north && lngIn(p.lng));
 }
+
+/** Folds the open map into its header bar, or unfolds it (the toggle in the map's header). Pins stay. */
+export function setMapCollapsed(collapsed: boolean) { mapStore.setDrawer({ collapsed }); }
+
+/** Leaving the chat (another tab, or Archive): hide the map and clear its pins, selection and route. */
+export function clearMapForView() { mapStore.clearAll(); mapStore.setDrawer({ open: false, manuallyClosed: false, collapsed: false, title: null }); }

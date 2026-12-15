@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { act, render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { intentFor } from '@/components/chat/intents';
-import { closeMapDrawer, handleNewPrompt, handleResults, inView, reopenMapDrawer, shouldShowMap } from '@/lib/maps/drawer';
+import { closeMapDrawer, handleNewPrompt, handleResults, inView, reopenMapDrawer, setMapCollapsed, shouldShowMap } from '@/lib/maps/drawer';
 import { mapStore, type Pin } from '@/lib/maps/store';
 import { MapLayout } from '@/components/map/MapLayout';
 import type { SearchResponse } from '@/lib/search';
@@ -89,15 +89,33 @@ describe('inView', () => {
 });
 
 describe('MapLayout', () => {
-  it('renders no map until a location question, then Hide map and Show map work', () => {
+  it('renders no map until a location question, then Close map and Show map work', () => {
     render(<MapLayout><p>chat</p></MapLayout>);
     expect(screen.queryByLabelText('Map')).toBeNull();
     expect(screen.queryByText('Show map')).toBeNull();
     act(() => { ask('restaurants near me'); });
     expect(screen.getAllByLabelText('Map').length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByText('Hide map'));
+    fireEvent.click(screen.getByLabelText('Close map'));
     expect(mapStore.get().drawer.open).toBe(false);
     fireEvent.click(screen.getByText('Show map'));
     expect(mapStore.get().drawer.open).toBe(true);
+  });
+  it('collapses to its header bar, keeps pins, and a new place question expands it', () => {
+    render(<MapLayout><p>chat</p></MapLayout>);
+    act(() => { ask('restaurants near me'); mapStore.setPins('food', [pin]); });
+    fireEvent.click(screen.getByText('Collapse'));
+    expect(mapStore.get().drawer).toMatchObject({ open: true, collapsed: true });
+    expect(screen.getByText('Expand')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Expand/ }).getAttribute('aria-expanded')).toBe('false');
+    expect(mapStore.get().pins.food).toHaveLength(1);
+    fireEvent.click(screen.getByText('Expand'));
+    expect(mapStore.get().drawer.collapsed).toBe(false);
+    act(() => { setMapCollapsed(true); ask('walk to Ponce City Market'); });
+    expect(mapStore.get().drawer.collapsed).toBe(false);
+    act(() => { setMapCollapsed(true); reopenMapDrawer(pin); });
+    expect(mapStore.get().drawer.collapsed).toBe(false);
+    act(() => { ask('what is OPT'); });
+    expect(mapStore.get().drawer).toMatchObject({ open: false, collapsed: false });
+    expect(Object.values(mapStore.get().pins).flat()).toHaveLength(0);
   });
 });

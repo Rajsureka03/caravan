@@ -13,6 +13,9 @@ import { intentFor, type Intent } from '@/components/chat/intents';
 import { handleNewPrompt, handleResults } from '@/lib/maps/drawer';
 import { useMap } from '@/lib/maps/store';
 import { IntentBlock, intentLine } from '@/components/chat/IntentFlows';
+import { archive, type ArchivedChat } from '@/lib/archive';
+import { useWorkspace, whenLeavingAsk, workspace } from '@/lib/workspace';
+import { Welcome } from '@/components/workspace/Welcome';
 
 /** Phones (under 640px) get the short placeholder so the search bar stays one line. */
 function subscribeSm(cb: () => void) { const m = matchMedia('(min-width: 640px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); }
@@ -52,9 +55,33 @@ function store<T>(init: T) {
   };
 }
 const TURNS = store<Turn[]>([]), ORB = store<OrbState>('idle');
-const MEM = { n: 0, last: null as SearchResponse | null, asked: [] as string[], handled: '' };
-/** Starts a fresh conversation (tests; nothing in the app calls it). */
-export function resetAsk() { TURNS.set([]); ORB.set('idle'); MEM.n = 0; MEM.last = null; MEM.asked = []; MEM.handled = ''; }
+const MEM = { n: 0, last: null as SearchResponse | null, asked: [] as string[], handled: '', cid: null as string | null };
+/** Starts a fresh conversation: tests, and leaving Ask for another tab (the chat stays in the Archive). */
+export function resetAsk() { TURNS.set([]); ORB.set('idle'); MEM.n = 0; MEM.last = null; MEM.asked = []; MEM.handled = ''; MEM.cid = null; }
+whenLeavingAsk(resetAsk);
+
+/* ---- Archive (Dec 15, 2026): the chat is saved on this device as it grows (lib/archive.ts) and can be reopened. ---- */
+let saveT: ReturnType<typeof setTimeout> | null = null;
+TURNS.sub(() => {
+  const t = TURNS.get(); if (!t.length || typeof window === 'undefined') return;
+  MEM.cid ??= `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const id = MEM.cid;
+  if (saveT) clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    const qs = t.filter((x): x is Extract<Turn, { kind: 'user' }> => x.kind === 'user');
+    try { archive.saveChat(id, qs[0]?.text ?? 'Chat', qs.length, JSON.parse(JSON.stringify(t))); } catch { /* not saved */ }
+  }, 400);
+});
+
+/** Opens an archived chat in Ask, as it was (answers shown in full, the last search's filters kept for follow-ups). */
+export function restoreChat(c: ArchivedChat) {
+  const t = (c.turns as Turn[]).map(x => (x.kind === 'ai' ? { ...x, shown: x.reply.intro.split(' ').length } : x));
+  MEM.cid = c.id; MEM.n = t.reduce((m, x) => Math.max(m, x.id), 0); MEM.handled = location.search + location.hash;
+  const lastSearch = [...t].reverse().find((x): x is Extract<Turn, { kind: 'search' }> => x.kind === 'search');
+  MEM.last = lastSearch?.res ?? null; MEM.asked = t.filter((x): x is Extract<Turn, { kind: 'user' }> => x.kind === 'user').map(x => x.text).slice(-3);
+  ORB.set('idle'); TURNS.set(t);
+  workspace.setView('ask', { keepChat: true });
+}
 const useStore = <T,>(s: ReturnType<typeof store<T>>) => useSyncExternalStore(s.sub, s.get, s.get);
 
 /**
@@ -69,7 +96,7 @@ export function AskSection({ variant = 'page', withMap = false }: { variant?: 'p
   const reduce = useReducedMotion() ?? false, sp = useSearchParams();
   const turns = useStore(TURNS), setTurns = TURNS.set;
   // The phone map strip takes the top of the screen only while the drawer is open.
-  const drawerOpen = useMap().drawer.open, mapOpen = withMap && drawerOpen;
+  const dr = useMap().drawer, drawerOpen = dr.open && !dr.collapsed, mapOpen = withMap && drawerOpen;
   const orb = useStore(ORB), setOrb = ORB.set;
   const [draft, setDraft] = useState(''), [warn, setWarn] = useState<string | null>(null);
   const sm = useSm();
@@ -134,12 +161,13 @@ export function AskSection({ variant = 'page', withMap = false }: { variant?: 'p
     const push = (t: Turn) => { setTurns(x => [...x, t]); setOrb('idle'); };
     universalSearch(q, more ? null : last.current, asked.current, { more }).then(res => {
       last.current = res; asked.current = [...asked.current, q].slice(-3);
+      if (!panel && !more) archive.addSearch(q, res.categories.map(String));
       push({ id: ++n.current, kind: 'search', res });
       if (withMap) handleResults(q, { search: res });
       // Web answers off and the question matches one of Caravan's own guides: show that guide too.
       if (res.categories.length === 1 && res.general?.status === 'off' && (matchGuide(q) || route(q))) run(q);
     }).catch(e => push({ id: ++n.current, kind: 'note', text: e instanceof SearchError && e.status === 429 ? 'That’s a lot of searches at once. Wait a minute and try again.' : 'Search isn’t reachable right now. Try again in a moment.' }));
-  }, [run, withMap]);
+  }, [run, withMap, panel]);
 
   const clearFilters = () => { last.current = null; setTurns(t => [...t, { id: ++n.current, kind: 'note', text: 'Filters cleared. Your next search starts fresh.' }]); };
 
@@ -180,6 +208,10 @@ export function AskSection({ variant = 'page', withMap = false }: { variant?: 'p
     r.onend = () => { setOrb(o => (o === 'listening' ? 'idle' : o)); rec.current = null; box.current?.focus(); };
     setOrb('listening'); r.start();
   };
+
+  // Search again from the Archive: ask it once the chat is showing.
+  const { pending } = useWorkspace();
+  useEffect(() => { if (!panel && pending) { const q = workspace.takePending(); if (q) ask(q); } }, [pending]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const busy = orb === 'thinking' || orb === 'streaming', fresh = !turns.length;
   // The search bar glides from the centre of the landing view to the bottom of the results (no motion with Reduce motion).
@@ -229,6 +261,7 @@ export function AskSection({ variant = 'page', withMap = false }: { variant?: 'p
             </ol>
           </section>
           )}
+          {!panel && fresh && <Welcome />}
           {/* The search bar: centred alone on the landing view; after the first question it docks at the bottom as clear glass. */}
           <motion.form layout={glide} transition={apple} onSubmit={e => { e.preventDefault(); ask(draft); }}
             className={panel ? 'grid shrink-0 gap-2 pt-2' : `cv-band grid min-w-0 gap-2 ${fresh ? 'mx-auto w-full max-w-2xl' : 'sticky bottom-0 z-20 -mx-4 mt-6 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3'}`}>

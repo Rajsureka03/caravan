@@ -32,7 +32,7 @@ export interface MapState {
   /** Phones: the map strip is taller while the member is looking at it. */
   tall: boolean;
   /** The split drawer: hidden by default, opened by location questions (drawer.ts). */
-  drawer: { open: boolean; manuallyClosed: boolean; title: string | null; everOpened: boolean };
+  drawer: { open: boolean; manuallyClosed: boolean; title: string | null; everOpened: boolean; /** Open but folded into its header bar. */ collapsed: boolean };
   /** The row the pointer is over, so its pin lights up too. */
   hovered: string | null;
   /** Where the last selection came from: a pin click scrolls the matching row into view. */
@@ -42,7 +42,7 @@ export interface MapState {
 }
 
 let state: MapState = { user: DEFAULT_LOC, pins: {}, selected: null, focus: null, trip: null, circle: false, circleNote: null, status: 'loading', offline: null, tall: false,
-  drawer: { open: false, manuallyClosed: false, title: null, everOpened: false }, hovered: null, selectedFrom: null, bounds: null };
+  drawer: { open: false, manuallyClosed: false, title: null, everOpened: false, collapsed: false }, hovered: null, selectedFrom: null, bounds: null };
 const subs = new Set<() => void>();
 const set = (p: Partial<MapState>) => { state = { ...state, ...p }; subs.forEach(s => s()); };
 let n = 0;
@@ -71,7 +71,7 @@ export const mapStore = {
   allPins: () => Object.values(state.pins).flat(),
   /** Tests only. */
   reset: () => { state = { user: DEFAULT_LOC, pins: {}, selected: null, focus: null, trip: null, circle: false, circleNote: null, status: 'loading', offline: null, tall: false,
-  drawer: { open: false, manuallyClosed: false, title: null, everOpened: false }, hovered: null, selectedFrom: null, bounds: null }; subs.forEach(s => s()); },
+  drawer: { open: false, manuallyClosed: false, title: null, everOpened: false, collapsed: false }, hovered: null, selectedFrom: null, bounds: null }; subs.forEach(s => s()); },
 };
 
 export const useMap = () => useSyncExternalStore(mapStore.sub, mapStore.get, mapStore.get);
