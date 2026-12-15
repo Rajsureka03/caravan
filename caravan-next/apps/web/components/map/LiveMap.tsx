@@ -28,20 +28,26 @@ function guard(f: () => void) {
   try { f(); } catch (e) { console.warn('map', e); mapBroken?.(); if (mapStore.get().status !== 'offline') mapStore.setStatus('offline', 'load_failed'); }
 }
 
-/** Pins as small charcoal pills in the platform's look; the selected one turns near-white like every other active control. */
+/**
+ * Pins as small charcoal pills inside a clear 44 px-tall tap area (Apple's minimum touch size), so a thumb can hit them on
+ * phones without making the pills themselves bigger and crowding the map.
+ */
 function pinEl(p: Pin, on: boolean) {
+  const hit = document.createElement('div');
+  hit.className = 'cv-pin-hit flex min-h-11 min-w-11 items-center justify-center px-1';
   const el = document.createElement('div');
   el.className = `cv-pin flex max-w-[11rem] items-center gap-1 whitespace-nowrap rounded-full border px-2 py-1 text-[12px] font-semibold shadow-[0_2px_8px_rgb(0_0_0/0.5)] transition-transform duration-150 ${
     on ? 'scale-110 border-white bg-zinc-100 text-zinc-950' : p.sample ? 'border-dashed border-zinc-400 bg-zinc-900/95 text-zinc-100' : 'border-white/20 bg-zinc-900/95 text-zinc-100'}`;
   const g = document.createElement('span'); g.textContent = KIND_GLYPH[p.kind]; g.setAttribute('aria-hidden', 'true'); g.className = 'text-[10px] opacity-70';
   const t = document.createElement('span'); t.className = 'truncate'; t.textContent = p.sample ? `${p.label} (Sample)` : p.label;
-  el.append(g, t);
-  return el;
+  el.append(g, t); hit.append(el);
+  return hit;
 }
 function youEl(estimated: boolean) {
+  // The dot stays small; the 44 px box around it is what a finger grabs to drag it.
   const el = document.createElement('div');
-  el.className = 'relative grid h-6 w-6 place-items-center';
-  el.innerHTML = `<span class="absolute inset-0 rounded-full ${estimated ? 'bg-zinc-400/25' : 'bg-sky-400/25'}"></span><span class="relative h-3.5 w-3.5 rounded-full border-2 border-white ${estimated ? 'bg-zinc-500' : 'bg-sky-500'} shadow"></span>`;
+  el.className = 'relative grid h-11 w-11 place-items-center';
+  el.innerHTML = `<span class="absolute inset-[10px] rounded-full ${estimated ? 'bg-zinc-400/25' : 'bg-sky-400/25'}"></span><span class="relative h-3.5 w-3.5 rounded-full border-2 border-white ${estimated ? 'bg-zinc-500' : 'bg-sky-500'} shadow"></span>`;
   el.title = estimated ? 'Default starting spot: drag to where you are' : 'You';
   return el;
 }
