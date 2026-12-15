@@ -1,4 +1,4 @@
--- Places near a university or city (Dec 16, 2026). NOT APPLIED until the founder approves gate 1.
+-- Places near a university or city (Dec 16, 2026). APPLIED Dec 16, 2026 (gate 1, founder approved) as migration places_areas.
 --
 -- Option B (founder's choice): Caravan keeps only what Google's terms allow:
 --   * Google place IDs, kept indefinitely;
@@ -133,6 +133,8 @@ begin
 end $$;
 
 revoke all on function public.search_area_find(text), public.places_near(text, text, integer, integer), public.places_expire_coords() from public;
+-- Supabase grants new functions to anon/authenticated directly too, so revoke from them before granting back.
+revoke all on function public.search_area_find(text), public.places_near(text, text, integer, integer), public.places_expire_coords() from anon, authenticated;
 grant execute on function public.search_area_find(text) to anon, authenticated;
 grant execute on function public.places_near(text, text, integer, integer) to anon, authenticated;
 -- places_expire_coords: service role / cron only.
