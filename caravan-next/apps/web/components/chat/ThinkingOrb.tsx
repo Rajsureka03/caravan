@@ -21,7 +21,7 @@ export function ThinkingOrb({ state, size = 40, showLabel = false }: { state: Or
         animate={state === 'thinking' ? { scale: [1, 1.07, 1] } : { scale: 1 }}
         transition={state === 'thinking' ? { duration: 1.6, repeat: Infinity, ease: 'easeInOut' } : apple}>
         {/* glass body: white glass, brand light from the top left, the shared slate rim */}
-        <span className="absolute inset-0 rounded-full border border-[rgb(15_23_42/0.10)] bg-[radial-gradient(circle_at_32%_28%,rgb(255_255_255/0.98),rgb(219_230_254/0.9)_55%,rgb(147_178_250/0.85))] shadow-[inset_0_1px_1px_rgb(255_255_255/0.9),0_6px_16px_-8px_rgb(29_78_216/0.45)]" />
+        <span className="absolute inset-0 rounded-full border border-[rgb(15_23_42/0.10)] bg-[rgb(219_230_254)] shadow-[inset_0_1px_1px_rgb(255_255_255/0.9),0_6px_16px_-8px_rgb(29_78_216/0.45)]" />
         {/* inner glow: fades up while busy (opacity only) */}
         <motion.span className="absolute inset-[22%] rounded-full bg-brand/40 blur-[6px]" animate={{ opacity: busy ? 1 : 0.35 }} transition={apple} />
         <AnimatePresence>

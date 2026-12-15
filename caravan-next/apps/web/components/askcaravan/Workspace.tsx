@@ -51,7 +51,7 @@ function ContextBar({ ctx, set }: { ctx: Ctx; set: (c: Ctx) => void }) {
     <button type="button" onClick={run} aria-label={`Remove ${label}`} className="-ml-2 grid h-11 w-11 place-items-center rounded-full text-ink-faint hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"><X className="h-3.5 w-3.5" aria-hidden /></button>
   );
   return (
-    <div className="flex items-center gap-2 overflow-x-auto px-4 py-1.5 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] [scrollbar-width:none]" role="group" aria-label="What AskCaravan knows about you">
+    <div className="flex items-center gap-2 overflow-x-auto px-4 py-1.5 [scrollbar-width:none]" role="group" aria-label="What AskCaravan knows about you">
       <span className="shrink-0 text-xs font-semibold text-ink-soft">Your context</span>
       {empty && edit !== 'add' && <span className="shrink-0 text-xs text-ink-faint">Nothing yet. Tell me where you live, your interests or your budget.</span>}
       {pills.map(p => edit === p.key ? (

@@ -34,7 +34,7 @@ export function ListingSheet({ listing: l, open, onClose }: { listing: Listing |
       description={l && <span className="flex flex-wrap items-center gap-2"><StatusPill status={l.status} /><span className="text-ink-faint">Sample listing</span></span>}
       footer={l && (
         <div className="flex items-center gap-2">
-          <BookmarkButton item={{ kind: 'listing', id: l.id, title: l.title, meta: `${price(l)} · Sample listing`, href: `/market?item=${l.id}` }} />
+          <BookmarkButton item={{ kind: 'listing', id: l.id, title: l.title, meta: `${price(l)} · Sample listing`, href: `/chat/?m_item=${l.id}#market` }} />
           <motion.button type="button" whileTap={done || l.status === 'sold' ? undefined : tap} disabled={done || l.status === 'sold'} onClick={send} className="btn-primary flex-1">
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span key={done ? 'd' : 'a'} initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -8, opacity: 0 }} transition={{ duration: 0.18 }} className="inline-flex items-center gap-2">

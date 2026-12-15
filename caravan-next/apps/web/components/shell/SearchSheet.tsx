@@ -39,10 +39,10 @@ export function SearchSheet({ open, initial, onClose }: { open: boolean; initial
 
   const groups = useMemo<Group[]>(() => {
     if (q.trim().length < 2) return [];
-    const places: Hit[] = PLACES.map(p => ({ key: p.id, title: p.name, meta: `${PLACE_KIND_ONE[p.kind]} · ${p.area}`, href: `/discover?place=${p.id}`, text: `${p.blurb} ${p.transit} ${p.tags.join(' ')}` }));
-    const listings: Hit[] = LISTINGS.map(l => ({ key: l.id, title: l.title, meta: `${l.price === 0 ? 'Free' : `$${l.price}${l.per ? '/mo' : ''}`} · ${LISTING_CATEGORY_LABEL[l.category]} · Sample`, href: `/market?item=${l.id}`, text: `${l.description} ${l.area} ${l.category}` }));
-    const feed: Hit[] = (remote?.feed ?? []).map(f => ({ key: f.id, title: f.title, meta: f.authorName ?? f.sourceName ?? 'Caravan', href: `/feed?item=${f.id}`, text: `${f.body ?? ''} ${f.topics.join(' ')}` }));
-    const events: Hit[] = (remote?.events ?? []).map(e => ({ key: e.id, title: e.title, meta: new Date(e.startsAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + (e.venueName ? ` · ${e.venueName}` : ''), href: `/events?item=${e.id}`, text: `${e.description ?? ''} ${e.topics.join(' ')}` }));
+    const places: Hit[] = PLACES.map(p => ({ key: p.id, title: p.name, meta: `${PLACE_KIND_ONE[p.kind]} · ${p.area}`, href: `/chat/?place=${p.id}#discover`, text: `${p.blurb} ${p.transit} ${p.tags.join(' ')}` }));
+    const listings: Hit[] = LISTINGS.map(l => ({ key: l.id, title: l.title, meta: `${l.price === 0 ? 'Free' : `$${l.price}${l.per ? '/mo' : ''}`} · ${LISTING_CATEGORY_LABEL[l.category]} · Sample`, href: `/chat/?m_item=${l.id}#market`, text: `${l.description} ${l.area} ${l.category}` }));
+    const feed: Hit[] = (remote?.feed ?? []).map(f => ({ key: f.id, title: f.title, meta: f.authorName ?? f.sourceName ?? 'Caravan', href: `/chat/?f_item=${f.id}#feed`, text: `${f.body ?? ''} ${f.topics.join(' ')}` }));
+    const events: Hit[] = (remote?.events ?? []).map(e => ({ key: e.id, title: e.title, meta: new Date(e.startsAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + (e.venueName ? ` · ${e.venueName}` : ''), href: `/chat/?e_item=${e.id}#events`, text: `${e.description ?? ''} ${e.topics.join(' ')}` }));
     return ([
       { id: 'places', label: 'Places', icon: MapPin, hits: search(places, q) },
       { id: 'events', label: 'Events', icon: CalendarDays, hits: search(events, q) },

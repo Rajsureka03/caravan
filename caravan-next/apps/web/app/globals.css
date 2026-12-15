@@ -135,7 +135,7 @@ time { font-variant-numeric: tabular-nums; }
 .sg-surface { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
 .sg-sheen {
   position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-  background: radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.18), transparent 60%);
+  background: none; /* minimal: no gradient sheen (Dec 14, 2026) */
   opacity: 0; transition: opacity 200ms cubic-bezier(.2,.8,.2,1);
 }
 .sg-stage:hover .sg-sheen { opacity: 1; }
@@ -163,17 +163,21 @@ time { font-variant-numeric: tabular-nums; }
 /* Depth plane for the ambient light: 40px behind the glass (cards sit at 0, lifts at +24px). */
 .sg-mesh-plane { position: absolute; inset: 0; transform: translateZ(-40px); transform-style: preserve-3d; }
 .sg-grid { position: absolute; left: -40%; right: -40%; bottom: -12vh; height: 78vh; transform-origin: 50% 100%; transform: rotateX(66deg); overflow: hidden;
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 30%, transparent 92%); mask-image: linear-gradient(to top, #000 0%, #000 30%, transparent 92%); }
+  opacity: 0.7; }
 .sg-grid-lines { position: absolute; inset: -56px -56px 0; will-change: transform;
-  background-image: linear-gradient(rgb(29 78 216 / 0.10) 1px, transparent 1px), linear-gradient(90deg, rgb(29 78 216 / 0.10) 1px, transparent 1px);
+  background-image: linear-gradient(rgb(15 23 42 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(15 23 42 / 0.06) 1px, transparent 1px);
   background-size: 56px 56px; }
 @media (forced-colors: active), (prefers-contrast: more) { .sg-grid { display: none; } }
 .sg-orb {
   position: absolute; border-radius: 9999px; aspect-ratio: 1;
-  background: radial-gradient(circle, var(--sg-orb) 0%, transparent 68%);
+  display: none; /* minimal: ambient colour orbs retired (Dec 14, 2026) */
   will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ---- One page (Dec 14, 2026): the section filter bars sit in content, so they are solid, not glass. Glass stays on the
+   jump bar and the Ask composer only, keeping at most a few blurred layers on screen. ---- */
+main section[id] .glass-bar { --lg-b: none; backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--lg-solid); }

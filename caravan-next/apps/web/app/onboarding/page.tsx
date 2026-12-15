@@ -33,7 +33,7 @@ export default function Onboarding() {
 
   async function finish() {
     setBusy(true); setErr('');
-    try { await api.onboard({ lifeStage: stage!, metroId, campusId: campusId || null, interests, lenses }); router.push('/feed'); }
+    try { await api.onboard({ lifeStage: stage!, metroId, campusId: campusId || null, interests, lenses }); router.push('/chat/#feed'); }
     catch (e) { setErr(e instanceof ApiError && e.code === 'pick_three_interests' ? 'Pick at least three interests.' : 'Couldn’t save that. Try again.'); }
     finally { setBusy(false); }
   }

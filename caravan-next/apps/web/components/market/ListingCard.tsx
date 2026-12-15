@@ -50,7 +50,7 @@ export const ListingCard = forwardRef<HTMLLIElement, { listing: Listing; onOpen:
         <div className="mt-auto flex items-center gap-2 pt-3">
           <VerifiedBadge verified={l.verified} />
           <span className="text-xs tabular-nums text-ink-faint">· {l.postedDaysAgo === 0 ? 'today' : `${l.postedDaysAgo}d ago`}</span>
-          <BookmarkButton className="relative z-10 -mb-2 -mr-2 ml-auto" item={{ kind: 'listing', id: l.id, title: l.title, meta: `${price(l)} · Sample listing`, href: `/market?item=${l.id}` }} />
+          <BookmarkButton className="relative z-10 -mb-2 -mr-2 ml-auto" item={{ kind: 'listing', id: l.id, title: l.title, meta: `${price(l)} · Sample listing`, href: `/chat/?m_item=${l.id}#market` }} />
         </div>
       </SpatialGlassCard>
     </motion.li>

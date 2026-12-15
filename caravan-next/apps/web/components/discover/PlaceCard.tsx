@@ -42,7 +42,7 @@ export const PlaceCard = forwardRef<HTMLLIElement, {
               className="-ml-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-brand transition-colors duration-150 hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
               <MapPin size={16} aria-hidden />{selected ? 'On the map' : 'Show on map'}
             </button>
-            <BookmarkButton className="ml-auto -mr-2" item={{ kind: 'place', id: p.id, title: p.name, meta: `${PLACE_KIND_ONE[p.kind]} · ${p.area}`, href: `/discover?place=${p.id}` }} />
+            <BookmarkButton className="ml-auto -mr-2" item={{ kind: 'place', id: p.id, title: p.name, meta: `${PLACE_KIND_ONE[p.kind]} · ${p.area}`, href: `/chat/?place=${p.id}#discover` }} />
           </div>
         </div>
       </SpatialGlassCard>

@@ -20,7 +20,7 @@ export const GUIDES: Guide[] = [
       'View the room (in person or on a video call) before paying anything. Never wire a deposit to someone you haven’t met.',
       'Read the lease for the dates, who pays utilities and what happens if you leave early.',
     ],
-    related: [{ label: 'Neighborhoods on the map', href: '/discover?kind=neighborhood' }, { label: 'Rooms in Market', href: '/market?category=housing' }] },
+    related: [{ label: 'Neighborhoods on the map', href: '/chat/?kind=neighborhood#discover' }, { label: 'Rooms in Market', href: '/chat/?m_category=housing#market' }] },
   { id: 'banking', title: 'Bank accounts and credit basics', keywords: ['bank', 'banking', 'account', 'credit', 'card', 'money', 'debit', 'score', 'cash', 'pay'],
     summary: 'A checking account and a debit card cover most daily needs. A credit history in the US starts from zero, so it takes time to build.',
     steps: [
@@ -37,7 +37,7 @@ export const GUIDES: Guide[] = [
       'Your campus probably runs free shuttles between buildings and nearby stations.',
       'Five Points is where every rail line meets, so it’s the place to change trains.',
     ],
-    related: [{ label: 'Stations on the map', href: '/discover?kind=transit' }, { label: 'Bikes in Market', href: '/market?category=bikes' }] },
+    related: [{ label: 'Stations on the map', href: '/chat/?kind=transit#discover' }, { label: 'Bikes in Market', href: '/chat/?m_category=bikes#market' }] },
   { id: 'arrival', title: 'Your first week', keywords: ['arrive', 'arrival', 'first week', 'checklist', 'new', 'landing', 'airport', 'start', 'orientation', 'settle'],
     summary: 'The first week is mostly small errands. Doing them in order saves trips.',
     steps: [
@@ -46,7 +46,7 @@ export const GUIDES: Guide[] = [
       'Open a bank account, then get a transit card.',
       'Find your nearest grocery store and pharmacy, and save 911 and your campus police number.',
     ],
-    related: [{ label: 'Arrival checklist', href: '/discover#arrival' }] },
+    related: [{ label: 'Arrival checklist', href: '/chat/#arrival' }] },
   { id: 'phone', title: 'Getting a US phone number', keywords: ['phone', 'sim', 'esim', 'mobile', 'cell', 'number', 'carrier', 'plan', 'data'],
     summary: 'A prepaid plan is the quickest start: it usually needs no US credit history and you can switch later.',
     steps: [
@@ -61,7 +61,7 @@ export const GUIDES: Guide[] = [
       'Bulk rice, lentils and spices are usually cheaper at international stores than at big chains.',
       'Food halls like Ponce City Market are good for trying many cuisines at once.',
     ],
-    related: [{ label: 'Food spots on the map', href: '/discover?kind=food' }] },
+    related: [{ label: 'Food spots on the map', href: '/chat/?kind=food#discover' }] },
   { id: 'visa', title: 'Visa, status and work questions', keywords: ['visa', 'opt', 'cpt', 'h1b', 'h-1b', 'f-1', 'f1', 'i-20', 'status', 'work permit', 'sevis', 'immigration', 'stem'],
     summary: 'These depend on your own case, so Caravan won’t guess. Your school’s international student office is the right place to ask.',
     steps: [
@@ -69,7 +69,7 @@ export const GUIDES: Guide[] = [
       'Use your school email so they can find your record.',
       'Peers can share what the process felt like, but your DSO decides what applies to you.',
     ],
-    related: [{ label: 'Questions in the feed', href: '/feed?topics=immigration' }] },
+    related: [{ label: 'Questions in the feed', href: '/chat/?f_topics=immigration#feed' }] },
 ];
 
 export const SUGGESTED_PROMPTS = [

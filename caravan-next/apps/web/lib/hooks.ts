@@ -5,13 +5,24 @@ import { emptyFacets, parseFacets, serializeFacets, type Facets } from '@caravan
 import { api, type Catalog } from './api';
 
 /** Facets live in the URL: shareable, back-button friendly, and the exact same parser the Worker uses. */
-export function useFacets(): [Facets, (next: Facets) => void, () => void] {
+/**
+ * Filters for one list, kept in the URL. `prefix` namespaces the keys (e_topics, f_q…) so several lists can share one page;
+ * saving rewrites only this list's keys and keeps every other parameter (and the #section) as it is.
+ */
+export function useFacets(prefix = ''): [Facets, (next: Facets) => void, () => void] {
   const sp = useSearchParams(), router = useRouter(), path = usePathname();
-  const facets = useMemo(() => parseFacets(new URLSearchParams(sp.toString())), [sp]);
+  const facets = useMemo(() => {
+    const own = new URLSearchParams();
+    sp.forEach((v, k) => { if (k.startsWith(prefix)) own.set(k.slice(prefix.length), v); });
+    return parseFacets(own);
+  }, [sp, prefix]);
   const set = useCallback((next: Facets) => {
-    const qs = serializeFacets(next).toString();
-    router.replace(qs ? `${path}?${qs}` : path, { scroll: false });
-  }, [router, path]);
+    const all = new URLSearchParams(prefix ? window.location.search : '');
+    [...all.keys()].filter(k => k.startsWith(prefix)).forEach(k => all.delete(k));
+    serializeFacets(next).forEach((v, k) => all.set(prefix + k, v));
+    const qs = all.toString();
+    router.replace(`${path}${qs ? `?${qs}` : ''}${window.location.hash}`, { scroll: false });
+  }, [router, path, prefix]);
   const reset = useCallback(() => set(emptyFacets()), [set]);
   return [facets, set, reset];
 }

@@ -22,14 +22,14 @@ export function FacetBar({ facets, onChange, onReset, catalog, quickTopics, view
   const topicLabel = (id: string) => catalog?.topics.find(t => t.id === id)?.label ?? id;
 
   return (
-    <div className="glass-bar sticky top-0 z-10 -mx-4 border-b px-4 pb-3 pt-3">
+    <div className="glass-bar sticky top-[var(--jump-h,0px)] z-10 -mx-4 border-b px-4 pb-3 pt-3">
       <div className="flex items-center gap-2">
-        <label className="sr-only" htmlFor="sort">Sort</label>
-        <select id="sort" value={facets.sort} onChange={e => onChange({ ...facets, sort: e.target.value as FeedSort })}
+        <label className="sr-only" htmlFor={`${view}-sort`}>Sort</label>
+        <select id={`${view}-sort`} value={facets.sort} onChange={e => onChange({ ...facets, sort: e.target.value as FeedSort })}
           className="field h-11 rounded-full px-4 text-sm font-medium">
           {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
-        <motion.button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="more-filters" whileTap={tap}
+        <motion.button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls={`${view}-more-filters`} whileTap={tap}
           className="btn-secondary h-11 px-4 font-medium">
           More filters
           <AnimatePresence initial={false} mode="popLayout">
@@ -48,7 +48,7 @@ export function FacetBar({ facets, onChange, onReset, catalog, quickTopics, view
 
       <AnimatePresence initial={false}>
       {open && (
-        <motion.div id="more-filters" key="more" initial={{ opacity: 0, y: -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, scale: 0.98 }} transition={hud}
+        <motion.div id={`${view}-more-filters`} key="more" initial={{ opacity: 0, y: -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, scale: 0.98 }} transition={hud}
           className="glass-float mt-3 grid max-h-[60dvh] origin-top gap-5 overflow-y-auto overscroll-contain rounded-xl2 p-4">
           <fieldset>
             <legend className="mb-2 text-[13px] font-semibold text-ink-soft">All topics</legend>

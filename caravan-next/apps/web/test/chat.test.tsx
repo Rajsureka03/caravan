@@ -55,7 +55,7 @@ describe('chat page', () => {
   afterEach(() => { cleanup(); vi.useRealTimers(); });
 
   const load = async () => {
-    const { default: ChatPage } = await import('../app/(main)/chat/page');
+    const { AskSection: ChatPage } = await import('../components/sections/AskSection');
     const { ToastProvider } = await import('../components/shell/Toast');
     render(<ToastProvider><ChatPage /></ToastProvider>);
   };

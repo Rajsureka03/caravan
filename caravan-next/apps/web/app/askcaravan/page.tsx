@@ -1,10 +1,9 @@
-import type { Metadata } from 'next';
-import { AmbientMesh } from '@/components/glass/AmbientMesh';
-import { Workspace } from '@/components/askcaravan/Workspace';
+'use client';
+import { Suspense } from 'react';
+import { GoTo } from '@/components/sections/GoTo';
 
-export const metadata: Metadata = { title: 'AskCaravan', description: 'One place to find events, people, housing, the market and the feed, and act on them.' };
-
-/** AskCaravan: the single-tab workspace. Outside the (main) layout on purpose: no six-tab dock here. */
-export default function AskCaravanPage() {
-  return (<><AmbientMesh /><Workspace /></>);
-}
+/**
+ * Consolidated (Dec 14, 2026, Raj): the one Ask Caravan AI page is /chat. This address lands on its Ask section.
+ * The workspace component (components/askcaravan/Workspace) is kept, unused.
+ */
+export default function AskCaravanPage() { return <Suspense fallback={null}><GoTo section="ask" /></Suspense>; }

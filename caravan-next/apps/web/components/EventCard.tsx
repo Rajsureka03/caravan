@@ -51,7 +51,7 @@ export function EventCard({ r, topicLabel }: { r: Ranked<CaravanEvent>; topicLab
           </motion.button>
           </GlassLift>
           <motion.button type="button" whileTap={tap} aria-pressed={saved} className={`btn-secondary ${saved ? 'border-brand/30 text-brand' : ''}`}
-            onClick={() => { const on = store.toggle({ kind: 'event', id: e.id, title: e.title, meta: new Date(e.startsAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }), href: `/events?item=${e.id}` }); if (on) void api.interact('event', e.id, 'save'); toast(on ? 'Saved' : 'Removed from Saved'); }}>
+            onClick={() => { const on = store.toggle({ kind: 'event', id: e.id, title: e.title, meta: new Date(e.startsAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }), href: `/chat/?e_item=${e.id}#events` }); if (on) void api.interact('event', e.id, 'save'); toast(on ? 'Saved' : 'Removed from Saved'); }}>
             {saved ? 'Saved ✓' : 'Save'}</motion.button>
         </div>
       </div>
