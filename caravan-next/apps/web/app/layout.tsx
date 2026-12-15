@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { MotionProvider } from '@/components/motion/MotionProvider';
+import './liquid-tokens.css';
 import './globals.css';
 
 export const metadata: Metadata = { title: 'Caravan', description: 'Events, a feed and people for international students: before you arrive, while you study, and after.' };

@@ -10,6 +10,7 @@ import { GUIDE_DISCLAIMER } from '@/lib/samples/guides';
 import { CIRCLES, HUBS, THREAD, hubById, type Hub, type Student } from '@/lib/samples/hubs';
 import { ACTIVE_TOTAL, PROMPTS, answer, circlesFor, studentsFor, type AgentReply } from '@/components/chat/agents';
 import { ThinkingOrb, type OrbState } from '@/components/chat/ThinkingOrb';
+import { SpatialOrb } from '@/components/liquid/SpatialOrb';
 import { GlobeCanvas } from '@/components/chat/GlobeCanvas';
 import { ContextPanel, PulseButton } from '@/components/chat/ContextPanel';
 import { CircleCard, CommunityCard, GuideCard, HousingCard, Magnetic, SampleTag, TranslatedMessage, VisaCard } from '@/components/chat/GenCards';
@@ -148,7 +149,7 @@ export default function ChatPage() {
     <div className="grid gap-4 pt-2">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <ThinkingOrb state={orb} size={44} />
+          <SpatialOrb state={orb} size={44} />
           <div className="min-w-0">
             <h1 className="text-[28px] font-semibold leading-tight text-ink">Ask & Explore</h1>
             <p className="flex items-center gap-1.5 text-[13px] text-ink-faint">
@@ -262,7 +263,7 @@ export default function ChatPage() {
                 </motion.p>
               )}
             </AnimatePresence>
-            <div className="glass-float flex min-w-0 flex-wrap items-end gap-1.5 rounded-[28px] p-1.5">
+            <div className="lg-overlay flex min-w-0 flex-wrap items-end gap-1.5 rounded-[28px] p-1.5">
               {showChips && (
               <ul onScroll={e => { const el = e.currentTarget; setChipsEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4); }} ref={chipsRef}
                 className={`flex w-full min-w-0 basis-full gap-2 overflow-x-auto px-1 pb-1 pt-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${chipsEnd ? '' : '[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)]'}`} aria-label="Suggested questions">

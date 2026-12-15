@@ -1,4 +1,5 @@
 'use client';
+import { CommandDock } from '../liquid/CommandDock';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUp, Calendar, ListChecks, Globe2, GraduationCap, MapPin, Plus, RotateCcw, Search, Sparkles, Wallet, X } from 'lucide-react';
@@ -210,21 +211,19 @@ export function Workspace() {
       </main>
 
       <form className="sticky bottom-0 z-20 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2" onSubmit={e => { e.preventDefault(); ask(text); }}>
-        <div className="glass-float rounded-[26px] p-2">
-          <ul className="flex gap-1.5 overflow-x-auto px-1 pb-2 [scrollbar-width:none]" aria-label="Quick starts">
+        <CommandDock orb={busy ? 'thinking' : 'idle'}
+          top={<ul className="flex gap-1.5 overflow-x-auto px-1 pb-2 [scrollbar-width:none]" aria-label="Quick starts">
             {STARTERS.map(c => <li key={c.label} className="shrink-0"><button type="button" disabled={busy} onClick={() => onChip(c)}
               className="inline-flex min-h-11 items-center rounded-full bg-ink/[0.05] px-3.5 text-[13px] font-medium text-ink-soft hover:bg-ink/[0.08] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">{c.label}</button></li>)}
-          </ul>
-          <div className="flex items-end gap-2">
+          </ul>}
+          bottom={err && <p role="alert" className="px-3 pb-1 text-xs font-semibold text-warm">{err}</p>}>
             <label htmlFor="ac-box" className="sr-only">Ask, tell AskCaravan about you, or post something</label>
             <textarea id="ac-box" ref={box} rows={1} value={text} onChange={e => setText(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(text); } }}
               placeholder="Ask, share plans, or sell something"
               className="min-h-11 min-w-0 flex-1 resize-none bg-transparent px-3 py-2.5 text-base text-ink placeholder:overflow-hidden placeholder:text-ellipsis placeholder:whitespace-nowrap placeholder:text-ink-faint focus:outline-none" />
             <button type="submit" disabled={!text.trim() || busy} aria-label="Send" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-fill text-white transition-opacity disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><ArrowUp className="h-5 w-5" aria-hidden /></button>
-          </div>
-          {err && <p role="alert" className="px-3 pb-1 text-xs font-semibold text-warm">{err}</p>}
-        </div>
+        </CommandDock>
       </form>
     </div>
   );

@@ -1,0 +1,28 @@
+{
+  "$doc": "Caravan Liquid Glass tokens (Dec 14, 2026). ONE source for both apps. Edit here, then run: python3 design-tokens/gen.py. Glass tiers are for chrome, overlays, controls and at most one featured card per screen; dense lists use 'solid'.",
+  "tiers": {
+    "chrome":  { "light": "rgba(255,255,255,0.74)", "dark": "rgba(13,24,46,0.74)",  "blur": "20px", "saturate": "180%" },
+    "overlay": { "light": "rgba(255,255,255,0.90)", "dark": "rgba(12,20,38,0.94)",  "blur": "28px", "saturate": "180%" },
+    "control": { "light": "rgba(255,255,255,0.64)", "dark": "rgba(255,255,255,0.07)", "blur": "12px", "saturate": "160%" },
+    "feature": { "light": "rgba(255,255,255,0.70)", "dark": "rgba(19,35,66,0.72)",  "blur": "16px", "saturate": "170%" }
+  },
+  "solid":     { "light": "#FFFFFF", "dark": "#0F1B33" },
+  "solid2":    { "light": "#F5F7FB", "dark": "#132342" },
+  "canvas":    { "light": "#FFFFFF", "dark": "#080E1E" },
+  "ink":       { "light": "#0B1220", "dark": "#F4F4F5" },
+  "ink2":      { "light": "#3B475A", "dark": "#A1A1AA" },
+  "accent":    { "light": "#1D4ED8", "dark": "#93C5FD" },
+  "focus":     { "light": "#1D4ED8", "dark": "#60A5FA" },
+  "edge":      { "light": "rgba(15,23,42,0.08)", "dark": "rgba(255,255,255,0.10)" },
+  "edgeStrong":{ "light": "rgba(15,23,42,0.16)", "dark": "rgba(255,255,255,0.20)" },
+  "specular":  { "light": "rgba(255,255,255,0.92)", "dark": "rgba(255,255,255,0.14)" },
+  "rimTopLeft":     { "light": "rgba(15,23,42,0.06)", "dark": "rgba(255,255,255,0.16)" },
+  "rimBottomRight": { "light": "rgba(15,23,42,0.14)", "dark": "rgba(0,0,0,0.35)" },
+  "shadow1":   { "light": "0 1px 2px rgba(15,23,42,0.04), 0 8px 24px -14px rgba(15,23,42,0.18)", "dark": "0 1px 2px rgba(0,0,0,0.3), 0 10px 28px -14px rgba(0,0,0,0.6)" },
+  "shadow2":   { "light": "0 2px 6px rgba(15,23,42,0.05), 0 22px 44px -18px rgba(15,23,42,0.28)", "dark": "0 2px 6px rgba(0,0,0,0.35), 0 24px 48px -18px rgba(0,0,0,0.7)" },
+  "contrastEdge": { "light": "#0B1220", "dark": "#F4F4F5" },
+  "radius":    { "ctl": "12px", "in": "14px", "card": "18px", "sheet": "24px", "pill": "9999px" },
+  "motion":    { "ease": "cubic-bezier(.22,1,.36,1)", "snap": "cubic-bezier(.2,.8,.2,1)", "fast": "120ms", "base": "200ms", "slow": "320ms",
+                 "spring": { "stiffness": 320, "damping": 28, "mass": 0.9 } },
+  "perspective": "1200px"
+}

@@ -1,0 +1,59 @@
+/* Liquid Glass roles (Dec 14, 2026, ui-elevation). Values come from ~~h-liquid-tokens.css, generated from
+   design-tokens/liquid-glass.json, so the old app and caravan-next share one set of numbers and the same fallbacks
+   (reduced transparency, no backdrop-filter, more contrast, forced colours: solid, unblurred, real edges).
+   Where glass goes, from a probe of every blurred element on 9 screens, phone + desktop, Light + Navy:
+     chrome  : floating bars that content scrolls under (Ask bar, Ask form, global Ask bar, desktop Ask panel)
+     overlay : drawers, menus, popovers, toasts, sheets
+     control : pills and chips. They sit on chrome that is already frosted, so they take the tint but never a
+               second backdrop-filter (stacked blurs cost GPU time and add nothing you can see)
+     feature : the newest Ask answer only
+   Dense content (event, job, food, market rows, messages) is solid already and stays that way. The top bar scrolls with the page
+   and is opaque, so its blur did nothing: removed. :is(html,#lg) lifts specificity above the older cv-system rules
+   (it matches <html>; #lg never exists). */
+@layer cv-system {
+  :is(html, #lg) :is(.ak-bar, #ak-form, #ak-gbar, #ak-side) {
+    background-color: var(--lg-chrome-fill) !important;
+    -webkit-backdrop-filter: var(--lg-chrome-blur) !important; backdrop-filter: var(--lg-chrome-blur) !important;
+    border-color: var(--lg-edge) !important;
+    transition: background-color var(--lg-base) var(--lg-ease), border-color var(--lg-base) var(--lg-ease);
+  }
+  :is(html, #lg) header.sp-top { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+  :is(html, #lg) :is(#evd, .sp-menu, .bellp, .toast, #toast, .cnn) {
+    background-color: var(--lg-overlay-fill) !important;
+    -webkit-backdrop-filter: var(--lg-overlay-blur) !important; backdrop-filter: var(--lg-overlay-blur) !important;
+    border-color: var(--lg-edge-strong) !important;
+    box-shadow: inset 0 1px 0 var(--lg-specular), var(--lg-shadow2) !important;
+  }
+
+  :is(html, #lg) :is(.af-opt, .ak-qc, .ak-sidebtn, .ak-ri.ak-ask) {
+    background-color: var(--lg-control-fill) !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    border-color: var(--lg-edge) !important;
+  }
+  :is(html, #lg) .ak-send { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+  :is(html, #lg) li.ak-ai.ak-fresh {
+    background-color: var(--lg-feature-fill) !important;
+    -webkit-backdrop-filter: var(--lg-feature-blur) !important; backdrop-filter: var(--lg-feature-blur) !important;
+    border-color: var(--lg-edge) !important;
+  }
+
+  /* The Light theme paints the Ask composer with its own --lt-* glass tokens behind id-weight selectors; in the
+     fallback modes those tokens go solid too (same selector as their definition, this file loads later). */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    html[data-theme="light"] { --lt-glass: var(--lg-solid); --lt-glass-strong: var(--lg-solid); --lt-blur: none; }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    html[data-theme="light"] { --lt-glass: var(--lg-solid); --lt-glass-strong: var(--lg-solid); --lt-blur: none; }
+    :is(html, #lg) .sp-dock { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* Fallback modes: crisp edges you can see, no specular sheen, focus rings at full strength. */
+  @media (prefers-contrast: more), (forced-colors: active) {
+    :is(html, #lg) :is(.ak-bar, #ak-form, #ak-gbar, #ak-side, #evd, .sp-menu, .bellp, .toast, #toast, .cnn, .af-opt, .ak-qc, li.ak-ai) {
+      border: 1px solid var(--lg-edge-strong) !important;
+    }
+    :is(html, #lg) :focus-visible { outline: 2px solid var(--lg-focus) !important; outline-offset: 2px !important; }
+  }
+}

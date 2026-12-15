@@ -74,6 +74,7 @@ export function SpatialGlassCard({ children, as = 'article', className, wrapperC
 }
 
 /** Floats a badge, icon or primary CTA above the glass plane (translateZ). Flush on touch and with Reduce motion. */
-export function GlassLift({ zDepth = 24, className, style, ...rest }: HTMLAttributes<HTMLDivElement> & { zDepth?: number }) {
-  return <div className={['sg-lift', className].filter(Boolean).join(' ')} style={{ '--sg-z': `${zDepth}px`, ...style } as CSSProperties} {...rest} />;
+export function GlassLift({ zDepth, className, style, ...rest }: HTMLAttributes<HTMLDivElement> & { zDepth?: number }) {
+  // Without zDepth it inherits --sg-z from the card (SpatialCard depth), else the CSS default of 24px.
+  return <div className={['sg-lift', className].filter(Boolean).join(' ')} style={{ ...(zDepth == null ? null : { '--sg-z': `${zDepth}px` }), ...style } as CSSProperties} {...rest} />;
 }

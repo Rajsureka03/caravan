@@ -21,7 +21,8 @@
   --spatial-perspective: 1200px;
   --sg-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E"); color-scheme: light; }
 html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--spatial-canvas); }
-body { @apply bg-paper font-sans text-ink antialiased; overflow-x: clip; text-rendering: optimizeLegibility; }
+/* html paints the white canvas; body stays transparent so the ambient layer (z-index -1: light + parallax grid) shows. */
+body { @apply bg-transparent font-sans text-ink antialiased; overflow-x: clip; text-rendering: optimizeLegibility; }
 /* SF optical tightening only on large headings (>= 24px); SF handles smaller sizes itself. */
 h1 { @apply tracking-display; font-weight: 600; }
 h2, h3 { font-weight: 600; }
@@ -34,10 +35,20 @@ time { font-variant-numeric: tabular-nums; }
    * Fill: 68% white + blur(24px) saturate(180%). Directional 1px rim: light from the top-left, so the top/left edge is the
    * faintest and the bottom/right edge the darkest. Inner bevel: 1px white top highlight. Soft elevation shadow.
    */
-  .glass, .glass-bar, .glass-float, .sg-surface {
-    -webkit-backdrop-filter: var(--spatial-glass-blur);
-    backdrop-filter: var(--spatial-glass-blur);
-  }
+  /* Liquid Glass tiers (Dec 14, 2026; tokens in liquid-tokens.css, generated from design-tokens/liquid-glass.json and shared
+     with the old app). chrome = bars content scrolls under, overlay = sheets / menus / popovers / the command dock,
+     feature = one hero card, control = pills on chrome (tint only, never a second blur), solid = content. Every fallback
+     (no backdrop-filter, reduced transparency, more contrast, forced colours) is applied in the variables themselves.
+     .glass is content (rows, chips, small panels, 78 uses), so it is solid now: text on it never sits on a blur. */
+  .glass-bar, .glass-float, .sg-card[data-glass] > .sg-surface, .lg-chrome, .lg-overlay, .lg-feature { -webkit-backdrop-filter: var(--lg-b); backdrop-filter: var(--lg-b); }
+  .glass-bar, .lg-chrome { --lg-b: var(--lg-chrome-blur); }
+  .glass-float, .lg-overlay { --lg-b: var(--lg-overlay-blur); }
+  .sg-card[data-glass] > .sg-surface, .lg-feature { --lg-b: var(--lg-feature-blur); }
+  .lg-chrome { background-color: var(--lg-chrome-fill); border: 1px solid var(--lg-edge); box-shadow: inset 0 1px 0 var(--lg-specular), var(--lg-shadow1); }
+  .lg-overlay { background-color: var(--lg-overlay-fill); border: 1px solid var(--lg-edge-strong); box-shadow: inset 0 1px 0 var(--lg-specular), var(--lg-shadow2); }
+  .lg-feature { background-color: var(--lg-feature-fill); border: 1px solid; border-color: var(--lg-rim-top-left) var(--lg-rim-bottom-right) var(--lg-rim-bottom-right) var(--lg-rim-top-left); box-shadow: inset 0 1px 0 var(--lg-specular), var(--lg-shadow1); }
+  .lg-control { background-color: var(--lg-control-fill); border: 1px solid var(--lg-edge); }
+  .lg-solid { background-color: var(--lg-solid); border: 1px solid var(--lg-edge); box-shadow: var(--lg-shadow1); }
   .glass, .glass-float, .sg-surface {
     @apply bg-glass;
     border: 1px solid;
@@ -46,17 +57,27 @@ time { font-variant-numeric: tabular-nums; }
   }
   /* 0.03 fractal-noise grain on every glass surface: a static background layer (painted once, never animated). */
   .glass, .glass-bar, .glass-float, .sg-surface { background-image: var(--sg-noise); background-size: 160px 160px; }
+  .glass { @apply bg-white; }
+  .glass-bar { background-color: var(--lg-chrome-fill); }
+  .glass-float { background-color: var(--lg-overlay-fill); }
+  /* Spatial cards are content (lists of events, places, people): solid. Only an opted-in hero card (SpatialCard glass) is frosted. */
+  .sg-surface { background-color: var(--lg-solid); }
+  .sg-card[data-glass] > .sg-surface { background-color: var(--lg-feature-fill); }
   .glass-bar {
-    @apply border-glass-edge bg-glass-strong;
+    @apply border-glass-edge;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 8px 28px -14px rgb(15 23 42 / 0.16);
   }
-  .glass-float { @apply bg-glass-strong; }
   /* Cards and modals (spatial-glass-3d): directional rim lit from the top-left plus the skill's bevel and elevation.
      Small panels, rows and sticky bars (.glass, .glass-bar) keep the lighter rim above. */
   .sg-surface, .glass-float {
     border-color: var(--spatial-rim-top-left) var(--spatial-rim-bottom-right) var(--spatial-rim-bottom-right) var(--spatial-rim-top-left);
     box-shadow: var(--spatial-bevel-shadow);
   }
+  /* The older classes carry hand-tuned rims; in the fallback modes they take the token edge like the tiers do. */
+  @media (prefers-contrast: more), (forced-colors: active) {
+    .glass, .glass-bar, .glass-float, .sg-surface { border-color: var(--lg-contrast-edge); }
+  }
+  @media (prefers-reduced-transparency: reduce) { .glass, .glass-bar, .glass-float, .sg-surface { background-image: none; } }
   /* Legibility scrim behind dense text and small badges on glass. */
   .sg-scrim { background: rgb(255 255 255 / 0.55); border-radius: max(8px, calc(var(--sg-r, 20px) - var(--sg-pad, 16px))); }
   /* Hover illumination: the surface brightens and the rim firms up. Tilt (SpatialGlassCard) supplies the movement. */
@@ -141,6 +162,12 @@ time { font-variant-numeric: tabular-nums; }
 .sg-mesh { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; perspective: 1200px; }
 /* Depth plane for the ambient light: 40px behind the glass (cards sit at 0, lifts at +24px). */
 .sg-mesh-plane { position: absolute; inset: 0; transform: translateZ(-40px); transform-style: preserve-3d; }
+.sg-grid { position: absolute; left: -40%; right: -40%; bottom: -12vh; height: 78vh; transform-origin: 50% 100%; transform: rotateX(66deg); overflow: hidden;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 30%, transparent 92%); mask-image: linear-gradient(to top, #000 0%, #000 30%, transparent 92%); }
+.sg-grid-lines { position: absolute; inset: -56px -56px 0; will-change: transform;
+  background-image: linear-gradient(rgb(29 78 216 / 0.10) 1px, transparent 1px), linear-gradient(90deg, rgb(29 78 216 / 0.10) 1px, transparent 1px);
+  background-size: 56px 56px; }
+@media (forced-colors: active), (prefers-contrast: more) { .sg-grid { display: none; } }
 .sg-orb {
   position: absolute; border-radius: 9999px; aspect-ratio: 1;
   background: radial-gradient(circle, var(--sg-orb) 0%, transparent 68%);
