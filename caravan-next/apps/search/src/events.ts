@@ -24,6 +24,8 @@ export interface EventHit {
   id: string; title: string; start: string; end: string; venue: string; cost: string; online: string; host: string;
   school: string | null; city: string; url: string | null; summary: string | null; tags: string[];
   sources: { name: string; url: string | null }[]; checkedAt: string; cancelled: boolean; why?: string;
+  /** Venue [lat, lon] when the source gave one (Eventbrite, some Meetup); the map looks the rest up by venue name. */
+  ll?: [number, number] | null;
 }
 export interface EventsResult { exact: EventHit[]; related: EventHit[]; total: number; checkedAt: string; note?: string }
 
@@ -76,7 +78,7 @@ function toHit(e: FlatEvent, checkedAt: string, why?: string): EventHit {
     cost: cost(e), online: e.online === true ? 'Online' : e.online === false ? 'In person' : NS,
     host: (e.host || '').trim() || NS, school: e.school || null, city: e.city, url: e.url || null,
     summary: e.desc ? e.desc.replace(/\s+/g, ' ').trim().slice(0, 240) : null, tags: (e.tags || []).slice(0, 4),
-    sources: [{ name: e.source || 'Caravan events pipeline', url: e.url || null }], checkedAt, cancelled: CANCELLED.test(e.title + ' ' + (e.desc || '')), ...(why ? { why } : {}),
+    sources: [{ name: e.source || 'Caravan events pipeline', url: e.url || null }], checkedAt, cancelled: CANCELLED.test(e.title + ' ' + (e.desc || '')), ...(why ? { why } : {}), ...(e.ll ? { ll: e.ll } : {}),
   };
 }
 

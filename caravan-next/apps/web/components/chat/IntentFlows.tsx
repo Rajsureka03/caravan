@@ -22,6 +22,7 @@ import { ConnectSheet, name as memberName, type Member } from '@/components/feat
 import { MessageSheet } from '@/components/features/common';
 import { Places } from './ChatModules';
 import type { Intent, PeopleWant } from './intents';
+import { MapAnswer } from '@/components/map/MapAnswer';
 import { PLACE_KIND_LABEL } from '@/lib/samples/places';
 
 export function IntentBlock({ intent, uid }: { intent: Intent; uid: string }) {
@@ -32,6 +33,7 @@ export function IntentBlock({ intent, uid }: { intent: Intent; uid: string }) {
     case 'sell': return <SellFlow item={intent.item} />;
     case 'feed': return <FeedPage compact scope={intent.mode === 'following' ? 'following' : 'all'} share={intent.mode === 'share'} author={intent.who} />;
     case 'people': return <PeopleMatches want={intent.want} />;
+    case 'map': return <MapAnswer intent={intent} />;
     default: return null;
   }
 }
@@ -44,6 +46,14 @@ export function intentLine(i: Intent): string | null {
     case 'market': return 'Buying or selling?';
     case 'discover': return i.place ? `${PLACE_KIND_LABEL[i.place]} near Georgia Tech.` : 'Places near Georgia Tech.';
     case 'people': return i.want.name ? `Members named ${i.want.name}.` : 'Members you have things in common with.';
+    case 'map': {
+      const t = i.target ? i.target.replace(/\b\p{L}/gu, c => c.toUpperCase()) : '';
+      if (i.show === 'food') return i.travel === 'walk' ? 'Restaurants near you, with walking times.' : 'Restaurants near you.';
+      if (i.show === 'events') return 'Events near you on the map.';
+      if (i.show === 'circle') return 'Your circle on the map.';
+      if (t) return i.travel === 'walk' ? `Walking to ${t}.` : i.travel === 'transit' ? `Bus or train to ${t}.` : `${t} on the map.`;
+      return 'Here’s the map.';
+    }
     case 'feed': return i.mode === 'share' ? null : i.who ? `What ${i.who} is up to.` : i.mode === 'following' ? 'From people you follow.' : 'What members are up to.';
     default: return null;
   }

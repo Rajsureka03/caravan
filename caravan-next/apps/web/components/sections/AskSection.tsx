@@ -62,7 +62,7 @@ const useStore = <T,>(s: ReturnType<typeof store<T>>) => useSyncExternalStore(s.
  * The landing view is the search bar alone, centred on the grid; results unfold above it after the first question.
  * Nothing typed is sent anywhere; text that looks like an ID or card number is stopped.
  */
-export function AskSection({ variant = 'page' }: { variant?: 'page' | 'panel' }) {
+export function AskSection({ variant = 'page', withMap = false }: { variant?: 'page' | 'panel'; withMap?: boolean }) {
   const panel = variant === 'panel';
   const reduce = useReducedMotion() ?? false, sp = useSearchParams();
   const turns = useStore(TURNS), setTurns = TURNS.set;
@@ -185,7 +185,7 @@ export function AskSection({ variant = 'page' }: { variant?: 'page' | 'panel' })
 
       <div className={panel ? 'flex min-h-0 flex-1 flex-col' : 'mx-auto grid w-full max-w-3xl'}>
       <LayoutGroup>
-        <div className={panel ? 'flex min-h-0 flex-1 flex-col' : `flex min-w-0 flex-col ${fresh ? 'min-h-[calc(100dvh-11rem)] justify-center' : 'min-h-[calc(100dvh-17rem)]'}`}>
+        <div className={panel ? 'flex min-h-0 flex-1 flex-col' : `flex min-w-0 flex-col ${fresh ? (withMap ? 'min-h-[calc(70dvh-11rem)] justify-center lg:min-h-[calc(100dvh-11rem)]' : 'min-h-[calc(100dvh-11rem)] justify-center') : withMap ? 'min-h-[calc(70dvh-17rem)] lg:min-h-[calc(100dvh-17rem)]' : 'min-h-[calc(100dvh-17rem)]'}`}>
           {panel && fresh && <div className="flex-1" />}
           {/* ---- Dynamic results ----
               Every question appends turns here. A question about a screen (events, places, people & groups, marketplace,
@@ -196,7 +196,7 @@ export function AskSection({ variant = 'page' }: { variant?: 'page' | 'panel' })
           <section aria-label="Conversation" className={`grid flex-1 content-start gap-5 ${panel ? 'min-h-0 overflow-y-auto overscroll-contain px-1 pb-2' : ''}`}>
             <ol className="grid gap-5" aria-live="polite">
               {turns.map(t => (
-                <motion.li key={t.id} id={`${idp}turn-${t.id}`} layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={apple} className="grid scroll-mt-4 gap-3">
+                <motion.li key={t.id} id={`${idp}turn-${t.id}`} layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={apple} className={`grid gap-3 ${withMap ? 'scroll-mt-[calc(30dvh+1.5rem)] lg:scroll-mt-4' : 'scroll-mt-4'}`}>
                   {t.kind === 'user' && <p className="ml-auto max-w-[85%] rounded-3xl rounded-br-lg glass-pill px-4 py-2.5 text-[15px] !text-zinc-100 [background-color:var(--gp-fill-on)] [border-color:var(--gp-edge-on)] [overflow-wrap:anywhere]">{t.text}</p>}
                   {t.kind === 'ai' && <AiTurn t={t} busy={busy && t.id === lastAi?.id} />}
                   {t.kind === 'mod' && (

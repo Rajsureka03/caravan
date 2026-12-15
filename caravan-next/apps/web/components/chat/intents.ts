@@ -5,6 +5,8 @@
  *   buy/sell · the Marketplace, only when someone wants to buy, order, purchase or sell something
  *   feed     · check in, share what you're up to, or see what members (or the people you follow) are up to
  *   people   · members you have something in common with (home country, school, major, languages, hobbies), with Connect
+ *   map      · "map", "where is …", "walk to …", "bus to …", "restaurants near me", "events near me", "my circle on the map":
+ *              focuses the always-visible map, with walk and bus/train times from the member's location
  * Anything else stays with universal search, which can also answer people, immigration and general questions.
  * Pure functions: no network, no React, so every rule is unit-tested.
  */
@@ -18,7 +20,8 @@ export type Intent =
   | { kind: 'market' }
   | { kind: 'feed'; mode: 'everyone' | 'following' | 'share'; who?: string }
   | { kind: 'people'; want: PeopleWant }
-  | { kind: 'checklist' };
+  | { kind: 'checklist' }
+  | { kind: 'map'; target?: string; travel?: 'walk' | 'transit'; show?: 'events' | 'circle' | 'food' };
 
 /** What a people question asks for. `'mine'` means "the same as on my profile". */
 export interface PeopleWant {
@@ -109,11 +112,41 @@ export function peopleWant(q: string): PeopleWant {
   return w;
 }
 
+/* ---------------------------------------------------------------- map */
+const MAP_ONLY = /^ (?:show |open |see )?(?:me )?(?:the |a |my )?map (?:please )?$/;
+const MAP_CIRCLE = /\b(?:my (?:circle|connections|friends) (?:on the map|nearby|near me|around me|around)|where are my (?:friends|connections|circle)|(?:my )?circle on (?:the|a) map)\b/;
+const MAP_EVENTS = /\b(?:(?:events?|things to do|what s happening) (?:near me|around me|nearby|on the map|for me|close by)|nearby events|events (?:matching|that match|for) my interests|events i d like|events i would like)\b/;
+const MAP_FOOD = /\b(?:(?:restaurants?|places to eat|somewhere to eat|dinner|lunch|cafes?|coffee shops?) (?:near me|nearby|around me|close by|within walking distance|on the map)|walk(?:ing)? (?:time |distance )?to (?:a |the )?(?:nearest |closest )?restaurants?)\b/;
+const MAP_WALK = /\b(?:walk|walking)(?: time| distance)? (?:to|from here to|from me to) (.+)$/;
+const MAP_TRANSIT = /\b(?:bus|buses|train|trains|transit|marta|subway|public transport)(?: route| routes)? (?:to|from here to|from me to) (.+)$/;
+const MAP_ROUTE = /\b(?:directions|route|how (?:do|can) i get|how to get|get me|take me|best way to get|fastest way to get)(?: to)? (.+)$/;
+const MAP_WHERE = /^ (?:where is|where s|wheres|locate|find|show me|show) (.+?)(?: on (?:the|a) map)? $|\b(.+?) on (?:the|a) map\b|\bmap of (.+)$/;
+const cleanTarget = (s: string) => s.replace(/\b(please|from here|from me|right now|now|on (the|a) map)\b/g, '').replace(/\s+/g, ' ').trim();
+
+/** A map question, or null. `t` is the normalised question (see n()). */
+export function mapIntent(t: string): Extract<Intent, { kind: 'map' }> | null {
+  if (MAP_ONLY.test(t)) return { kind: 'map' };
+  if (MAP_CIRCLE.test(t)) return { kind: 'map', show: 'circle' };
+  if (MAP_FOOD.test(t)) return { kind: 'map', show: 'food', ...(/\bwalk/.test(t) ? { travel: 'walk' as const } : {}) };
+  if (MAP_EVENTS.test(t)) return { kind: 'map', show: 'events' };
+  const walk = t.match(MAP_WALK); if (walk) { const target = cleanTarget(walk[1]!); if (target) return { kind: 'map', target, travel: 'walk' }; }
+  const bus = t.match(MAP_TRANSIT); if (bus) { const target = cleanTarget(bus[1]!); if (target) return { kind: 'map', target, travel: 'transit' }; }
+  const go = t.match(MAP_ROUTE); if (go) { const target = cleanTarget(go[1]!.replace(/^(to|from here to) /, '')); if (target) return { kind: 'map', target, travel: /\bwalk/.test(t) ? 'walk' : 'transit' }; }
+  const where = t.match(MAP_WHERE);
+  if (where) {
+    const target = cleanTarget(where[1] ?? where[2] ?? where[3] ?? '');
+    // "find people from India" or "show me events" are other answers; only place-like targets go to the map.
+    if (target && !/\b(people|students|someone|events?|listings?|posts?|feed|jobs?)\b/.test(target) && (/^ (where|locate)/.test(t) || / on (the|a) map /.test(t) || /\bmap of\b/.test(t))) return { kind: 'map', target };
+  }
+  return null;
+}
+
 /** The answer a question routes to, or null for universal search. */
 export function intentFor(raw: string): Intent | null {
   const q = raw.trim(), t = n(q);
   if (!q) return null;
   if (has(t, ['checklist', 'first week', 'arrival checklist', 'errands'])) return { kind: 'checklist' };
+  const m = mapIntent(t); if (m) return m;
 
   // Selling wins over buying ("I want to sell my desk, someone buy it").
   const sell = t.match(SELL);

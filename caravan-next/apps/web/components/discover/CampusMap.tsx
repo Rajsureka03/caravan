@@ -15,8 +15,10 @@ const km = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) =>
  * stretched). It refits to whatever the filters leave, with markers gliding on the Apple spring (transform only).
  * The list next to it holds the same places with full keyboard access, so the map itself is a pointer convenience.
  */
-export function CampusMap({ places, selected, hovered, onSelect, onShowCard }: {
+export function CampusMap({ places, selected, hovered, onSelect, onShowCard, note = true }: {
   places: Place[]; selected: string | null; hovered: string | null; onSelect: (id: string) => void; onShowCard: (id: string) => void;
+  /** The "Approximate positions" line; off when the host already says why this map is showing. */
+  note?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null), [size, setSize] = useState({ w: 0, h: 0 });
   useEffect(() => {
@@ -103,7 +105,7 @@ export function CampusMap({ places, selected, hovered, onSelect, onShowCard }: {
           })()}
         </AnimatePresence>
       </div>
-      {sel && (
+      {sel && note && (
         <div className="absolute inset-x-2 bottom-2 z-20 flex items-center gap-2 lg-overlay rounded-2xl py-1 pl-3 pr-1">
           <p className="min-w-0 flex-1 truncate text-sm"><b className="font-semibold text-ink">{sel.name}</b> <span className="text-ink-faint">· {PLACE_KIND_ONE[sel.kind]}</span></p>
           <button type="button" onClick={() => onShowCard(sel.id)} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-semibold text-brand hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
@@ -111,7 +113,7 @@ export function CampusMap({ places, selected, hovered, onSelect, onShowCard }: {
           </button>
         </div>
       )}
-      <p className="absolute left-3 top-2 z-10 rounded-full glass-chip px-2 py-0.5 text-[11px] text-ink-faint">Approximate positions · MARTA lines simplified · far places pinned to the edge</p>
+      {note && <p className="absolute left-3 top-2 z-10 rounded-full glass-chip px-2 py-0.5 text-[11px] text-ink-faint">Approximate positions · MARTA lines simplified · far places pinned to the edge</p>}
     </div>
   );
 }

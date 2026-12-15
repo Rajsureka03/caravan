@@ -14,7 +14,7 @@ import { FeedPage } from '@/components/features/FeedPage';
 import { MarketPage } from '@/components/features/MarketPage';
 import { PeoplePage } from '@/components/features/PeoplePage';
 import { PLACES, PLACE_KIND_LABEL, PLACE_TAG_LABEL, type PlaceKind, type PlaceTag } from '@/lib/samples/places';
-import { CampusMap } from '@/components/discover/CampusMap';
+import { mapStore } from '@/lib/maps/store';
 import { PlaceCard } from '@/components/discover/PlaceCard';
 import { ArrivalChecklist } from '@/components/discover/ArrivalChecklist';
 import { Chip } from '@/components/Chip';
@@ -124,8 +124,7 @@ export function Places({ uid, seed, first: shownFirst = 3, preset, controls = tr
   const [tags, setTags] = useState<PlaceTag[]>(() => preset ? (PLACES.some(p => (!preset.place || p.kind === preset.place) && preset.tags.every(t => p.tags.includes(t))) ? preset.tags : []) : (first.get('tags')?.split(',').filter(t => TAGS.includes(t as PlaceTag)) ?? []) as PlaceTag[]);
   const [q, setQ] = useState(first.get('q') ?? '');
   const [selected, setSelected] = useState<string | null>(first.get('place')), [hovered, setHovered] = useState<string | null>(null);
-  const [map, setMap] = useState(false);
-  const cards = useRef(new Map<string, HTMLLIElement>()), mapBox = useRef<HTMLDivElement>(null);
+  const cards = useRef(new Map<string, HTMLLIElement>());
   const words = norm(q).trim().split(' ').filter(w => w.length > 1);
   const visible = PLACES.filter(p => (kind === 'all' || p.kind === kind) && tags.every(t => p.tags.includes(t)) &&
     words.every(w => norm(`${p.name} ${p.area} ${p.blurb} ${p.transit} ${p.tags.map(t => PLACE_TAG_LABEL[t]).join(' ')}`).includes(' ' + w)));
@@ -134,7 +133,12 @@ export function Places({ uid, seed, first: shownFirst = 3, preset, controls = tr
   const shown = visible.filter((p, i) => i < more.limit || p.id === selected);
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   const showCard = (id: string) => { if (!more.all && visible.findIndex(p => p.id === id) >= shownFirst) more.toggle(); requestAnimationFrame(() => { const el = cards.current.get(id); el?.scrollIntoView({ block: 'center', behavior: reduce() as ScrollBehavior }); el?.focus({ preventScroll: true }); }); };
-  const showOnMap = (id: string) => { setSelected(id); setMap(true); requestAnimationFrame(() => mapBox.current?.scrollIntoView({ block: 'center', behavior: reduce() as ScrollBehavior })); };
+  // The places go on the always-visible map (Dec 15, 2026: the drawn map inside the answer is gone); "Show on map" focuses it.
+  const showOnMap = (id: string) => { setSelected(id); const p = PLACES.find(x => x.id === id); if (p) mapStore.focus({ lat: p.lat, lng: p.lon }, 16, id); };
+  const pinIds = visible.map(p => p.id).join('|');
+  useEffect(() => {
+    mapStore.setPins('places', visible.map(p => ({ id: p.id, kind: 'place', label: p.name, sub: `${PLACE_KIND_LABEL[p.kind]} · ${p.area}`, lat: p.lat, lng: p.lon, sample: p.sample })));
+  }, [pinIds]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (seed && selected) requestAnimationFrame(() => showCard(selected)); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
   const filtered = kind !== 'all' || tags.length > 0 || words.length > 0;
   return (
@@ -151,19 +155,8 @@ export function Places({ uid, seed, first: shownFirst = 3, preset, controls = tr
         <Count n={visible.length} noun="place" />
         <div className="flex gap-1">
           {controls && filtered && <button type="button" onClick={() => { setKind('all'); setTags([]); setQ(''); }} className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-brand hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear</button>}
-          <button type="button" onClick={() => setMap(m => !m)} aria-expanded={map} aria-controls={`map-${uid}`}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-brand hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
-            <MapIcon size={16} aria-hidden />{map ? 'Hide map' : 'Show map'}
-          </button>
         </div>
       </div>
-      <AnimatePresence initial={false}>
-        {map && (
-          <motion.div key="map" id={`map-${uid}`} ref={mapBox} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={apple} className="overflow-hidden">
-            <div className="h-72"><CampusMap places={visible} selected={selected} hovered={hovered} onSelect={setSelected} onShowCard={showCard} /></div>
-          </motion.div>
-        )}
-      </AnimatePresence>
       {visible.length ? (
         <ul className="grid gap-3" aria-label="Places">
           {shown.map(p => <PlaceCard key={p.id} ref={el => { if (el) cards.current.set(p.id, el); else cards.current.delete(p.id); }} place={p} selected={selected === p.id} onHover={setHovered} onShowOnMap={showOnMap} />)}
