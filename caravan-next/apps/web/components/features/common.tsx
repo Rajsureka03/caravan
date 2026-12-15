@@ -1,0 +1,92 @@
+'use client';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Search } from 'lucide-react';
+import { GlassSheet } from '@/components/glass/GlassSheet';
+import { useShell } from '@/components/shell/Shell';
+import { useToast } from '@/components/shell/Toast';
+import { rpc, sayError } from '@/lib/sb';
+
+/** Page title + one line of context + optional actions, the same on every feature page. */
+export function PageHeader({ title, intro, children }: { title: string; intro: string; children?: ReactNode }) {
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-3 pb-1 pt-3">
+      <div className="min-w-0">
+        <h1 className="text-[28px] font-semibold leading-tight tracking-display text-ink">{title}</h1>
+        <p className="mt-1 max-w-[42rem] text-[15px] text-ink-soft">{intro}</p>
+      </div>
+      {children && <div className="flex shrink-0 flex-wrap gap-2">{children}</div>}
+    </header>
+  );
+}
+
+export function SearchField({ value, onChange, label, placeholder }: { value: string; onChange: (v: string) => void; label: string; placeholder: string }) {
+  return (
+    <label className="relative block min-w-0 flex-1">
+      <span className="sr-only">{label}</span>
+      <Search size={18} aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-faint" />
+      <input type="search" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} maxLength={80}
+        className="field h-11 w-full rounded-full pl-11 pr-4 text-base" />
+    </label>
+  );
+}
+
+/** Debounced copy of a value (search boxes). */
+export function useDebounced<T>(v: T, ms = 300) {
+  const [d, setD] = useState(v);
+  useEffect(() => { const t = window.setTimeout(() => setD(v), ms); return () => clearTimeout(t); }, [v, ms]);
+  return d;
+}
+
+export function SignInCard({ text }: { text: string }) {
+  const shell = useShell();
+  return (
+    <div className="glass-card grid justify-items-start gap-3 rounded-xl2 px-4 py-4">
+      <p className="text-[15px] text-ink-soft">{text}</p>
+      <button type="button" onClick={shell.openSignIn} className="btn-secondary h-11 px-5 font-medium">Sign in</button>
+    </div>
+  );
+}
+
+export function Empty({ children, action }: { children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="glass-card grid justify-items-center gap-3 rounded-xl2 px-4 py-8 text-center">
+      <p className="text-[15px] text-ink-soft">{children}</p>
+      {action}
+    </div>
+  );
+}
+
+export const LinkBtn = ({ onClick, children, pressed }: { onClick: () => void; children: ReactNode; pressed?: boolean }) => (
+  <button type="button" onClick={onClick} aria-pressed={pressed}
+    className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-brand hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">{children}</button>
+);
+
+/**
+ * A direct message through the main app's send_message (the database allows it to connections, to sellers of live
+ * listings and to people who already wrote to you; it refuses blocked pairs). The draft is the member's to edit.
+ */
+export function MessageSheet({ to, open, onClose, draft = '' }: { to: { id: string; name: string } | null; open: boolean; onClose: () => void; draft?: string }) {
+  const [body, setBody] = useState(draft), [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  const toast = useToast();
+  useEffect(() => { if (open) { setBody(draft); setErr(''); } }, [open, draft]);
+  const send = async () => {
+    if (!to || !body.trim()) return;
+    setBusy(true); setErr('');
+    try { await rpc('send_message', { p_to: to.id, p_body: body.trim() }); onClose(); toast(`Sent to ${to.name}. Replies arrive in Caravan’s Messages.`); }
+    catch (e) { setErr(sayError(e, 'Couldn’t send that. Try again.')); }
+    finally { setBusy(false); }
+  };
+  return (
+    <GlassSheet open={open} onClose={onClose} title={to ? `Message ${to.name}` : 'Message'} variant="dialog" initialFocus="#msg-body"
+      description="Your conversation continues in Caravan’s Messages."
+      footer={<div className="flex items-center justify-end gap-2">
+        <button type="button" onClick={onClose} className="btn-secondary h-11 px-4">Cancel</button>
+        <button type="button" onClick={send} disabled={busy || !body.trim()} className="btn-primary h-11 px-5">{busy ? 'Sending…' : 'Send'}</button>
+      </div>}>
+      <label htmlFor="msg-body" className="text-sm font-medium text-ink">Message</label>
+      <textarea id="msg-body" value={body} onChange={e => setBody(e.target.value)} maxLength={2000} rows={4}
+        className="field mt-1.5 w-full rounded-2xl px-4 py-3 text-base" />
+      {err && <p role="alert" className="mt-2 text-sm text-warm">{err}</p>}
+    </GlassSheet>
+  );
+}

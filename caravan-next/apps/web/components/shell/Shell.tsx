@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { AskDrawer } from './AskDrawer';
+import { AskPanel } from './AskPanel';
 import { SearchSheet } from './SearchSheet';
 import { SavedSheet } from './SavedSheet';
 import { SignInSheet } from './SignInSheet';
@@ -15,7 +15,7 @@ export function useShell() {
   return c;
 }
 
-/** One floating layer at a time: the Ask drawer, global search, Saved or Sign in. Opening one closes the others. */
+/** One floating layer at a time: the Ask AI panel, global search, Saved or Sign in. Opening one closes the others. */
 export function ShellProvider({ children }: { children: ReactNode }) {
   const [panel, setPanel] = useState<Panel>(null);
   const close = useCallback(() => setPanel(null), []);
@@ -29,7 +29,7 @@ export function ShellProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={api}>
       {children}
-      <AskDrawer open={panel?.kind === 'ask'} initial={panel?.kind === 'ask' ? panel.q : undefined} onClose={close} />
+      <AskPanel open={panel?.kind === 'ask'} onOpen={() => setPanel({ kind: 'ask' })} onClose={close} />
       <SearchSheet open={panel?.kind === 'search'} initial={panel?.kind === 'search' ? panel.q : undefined} onClose={close} />
       <SavedSheet open={panel?.kind === 'saved'} onClose={close} />
       <SignInSheet open={panel?.kind === 'signin'} onClose={close} />

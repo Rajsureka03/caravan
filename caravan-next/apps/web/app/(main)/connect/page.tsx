@@ -1,6 +1,8 @@
 'use client';
 import { Suspense } from 'react';
-import { GoTo } from '@/components/sections/GoTo';
+import { PeoplePage } from '@/components/features/PeoplePage';
 
-/** Old address: lands on its section of the one Ask Caravan page (/chat#people), keeping its filters. */
-export default function Page() { return <Suspense fallback={null}><GoTo section="people" /></Suspense>; }
+/** Old address of People (the reference app's /connect): the same page. */
+export default function Page() {
+  return <Suspense fallback={null}><PeoplePage /></Suspense>;
+}

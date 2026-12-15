@@ -1,6 +1,8 @@
 'use client';
 import { Suspense } from 'react';
-import { GoTo } from '@/components/sections/GoTo';
+import { MarketPage } from '@/components/features/MarketPage';
 
-/** Old address: lands on its section of the one Ask Caravan page (/chat#market), keeping its filters. */
-export default function Page() { return <Suspense fallback={null}><GoTo section="market" prefix="m_" /></Suspense>; }
+/** Market (Dec 14, 2026 feature migration): its own page again, on Caravan's live data. */
+export default function Page() {
+  return <Suspense fallback={null}><MarketPage /></Suspense>;
+}

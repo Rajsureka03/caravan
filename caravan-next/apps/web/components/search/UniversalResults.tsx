@@ -86,7 +86,7 @@ function PersonCard({ m }: { m: PersonHit }) {
       <div className="mt-auto pt-1">
         {m.connection === 'pending'
           ? <span className="inline-flex min-h-11 items-center text-[14px] text-ink-faint">Request sent</span>
-          : <a href={`${MAIN_APP}/#connect`} target="_blank" rel="noopener" className="btn-tonal">{CONNECT_LABEL[m.connection]}</a>}
+          : <a href={`/people/?q=${encodeURIComponent(m.name.split(' ')[0] ?? '')}`} className="btn-tonal">{CONNECT_LABEL[m.connection].replace(' in Caravan', '')}</a>}
       </div>
     </article>
   );
@@ -142,7 +142,8 @@ function Field({ k, v }: { k: string; v: string }) {
   );
 }
 
-export function EventHitCard({ e }: { e: EventHit }) {
+/** `actions`: the Events page adds I'm going / Save / Share under the details. */
+export function EventHitCard({ e, actions }: { e: EventHit; actions?: React.ReactNode }) {
   const when = e.end === NS ? `${fmtDay(e.start)} · end time not specified` : `${fmtDay(e.start)} – ${sameDay(e.start, e.end) ? fmtTime(e.end) : fmtDay(e.end)}`;
   const web = e.id.startsWith('web:');
   return (
@@ -164,6 +165,7 @@ export function EventHitCard({ e }: { e: EventHit }) {
         <span>{web ? `Found on the web, checked ${fmtDate(e.checkedAt)}` : `Source: ${e.sources.map(s => s.name).join(', ')}`}</span>
         {e.url && <a href={e.url} target="_blank" rel="noopener noreferrer" className={`${LINK} text-[14px]`}>Event page<ExternalLink size={14} aria-hidden /></a>}
       </p>
+      {actions}
     </article>
   );
 }

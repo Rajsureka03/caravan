@@ -36,6 +36,22 @@ const speechCtor = (): (new () => Rec) | null => {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 };
 
+/* ---- One conversation for the whole app (Dec 14, 2026 migration): the Ask page and the right-side Ask panel on every
+   other page show the same turns, so a question asked on Events is still there on /chat. Kept in memory for this visit. ---- */
+function store<T>(init: T) {
+  let v = init; const subs = new Set<() => void>();
+  return {
+    get: () => v,
+    set: (f: T | ((p: T) => T)) => { v = typeof f === 'function' ? (f as (p: T) => T)(v) : f; subs.forEach(s => s()); },
+    sub: (l: () => void) => { subs.add(l); return () => { subs.delete(l); }; },
+  };
+}
+const TURNS = store<Turn[]>([]), ORB = store<OrbState>('idle');
+const MEM = { n: 0, last: null as SearchResponse | null, asked: [] as string[], handled: '' };
+/** Starts a fresh conversation (tests; nothing in the app calls it). */
+export function resetAsk() { TURNS.set([]); ORB.set('idle'); MEM.n = 0; MEM.last = null; MEM.asked = []; MEM.handled = ''; }
+const useStore = <T,>(s: ReturnType<typeof store<T>>) => useSyncExternalStore(s.sub, s.get, s.get);
+
 /**
  * Ask Caravan (Dec 14, 2026 brief): the only page. A calm conversation whose answers arrive as generative cards from local
  * agents (visa navigator, housing guide, peer guides) or as search results from the Caravan API. Every other screen
@@ -43,32 +59,36 @@ const speechCtor = (): (new () => Rec) | null => {
  * The landing view is the search bar alone, centred on the grid; results unfold above it after the first question.
  * Nothing typed is sent anywhere; text that looks like an ID or card number is stopped.
  */
-export function AskSection() {
+export function AskSection({ variant = 'page' }: { variant?: 'page' | 'panel' }) {
+  const panel = variant === 'panel';
   const reduce = useReducedMotion() ?? false, sp = useSearchParams();
-  const [turns, setTurns] = useState<Turn[]>([]);
-  const [orb, setOrb] = useState<OrbState>('idle');
+  const turns = useStore(TURNS), setTurns = TURNS.set;
+  const orb = useStore(ORB), setOrb = ORB.set;
   const [draft, setDraft] = useState(''), [warn, setWarn] = useState<string | null>(null);
   const sm = useSm();
   const [voice, setVoice] = useState(false);
-  const n = useRef(0), timers = useRef<number[]>([]), rec = useRef<Rec | null>(null), box = useRef<HTMLTextAreaElement>(null);
-  /** The last search's criteria (sent back so follow-ups keep their filters) and the last few questions. */
-  const last = useRef<SearchResponse | null>(null), asked = useRef<string[]>([]);
+  const timers = useRef<number[]>([]), rec = useRef<Rec | null>(null), box = useRef<HTMLTextAreaElement>(null);
+  /** Turn ids, the last search's criteria (sent back so follow-ups keep their filters) and the last few questions: shared. */
+  const n = { get current() { return MEM.n; }, set current(v: number) { MEM.n = v; } };
+  const last = { get current() { return MEM.last; }, set current(v: SearchResponse | null) { MEM.last = v; } };
+  const asked = { get current() { return MEM.asked; }, set current(v: string[]) { MEM.asked = v; } };
   const shell = useShell();
 
+  const idp = panel ? 'p-' : '';
   const lastAi = [...turns].reverse().find((t): t is Extract<Turn, { kind: 'ai' }> => t.kind === 'ai');
 
-  useEffect(() => { setVoice(!!speechCtor()); return () => { timers.current.forEach(clearTimeout); rec.current?.stop(); }; }, []);
+  useEffect(() => { setVoice(!!speechCtor()); return () => { rec.current?.stop(); }; }, []);
   // A new question scrolls to the top of the view so its answer reads downward and never lands under the prompt bar.
   const lastUser = [...turns].reverse().find(t => t.kind !== 'ai')?.id;
   useEffect(() => {
     if (lastUser == null) return;
-    document.getElementById(`turn-${lastUser}`)?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+    document.getElementById(`${idp}turn-${lastUser}`)?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
   }, [lastUser, reduce]);
   // When the answer card lands, bring the question back to the top so the card reads from its start.
   const cardIn = lastAi ? lastAi.shown >= lastAi.reply.intro.split(' ').length : false;
   useEffect(() => {
     if (!cardIn || lastUser == null) return;
-    const t = window.setTimeout(() => document.getElementById(`turn-${lastUser}`)?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }), 60);
+    const t = window.setTimeout(() => document.getElementById(`${idp}turn-${lastUser}`)?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }), 60);
     return () => clearTimeout(t);
   }, [cardIn, lastAi?.id, lastUser, reduce]);
 
@@ -120,16 +140,16 @@ export function AskSection() {
   }, [reduce]);
 
   // Old addresses (/events, /market?item=…, saved items, search results) arrive as /chat/?…#section: answer with that screen.
-  const handled = useRef('');
   useEffect(() => {
+    if (panel) return;   // only the Ask page answers old #section links
     const open = () => {
       const mod = HASH_MODULE[decodeURIComponent(location.hash.slice(1))]; if (!mod) return;
-      const key = location.search + location.hash; if (handled.current === key) return; handled.current = key;
+      const key = location.search + location.hash; if (MEM.handled === key) return; MEM.handled = key;
       setTurns(t => [...t, { id: ++n.current, kind: 'user', text: moduleByKind(mod).label }]);
       openModule(mod, true);
     };
     open(); window.addEventListener('hashchange', open); return () => window.removeEventListener('hashchange', open);
-  }, [sp, openModule]);
+  }, [sp, openModule, panel]);
 
   const listen = () => {
     if (orb === 'listening') { rec.current?.stop(); return; }
@@ -145,23 +165,24 @@ export function AskSection() {
   const glide = reduce ? undefined : 'position' as const;
 
   return (
-    <div className="grid gap-4 pt-2">
-      <h1 className="sr-only">Ask Caravan</h1>
+    <div className={panel ? 'flex h-full min-h-0 flex-col' : 'grid gap-4 pt-2'}>
+      {!panel && <h1 className="sr-only">Ask Caravan</h1>}
 
 
-      <div className="mx-auto grid w-full max-w-3xl">
+      <div className={panel ? 'flex min-h-0 flex-1 flex-col' : 'mx-auto grid w-full max-w-3xl'}>
       <LayoutGroup>
-        <div className={`flex min-w-0 flex-col ${fresh ? 'min-h-[calc(100dvh-11rem)] justify-center' : 'min-h-[calc(100dvh-17rem)]'}`}>
+        <div className={panel ? 'flex min-h-0 flex-1 flex-col' : `flex min-w-0 flex-col ${fresh ? 'min-h-[calc(100dvh-11rem)] justify-center' : 'min-h-[calc(100dvh-17rem)]'}`}>
+          {panel && fresh && <p className="flex-1 px-1 pt-2 text-[15px] text-ink-soft">Ask about people, events, places, the marketplace or life in the U.S. The same conversation continues on the Ask page.</p>}
           {/* ---- Dynamic results ----
               Every question appends turns here. A question about a screen (events, places, people & groups, marketplace,
               feed, checklist: see moduleFor in ChatModules) answers with that screen's actionable cards via <ModuleBlock>;
               everything else is universal search (<UniversalResults>, POST /api/search): people, events, immigration
               (official sources only) and general answers. */}
           {!fresh && (
-          <section aria-label="Conversation" className="grid flex-1 content-start gap-5">
+          <section aria-label="Conversation" className={`grid flex-1 content-start gap-5 ${panel ? 'min-h-0 overflow-y-auto overscroll-contain px-1 pb-2' : ''}`}>
             <ol className="grid gap-5" aria-live="polite">
               {turns.map(t => (
-                <motion.li key={t.id} id={`turn-${t.id}`} layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={apple} className="grid scroll-mt-4 gap-3">
+                <motion.li key={t.id} id={`${idp}turn-${t.id}`} layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={apple} className="grid scroll-mt-4 gap-3">
                   {t.kind === 'user' && <p className="ml-auto max-w-[85%] rounded-3xl rounded-br-lg glass-pill px-4 py-2.5 text-[15px] !text-zinc-100 [background-color:var(--gp-fill-on)] [border-color:var(--gp-edge-on)] [overflow-wrap:anywhere]">{t.text}</p>}
                   {t.kind === 'ai' && <AiTurn t={t} busy={busy && t.id === lastAi?.id} />}
                   {t.kind === 'mod' && (
@@ -170,10 +191,10 @@ export function AskSection() {
                         <ThinkingOrb state="idle" size={28} />
                         <p className="pt-0.5 text-[16px] leading-relaxed text-ink">{moduleByKind(t.mod).intro}</p>
                       </div>
-                      <ModuleBlock kind={t.mod} uid={`t${t.id}`} seed={t.seed} />
+                      <ModuleBlock kind={t.mod} uid={`${idp}t${t.id}`} seed={t.seed && !panel} />
                     </div>
                   )}
-                  {t.kind === 'search' && <UniversalResults r={t.res} uid={`t${t.id}`} onClear={clearFilters} onSignIn={shell.openSignIn} />}
+                  {t.kind === 'search' && <UniversalResults r={t.res} uid={`${idp}t${t.id}`} onClear={clearFilters} onSignIn={shell.openSignIn} />}
                   {t.kind === 'note' && <p className="text-[15px] text-ink-soft">{t.text}</p>}
                 </motion.li>
               ))}
@@ -182,7 +203,7 @@ export function AskSection() {
           )}
           {/* The search bar: centred alone on the landing view; after the first question it docks at the bottom as clear glass. */}
           <motion.form layout={glide} transition={apple} onSubmit={e => { e.preventDefault(); ask(draft); }}
-            className={`cv-band grid min-w-0 gap-2 ${fresh ? 'mx-auto w-full max-w-2xl' : 'sticky bottom-0 z-20 -mx-4 mt-6 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3'}`}>
+            className={panel ? 'grid shrink-0 gap-2 pt-2' : `cv-band grid min-w-0 gap-2 ${fresh ? 'mx-auto w-full max-w-2xl' : 'sticky bottom-0 z-20 -mx-4 mt-6 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3'}`}>
             <AnimatePresence initial={false}>
               {warn && (
                 <motion.p key="warn" role="alert" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={apple}
@@ -193,9 +214,9 @@ export function AskSection() {
               )}
             </AnimatePresence>
             <div className="glass-input flex min-w-0 items-end gap-1.5 rounded-[28px] p-1.5">
-              <label htmlFor="cv-q" className="sr-only">Ask Caravan</label>
-              <textarea id="cv-q" ref={box} value={draft} rows={1} maxLength={400}
-                placeholder={sm ? 'Find people, events, communities, or get answers...' : 'Find people, events, or answers...'}
+              <label htmlFor={`${idp}cv-q`} className="sr-only">Ask Caravan</label>
+              <textarea id={`${idp}cv-q`} ref={box} value={draft} rows={1} maxLength={400}
+                placeholder={sm && !panel ? 'Find people, events, communities, or get answers...' : 'Find people, events, or answers...'}
                 onChange={e => { setDraft(e.target.value); if (warn) setWarn(null); }}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(draft); } }}
                 className="max-h-36 min-h-11 flex-1 resize-none rounded-3xl bg-transparent px-4 py-2.5 text-base text-ink placeholder:text-zinc-500 focus:outline-none [field-sizing:content]" />

@@ -3,9 +3,10 @@ import { AmbientMesh } from '@/components/glass/AmbientMesh';
 import { ToastProvider } from '@/components/shell/Toast';
 import { ShellProvider } from '@/components/shell/Shell';
 import { HeaderActions } from '@/components/shell/HeaderActions';
+import { AppNav } from '@/components/shell/AppNav';
 import { Frame } from './Frame';
 
-/** Minimal white canvas: one page (/chat) with a glass jump bar; the floating dock is retired (Dec 14, 2026). */
+/** Brand + account actions, then one row of section links (Dec 14, 2026 migration). Ask AI floats on every other page. */
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   return (
     <ToastProvider>
@@ -16,6 +17,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             <Link href="/chat" className="inline-flex min-h-11 items-center rounded-full text-lg font-semibold tracking-display text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Caravan</Link>
             <HeaderActions />
           </header>
+          <AppNav />
           <main className="flex-1 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))]">{children}</main>
         </Frame>
       </ShellProvider>

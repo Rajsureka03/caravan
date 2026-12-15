@@ -62,6 +62,7 @@ describe('chat page', () => {
       removeItem: (k: string) => void mem.delete(k), clear: () => mem.clear(), key: () => null, length: 0 } });
   });
   afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+  beforeEach(async () => { (await import('../components/sections/AskSection')).resetAsk(); });
 
   const load = async () => {
     const { AskSection: ChatPage } = await import('../components/sections/AskSection');
@@ -140,7 +141,9 @@ describe('chat page', () => {
     expect(c.textContent).toContain('Caravan member');
     expect(c.textContent).toContain('Public profile · not a Caravan member');
     expect(c.textContent).toContain('From India (on their profile)');
-    expect(within(c).getAllByRole('link', { name: /Connect in Caravan/ }).length).toBe(1);   // only the member can be connected with
+    const connect = within(c).getAllByRole('link', { name: /^Connect$/ });
+    expect(connect.length).toBe(1);   // only the member can be connected with
+    expect(connect[0]!.getAttribute('href')).toBe('/people/?q=Sam');   // opens People in this app
   });
 
   it('sends the last criteria with a follow-up and shows the kept filters; Clear filters starts fresh', async () => {
@@ -166,10 +169,10 @@ describe('chat page', () => {
     expect(convo().textContent).toContain('Search isn’t reachable right now');
   });
 
-  it('answers Marketplace with a plain empty state', async () => {
+  it('answers Marketplace with the real Marketplace, linked to its page', async () => {
     await load();
     await send('Marketplace');
-    expect(convo().textContent).toContain('No listings yet.');
+    expect(within(convo()).getByRole('link', { name: 'Open the Marketplace' }).getAttribute('href')).toBe('/market/');
     await send('cheap desk under $50');
     expect(searches().length).toBe(0);
   });
@@ -187,12 +190,13 @@ describe('chat page', () => {
     reply = () => base({ categories: ['people'], general: undefined, people: { signedIn: false, exact: [], related: [], publicProfiles: [] } });
     window.history.replaceState(null, '', '/chat/#market');
     await load(); await flush();
-    expect(convo().textContent).toContain('No listings yet.');
+    expect(convo().textContent).toContain('Open the Marketplace');
     cleanup();
     window.history.replaceState(null, '', '/chat/#circles');
     await load(); await flush();
     expect(convo().textContent).toContain('People & groups');
-    expect(convo().textContent).toContain('Sign in to search Caravan members.');
+    expect(convo().textContent).toContain('Sign in to see Caravan members and connect with them.');
+    expect(convo().textContent).not.toMatch(/Priya|Ananya|Small groups/);
     window.history.replaceState(null, '', '/');
   });
 });

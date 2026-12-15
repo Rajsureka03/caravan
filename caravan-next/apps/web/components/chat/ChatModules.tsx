@@ -6,9 +6,13 @@ import {
   CalendarDays, CheckSquare, Compass, Map as MapIcon, Newspaper, Search, ShoppingBag, Users, type LucideIcon,
 } from 'lucide-react';
 import { useAsync } from '@/lib/hooks';
-import { listEvents, universalSearch } from '@/lib/search';
-import { EventHitCard, People as PeopleList } from '@/components/search/UniversalResults';
-import { useShell } from '@/components/shell/Shell';
+import Link from 'next/link';
+import { listEvents } from '@/lib/search';
+import { EventHitCard } from '@/components/search/UniversalResults';
+import { EventActions, useRegistrations } from '@/components/features/EventsPage';
+import { FeedPage } from '@/components/features/FeedPage';
+import { MarketPage } from '@/components/features/MarketPage';
+import { PeoplePage } from '@/components/features/PeoplePage';
 import { PLACES, PLACE_KIND_LABEL, PLACE_TAG_LABEL, type PlaceKind, type PlaceTag } from '@/lib/samples/places';
 import { CampusMap } from '@/components/discover/CampusMap';
 import { PlaceCard } from '@/components/discover/PlaceCard';
@@ -62,14 +66,14 @@ export function moduleFor(q: string): ModuleKind | null {
 /** First few, then all of them in place: the answer stays short until asked. */
 function useMore(n: number, first = 3) {
   const [all, setAll] = useState(false);
-  return { limit: all ? Infinity : first, all, toggle: () => setAll(a => !a), extra: Math.max(0, n - first) };
+  return { limit: all ? Infinity : first, all, first, toggle: () => setAll(a => !a), extra: Math.max(0, n - first) };
 }
 function MoreButton({ more, noun }: { more: ReturnType<typeof useMore>; noun: string }) {
   if (!more.extra) return null;
   return (
     <motion.button type="button" whileTap={tap} onClick={more.toggle} aria-expanded={more.all}
       className="btn-secondary h-11 w-full justify-center font-medium">
-      {more.all ? 'Show fewer' : `Show all ${more.extra + 3} ${noun}`}
+      {more.all ? 'Show fewer' : `Show all ${more.extra + more.first} ${noun}`}
     </motion.button>
   );
 }
@@ -111,7 +115,8 @@ export function ModuleBlock({ kind, uid, seed }: { kind: ModuleKind; uid: string
 const KINDS = Object.keys(PLACE_KIND_LABEL) as PlaceKind[];
 const TAGS: PlaceTag[] = ['budget', 'near_transit', 'late', 'quiet', 'vegetarian', 'halal', 'groceries', 'shared_housing'];
 
-function Places({ uid, seed }: { uid: string; seed: boolean }) {
+/** `first`: how many places show before "Show all" (the Discover page shows them all). */
+export function Places({ uid, seed, first: shownFirst = 3 }: { uid: string; seed: boolean; first?: number }) {
   const sp = useSearchParams() ?? new URLSearchParams();
   const first = seed ? sp : new URLSearchParams();
   const [kind, setKind] = useState<PlaceKind | 'all'>(KINDS.includes(first.get('kind') as PlaceKind) ? first.get('kind') as PlaceKind : 'all');
@@ -123,11 +128,11 @@ function Places({ uid, seed }: { uid: string; seed: boolean }) {
   const words = norm(q).trim().split(' ').filter(w => w.length > 1);
   const visible = PLACES.filter(p => (kind === 'all' || p.kind === kind) && tags.every(t => p.tags.includes(t)) &&
     words.every(w => norm(`${p.name} ${p.area} ${p.blurb} ${p.transit} ${p.tags.map(t => PLACE_TAG_LABEL[t]).join(' ')}`).includes(' ' + w)));
-  const more = useMore(visible.length);
+  const more = useMore(visible.length, shownFirst);
   // A linked place (from search or Saved) is always shown, even past the first three.
   const shown = visible.filter((p, i) => i < more.limit || p.id === selected);
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-  const showCard = (id: string) => { if (!more.all && visible.findIndex(p => p.id === id) >= 3) more.toggle(); requestAnimationFrame(() => { const el = cards.current.get(id); el?.scrollIntoView({ block: 'center', behavior: reduce() as ScrollBehavior }); el?.focus({ preventScroll: true }); }); };
+  const showCard = (id: string) => { if (!more.all && visible.findIndex(p => p.id === id) >= shownFirst) more.toggle(); requestAnimationFrame(() => { const el = cards.current.get(id); el?.scrollIntoView({ block: 'center', behavior: reduce() as ScrollBehavior }); el?.focus({ preventScroll: true }); }); };
   const showOnMap = (id: string) => { setSelected(id); setMap(true); requestAnimationFrame(() => mapBox.current?.scrollIntoView({ block: 'center', behavior: reduce() as ScrollBehavior })); };
   useEffect(() => { if (seed && selected) requestAnimationFrame(() => showCard(selected)); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
   const filtered = kind !== 'all' || tags.length > 0 || words.length > 0;
@@ -174,7 +179,7 @@ function Events({ seed }: { seed: boolean }) {
   const [typed, setTyped] = useState(first);
   useEffect(() => { const t = window.setTimeout(() => setQ(typed.trim()), 300); return () => clearTimeout(t); }, [typed]);
   const res = useAsync(() => listEvents(q, free), [q, free]);
-  const items = res.data?.exact ?? [], more = useMore(items.length);
+  const items = res.data?.exact ?? [], more = useMore(items.length), reg = useRegistrations();
   return (
     <div className="grid min-w-0 gap-3">
       <SearchBox value={typed} onChange={setTyped} label="Search events" placeholder="Search events, like “career fair” or “Diwali”" />
@@ -182,7 +187,7 @@ function Events({ seed }: { seed: boolean }) {
       {res.loading && !res.data ? <Skeleton /> : res.error ? <ErrorBox error={res.error} retry={res.reload} /> : (
         <>
           {res.data?.filters.length ? <p className="text-[13px] text-ink-faint">{res.data.filters.join(' · ')}</p> : null}
-          <ul className="grid gap-3" aria-label="Events">{items.slice(0, more.limit).map(e => <li key={e.id}><EventHitCard e={e} /></li>)}</ul>
+          <ul className="grid gap-3" aria-label="Events">{items.slice(0, more.limit).map(e => <li key={e.id}><EventHitCard e={e} actions={<EventActions e={e} reg={reg} />} /></li>)}</ul>
           {!items.length && <p className="py-4 text-center text-[15px] text-ink-soft">No upcoming events match.</p>}
           <MoreButton more={more} noun="events" />
         </>
@@ -191,21 +196,10 @@ function Events({ seed }: { seed: boolean }) {
   );
 }
 
-/** Feed: there's no member posts source in this app yet, so it says so plainly. */
-function Feed() {
-  return <p className="glass-card rounded-xl2 px-4 py-6 text-center text-[15px] text-ink-soft">No posts yet.</p>;
-}
-
-/** Marketplace: there is no listings source yet (the sample listings were removed Dec 14, 2026), so it says so plainly. */
-function Market() {
-  return <p className="glass-card rounded-xl2 px-4 py-6 text-center text-[15px] text-ink-soft">No listings yet.</p>;
-}
-
-/** People: Caravan members from the live directory (only people who chose to be shown; sign-in needed). */
-function People() {
-  const shell = useShell();
-  const res = useAsync(() => universalSearch('students', null, []), []);
-  if (res.loading && !res.data) return <Skeleton />;
-  if (res.error || !res.data?.people) return <ErrorBox error={res.error ?? new Error('not loaded')} retry={res.reload} />;
-  return <div className="grid min-w-0 gap-3"><PeopleList p={res.data.people} id="people-module" onSignIn={shell.openSignIn} /></div>;
-}
+/** Feed, Marketplace and People answers are the real pages in a short form, with the way to the full page. */
+const Open = ({ href, children }: { href: string; children: ReactNode }) => (
+  <Link href={href} className="btn-secondary h-11 w-full justify-center font-medium">{children}</Link>
+);
+function Feed() { return <div className="grid min-w-0 gap-3"><FeedPage compact /><Open href="/feed/">Open the Feed</Open></div>; }
+function Market() { return <div className="grid min-w-0 gap-3"><MarketPage compact /><Open href="/market/">Open the Marketplace</Open></div>; }
+function People() { return <div className="grid min-w-0 gap-3"><PeoplePage compact /><Open href="/people/">Open People</Open></div>; }
