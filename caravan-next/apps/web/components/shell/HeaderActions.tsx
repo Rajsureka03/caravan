@@ -2,7 +2,8 @@
 import Link from 'next/link';
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bookmark, ShieldCheck, UserRound } from 'lucide-react';
+import { Bookmark, History, ShieldCheck, UserRound } from 'lucide-react';
+import { archive } from '@/lib/archive';
 import { useSaved } from '@/lib/saved';
 import { firstName, getUserMeta, useSession } from '@/lib/auth';
 import { useShell } from './Shell';
@@ -13,8 +14,13 @@ export function HeaderActions() {
   const shell = useShell(), { items } = useSaved(), session = useSession();
   // The header shows the name saved in Settings › Profile (auth user_metadata); read it once per session (Dec 15, 2026).
   useEffect(() => { if (session && session.meta === undefined) void getUserMeta().catch(() => {}); }, [session?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // History follows the member: bring in their account's conversations once per sign-in (merged with this device's).
+  useEffect(() => { if (session) void archive.pull(); }, [session?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="flex items-center gap-1">
+      <button type="button" className="btn-icon" aria-haspopup="dialog" aria-label="History" title="History" onClick={() => shell.openHistory()}>
+        <History size={20} aria-hidden />
+      </button>
       <button type="button" className="btn-icon" aria-haspopup="dialog" onClick={() => shell.openSaved()}
         aria-label={items.length ? `Saved, ${items.length} item${items.length === 1 ? '' : 's'}` : 'Saved'}>
         <Bookmark size={20} aria-hidden />

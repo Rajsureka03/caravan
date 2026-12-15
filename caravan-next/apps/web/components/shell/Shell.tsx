@@ -5,10 +5,11 @@ import { getSession } from '@/lib/auth';
 import { AskPanel } from './AskPanel';
 import { SearchSheet } from './SearchSheet';
 import { SavedSheet } from './SavedSheet';
+import { HistorySheet } from './HistorySheet';
 import { SignInSheet } from './SignInSheet';
 
-type Panel = null | { kind: 'ask' | 'search'; q?: string } | { kind: 'saved' } | { kind: 'signin' };
-interface ShellApi { panel: Panel; openAsk: (q?: string) => void; openSearch: (q?: string) => void; openSaved: () => void; openSignIn: () => void; close: () => void }
+type Panel = null | { kind: 'ask' | 'search'; q?: string } | { kind: 'saved' } | { kind: 'history' } | { kind: 'signin' };
+interface ShellApi { panel: Panel; openAsk: (q?: string) => void; openSearch: (q?: string) => void; openSaved: () => void; openHistory: () => void; openSignIn: () => void; close: () => void }
 const Ctx = createContext<ShellApi | null>(null);
 
 export function useShell() {
@@ -27,6 +28,7 @@ export function ShellProvider({ children }: { children: ReactNode }) {
     openAsk: q => setPanel({ kind: 'ask', q }),
     openSearch: q => setPanel({ kind: 'search', q }),
     openSaved: () => setPanel({ kind: 'saved' }),
+    openHistory: () => setPanel({ kind: 'history' }),
     openSignIn: () => {
       if (getSession()) { setPanel({ kind: 'signin' }); return; }
       setPanel(null);
@@ -40,6 +42,7 @@ export function ShellProvider({ children }: { children: ReactNode }) {
       <AskPanel open={panel?.kind === 'ask'} onOpen={() => setPanel({ kind: 'ask' })} onClose={close} />
       <SearchSheet open={panel?.kind === 'search'} initial={panel?.kind === 'search' ? panel.q : undefined} onClose={close} />
       <SavedSheet open={panel?.kind === 'saved'} onClose={close} />
+      <HistorySheet open={panel?.kind === 'history'} onClose={close} />
       <SignInSheet open={panel?.kind === 'signin'} onClose={close} />
     </Ctx.Provider>
   );

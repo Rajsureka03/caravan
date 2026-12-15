@@ -15,6 +15,8 @@ export type { ImmigrationAnswer, GeneralAnswer } from '@caravan/search/src/ai';
 export type { Source } from '@caravan/search/src/allowlist';
 
 const BASE = (process.env.NEXT_PUBLIC_SEARCH_URL || '').replace(/\/$/, '');
+/** The search service's address ('' when this build has none). */
+export const SEARCH_BASE = BASE;
 
 export class SearchError extends Error { constructor(public status: number, public code: string) { super(code); } }
 

@@ -15,6 +15,7 @@ import { useMap } from '@/lib/maps/store';
 import { IntentBlock, intentLine } from '@/components/chat/IntentFlows';
 import { archive, type ArchivedChat } from '@/lib/archive';
 import { useWorkspace, whenLeavingAsk, workspace } from '@/lib/workspace';
+import { decideTopic, topicOf } from '@/lib/topic';
 import { Welcome } from '@/components/workspace/Welcome';
 
 /** Phones (under 640px) get the short placeholder so the search bar stays one line. */
@@ -55,28 +56,32 @@ function store<T>(init: T) {
   };
 }
 const TURNS = store<Turn[]>([]), ORB = store<OrbState>('idle');
-const MEM = { n: 0, last: null as SearchResponse | null, asked: [] as string[], handled: '', cid: null as string | null };
+const MEM = { n: 0, last: null as SearchResponse | null, asked: [] as string[], handled: '', cid: null as string | null, topic: null as string | null, check: 0 };
 /** Starts a fresh conversation: tests, and leaving Ask for another tab (the chat stays in the Archive). */
-export function resetAsk() { TURNS.set([]); ORB.set('idle'); MEM.n = 0; MEM.last = null; MEM.asked = []; MEM.handled = ''; MEM.cid = null; }
+export function resetAsk() { flushSave(); TURNS.set([]); ORB.set('idle'); MEM.n = 0; MEM.last = null; MEM.asked = []; MEM.handled = ''; MEM.cid = null; MEM.topic = null; MEM.check++; }
 whenLeavingAsk(resetAsk);
 
 /* ---- Archive (Dec 15, 2026): the chat is saved on this device as it grows (lib/archive.ts) and can be reopened. ---- */
-let saveT: ReturnType<typeof setTimeout> | null = null;
+let saveT: ReturnType<typeof setTimeout> | null = null, saveNow: (() => void) | null = null;
+/** Saves the open chat right away (before the view is cleared for a new topic). */
+function flushSave() { if (saveT) clearTimeout(saveT); saveT = null; const f = saveNow; saveNow = null; f?.(); }
 TURNS.sub(() => {
   const t = TURNS.get(); if (!t.length || typeof window === 'undefined') return;
   MEM.cid ??= `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  const id = MEM.cid;
+  const id = MEM.cid, topic = MEM.topic ?? undefined;
   if (saveT) clearTimeout(saveT);
-  saveT = setTimeout(() => {
+  saveNow = () => {
     const qs = t.filter((x): x is Extract<Turn, { kind: 'user' }> => x.kind === 'user');
-    try { archive.saveChat(id, qs[0]?.text ?? 'Chat', qs.length, JSON.parse(JSON.stringify(t))); } catch { /* not saved */ }
-  }, 400);
+    try { archive.saveChat(id, qs[0]?.text ?? 'Chat', qs.length, JSON.parse(JSON.stringify(t)), topic ?? topicOf(qs[0]?.text ?? '') ?? undefined); } catch { /* not saved */ }
+  };
+  saveT = setTimeout(() => { saveT = null; const f = saveNow; saveNow = null; f?.(); }, 400);
 });
 
 /** Opens an archived chat in Ask, as it was (answers shown in full, the last search's filters kept for follow-ups). */
 export function restoreChat(c: ArchivedChat) {
   const t = (c.turns as Turn[]).map(x => (x.kind === 'ai' ? { ...x, shown: x.reply.intro.split(' ').length } : x));
-  MEM.cid = c.id; MEM.n = t.reduce((m, x) => Math.max(m, x.id), 0); MEM.handled = location.search + location.hash;
+  flushSave(); MEM.check++;
+  MEM.cid = c.id; MEM.topic = c.topic ?? null; MEM.n = t.reduce((m, x) => Math.max(m, x.id), 0); MEM.handled = location.search + location.hash;
   const lastSearch = [...t].reverse().find((x): x is Extract<Turn, { kind: 'search' }> => x.kind === 'search');
   MEM.last = lastSearch?.res ?? null; MEM.asked = t.filter((x): x is Extract<Turn, { kind: 'user' }> => x.kind === 'user').map(x => x.text).slice(-3);
   ORB.set('idle'); TURNS.set(t);
@@ -144,6 +149,25 @@ export function AskSection({ variant = 'page', withMap = false, bar = true }: { 
     const bad = findSensitive(q);
     if (bad) { setWarn(bad); return; }
     setWarn(null); setDraft('');
+    // Topic check (lib/topic.ts): a follow-up continues this chat; a new topic saves it to History and starts a clean view.
+    const prev = TURNS.get().filter((x): x is Extract<Turn, { kind: 'user' }> => x.kind === 'user').map(x => x.text);
+    if (!prev.length) { MEM.topic = topicOf(q); go(q); return; }
+    const ticket = ++MEM.check; setOrb('thinking');
+    void decideTopic(prev, q).then(v => {
+      if (ticket !== MEM.check) return;   // the chat changed meanwhile (reopened from History, or left)
+      ORB.set('idle');
+      if (!v.related) {
+        const was = prev[0]!;
+        resetAsk();
+        setTurns([{ id: ++n.current, kind: 'note', text: `New topic. Your conversation about “${was.length > 60 ? was.slice(0, 57) + '…' : was}” is saved in History.` }]);
+      }
+      MEM.topic = v.related ? (MEM.topic ?? v.topic) : v.topic;
+      go(q);
+    });
+  };
+
+  /** Asks the question in the current (or fresh) conversation. */
+  const go = (q: string) => {
     setTurns(t => [...t, { id: ++n.current, kind: 'user', text: q }]);
     // Routing (Dec 15, 2026, intents.ts): discover, buy / sell, feed and people answer in the chat; events and everything
     // else go to universal search (Eventbrite, Luma, Meetup and campus calendars, plus people, immigration, general answers).

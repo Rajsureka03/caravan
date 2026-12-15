@@ -11,6 +11,7 @@
  */
 import { eduDomain, GOV_DOMAINS, immigrationDomains } from './allowlist';
 import { anyRetrieval } from './retrieve';
+import { topicCheck } from './topic';
 import { describe, isPublicRoleQuery, mergeFollowUp, parse, toSchool, type Category, type Criteria, type School, type SchoolRow } from './criteria';
 import { liveEvents, toCaravanCities, type ProviderEnv } from './providers';
 import { flatten, searchEvents, type EventsFile, type EventHit, type FlatEvent } from './events';
@@ -78,9 +79,9 @@ async function sha(s: string) {
 }
 const cache = () => (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
 /** Best-effort daily counter in the edge cache (per data centre). Returns false once the IP is over the limit. */
-async function aiAllowed(ip: string, max = 40): Promise<boolean> {
+async function aiAllowed(ip: string, max = 40, kind = 'ai'): Promise<boolean> {
   const c = cache(); if (!c) return true;
-  const key = `https://search-limit.local/${new Date().toISOString().slice(0, 10)}/${await sha('ai:' + ip)}`;
+  const key = `https://search-limit.local/${new Date().toISOString().slice(0, 10)}/${await sha(kind + ':' + ip)}`;
   const r = await c.match(key), n = r ? Number(await r.text()) || 0 : 0;
   if (n >= max) return false;
   await c.put(key, new Response(String(n + 1), { headers: { 'cache-control': 'max-age=86400' } }));
@@ -218,6 +219,18 @@ async function eventsList(url: URL, env: Env) {
   return { ...res, filters: describe(c.hard) };
 }
 
+/** POST /api/topic {prev: string[], q}: follow-up or new topic (topic.ts). 503 when Claude can't decide; the app then uses its own rules. */
+async function topic(req: Request, env: Env, h: Record<string, string>): Promise<Response> {
+  const b = await req.json().catch(() => null) as { prev?: unknown; q?: unknown } | null;
+  const q = typeof b?.q === 'string' ? b.q.trim().slice(0, 400) : '';
+  const prev = Array.isArray(b?.prev) ? b!.prev.filter((x): x is string => typeof x === 'string').map(x => x.slice(0, 400)).slice(-4) : [];
+  if (!q || !prev.length) return json({ error: 'bad_request' }, 400, h);
+  if (!env.ANTHROPIC_API_KEY) return json({ error: 'not_configured' }, 503, h);
+  if (!(await aiAllowed(req.headers.get('cf-connecting-ip') || 'local', 300, 'topic'))) return json({ error: 'limited' }, 429, h);
+  const v = await topicCheck(env, prev, q);
+  return v ? json(v, 200, h) : json({ error: 'unavailable' }, 503, h);
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
@@ -229,6 +242,7 @@ export default {
         return json({ ok: true, ai: !!env.ANTHROPIC_API_KEY, retrieval: { tavily: !!env.TAVILY_API_KEY, firecrawl: !!env.FIRECRAWL_API_KEY, exa: !!env.EXA_API_KEY }, people: !!env.SUPABASE_URL, events: (await liveEvents(env as WorkerEnv)).status, liveCities: await liveCityCounts(env as WorkerEnv) }, 200, h);
       perMinute(req.headers.get('cf-connecting-ip') || 'local', 30);
       if (url.pathname === '/api/search' && req.method === 'POST') { sameSite(req, env); return json(await search(req, env), 200, h); }
+      if (url.pathname === '/api/topic' && req.method === 'POST') { sameSite(req, env); return await topic(req, env, h); }
       if (url.pathname === '/api/events' && req.method === 'GET') { sameSite(req, env); return json(await eventsList(url, env), 200, h); }
       return json({ error: 'not_found' }, 404, h);
     } catch (e) {

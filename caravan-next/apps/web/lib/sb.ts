@@ -55,6 +55,13 @@ export async function insert(table: string, row: Record<string, unknown>, onConf
   await read(await fetch(`${URL_}/rest/v1/${table}${onConflict ? `?on_conflict=${onConflict}` : ''}`, { method: 'POST', headers: h, body: JSON.stringify(row) }));
 }
 
+/** Insert or replace a row the member owns (PostgREST upsert on `onConflict`), e.g. a saved Ask conversation. */
+export async function upsert(table: string, row: Record<string, unknown>, onConflict: string) {
+  if (!sbReady) throw new SbError(503, 'off');
+  const h = await headers(true, true); h.prefer = 'return=minimal,resolution=merge-duplicates';
+  await read(await fetch(`${URL_}/rest/v1/${table}?on_conflict=${onConflict}`, { method: 'POST', headers: h, body: JSON.stringify(row) }));
+}
+
 /** Updates rows the member owns (RLS: own row only), e.g. `profiles?id=eq.<their id>`. */
 export async function update(path: string, patch: Record<string, unknown>) {
   if (!sbReady) throw new SbError(503, 'off');
