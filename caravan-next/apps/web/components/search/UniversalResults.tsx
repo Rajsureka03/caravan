@@ -300,10 +300,15 @@ const List = ({ items }: { items: string[] }) => items.length
 function Immigration({ a, id }: { a: ImmigrationAnswer; id: string }) {
   const head = <h3 id={id} className={`${H} flex items-center gap-2`}><ShieldCheck size={18} aria-hidden />Immigration</h3>;
   if (a.status !== 'answered') {
-    const msg = a.status === 'off'
-      ? 'Immigration answers aren’t switched on in this preview yet. These official sites are the right place to start, and your international student office (DSO) can answer for your case.'
+    const msg = a.status === 'limited'
+      ? 'You’ve reached today’s limit for written answers from this connection; it resets tomorrow. These official sites answer most questions, and your international student office (DSO) can answer for your case.'
+      : a.status === 'sources'
+      ? 'These official pages cover your question. Read them for the details, and ask your international student office (DSO) about your own case.'
+      : a.status === 'off'
+      ? 'Written answers aren’t available right now. These official sites are the right place to start, and your international student office (DSO) can answer for your case.'
       : 'I couldn’t confirm this from official government or university pages, so I’m not giving an answer. Please ask your international student office (DSO).';
-    return <>{head}<div className="glass-card grid gap-3 rounded-xl2 p-4"><p className="text-[15px] text-ink-soft">{msg}</p><Sources list={STARTS} /></div></>;
+    return <>{head}<div className="glass-card grid gap-3 rounded-xl2 p-4"><p className="text-[15px] text-ink-soft">{msg}</p><Sources list={a.status === 'sources' && a.sources.length ? a.sources : STARTS} />
+      <p className="text-[13px] text-ink-faint">General information, not legal advice.</p></div></>;
   }
   return (
     <>
@@ -332,7 +337,7 @@ function General({ a, id }: { a: GeneralAnswer; id: string }) {
           <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink">{a.answer}</p>
           {a.sources.length > 0 && <Part t="Sources"><Sources list={a.sources} /></Part>}
           <p className="text-[12px] text-ink-faint">Checked {new Date(a.checkedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</p>
-        </> : <p className="text-[15px] text-ink-soft">{a.status === 'off' ? 'Web answers aren’t switched on in this preview yet. Try searching for people or events.' : 'I couldn’t find a reliable answer to that.'}</p>}
+        </> : <p className="text-[15px] text-ink-soft">{a.status === 'limited' ? 'You’ve reached today’s limit for written answers from this connection; it resets tomorrow. You can still search events, people and the Hub.' : a.status === 'off' ? 'Written answers aren’t available right now. You can still search events, people and the Hub.' : 'I couldn’t find a reliable answer to that. Try asking it another way, or name the school or office it’s about.'}</p>}
       </article>
     </>
   );

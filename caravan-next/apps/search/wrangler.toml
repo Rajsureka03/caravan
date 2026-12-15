@@ -19,7 +19,14 @@ SUPABASE_URL = "https://javznbuiujiywzavssiw.supabase.co"
 SUPABASE_ANON = "sb_publishable_DSOfwJHKa3wuzWqID9OA8g_7U5fsH1l"
 # The main site serves the same web app at /next and calls this API from there.
 ALLOWED_ORIGINS = "https://caravan.rajsureka03.workers.dev"
-# Secret, set in the Cloudflare dashboard: ANTHROPIC_API_KEY. Without it, immigration and general answers say they are off.
+# Answers (immigration + general), Dec 15, 2026: tried in this order, each optional, each a SECRET (Workers › caravan-search-preview ›
+# Settings › Variables and Secrets › Add › type Secret; plain-text variables are dropped by deploys):
+#   TAVILY_API_KEY     1. government + .edu search (Tavily)
+#   FIRECRAWL_API_KEY  2. reads handbooks, policy pages and PDFs in full (Firecrawl /v2/scrape)
+#   EXA_API_KEY        3. broader web discovery (Exa)
+#   ANTHROPIC_API_KEY  writes the answer from the pages found; with nothing found, 4. Claude's own web search.
+# Google's Custom Search JSON API is not used: closed to new customers, shut down January 1, 2027.
+# With none set, answers say they aren't available; over 40 answers a day per connection they say so ("limited").
 # Live Eventbrite (Dec 15, 2026): organizers whose live events are merged into search (same list as the caravan site).
 # The token is the secret EVENTBRITE_TOKEN (set with `npx wrangler secret put EVENTBRITE_TOKEN`); without it Eventbrite reports "off".
 # Luma (LUMA_API_KEY) and Meetup (MEETUP_TOKEN) slots exist in src/providers.ts and report "off" until their keys are set.

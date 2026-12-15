@@ -182,10 +182,13 @@ export function findSchool(q: string, rows: SchoolRow[], cityNames: string[] = [
   let best: SchoolRow | null = null, bestLen = 0;
   for (const r of rows) {
     const name = squash(r[1].split('-')[0]!), alias = squash(r[2]), full = squash(r[1]);
+    // The web address as a nickname ("gatech" for gatech.edu, "umich", "utexas"), only when it isn't a word of the name.
+    const stem = (String(r[9] ?? '').toLowerCase().match(/^(?:https?:\/\/)?(?:www\.)?(?:[a-z0-9-]+\.)*?([a-z0-9-]{3,20})\.edu\b/) ?? [])[1];
+    const site = stem && !full.includes(' ' + stem + ' ') ? stem : null;
     for (const g of grams) {
       const one = !g.includes(' ');
       const hit = one
-        ? (caps.has(g) && alias.includes(' ' + g + ' ')) || name === ' ' + g + ' university ' || name === ' ' + g + ' college '
+        ? (caps.has(g) && alias.includes(' ' + g + ' ')) || name === ' ' + g + ' university ' || name === ' ' + g + ' college ' || g === site
         : full.includes(' ' + g + ' ') || alias.includes(' ' + g + ' ');
       if (!hit) continue;
       const len = g.length + (one ? 0 : 100);

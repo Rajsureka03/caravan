@@ -1,0 +1,6 @@
+# Copy to .dev.vars for `npx wrangler dev` (never commit .dev.vars). Every key is optional; see wrangler.toml for the order.
+TAVILY_API_KEY=
+FIRECRAWL_API_KEY=
+EXA_API_KEY=
+ANTHROPIC_API_KEY=
+# Not used (Google Custom Search is closed to new customers): GOOGLE_API_KEY

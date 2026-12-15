@@ -10,6 +10,7 @@
  * use Claude are limited to 40 a day per IP and cached for 24 hours per school and question.
  */
 import { eduDomain, GOV_DOMAINS, immigrationDomains } from './allowlist';
+import { anyRetrieval } from './retrieve';
 import { describe, isPublicRoleQuery, mergeFollowUp, parse, toSchool, type Category, type Criteria, type School, type SchoolRow } from './criteria';
 import { liveEvents, toCaravanCities, type ProviderEnv } from './providers';
 import { flatten, searchEvents, type EventsFile, type EventHit, type FlatEvent } from './events';
@@ -20,6 +21,7 @@ export interface Env {
   ASSETS: { fetch(req: Request | string): Promise<Response> };
   SUPABASE_URL: string; SUPABASE_ANON: string;
   ANTHROPIC_API_KEY?: string; SEARCH_MODEL?: string;
+  /** Retrieval tiers for answers (retrieve.ts), each optional. */ TAVILY_API_KEY?: string; FIRECRAWL_API_KEY?: string; EXA_API_KEY?: string;
   /** Other sites allowed to call the API from a browser (comma-separated origins), e.g. the main site serving /next. */
   ALLOWED_ORIGINS?: string;
 }
@@ -152,6 +154,9 @@ export async function search(req: Request, env: Env, fetcher: typeof fetch = fet
   const out: SearchResponse = { query: q, criteria, followUp, filters: describe(criteria.hard), categories: criteria.categories };
   let aiOk: boolean | null = null;
   const ai = async () => (aiOk ??= !!env.ANTHROPIC_API_KEY && await aiAllowed(ip));
+  // Answers: 'off' only when no answer service is configured at all; over the daily limit is 'limited', said plainly.
+  let ansOk: 'ok' | 'off' | 'limited' | null = null;
+  const answers = async () => (ansOk ??= !(env.ANTHROPIC_API_KEY || anyRetrieval(env)) ? 'off' : (aiOk ??= await aiAllowed(ip)) ? 'ok' : 'limited');
 
   await Promise.all(criteria.categories.map(async cat => {
     if (cat === 'events') {
@@ -182,14 +187,16 @@ export async function search(req: Request, env: Env, fetcher: typeof fetch = fet
     }
     if (cat === 'immigration') {
       const domains = immigrationDomains(schoolSite?.domain ?? null);
-      if (!(await ai())) { out.immigration = { status: 'off', question: q, shortAnswer: '', eligibility: [], considerations: [], university: [], sources: [], lastVerified: new Date().toISOString(), school: schoolSite }; return; }
+      const st = await answers();
+      if (st !== 'ok') { out.immigration = { status: st, question: q, shortAnswer: '', eligibility: [], considerations: [], university: [], sources: [], lastVerified: new Date().toISOString(), school: schoolSite }; return; }
       const make = () => immigrationAnswer(env, q, schoolSite, domains, history, fetcher);
       out.immigration = history.length ? await make() : await cached(`imm|${schoolSite?.domain}|${q.toLowerCase()}`, make, v => v.status === 'answered');
     }
     if (cat === 'general') {
-      if (!(await ai())) { out.general = { status: 'off', answer: '', sources: [], checkedAt: new Date().toISOString() }; return; }
+      const st = await answers();
+      if (st !== 'ok') { out.general = { status: st, answer: '', sources: [], checkedAt: new Date().toISOString() }; return; }
       const official = [...GOV_DOMAINS, ...(schoolSite ? [schoolSite.domain] : [])];
-      const make = () => generalAnswer(env, q, schoolSite, official, history);
+      const make = () => generalAnswer(env, q, schoolSite, official, history, fetcher);
       out.general = history.length ? await make() : await cached(`gen|${schoolSite?.domain}|${q.toLowerCase()}`, make, v => v.status === 'answered');
     }
   }));
@@ -216,7 +223,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: Object.keys(h).length ? 204 : 403, headers: h });
     try {
       if (url.pathname === '/api/health' && req.method === 'GET')
-        return json({ ok: true, ai: !!env.ANTHROPIC_API_KEY, people: !!env.SUPABASE_URL, events: (await liveEvents(env as WorkerEnv)).status, liveCities: await liveCityCounts(env as WorkerEnv) }, 200, h);
+        return json({ ok: true, ai: !!env.ANTHROPIC_API_KEY, retrieval: { tavily: !!env.TAVILY_API_KEY, firecrawl: !!env.FIRECRAWL_API_KEY, exa: !!env.EXA_API_KEY }, people: !!env.SUPABASE_URL, events: (await liveEvents(env as WorkerEnv)).status, liveCities: await liveCityCounts(env as WorkerEnv) }, 200, h);
       perMinute(req.headers.get('cf-connecting-ip') || 'local', 30);
       if (url.pathname === '/api/search' && req.method === 'POST') { sameSite(req, env); return json(await search(req, env), 200, h); }
       if (url.pathname === '/api/events' && req.method === 'GET') { sameSite(req, env); return json(await eventsList(url, env), 200, h); }
