@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { GlassSheet } from '@/components/glass/GlassSheet';
 import { MAIN_APP, signOut, useSession } from '@/lib/auth';
 
@@ -15,6 +16,7 @@ export function SignInSheet({ open, onClose }: { open: boolean; onClose: () => v
           <p className="text-[15px] text-ink-soft">Signed in as <span className="text-ink">{s.user.email}</span>{s.profile?.school ? ` · ${s.profile.school}` : ''}</p>
           <div className="flex flex-wrap gap-2">
             <a href={`${MAIN_APP}/#profile`} target="_blank" rel="noopener" className="btn-tonal">Edit profile in Caravan</a>
+            <Link href="/settings/privacy" onClick={onClose} className="btn-tonal sm:hidden">Privacy</Link>
             <button type="button" className="btn-tonal" onClick={() => { void signOut(); onClose(); }}>Sign out</button>
           </div>
         </div>

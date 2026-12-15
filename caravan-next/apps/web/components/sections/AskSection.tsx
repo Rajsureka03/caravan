@@ -8,7 +8,9 @@ import { findSensitive } from '@/lib/sensitive';
 import { GUIDE_DISCLAIMER } from '@/lib/samples/guides';
 import { answer, route, type AgentReply } from '@/components/chat/agents';
 import { ThinkingOrb, type OrbState } from '@/components/chat/ThinkingOrb';
-import { HASH_MODULE, ModuleBlock, moduleByKind, moduleFor, type ModuleKind } from '@/components/chat/ChatModules';
+import { HASH_MODULE, ModuleBlock, moduleByKind, type ModuleKind } from '@/components/chat/ChatModules';
+import { intentFor, type Intent } from '@/components/chat/intents';
+import { IntentBlock, intentLine } from '@/components/chat/IntentFlows';
 
 /** Phones (under 640px) get the short placeholder so the search bar stays one line. */
 function subscribeSm(cb: () => void) { const m = matchMedia('(min-width: 640px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); }
@@ -16,7 +18,6 @@ const useSm = () => useSyncExternalStore(subscribeSm, () => matchMedia('(min-wid
 import { GuideCard, HousingCard, VisaCard } from '@/components/chat/GenCards';
 import { UniversalResults } from '@/components/search/UniversalResults';
 import { useShell } from '@/components/shell/Shell';
-import { queryWords } from '@/lib/match';
 import { matchGuide } from '@/lib/samples/guides';
 import { SearchError, universalSearch, type SearchResponse } from '@/lib/search';
 
@@ -25,6 +26,8 @@ type Turn =
   | { id: number; kind: 'ai'; reply: AgentReply; shown: number }
   /** A Caravan screen (places, events, market …) answered inside the chat. `seed`: opened from an old link, so it reads that link's filters. */
   | { id: number; kind: 'mod'; mod: ModuleKind; seed: boolean }
+  /** Ask Caravan's intent answers (Dec 15, 2026): discover, buy / sell, feed and people, inside the chat. */
+  | { id: number; kind: 'intent'; intent: Intent }
   /** Universal search (Dec 14, 2026): people, events, immigration and general answers from /api/search. */
   | { id: number; kind: 'search'; res: SearchResponse }
   /** A one-line status from Caravan (search unavailable, filters cleared). */
@@ -111,11 +114,12 @@ export function AskSection({ variant = 'page' }: { variant?: 'page' | 'panel' })
     if (bad) { setWarn(bad); return; }
     setWarn(null); setDraft('');
     setTurns(t => [...t, { id: ++n.current, kind: 'user', text: q }]);
-    // Routing (Dec 14, 2026 universal search): a bare screen name ("places near campus", "checklist", "events") or any
-    // marketplace question opens that screen; everything else goes to universal search, which can answer several categories at once.
-    const mod = moduleFor(q);
-    if (mod && (['places', 'checklist', 'market'].includes(mod) || queryWords(q).length <= 2)) { openModule(mod, false); return; }
-    search(q);
+    // Routing (Dec 15, 2026, intents.ts): discover, buy / sell, feed and people answer in the chat; events and everything
+    // else go to universal search (Eventbrite, Luma, Meetup and campus calendars, plus people, immigration, general answers).
+    const it = intentFor(q);
+    if (!it || it.kind === 'events') { search(q); return; }
+    if (it.kind === 'checklist') { openModule('checklist', false); return; }
+    openIntent(it);
   };
 
   /** Universal search. The previous criteria ride along so "only free ones" keeps the last search's filters. */
@@ -139,6 +143,11 @@ export function AskSection({ variant = 'page' }: { variant?: 'page' | 'panel' })
     timers.current.push(window.setTimeout(() => { setTurns(t => [...t, { id: ++n.current, kind: 'mod', mod, seed }]); setOrb('idle'); }, reduce ? 0 : 450));
   }, [reduce]);
 
+  const openIntent = useCallback((intent: Intent) => {
+    setOrb('thinking');
+    timers.current.push(window.setTimeout(() => { setTurns(t => [...t, { id: ++n.current, kind: 'intent', intent }]); setOrb('idle'); }, reduce ? 0 : 450));
+  }, [reduce]);
+
   // Old addresses (/events, /market?item=…, saved items, search results) arrive as /chat/?…#section: answer with that screen.
   useEffect(() => {
     if (panel) return;   // only the Ask page answers old #section links
@@ -146,10 +155,15 @@ export function AskSection({ variant = 'page' }: { variant?: 'page' | 'panel' })
       const mod = HASH_MODULE[decodeURIComponent(location.hash.slice(1))]; if (!mod) return;
       const key = location.search + location.hash; if (MEM.handled === key) return; MEM.handled = key;
       setTurns(t => [...t, { id: ++n.current, kind: 'user', text: moduleByKind(mod).label }]);
-      openModule(mod, true);
+      if (mod === 'events') search('upcoming events');
+      else if (mod === 'places' && !location.search) openIntent({ kind: 'discover', tags: [] });
+      else if (mod === 'market') openIntent({ kind: 'market' });
+      else if (mod === 'feed') openIntent({ kind: 'feed', mode: 'everyone' });
+      else if (mod === 'people') openIntent({ kind: 'people', want: {} });
+      else openModule(mod, true);
     };
     open(); window.addEventListener('hashchange', open); return () => window.removeEventListener('hashchange', open);
-  }, [sp, openModule, panel]);
+  }, [sp, openModule, openIntent, search, panel]);
 
   const listen = () => {
     if (orb === 'listening') { rec.current?.stop(); return; }
@@ -172,7 +186,7 @@ export function AskSection({ variant = 'page' }: { variant?: 'page' | 'panel' })
       <div className={panel ? 'flex min-h-0 flex-1 flex-col' : 'mx-auto grid w-full max-w-3xl'}>
       <LayoutGroup>
         <div className={panel ? 'flex min-h-0 flex-1 flex-col' : `flex min-w-0 flex-col ${fresh ? 'min-h-[calc(100dvh-11rem)] justify-center' : 'min-h-[calc(100dvh-17rem)]'}`}>
-          {panel && fresh && <p className="flex-1 px-1 pt-2 text-[15px] text-ink-soft">Ask about people, events, places, the marketplace or life in the U.S. The same conversation continues on the Ask page.</p>}
+          {panel && fresh && <div className="flex-1" />}
           {/* ---- Dynamic results ----
               Every question appends turns here. A question about a screen (events, places, people & groups, marketplace,
               feed, checklist: see moduleFor in ChatModules) answers with that screen's actionable cards via <ModuleBlock>;
@@ -187,11 +201,18 @@ export function AskSection({ variant = 'page' }: { variant?: 'page' | 'panel' })
                   {t.kind === 'ai' && <AiTurn t={t} busy={busy && t.id === lastAi?.id} />}
                   {t.kind === 'mod' && (
                     <div className="grid min-w-0 gap-3">
-                      <div className="flex items-start gap-2.5">
-                        <ThinkingOrb state="idle" size={28} />
-                        <p className="pt-0.5 text-[16px] leading-relaxed text-ink">{moduleByKind(t.mod).intro}</p>
-                      </div>
                       <ModuleBlock kind={t.mod} uid={`${idp}t${t.id}`} seed={t.seed && !panel} />
+                    </div>
+                  )}
+                  {t.kind === 'intent' && (
+                    <div className="grid min-w-0 gap-3">
+                      {intentLine(t.intent) && (
+                        <div className="flex items-start gap-2.5">
+                          <ThinkingOrb state="idle" size={28} />
+                          <p className="pt-0.5 text-[16px] leading-relaxed text-ink">{intentLine(t.intent)}</p>
+                        </div>
+                      )}
+                      <IntentBlock intent={t.intent} uid={`${idp}t${t.id}`} />
                     </div>
                   )}
                   {t.kind === 'search' && <UniversalResults r={t.res} uid={`${idp}t${t.id}`} onClear={clearFilters} onSignIn={shell.openSignIn} />}

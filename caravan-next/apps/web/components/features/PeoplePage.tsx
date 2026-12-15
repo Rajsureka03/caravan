@@ -12,15 +12,15 @@ import { rpc, sayError } from '@/lib/sb';
 import { Empty, LinkBtn, MessageSheet, PageHeader, SearchField, SignInCard } from './common';
 
 /** One row of student_directory(): only members who chose "Show me to other members"; surname initial until connected. */
-interface Member {
+export interface Member {
   id: string; first_name: string | null; last_name: string | null; country: string | null; home_city: string | null; current_city: string | null;
   school: string | null; school_unitid: number | null; degree: string | null; grad_year: string | null; major: string | null; avatar_url: string | null; bio: string | null;
-  ask_me_about: string[] | null; open_to: string[] | null; interests: string[] | null; languages: string[] | null; contact_handle: string | null;
+  ask_me_about: string[] | null; open_to: string[] | null; interests: string[] | null; hobbies?: string[] | null; field?: string | null; languages: string[] | null; contact_handle: string | null;
   verified: boolean; state: 'connected' | 'incoming' | 'pending' | 'none'; request_id: string | null; request_note: string | null; hidden: boolean;
 }
-const name = (m: Member) => [m.first_name, m.last_name].filter(Boolean).join(' ').trim() || 'Caravan member';
+export const name = (m: Member) => [m.first_name, m.last_name].filter(Boolean).join(' ').trim() || 'Caravan member';
 const OPEN_TO: Record<string, string> = { coffee: 'Coffee chat', arrival: 'Arrival help', roommate: 'Roommates', study_partner: 'Study partner', local_guide: 'Local guide' };
-const openTo = (k: string) => OPEN_TO[k] ?? k.replace(/_/g, ' ');
+export const openTo = (k: string) => OPEN_TO[k] ?? k.replace(/_/g, ' ');
 
 type Filter = 'school' | 'country' | 'major';
 
@@ -136,7 +136,7 @@ export function PeoplePage({ compact = false }: { compact?: boolean }) {
 }
 
 /** A connection request with an optional note (250 characters, the database's limit). Nothing connects without their yes. */
-function ConnectSheet({ m, onClose, onSent }: { m: Member | null; onClose: () => void; onSent: (id: string, connected: boolean) => void }) {
+export function ConnectSheet({ m, onClose, onSent }: { m: Member | null; onClose: () => void; onSent: (id: string, connected: boolean) => void }) {
   const [note, setNote] = useState(''), [busy, setBusy] = useState(false), [err, setErr] = useState('');
   const toast = useToast();
   useEffect(() => { setNote(''); setErr(''); }, [m?.id]);

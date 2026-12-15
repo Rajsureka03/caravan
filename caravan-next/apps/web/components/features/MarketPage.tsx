@@ -15,21 +15,21 @@ import { Empty, LinkBtn, MessageSheet, PageHeader, SearchField } from './common'
 /** The main app's listing categories and conditions (src.html LCATS / LCOND), so listings read the same in both. */
 export const CATS: [string, string][] = [['furniture', 'Furniture'], ['kitchen', 'Kitchen'], ['bedding', 'Bed & bedding'], ['clothes', 'Clothes & winter gear'],
   ['bikes', 'Bikes & getting around'], ['electronics', 'Computers & tech'], ['books', 'Textbooks & study'], ['food', 'Food'], ['housing', 'Apartments & housing'], ['other', 'Something else']];
-const CONDS = ['New', 'Like new', 'Good', 'Fair'];
-const catLabel = (k?: string) => CATS.find(c => c[0] === k)?.[1] ?? 'Something else';
+export const CONDS = ['New', 'Like new', 'Good', 'Fair'];
+export const catLabel = (k?: string) => CATS.find(c => c[0] === k)?.[1] ?? 'Something else';
 
-interface Media { id: string; type: string; url: string }
+export interface Media { id: string; type: string; url: string }
 export interface Listing {
   id: string; seller_id: string; seller_first: string | null; kind: string; school: string | null; title: string; description: string | null;
   price_cents: number; details: { cat?: string; cond?: string; area?: string; free?: boolean } | null; media: Media[] | null; status: string; created_at: string;
 }
 const COLS = 'id,seller_id,seller_first,kind,school,title,description,price_cents,details,media,status,created_at';
-const price = (l: Listing) => l.price_cents <= 0 || l.details?.free ? 'Free' : `$${(l.price_cents / 100).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
-const photo = (l: Listing) => (l.media ?? []).find(m => m.type === 'image')?.url;
+export const price = (l: Listing) => l.price_cents <= 0 || l.details?.free ? 'Free' : `$${(l.price_cents / 100).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+export const photo = (l: Listing) => (l.media ?? []).find(m => m.type === 'image')?.url;
 const STATUS: Record<string, string> = { pending: 'In review', live: 'Live', rejected: 'Not approved', sold: 'Sold', reserved: 'Reserved', paused: 'Paused' };
 
 /** Live listings (anyone may read them), newest first; signed in, the member's own listings of any status are added. */
-async function loadListings(uid: string | null) {
+export async function loadListings(uid: string | null) {
   const live = await select<Listing[]>(`market_listings?status=eq.live&select=${COLS}&order=created_at.desc&limit=200`);
   const mine = uid ? await select<Listing[]>(`market_listings?seller_id=eq.${uid}&select=${COLS}&order=created_at.desc`, true).catch(() => []) : [];
   return { live, mine };
@@ -148,6 +148,23 @@ export function MarketPage({ compact = false }: { compact?: boolean }) {
   );
 }
 
+export interface SellFields { title: string; price: string; free: boolean; cat: string; cond: string; desc: string; area: string }
+/** What's missing before a listing can go to review (the same rules as the database). */
+export const sellProblem = (files: File[], f: SellFields) => !files.length ? 'Add at least one photo.' : f.title.trim().length < 3 ? 'Give it a title (3 or more letters).'
+  : !f.free && !(Number(f.price) > 0) ? 'Add a price, or mark it free.' : !f.cat ? 'Choose a category.' : f.desc.trim().length < 15 ? 'Describe it in a sentence or two (15 or more letters).' : '';
+/** Uploads the photos and sends the listing to the review queue through submit_listing. */
+export async function submitListing(session: NonNullable<ReturnType<typeof useSession>>, files: File[], f: SellFields, progress: (s: string) => void) {
+  const stamp = Date.now().toString(36), media: Media[] = [];
+  for (let i = 0; i < files.length; i++) {
+    progress(files.length > 1 ? `Uploading photo ${i + 1} of ${files.length}…` : 'Uploading photo…');
+    const path = `${session.user.id}/${stamp}${i ? '-' + i : ''}.jpg`;
+    media.push({ id: path, type: 'image', url: await upload('market-media', path, await shrinkPhoto(files[i]!)) });
+  }
+  progress('Submitting…');
+  await rpc('submit_listing', { p: { kind: 'item', title: f.title.trim(), description: f.desc.trim(), price_cents: f.free ? 0 : Math.round(Number(f.price) * 100),
+    seller_first: session.profile?.first_name ?? '', media, details: { cat: f.cat, cond: f.cond, area: f.area.trim(), free: f.free, source_mode: 'member' } } });
+}
+
 /** Sell: photos (required), title, price or Free, category, condition, description, pickup area → submit_listing (review queue). */
 function SellSheet({ open, onClose, onDone }: { open: boolean; onClose: () => void; onDone: () => void }) {
   const session = useSession(), toast = useToast();
@@ -155,22 +172,13 @@ function SellSheet({ open, onClose, onDone }: { open: boolean; onClose: () => vo
   const [busy, setBusy] = useState(''), [err, setErr] = useState('');
   const pick = useRef<HTMLInputElement>(null);
   const set = (k: keyof typeof f, v: string | boolean) => setF(x => ({ ...x, [k]: v }));
-  const problem = !files.length ? 'Add at least one photo.' : f.title.trim().length < 3 ? 'Give it a title (3 or more letters).'
-    : !f.free && !(Number(f.price) > 0) ? 'Add a price, or mark it free.' : !f.cat ? 'Choose a category.' : f.desc.trim().length < 15 ? 'Describe it in a sentence or two (15 or more letters).' : '';
+  const problem = sellProblem(files, f);
   const submit = async () => {
     if (problem) { setErr(problem); return; }
     if (!session) return;
     setErr('');
     try {
-      const stamp = Date.now().toString(36), media: Media[] = [];
-      for (let i = 0; i < files.length; i++) {
-        setBusy(files.length > 1 ? `Uploading photo ${i + 1} of ${files.length}…` : 'Uploading photo…');
-        const path = `${session.user.id}/${stamp}${i ? '-' + i : ''}.jpg`;
-        media.push({ id: path, type: 'image', url: await upload('market-media', path, await shrinkPhoto(files[i]!)) });
-      }
-      setBusy('Submitting…');
-      await rpc('submit_listing', { p: { kind: 'item', title: f.title.trim(), description: f.desc.trim(), price_cents: f.free ? 0 : Math.round(Number(f.price) * 100),
-        seller_first: session.profile?.first_name ?? '', media, details: { cat: f.cat, cond: f.cond, area: f.area.trim(), free: f.free, source_mode: 'member' } } });
+      await submitListing(session, files, f, setBusy);
       toast('Submitted. Everyone sees it once the Caravan team approves it.');
       setFiles([]); setF({ title: '', price: '', free: false, cat: '', cond: 'Good', desc: '', area: '' }); onDone();
     } catch (e) { setErr(sayError(e, 'Couldn’t submit that. Try again.')); }

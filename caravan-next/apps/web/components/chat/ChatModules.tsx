@@ -116,11 +116,12 @@ const KINDS = Object.keys(PLACE_KIND_LABEL) as PlaceKind[];
 const TAGS: PlaceTag[] = ['budget', 'near_transit', 'late', 'quiet', 'vegetarian', 'halal', 'groceries', 'shared_housing'];
 
 /** `first`: how many places show before "Show all" (the Discover page shows them all). */
-export function Places({ uid, seed, first: shownFirst = 3 }: { uid: string; seed: boolean; first?: number }) {
+/** `preset` + `controls={false}`: Ask Caravan's tailored answer (the places the question asked for, no filter rows). */
+export function Places({ uid, seed, first: shownFirst = 3, preset, controls = true }: { uid: string; seed: boolean; first?: number; preset?: { place?: PlaceKind; tags: PlaceTag[] }; controls?: boolean }) {
   const sp = useSearchParams() ?? new URLSearchParams();
   const first = seed ? sp : new URLSearchParams();
-  const [kind, setKind] = useState<PlaceKind | 'all'>(KINDS.includes(first.get('kind') as PlaceKind) ? first.get('kind') as PlaceKind : 'all');
-  const [tags, setTags] = useState<PlaceTag[]>(() => (first.get('tags')?.split(',').filter(t => TAGS.includes(t as PlaceTag)) ?? []) as PlaceTag[]);
+  const [kind, setKind] = useState<PlaceKind | 'all'>(preset ? preset.place ?? 'all' : KINDS.includes(first.get('kind') as PlaceKind) ? first.get('kind') as PlaceKind : 'all');
+  const [tags, setTags] = useState<PlaceTag[]>(() => preset ? (PLACES.some(p => (!preset.place || p.kind === preset.place) && preset.tags.every(t => p.tags.includes(t))) ? preset.tags : []) : (first.get('tags')?.split(',').filter(t => TAGS.includes(t as PlaceTag)) ?? []) as PlaceTag[]);
   const [q, setQ] = useState(first.get('q') ?? '');
   const [selected, setSelected] = useState<string | null>(first.get('place')), [hovered, setHovered] = useState<string | null>(null);
   const [map, setMap] = useState(false);
@@ -138,16 +139,18 @@ export function Places({ uid, seed, first: shownFirst = 3 }: { uid: string; seed
   const filtered = kind !== 'all' || tags.length > 0 || words.length > 0;
   return (
     <div className="grid min-w-0 gap-3">
+      {controls && <>
       <SearchBox value={q} onChange={setQ} label="Search places" placeholder="Search places, like “halal” or “MARTA”" />
       <Row label="Kind of place">
         <Chip on={kind === 'all'} onClick={() => setKind('all')}>All <span className="tabular-nums">{PLACES.length}</span></Chip>
         {KINDS.map(k => <Chip key={k} on={kind === k} onClick={() => setKind(kind === k ? 'all' : k)}>{PLACE_KIND_LABEL[k]} <span className="tabular-nums">{PLACES.filter(p => p.kind === k).length}</span></Chip>)}
       </Row>
       <Row label="Good for" secondary active={tags.length > 0}>{TAGS.map(t => <Chip key={t} on={tags.includes(t)} onClick={() => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t])}>{PLACE_TAG_LABEL[t]}</Chip>)}</Row>
+      </>}
       <div className="flex items-center justify-between gap-2">
         <Count n={visible.length} noun="place" />
         <div className="flex gap-1">
-          {filtered && <button type="button" onClick={() => { setKind('all'); setTags([]); setQ(''); }} className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-brand hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear</button>}
+          {controls && filtered && <button type="button" onClick={() => { setKind('all'); setTags([]); setQ(''); }} className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-brand hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear</button>}
           <button type="button" onClick={() => setMap(m => !m)} aria-expanded={map} aria-controls={`map-${uid}`}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-brand hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
             <MapIcon size={16} aria-hidden />{map ? 'Hide map' : 'Show map'}
@@ -200,6 +203,6 @@ function Events({ seed }: { seed: boolean }) {
 const Open = ({ href, children }: { href: string; children: ReactNode }) => (
   <Link href={href} className="btn-secondary h-11 w-full justify-center font-medium">{children}</Link>
 );
-function Feed() { return <div className="grid min-w-0 gap-3"><FeedPage compact /><Open href="/feed/">Open the Feed</Open></div>; }
-function Market() { return <div className="grid min-w-0 gap-3"><MarketPage compact /><Open href="/market/">Open the Marketplace</Open></div>; }
-function People() { return <div className="grid min-w-0 gap-3"><PeoplePage compact /><Open href="/people/">Open People</Open></div>; }
+function Feed() { return <FeedPage compact />; }
+function Market() { return <MarketPage compact />; }
+function People() { return <PeoplePage compact />; }

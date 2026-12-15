@@ -83,4 +83,6 @@ cp pwa/_headers pwa/manifest.webmanifest pwa/icon-192.png pwa/icon-512.png pwa/i
 # Dec 13, 2026 (Raj): the React redesign (caravan-next, sample-data preview) at /next/. Built separately into next-preview/
 # with:  cd ../caravan-next/apps/web && NEXT_BASE_PATH=/next bash scripts-build-preview.sh && rm -rf ../../../caravan-site/next-preview && mv out-preview ../../../caravan-site/next-preview
 rm -rf site/next && { [ -d next-preview ] && cp -R next-preview site/next || true; }
+# Dec 15, 2026 (Raj): map discovery app (Google Maps JS, sample Atlanta events) at /map/. Key goes in map-discovery/js/config.js.
+rm -rf site/map && mkdir -p site/map && cp -R ../map-discovery/index.html ../map-discovery/styles.css ../map-discovery/js site/map/
 echo "build: site/ ready (index.html, camera.html, share.html)"

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F4F5F7">
+  <title>Around Atlanta · events and places on a map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- The map fills the screen; everything else floats above it. -->
+  <div id="map" role="region" aria-label="Map of events and places"></div>
+
+  <!-- Top: jump-to-place search (Places API New) and the "Search this area" pill. -->
+  <div class="topbar">
+    <div id="place-search" class="place-search"></div>
+    <button type="button" id="search-area" class="float-pill" hidden>Search this area</button>
+  </div>
+
+  <!-- Sidebar on desktop, draggable bottom sheet on phones. -->
+  <aside id="panel" class="panel" aria-labelledby="panel-h" data-sheet="half">
+    <button type="button" id="sheet-handle" class="sheet-handle" aria-controls="panel-body" aria-expanded="true" aria-label="Expand the list">
+      <span class="grab" aria-hidden="true"></span>
+      <span id="peek-count" class="peek-count"></span>
+    </button>
+    <div id="panel-body" class="panel-body">
+      <header class="panel-head">
+        <h1 id="panel-h">Around Atlanta</h1>
+        <p class="muted">Events and places near you. Move the map to explore.</p>
+      </header>
+
+      <label class="search">
+        <span class="sr">Search events and places</span>
+        <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="q" type="search" placeholder="Search events, venues, hosts…" autocomplete="off">
+      </label>
+
+      <div class="filters">
+        <div role="group" aria-label="Category" id="cats" class="pills"></div>
+        <div role="group" aria-label="When" id="time" class="pills"></div>
+        <div role="group" aria-label="Distance" id="radius" class="pills"></div>
+        <p id="origin-note" class="tiny muted"></p>
+      </div>
+
+      <div class="list-head">
+        <p id="count" class="count" aria-live="polite"></p>
+        <label class="switch"><input type="checkbox" id="auto" checked><span class="track" aria-hidden="true"></span><span>Update as I move the map</span></label>
+      </div>
+      <p id="sample-note" class="sample-note" hidden><b>Sample data.</b> Events and hosts are invented for this demo; venues are real Atlanta places.</p>
+      <ul id="list" class="list" aria-label="Results"></ul>
+    </div>
+  </aside>
+
+  <!-- Detail drawer: a panel beside the sidebar on desktop, a full sheet on phones. -->
+  <section id="drawer" class="drawer" role="dialog" aria-modal="false" aria-labelledby="drawer-h" hidden></section>
+
+  <div id="setup" class="setup" role="status" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -167,3 +167,59 @@ describe('Feed', () => {
     expect(calls.some(c => c.url.includes('feed_checkin_create'))).toBe(false);
   });
 });
+
+describe('Ask Caravan answers (intents)', () => {
+  const L = (o: Any) => ({ id: 'l1', seller_id: 's1', seller_first: 'Raj', kind: 'item', school: null, title: 'IKEA desk', description: 'White desk, sturdy', price_cents: 4000,
+    details: { cat: 'furniture', cond: 'Good', area: 'Midtown' }, media: [], status: 'live', created_at: '2026-12-10T00:00:00Z', ...o });
+  it('buying: asks budget, condition and handoff, then shows what fits and messages the seller', async () => {
+    signIn();
+    route = url => url.includes('market_listings') ? [L({}), L({ id: 'l2', title: 'Standing desk', price_cents: 15000, details: { cat: 'furniture', cond: 'Like new' } }), L({ id: 'l3', title: 'Bike', description: 'Road bike, new tires', details: { cat: 'bikes' } })] : [];
+    const { BuyFlow } = await import('../components/chat/IntentFlows');
+    await mount(async () => <BuyFlow item="desk" />);
+    expect(screen.getByText('Budget')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Under \$50/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Any condition/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ask for delivery' }));
+    await flush();
+    const list = screen.getByRole('list', { name: 'Listings' });
+    expect(list.textContent).toContain('IKEA desk');
+    expect(list.textContent).not.toMatch(/Standing desk|Bike/);
+    fireEvent.click(within(list).getByRole('button', { name: /Message Raj/ })); await flush();
+    expect((screen.getByLabelText('Message') as HTMLTextAreaElement).value).toContain('Could you deliver it?');
+  });
+  it('buying something nobody lists says so in one line', async () => {
+    route = url => url.includes('market_listings') ? [L({})] : [];
+    const { BuyFlow } = await import('../components/chat/IntentFlows');
+    await mount(async () => <BuyFlow item="piano" />);
+    expect(document.body.textContent).toContain('No listings for “piano” right now.');
+  });
+  it('selling: one question at a time, then review', async () => {
+    signIn();
+    const { SellFlow } = await import('../components/chat/IntentFlows');
+    await mount(async () => <SellFlow item="desk" />);
+    expect(screen.getByText('Category')).toBeTruthy();   // the item came from the question
+    expect(screen.getByRole('button', { name: 'Furniture' }).getAttribute('aria-pressed')).toBe('true');   // guessed
+    fireEvent.click(screen.getByRole('button', { name: 'Furniture' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Good' }));
+    fireEvent.click(screen.getByRole('button', { name: 'It’s free' }));
+    expect(screen.getByText('Pickup')).toBeTruthy();
+  });
+  it('people: members with what you share, and Connect sends a request', async () => {
+    signIn();
+    route = url => url.includes('student_directory') ? [
+      { id: 'a', first_name: 'Asha', last_name: 'K', country: 'India', school: 'Georgia Institute of Technology', school_unitid: 139755, major: 'Computer Science', languages: ['Hindi'], interests: ['Hiking'], hobbies: [], state: 'none', hidden: false, verified: true },
+      { id: 'b', first_name: 'Ben', last_name: 'L', country: 'Brazil', school: 'Emory', school_unitid: 1, major: 'Math', languages: [], interests: [], hobbies: [], state: 'none', hidden: false, verified: false },
+    ] : url.includes('profiles?id=eq.me-1') ? [{ country: 'India', school_unitid: 139755, school: 'Georgia Institute of Technology', major: 'Computer Science', languages: ['Hindi'], interests: ['hiking'], hobbies: [] }]
+      : url.includes('send_connection_request') ? 'sent' : [];
+    const { PeopleMatches } = await import('../components/chat/IntentFlows');
+    await mount(async () => <PeopleMatches want={{ sameCountry: true }} />);
+    const list = screen.getByRole('list', { name: 'Members' });
+    expect(list.textContent).toContain('Asha');
+    expect(list.textContent).not.toContain('Ben');
+    expect(within(list).getByRole('list', { name: 'In common' }).textContent).toMatch(/From India.*Georgia Institute of Technology.*Computer Science.*Speaks Hindi.*Hiking/);
+    fireEvent.click(within(list).getByRole('button', { name: 'Connect' })); await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'Send request' })); await flush();
+    expect(calls.some(c => c.url.includes('send_connection_request') && c.body?.p_to === 'a')).toBe(true);
+    expect(list.textContent).toContain('Request sent');
+  });
+});

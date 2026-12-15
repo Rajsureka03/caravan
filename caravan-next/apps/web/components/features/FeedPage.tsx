@@ -25,9 +25,9 @@ type Scope = 'all' | 'following';
  * with its visibility rules (everyone, or followers only). Likes, comments and new posts go through the same functions.
  * Members only: the database answers nothing to signed-out visitors.
  */
-export function FeedPage({ compact = false }: { compact?: boolean }) {
+export function FeedPage({ compact = false, scope: firstScope = 'all', author, share = false }: { compact?: boolean; scope?: Scope; author?: string; share?: boolean }) {
   const session = useSession();
-  const [scope, setScope] = useState<Scope>('all');
+  const [scope, setScope] = useState<Scope>(firstScope);
   const res = useAsync(() => session ? rpc<Post[]>('feed_checkins', { p_scope: scope, p_lat: null, p_lng: null, p_miles: 25, p_limit: 60 }) : Promise.resolve([] as Post[]), [session?.user.id, scope]);
   const [posts, setPosts] = useState<Post[]>([]);
   useEffect(() => { if (res.data) setPosts(res.data); }, [res.data]);
@@ -40,11 +40,13 @@ export function FeedPage({ compact = false }: { compact?: boolean }) {
     catch (e) { setPosts(ps => ps.map(x => x.id === p.id ? p : x)); toast(sayError(e)); }
   };
 
-  const body = !session ? <SignInCard text="Sign in to see and share posts from Caravan members." />
+  const who = author?.toLowerCase();
+  const shown = who ? posts.filter(p => p.author.toLowerCase().split(' ')[0] === who || p.author.toLowerCase().startsWith(who)) : posts;
+  const body = !session ? <SignInCard text={share ? 'Sign in to share what you’re up to.' : 'Sign in to see what members are up to.'} />
     : res.loading && !res.data ? <Skeleton rows={3} /> : res.error ? <ErrorBox error={res.error} retry={res.reload} />
-    : posts.length ? (
+    : shown.length ? (
       <ul aria-label="Posts" className="grid gap-3">
-        {posts.slice(0, compact ? 3 : 60).map(p => (
+        {shown.slice(0, compact ? 3 : 60).map(p => (
           <li key={p.id}>
             <article className="glass-card grid gap-2.5 rounded-xl2 p-4">
               <header className="flex items-center gap-3">
@@ -72,7 +74,7 @@ export function FeedPage({ compact = false }: { compact?: boolean }) {
           </li>
         ))}
       </ul>
-    ) : <Empty action={<LinkBtn onClick={() => setCompose(true)}>Write the first post</LinkBtn>}>{scope === 'following' ? 'No posts yet from people you follow.' : 'No posts yet.'}</Empty>;
+    ) : share ? null : <Empty action={<LinkBtn onClick={() => setCompose(true)}>Write the first post</LinkBtn>}>{author ? `No recent posts from ${author}.` : scope === 'following' ? 'No posts yet from people you follow.' : 'No posts yet.'}</Empty>;
 
   return (
     <div className={compact ? 'grid min-w-0 gap-3' : 'mx-auto grid w-full max-w-2xl gap-4'}>
@@ -81,6 +83,7 @@ export function FeedPage({ compact = false }: { compact?: boolean }) {
           {session && <button type="button" onClick={() => setCompose(true)} className="btn-primary h-11 px-5">New post</button>}
         </PageHeader>
       )}
+      {session && share && <InlineCompose onDone={res.reload} />}
       {session && !compact && <Segmented label="Whose posts" value={scope} onChange={v => setScope(v as Scope)} options={[{ value: 'all', label: 'Everyone' }, { value: 'following', label: 'Following' }]} />}
       {body}
       <CommentsSheet post={comments} onClose={() => setComments(null)} onCount={(id, n) => setPosts(ps => ps.map(x => x.id === id ? { ...x, comments: n } : x))} />
@@ -173,5 +176,49 @@ function ComposeSheet({ open, onClose, onDone }: { open: boolean; onClose: () =>
       </div>
       <input ref={pick} type="file" accept="image/*" multiple hidden onChange={e => { setFiles(x => [...x, ...Array.from(e.target.files ?? [])].slice(0, 4)); e.target.value = ''; }} />
     </GlassSheet>
+  );
+}
+
+/** Share what you're up to, right in the conversation: one box, an optional photo, who sees it, Post. */
+function InlineCompose({ onDone }: { onDone: () => void }) {
+  const session = useSession(), toast = useToast();
+  const [text, setText] = useState(''), [file, setFile] = useState<File | null>(null), [vis, setVis] = useState<'everyone' | 'followers'>('everyone');
+  const [busy, setBusy] = useState(''), [err, setErr] = useState('');
+  const pick = useRef<HTMLInputElement>(null);
+  const post = async () => {
+    if (!session) return;
+    const body = text.trim();
+    if (!body && !file) { setErr('Write something or add a photo.'); return; }
+    if (/(https?:\/\/|www\.)/i.test(body)) { setErr('Links can’t be posted here.'); return; }
+    setErr('');
+    try {
+      const media: { url: string; role: string; type: string }[] = [];
+      if (file) { setBusy('Uploading photo…'); media.push({ url: await upload('feed-media', `${session.user.id}/${Date.now().toString(36)}-0.jpg`, await shrinkPhoto(file)), role: 'main', type: 'image' }); }
+      setBusy('Posting…');
+      await rpc('feed_checkin_create', { p: { kind: media.length ? 'photo' : 'tip', body, media, visibility: vis, precision: 'city', city: session.profile?.current_city ?? '' } });
+      toast('Posted.'); setText(''); setFile(null); onDone();
+    } catch (e) { setErr(sayError(e, 'Couldn’t post right now. Try again.')); }
+    finally { setBusy(''); }
+  };
+  return (
+    <form onSubmit={e => { e.preventDefault(); post(); }} className="glass-card grid gap-3 rounded-xl2 p-3">
+      <label htmlFor="ic-body" className="sr-only">What are you up to?</label>
+      <textarea id="ic-body" value={text} onChange={e => setText(e.target.value)} maxLength={600} rows={2} placeholder="What are you up to?"
+        className="field w-full rounded-2xl px-4 py-3 text-base" />
+      {file && (
+        <span className="relative h-20 w-20 overflow-hidden rounded-xl">
+          <img src={URL.createObjectURL(file)} alt="Your photo" className="h-full w-full object-cover" />
+          <button type="button" aria-label="Remove photo" onClick={() => setFile(null)} className="absolute right-0.5 top-0.5 grid h-7 w-7 place-items-center rounded-full bg-black/70 text-white"><X size={14} aria-hidden /></button>
+        </span>
+      )}
+      {err && <p role="alert" className="text-sm text-warm">{err}</p>}
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => pick.current?.click()} aria-label="Add a photo" className="btn-icon"><ImagePlus size={20} aria-hidden /></button>
+        <input ref={pick} type="file" accept="image/*" hidden onChange={e => { setFile(e.target.files?.[0] ?? null); e.target.value = ''; }} />
+        <label className="sr-only" htmlFor="ic-vis">Who can see it</label>
+        <select id="ic-vis" value={vis} onChange={e => setVis(e.target.value as 'everyone' | 'followers')} className="field h-11 rounded-full px-3 text-sm"><option value="everyone">Everyone</option><option value="followers">Followers</option></select>
+        <button type="submit" disabled={!!busy || (!text.trim() && !file)} className="btn-primary ml-auto h-11 px-5">{busy || 'Post'}</button>
+      </div>
+    </form>
   );
 }

@@ -141,9 +141,10 @@ describe('chat page', () => {
     expect(c.textContent).toContain('Caravan member');
     expect(c.textContent).toContain('Public profile · not a Caravan member');
     expect(c.textContent).toContain('From India (on their profile)');
-    const connect = within(c).getAllByRole('link', { name: /^Connect$/ });
+    const connect = within(c).getAllByRole('button', { name: /^Connect$/ });
     expect(connect.length).toBe(1);   // only the member can be connected with
-    expect(connect[0]!.getAttribute('href')).toBe('/people/?q=Sam');   // opens People in this app
+    fireEvent.click(connect[0]!); await flush();
+    expect(screen.getByRole('dialog', { name: 'Connect with Sam' })).toBeTruthy();   // connects right here, no page change
   });
 
   it('sends the last criteria with a follow-up and shows the kept filters; Clear filters starts fresh', async () => {
@@ -169,12 +170,15 @@ describe('chat page', () => {
     expect(convo().textContent).toContain('Search isn’t reachable right now');
   });
 
-  it('answers Marketplace with the real Marketplace, linked to its page', async () => {
+  it('answers Marketplace only as buying or selling, with no helper copy', async () => {
     await load();
     await send('Marketplace');
-    expect(within(convo()).getByRole('link', { name: 'Open the Marketplace' }).getAttribute('href')).toBe('/market/');
+    expect(convo().textContent).toContain('Buying or selling?');
+    expect(within(convo()).getByRole('button', { name: 'Buy something' })).toBeTruthy();
+    expect(convo().textContent).not.toMatch(/Furniture, kitchen basics|Open the Marketplace/);
     await send('cheap desk under $50');
     expect(searches().length).toBe(0);
+    expect(convo().textContent).toContain('Let’s find you a desk.');
   });
 
   it('routes screen questions to their answer', async () => {
@@ -190,12 +194,12 @@ describe('chat page', () => {
     reply = () => base({ categories: ['people'], general: undefined, people: { signedIn: false, exact: [], related: [], publicProfiles: [] } });
     window.history.replaceState(null, '', '/chat/#market');
     await load(); await flush();
-    expect(convo().textContent).toContain('Open the Marketplace');
+    expect(convo().textContent).toContain('Buying or selling?');
     cleanup();
     window.history.replaceState(null, '', '/chat/#circles');
     await load(); await flush();
     expect(convo().textContent).toContain('People & groups');
-    expect(convo().textContent).toContain('Sign in to see Caravan members and connect with them.');
+    expect(convo().textContent).toContain('Sign in to find people you have things in common with.');
     expect(convo().textContent).not.toMatch(/Priya|Ananya|Small groups/);
     window.history.replaceState(null, '', '/');
   });

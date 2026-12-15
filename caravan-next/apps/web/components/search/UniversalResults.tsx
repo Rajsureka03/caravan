@@ -1,5 +1,8 @@
 'use client';
-import { BadgeCheck, ExternalLink, Globe2, Landmark, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { BadgeCheck, Check, ExternalLink, Globe2, Landmark, ShieldCheck, UserPlus } from 'lucide-react';
+import { ConnectSheet, type Member } from '@/components/features/PeoplePage';
+import { EventActions, useRegistrations } from '@/components/features/EventsPage';
 import type { EventHit, GeneralAnswer, ImmigrationAnswer, PeopleResult, PersonHit, PublicProfile, SearchResponse, Source } from '@/lib/search';
 
 /**
@@ -64,6 +67,7 @@ export function People({ p, id, onSignIn }: { p: PeopleResult; id: string; onSig
 const CONNECT_LABEL: Record<PersonHit['connection'], string> = { connected: 'Message in Caravan', incoming: 'Answer their request', pending: 'Request sent', none: 'Connect in Caravan' };
 
 function PersonCard({ m }: { m: PersonHit }) {
+  const [conn, setConn] = useState(m.connection), [open, setOpen] = useState(false);
   const line = [m.school, m.major, m.gradYear ? `’${m.gradYear.slice(-2)}` : null].filter(Boolean).join(' · ');
   return (
     <article className="glass-card grid h-full gap-2 rounded-xl2 p-4">
@@ -84,10 +88,14 @@ function PersonCard({ m }: { m: PersonHit }) {
       {m.askMeAbout.length > 0 && <p className="text-[13px] text-ink-faint">Ask me about: {m.askMeAbout.join(', ')}</p>}
       {m.why && <p className="text-[13px] text-ink-faint">{m.why}</p>}
       <div className="mt-auto pt-1">
-        {m.connection === 'pending'
-          ? <span className="inline-flex min-h-11 items-center text-[14px] text-ink-faint">Request sent</span>
-          : <a href={`/people/?q=${encodeURIComponent(m.name.split(' ')[0] ?? '')}`} className="btn-tonal">{CONNECT_LABEL[m.connection].replace(' in Caravan', '')}</a>}
+        {conn === 'pending'
+          ? <span className="inline-flex min-h-11 items-center gap-1 text-[14px] text-ink-faint"><Check size={16} aria-hidden />Request sent</span>
+          : conn === 'none'
+            ? <button type="button" className="btn-primary h-11 px-4" onClick={() => setOpen(true)}><UserPlus size={16} aria-hidden />Connect</button>
+            : <a href={`/people/?q=${encodeURIComponent(m.name.split(' ')[0] ?? '')}`} className="btn-tonal">{CONNECT_LABEL[conn].replace(' in Caravan', '')}</a>}
       </div>
+      <ConnectSheet m={open ? ({ id: m.id, first_name: m.name.split(' ')[0] ?? null } as Member) : null} onClose={() => setOpen(false)}
+        onSent={(_, connected) => { setConn(connected ? 'connected' : 'pending'); setOpen(false); }} />
     </article>
   );
 }
@@ -112,14 +120,15 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { m
 const sameDay = (a: string, b: string) => new Date(a).toDateString() === new Date(b).toDateString();
 
 function Events({ e, id }: { e: NonNullable<SearchResponse['events']>; id: string }) {
+  const reg = useRegistrations();
   return (
     <>
       <header className="grid gap-0.5">
         <h3 id={id} className={H}>Events</h3>
-        <p className="text-[13px] text-ink-faint">{e.place ? `${e.place} · ` : ''}From Caravan’s event sources, collected {fmtDate(e.checkedAt)}</p>
+        <p className="text-[13px] text-ink-faint">{e.place ? `${e.place} · ` : ''}Eventbrite, Luma, Meetup and campus calendars · updated {fmtDate(e.checkedAt)}</p>
       </header>
       {e.exact.length
-        ? <ul className="grid gap-3" aria-label="Events">{e.exact.map(x => <li key={x.id}><EventHitCard e={x} /></li>)}</ul>
+        ? <ul className="grid gap-3" aria-label="Events">{e.exact.map(x => <li key={x.id}><EventHitCard e={x} actions={<EventActions e={x} reg={reg} />} /></li>)}</ul>
         : <p className="text-[15px] text-ink-soft">No events match all your filters.</p>}
       {e.web.length > 0 && <>
         <h4 className={SUB}>From the web</h4>
@@ -127,7 +136,7 @@ function Events({ e, id }: { e: NonNullable<SearchResponse['events']>; id: strin
       </>}
       {e.related.length > 0 && <>
         <h4 className={SUB}>Related</h4>
-        <ul className="grid gap-3" aria-label="Related events">{e.related.map(x => <li key={x.id}><EventHitCard e={x} /></li>)}</ul>
+        <ul className="grid gap-3" aria-label="Related events">{e.related.map((x, i) => <li key={x.id} className={i > 1 ? 'max-sm:hidden' : undefined}><EventHitCard e={x} /></li>)}</ul>
       </>}
     </>
   );
@@ -142,12 +151,23 @@ function Field({ k, v }: { k: string; v: string }) {
   );
 }
 
+/** The site an event is listed on, as members know it. School calendars (Localist, Campus Engage, iCal) read "Campus". */
+export const sourceName = (n: string) => /eventbrite/i.test(n) ? 'Eventbrite' : /luma|lu\.ma/i.test(n) ? 'Luma' : /meetup/i.test(n) ? 'Meetup'
+  : /localist|campus|engage|ical|\.edu/i.test(n) ? 'Campus' : n;
+const isFree = (cost: string) => /^free\b|\bfree\b/i.test(cost) && !/\$\s*[1-9]/.test(cost);
+const BADGE = 'inline-flex h-6 items-center rounded-md px-2 text-[12px] font-semibold';
+
 /** `actions`: the Events page adds I'm going / Save / Share under the details. */
 export function EventHitCard({ e, actions }: { e: EventHit; actions?: React.ReactNode }) {
   const when = e.end === NS ? `${fmtDay(e.start)} · end time not specified` : `${fmtDay(e.start)} – ${sameDay(e.start, e.end) ? fmtTime(e.end) : fmtDay(e.end)}`;
   const web = e.id.startsWith('web:');
   return (
     <article className="glass-card grid gap-2 rounded-xl2 p-4">
+      <p className="flex flex-wrap gap-1.5">
+        {web ? <span className={`${BADGE} bg-white/[0.07] text-ink-soft`}>Web</span>
+          : [...new Set(e.sources.map(s => sourceName(s.name)))].map(s => <span key={s} className={`${BADGE} bg-white/[0.1] text-ink`}>{s}</span>)}
+        {isFree(e.cost) && <span className={`${BADGE} border border-white/20 text-ink`}>Free</span>}
+      </p>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h4 className="min-w-0 text-[16px] font-semibold text-ink">{e.title}</h4>
         {e.cancelled && <span className="text-[13px] font-semibold text-ink">Cancelled</span>}
@@ -162,7 +182,7 @@ export function EventHitCard({ e, actions }: { e: EventHit; actions?: React.Reac
       </dl>
       {e.summary && <p className="line-clamp-2 text-[14px] text-ink-soft">{e.summary}</p>}
       <p className="flex flex-wrap items-center gap-x-3 text-[13px] text-ink-faint">
-        <span>{web ? `Found on the web, checked ${fmtDate(e.checkedAt)}` : `Source: ${e.sources.map(s => s.name).join(', ')}`}</span>
+        {web && <span>Found on the web, checked {fmtDate(e.checkedAt)}</span>}
         {e.url && <a href={e.url} target="_blank" rel="noopener noreferrer" className={`${LINK} text-[14px]`}>Event page<ExternalLink size={14} aria-hidden /></a>}
       </p>
       {actions}
