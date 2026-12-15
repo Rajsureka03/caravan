@@ -11,7 +11,7 @@ let reply: (url: string, body: Any | null) => Any | Response = () => ({});
 let mem: Map<string, string>;
 const MAIN = 'sb-javznbuiujiywzavssiw-auth-token';
 const searchRes = (q: string): Any => ({ query: q, criteria: { text: q, categories: ['general'], terms: [], hard: {} }, followUp: false, filters: [], categories: ['general'],
-  general: { status: 'ok', answer: 'An answer.', sources: [], checkedAt: '2026-12-15T10:00:00Z' } });
+  general: { status: 'answered', answer: 'An answer.', sources: [], checkedAt: '2026-12-15T10:00:00Z' } });
 
 beforeEach(() => {
   vi.resetModules();
@@ -144,7 +144,7 @@ describe('workspace', () => {
     await send('Can I work off campus on F-1?');
     expect(calls.some(c => c.url.endsWith('/api/search') && c.body?.q === 'Can I work off campus on F-1?')).toBe(true);
     expect(screen.getByRole('region', { name: 'Conversation' }).textContent).toMatch(/Can I work off campus/);
-    expect(screen.getByRole('note').textContent).toMatch(/Informational only, not legal or official advice/);
+    expect(screen.getByRole('note').textContent).toBe("(informational only, not legal or official advice). For your specific situation, talk to your school's international student office (your dso) or an immigration attorney.");
     expect(typed('')).toBe(true);
     expect(screen.getAllByLabelText('Ask Caravan')).toHaveLength(1);
     act(() => { handleNewPrompt('restaurants near me', {}); mapStore.setPins('food', [{ id: 'p', kind: 'place', label: 'X', lat: 33.7, lng: -84.4 }]); });

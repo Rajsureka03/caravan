@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { BadgeCheck, Check, ExternalLink, Globe2, Landmark, LoaderCircle, MapPin, ShieldCheck, UserPlus } from 'lucide-react';
+import { BadgeCheck, Check, ChevronDown, ExternalLink, Globe2, Landmark, LoaderCircle, MapPin, Search, ShieldCheck, UserPlus } from 'lucide-react';
 import { findVenue } from '@/lib/maps/find';
 import { inView, reopenMapDrawer } from '@/lib/maps/drawer';
 import { mapStore, useMap, type Pin } from '@/lib/maps/store';
@@ -274,6 +274,31 @@ const STARTS: Source[] = [
   { url: 'https://www.uscis.gov/', title: 'U.S. Citizenship and Immigration Services', host: 'www.uscis.gov', official: true },
 ];
 
+/** A readable name when a page has no real title (the title is its address or bare site): "Senior checklist (PDF)". */
+export function pageName(s: Source): string {
+  const t = s.title.trim(), bare = !t || /^https?:\/\//i.test(t) || t.replace(/^www\./, '') === s.host.replace(/^www\./, '');
+  if (!bare) return t;
+  try {
+    const u = new URL(s.url), seg = decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() ?? '');
+    const pdf = /\.pdf$/i.test(seg), words = seg.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[-_+]+/g, ' ').trim();
+    if (!words) return s.host.replace(/^www\./, '');
+    return `${words.charAt(0).toUpperCase()}${words.slice(1)}${pdf ? ' (PDF)' : ''}`;
+  } catch { return s.host; }
+}
+
+/** Long answers read in short paragraphs: about three sentences each (keeps "U.S." and "Dr." together). */
+export function paragraphs(text: string, per = 3): string[] {
+  const out: string[] = [];
+  for (const block of text.split(/\n{2,}/).map(b => b.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean)) {
+    const sents = block.match(/[^.!?]+(?:[.!?]+(?=\s+[A-Z(“"]|$)|$)|[^.!?]*(?:\b(?:U\.S|Dr|Mr|Ms|St|No|vs|e\.g|i\.e)\.)[^.!?]*[.!?]?/g)?.map(x => x.trim()).filter(Boolean) ?? [block];
+    // Re-join pieces that were split after an abbreviation.
+    const joined: string[] = [];
+    for (const x of sents) { const prev = joined[joined.length - 1]; if (prev && /\b(?:U\.S|Dr|Mr|Ms|St|No|vs|e\.g|i\.e)\.$/.test(prev)) joined[joined.length - 1] = `${prev} ${x}`; else joined.push(x); }
+    for (let i = 0; i < joined.length; i += per) out.push(joined.slice(i, i + per).join(' '));
+  }
+  return out;
+}
+
 function Sources({ list }: { list: Source[] }) {
   return (
     <ul className="grid gap-1">
@@ -281,7 +306,7 @@ function Sources({ list }: { list: Source[] }) {
         <li key={s.url}>
           <a href={s.url} target="_blank" rel="noopener noreferrer" className={`${LINK} text-[14px]`}>
             {s.official ? <Landmark size={14} aria-hidden /> : <Globe2 size={14} aria-hidden />}
-            <span className="min-w-0 break-words">{s.title}</span>
+            <span className="min-w-0 break-words">{pageName(s)}</span>
           </a>
           <span className="block text-[12px] text-ink-faint">{s.host}{s.official ? ' · official' : ''}</span>
         </li>
@@ -290,12 +315,59 @@ function Sources({ list }: { list: Source[] }) {
   );
 }
 
-function Part({ t, children }: { t: string; children: React.ReactNode }) {
-  return <div className="grid gap-1"><h4 className={SUB}>{t}</h4>{children}</div>;
+/** The closing line under every written answer, word for word (Dec 15, 2026 spec). */
+export const DISCLAIMER = "(informational only, not legal or official advice). For your specific situation, talk to your school's international student office (your dso) or an immigration attorney.";
+const Disclaimer = () => <p role="note" className="border-t border-white/10 pt-3 text-[13px] leading-relaxed text-ink-faint">{DISCLAIMER}</p>;
+
+type SrcKind = 'all' | 'official' | 'other';
+/**
+ * "Sources & links": collapsed by default so the answer stays short. Opens into the list of pages the answer came from,
+ * with a filter box (title or site) once there are a few, and Official / Other when both kinds are present.
+ */
+function SourcesMenu({ list, note }: { list: Source[]; note?: string }) {
+  const [q, setQ] = useState(''), [kind, setKind] = useState<SrcKind>('all');
+  if (!list.length) return null;
+  const mixed = list.some(s => s.official) && list.some(s => !s.official);
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = list.filter(s => (kind === 'all' || (kind === 'official') === s.official)
+    && words.every(w => `${pageName(s)} ${s.title} ${s.host}`.toLowerCase().includes(w)));
+  return (
+    <details className="group rounded-2xl border border-white/10 [&_summary::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-3 text-[14px] font-medium text-ink hover:bg-ink/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+        <span>Sources &amp; links <span className="tabular-nums text-ink-faint">({list.length})</span></span>
+        <ChevronDown size={18} aria-hidden className="shrink-0 text-ink-faint transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" />
+      </summary>
+      <div className="grid gap-2 px-3 pb-3">
+        {note && <p className="text-[13px] text-ink-faint">{note}</p>}
+        {list.length > 3 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 px-2.5">
+              <Search size={15} aria-hidden className="shrink-0 text-ink-faint" />
+              <span className="sr-only">Filter sources</span>
+              <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Filter by title or site" autoComplete="off"
+                className="h-10 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-zinc-500 focus:outline-none sm:text-[14px]" />
+            </label>
+            {mixed && (
+              <div role="group" aria-label="Show" className="flex gap-1">
+                {(['all', 'official', 'other'] as const).map(k => (
+                  <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}
+                    className={`h-10 rounded-full px-3 text-[13px] font-medium transition-colors duration-150 ${kind === k ? 'bg-ink text-zinc-950' : 'text-ink-soft hover:bg-ink/[0.06]'}`}>
+                    {k === 'all' ? 'All' : k === 'official' ? 'Official' : 'Other'}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {shown.length ? <Sources list={shown} /> : <p className="text-[14px] text-ink-faint">No sources match “{q}”.</p>}
+      </div>
+    </details>
+  );
 }
-const List = ({ items }: { items: string[] }) => items.length
-  ? <ul className="grid list-disc gap-1 pl-5 text-[15px] text-ink-soft">{items.map((x, i) => <li key={i}>{x}</li>)}</ul>
-  : <p className="text-[15px] text-ink-faint">{NS}</p>;
+
+/** Paragraphs from a section (older cached answers may still be split into short lines: they are joined). */
+const Para = ({ items, strong }: { items: string[]; strong?: boolean }) => items.length
+  ? <>{paragraphs(items.join(' ')).map((x, i) => <p key={i} className={`text-[15px] leading-relaxed ${strong ? 'text-ink' : 'text-ink-soft'}`}>{x}</p>)}</> : null;
 
 function Immigration({ a, id }: { a: ImmigrationAnswer; id: string }) {
   const head = <h3 id={id} className={`${H} flex items-center gap-2`}><ShieldCheck size={18} aria-hidden />Immigration</h3>;
@@ -307,20 +379,19 @@ function Immigration({ a, id }: { a: ImmigrationAnswer; id: string }) {
       : a.status === 'off'
       ? 'Written answers aren’t available right now. These official sites are the right place to start, and your international student office (DSO) can answer for your case.'
       : 'I couldn’t confirm this from official government or university pages, so I’m not giving an answer. Please ask your international student office (DSO).';
-    return <>{head}<div className="glass-card grid gap-3 rounded-xl2 p-4"><p className="text-[15px] text-ink-soft">{msg}</p><Sources list={a.status === 'sources' && a.sources.length ? a.sources : STARTS} />
-      <p className="text-[13px] text-ink-faint">General information, not legal advice.</p></div></>;
+    return <>{head}<div className="glass-card grid gap-3 rounded-xl2 p-4"><p className="text-[15px] leading-relaxed text-ink-soft">{msg}</p>
+      <SourcesMenu list={a.status === 'sources' && a.sources.length ? a.sources : STARTS} /><Disclaimer /></div></>;
   }
   return (
     <>
       {head}
-      <article className="glass-card grid gap-4 rounded-xl2 p-4">
-        <Part t="Question"><p className="text-[15px] text-ink">{a.question}</p></Part>
-        <Part t="Short answer"><p className="text-[15px] text-ink">{a.shortAnswer}</p></Part>
-        <Part t="Eligibility and requirements"><List items={a.eligibility} /></Part>
-        <Part t="Important considerations"><List items={a.considerations} /></Part>
-        <Part t="University-specific guidance"><List items={a.university} /></Part>
-        <Part t="Official sources"><Sources list={a.sources} /></Part>
-        <Part t="Last verified"><p className="text-[14px] text-ink-soft">{new Date(a.lastVerified).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}, from the official pages above. General information, not legal advice.</p></Part>
+      <article className="glass-card grid gap-3 rounded-xl2 p-4" aria-label={a.question}>
+        <Para items={[a.shortAnswer]} strong />
+        <Para items={a.eligibility} />
+        <Para items={a.considerations} />
+        <Para items={a.university} />
+        <SourcesMenu list={a.sources} note={`Official pages, checked ${new Date(a.lastVerified).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}.`} />
+        <Disclaimer />
       </article>
     </>
   );
@@ -334,9 +405,9 @@ function General({ a, id }: { a: GeneralAnswer; id: string }) {
       <h3 id={id} className={H}>Answer</h3>
       <article className="glass-card grid gap-3 rounded-xl2 p-4">
         {a.status === 'answered' ? <>
-          <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink">{a.answer}</p>
-          {a.sources.length > 0 && <Part t="Sources"><Sources list={a.sources} /></Part>}
-          <p className="text-[12px] text-ink-faint">Checked {new Date(a.checkedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</p>
+          {paragraphs(a.answer).map((x, i) => <p key={i} className="text-[15px] leading-relaxed text-ink">{x}</p>)}
+          <SourcesMenu list={a.sources} note={`Checked ${new Date(a.checkedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}.`} />
+          <Disclaimer />
         </> : <p className="text-[15px] text-ink-soft">{a.status === 'limited' ? 'You’ve reached today’s limit for written answers from this connection; it resets tomorrow. You can still search events, people and the Hub.' : a.status === 'off' ? 'Written answers aren’t available right now. You can still search events, people and the Hub.' : 'I couldn’t find a reliable answer to that. Try asking it another way, or name the school or office it’s about.'}</p>}
       </article>
     </>

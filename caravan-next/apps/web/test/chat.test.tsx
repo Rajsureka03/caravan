@@ -41,7 +41,7 @@ const EVENT = (o: Any = {}): Any => ({ id: 'e1', title: 'Diwali Night', start: '
   host: 'Indian Students Association', school: 'Georgia Institute of Technology', city: 'Atlanta, GA', url: 'https://gatech.campuslabs.com/engage/event/1', summary: null, tags: [],
   sources: [{ name: 'Campus Engage', url: 'https://gatech.campuslabs.com/engage/event/1' }], checkedAt: '2026-12-11T23:02:28Z', cancelled: false, ...o });
 const IMM: Any = { status: 'answered', question: 'Can I work off campus on F-1?', shortAnswer: 'Only with authorization such as CPT or OPT.',
-  eligibility: ['Maintain F-1 status'], considerations: ['General information, not legal advice'], university: ['Talk to OIE ISSS'],
+  eligibility: ['Maintain F-1 status'], considerations: [], university: ['Talk to OIE ISSS'],
   sources: [{ url: 'https://www.uscis.gov/opt', title: 'OPT for F-1 students', host: 'www.uscis.gov', official: true }], lastVerified: '2026-12-14T15:00:00Z', school: { name: 'Georgia Tech', domain: 'gatech.edu' } };
 
 describe('chat page', () => {
@@ -101,10 +101,34 @@ describe('chat page', () => {
     await load();
     await send('Can I work off campus on F-1?');
     const c = convo();
-    for (const h of ['Question', 'Short answer', 'Eligibility and requirements', 'Important considerations', 'University-specific guidance', 'Official sources', 'Last verified'])
-      expect(within(c).getByRole('heading', { name: h })).toBeTruthy();
+    // Short paragraphs, no bullet lists, no headings inside the answer.
+    const card = within(c).getByRole('article', { name: 'Can I work off campus on F-1?' });
+    expect([...card.querySelectorAll('ul, ol')].filter(l => !l.closest('details')).length).toBe(0);
+    expect([...card.querySelectorAll(':scope > p')].map(p => p.textContent)).toEqual(['Only with authorization such as CPT or OPT.', 'Maintain F-1 status', 'Talk to OIE ISSS', expect.any(String)]);
+    // Sources sit in a menu that starts collapsed; it opens into the links.
+    const menu = card.querySelector('details')!;
+    expect(menu.open).toBe(false);
+    expect(menu.querySelector('summary')!.textContent).toBe('Sources & links (1)');
     expect(within(c).getByRole('link', { name: /OPT for F-1 students/ }).getAttribute('href')).toBe('https://www.uscis.gov/opt');
-    expect(c.textContent).toContain('not legal advice');
+    expect(card.querySelector('[role=note]')!.textContent).toBe("(informational only, not legal or official advice). For your specific situation, talk to your school's international student office (your dso) or an immigration attorney.");
+  });
+
+  it('filters a long source list by title or site, and by official or other', async () => {
+    const src = (t: string, host: string, official: boolean) => ({ url: `https://${host}/${t.replace(/\W+/g, '-')}`, title: t, host, official });
+    reply = () => base({ categories: ['general'], general: { status: 'answered', answer: 'Apply online with transcripts and test scores.\n\nInternational applicants also send proof of funds.', checkedAt: '2026-12-15T10:00:00Z',
+      sources: [src('First-year application', 'admission.gatech.edu', true), src('International applicants', 'admission.gatech.edu', true), src('Visa basics', 'www.uscis.gov', true), src('Student forum thread', 'reddit.com', false)] } });
+    await load();
+    await send('What do I need to apply to gatech');
+    const c = convo();
+    expect([...c.querySelectorAll('article > p')].slice(0, 2).map(p => p.textContent)).toEqual(['Apply online with transcripts and test scores.', 'International applicants also send proof of funds.']);
+    const menu = c.querySelector('details')!;
+    expect(menu.open).toBe(false);
+    fireEvent.click(menu.querySelector('summary')!);
+    fireEvent.change(within(menu).getByLabelText('Filter sources'), { target: { value: 'international' } });
+    expect(within(menu).getAllByRole('link').map(a => a.textContent)).toEqual(['International applicants']);
+    fireEvent.change(within(menu).getByLabelText('Filter sources'), { target: { value: '' } });
+    fireEvent.click(within(menu).getByRole('button', { name: 'Other' }));
+    expect(within(menu).getAllByRole('link').map(a => a.textContent)).toEqual(['Student forum thread']);
   });
 
   it('never shows an immigration answer it could not verify', async () => {
@@ -112,7 +136,7 @@ describe('chat page', () => {
     await load();
     await send('Can I work off campus on F-1?');
     expect(convo().textContent).toMatch(/couldn’t confirm this from official/);
-    expect(screen.queryByRole('heading', { name: 'Short answer' })).toBeNull();
+    expect(screen.queryByRole('article', { name: 'Can I work off campus on F-1?' })).toBeNull();
   });
 
   it('answers people and events together, keeps exact and related apart, and says Not specified', async () => {

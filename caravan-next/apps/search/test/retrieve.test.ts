@@ -88,7 +88,7 @@ describe('answers from retrieved pages', () => {
   it('without Claude, an immigration question still gets the official pages that cover it', async () => {
     const { f } = net({ tavily: () => tav([{ url: 'https://studyinthestates.dhs.gov/students', title: 'F-1 students', content: LONG, score: 0.9 }]) });
     const a = await immigrationAnswer({ TAVILY_API_KEY: 't' }, 'What is the f1 visa', null, immigrationDomains(null), [], f as never);
-    expect(a.status).toBe('sources');
+    expect(a).toMatchObject({ status: 'answered', via: 'tavily-answer', shortAnswer: 'Tavily summary.' });
     expect(a.sources[0]!.url).toBe('https://studyinthestates.dhs.gov/students');
   });
   it('admissions: the school’s own pages are preferred; Tavily’s summary is used when Claude is not set', async () => {
@@ -103,7 +103,7 @@ describe('answers from retrieved pages', () => {
 describe('when Claude is refused (e.g. out of API credit)', () => {
   const broke = () => Response.json({ type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low to access the Anthropic API.' } }, { status: 400 });
   it('immigration shows the official pages found; the search still answers', async () => {
-    const { f } = net({ tavily: () => tav([{ url: 'https://www.uscis.gov/o-1', title: 'O-1 visa', content: LONG, score: 0.9 }]), anthropic: broke });
+    const { f } = net({ tavily: () => tav([{ url: 'https://www.uscis.gov/o-1', title: 'O-1 visa', content: LONG, score: 0.9 }], ''), anthropic: broke });
     vi.stubGlobal('fetch', f);
     const a = await immigrationAnswer({ TAVILY_API_KEY: 't', ANTHROPIC_API_KEY: 'k' }, 'information about the o1 visa', null, immigrationDomains(null), [], f as never);
     expect(a.status).toBe('sources');
@@ -160,5 +160,14 @@ describe('search API', () => {
   it('reports which retrieval tiers are configured', async () => {
     const r = await (await worker.fetch(new Request('https://search.example/api/health'), env({ EXA_API_KEY: 'e' }))).json() as Any;
     expect(r.retrieval).toEqual({ tavily: false, firecrawl: false, exa: true });
+  });
+});
+
+describe('answer text', () => {
+  it('keeps link words but drops raw URLs (sources are listed separately)', async () => {
+    const { noLinks } = await import('../src/ai');
+    expect(noLinks('See [the OPT page](https://www.uscis.gov/opt) for details.')).toBe('See the OPT page for details.');
+    expect(noLinks('Apply at https://admission.gatech.edu/apply.')).toBe('Apply at.');
+    expect(noLinks('Read more (https://studyinthestates.dhs.gov/students) today.')).toBe('Read more today.');
   });
 });

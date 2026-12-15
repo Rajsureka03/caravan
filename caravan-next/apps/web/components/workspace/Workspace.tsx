@@ -62,10 +62,8 @@ export function Workspace() {
         {intent === 'history' && <HistoryView query={query} />}
         {intent === 'discover' && <DiscoverView lowConfidence={route.confidence === 'low' && !ws.overridden} share={route.legacy?.kind === 'feed' && route.legacy.mode === 'share'} />}
         {intent === 'ask' && <>
+          {/* Each written answer ends with the disclaimer (UniversalResults DISCLAIMER); Caravan's own guides carry theirs. */}
           <MapLayout><AskSection withMap bar={false} /></MapLayout>
-          <p role="note" className="mt-4 rounded-2xl border border-white/10 px-4 py-3 text-[14px] text-ink-soft">
-            Informational only, not legal or official advice. Rules change and every case is different: check the official source (USCIS, the State Department, SEVP), and for decisions about your status talk to your school’s international student office (your DSO) or an immigration attorney.
-          </p>
         </>}
       </div>
     </div>

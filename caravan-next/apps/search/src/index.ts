@@ -192,7 +192,7 @@ export async function search(req: Request, env: Env, fetcher: typeof fetch = fet
       const st = await answers();
       if (st !== 'ok') { out.immigration = { status: st, question: q, shortAnswer: '', eligibility: [], considerations: [], university: [], sources: [], lastVerified: new Date().toISOString(), school: schoolSite }; return; }
       const make = () => immigrationAnswer(env, q, schoolSite, domains, history, fetcher);
-      try { out.immigration = history.length ? await make() : await cached(`imm|${schoolSite?.domain}|${q.toLowerCase()}`, make, v => v.status === 'answered'); }
+      try { out.immigration = history.length ? await make() : await cached(`imm2|${schoolSite?.domain}|${q.toLowerCase()}`, make, v => v.status === 'answered'); }
       catch (e) { console.error('immigration_failed', String(e).slice(0, 200)); out.immigration = { status: 'off', question: q, shortAnswer: '', eligibility: [], considerations: [], university: [], sources: [], lastVerified: new Date().toISOString(), school: schoolSite }; }
     }
     if (cat === 'general') {
@@ -200,7 +200,7 @@ export async function search(req: Request, env: Env, fetcher: typeof fetch = fet
       if (st !== 'ok') { out.general = { status: st, answer: '', sources: [], checkedAt: new Date().toISOString() }; return; }
       const official = [...GOV_DOMAINS, ...(schoolSite ? [schoolSite.domain] : [])];
       const make = () => generalAnswer(env, q, schoolSite, official, history, fetcher);
-      try { out.general = history.length ? await make() : await cached(`gen|${schoolSite?.domain}|${q.toLowerCase()}`, make, v => v.status === 'answered'); }
+      try { out.general = history.length ? await make() : await cached(`gen2|${schoolSite?.domain}|${q.toLowerCase()}`, make, v => v.status === 'answered'); }
       catch (e) { console.error('general_failed', String(e).slice(0, 200)); out.general = { status: 'off', answer: '', sources: [], checkedAt: new Date().toISOString() }; }
     }
   }));
