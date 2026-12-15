@@ -11,7 +11,7 @@ import { ErrorBox, Skeleton } from '@/components/States';
 import { useToast } from '@/components/shell/Toast';
 import { useAsync } from '@/lib/hooks';
 import { MAIN_APP, useSession } from '@/lib/auth';
-import { rpc, sayError, select } from '@/lib/sb';
+import { rpc, sayError, select, update } from '@/lib/sb';
 import { ConnectSheet, type Member } from '@/components/features/PeoplePage';
 import { MessageSheet } from '@/components/features/common';
 import {
@@ -44,6 +44,7 @@ export function PeopleFeed({ query }: { query: string }) {
   const [state, setState] = useState<Record<string, Member['state']>>({});
   const [connect, setConnect] = useState<Member | null>(null), [msg, setMsg] = useState<Member | null>(null), [all, setAll] = useState(false);
   const file = useRef<HTMLInputElement>(null);
+  const [city, setCity] = useState(''), [saving, setSaving] = useState(false);
 
   if (!session) return <p className="glass-card rounded-xl2 px-4 py-3 text-[15px] text-ink-soft">Sign in to see people near you with things in common. <a className="font-medium text-ink underline" href={`${MAIN_APP}/#login`}>Sign in</a></p>;
   if (res.loading && !res.data) return <Skeleton rows={2} />;
@@ -84,10 +85,38 @@ export function PeopleFeed({ query }: { query: string }) {
   };
   const imported = uid ? linkedinImport.get(uid).length : 0;
 
+  const saveCity = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const c = city.trim().replace(/\s+/g, ' ').slice(0, 80);
+    if (c.length < 2) { toast('Type your city, like “Atlanta”.'); return; }
+    setSaving(true);
+    try { await update(`profiles?id=eq.${uid}`, { current_city: c }); toast(`Saved. Showing people near ${c}.`); res.reload(); }
+    catch (err) { toast(sayError(err)); }
+    finally { setSaving(false); }
+  };
+  // No city on the profile and none from "where I am now": ask first, unless the prompt said where (or remote).
+  if (loc.mode === 'unknown') return (
+    <form onSubmit={saveCity} aria-label="Your city" className="glass-card grid gap-3 rounded-xl2 p-4">
+      <div>
+        <p className="font-semibold text-ink">Where do you live?</p>
+        <p className="text-[14px] text-ink-soft">People are matched near you, so add your city first. It goes on your profile, and you can change it in Settings.</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <input value={city} onChange={e => setCity(e.target.value)} placeholder="Your city, like Atlanta" aria-label="Your city" autoComplete="address-level2"
+          className="h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-transparent px-3.5 text-[16px] text-ink placeholder:text-ink-faint" />
+        <button type="submit" disabled={saving} className="btn-primary h-11 px-4">{saving ? 'Saving…' : 'Save city'}</button>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-ink-soft">
+        <button type="button" onClick={useHere} disabled={busy} className="btn-secondary h-11 px-3.5">{busy ? 'Checking…' : 'Use where I am now'}</button>
+        <span>Or search “people online” to meet anyone, anywhere.</span>
+      </div>
+    </form>
+  );
+
   const where = loc.mode === 'remote' ? 'Anywhere, since you asked for online or remote.'
     : loc.mode === 'prompt' ? `Near ${loc.city}, as you asked.`
     : loc.mode === 'own' ? `Near you in ${loc.city}${loc.from === 'device' ? ' (where you are now)' : ' (your profile city)'}.`
-    : 'No location yet: add your city to your profile, or use where you are now.';
+    : '';
 
   return (
     <div className="grid min-w-0 gap-3">

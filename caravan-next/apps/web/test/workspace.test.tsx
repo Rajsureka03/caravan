@@ -6,7 +6,7 @@ vi.mock('next/link', () => ({ default: ({ children, href, ...p }: { children: Re
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ replace: () => {}, push: () => {} }), usePathname: () => '/chat/' }));
 
 type Any = Record<string, any>;
-const calls: { url: string; body: Any | null }[] = [];
+const calls: { url: string; body: Any | null; method?: string }[] = [];
 let reply: (url: string, body: Any | null) => Any | Response = () => ({});
 let mem: Map<string, string>;
 const MAIN = 'sb-javznbuiujiywzavssiw-auth-token';
@@ -24,7 +24,7 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn(); window.scrollTo = vi.fn() as never;
   calls.length = 0; reply = (url, b) => (url.endsWith('/api/search') ? searchRes(b?.q ?? 'q') : url.includes('/api/events') ? { exact: [], total: 0, checkedAt: '', filters: [] } : []);
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
-    const body = init?.body ? JSON.parse(String(init.body)) : null; calls.push({ url: String(url), body });
+    const body = init?.body ? JSON.parse(String(init.body)) : null; calls.push({ url: String(url), body, method: init?.method ?? 'GET' });
     const r = reply(String(url), body); return r instanceof Response ? r : Response.json(r);
   }));
   mem = new Map();
@@ -171,6 +171,28 @@ describe('workspace', () => {
     await send('people in Boston');
     expect(document.body.textContent).toMatch(/Near Boston, as you asked/);
     expect(screen.getByRole('list', { name: 'People' }).querySelector('li')!.textContent).toMatch(/Tom.*In Boston.*Message/);
+  });
+
+  it('People asks for a city first when the profile has none; saving it shows matches; "online" skips it', async () => {
+    signIn();
+    const base = reply; let city: string | null = null;
+    reply = (url, b) => url.includes('/rpc/student_directory') ? [
+      { id: 'p1', first_name: 'Priya', last_name: null, country: 'India', current_city: 'Atlanta', school: null, school_unitid: null, grad_year: null, major: null, avatar_url: null, interests: [], languages: [], verified: false, state: 'none', request_id: null, hidden: false },
+    ] : url.includes('/profiles?id=eq.me') ? (b ? (city = b.current_city, []) : [{ country: 'India', school: null, school_unitid: null, major: null, field: null, grad_year: null, languages: [], interests: [], hobbies: [], current_city: city }]) : base(url, b);
+    await load();
+    await send('find people');
+    expect(screen.getByRole('form', { name: 'Your city' })).toBeTruthy();
+    expect(screen.queryByRole('list', { name: 'People' })).toBeNull();
+    fireEvent.change(screen.getAllByLabelText('Your city').find(e => e.tagName === 'INPUT')!, { target: { value: '  Atlanta ' } });
+    fireEvent.submit(screen.getByRole('form', { name: 'Your city' }));
+    await flush();
+    expect(calls.some(c => c.method === 'PATCH' && c.url.endsWith('/profiles?id=eq.me') && c.body?.current_city === 'Atlanta')).toBe(true);
+    expect(document.body.textContent).toMatch(/Near you in Atlanta \(your profile city\)/);
+    expect(screen.getByRole('list', { name: 'People' }).textContent).toMatch(/Priya/);
+    city = null;
+    await send('people to meet online');
+    expect(screen.queryByRole('form', { name: 'Your city' })).toBeNull();
+    expect(document.body.textContent).toMatch(/Anywhere, since you asked/);
   });
 
   it('My history needs sign-in', async () => {

@@ -49,6 +49,11 @@ describe('intent router', () => {
     expect(r('browsing').primaryIntent).toBe('discover');
   });
 
+  it('sends people prompts to People', () => {
+    for (const q of ['people to meet online', 'alumni in data science', 'mentors from Nigeria', 'connect with classmates', 'find students like me', 'students in Boston'])
+      expect(r(q).primaryIntent, q).toBe('people');
+  });
+
   it('says when it is not sure', () => {
     expect(r('zxqv').confidence).toBe('low');
     expect(r('zxqv').primaryIntent).toBe('discover');

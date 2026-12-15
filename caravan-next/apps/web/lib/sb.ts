@@ -55,6 +55,13 @@ export async function insert(table: string, row: Record<string, unknown>, onConf
   await read(await fetch(`${URL_}/rest/v1/${table}${onConflict ? `?on_conflict=${onConflict}` : ''}`, { method: 'POST', headers: h, body: JSON.stringify(row) }));
 }
 
+/** Updates rows the member owns (RLS: own row only), e.g. `profiles?id=eq.<their id>`. */
+export async function update(path: string, patch: Record<string, unknown>) {
+  if (!sbReady) throw new SbError(503, 'off');
+  const h = await headers(true, true); h.prefer = 'return=minimal';
+  await read(await fetch(`${URL_}/rest/v1/${path}`, { method: 'PATCH', headers: h, body: JSON.stringify(patch) }));
+}
+
 export async function remove(path: string) {
   if (!sbReady) throw new SbError(503, 'off');
   const h = await headers(false, true); h.prefer = 'return=minimal';

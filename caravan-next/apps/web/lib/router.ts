@@ -59,6 +59,8 @@ export const PHYSICAL_WORDS = [
 
 const HISTORY = /\b(my (history|past|previous|recent|old|own) |my (searches|search history|prompts|questions|posts|listings|rsvps|registrations|saved|saves|bookmarks|messages|inquiries|activity|check ins|checkins)|what (did|have) i (search|searched|ask|asked|post|posted|list|listed|save|saved|rsvp|register)|(things|stuff|items|events|posts) i (saved|liked|posted|listed|rsvpd|registered|searched|bookmarked)|past (searches|prompts|questions|chats)|search history|i searched (for )?|i asked (before|earlier|yesterday|last)|show (me )?my (history|past))/;
 const BROAD = /^ (browsing|i m browsing|im browsing|just looking|random stuff|random|something random|show me random stuff|show me anything|anything|show me around|anything (going on|happening|new|fun|interesting)|what s (new|going on|happening|up)|whats (new|going on|happening|up)|surprise me|browse|just browsing|explore|let me explore|i m bored|im bored|what can i do here|discover|show me something|show me what s new|whats around|what s around|who s around|whos around)( (here|around|on caravan|today|right now))? $/;
+/** "people to meet online", "find students like me", "alumni in data science", "mentors from Nigeria", "connect with classmates". */
+const PEOPLE_ASK = /\b(people|students?|classmates?|peers?|mentors?|alumni|alums?|grads?|friends?|seniors|juniors|freshmen|prospective students?)\b.*\b(meet|connect|to know|online|remote|near|nearby|from|like me|in|at|who|studying|speak|speaks)\b|\b(meet|connect with|find|looking for|know any)\b.*\b(people|students|classmates|peers|mentors?|alumni|friends)\b/;
 const WHEN_WORDS = /\b(tonight|today|tomorrow|this weekend|weekend|this week|friday|saturday|sunday|event|events|meetup|meetups|party|parties)\b/;
 const BUY_VERB = /\b(buy|buying|purchase|purchasing|shop for|shopping for|looking to buy|want to buy|need to buy|order)\b/;
 const RENT = /\b(rent|renting|for rent|sublease|subleasing|sublet|subletting|lease takeover|take over my lease|room for rent|roommate wanted)\b/;
@@ -107,7 +109,7 @@ export function routeQuery(raw: string, ctx: RouteContext = { signedIn: false })
   if (legacy?.kind === 'events' || (legacy?.kind === 'map' && legacy.show === 'events')) return out('events');
 
   // 5. People.
-  if (legacy?.kind === 'people') return out('people');
+  if (legacy?.kind === 'people' || PEOPLE_ASK.test(t)) return out('people');
 
   // The Hub by name (home no longer shows it).
   if (/\b(hub|primary hub|the hub)\b/.test(t)) return out('physical_hub');
