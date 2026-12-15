@@ -17,6 +17,7 @@ import { BuyFlow, PeopleMatches, SellFlow } from '@/components/chat/IntentFlows'
 import { HubView } from './HubView';
 import { HistoryView } from './HistoryView';
 import { DiscoverView } from './DiscoverView';
+import { Welcome } from './Welcome';
 
 /** Old /chat#section links (Dec 14 migration) open the matching view. Ask-only sections are answered by Ask itself. */
 const HASH_INTENT: Record<string, PrimaryIntent> = { events: 'events', market: 'market', people: 'people', connect: 'people', feed: 'discover', discover: 'ask', places: 'ask', ask: 'ask', checklist: 'ask', saved: 'history' };
@@ -24,8 +25,8 @@ const HASH_INTENT: Record<string, PrimaryIntent> = { events: 'events', market: '
 /**
  * The /chat workspace (Dec 15, 2026, "unified prompt-driven experience"). One prompt bar replaces the tab row. The exact
  * text typed is routed (lib/router.ts) and passed to the view that answers it; the text stays in the bar to edit, the
- * matched view is named, pills re-answer the same text with another view, and "Back to the Hub" returns to the landing
- * view: the Primary Hub for International Students (physical items only). No Archive and no Feed tab: the member's own
+ * matched view is named, pills re-answer the same text with another view, and Home returns to the landing view: the
+ * prompt bar alone. The Primary Hub for International Students (physical items only) opens when items are searched for. No Archive and no Feed tab: the member's own
  * past opens when a prompt asks for it (My history), member posts appear in Discover.
  */
 export function Workspace() {
@@ -42,6 +43,13 @@ export function Workspace() {
 
   const { query, route, intent } = ws, words = searchWords(query).join(' ');
   const viewKey = intent === 'ask' ? 'ask' : `${intent}-${ws.seq}`;
+  // Home (Dec 15, 2026, Raj): the prompt bar and a welcome line, nothing else. The Hub's items show only when searched for.
+  if (!query && intent === 'physical_hub') return (
+    <div className="mx-auto grid min-h-[calc(100dvh-11rem)] w-full max-w-2xl content-center gap-2 pt-2">
+      <Welcome />
+      <PromptBar />
+    </div>
+  );
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-4 pt-2">
       <PromptBar />
@@ -87,7 +95,7 @@ function IntentRow() {
         {overridden ? <>Showing <span className="font-medium text-ink">{intentLabel(intent)}</span> (you picked it; we matched {intentLabel(route.primaryIntent)})</>
           : <>Matched: <span className="font-medium text-ink">{intentLabel(intent)}</span>{route.marketAction && intent === 'market' && route.marketAction !== 'browse' ? ` · ${route.marketAction}` : ''}{route.confidence === 'low' ? ' · not sure, pick another view if this isn’t it' : ''}</>}
       </p>
-        <button type="button" onClick={() => workspace.home()} className="btn-secondary h-11 shrink-0 gap-1.5 px-3.5"><House size={16} aria-hidden />Back to the Hub</button>
+        <button type="button" onClick={() => workspace.home()} className="btn-secondary h-11 shrink-0 gap-1.5 px-3.5"><House size={16} aria-hidden />Home</button>
       </div>
       <nav aria-label="Answer this prompt with" className="-mx-4 flex min-w-0 items-center gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
         {INTENTS.map(i => {
@@ -107,7 +115,7 @@ function IntentRow() {
   );
 }
 
-/** The one prompt bar. Keeps the submitted text so it can be edited and sent again; Escape clears back to the Hub. */
+/** The one prompt bar. Keeps the submitted text so it can be edited and sent again; Escape clears it and goes home. */
 function PromptBar() {
   const { query, seq } = useWorkspace();
   const [draft, setDraft] = useState(query), [warn, setWarn] = useState<string | null>(null);
@@ -135,7 +143,7 @@ function PromptBar() {
           onChange={e => { setDraft(e.target.value); if (warn) setWarn(null); }}
           onKeyDown={e => { if (e.key === 'Escape' && draft) { e.preventDefault(); setDraft(''); workspace.home(); } }}
           className="h-11 min-w-0 flex-1 rounded-3xl bg-transparent px-4 text-base text-ink placeholder:text-zinc-500 focus:outline-none" />
-        {draft && <button type="button" aria-label="Clear and go back to the Hub" onClick={() => { setDraft(''); workspace.home(); }} className="btn-icon"><X size={18} aria-hidden /></button>}
+        {draft && <button type="button" aria-label="Clear and go home" onClick={() => { setDraft(''); workspace.home(); }} className="btn-icon"><X size={18} aria-hidden /></button>}
         <motion.button type="submit" whileTap={tap} aria-label="Search" disabled={!draft.trim()}
           className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-zinc-950 shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-colors duration-150 hover:bg-brand-hover disabled:bg-paper-line disabled:text-ink-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
           <ArrowUp size={20} aria-hidden />

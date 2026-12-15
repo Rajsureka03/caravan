@@ -3,7 +3,7 @@
  * classified into one primary intent, plus secondary intents (shown as "also" pills) and, for Market, a buy/sell/rent/trade
  * action. The exact text the member typed is kept as `query` and handed to the view that answers it.
  *
- *   physical_hub · the landing view: free or paid physical items (clothes, shoes, furniture, kitchen, bikes, electronics)
+ *   physical_hub · free or paid physical items, when searched for (home is the prompt bar alone) (clothes, shoes, furniture, kitchen, bikes, electronics)
  *   people       · find, meet or connect with students and members
  *   events       · things to do: events, meetups, workshops, campus happenings
  *   market       · an explicit buy / sell / rent / sublease / trade, or services and information
@@ -100,6 +100,9 @@ export function routeQuery(raw: string): Route {
   // 5. People.
   if (legacy?.kind === 'people') return out('people');
 
+  // The Hub by name (home no longer shows it).
+  if (/\b(hub|primary hub|the hub)\b/.test(t)) return out('physical_hub');
+
   // 6. Physical items: a named item, "free …", a price, or "for sale". Lands on the Hub, scoped to the prompt.
   if (physical || legacy?.kind === 'buy' && FREE_ITEM.test(t)) { sec.add('market'); return out('physical_hub'); }
   if (legacy?.kind === 'buy') return out('market', { marketAction: 'buy', item: legacy.item || undefined });
@@ -120,7 +123,7 @@ export function routeQuery(raw: string): Route {
 export function searchWords(q: string, extra: RegExp | null = null): string[] {
   let s = q.toLowerCase().replace(/[’']/g, '');
   if (extra) s = s.replace(extra, ' ');
-  s = s.replace(/\b(show me|show|find me|find|search for|search|look for|looking for|i need|i want|need|want|get me|are there|is there|any|anything|some|a|an|the|for|me|my|i|im|please|near me|nearby|around here|around|on caravan|in the hub|items?|stuff|things?|under|below|less than|over|cheap|free|paid|used|second hand|secondhand|for sale|to buy|buy|available|with|and|or|of|to|in|on|at|from)\b/g, ' ');
+  s = s.replace(/\b(show me|show|find me|find|search for|search|look for|looking for|i need|i want|need|want|get me|are there|is there|any|anything|some|a|an|the|for|me|my|i|im|please|near me|nearby|around here|around|on caravan|in the hub|items?|stuff|things?|all|every|everything|under|below|less than|over|cheap|free|paid|used|second hand|secondhand|for sale|to buy|buy|available|with|and|or|of|to|in|on|at|from)\b/g, ' ');
   return s.replace(/\$?\d+(\.\d+)?/g, ' ').replace(/[^\p{L}\p{N} ]+/gu, ' ').split(/\s+/).filter(w => w.length > 1);
 }
 

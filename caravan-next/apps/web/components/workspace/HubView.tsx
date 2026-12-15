@@ -115,7 +115,7 @@ export function HubView({ query }: { query: string }) {
               ))}
             </ul>
           ) : (
-            <Empty action={(cost !== 'any' || cat) ? <LinkBtn onClick={clear}>Clear filters</LinkBtn> : words.length ? <LinkBtn onClick={() => workspace.home()}>Show every item</LinkBtn> : <LinkBtn onClick={() => workspace.submit('I want to sell')}>Sell an item</LinkBtn>}>
+            <Empty action={(cost !== 'any' || cat) ? <LinkBtn onClick={clear}>Clear filters</LinkBtn> : words.length ? <LinkBtn onClick={() => workspace.submit('all items')}>Show every item</LinkBtn> : <LinkBtn onClick={() => workspace.submit('I want to sell')}>Sell an item</LinkBtn>}>
               {items.length ? words.length && !textHits.length ? `No items match “${words.join(' ')}” yet.` : 'No items match these filters.' : 'No items listed yet. Be the first to pass something on.'}
             </Empty>
           )}

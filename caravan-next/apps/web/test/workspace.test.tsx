@@ -62,16 +62,26 @@ describe('workspace', () => {
     reply = (url, b) => url.includes('market_listings?status=eq.live') ? LISTINGS : base(url, b);
   });
 
-  it('lands on the Primary Hub: physical items only, no Archive, no Feed tab, no map', async () => {
+  it('home is the prompt bar alone: no items, no Archive, no Feed tab, no map', async () => {
     await load();
+    expect(screen.getByRole('heading', { name: 'Welcome to Caravan' })).toBeTruthy();
+    expect(screen.getByLabelText('Ask Caravan')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Primary Hub for International Students' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Items' })).toBeNull();
+    expect(calls.some(c => c.url.includes('market_listings'))).toBe(false);
+    expect(screen.queryByRole('button', { name: /Archive/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Feed' })).toBeNull();
+    expect(screen.queryByLabelText('Map')).toBeNull();
+  });
+
+  it('searching for items opens the Primary Hub: physical items only, with price and category filters', async () => {
+    await load();
+    await send('all items');
     expect(screen.getByRole('heading', { name: 'Primary Hub for International Students' })).toBeTruthy();
     const items = screen.getByRole('list', { name: 'Items' }).textContent!;
     expect(items).toMatch(/IKEA desk/); expect(items).toMatch(/Winter jacket/); expect(items).toMatch(/Nike running shoes/);
     expect(items).not.toMatch(/Room in a 2BR|Netflix gift card|biryani/);
     expect(items).toMatch(/Free/); expect(items).toMatch(/Condition: Good/); expect(items).toMatch(/Pickup: Midtown/);
-    expect(screen.queryByRole('button', { name: /Archive/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Feed' })).toBeNull();
-    expect(screen.queryByLabelText('Map')).toBeNull();
     // Free vs paid and categories
     fireEvent.click(screen.getByRole('button', { name: 'Free' }));
     expect(screen.getByRole('list', { name: 'Items' }).textContent).not.toMatch(/IKEA desk/);
@@ -81,16 +91,17 @@ describe('workspace', () => {
     expect(screen.getByRole('list', { name: 'Items' }).textContent).not.toMatch(/Winter jacket/);
   });
 
-  it('a prompt narrows the Hub, stays in the bar, and Back to the Hub clears it', async () => {
+  it('a prompt narrows the Hub, stays in the bar, and Home clears it', async () => {
     await load();
     await send('free winter jacket');
     expect(typed('free winter jacket')).toBe(true);
     expect(screen.getByText('Matched:').textContent).toMatch(/Hub/);
     const items = screen.getByRole('list', { name: 'Items' }).textContent!;
     expect(items).toMatch(/Winter jacket/); expect(items).not.toMatch(/IKEA desk/);
-    fireEvent.click(screen.getByRole('button', { name: /Back to the Hub/ })); await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'Home' })); await flush();
     expect(typed('')).toBe(true);
-    expect(screen.getByRole('list', { name: 'Items' }).textContent).toMatch(/IKEA desk/);
+    expect(screen.queryByRole('list', { name: 'Items' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Welcome to Caravan' })).toBeTruthy();
   });
 
   it('routes each prompt to its view, and a pill re-answers the same prompt', async () => {

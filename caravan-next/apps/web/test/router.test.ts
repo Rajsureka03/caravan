@@ -5,14 +5,14 @@ import { historyPart } from '../components/workspace/HistoryView';
 const r = (q: string) => routeQuery(q);
 
 describe('intent router', () => {
-  it('lands on the Primary Hub with no prompt', () => {
+  it('an empty prompt is home (the Hub intent, shown as the bar alone)', () => {
     expect(r('').primaryIntent).toBe('physical_hub');
     expect(r('   ').primaryIntent).toBe('physical_hub');
   });
 
   it.each([
     ['free winter jacket', 'physical_hub'], ['shoes size 9', 'physical_hub'], ['desk under $40', 'physical_hub'], ['rice cooker', 'physical_hub'],
-    ['cheap bike', 'physical_hub'], ['free stuff for my dorm', 'physical_hub'],
+    ['cheap bike', 'physical_hub'], ['primary hub', 'physical_hub'], ['show me the hub', 'physical_hub'], ['free stuff for my dorm', 'physical_hub'],
     ['find people from India at my school', 'people'], ['study partner for CS 1332', 'people'], ['connect with Priya', 'people'], ['students who speak Tamil', 'people'],
     ['events this weekend', 'events'], ['Diwali party', 'events'], ['career fair', 'events'], ['free workshops on resumes', 'events'],
     ['I want to sell my desk', 'market'], ['want to buy a mini fridge', 'market'], ['sublease my room for spring', 'market'], ['looking for a sublet near campus', 'market'],
@@ -48,6 +48,8 @@ describe('intent router', () => {
 
   it('pulls the search words and price out of a prompt', () => {
     expect(searchWords('show me a free winter jacket under $30 near me')).toEqual(['winter', 'jacket']);
+    expect(searchWords('all items')).toEqual([]);
+    expect(routeQuery('all items').primaryIntent).toBe('physical_hub');
     expect(priceFilter('free winter jacket')).toEqual({ free: true });
     expect(priceFilter('lamp under $20')).toEqual({ max: 20 });
   });
