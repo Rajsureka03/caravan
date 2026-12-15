@@ -78,7 +78,7 @@ export function GlobeCanvas({ selected, onSelect, compact = false, className = '
 
     // Sphere: pale glass disc lit from the top left, with a soft slate rim (same direction as the cards).
     const g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
-    g.addColorStop(0, 'rgb(255 255 255 / 0.95)'); g.addColorStop(0.7, 'rgb(238 243 255 / 0.85)'); g.addColorStop(1, 'rgb(219 230 254 / 0.9)');
+    g.addColorStop(0, 'rgb(255 255 255 / 0.45)'); g.addColorStop(0.7, 'rgb(238 243 255 / 0.35)'); g.addColorStop(1, 'rgb(219 230 254 / 0.5)'); // see-through sphere: the glass card shows behind the arcs
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
     ctx.lineWidth = 1; ctx.strokeStyle = 'rgb(15 23 42 / 0.12)'; ctx.stroke();
 

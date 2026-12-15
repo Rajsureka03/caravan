@@ -8,7 +8,7 @@ const ICON: Record<FocusCategory, string> = { feed: 'Post', events: 'Event', job
 export function FocusSkeleton({ rows = 3 }: { rows?: number }) {
   return (
     <div aria-hidden="true" className="grid gap-2">
-      {Array.from({ length: rows }, (_, i) => <div key={i} className="h-14 animate-pulse rounded-2xl border border-ink/10 bg-white/80 motion-reduce:animate-none" />)}
+      {Array.from({ length: rows }, (_, i) => <div key={i} className="h-14 animate-pulse rounded-2xl border border-white/45 bg-white/15 motion-reduce:animate-none" />)}
     </div>
   );
 }
@@ -28,7 +28,7 @@ export function FocusResults({ ranked, selected, query, onOpen, panelId, labelle
         {cur.top.map(it => (
           <motion.li key={it.id} variants={{ hidden: { opacity: 0, y: 6 }, show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 420, damping: 34 } } }}>
             <button type="button" onClick={() => onOpen(cur.category, it)} title={it.title}
-              className="grid min-h-14 w-full min-w-0 gap-0.5 rounded-2xl border border-ink/10 bg-white/80 px-4 py-2.5 text-left text-ink transition-[background-color,transform] duration-150 hover:bg-white active:scale-[.99] active:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none motion-reduce:active:scale-100">
+              className="grid min-h-14 w-full min-w-0 gap-0.5 rounded-2xl border border-white/45 bg-white/15 px-4 py-2.5 text-left text-ink transition-[background-color,transform] duration-150 hover:bg-white/[0.28] active:scale-[.99] active:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none motion-reduce:active:scale-100">
               <span className="flex min-w-0 items-center gap-2">
                 <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-ink">{ICON[cur.category]}</span>
                 <b className="min-w-0 truncate text-[15px] font-semibold">{it.title || 'Untitled'}</b>

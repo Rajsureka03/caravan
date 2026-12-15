@@ -27,14 +27,14 @@ export const PlaceCard = forwardRef<HTMLLIElement, {
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-ink-faint">
             {PLACE_KIND_ONE[p.kind]} · {p.area}
-            {p.sample && <span className="rounded-full border border-dashed border-ink/25 bg-white/85 px-2 text-[11px] font-semibold text-ink-soft">Sample</span>}
+            {p.sample && <span className="rounded-full border border-dashed border-ink/25 bg-white/15 px-2 text-[11px] font-semibold text-ink-soft">Sample</span>}
           </p>
           <h3 className="mt-0.5 text-[17px] font-semibold leading-snug text-ink [overflow-wrap:anywhere]">{p.name}</h3>
           <p className="sg-scrim -mx-2 mt-1 px-2 py-0.5 text-[15px] leading-relaxed text-ink-soft">{p.blurb}</p>
           <p className="mt-2 flex items-start gap-1.5 text-sm text-ink-soft"><TramFront size={16} aria-hidden className="mt-0.5 shrink-0 text-brand" />{p.transit}</p>
           {p.tags.length > 0 && (
             <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Good for">
-              {p.tags.map(t => <li key={t} className="rounded-full bg-ink/[0.04] px-2.5 py-0.5 text-xs font-medium text-ink-soft ring-1 ring-inset ring-ink/[0.08]">{PLACE_TAG_LABEL[t]}</li>)}
+              {p.tags.map(t => <li key={t} className="rounded-full glass-chip px-2.5 py-0.5 text-xs font-medium text-ink-soft">{PLACE_TAG_LABEL[t]}</li>)}
             </ul>
           )}
           <div className="-mb-2 mt-2 flex items-center gap-1">

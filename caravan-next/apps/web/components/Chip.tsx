@@ -9,7 +9,7 @@ export function Chip({ on, onClick, children, tone = 'brand', title }: { on: boo
     <motion.button type="button" aria-pressed={on} title={title} onClick={onClick} whileTap={tap}
       className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-[background-color,border-color,color] duration-150 ease-snap
         focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand
-        ${on ? onCls : 'border-ink/10 bg-paper-card/70 text-ink-soft hover:border-ink/20 hover:text-ink'}`}>
+        ${on ? onCls : 'border-white/45 bg-white/[0.18] text-ink-soft shadow-[inset_0_1px_0_rgb(255_255_255/0.5)] hover:border-white/65 hover:bg-white/[0.28] hover:text-ink'}`}>
       <AnimatePresence initial={false}>
         {on && <motion.span key="tick" aria-hidden initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0, opacity: 0 }}
           transition={apple} className="-ml-0.5 text-xs">✓</motion.span>}

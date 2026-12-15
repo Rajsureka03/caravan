@@ -143,7 +143,7 @@ export function AskSection() {
           <SpatialOrb state={orb} size={44} />
           <div className="min-w-0">
             <h2 className="text-[22px] font-semibold leading-tight tracking-display text-ink">Ask & Explore</h2>
-            <p className="flex items-center gap-1.5 text-[13px] text-ink-faint">
+            <p className="flex items-center gap-1.5 text-[13px] text-ink-faint max-sm:hidden">
               <span aria-hidden className="h-2 w-2 rounded-full bg-brand/70" />
               <span><span className="tabular-nums">{ACTIVE_TOTAL}</span> students active across {HUBS.length} hubs · Sample</span>
             </p>
@@ -182,7 +182,7 @@ export function AskSection() {
               <div className="grid gap-3 py-1">
                 <p className="text-[22px] font-semibold leading-snug tracking-display text-ink">What do you need help with?</p>
                 <nav aria-label="Ask about" className="grid gap-2">
-                  <h2 className="text-[14px] font-semibold text-ink">Ask about</h2>
+                  <h2 className="sr-only">Ask about</h2>
                   <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
                     {MODULES.map(m => (
                       <li key={m.kind} className="flex">
@@ -221,8 +221,8 @@ export function AskSection() {
           </section>
           {/* Floating glass prompt bar, held just above the dock. */}
           <form onSubmit={e => { e.preventDefault(); ask(draft); }}
-            className="cv-band sticky bottom-0 z-20 -mx-4 mt-6 grid min-w-0 gap-2 border-t border-ink/[0.06] px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3">
-            {/* frosted white band: text scrolling under the prompt bar never collides with it */}
+            className="cv-band sticky bottom-0 z-20 -mx-4 mt-6 grid min-w-0 gap-2 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3">
+            {/* the band is see-through; the glass dock below carries the prompt, the chips and the privacy hint */}
             <AnimatePresence initial={false}>
               {warn && (
                 <motion.p key="warn" role="alert" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={apple}
@@ -232,7 +232,7 @@ export function AskSection() {
                 </motion.p>
               )}
             </AnimatePresence>
-            <div className="lg-overlay flex min-w-0 flex-wrap items-end gap-1.5 rounded-[28px] p-1.5">
+            <div className="lg-overlay flex min-w-0 flex-wrap items-end gap-1.5 rounded-[28px] p-1.5 [--glass-fill-overlay:rgb(255_255_255/0.15)] [--glass-blur-xl:var(--glass-blur-dock)]">
               <ul onScroll={e => { const el = e.currentTarget; setChipsEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4); }} ref={chipsRef}
                 className={`flex w-full min-w-0 basis-full gap-2 overflow-x-auto px-1 pb-1 pt-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} aria-label="Quick replies">
                 {(fresh ? PROMPTS : []).map(p => (
@@ -266,8 +266,8 @@ export function AskSection() {
                 className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-colors duration-150 hover:bg-brand-hover disabled:bg-paper-line disabled:text-ink-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
                 <ArrowUp size={20} aria-hidden />
               </motion.button>
+              <p className="w-full basis-full px-4 pb-1 text-[12px] text-ink-faint">Don’t include ID, visa, bank or card numbers.</p>
             </div>
-            <p className="px-3 text-[12px] text-ink-faint">Don’t include ID, visa, bank or card numbers.</p>
           </form>
         </div>
       </LayoutGroup>

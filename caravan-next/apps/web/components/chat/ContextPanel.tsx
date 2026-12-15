@@ -11,7 +11,7 @@ import { SampleTag, StudentChip } from './GenCards';
 export function PulseButton({ hub, on, onSelect }: { hub: Hub; on?: boolean; onSelect: (h: Hub) => void }) {
   return (
     <motion.button type="button" whileTap={tap} onClick={() => onSelect(hub)} aria-pressed={on}
-      className={`flex min-h-11 w-full items-start gap-2.5 rounded-2xl px-3 py-2 text-left transition-colors duration-150 ease-snap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${on ? 'bg-brand-soft ring-1 ring-inset ring-brand/20' : 'hover:bg-white/70'}`}>
+      className={`flex min-h-11 w-full items-start gap-2.5 rounded-2xl px-3 py-2 text-left transition-colors duration-150 ease-snap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${on ? 'bg-brand-soft ring-1 ring-inset ring-brand/20' : 'glass glass-hover'}`}>
       <span aria-hidden className="mt-0.5 text-[18px] leading-none">{hub.flag}</span>
       <span className="min-w-0 flex-1">
         <span className={`block text-[14px] font-semibold ${on ? 'text-brand-ink' : 'text-ink'}`}>{hub.city}</span>

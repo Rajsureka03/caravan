@@ -2,10 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-/* White spatial glass foundation (SpatialGlassCard.md). #FFFFFF canvas; color-scheme keeps form controls light. */
+/* Frosted glass foundation: a light blue-lavender canvas under see-through white glass; color-scheme keeps form controls light. */
 :root {
   /* spatial-glass-3d skill tokens */
-  --spatial-canvas: #ffffff;
+  --spatial-canvas: #EEF2FF;
   --spatial-glass-blur: blur(24px) saturate(180%);
   --spatial-glass-fill-light: rgba(255, 255, 255, 0.65);
   --spatial-glass-fill-dark: rgba(18, 20, 28, 0.65); /* reserved: caravan-next has no dark mode */
@@ -19,6 +19,22 @@
     0 12px 28px -14px rgba(15, 23, 42, 0.18);
   --spatial-noise-opacity: 0.03; /* baked into --sg-noise (a data URI can't read a variable) */
   --spatial-perspective: 1200px;
+  /* Frosted glass system (Dec 14, 2026, founder brief): every surface is see-through white glass over the ambient wash.
+     No opaque white anywhere except the accessibility fallbacks at the end of this file. */
+  --glass-fill: rgb(255 255 255 / 0.15);          /* ultra-clear: cards, panels, bars, the prompt dock */
+  --glass-fill-overlay: rgb(255 255 255 / 0.25);  /* popovers, menus, sheets, drawers: text over text needs separation */
+  --glass-fill-hover: rgb(255 255 255 / 0.28);
+  --glass-pill: rgb(255 255 255 / 0.18);          /* quick-action and secondary pills */
+  --glass-pill-hover: rgb(255 255 255 / 0.28);
+  --glass-chip: rgb(255 255 255 / 0.15);          /* badges: flat, no border (no card-in-card) */
+  --glass-border: rgb(255 255 255 / 0.45);
+  --glass-border-pill: rgb(255 255 255 / 0.45);
+  --glass-border-hover: rgb(255 255 255 / 0.65);
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.45);   /* top rim light */
+  --glass-shadow: 0 8px 28px rgb(15 23 42 / 0.05);
+  --glass-blur: blur(14px) saturate(140%);
+  --glass-blur-dock: blur(16px) saturate(140%);
+  --glass-blur-xl: blur(24px) saturate(140%);
   --sg-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E"); color-scheme: light; }
 html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--spatial-canvas); }
 /* html paints the white canvas; body stays transparent so the ambient layer (z-index -1: light + parallax grid) shows. */
@@ -40,52 +56,31 @@ time { font-variant-numeric: tabular-nums; }
      feature = one hero card, control = pills on chrome (tint only, never a second blur), solid = content. Every fallback
      (no backdrop-filter, reduced transparency, more contrast, forced colours) is applied in the variables themselves.
      .glass is content (rows, chips, small panels, 78 uses), so it is solid now: text on it never sits on a blur. */
-  .glass-bar, .glass-float, .sg-card[data-glass] > .sg-surface, .lg-chrome, .lg-overlay, .lg-feature { -webkit-backdrop-filter: var(--lg-b); backdrop-filter: var(--lg-b); }
-  .glass-bar, .lg-chrome { --lg-b: var(--lg-chrome-blur); }
-  .glass-float, .lg-overlay { --lg-b: var(--lg-overlay-blur); }
-  .sg-card[data-glass] > .sg-surface, .lg-feature { --lg-b: var(--lg-feature-blur); }
-  .lg-chrome { background-color: var(--lg-chrome-fill); border: 1px solid var(--lg-edge); box-shadow: inset 0 1px 0 var(--lg-specular), var(--lg-shadow1); }
-  .lg-overlay { background-color: var(--lg-overlay-fill); border: 1px solid var(--lg-edge-strong); box-shadow: inset 0 1px 0 var(--lg-specular), var(--lg-shadow2); }
-  .lg-feature { background-color: var(--lg-feature-fill); border: 1px solid; border-color: var(--lg-rim-top-left) var(--lg-rim-bottom-right) var(--lg-rim-bottom-right) var(--lg-rim-top-left); box-shadow: inset 0 1px 0 var(--lg-specular), var(--lg-shadow1); }
-  .lg-control { background-color: var(--lg-control-fill); border: 1px solid var(--lg-edge); }
-  .lg-solid { background-color: var(--lg-solid); border: 1px solid var(--lg-edge); box-shadow: var(--lg-shadow1); }
-  .glass, .glass-float, .sg-surface {
-    @apply bg-glass;
-    border: 1px solid;
-    border-color: rgb(15 23 42 / 0.06) rgb(15 23 42 / 0.11) rgb(15 23 42 / 0.13) rgb(15 23 42 / 0.07);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 28px -14px rgb(15 23 42 / 0.16);
+  /* One material for every surface: translucent white fill, 16px blur, white rim, top highlight, soft diffused shadow.
+     Overlays (sheets, menus, popovers, the prompt dock) blur harder so content passing behind them stays quiet. */
+  .glass, .glass-bar, .glass-float, .sg-surface, .lg-chrome, .lg-overlay, .lg-feature, .lg-solid {
+    background-color: var(--glass-fill);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-highlight), var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   }
-  /* 0.03 fractal-noise grain on every glass surface: a static background layer (painted once, never animated). */
+  .glass-float, .lg-overlay { background-color: var(--glass-fill-overlay); -webkit-backdrop-filter: var(--glass-blur-xl); backdrop-filter: var(--glass-blur-xl); }
+  /* Pills sitting on glass take a tint only: a second blur inside a blurred parent adds cost and nothing visible. */
+  .lg-control { background-color: var(--glass-pill); border: 1px solid var(--glass-border-pill); }
+  /* Badges and metadata chips (Sample, times, places, tags): a flat clear tint, no border, so they never read as cards. */
+  .glass-chip { background-color: var(--glass-chip); border: 0; }
+  /* No card inside a card: glass nested in glass drops its own blur and shadow and keeps only the hairline. */
+  :is(.glass, .glass-float, .lg-overlay, .lg-feature, .sg-content) .glass { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; background-color: rgb(255 255 255 / 0.10); }
+  /* 0.03 fractal-noise grain on the larger surfaces: a static background layer (painted once, never animated). */
   .glass, .glass-bar, .glass-float, .sg-surface { background-image: var(--sg-noise); background-size: 160px 160px; }
-  .glass { @apply bg-white; }
-  .glass-bar { background-color: var(--lg-chrome-fill); }
-  .glass-float { background-color: var(--lg-overlay-fill); }
-  /* Spatial cards are content (lists of events, places, people): solid. Only an opted-in hero card (SpatialCard glass) is frosted. */
-  .sg-surface { background-color: var(--lg-solid); }
-  .sg-card[data-glass] > .sg-surface { background-color: var(--lg-feature-fill); }
-  .glass-bar {
-    @apply border-glass-edge;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 8px 28px -14px rgb(15 23 42 / 0.16);
-  }
-  /* Cards and modals (spatial-glass-3d): directional rim lit from the top-left plus the skill's bevel and elevation.
-     Small panels, rows and sticky bars (.glass, .glass-bar) keep the lighter rim above. */
-  .sg-surface, .glass-float {
-    border-color: var(--spatial-rim-top-left) var(--spatial-rim-bottom-right) var(--spatial-rim-bottom-right) var(--spatial-rim-top-left);
-    box-shadow: var(--spatial-bevel-shadow);
-  }
-  /* The older classes carry hand-tuned rims; in the fallback modes they take the token edge like the tiers do. */
-  @media (prefers-contrast: more), (forced-colors: active) {
-    .glass, .glass-bar, .glass-float, .sg-surface { border-color: var(--lg-contrast-edge); }
-  }
-  @media (prefers-reduced-transparency: reduce) { .glass, .glass-bar, .glass-float, .sg-surface { background-image: none; } }
   /* Legibility scrim behind dense text and small badges on glass. */
-  .sg-scrim { background: rgb(255 255 255 / 0.55); border-radius: max(8px, calc(var(--sg-r, 20px) - var(--sg-pad, 16px))); }
+  .sg-scrim { background: transparent; border-radius: max(8px, calc(var(--sg-r, 20px) - var(--sg-pad, 16px))); }
   /* Hover illumination: the surface brightens and the rim firms up. Tilt (SpatialGlassCard) supplies the movement. */
   /* Hover illumination is a pre-painted layer that fades in: opacity only, never background, border or box-shadow. */
   .glass-hover { position: relative; isolation: isolate; }
   .glass-hover::after, .sg-surface::after {
     content: ''; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
-    background: rgb(255 255 255 / 0.45); box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.05), inset 0 -1px 0 rgb(15 23 42 / 0.06);
+    background: rgb(255 255 255 / 0.15); box-shadow: inset 0 0 0 1px var(--glass-border-hover); /* fill 15% -> ~28%, rim brightens; no layout shift */
     transition: opacity 200ms cubic-bezier(.2,.8,.2,1);
   }
   .sg-surface::after { z-index: 0; }
@@ -100,21 +95,21 @@ time { font-variant-numeric: tabular-nums; }
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(29 78 216 / 0.25);
   }
   .btn-secondary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-ink/[0.12] bg-white/80 px-5 text-sm font-semibold text-ink
-      transition-[background-color,border-color] duration-150 ease-snap hover:border-ink/20 hover:bg-white
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/45 bg-white/[0.18] px-5 text-sm font-semibold text-ink
+      transition-[background-color,border-color] duration-150 ease-snap hover:border-white/65 hover:bg-white/[0.28] focus-visible:bg-white/[0.28]
       focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand
       disabled:cursor-default disabled:opacity-60;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(15 23 42 / 0.05);
+    box-shadow: var(--glass-highlight), 0 1px 2px rgb(15 23 42 / 0.04);
   }
   /* Icon-only control: 44px circle on glass. Always pair with aria-label. */
   .btn-icon {
     @apply relative inline-grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-soft transition-[background-color,color] duration-150 ease-snap
-      hover:bg-ink/[0.05] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+      hover:bg-white/[0.28] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
   /* Checkbox with a 44px hit area and a 24px visible box. Negative margin keeps the layout of the old 24px box. */
   .check {
     appearance: none; -webkit-appearance: none; flex-shrink: 0; width: 44px; height: 44px; margin: -10px; border-radius: 9999px; cursor: pointer;
-    background: center / 24px 24px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='7' fill='%23FFFFFF' stroke='%2364748B' stroke-width='1.5'/%3E%3C/svg%3E");
+    background: center / 24px 24px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='7' fill='%23FFFFFF' fill-opacity='.35' stroke='%2364748B' stroke-width='1.5'/%3E%3C/svg%3E");
   }
   .check:checked {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='7' fill='%231D4ED8'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -122,8 +117,9 @@ time { font-variant-numeric: tabular-nums; }
   .check:focus-visible { outline: 2px solid #1D4ED8; outline-offset: -6px; }
   .check:disabled { cursor: default; opacity: .45; }
   .field {
-    @apply rounded-xl border border-ink/15 bg-white text-ink placeholder:text-ink-faint
-      focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/30;
+    box-shadow: var(--glass-highlight);
+    @apply rounded-xl border border-white/45 bg-white/15 text-ink placeholder:text-ink-faint hover:bg-white/[0.28] hover:border-white/65
+      focus:border-brand/60 focus:bg-white/[0.28] focus:outline-none focus:ring-2 focus:ring-brand/30;
   }
 }
 
@@ -178,23 +174,25 @@ time { font-variant-numeric: tabular-nums; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* ---- One page (Dec 14, 2026): the section filter bars sit in content, so they are solid, not glass. Glass stays on the
-   jump bar and the Ask composer only, keeping at most a few blurred layers on screen. ---- */
-main section[id] .glass-bar { --lg-b: none; backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--lg-solid); }
-
-/* ---- Light glass gradient (Dec 14, 2026, founder): the white canvas carries a pale blue-to-lavender wash across the
-   whole screen. It sits on the fixed ambient layer, so it spans every width and never repaints on scroll. Pale enough that
-   ink text keeps AA on it; switched off for reduced transparency, more contrast and forced colours. ---- */
+/* ---- Ambient wash (Dec 14, 2026): soft blue, periwinkle and lavender light across the whole screen, so every glass
+   surface has colour to frost. Fixed layer: spans every width and never repaints on scroll. Off in the fallback modes. ---- */
 .sg-mesh {
   background-image:
-    radial-gradient(60vmax 45vmax at 6% -12%, rgb(219 234 254 / 0.80), transparent 70%),
-    radial-gradient(55vmax 45vmax at 102% 22%, rgb(224 231 255 / 0.75), transparent 70%),
-    radial-gradient(70vmax 45vmax at 45% 118%, rgb(237 233 254 / 0.70), transparent 70%),
-    linear-gradient(180deg, #FFFFFF 0%, #F6F8FF 100%);
+    radial-gradient(60vmax 45vmax at 4% -10%, rgb(191 219 254 / 0.85), transparent 70%),
+    radial-gradient(55vmax 50vmax at 104% 26%, rgb(199 210 254 / 0.80), transparent 70%),
+    radial-gradient(70vmax 50vmax at 40% 118%, rgb(221 214 254 / 0.75), transparent 70%),
+    linear-gradient(180deg, #F8FAFF 0%, #EEF2FF 100%);
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) { .sg-mesh { background-image: none; } }
-/* The Ask prompt band: frosted white over the gradient; solid white in the fallback modes. */
-.cv-band { background-color: rgb(255 255 255 / 0.8); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+/* The Ask prompt band has no fill of its own: the dock inside it is the glass, so cards visibly pass behind it. */
+.cv-band { background: transparent; }
+
+/* ---- Accessibility fallbacks: reduced transparency, more contrast and forced colours get solid surfaces, no blur. ---- */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  .cv-band { background-color: #FFFFFF; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass, .glass-bar, .glass-float, .sg-surface, .lg-chrome, .lg-overlay, .lg-feature, .lg-solid, .lg-control, .glass-chip, .btn-secondary, .field {
+    background-color: var(--lg-solid); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: rgb(15 23 42 / 0.18);
+  }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  .glass, .glass-bar, .glass-float, .sg-surface, .lg-chrome, .lg-overlay, .lg-feature, .lg-solid, .lg-control, .glass-chip, .btn-secondary, .field { border-color: var(--lg-contrast-edge); }
 }

@@ -65,7 +65,7 @@ export function GlassSheet({ open, onClose, title, description, children, footer
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50" key="sheet">
-          <motion.div aria-hidden className="absolute inset-0 bg-ink/20 backdrop-blur-[2px]" onClick={onClose}
+          <motion.div aria-hidden className="absolute inset-0 bg-ink/10 backdrop-blur-[2px]" onClick={onClose}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} />
           {/* The wrapper holds static centring transforms; the motion child animates its own transform. */}
           <div className={`absolute flex flex-col ${place}`} style={{ pointerEvents: 'none' }}>
@@ -81,7 +81,7 @@ export function GlassSheet({ open, onClose, title, description, children, footer
                 <button type="button" onClick={onClose} aria-label="Close" className="btn-icon -mr-2 -mt-1"><X size={20} aria-hidden /></button>
               </header>
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5">{children}</div>
-              {footer && <div className="shrink-0 border-t border-ink/[0.06] bg-white/70 px-5 py-3">{footer}</div>}
+              {footer && <div className="shrink-0 border-t border-white/45 bg-white/15 px-5 py-3">{footer}</div>}
             </motion.div>
           </div>
         </div>

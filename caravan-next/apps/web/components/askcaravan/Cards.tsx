@@ -108,7 +108,7 @@ export function PersonCard({ p, why, area }: { p: Person; why: string; area?: st
         </div>
       </div>
       <Reveal show={open && !req}>
-        <div className="mt-3 rounded-xl border border-ink/10 bg-white/70 p-3">
+        <div className="mt-3 rounded-xl border border-white/45 bg-white/15 p-3">
           <label htmlFor={`note-${p.id}`} className="text-xs font-semibold text-ink-soft">Your note to {p.name} (optional)</label>
           <textarea id={`note-${p.id}`} value={note} onChange={e => setNote(e.target.value.slice(0, 250))} rows={2} className="field mt-1 w-full resize-none px-3 py-2 text-sm" />
           <p className="mt-1 text-xs text-ink-faint">{p.name} will see your first name, school and this note. They can accept or ignore it.</p>
@@ -171,7 +171,7 @@ export function ListingRow({ l }: { l: Listing }) {
         )}
       </div>
       <Reveal show={open && !sent}>
-        <div className="mt-2 rounded-xl border border-ink/10 bg-white/70 p-3">
+        <div className="mt-2 rounded-xl border border-white/45 bg-white/15 p-3">
           <label htmlFor={`msg-${l.id}`} className="text-xs font-semibold text-ink-soft">Message to {l.seller}</label>
           <textarea id={`msg-${l.id}`} value={msg} onChange={e => setMsg(e.target.value.slice(0, 400))} rows={2} className="field mt-1 w-full resize-none px-3 py-2 text-sm" />
           {err && <p role="alert" className="mt-1 text-xs font-semibold text-warm">{err}</p>}
@@ -243,7 +243,7 @@ export function ChipRow({ chips, onChip, label }: { chips: Chip[]; onChip: (c: C
   return (
     <ul className="flex flex-wrap gap-2" aria-label={label}>
       {chips.map(c => <li key={c.label}><button type="button" onClick={() => onChip(c)}
-        className="inline-flex min-h-11 items-center rounded-full border border-brand/25 bg-white/80 px-4 text-sm font-semibold text-brand transition-colors duration-150 hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{c.label}</button></li>)}
+        className="inline-flex min-h-11 items-center rounded-full border border-brand/25 bg-white/[0.18] px-4 text-sm font-semibold text-brand transition-colors duration-150 hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{c.label}</button></li>)}
     </ul>
   );
 }

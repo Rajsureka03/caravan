@@ -27,10 +27,10 @@ export function CategoryPills({ ranked, selected, onSelect, panelId, idBase }: {
         return (
           <motion.button key={r.category} whileTap={{ scale: 0.98 }} id={idBase ? `${idBase}-${r.category}` : undefined} type="button" role="tab" aria-selected={on} aria-controls={panelId}
             tabIndex={on ? 0 : -1} onClick={() => onSelect(r.category)}
-            className={`inline-flex min-h-12 shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-semibold text-ink transition-[background-color,transform] duration-150 active:scale-[.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none motion-reduce:active:scale-100 ${on ? 'border-brand text-brand-ink' : 'border-ink/15 bg-white/80 hover:bg-white'} relative`}>
+            className={`inline-flex min-h-12 shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-semibold text-ink transition-[background-color,transform] duration-150 active:scale-[.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none motion-reduce:active:scale-100 ${on ? 'border-brand text-brand-ink' : 'border-white/45 bg-white/[0.18] hover:bg-white/[0.28]'} relative`}>
             {on && <motion.span layoutId={`${idBase ?? 'focus'}-pill`} aria-hidden className="absolute inset-0 -z-0 rounded-full bg-brand-soft" transition={apple} />}
             <span className="relative">{FOCUS_LABEL[r.category]}</span>
-            {i === 0 && <span className="relative rounded-full bg-ink/[0.06] px-2 py-0.5 text-xs font-semibold">Best match</span>}
+            {i === 0 && <span className="relative rounded-full glass-chip px-2 py-0.5 text-xs font-semibold">Best match</span>}
             <span className="relative text-xs tabular-nums text-ink-soft">{r.nearby ? 'Nearby' : r.count > 99 ? '99+' : r.count}</span>
           </motion.button>
         );

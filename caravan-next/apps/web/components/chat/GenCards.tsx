@@ -11,12 +11,12 @@ import { NEIGHBORHOODS, OPT_STEPS, ROOMMATES, VISA_RESOURCES, type Circle, type 
 import { hubById } from '@/lib/samples/hubs';
 
 /** "Sample" tag: on the item itself, as the privacy skill asks. */
-export const SampleTag = () => <span className="rounded-full bg-ink/[0.06] px-2 py-0.5 text-[11px] font-semibold text-ink-soft">Sample</span>;
+export const SampleTag = () => <span className="rounded-full glass-chip px-2 py-0.5 text-[11px] font-semibold text-ink-soft">Sample</span>;
 
 /** Small glass pill for times, distances and counts. */
 function Pill({ icon, children, tone = 'plain' }: { icon?: ReactNode; children: ReactNode; tone?: 'plain' | 'brand' }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-medium tabular-nums ${tone === 'brand' ? 'bg-brand-soft text-brand-ink' : 'bg-white/80 text-ink-soft ring-1 ring-inset ring-ink/[0.08]'}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-medium tabular-nums ${tone === 'brand' ? 'bg-brand-soft text-brand-ink' : 'glass-chip text-ink-soft'}`}>
       {icon}{children}
     </span>
   );
@@ -71,7 +71,7 @@ export function VisaCard() {
         ))}
       </ol>
 
-      <div className="grid gap-2 rounded-nested bg-white/70 p-3 ring-1 ring-inset ring-ink/[0.06]">
+      <div className="grid gap-2 rounded-nested glass-chip p-3">
         <label htmlFor="cv-end" className="text-[14px] font-semibold text-ink">Your program end date</label>
         <div className="flex flex-wrap items-center gap-2">
           <input id="cv-end" type="date" value={end} onChange={e => setEnd(e.target.value)} className="field min-h-11 px-3 text-base" />
@@ -124,7 +124,7 @@ export function CircleCard({ c }: { c: Circle }) {
       </div>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-ink-soft">
-          <span aria-hidden className="flex -space-x-1">{c.flags.map((f, i) => <span key={i} className="grid h-6 w-6 place-items-center rounded-full bg-white text-[13px] ring-2 ring-white">{f}</span>)}</span>
+          <span aria-hidden className="flex -space-x-1">{c.flags.map((f, i) => <span key={i} className="grid h-6 w-6 place-items-center rounded-full bg-white/60 text-[13px] ring-2 ring-white/70">{f}</span>)}</span>
           <span className="tabular-nums">{c.members + (on ? 1 : 0)} members</span>
         </span>
         <GlassLift zDepth={20} className="ml-auto">

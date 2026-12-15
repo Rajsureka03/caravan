@@ -46,7 +46,7 @@ function ContextBar({ ctx, set }: { ctx: Ctx; set: (c: Ctx) => void }) {
     if (edit) set({ ...ctx, [edit]: v });
   };
   const empty = !pills.length && !ctx.interests.length && !ctx.looking.length;
-  const pillCls = 'inline-flex h-11 items-center gap-1.5 rounded-full border border-ink/10 bg-white/85 pl-3 text-[13px] font-medium text-ink';
+  const pillCls = 'inline-flex h-11 items-center gap-1.5 rounded-full border border-white/45 bg-white/[0.18] pl-3 text-[13px] font-medium text-ink';
   const xBtn = (label: string, run: () => void) => (
     <button type="button" onClick={run} aria-label={`Remove ${label}`} className="-ml-2 grid h-11 w-11 place-items-center rounded-full text-ink-faint hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"><X className="h-3.5 w-3.5" aria-hidden /></button>
   );
@@ -114,7 +114,7 @@ function BlockView({ b, ctx, onChip }: { b: Block; ctx: Ctx; onChip: (c: Chip) =
   switch (b.kind) {
     case 'section': return (
       <div className="pt-2">
-        <h3 className="flex items-center gap-2 text-[15px] font-semibold text-ink"><span className="rounded-full bg-ink/[0.05] px-2 py-0.5 text-[11px] font-semibold text-ink-soft">{DOMAIN_LABEL[b.domain]}</span>{b.title}</h3>
+        <h3 className="flex items-center gap-2 text-[15px] font-semibold text-ink"><span className="rounded-full glass-chip px-2 py-0.5 text-[11px] font-semibold text-ink-soft">{DOMAIN_LABEL[b.domain]}</span>{b.title}</h3>
         {b.text && <p className="mt-0.5 text-sm text-ink-soft">{b.text}</p>}
       </div>
     );
@@ -124,7 +124,7 @@ function BlockView({ b, ctx, onChip }: { b: Block; ctx: Ctx; onChip: (c: Chip) =
     case 'market': return <div className="space-y-2">{b.items.map(l => <ListingRow key={l.id} l={l} />)}</div>;
     case 'feed': return <div className="space-y-2">{b.items.map(p => <FeedRow key={p.id} p={p} />)}</div>;
     case 'zero': return (
-      <div className="rounded-2xl border border-dashed border-ink/15 bg-white/60 p-4">
+      <div className="rounded-2xl border border-dashed border-white/45 bg-white/15 p-4">
         <p className="text-sm text-ink">{b.text}</p>
         <div className="mt-2"><ChipRow chips={b.relax} onChip={onChip} label="Widen the search" /></div>
       </div>
@@ -214,7 +214,7 @@ export function Workspace() {
         <CommandDock orb={busy ? 'thinking' : 'idle'}
           top={<ul className="flex gap-1.5 overflow-x-auto px-1 pb-2 [scrollbar-width:none]" aria-label="Quick starts">
             {STARTERS.map(c => <li key={c.label} className="shrink-0"><button type="button" disabled={busy} onClick={() => onChip(c)}
-              className="inline-flex min-h-11 items-center rounded-full bg-ink/[0.05] px-3.5 text-[13px] font-medium text-ink-soft hover:bg-ink/[0.08] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">{c.label}</button></li>)}
+              className="inline-flex min-h-11 items-center rounded-full glass-chip px-3.5 text-[13px] font-medium text-ink-soft hover:bg-ink/[0.08] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">{c.label}</button></li>)}
           </ul>}
           bottom={err && <p role="alert" className="px-3 pb-1 text-xs font-semibold text-warm">{err}</p>}>
             <label htmlFor="ac-box" className="sr-only">Ask, tell AskCaravan about you, or post something</label>

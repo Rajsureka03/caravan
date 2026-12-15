@@ -26,7 +26,7 @@ export function MatchCard({ m, interestLabel, campusLabel }: { m: MatchResult; i
       {m.shared.interests.length > 0 && (
         <p className="mt-3 text-sm text-ink [overflow-wrap:anywhere]"><span className="font-medium">In common:</span> {m.shared.interests.map(interestLabel).join(', ')}</p>
       )}
-      <ul className="mb-3 mt-2 flex flex-wrap gap-1.5">{m.reasons.slice(0, 3).map(r => <li key={r} className="rounded-full bg-ink/[0.03] px-2.5 py-0.5 text-xs text-ink-soft ring-1 ring-inset ring-ink/10">{r}</li>)}</ul>
+      <ul className="mb-3 mt-2 flex flex-wrap gap-1.5">{m.reasons.slice(0, 3).map(r => <li key={r} className="rounded-full glass-chip px-2.5 py-0.5 text-xs text-ink-soft">{r}</li>)}</ul>
       {meet && <p className="mb-2 rounded-nested bg-brand-soft px-3 py-2 text-sm text-brand-ink" role="status">Meetup suggested: {meet.day}, {meet.slot}, {meet.spot}.</p>}
       <div className="mt-auto grid gap-2">
       <GlassLift>

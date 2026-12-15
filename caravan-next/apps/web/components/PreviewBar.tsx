@@ -19,7 +19,7 @@ export function PreviewBar() {
       <span className="font-semibold text-ink">Preview with sample data</span>
       <label className="ml-auto flex items-center gap-2">View as
         <select value={as} onChange={async e => { setAs(e.target.value); await previewAs(e.target.value); location.reload(); }}
-          className="field h-11 rounded-lg px-2 text-xs [&>option]:bg-paper-card">
+          className="field h-11 rounded-lg px-2 text-xs [&>option]:bg-[#EEF2FF]">
           {MEMBERS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}
         </select>
       </label>

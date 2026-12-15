@@ -35,7 +35,7 @@ export const ListingCard = forwardRef<HTMLLIElement, { listing: Listing; onOpen:
             <Icon size={24} />
           </GlassLift>
           <div className="min-w-0 flex-1">
-            <p className="flex flex-wrap items-center gap-2"><StatusPill status={l.status} /><span className="rounded-full border border-dashed border-ink/25 bg-white/85 px-2 text-[11px] font-semibold text-ink-soft">Sample</span></p>
+            <p className="flex flex-wrap items-center gap-2"><StatusPill status={l.status} /><span className="rounded-full border border-dashed border-ink/25 bg-white/15 px-2 text-[11px] font-semibold text-ink-soft">Sample</span></p>
             <h3 className="mt-1 text-[17px] font-semibold leading-snug text-ink [overflow-wrap:anywhere]">
               {/* The title button covers the card (after:inset-0), so the card is one large target and Save stays separate. */}
               <button type="button" onClick={() => onOpen(l.id)} aria-haspopup="dialog"

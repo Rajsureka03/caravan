@@ -7,6 +7,8 @@
 web
 
 ## Users
+- **Primary today (confirmed Dec 14, 2026): international students on F-1/J-1** in the US, starting with the Atlanta school areas: arriving, settling in, and handling OPT/CPT, housing, events and people. Ask Caravan (caravan-next) is built for them first.
+- **Goal:** widen to all immigrants, as below. The pivot is the direction, not today's content.
 - **Immigrants across the US (Nov 13, 2026 pivot):** people of every culture who moved to the US — e.g. from India, Mexico and other Hispanic countries, Lebanon, Pakistan, Bangladesh — living anywhere in the country. Students on F-1/J-1 are one group among many.
 - **Supporters:** people evaluating whether to back the startup (investors, partners, early members).
 
@@ -17,6 +19,7 @@ Caravan connects immigrants across the US: meet people from your own culture and
 Built around where you're from and where you live now. Events are organized by culture, jobs only list visa-sponsoring employers (posting language or H-1B filing records), and community features are limited to verified members.
 
 ## Capabilities and Constraints
+- **Where the product is heading (confirmed Dec 14, 2026):** the Ask Caravan app (`caravan-next`, live at `/next/chat` on caravan.rajsureka03.workers.dev). One page: the user asks the AI, and places, events, feed, marketplace, people, the arrival checklist, live hubs and circles all open as answers inside the chat; there are no tabs. People, listings, places and hubs there are labelled samples. prototype-v2 is the current pitch and demo and is expected to be replaced.
 In the live app today (being re-scoped for the pivot):
 - **People / connections:** member cards with match reasons, connect requests, messages, 1:1 calls between connected members, meetup planning (currently hidden; returning for the pivot).
 - **Events:** listings from university calendars, student orgs, Eventbrite and Meetup in ~50 US school areas, with culture/community matching, RSVP with "going" counts and calendar add, and member-posted events that only appear after Caravan team approval.
@@ -28,7 +31,7 @@ In the live app today (being re-scoped for the pivot):
 - Event coverage today is school-area based; nationwide city coverage is a goal, not a current claim.
 
 ## Brand Commitments
-- Name: Caravan. Visual system: `prototype-v2/DESIGN.md` ("Navy", locked Dec 13, 2026), enforced in `prototype-v2/redesign/~system.css`; no gradients, glows, bounce easing or emoji decoration. The root `design.md` (Forest) describes only the old live site.
+- Name: Caravan. Visual system **for prototype-v2 only**: `prototype-v2/DESIGN.md` ("Navy", locked Dec 13, 2026), enforced in `prototype-v2/redesign/~system.css`; no gradients, glows, bounce easing or emoji decoration. caravan-next is not bound by it and follows its own design record (confirmed Dec 14, 2026). The root `design.md` (Forest) describes only the old live site.
 - Mascots are original drawings, not official school marks; do not imply school endorsement.
 - Approved claims: events around about 50 US school areas today; community features limited to verified members; Caravan is an independent project, not endorsed by the universities or organizations it lists.
 - Not approved: "free for students" or any pricing, user counts, partnerships, testimonials.
@@ -40,6 +43,6 @@ In the live app today (being re-scoped for the pivot):
 - Contact email for "Get involved": not decided; use a clearly marked placeholder.
 
 ## Product Principles
-1. Every answer traces to a source the student can check.
+1. Every answer traces to a source the member can check.
 2. Safety before reach: verified students, consent before calls and meetups.
 3. Show what exists; never claim what doesn't.

@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 
 /**
  * Faint, slow-drifting blue light on the white canvas, so translucent glass has a luminance shift to refract.
- * Blues only (the accent stays the one hue); pale enough that the canvas still reads as #FFFFFF and text keeps AA. Only `transform` animates.
+ * Blues only (the accent stays the one hue); pale enough that text keeps AA (the static wash itself lives on .sg-mesh in globals.css). Only `transform` animates.
  */
 const ORBS = [
   { color: 'rgb(191 219 254 / 0.30)', size: '70vmax', top: '-30vmax', left: '-25vmax', x: [0, 60, -30], y: [0, 40, 10], d: 38 },

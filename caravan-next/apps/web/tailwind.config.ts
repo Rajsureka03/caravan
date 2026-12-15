@@ -12,11 +12,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: { DEFAULT: '#0B1220', soft: '#3B475A', faint: '#566175' },          // primary / secondary / tertiary text on white (AA on glass)
-        paper: { DEFAULT: '#FFFFFF', card: '#FFFFFF', line: '#E2E8F0' },         // canvas / card / 1px hairline
-        brand: { DEFAULT: '#1D4ED8', soft: '#EEF3FF', ink: '#1E3A8A', fill: '#1D4ED8', hover: '#1E40AF' }, // one accent: text, links, focus, primary fill (white text)
+        ink: { DEFAULT: '#0F172A', soft: '#334155', faint: '#475569' },          // headings+body / secondary / metadata (AA on glass over the wash)
+        paper: { DEFAULT: '#EEF2FF', card: 'rgb(255 255 255 / 0.15)', line: '#E2E8F0' }, // canvas / glass card / 1px hairline
+        brand: { DEFAULT: '#1D4ED8', soft: 'rgb(219 234 254 / 0.55)', ink: '#1E3A8A', fill: '#1D4ED8', hover: '#1E40AF' }, // one accent: text, links, focus, primary fill (white text)
         warm: { DEFAULT: '#9A3412', soft: '#FFF4EC' },
-        glass: { DEFAULT: 'rgb(255 255 255 / 0.65)', strong: 'rgb(255 255 255 / 0.82)', edge: 'rgb(15 23 42 / 0.08)' },
+        glass: { DEFAULT: 'rgb(255 255 255 / 0.15)', strong: 'rgb(255 255 255 / 0.25)', edge: 'rgb(255 255 255 / 0.45)' },
       },
       // SF-style system stack (apple-spatial-glass skill). No webfont download: SF on Apple devices, the platform UI font elsewhere.
       fontFamily: { sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'system-ui', 'Segoe UI', 'Roboto', 'sans-serif'] },

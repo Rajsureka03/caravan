@@ -98,8 +98,10 @@ function SearchBox({ value, onChange, label, placeholder }: { value: string; onC
     </label>
   );
 }
-const Row = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div role="group" aria-label={label} className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{children}</div>
+/** A sideways chip row. `secondary` rows are left off phones (under 640px) unless one of their chips is on, so a small
+    screen shows search plus one row of filters; the same choices stay reachable through search or "More filters". */
+const Row = ({ label, children, secondary = false, active = false }: { label: string; children: ReactNode; secondary?: boolean; active?: boolean }) => (
+  <div role="group" aria-label={label} className={`flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${secondary && !active ? 'max-sm:hidden' : ''}`}>{children}</div>
 );
 const Count = ({ n, noun }: { n: number; noun: string }) => <p className="text-sm tabular-nums text-ink-soft" aria-live="polite">{n} {noun}{n === 1 ? '' : 's'}</p>;
 
@@ -172,7 +174,7 @@ function Places({ uid, seed }: { uid: string; seed: boolean }) {
         <Chip on={kind === 'all'} onClick={() => setKind('all')}>All <span className="tabular-nums">{PLACES.length}</span></Chip>
         {KINDS.map(k => <Chip key={k} on={kind === k} onClick={() => setKind(kind === k ? 'all' : k)}>{PLACE_KIND_LABEL[k]} <span className="tabular-nums">{PLACES.filter(p => p.kind === k).length}</span></Chip>)}
       </Row>
-      <Row label="Good for">{TAGS.map(t => <Chip key={t} on={tags.includes(t)} onClick={() => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t])}>{PLACE_TAG_LABEL[t]}</Chip>)}</Row>
+      <Row label="Good for" secondary active={tags.length > 0}>{TAGS.map(t => <Chip key={t} on={tags.includes(t)} onClick={() => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t])}>{PLACE_TAG_LABEL[t]}</Chip>)}</Row>
       <div className="flex items-center justify-between gap-2">
         <Count n={visible.length} noun="place" />
         <div className="flex gap-1">
@@ -260,7 +262,7 @@ function Market({ seed }: { seed: boolean }) {
   return (
     <div className="grid min-w-0 gap-3">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-        <SearchBox value={q} onChange={setQ} label="Search listings" placeholder="Search, like “desk” or “room”" />
+        <SearchBox value={q} onChange={setQ} label="Search listings" placeholder="Search listings" />
         <label><span className="sr-only">Sort</span>
           <select value={sort} onChange={e => setSort(e.target.value as Sort)} className="field h-11 max-w-[9.5rem] rounded-full px-3 text-sm font-medium">
             {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -271,7 +273,7 @@ function Market({ seed }: { seed: boolean }) {
         <Chip on={cat === 'all'} onClick={() => setCat('all')}>All</Chip>
         {CATS.map(c => <Chip key={c} on={cat === c} onClick={() => setCat(cat === c ? 'all' : c)}>{LISTING_CATEGORY_LABEL[c]}</Chip>)}
       </Row>
-      <Row label="Show">
+      <Row label="Show" secondary active={verified || free || showSold}>
         <Chip on={verified} onClick={() => setVerified(v => !v)}>Verified students only</Chip>
         <Chip on={free} onClick={() => setFree(v => !v)}>Free</Chip>
         <Chip on={showSold} onClick={() => setShowSold(v => !v)}>Show sold</Chip>

@@ -42,7 +42,8 @@ export function FacetBar({ facets, onChange, onReset, catalog, quickTopics, view
         {active > 0 && <button type="button" onClick={onReset} className="ml-auto inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear</button>}
       </div>
 
-      <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Topics">
+      {/* Quick topics: off phones unless one is on (every topic is also under More filters, which shows the count). */}
+      <div className={`-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${facets.topics.length ? '' : 'max-sm:hidden'}`} role="group" aria-label="Topics">
         {[...new Set([...facets.topics, ...quickTopics])].map(t => (
           <Chip key={t} on={facets.topics.includes(t)} onClick={() => onChange(toggleFacet(facets, 'topics', t))}>{topicLabel(t)}</Chip>
         ))}

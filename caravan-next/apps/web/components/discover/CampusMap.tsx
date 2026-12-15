@@ -75,7 +75,7 @@ export function CampusMap({ places, selected, hovered, onSelect, onShowCard }: {
           return (
             <motion.span key={c.id} initial={false} animate={{ x: p.x, y: p.y }} transition={apple} className="absolute left-0 top-0 z-0">
               <span className="absolute -left-1.5 -top-1.5 h-3 w-3 rotate-45 rounded-[3px] bg-ink/70" />
-              <span className="absolute left-0 top-3 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/85 px-1.5 text-[11px] font-semibold text-ink-soft">{c.name}</span>
+              <span className="absolute left-0 top-3 -translate-x-1/2 whitespace-nowrap rounded-full glass-chip px-1.5 text-[11px] font-semibold text-ink-soft">{c.name}</span>
             </motion.span>
           );
         })}
@@ -86,8 +86,8 @@ export function CampusMap({ places, selected, hovered, onSelect, onShowCard }: {
               initial={false} animate={{ x: p.x - 24, y: p.y - 24 }} transition={apple}
               className="pointer-events-auto absolute left-0 top-0 grid h-12 w-12 place-items-center rounded-full" style={{ zIndex: on ? 3 : hi ? 2 : 1 }}>
               <motion.span animate={{ scale: on ? 1.35 : hi ? 1.2 : 1 }} transition={apple}
-                className={`block h-4 w-4 rounded-full border-2 shadow-[0_1px_3px_rgb(15_23_42/0.25)] ${on ? 'border-white bg-brand' : pl.sample ? 'border-dashed border-brand bg-white' : 'border-brand bg-white'}`} />
-              {isFar && <span className="absolute -bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center whitespace-nowrap rounded-full bg-white/90 px-1 text-[11px] font-semibold tabular-nums text-ink-soft"><ArrowUpRight size={12} aria-hidden />{Math.round(km(pl, HOME))} km</span>}
+                className={`block h-4 w-4 rounded-full border-2 shadow-[0_1px_3px_rgb(15_23_42/0.25)] ${on ? 'border-white bg-brand' : pl.sample ? 'border-dashed border-brand bg-white/40' : 'border-brand bg-white/40'}`} />
+              {isFar && <span className="absolute -bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center whitespace-nowrap rounded-full glass-chip px-1 text-[11px] font-semibold tabular-nums text-ink-soft"><ArrowUpRight size={12} aria-hidden />{Math.round(km(pl, HOME))} km</span>}
             </motion.button>
           );
         })}
@@ -104,14 +104,14 @@ export function CampusMap({ places, selected, hovered, onSelect, onShowCard }: {
         </AnimatePresence>
       </div>
       {sel && (
-        <div className="absolute inset-x-2 bottom-2 z-20 flex items-center gap-2 rounded-2xl border border-ink/10 bg-white/90 py-1 pl-3 pr-1 backdrop-blur-xl">
+        <div className="absolute inset-x-2 bottom-2 z-20 flex items-center gap-2 lg-overlay rounded-2xl py-1 pl-3 pr-1">
           <p className="min-w-0 flex-1 truncate text-sm"><b className="font-semibold text-ink">{sel.name}</b> <span className="text-ink-faint">· {PLACE_KIND_ONE[sel.kind]}</span></p>
           <button type="button" onClick={() => onShowCard(sel.id)} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-semibold text-brand hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
             Details <ArrowDown size={16} aria-hidden />
           </button>
         </div>
       )}
-      <p className="absolute left-3 top-2 z-10 rounded-full bg-white/80 px-2 py-0.5 text-[11px] text-ink-faint">Approximate positions · MARTA lines simplified · far places pinned to the edge</p>
+      <p className="absolute left-3 top-2 z-10 rounded-full glass-chip px-2 py-0.5 text-[11px] text-ink-faint">Approximate positions · MARTA lines simplified · far places pinned to the edge</p>
     </div>
   );
 }
