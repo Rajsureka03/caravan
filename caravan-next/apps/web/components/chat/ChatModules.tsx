@@ -3,19 +3,15 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  CalendarDays, CheckSquare, Compass, Globe2, Map as MapIcon, MessagesSquare, Newspaper, Search, ShoppingBag, Users, type LucideIcon,
+  CalendarDays, CheckSquare, Compass, Map as MapIcon, Newspaper, Search, ShoppingBag, Users, type LucideIcon,
 } from 'lucide-react';
 import { emptyFacets, parseFacets, serializeFacets, type Facets } from '@caravan/shared';
 import { api, ApiError, isPreview } from '@/lib/api';
 import { labelMaps, useAsync, useCatalog } from '@/lib/hooks';
 import { PLACES, PLACE_KIND_LABEL, PLACE_TAG_LABEL, type PlaceKind, type PlaceTag } from '@/lib/samples/places';
-import { LISTINGS, LISTING_CATEGORY_LABEL, type ListingCategory } from '@/lib/samples/listings';
-import { CIRCLES, HUBS, THREAD, type Hub } from '@/lib/samples/hubs';
 import { CampusMap } from '@/components/discover/CampusMap';
 import { PlaceCard } from '@/components/discover/PlaceCard';
 import { ArrivalChecklist } from '@/components/discover/ArrivalChecklist';
-import { ListingCard } from '@/components/market/ListingCard';
-import { ListingSheet } from '@/components/market/ListingSheet';
 import { FeedCard } from '@/components/FeedCard';
 import { EventCard } from '@/components/EventCard';
 import { MatchCard } from '@/components/MatchCard';
@@ -25,32 +21,28 @@ import { RelaxationNotice } from '@/components/RelaxationNotice';
 import { Chip } from '@/components/Chip';
 import { ErrorBox, Skeleton } from '@/components/States';
 import { apple, tap } from '@/components/motion/primitives';
-import { CircleCard, SampleTag, TranslatedMessage } from './GenCards';
-import { GlobeCanvas } from './GlobeCanvas';
-import { PulseButton } from './ContextPanel';
 
 /**
  * Every Caravan screen as an Ask Caravan answer (Dec 14, 2026, Raj: "everything inside the AI chat, less scrolling").
  * Each block keeps its screen's full content and filters, but opens short: the first few items, with "Show all" in place.
  * Filters live in the answer (local state), so two answers never fight over the URL. Old links seed the first answer.
  */
-export type ModuleKind = 'places' | 'feed' | 'events' | 'market' | 'people' | 'checklist' | 'hubs' | 'circles';
+export type ModuleKind = 'places' | 'feed' | 'events' | 'market' | 'people' | 'checklist';
 
 export const MODULES: { kind: ModuleKind; label: string; icon: LucideIcon; intro: string }[] = [
   { kind: 'places', label: 'Places near campus', icon: Compass, intro: `Neighborhoods, transit, study spots and food near campus.${isPreview ? '' : ' Places marked Sample are examples, not real businesses.'}` },
   { kind: 'events', label: 'Events near me', icon: CalendarDays, intro: 'Campus, neighborhood and city events, with transit time and cost up front.' },
   { kind: 'feed', label: 'My feed', icon: Newspaper, intro: 'Questions, guides and posts ranked for your stage, place and interests.' },
-  { kind: 'market', label: 'Marketplace', icon: ShoppingBag, intro: 'Furniture, kitchen basics, bikes and rooms from students moving in and out. Every listing here is a sample for the preview.' },
+  { kind: 'market', label: 'Marketplace', icon: ShoppingBag, intro: 'Furniture, kitchen basics, bikes and rooms from students moving in and out.' },
   { kind: 'people', label: 'People & groups', icon: Users, intro: 'Matched on hobbies, habits and languages first. Cultural lenses only count when both people choose to share them.' },
   { kind: 'checklist', label: 'Arrival checklist', icon: CheckSquare, intro: 'Ticks stay on this device.' },
-  { kind: 'hubs', label: 'Live hubs', icon: Globe2, intro: 'Student hubs around the world. Tap a dot or a hub and I’ll answer for that city.' },
-  { kind: 'circles', label: 'My circles', icon: MessagesSquare, intro: 'Peer groups you can join, and a sample thread with translation.' },
 ];
 export const moduleByKind = (k: ModuleKind) => MODULES.find(m => m.kind === k)!;
 
-/** Old screen addresses (#events, #market …) and their section names map to answers. */
+/** Old screen addresses (#events, #market …) and their section names map to answers. #hubs and #circles (removed with
+    their sample data) open People & groups, the real groups screen, so old links never dead-end. */
 export const HASH_MODULE: Record<string, ModuleKind> = {
-  discover: 'places', places: 'places', arrival: 'checklist', feed: 'feed', events: 'events', market: 'market', people: 'people', hubs: 'hubs', circles: 'circles',
+  discover: 'places', places: 'places', arrival: 'checklist', feed: 'feed', events: 'events', market: 'market', people: 'people', hubs: 'people', circles: 'people',
 };
 
 const norm = (s: string) => ' ' + s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ') + ' ';
@@ -60,9 +52,7 @@ const KEYS: [ModuleKind, string[]][] = [
   ['events', ['events', 'event', 'meetup', 'meetups', 'happening', 'this weekend', 'tonight', 'workshop', 'things to do', 'what s on']],
   ['feed', ['feed', 'posts', 'my feed']],
   ['places', ['places', 'discover', 'transit', 'marta', 'station', 'study spot', 'study spots', 'library', 'groceries', 'grocery', 'halal', 'vegetarian', 'pharmacy', 'food near', 'map']],
-  ['hubs', ['hubs', 'live hubs', 'globe']],
-  ['circles', ['circles', 'circle', 'my circles']],
-  ['people', ['small groups', 'groups', 'matches', 'click with', 'people and groups']],
+  ['people', ['small groups', 'groups', 'matches', 'click with', 'people and groups', 'circles', 'circle', 'my circles', 'hubs', 'live hubs']],
 ];
 
 /** A tap on a shortcut, or a question about one of the screens, opens that screen as the answer. */
@@ -112,36 +102,14 @@ function useSeed(prefix: string) {
   return useMemo(() => { const o = new URLSearchParams(); sp.forEach((v, k) => { if (k.startsWith(prefix)) o.set(k.slice(prefix.length), v); }); return o; }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-export function ModuleBlock({ kind, uid, seed, hubId, onPickHub }: { kind: ModuleKind; uid: string; seed: boolean; hubId: string | null; onPickHub: (h: Hub) => void }) {
+export function ModuleBlock({ kind, uid, seed }: { kind: ModuleKind; uid: string; seed: boolean }) {
   switch (kind) {
     case 'places': return <Places uid={uid} seed={seed} />;
     case 'feed': return <Ranked view="feed" uid={uid} seed={seed} />;
     case 'events': return <Ranked view="events" uid={uid} seed={seed} />;
-    case 'market': return <Market seed={seed} />;
+    case 'market': return <Market />;
     case 'people': return <People />;
     case 'checklist': return <ArrivalChecklist anchor={`arrival-${uid}`} />;
-    case 'hubs': return (
-      <div className="grid gap-3">
-        <div className="glass relative overflow-hidden rounded-[28px]">
-          <GlobeCanvas selected={hubId} onSelect={onPickHub} className="aspect-square max-h-[22rem] w-full" />
-          <p className="pointer-events-none absolute bottom-3 left-4 text-[13px] font-medium text-ink-soft">Drag to turn. Tap a dot, or pick a hub.</p>
-        </div>
-        <h3 className="px-1 text-[14px] font-semibold text-ink">Hubs <SampleTag /></h3>
-        <ul className="grid gap-0.5">{HUBS.map(h => <li key={h.id}><PulseButton hub={h} on={h.id === hubId} onSelect={onPickHub} /></li>)}</ul>
-      </div>
-    );
-    case 'circles': return (
-      <div className="grid gap-4">
-        <div className="grid gap-3">{CIRCLES.map(c => <CircleCard key={c.id} c={c} />)}</div>
-        <section aria-labelledby={`thread-${uid}`} className="glass grid gap-4 rounded-[28px] p-4">
-          <header className="grid gap-0.5">
-            <h3 id={`thread-${uid}`} className="text-[17px] font-semibold text-ink">Diwali night crew <SampleTag /></h3>
-            <p className="text-[13px] text-ink-faint">Messages show in the language they were written in.</p>
-          </header>
-          {THREAD.map(m => <TranslatedMessage key={m.id} m={m} />)}
-        </section>
-      </div>
-    );
   }
 }
 
@@ -240,55 +208,9 @@ function Ranked({ view, uid, seed }: { view: 'feed' | 'events'; uid: string; see
   );
 }
 
-type Cat = ListingCategory | 'all';
-type Sort = 'new' | 'low' | 'high';
-const CATS = Object.keys(LISTING_CATEGORY_LABEL) as ListingCategory[];
-const SORTS: [Sort, string][] = [['new', 'Newest'], ['low', 'Price: low to high'], ['high', 'Price: high to low']];
-
-function Market({ seed }: { seed: boolean }) {
-  const s = useSeed('m_'), first = seed ? s : new URLSearchParams();
-  const [cat, setCat] = useState<Cat>(CATS.includes(first.get('category') as ListingCategory) ? first.get('category') as ListingCategory : 'all');
-  const [sort, setSort] = useState<Sort>(SORTS.some(([v]) => v === first.get('sort')) ? first.get('sort') as Sort : 'new');
-  const [free, setFree] = useState(first.get('free') === '1'), [verified, setVerified] = useState(first.get('verified') === '1'), [showSold, setShowSold] = useState(first.get('sold') === '1');
-  const [q, setQ] = useState(first.get('q') ?? '');
-  const [openId, setOpenId] = useState<string | null>(first.get('item')), [lastId, setLastId] = useState<string | null>(openId);
-  const words = norm(q).trim().split(' ').filter(w => w.length > 1);
-  const visible = useMemo(() => {
-    const list = LISTINGS.filter(l => (cat === 'all' || l.category === cat) && (!free || l.price === 0) && (!verified || l.verified) && (showSold || l.status !== 'sold')
-      && words.every(w => norm(`${l.title} ${l.description} ${l.area} ${LISTING_CATEGORY_LABEL[l.category]}`).includes(' ' + w)));
-    return [...list].sort((a, b) => sort === 'low' ? a.price - b.price : sort === 'high' ? b.price - a.price : a.postedDaysAgo - b.postedDaysAgo);
-  }, [cat, free, verified, showSold, words.join(' '), sort]); // eslint-disable-line react-hooks/exhaustive-deps
-  const more = useMore(visible.length);
-  const open = (id: string | null) => { setOpenId(id); if (id) setLastId(id); };
-  return (
-    <div className="grid min-w-0 gap-3">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-        <SearchBox value={q} onChange={setQ} label="Search listings" placeholder="Search listings" />
-        <label><span className="sr-only">Sort</span>
-          <select value={sort} onChange={e => setSort(e.target.value as Sort)} className="field h-11 max-w-[9.5rem] rounded-full px-3 text-sm font-medium">
-            {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-          </select>
-        </label>
-      </div>
-      <Row label="Category">
-        <Chip on={cat === 'all'} onClick={() => setCat('all')}>All</Chip>
-        {CATS.map(c => <Chip key={c} on={cat === c} onClick={() => setCat(cat === c ? 'all' : c)}>{LISTING_CATEGORY_LABEL[c]}</Chip>)}
-      </Row>
-      <Row label="Show" secondary active={verified || free || showSold}>
-        <Chip on={verified} onClick={() => setVerified(v => !v)}>Verified students only</Chip>
-        <Chip on={free} onClick={() => setFree(v => !v)}>Free</Chip>
-        <Chip on={showSold} onClick={() => setShowSold(v => !v)}>Show sold</Chip>
-      </Row>
-      <Count n={visible.length} noun="listing" />
-      {visible.length ? (
-        <ul className="grid gap-3" aria-label="Listings">
-          {visible.filter((l, i) => i < more.limit || l.id === openId).map(l => <ListingCard key={l.id} listing={l} onOpen={open} />)}
-        </ul>
-      ) : <p className="py-4 text-center text-[15px] text-ink-soft">No listings match. Try another category.</p>}
-      <MoreButton more={more} noun="listings" />
-      <ListingSheet open={!!openId} listing={LISTINGS.find(l => l.id === (openId ?? lastId)) ?? null} onClose={() => setOpenId(null)} />
-    </div>
-  );
+/** Marketplace: there is no listings source yet (the sample listings were removed Dec 14, 2026), so it says so plainly. */
+function Market() {
+  return <p className="glass-card rounded-xl2 px-4 py-6 text-center text-[15px] text-ink-soft">No listings yet.</p>;
 }
 
 function People() {

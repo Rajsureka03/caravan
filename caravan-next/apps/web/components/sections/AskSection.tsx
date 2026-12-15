@@ -2,24 +2,18 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUp, ChevronDown, Globe2, Mic, ShieldAlert } from 'lucide-react';
+import { ArrowUp, Mic, ShieldAlert } from 'lucide-react';
 import { apple, tap } from '@/components/motion/primitives';
-import { useToast } from '@/components/shell/Toast';
 import { findSensitive } from '@/lib/sensitive';
 import { GUIDE_DISCLAIMER } from '@/lib/samples/guides';
-import { HUBS, hubById, type Hub, type Student } from '@/lib/samples/hubs';
-import { answer, circlesFor, route, studentsFor, type AgentReply } from '@/components/chat/agents';
+import { answer, route, type AgentReply } from '@/components/chat/agents';
 import { ThinkingOrb, type OrbState } from '@/components/chat/ThinkingOrb';
 import { HASH_MODULE, ModuleBlock, moduleByKind, moduleFor, type ModuleKind } from '@/components/chat/ChatModules';
-import { ContextPanel } from '@/components/chat/ContextPanel';
 
-/** Wide screens (1024px+) show "Around you" as a side panel beside the chat; narrower screens fold it into an accordion. */
-function subscribeLg(cb: () => void) { const m = matchMedia('(min-width: 1024px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); }
-const useLg = () => useSyncExternalStore(subscribeLg, () => matchMedia('(min-width: 1024px)').matches, () => false);
 /** Phones (under 640px) get the short placeholder so the search bar stays one line. */
 function subscribeSm(cb: () => void) { const m = matchMedia('(min-width: 640px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); }
 const useSm = () => useSyncExternalStore(subscribeSm, () => matchMedia('(min-width: 640px)').matches, () => true);
-import { CommunityCard, GuideCard, HousingCard, VisaCard } from '@/components/chat/GenCards';
+import { GuideCard, HousingCard, VisaCard } from '@/components/chat/GenCards';
 import { IntentResults } from '@/components/chat/IntentResults';
 import { classify, type Intent } from '@/lib/intent';
 import { classifyRemote, hasRemoteIntent } from '@/lib/intent-llm';
@@ -29,7 +23,6 @@ import { matchGuide } from '@/lib/samples/guides';
 type Turn =
   | { id: number; kind: 'user'; text: string }
   | { id: number; kind: 'ai'; reply: AgentReply; shown: number }
-  | { id: number; kind: 'hub'; hub: Hub }
   /** A Caravan screen (places, events, market …) answered inside the chat. `seed`: opened from an old link, so it reads that link's filters. */
   | { id: number; kind: 'mod'; mod: ModuleKind; seed: boolean }
   /** A classified search: the intent engine's payload, rendered as the matching category cards. */
@@ -43,25 +36,21 @@ const speechCtor = (): (new () => Rec) | null => {
 
 /**
  * Ask Caravan (Dec 14, 2026 brief): the only page. A calm conversation whose answers arrive as generative cards from local
- * agents (visa navigator, community connector, housing guide, peer guides). Every other screen (places, feed, events,
- * market, people, checklist, live hubs, circles) is also an answer here, opened by asking; no tabs, no suggestion pills.
+ * agents (visa navigator, housing guide, peer guides) or as search results from the Caravan API. Every other screen
+ * (places, feed, events, market, people, checklist) is also an answer here, opened by asking; no tabs, no suggestion pills.
  * The landing view is the search bar alone, centred on the grid; results unfold above it after the first question.
- * Everything runs on labelled sample data. Nothing is sent anywhere; text that looks like an ID or card number is stopped.
+ * Nothing typed is sent anywhere; text that looks like an ID or card number is stopped.
  */
 export function AskSection() {
-  const reduce = useReducedMotion() ?? false, toast = useToast(), sp = useSearchParams();
+  const reduce = useReducedMotion() ?? false, sp = useSearchParams();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [orb, setOrb] = useState<OrbState>('idle');
-  const [hubId, setHubId] = useState<string | null>(null);
   const [draft, setDraft] = useState(''), [warn, setWarn] = useState<string | null>(null);
-  const lg = useLg(), sm = useSm();
-  const [ctxOpen, setCtxOpen] = useState(false);
+  const sm = useSm();
   const [voice, setVoice] = useState(false);
   const n = useRef(0), timers = useRef<number[]>([]), rec = useRef<Rec | null>(null), box = useRef<HTMLTextAreaElement>(null);
 
-  const hub = hubById(hubId);
   const lastAi = [...turns].reverse().find((t): t is Extract<Turn, { kind: 'ai' }> => t.kind === 'ai');
-  const topic = lastAi?.reply.topic ?? hub?.topic ?? null;
 
   useEffect(() => { setVoice(!!speechCtor()); return () => { timers.current.forEach(clearTimeout); rec.current?.stop(); }; }, []);
   // A new question scrolls to the top of the view so its answer reads downward and never lands under the prompt bar.
@@ -78,8 +67,8 @@ export function AskSection() {
     return () => clearTimeout(t);
   }, [cardIn, lastAi?.id, lastUser, reduce]);
 
-  const run = useCallback((text: string, forHub: string | null) => {
-    const reply = answer(text, forHub), id = ++n.current, total = reply.intro.split(' ').length;
+  const run = useCallback((text: string) => {
+    const reply = answer(text), id = ++n.current, total = reply.intro.split(' ').length;
     setOrb('thinking');
     const later = (ms: number, f: () => void) => { timers.current.push(window.setTimeout(f, ms)); };
     later(reduce ? 0 : 650, () => {
@@ -99,15 +88,15 @@ export function AskSection() {
     setTurns(t => [...t, { id: ++n.current, kind: 'user', text: q }]);
     // Routing (Dec 14, 2026 intent engine):
     // 1. Visa questions, and housing questions that aren't a marketplace search, go to the local guide agents.
-    // 2. A bare screen name ("Marketplace", "my circles", "places near campus") opens that whole screen.
+    // 2. A bare screen name ("Marketplace", "people and groups", "places near campus") opens that whole screen.
     // 3. Peer-guide questions ("how do I open a bank account") go to the guide agent.
-    // 4. Everything else is classified into events / feed / marketplace / people / groups and answered with those cards;
-    //    a query with no clear category gets blended results, never an empty state.
+    // 4. Everything else, community questions included, is classified into events / feed / marketplace / people / groups
+    //    and answered with those cards; a query with no clear category gets blended results.
     const agent = route(q), local = classify(q), mod = moduleFor(q);
     const market = local.primary_category === 'marketplace' && (local.extracted_entities.price_max !== undefined || !!local.extracted_entities.item || /\b(buy|sell|sublet|sublease|for rent|listing)/i.test(q));
-    if (agent === 'visa' || (agent === 'housing' && !market)) { run(q, hubId); return; }
-    if (mod && (['places', 'checklist', 'hubs'].includes(mod) || (queryWords(q).length <= 2 && !Object.keys(local.extracted_entities).length))) { openModule(mod, false); return; }
-    if (agent === 'guide' || (matchGuide(q) && local.confidence < 0.5)) { run(q, hubId); return; }
+    if (agent === 'visa' || (agent === 'housing' && !market)) { run(q); return; }
+    if (mod && (['places', 'checklist'].includes(mod) || (queryWords(q).length <= 2 && !Object.keys(local.extracted_entities).length))) { openModule(mod, false); return; }
+    if (agent === 'guide' || (matchGuide(q) && local.confidence < 0.5)) { run(q); return; }
     search(q);
   };
 
@@ -142,14 +131,6 @@ export function AskSection() {
     open(); window.addEventListener('hashchange', open); return () => window.removeEventListener('hashchange', open);
   }, [sp, openModule]);
 
-  const pickHub = (h: Hub) => {
-    setHubId(h.id); setCtxOpen(false);
-    setTurns(t => [...t, { id: ++n.current, kind: 'hub', hub: h }]);
-    run(`What’s happening in ${h.city}?`, h.id);
-  };
-
-  const sayHi = (s: Student | string) => toast(`${typeof s === 'string' ? s : s.name} is a sample profile, so nothing is sent. In the full app this opens a chat.`);
-
   const listen = () => {
     if (orb === 'listening') { rec.current?.stop(); return; }
     const Ctor = speechCtor(); if (!Ctor) return;
@@ -160,7 +141,6 @@ export function AskSection() {
   };
 
   const busy = orb === 'thinking' || orb === 'streaming', fresh = !turns.length;
-  const context = <ContextPanel topic={topic} hub={hub} onSelectHub={pickHub} onSay={sayHi} globe />;
   // The search bar glides from the centre of the landing view to the bottom of the results (no motion with Reduce motion).
   const glide = reduce ? undefined : 'position' as const;
 
@@ -168,56 +148,29 @@ export function AskSection() {
     <div className="grid gap-4 pt-2">
       <h1 className="sr-only">Ask Caravan</h1>
 
-      {/* Around you (live pulses, students): context for an answer, so it appears once there is one.
-          Phones and tablets fold it into one accordion; wide screens show it as the side panel below. */}
-      {!fresh && !lg && <section className="glass overflow-hidden rounded-[28px]">
-          <h2>
-            <button type="button" onClick={() => setCtxOpen(o => !o)} aria-expanded={ctxOpen} aria-controls="ctx-body"
-              className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand">
-              <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-soft text-brand"><Globe2 size={18} /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold text-ink">Around you</span>
-                <span className="block truncate text-[13px] text-ink-soft">{hub ? `${hub.flag} ${hub.city} · ` : ''}Live pulses, students{topic === 'housing' ? ', roommates' : topic === 'visa' ? ', where to check' : ''}</span>
-              </span>
-              <motion.span aria-hidden animate={{ rotate: ctxOpen ? 180 : 0 }} transition={apple} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-soft"><ChevronDown size={20} /></motion.span>
-            </button>
-          </h2>
-          <AnimatePresence initial={false}>
-            {ctxOpen && (
-              <motion.div id="ctx-body" key="ctx" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={apple}>
-                <div className="px-3 pb-4 pt-1">{context}</div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </section>}
 
-      <div className={`grid gap-8 ${fresh ? '' : 'lg:grid-cols-[minmax(0,1fr)_20rem]'}`}>
+      <div className="mx-auto grid w-full max-w-3xl">
       <LayoutGroup>
         <div className={`flex min-w-0 flex-col ${fresh ? 'min-h-[calc(100dvh-11rem)] justify-center' : 'min-h-[calc(100dvh-17rem)]'}`}>
           {/* ---- Dynamic results ----
               Every question appends turns here. A question about a screen (events, places, people & groups, marketplace,
-              feed, checklist, hubs, circles: see moduleFor in ChatModules) answers with that screen's actionable cards via
-              <ModuleBlock>; visa, housing, community and guide questions answer through the local agents (<AiTurn>). To hook in
-              a real search backend, return its results from ModuleBlock's loaders (api.feed / api.events / api.matches). */}
+              feed, checklist: see moduleFor in ChatModules) answers with that screen's actionable cards via <ModuleBlock>;
+              visa, housing and guide questions answer through the local agents (<AiTurn>); everything else is a search
+              (<IntentResults>) over the Caravan API (api.feed / api.events / api.matches). */}
           {!fresh && (
           <section aria-label="Conversation" className="grid flex-1 content-start gap-5">
             <ol className="grid gap-5" aria-live="polite">
               {turns.map(t => (
                 <motion.li key={t.id} id={`turn-${t.id}`} layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={apple} className="grid scroll-mt-4 gap-3">
                   {t.kind === 'user' && <p className="ml-auto max-w-[85%] rounded-3xl rounded-br-lg glass-pill px-4 py-2.5 text-[15px] !text-zinc-100 [background-color:var(--gp-fill-on)] [border-color:var(--gp-edge-on)] [overflow-wrap:anywhere]">{t.text}</p>}
-                  {t.kind === 'hub' && (
-                    <p className="mx-auto inline-flex items-start gap-2 rounded-3xl bg-brand-soft px-3 py-1.5 text-[13px] font-medium text-brand-ink">
-                      <Globe2 size={14} aria-hidden className="shrink-0" /><span>Now in {t.hub.flag} {t.hub.city}: <span className="tabular-nums">{t.hub.active}</span> students {t.hub.pulse}</span>
-                    </p>
-                  )}
-                  {t.kind === 'ai' && <AiTurn t={t} busy={busy && t.id === lastAi?.id} hub={hub} onSay={sayHi} />}
+                  {t.kind === 'ai' && <AiTurn t={t} busy={busy && t.id === lastAi?.id} />}
                   {t.kind === 'mod' && (
                     <div className="grid min-w-0 gap-3">
                       <div className="flex items-start gap-2.5">
                         <ThinkingOrb state="idle" size={28} />
                         <p className="pt-0.5 text-[16px] leading-relaxed text-ink">{moduleByKind(t.mod).intro}</p>
                       </div>
-                      <ModuleBlock kind={t.mod} uid={`t${t.id}`} seed={t.seed} hubId={hubId} onPickHub={pickHub} />
+                      <ModuleBlock kind={t.mod} uid={`t${t.id}`} seed={t.seed} />
                     </div>
                   )}
                   {t.kind === 'intent' && <IntentResults intent={t.intent} uid={`t${t.id}`} onOpen={openFromResults} onAsk={followUp} />}
@@ -241,7 +194,7 @@ export function AskSection() {
             <div className="glass-input flex min-w-0 items-end gap-1.5 rounded-[28px] p-1.5">
               <label htmlFor="cv-q" className="sr-only">Ask Caravan</label>
               <textarea id="cv-q" ref={box} value={draft} rows={1} maxLength={400}
-                placeholder={hub ? `Ask about ${hub.city}…` : sm ? 'Search events, people, groups, marketplace, or ask anything…' : 'Search or ask anything…'}
+                placeholder={sm ? 'Search events, people, groups, marketplace, or ask anything…' : 'Search or ask anything…'}
                 onChange={e => { setDraft(e.target.value); if (warn) setWarn(null); }}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(draft); } }}
                 className="max-h-36 min-h-11 flex-1 resize-none rounded-3xl bg-transparent px-4 py-2.5 text-base text-ink placeholder:text-zinc-500 focus:outline-none [field-sizing:content]" />
@@ -259,14 +212,13 @@ export function AskSection() {
           </motion.form>
         </div>
       </LayoutGroup>
-      {!fresh && lg && <aside aria-label="Around you" className="sticky top-4 -mx-2 max-h-[calc(100dvh-2rem)] self-start overflow-y-auto overscroll-contain px-2 pb-10 [scrollbar-width:thin]">{context}</aside>}
       </div>
     </div>
   );
 }
 
 /** One assistant turn: the streamed intro, then the agent's card once the intro has finished. */
-function AiTurn({ t, busy, hub, onSay }: { t: Extract<Turn, { kind: 'ai' }>; busy: boolean; hub: Hub | null; onSay: (s: Student | string) => void }) {
+function AiTurn({ t, busy }: { t: Extract<Turn, { kind: 'ai' }>; busy: boolean }) {
   const words = t.reply.intro.split(' '), done = t.shown >= words.length, r = t.reply;
   return (
     <div className="grid gap-3">
@@ -281,8 +233,7 @@ function AiTurn({ t, busy, hub, onSay }: { t: Extract<Turn, { kind: 'ai' }>; bus
         {done && (
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={apple}>
             {r.agent === 'visa' && <VisaCard />}
-            {r.agent === 'community' && <CommunityCard circles={circlesFor(r.hub ?? hub)} students={studentsFor('community')} onSay={onSay} />}
-            {r.agent === 'housing' && <HousingCard onSay={onSay} />}
+            {r.agent === 'housing' && <HousingCard />}
             {r.agent === 'guide' && r.guide && <GuideCard g={r.guide} />}
             <p className="mt-2 text-[12px] text-ink-faint">{GUIDE_DISCLAIMER}</p>
           </motion.div>

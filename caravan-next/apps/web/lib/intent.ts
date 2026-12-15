@@ -245,16 +245,9 @@ export function scoreCategories(q: string, e: Entities = extractEntities(q)): Re
 
 const roundTo = (n: number, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
 
-/** The member's campus from the preview "View as" switcher, else Atlanta (the preview's school area). */
+/** Where a search is scoped when the query names no place: the preview's school area. A signed-in profile replaces this. */
 export function profileContext(): Profile {
-  const byMember: Record<string, Profile> = {
-    'aaaaaaaa-0000-4000-8000-000000000001': { campus: 'Georgia Tech', city: 'Atlanta', region: 'us' },
-    'aaaaaaaa-0000-4000-8000-000000000003': { campus: 'Emory', city: 'Atlanta', region: 'us' },
-    'aaaaaaaa-0000-4000-8000-000000000005': { campus: 'Georgia State', city: 'Atlanta', region: 'us' },
-    'aaaaaaaa-0000-4000-8000-000000000004': { campus: 'New York', city: 'New York', region: 'us' },
-  };
-  try { const id = sessionStorage.getItem('cv-preview-as'); if (id && byMember[id]) return byMember[id]; } catch { /* no storage */ }
-  return byMember['aaaaaaaa-0000-4000-8000-000000000001']!;
+  return { campus: 'Georgia Tech', city: 'Atlanta', region: 'us' };
 }
 
 /**

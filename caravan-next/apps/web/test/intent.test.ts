@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { classify, extractEntities } from '@/lib/intent';
 import { buildClaudeRequest, classifyRemote, INTENT_JSON_SCHEMA, parseIntent } from '@/lib/intent-llm';
-import { rankGroups, rankListings, rankPeers } from '@/lib/match';
+import { queryWords, rankByText } from '@/lib/match';
 
 const P = { campus: 'Georgia Tech', city: 'Atlanta', region: 'us' as const };
 const c = (q: string) => classify(q, P);
@@ -58,17 +58,11 @@ describe('intent classifier', () => {
 });
 
 describe('matching', () => {
-  it('connects international students in the U.S. and abroad', () => {
-    expect(rankPeers(c('students from Nigeria in Atlanta')).map(h => h.item.name)).toEqual(['Chiamaka']);
-    expect(rankPeers(c('alumni network in Singapore'))[0]!.item).toMatchObject({ name: 'Wei', region: 'abroad' });
-    const ko = rankPeers(c('someone who speaks Korean')).slice(0, 2);
-    expect(ko.every(h => h.reasons.includes('Speaks Korean'))).toBe(true);
-  });
-  it('ranks listings by item and price, and groups by home country', () => {
-    const l = rankListings(c('cheap desk under $50'));
-    expect(l[0]!.item.title).toMatch(/Desk/);
-    expect(l.every(h => h.item.price <= 50)).toBe(true);
-    expect(rankGroups(c('clubs for Brazilian students'))[0]!.item.name).toBe('Brazilian students network');
+  it('re-ranks API results by the query words, keeping the API order on ties', () => {
+    expect(queryWords('find students who speak Korean')).toEqual(['speak', 'korean']);
+    const items = ['Diwali night', 'Korean conversation table', 'Cricket on Sunday', 'Korean BBQ social'];
+    expect(rankByText('Korean meetups', items, t => t)).toEqual(['Korean conversation table', 'Korean BBQ social', 'Diwali night', 'Cricket on Sunday']);
+    expect(rankByText('the', items, t => t)).toEqual(items);
   });
 });
 

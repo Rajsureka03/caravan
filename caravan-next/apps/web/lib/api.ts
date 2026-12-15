@@ -3,16 +3,13 @@ import type { CaravanEvent, FeedItem, Interest, Lens, ListResponse, MatchResult,
 const BASE = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '') || '/api';
 /** NEXT_PUBLIC_API_URL=inline: the Worker runs in the browser over seed data (static preview builds; state lasts for the visit). */
 const INLINE = BASE === 'inline';
-let inline: Promise<{ fetch: (r: Request) => Promise<Response>; as: (id: string) => void }> | null = null;
+let inline: Promise<{ fetch: (r: Request) => Promise<Response> }> | null = null;
 function inlineApi() {
   return (inline ??= Promise.all([import('@caravan/worker/src/index'), import('@caravan/worker/src/mockStore')]).then(([w, m]) => {
-    const saved = (() => { try { return sessionStorage.getItem('cv-preview-as') ?? ''; } catch { return ''; } })();
-    let store = new m.MockStore(saved);
-    return { fetch: (r: Request) => w.handle(r, { MOCK: '1' }, undefined, store), as: (id: string) => { store = new m.MockStore(id); try { sessionStorage.setItem('cv-preview-as', id); } catch { /* private mode */ } } };
+    const store = new m.MockStore('');
+    return { fetch: (r: Request) => w.handle(r, { MOCK: '1' }, undefined, store) };
   }));
 }
-/** Preview only: switch which sample member is signed in. */
-export const previewAs = async (id: string) => { if (INLINE) (await inlineApi()).as(id); };
 export const isPreview = INLINE;
 
 export interface Catalog { topics: Topic[]; lenses: Lens[]; interests: Interest[]; sources: Source[]; metros: Metro[]; campuses: Campus[] }

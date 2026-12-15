@@ -2,13 +2,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
-import { CalendarDays, Check, Clock, Footprints, Info, Languages, MapPin, ShieldCheck, TrainFront, Users } from 'lucide-react';
+import { CalendarDays, Clock, Footprints, ShieldCheck, TrainFront } from 'lucide-react';
 import { SpatialGlassCard, GlassLift } from '@/components/glass/SpatialGlassCard';
 import { apple, tap, Stagger, StaggerItem } from '@/components/motion/primitives';
 import { useToast } from '@/components/shell/Toast';
 import { DSO_NOTE, type Guide } from '@/lib/samples/guides';
-import { NEIGHBORHOODS, OPT_STEPS, ROOMMATES, VISA_RESOURCES, type Circle, type Student, type ThreadMsg } from '@/lib/samples/hubs';
-import { hubById } from '@/lib/samples/hubs';
+import { NEIGHBORHOODS, OPT_STEPS, VISA_RESOURCES } from '@/lib/samples/hubs';
 import { isPreview } from '@/lib/api';
 
 /** "Sample" tag on the item itself. In the static preview, where every item is a sample, the one "Sample data" badge in
@@ -102,79 +101,9 @@ export function VisaCard() {
   );
 }
 
-/* ---------- Community Connector ---------- */
-
-export function CircleCard({ c }: { c: Circle }) {
-  const [joined, setJoined] = useLocal<string[]>('cv.chat.joined', []);
-  const toast = useToast(), on = joined.includes(c.id), hub = hubById(c.hub);
-  const toggle = () => {
-    setJoined(on ? joined.filter(x => x !== c.id) : [...joined, c.id]);
-    toast(on ? `Left ${c.name}.` : `Joined ${c.name}. This is a sample circle, so nothing is sent.`);
-  };
-  return (
-    <SpatialGlassCard className="grid h-full gap-3 p-4 [--sg-pad:1rem]">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h4 className="text-[16px] font-semibold text-ink [overflow-wrap:anywhere]">{c.name}</h4>
-          <p className="text-[13px] text-ink-faint">{hub ? `${hub.flag} ${hub.city}` : ''}</p>
-        </div>
-        <SampleTag />
-      </div>
-      <div className="flex flex-wrap gap-1.5">
-        <Pill icon={<CalendarDays size={13} aria-hidden />}>{c.next}</Pill>
-        <Pill icon={<MapPin size={13} aria-hidden />}>{c.place}</Pill>
-      </div>
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-ink-soft">
-          <span aria-hidden className="flex -space-x-1">{c.flags.map((f, i) => <span key={i} className="grid h-6 w-6 place-items-center rounded-full bg-zinc-800/80 text-[13px] ring-2 ring-zinc-950">{f}</span>)}</span>
-          <span className="tabular-nums">{c.members + (on ? 1 : 0)} members</span>
-        </span>
-        <GlassLift zDepth={20} className="ml-auto">
-          <motion.button type="button" whileTap={tap} onClick={toggle} aria-pressed={on} className="btn-tonal h-11 whitespace-nowrap px-4">
-            {on ? <><Check size={16} aria-hidden />Joined</> : 'Join group'}
-          </motion.button>
-        </GlassLift>
-      </div>
-    </SpatialGlassCard>
-  );
-}
-
-export function StudentChip({ s, onSay }: { s: Student; onSay?: (s: Student) => void }) {
-  return (
-    <Magnetic>
-      <motion.button type="button" whileTap={tap} onClick={() => onSay?.(s)}
-        className="glass inline-flex min-h-11 items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-        aria-label={`${s.name} from ${s.from}, ${s.study}, ${s.distance} away. Sample profile. Say hi.`}>
-        <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-brand-soft text-[16px]">{s.flag}</span>
-        <span className="grid leading-tight">
-          <span className="text-[14px] font-semibold text-ink">{s.name}</span>
-          <span className="text-[12px] text-ink-faint">{s.distance}{isPreview ? '' : ' · Sample'}</span>
-        </span>
-      </motion.button>
-    </Magnetic>
-  );
-}
-
-export function CommunityCard({ circles, students, onSay }: { circles: Circle[]; students: Student[]; onSay: (s: Student) => void }) {
-  return (
-    <div className="grid gap-3">
-      {circles.length > 0 && (
-        <Stagger className="grid gap-3">
-          {circles.slice(0, 4).map(c => <StaggerItem key={c.id} className="h-full"><CircleCard c={c} /></StaggerItem>)}
-        </Stagger>
-      )}
-      <div className="grid gap-2">
-        <h4 className="flex items-center gap-1.5 text-[14px] font-semibold text-ink"><Users size={16} aria-hidden className="text-brand" />Students near you</h4>
-        <ul className="flex flex-wrap gap-2">{students.map(s => <li key={s.id}><StudentChip s={s} onSay={onSay} /></li>)}</ul>
-        <p className="text-[13px] text-ink-faint">Distances are rough on purpose. Meet in a public place first.</p>
-      </div>
-    </div>
-  );
-}
-
 /* ---------- Housing & City Guide ---------- */
 
-export function HousingCard({ onSay }: { onSay: (name: string) => void }) {
+export function HousingCard() {
   return (
     <div className="grid gap-3">
       <Stagger className="grid gap-3">
@@ -192,24 +121,6 @@ export function HousingCard({ onSay }: { onSay: (name: string) => void }) {
           </StaggerItem>
         ))}
       </Stagger>
-      <div className="grid gap-2">
-        <h4 className="text-[14px] font-semibold text-ink">Looking for roommates</h4>
-        <ul className="grid gap-2">
-          {ROOMMATES.map(r => (
-            <li key={r.id} className="glass flex items-center gap-3 rounded-2xl p-3">
-              <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft text-[18px]">{r.flag}</span>
-              <span className="min-w-0 flex-1">
-                <span className="flex flex-wrap items-center gap-1.5"><b className="text-[15px] font-semibold text-ink">{r.name}</b>
-                  <span className={`text-[12px] font-semibold ${r.verified ? 'text-brand-ink' : 'text-ink-faint'}`}>{r.verified ? 'Verified student' : 'Not verified yet'}</span><SampleTag /></span>
-                <span className="block text-[13px] text-ink-soft">{r.study} · {r.from}</span>
-                <span className="block text-[13px] text-ink-faint">{r.wants}</span>
-              </span>
-              <button type="button" onClick={() => onSay(r.name)} className="btn-secondary h-11 shrink-0 px-3 text-brand">Say hi</button>
-            </li>
-          ))}
-        </ul>
-        <p className="text-[13px] text-ink-faint">See a room before you pay anything. Never send a deposit to someone you haven’t met.</p>
-      </div>
     </div>
   );
 }
@@ -225,48 +136,5 @@ export function GuideCard({ g }: { g: Guide }) {
         <ul className="mt-1 flex flex-wrap gap-2">{g.related.map(r => <li key={r.href}><Link href={r.href} className="btn-secondary h-11 px-4 font-medium text-brand">{r.label}</Link></li>)}</ul>
       ) : null}
     </SpatialGlassCard>
-  );
-}
-
-/* ---------- Translation & cultural nuance pill ---------- */
-
-export function TranslatedMessage({ m }: { m: ThreadMsg }) {
-  const [en, setEn] = useState(false), [note, setNote] = useState(false);
-  const noteRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!note) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setNote(false); noteRef.current?.focus(); } };
-    addEventListener('keydown', esc); return () => removeEventListener('keydown', esc);
-  }, [note]);
-  return (
-    <div className="flex items-start gap-2">
-      <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-soft text-[16px]">{m.flag}</span>
-      <div className="grid min-w-0 gap-1">
-        <span className="text-[13px] text-ink-faint"><b className="font-semibold text-ink-soft">{m.name}</b>{isPreview ? '' : ' · Sample'}</span>
-        <motion.div layout transition={apple} className="glass rounded-3xl rounded-tl-lg px-4 py-2.5">
-          {/* The new language fades in as the bubble resizes (layout); no exit wait, so the text always swaps at once. */}
-          <motion.p key={en ? 'en' : 'o'} lang={en ? 'en' : undefined} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={apple}
-            className="text-[15px] leading-relaxed text-ink [overflow-wrap:anywhere]">{en ? m.en : m.text}</motion.p>
-        </motion.div>
-        <div className="relative flex flex-wrap items-center gap-1.5">
-          <button type="button" aria-pressed={en} onClick={() => setEn(v => !v)}
-            className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-brand hover:text-brand-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
-            <Languages size={14} aria-hidden />{en ? `Show ${m.lang}` : 'Show in English'}
-          </button>
-          {m.note && (
-            <button ref={noteRef} type="button" aria-expanded={note} onClick={() => setNote(v => !v)}
-              className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-ink-soft hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
-              <Info size={14} aria-hidden />Cultural note
-            </button>
-          )}
-          <AnimatePresence>
-            {note && m.note && (
-              <motion.p role="note" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }} transition={apple}
-                className="glass-float basis-full rounded-2xl px-3 py-2 text-[14px] text-ink-soft">{m.note}</motion.p>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
-    </div>
   );
 }

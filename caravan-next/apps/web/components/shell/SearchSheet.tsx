@@ -1,11 +1,10 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { CalendarDays, MapPin, Newspaper, Search, ShoppingBag, type LucideIcon } from 'lucide-react';
+import { CalendarDays, MapPin, Newspaper, Search, type LucideIcon } from 'lucide-react';
 import type { CaravanEvent, FeedItem } from '@caravan/shared';
 import { api } from '@/lib/api';
 import { PLACES, PLACE_KIND_ONE } from '@/lib/samples/places';
-import { LISTINGS, LISTING_CATEGORY_LABEL } from '@/lib/samples/listings';
 import { GlassSheet } from '@/components/glass/GlassSheet';
 
 interface Hit { key: string; title: string; meta: string; href: string; text: string }
@@ -23,7 +22,7 @@ function search(list: Hit[], q: string) {
   }).filter((x): x is { h: Hit; s: number } => !!x).sort((a, b) => b.s - a.s).slice(0, 5).map(x => x.h);
 }
 
-/** Global search across Discover, Market, the feed and events. Feed and events load once when search first opens. */
+/** Global search across Discover, the feed and events. Feed and events load once when search first opens. */
 export function SearchSheet({ open, initial, onClose }: { open: boolean; initial?: string; onClose: () => void }) {
   const [q, setQ] = useState(''), [remote, setRemote] = useState<{ feed: FeedItem[]; events: CaravanEvent[] } | null>(null);
   const [err, setErr] = useState(false);
@@ -40,14 +39,12 @@ export function SearchSheet({ open, initial, onClose }: { open: boolean; initial
   const groups = useMemo<Group[]>(() => {
     if (q.trim().length < 2) return [];
     const places: Hit[] = PLACES.map(p => ({ key: p.id, title: p.name, meta: `${PLACE_KIND_ONE[p.kind]} · ${p.area}`, href: `/chat/?place=${p.id}#discover`, text: `${p.blurb} ${p.transit} ${p.tags.join(' ')}` }));
-    const listings: Hit[] = LISTINGS.map(l => ({ key: l.id, title: l.title, meta: `${l.price === 0 ? 'Free' : `$${l.price}${l.per ? '/mo' : ''}`} · ${LISTING_CATEGORY_LABEL[l.category]} · Sample`, href: `/chat/?m_item=${l.id}#market`, text: `${l.description} ${l.area} ${l.category}` }));
     const feed: Hit[] = (remote?.feed ?? []).map(f => ({ key: f.id, title: f.title, meta: f.authorName ?? f.sourceName ?? 'Caravan', href: `/chat/?f_item=${f.id}#feed`, text: `${f.body ?? ''} ${f.topics.join(' ')}` }));
     const events: Hit[] = (remote?.events ?? []).map(e => ({ key: e.id, title: e.title, meta: new Date(e.startsAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + (e.venueName ? ` · ${e.venueName}` : ''), href: `/chat/?e_item=${e.id}#events`, text: `${e.description ?? ''} ${e.topics.join(' ')}` }));
     return ([
       { id: 'places', label: 'Places', icon: MapPin, hits: search(places, q) },
       { id: 'events', label: 'Events', icon: CalendarDays, hits: search(events, q) },
       { id: 'feed', label: 'Feed', icon: Newspaper, hits: search(feed, q) },
-      { id: 'market', label: 'Market', icon: ShoppingBag, hits: search(listings, q) },
     ] satisfies Group[]).filter(g => g.hits.length);
   }, [q, remote]);
   const total = groups.reduce((n, g) => n + g.hits.length, 0);
@@ -55,15 +52,15 @@ export function SearchSheet({ open, initial, onClose }: { open: boolean; initial
   return (
     <GlassSheet open={open} onClose={onClose} title="Search Caravan" initialFocus="#search-q">
       <div role="search" className="sticky top-0 z-10 -mx-5 bg-zinc-950/70 px-5 pb-3 pt-1 backdrop-blur-xl">
-        <label htmlFor="search-q" className="sr-only">Search places, events, posts and listings</label>
+        <label htmlFor="search-q" className="sr-only">Search places, events and posts</label>
         <div className="relative">
           <Search size={18} aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-faint" />
-          <input id="search-q" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Places, events, posts, listings" autoComplete="off" enterKeyHint="search" maxLength={120}
+          <input id="search-q" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Places, events, posts" autoComplete="off" enterKeyHint="search" maxLength={120}
             className="field h-12 w-full rounded-full pl-11 pr-4 text-base md:text-[15px]" />
         </div>
       </div>
       <div aria-live="polite" className="grid gap-5">
-        {q.trim().length < 2 ? <p className="text-[15px] text-ink-soft">Try “halal”, “MARTA”, “desk” or “housing”.</p>
+        {q.trim().length < 2 ? <p className="text-[15px] text-ink-soft">Try “halal”, “MARTA” or “housing”.</p>
           : !total ? <p className="text-[15px] text-ink-soft">Nothing matches “{q.trim()}”. Try a shorter word{err ? ', or check your connection: posts and events didn’t load' : ''}.</p>
           : <p className="sr-only">{total} results</p>}
         {groups.map(g => (
