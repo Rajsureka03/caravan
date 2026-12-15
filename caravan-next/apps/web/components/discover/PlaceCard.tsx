@@ -20,7 +20,7 @@ export const PlaceCard = forwardRef<HTMLLIElement, {
       className="relative scroll-mt-28 rounded-xl2 outline-none">
       {/* Selected ring: a pre-drawn layer that fades (opacity only), never an animated box-shadow. */}
       <span aria-hidden className={`pointer-events-none absolute -inset-px z-10 rounded-xl2 shadow-[0_0_0_2px_#1D4ED8] transition-opacity duration-200 ease-snap ${selected ? 'opacity-100' : 'opacity-0'}`} />
-      <SpatialGlassCard as="div" className="flex gap-3 p-4 sm:p-5 [--sg-pad:1rem] sm:[--sg-pad:1.25rem]">
+      <SpatialGlassCard as="div" className="flex gap-3 p-4 [--sg-pad:1rem]">
         <GlassLift className="grid h-11 w-11 shrink-0 place-items-center rounded-nested border border-ink/[0.06] bg-brand-soft text-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.9)]" aria-hidden>
           <Icon size={20} />
         </GlassLift>

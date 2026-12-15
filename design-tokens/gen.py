@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn design-tokens/liquid-glass.json into the two token files (deterministic: same JSON, same bytes).
   prototype-v2/redesign/~~h-liquid-tokens.css      old app: Navy (dark) on :root, light under html[data-theme="light"]
-  caravan-next/apps/web/app/liquid-tokens.css      new app: white glass (light) only
+  caravan-next/apps/web/app/liquid-tokens.css      new app: white glass (light) only; scheme night kept in the JSON, unused
   caravan-next/apps/web/lib/liquid.ts              motion values for Framer Motion
 Both CSS files carry the same fallbacks, written at the variable level, so every rule that reads a --lg-* variable
 goes solid without blur when transparency is reduced, backdrop-filter is missing, or contrast is raised."""

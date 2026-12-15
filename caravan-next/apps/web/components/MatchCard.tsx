@@ -15,7 +15,7 @@ export function MatchCard({ m, interestLabel, campusLabel }: { m: MatchResult; i
   const c = m.candidate; const [sent, setSent] = useState(false);
   const [plan, setPlan] = useState(false), [meet, setMeet] = useState<Meetup | null>(null), toast = useToast();
   return (
-    <SpatialGlassCard className="flex flex-col p-4 sm:p-5 [--sg-pad:1rem] sm:[--sg-pad:1.25rem]">
+    <SpatialGlassCard className="flex flex-col p-4 [--sg-pad:1rem]">
       <div className="flex items-center gap-3">
         <GlassLift className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-ink/10 bg-brand-soft text-lg font-semibold text-brand-ink" aria-hidden>{c.displayName.slice(0, 1)}</GlassLift>
         <div className="min-w-0">

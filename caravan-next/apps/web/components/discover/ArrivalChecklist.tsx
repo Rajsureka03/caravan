@@ -10,7 +10,7 @@ const EMPTY: string[] = [];
 const done = createLocalStore<string[]>('cv-arrival-v1', EMPTY);
 
 /** First-week errands with progress. Ticks stay on this device; nothing here asks for documents or numbers. */
-export function ArrivalChecklist() {
+export function ArrivalChecklist({ anchor = 'arrival' }: { anchor?: string } = {}) {
   const ticked = done.use(), toast = useToast();
   const n = ARRIVAL_CHECKLIST.filter(i => ticked.includes(i.id)).length, total = ARRIVAL_CHECKLIST.length;
   const flip = (id: string, on: boolean) => {
@@ -18,9 +18,9 @@ export function ArrivalChecklist() {
     if (on && n + 1 === total) toast('Checklist done. Welcome to Atlanta!');
   };
   return (
-    <SpatialGlassCard as="section" aria-labelledby="arrival-h" tilt={false} className="p-4 sm:p-5 [--sg-pad:1rem] sm:[--sg-pad:1.25rem]">
-      <div id="arrival" className="scroll-mt-28 flex items-baseline justify-between gap-3">
-        <h2 id="arrival-h" className="text-xl font-semibold text-ink">Arrival checklist</h2>
+    <SpatialGlassCard as="section" aria-labelledby={`${anchor}-h`} tilt={false} className="p-4 [--sg-pad:1rem]">
+      <div id={anchor} className="scroll-mt-28 flex items-baseline justify-between gap-3">
+        <h2 id={`${anchor}-h`} className="text-xl font-semibold text-ink">Arrival checklist</h2>
         <p className="shrink-0 text-sm font-semibold tabular-nums text-ink-soft"><span className="sr-only">Done: </span>{n} of {total}</p>
       </div>
       <p className="mt-1 text-sm text-ink-soft">General first-week errands. Your school’s international student office can tell you what applies to you.</p>

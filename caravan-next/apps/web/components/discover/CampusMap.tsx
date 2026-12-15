@@ -104,7 +104,7 @@ export function CampusMap({ places, selected, hovered, onSelect, onShowCard }: {
         </AnimatePresence>
       </div>
       {sel && (
-        <div className="absolute inset-x-2 bottom-2 z-20 flex items-center gap-2 rounded-2xl border border-ink/10 bg-white/90 py-1 pl-3 pr-1 backdrop-blur-xl lg:hidden">
+        <div className="absolute inset-x-2 bottom-2 z-20 flex items-center gap-2 rounded-2xl border border-ink/10 bg-white/90 py-1 pl-3 pr-1 backdrop-blur-xl">
           <p className="min-w-0 flex-1 truncate text-sm"><b className="font-semibold text-ink">{sel.name}</b> <span className="text-ink-faint">· {PLACE_KIND_ONE[sel.kind]}</span></p>
           <button type="button" onClick={() => onShowCard(sel.id)} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-semibold text-brand hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
             Details <ArrowDown size={16} aria-hidden />

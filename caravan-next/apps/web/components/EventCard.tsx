@@ -21,7 +21,7 @@ export function EventCard({ r, topicLabel }: { r: Ranked<CaravanEvent>; topicLab
   const store = useSaved(), toast = useToast(), saved = store.has('event', e.id);
   const d = new Date(e.startsAt);
   return (
-    <SpatialGlassCard className="flex gap-4 p-4 sm:p-5 [--sg-pad:1rem] sm:[--sg-pad:1.25rem]">
+    <SpatialGlassCard className="flex gap-4 p-4 [--sg-pad:1rem]">
       <GlassLift className="flex w-14 shrink-0 flex-col items-center self-start rounded-nested border border-ink/10 bg-brand-soft py-2 text-brand-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]" aria-hidden>
         <span className="text-xs font-semibold text-ink-soft">{d.toLocaleString(undefined, { month: 'short' })}</span>
         <span className="mt-0.5 text-2xl font-semibold leading-none tabular-nums tracking-display">{d.getDate()}</span>

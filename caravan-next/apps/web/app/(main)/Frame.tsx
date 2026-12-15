@@ -2,7 +2,8 @@
 import { usePathname } from 'next/navigation';
 
 /** Reading views keep one calm column; map and grid views (Discover, Market) get room to breathe. */
-const WIDE = ['/discover', '/market', '/chat'];
+/** Ask Caravan (/chat) spans the screen like the desktop app: chat plus the "Around you" side panel. */
+const WIDE = ['/chat', '/discover', '/market'];
 
 export function Frame({ children }: { children: React.ReactNode }) {
   const path = usePathname(), wide = WIDE.some(p => path.startsWith(p));

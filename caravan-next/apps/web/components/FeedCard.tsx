@@ -24,7 +24,7 @@ export function FeedCard({ r, topicLabel }: { r: Ranked<FeedItem>; topicLabel: (
   );
   const by = f.authorName ?? f.sourceName ?? 'Caravan';
   return (
-    <SpatialGlassCard className="p-4 sm:p-5 [--sg-pad:1rem] sm:[--sg-pad:1.25rem]">
+    <SpatialGlassCard className="p-4 [--sg-pad:1rem]">
       <p className="text-[13px] font-medium text-ink-faint [overflow-wrap:anywhere]">
         {KIND[f.kind] ?? f.kind} · {by}{f.evergreen ? '' : ` · ${ago(f.publishedAt)}`}{f.audience !== 'public' ? ` · ${f.audience === 'campus' ? 'Campus only' : 'Connections only'}` : ''}
       </p>

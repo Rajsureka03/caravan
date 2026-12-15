@@ -5,6 +5,7 @@ import { answer, circlesFor, route, studentsFor } from '../components/chat/agent
 import { hubById } from '../lib/samples/hubs';
 
 vi.mock('next/link', () => ({ default: ({ children, href, ...p }: { children: React.ReactNode; href: string }) => <a href={href} {...p}>{children}</a> }));
+vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ replace: () => {}, push: () => {} }), usePathname: () => '/chat/' }));
 
 describe('chat agents', () => {
   it('routes visa words to the visa navigator, never "options" or "optical"', () => {
@@ -84,8 +85,8 @@ describe('chat page', () => {
   it('switches circle messages to English and shows the cultural note', async () => {
     vi.useRealTimers();   // the language swap waits for an exit animation, which runs on real animation frames
     await load();
-    fireEvent.click(screen.getByRole('radio', { name: /My Circles/ }));
-    fireEvent.click((await screen.findAllByRole('button', { name: 'Show in English' }))[0]!);
+    fireEvent.click(screen.getByRole('button', { name: 'My circles' }));
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Show in English' }, { timeout: 3000 }))[0]!);
     expect(await screen.findByText('Is anyone going together to Diwali night on Saturday?', {}, { timeout: 3000 })).toBeTruthy();
     expect(screen.getAllByRole('button', { name: /Show Hindi/ })[0]!.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(screen.getAllByRole('button', { name: /Cultural note/ })[0]!);
@@ -106,8 +107,56 @@ describe('chat page', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('has no tabs: every screen is a quick reply that answers inside the chat', async () => {
+    await load();
+    expect(screen.queryByRole('radio', { name: /My Circles|Live Hubs/ })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Sections' })).toBeNull();
+    const replies = screen.getByRole('navigation', { name: 'Ask about' });
+    for (const l of ['Places near campus', 'Events near me', 'My feed', 'Marketplace', 'People & groups', 'Arrival checklist', 'Live hubs', 'My circles'])
+      expect(replies.textContent).toContain(l);
+  });
+
+  it('keeps every screen one tap away in the quick replies after the first answer', async () => {
+    await load();
+    await send('How does OPT work?');
+    const replies = screen.getByRole('list', { name: 'Quick replies' });
+    for (const l of ['Places near campus', 'Marketplace', 'My circles']) expect(replies.textContent).toContain(l);
+  });
+
+  it('answers Marketplace inside the conversation, short first, all listings in place', async () => {
+    await load();
+    fireEvent.click(screen.getByRole('button', { name: 'Marketplace' }));
+    await act(async () => { vi.advanceTimersByTime(1000); });
+    const convo = screen.getByRole('region', { name: 'Conversation' });
+    const list = () => convo.querySelectorAll('ul[aria-label="Listings"] > li').length;
+    expect(list()).toBe(3);
+    fireEvent.click(screen.getByRole('button', { name: /Show all \d+ listings/ }));
+    expect(list()).toBeGreaterThan(3);
+    expect(convo.textContent).toContain('Every listing here is a sample');
+  });
+
+  it('routes screen questions to their answer and keeps visa and housing with their agents', async () => {
+    const { moduleFor } = await import('../components/chat/ChatModules');
+    expect(moduleFor('Marketplace')).toBe('market');
+    expect(moduleFor('any events this weekend?')).toBe('events');
+    expect(moduleFor('halal food near campus')).toBe('places');
+    expect(moduleFor('Arrival checklist')).toBe('checklist');
+    expect(moduleFor('How does OPT work?')).toBeNull();
+    expect(moduleFor('Find people from home near me')).toBeNull();
+  });
+
+  it('opens an old link (#market with an item) as the first answer', async () => {
+    window.history.replaceState(null, '', '/chat/#market');
+    await load();
+    await act(async () => { vi.advanceTimersByTime(1000); });
+    expect(screen.getByRole('region', { name: 'Conversation' }).textContent).toContain('Every listing here is a sample');
+    window.history.replaceState(null, '', '/');
+  });
+
   it('labels sample data on the items', async () => {
     await load();
+    fireEvent.click(screen.getByRole('button', { name: 'Live hubs' }));
+    await act(async () => { vi.advanceTimersByTime(1000); });
     expect(screen.getAllByText('Sample').length).toBeGreaterThan(0);
   });
 });

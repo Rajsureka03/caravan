@@ -63,7 +63,7 @@ export function ListingSheet({ listing: l, open, onClose }: { listing: Listing |
             <label className="grid gap-1.5">
               <span className="text-sm font-semibold text-ink">Add a short note <span className="font-normal text-ink-faint">(optional)</span></span>
               <textarea value={note} onChange={e => { setNote(e.target.value); if (warn) setWarn(null); }} maxLength={200} rows={2}
-                placeholder="Hi! Is this still available? I could pick it up this weekend." className="field resize-none rounded-2xl px-4 py-3 text-base md:text-[15px]" />
+                placeholder="Hi! Is this still available? I could pick it up this weekend." className="field resize-none rounded-2xl px-4 py-3 text-base" />
               <span className="text-xs text-ink-faint">Don’t add phone numbers, IDs or payment details. Arrange those in person.</span>
             </label>
           )}

@@ -54,7 +54,7 @@ export function VisaCard() {
   useEffect(() => setToday(Date.now()), []);
   const days = end && today ? Math.ceil((new Date(end + 'T12:00:00').getTime() - today) / 86400000) : null;
   return (
-    <SpatialGlassCard as="section" tilt={false} aria-label="Visa and status steps" className="grid gap-4 p-4 sm:p-5 [--sg-pad:1rem] sm:[--sg-pad:1.25rem]">
+    <SpatialGlassCard as="section" tilt={false} aria-label="Visa and status steps" className="grid gap-4 p-4 [--sg-pad:1rem]">
       <header className="flex flex-wrap items-center gap-2">
         <ShieldCheck size={18} aria-hidden className="text-brand" />
         <h3 className="text-[17px] font-semibold text-ink">OPT, step by step</h3>
@@ -74,7 +74,7 @@ export function VisaCard() {
       <div className="grid gap-2 rounded-nested bg-white/70 p-3 ring-1 ring-inset ring-ink/[0.06]">
         <label htmlFor="cv-end" className="text-[14px] font-semibold text-ink">Your program end date</label>
         <div className="flex flex-wrap items-center gap-2">
-          <input id="cv-end" type="date" value={end} onChange={e => setEnd(e.target.value)} className="field min-h-11 px-3 text-base md:text-[15px]" />
+          <input id="cv-end" type="date" value={end} onChange={e => setEnd(e.target.value)} className="field min-h-11 px-3 text-base" />
           {days != null && (
             <Pill tone="brand" icon={<Clock size={14} aria-hidden />}>
               {days > 0 ? `${days} day${days === 1 ? '' : 's'} to go` : days === 0 ? 'Today' : `${-days} day${days === -1 ? '' : 's'} ago`}
@@ -157,7 +157,7 @@ export function CommunityCard({ circles, students, onSay }: { circles: Circle[];
   return (
     <div className="grid gap-3">
       {circles.length > 0 && (
-        <Stagger className="grid gap-3 sm:grid-cols-2">
+        <Stagger className="grid gap-3">
           {circles.slice(0, 4).map(c => <StaggerItem key={c.id} className="h-full"><CircleCard c={c} /></StaggerItem>)}
         </Stagger>
       )}
@@ -175,7 +175,7 @@ export function CommunityCard({ circles, students, onSay }: { circles: Circle[];
 export function HousingCard({ onSay }: { onSay: (name: string) => void }) {
   return (
     <div className="grid gap-3">
-      <Stagger className="grid gap-3 sm:grid-cols-3">
+      <Stagger className="grid gap-3">
         {NEIGHBORHOODS.map(n => (
           <StaggerItem key={n.id} className="h-full">
             <SpatialGlassCard className="grid h-full content-start gap-2 p-4 [--sg-pad:1rem]">
@@ -192,7 +192,7 @@ export function HousingCard({ onSay }: { onSay: (name: string) => void }) {
       </Stagger>
       <div className="grid gap-2">
         <h4 className="text-[14px] font-semibold text-ink">Looking for roommates</h4>
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid gap-2">
           {ROOMMATES.map(r => (
             <li key={r.id} className="glass flex items-center gap-3 rounded-2xl p-3">
               <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft text-[18px]">{r.flag}</span>
@@ -216,7 +216,7 @@ export function HousingCard({ onSay }: { onSay: (name: string) => void }) {
 
 export function GuideCard({ g }: { g: Guide }) {
   return (
-    <SpatialGlassCard as="section" tilt={false} className="grid gap-2 p-4 sm:p-5 [--sg-pad:1rem] sm:[--sg-pad:1.25rem]">
+    <SpatialGlassCard as="section" tilt={false} className="grid gap-2 p-4 [--sg-pad:1rem]">
       <h3 className="text-[17px] font-semibold text-ink">{g.title}</h3>
       <ol className="grid list-decimal gap-1.5 pl-5 text-[15px] leading-relaxed text-ink marker:font-semibold marker:text-brand">{g.steps.map(s => <li key={s}>{s}</li>)}</ol>
       {g.related?.length ? (
@@ -248,12 +248,12 @@ export function TranslatedMessage({ m }: { m: ThreadMsg }) {
         </motion.div>
         <div className="relative flex flex-wrap items-center gap-1.5">
           <button type="button" aria-pressed={en} onClick={() => setEn(v => !v)}
-            className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-brand hover:text-brand-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand md:min-h-8">
+            className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-brand hover:text-brand-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
             <Languages size={14} aria-hidden />{en ? `Show ${m.lang}` : 'Show in English'}
           </button>
           {m.note && (
             <button ref={noteRef} type="button" aria-expanded={note} onClick={() => setNote(v => !v)}
-              className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-ink-soft hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand md:min-h-8">
+              className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-ink-soft hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
               <Info size={14} aria-hidden />Cultural note
             </button>
           )}

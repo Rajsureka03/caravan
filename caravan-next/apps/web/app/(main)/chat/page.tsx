@@ -1,5 +1,9 @@
 'use client';
-import { OnePage } from '@/components/sections/OnePage';
+import { Suspense } from 'react';
+import { AskSection } from '@/components/sections/AskSection';
 
-/** The Ask Caravan AI page: the only page. Ask first, then every other screen as a section (Dec 14, 2026, Raj). */
-export default function ChatPage() { return <OnePage />; }
+/**
+ * Ask Caravan: the only page (Dec 14, 2026, Raj). Every other screen is an answer inside this chat; no tabs, phone layout at
+ * every width. Suspense: the chat reads old links' filters from the URL.
+ */
+export default function ChatPage() { return <Suspense fallback={null}><AskSection /></Suspense>; }
