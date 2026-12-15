@@ -4,6 +4,8 @@ name = "caravan-search-preview"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
+# Keep variables set in the Cloudflare dashboard (ANTHROPIC_API_KEY lives there) when deploying.
+keep_vars = true
 
 [assets]
 directory = "../web/out-search"
@@ -18,3 +20,7 @@ SUPABASE_ANON = "sb_publishable_DSOfwJHKa3wuzWqID9OA8g_7U5fsH1l"
 # The main site serves the same web app at /next and calls this API from there.
 ALLOWED_ORIGINS = "https://caravan.rajsureka03.workers.dev"
 # Secret, set in the Cloudflare dashboard: ANTHROPIC_API_KEY. Without it, immigration and general answers say they are off.
+# Live Eventbrite (Dec 15, 2026): organizers whose live events are merged into search (same list as the caravan site).
+# The token is the secret EVENTBRITE_TOKEN (set with `npx wrangler secret put EVENTBRITE_TOKEN`); without it Eventbrite reports "off".
+# Luma (LUMA_API_KEY) and Meetup (MEETUP_TOKEN) slots exist in src/providers.ts and report "off" until their keys are set.
+EVENTBRITE_ORG_IDS = "19764997228,291760124,19073958583,114887333991,121852344149,78722848333,53799084763,45407975303"

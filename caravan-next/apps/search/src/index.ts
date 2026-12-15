@@ -11,6 +11,7 @@
  */
 import { eduDomain, GOV_DOMAINS, immigrationDomains } from './allowlist';
 import { describe, isPublicRoleQuery, mergeFollowUp, parse, toSchool, type Category, type Criteria, type School, type SchoolRow } from './criteria';
+import { liveEvents, type ProviderEnv } from './providers';
 import { flatten, searchEvents, type EventsFile, type EventHit, type FlatEvent } from './events';
 import { loadDirectory, searchPeople, type PeopleResult } from './people';
 import { generalAnswer, immigrationAnswer, publicProfiles, webEvents, type GeneralAnswer, type ImmigrationAnswer } from './ai';
@@ -21,6 +22,12 @@ export interface Env {
   ANTHROPIC_API_KEY?: string; SEARCH_MODEL?: string;
   /** Other sites allowed to call the API from a browser (comma-separated origins), e.g. the main site serving /next. */
   ALLOWED_ORIGINS?: string;
+}
+type WorkerEnv = Env & ProviderEnv;
+/** Pipeline events plus live provider events (Eventbrite now). Live records come first so a duplicate shows Eventbrite's own fresh copy. */
+async function allEvents(env: WorkerEnv, pipeline: FlatEvent[]) {
+  const live = await liveEvents(env);
+  return live.events.length ? [...live.events, ...pipeline] : pipeline;
 }
 
 export interface SearchResponse {
@@ -144,7 +151,7 @@ export async function search(req: Request, env: Env, fetcher: typeof fetch = fet
         const key = d.cityKeys.find(k => k === `${home.city}, ${home.state}`);
         if (key) { c2.hard.city = key; place = `${key} (near ${home.short})`; out.filters.push(`Near ${home.short}`); }
       }
-      const res = searchEvents(d.events, c2, now, d.checkedAt);
+      const res = searchEvents(await allEvents(env, d.events), c2, now, d.checkedAt);
       let web: EventHit[] = [];
       if (res.exact.length < 3 && c2.terms.length && await ai()) {
         const where = c2.hard.school ? `${c2.hard.school.name}, ${c2.hard.school.city}` : c2.hard.city ?? null;
@@ -186,7 +193,7 @@ async function eventsList(url: URL, env: Env) {
   if (url.searchParams.get('free') === '1') c.hard.free = true;
   const home = Number.isFinite(schoolId) ? d.schools.find(x => x[0] === schoolId) : undefined;
   if (!c.hard.school && !c.hard.city && home) { const k = d.cityKeys.find(k => k === `${home[3]}, ${home[4]}`); if (k) c.hard.city = k; }
-  const res = searchEvents(d.events, c, now, d.checkedAt, { exact: 30, related: 0 });
+  const res = searchEvents(await allEvents(env, d.events), c, now, d.checkedAt, { exact: 30, related: 0 });
   return { ...res, filters: describe(c.hard) };
 }
 
@@ -198,7 +205,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: Object.keys(h).length ? 204 : 403, headers: h });
     try {
       if (url.pathname === '/api/health' && req.method === 'GET')
-        return json({ ok: true, ai: !!env.ANTHROPIC_API_KEY, people: !!env.SUPABASE_URL }, 200, h);
+        return json({ ok: true, ai: !!env.ANTHROPIC_API_KEY, people: !!env.SUPABASE_URL, events: (await liveEvents(env as WorkerEnv)).status }, 200, h);
       perMinute(req.headers.get('cf-connecting-ip') || 'local', 30);
       if (url.pathname === '/api/search' && req.method === 'POST') { sameSite(req, env); return json(await search(req, env), 200, h); }
       if (url.pathname === '/api/events' && req.method === 'GET') { sameSite(req, env); return json(await eventsList(url, env), 200, h); }
