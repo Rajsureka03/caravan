@@ -9,11 +9,14 @@ import { useAsync } from '@/lib/hooks';
 import { useSession } from '@/lib/auth';
 import { ago, rpc, sayError, select, shrinkPhoto, upload } from '@/lib/sb';
 import { Empty, LinkBtn, PageHeader, SignInCard } from './common';
+import { CampusScopePill } from './CampusScopePill';
+import { atCampus, showAllCampuses, useCampusScope } from '@/lib/campusScope';
+import { campusLabel } from '@/lib/campuses';
 
 /** One row of feed_checkins(): the main app's member posts (photo, tip, check-in, event), as the database returns them. */
 interface Post {
   id: string; user_id: string; author: string; avatar_url: string | null; kind: string; body: string | null; activity: string | null;
-  media: { url: string; type?: string; role?: string }[] | null; place_name: string | null; neighborhood: string | null; city: string | null;
+  media: { url: string; type?: string; role?: string }[] | null; place_name: string | null; neighborhood: string | null; city: string | null; lat_r?: number | null; lng_r?: number | null;
   event_title: string | null; tags: string[] | null; created_at: string; likes: number; liked: boolean; comments: number; mine: boolean; school: string | null;
 }
 interface Comment { id: string; parent_id: string | null; author: string; body: string; created_at: string }
@@ -33,6 +36,8 @@ export function FeedPage({ compact = false, scope: firstScope = 'all', author, s
   useEffect(() => { if (res.data) setPosts(res.data); }, [res.data]);
   const [comments, setComments] = useState<Post | null>(null), [compose, setCompose] = useState(false);
   const toast = useToast();
+  // Dec 15, 2026: the full Feed shows one campus (profile, or location after a tap); the small copies in chat answers don't.
+  const cscope = useCampusScope(), campus = compact || author ? null : cscope.campus;
 
   const like = async (p: Post) => {
     setPosts(ps => ps.map(x => x.id === p.id ? { ...x, liked: !x.liked, likes: x.likes + (x.liked ? -1 : 1) } : x));
@@ -41,7 +46,8 @@ export function FeedPage({ compact = false, scope: firstScope = 'all', author, s
   };
 
   const who = author?.toLowerCase();
-  const shown = who ? posts.filter(p => p.author.toLowerCase().split(' ')[0] === who || p.author.toLowerCase().startsWith(who)) : posts;
+  const byAuthor = who ? posts.filter(p => p.author.toLowerCase().split(' ')[0] === who || p.author.toLowerCase().startsWith(who)) : posts;
+  const shown = campus ? byAuthor.filter(p => atCampus(campus, { school: p.school, lat: p.lat_r, lng: p.lng_r })) : byAuthor;
   const body = !session ? <SignInCard text={share ? 'Sign in to share what you’re up to.' : 'Sign in to see what members are up to.'} />
     : res.loading && !res.data ? <Skeleton rows={3} /> : res.error ? <ErrorBox error={res.error} retry={res.reload} />
     : shown.length ? (
@@ -74,7 +80,8 @@ export function FeedPage({ compact = false, scope: firstScope = 'all', author, s
           </li>
         ))}
       </ul>
-    ) : share ? null : <Empty action={<LinkBtn onClick={() => setCompose(true)}>Write the first post</LinkBtn>}>{author ? `No recent posts from ${author}.` : scope === 'following' ? 'No posts yet from people you follow.' : 'No posts yet.'}</Empty>;
+    ) : share ? null : campus && byAuthor.length ? <Empty action={<LinkBtn onClick={showAllCampuses}>Show all campuses</LinkBtn>}>No posts from {campusLabel(campus)} yet.</Empty>
+    : <Empty action={<LinkBtn onClick={() => setCompose(true)}>Write the first post</LinkBtn>}>{author ? `No recent posts from ${author}.` : scope === 'following' ? 'No posts yet from people you follow.' : 'No posts yet.'}</Empty>;
 
   return (
     <div className={compact ? 'grid min-w-0 gap-3' : 'mx-auto grid w-full max-w-2xl gap-4'}>
@@ -84,6 +91,7 @@ export function FeedPage({ compact = false, scope: firstScope = 'all', author, s
         </PageHeader>
       )}
       {session && share && <InlineCompose onDone={res.reload} />}
+      {session && !compact && !author && <CampusScopePill scope={cscope} />}
       {session && !compact && <Segmented label="Whose posts" value={scope} onChange={v => setScope(v as Scope)} options={[{ value: 'all', label: 'Everyone' }, { value: 'following', label: 'Following' }]} />}
       {body}
       <CommentsSheet post={comments} onClose={() => setComments(null)} onCount={(id, n) => setPosts(ps => ps.map(x => x.id === id ? { ...x, comments: n } : x))} />

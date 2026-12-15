@@ -1,15 +1,18 @@
 'use client';
 import Link from 'next/link';
+import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bookmark, ShieldCheck, UserRound } from 'lucide-react';
 import { useSaved } from '@/lib/saved';
-import { useSession } from '@/lib/auth';
+import { firstName, getUserMeta, useSession } from '@/lib/auth';
 import { useShell } from './Shell';
 
 
 /** Saved and the account sit with the brand (Dec 15, 2026: Ask is the search; Privacy moves into the account sheet on phones). 44px targets. */
 export function HeaderActions() {
   const shell = useShell(), { items } = useSaved(), session = useSession();
+  // The header shows the name saved in Settings › Profile (auth user_metadata); read it once per session (Dec 15, 2026).
+  useEffect(() => { if (session && session.meta === undefined) void getUserMeta().catch(() => {}); }, [session?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="flex items-center gap-1">
       <button type="button" className="btn-icon" aria-haspopup="dialog" onClick={() => shell.openSaved()}
@@ -28,7 +31,7 @@ export function HeaderActions() {
         <ShieldCheck size={20} aria-hidden /><span className="hidden sm:inline">Privacy</span>
       </Link>
       <button type="button" onClick={() => shell.openSignIn()} aria-haspopup="dialog" aria-label={session ? 'Your account' : 'Sign in'} className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full text-ink-soft transition-colors duration-150 hover:bg-ink/[0.05] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:px-3 sm:text-sm sm:font-medium">
-        <UserRound size={20} aria-hidden /><span className="hidden sm:inline">{session ? (session.profile?.first_name || 'Account') : 'Sign in'}</span>
+        <UserRound size={20} aria-hidden /><span className="hidden sm:inline">{session ? (firstName(session) || 'Account') : 'Sign in'}</span>
       </button>
     </div>
   );

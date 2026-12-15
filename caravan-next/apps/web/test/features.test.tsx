@@ -153,7 +153,7 @@ describe('Feed', () => {
   it('shows members’ posts, likes them and refuses links in a new post', async () => {
     signIn();
     const POST = { id: 'f1', user_id: 'u2', author: 'Mia R.', avatar_url: null, kind: 'tip', body: 'MARTA day passes are cheaper at the station.', media: [], created_at: new Date().toISOString(),
-      likes: 2, liked: false, comments: 1, mine: false, place_name: null, neighborhood: null, city: 'Atlanta', school: null, tags: [], event_title: null, activity: null };
+      likes: 2, liked: false, comments: 1, mine: false, place_name: null, neighborhood: null, city: 'Atlanta', school: 'Georgia Institute of Technology', tags: [], event_title: null, activity: null };
     route = url => url.endsWith('rpc/feed_checkins') ? [POST] : url.endsWith('rpc/toggle_feed_like') ? 3 : [];
     await mount(async () => { const { FeedPage } = await import('../components/features/FeedPage'); return <FeedPage />; });
     expect(screen.getByText('MARTA day passes are cheaper at the station.')).toBeTruthy();

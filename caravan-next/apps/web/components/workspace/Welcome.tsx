@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Archive } from 'lucide-react';
-import { refreshProfile, useSession } from '@/lib/auth';
+import { firstName, refreshProfile, useSession } from '@/lib/auth';
 import { workspace } from '@/lib/workspace';
 import { apple } from '@/components/motion/primitives';
 
@@ -14,7 +14,7 @@ export function Welcome() {
   const s = useSession();
   // A session picked up from the main app has no profile yet: load it once for the first name.
   useEffect(() => { if (s && s.profile === undefined) void refreshProfile(); }, [s?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const name = s?.profile?.first_name?.trim();
+  const name = firstName(s);
   return (
     <motion.section key={s?.user.id ?? 'guest'} aria-label="Welcome" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={apple}
       className="mx-auto mb-5 grid w-full max-w-2xl justify-items-center gap-1.5 text-center">

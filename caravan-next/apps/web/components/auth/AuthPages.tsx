@@ -234,7 +234,7 @@ interface School { unitid: number; name: string; city: string | null; state: str
 const SB_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/$/, ''), SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON || '';
 
 /** Countries by name in the visitor's language, from the browser's own list of regions (no data file to ship). */
-function useCountries() {
+export function useCountries() {
   return useMemo(() => {
     const dn = typeof Intl !== 'undefined' && 'DisplayNames' in Intl ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
     if (!dn) return [] as string[];

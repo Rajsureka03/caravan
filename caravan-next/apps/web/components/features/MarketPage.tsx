@@ -11,6 +11,9 @@ import { useSession } from '@/lib/auth';
 import { useSaved } from '@/lib/saved';
 import { ago, rpc, sayError, select, shrinkPhoto, upload } from '@/lib/sb';
 import { Empty, LinkBtn, MessageSheet, PageHeader, SearchField } from './common';
+import { CampusScopePill } from './CampusScopePill';
+import { atCampus, showAllCampuses, useCampusScope } from '@/lib/campusScope';
+import { campusLabel } from '@/lib/campuses';
 
 /** The main app's listing categories and conditions (src.html LCATS / LCOND), so listings read the same in both. */
 export const CATS: [string, string][] = [['furniture', 'Furniture'], ['kitchen', 'Kitchen'], ['bedding', 'Bed & bedding'], ['clothes', 'Clothes & winter gear'],
@@ -47,7 +50,10 @@ export function MarketPage({ compact = false }: { compact?: boolean }) {
   const res = useAsync(() => loadListings(session?.user.id ?? null), [session?.user.id]);
   const [q, setQ] = useState(''), [cat, setCat] = useState(''), [sort, setSort] = useState<Sort>('new');
   const [open, setOpen] = useState<Listing | null>(null), [msg, setMsg] = useState<Listing | null>(null), [sell, setSell] = useState(false);
-  const live = res.data?.live ?? [], mine = res.data?.mine ?? [];
+  // Dec 15, 2026: the full Marketplace shows one campus (profile, or location after a tap); the small copies in chat answers don't.
+  const cscope = useCampusScope(), campus = compact ? null : cscope.campus;
+  const all = res.data?.live ?? [], mine = res.data?.mine ?? [];
+  const live = useMemo(() => campus ? all.filter(l => atCampus(campus, { school: l.school })) : all, [all, campus]);
   const words = q.toLowerCase().split(/\s+/).filter(w => w.length > 1);
   const shown = useMemo(() => live
     .filter(l => (!cat || (l.details?.cat ?? 'other') === cat) && words.every(w => `${l.title} ${l.description ?? ''} ${l.details?.area ?? ''} ${catLabel(l.details?.cat)}`.toLowerCase().includes(w)))
@@ -71,6 +77,7 @@ export function MarketPage({ compact = false }: { compact?: boolean }) {
           <option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
         </select>
       </div>
+      {!compact && <CampusScopePill scope={cscope} />}
       {cats.length > 1 && (
         <div role="group" aria-label="Category" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <Chip on={!cat} onClick={() => setCat('')}>All <span className="tabular-nums">{live.length}</span></Chip>
@@ -95,7 +102,8 @@ export function MarketPage({ compact = false }: { compact?: boolean }) {
                 </li>
               ))}
             </ul>
-          ) : <Empty action={!compact ? <LinkBtn onClick={startSell}>Sell something</LinkBtn> : undefined}>{live.length ? 'No listings match these filters.' : 'No listings yet. Be the first to sell something.'}</Empty>}
+          ) : campus && !live.length && all.length ? <Empty action={<LinkBtn onClick={showAllCampuses}>Show all campuses</LinkBtn>}>No listings at {campusLabel(campus)} yet.</Empty>
+          : <Empty action={!compact ? <LinkBtn onClick={startSell}>Sell something</LinkBtn> : undefined}>{live.length ? 'No listings match these filters.' : 'No listings yet. Be the first to sell something.'}</Empty>}
           {!compact && session && mine.length > 0 && (
             <section aria-labelledby="mk-mine" className="grid gap-2 pt-2">
               <h2 id="mk-mine" className="text-[17px] font-semibold text-ink">Your listings</h2>

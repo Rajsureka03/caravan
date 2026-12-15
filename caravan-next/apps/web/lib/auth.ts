@@ -16,7 +16,12 @@ export interface Profile {
   country: string | null; languages: string[] | null; major: string | null; current_city: string | null;
 }
 /** `shared`: the session is the main Caravan app's (same site, same account), read from and written back to its storage. */
-export interface Session { access_token: string; refresh_token: string; expires_at: number; user: { id: string; email?: string }; profile?: Profile | null; shared?: boolean }
+export interface Session { access_token: string; refresh_token: string; expires_at: number; user: { id: string; email?: string }; profile?: Profile | null; shared?: boolean; meta?: UserMeta }
+/** The member's Supabase Auth user_metadata (auth.users.raw_user_meta_data), as far as Caravan reads it. */
+export interface UserMeta {
+  full_name?: string; first_name?: string; last_name?: string | null; university?: string; school?: string | null; academic_year?: string; graduation_year?: string;
+  home_country?: string; country?: string; [k: string]: unknown;
+}
 
 /**
  * One sign-in for both apps (Dec 15, 2026): the main Caravan app keeps its Supabase session under MAIN_KEY on this same
@@ -78,7 +83,7 @@ async function tokenCall(grant: 'password' | 'refresh_token', body: Record<strin
   const j = await r.json().catch(() => ({})) as Record<string, any>;
   if (!r.ok) {
     const m = String(j.error_code || j.error || j.msg || '');
-    throw new AuthError(/invalid_credentials|invalid_grant|Invalid login/i.test(m + j.msg) ? 'invalid' : /not_confirmed|Email not confirmed/i.test(m + j.msg) ? 'unconfirmed' : r.status === 429 ? 'busy' : 'failed');
+    throw new AuthError(/invalid_credentials|invalid_grant|Invalid login|refresh_token_(already_used|not_found)|Invalid Refresh Token/i.test(m + j.msg) ? 'invalid' : /not_confirmed|Email not confirmed/i.test(m + j.msg) ? 'unconfirmed' : r.status === 429 ? 'busy' : 'failed');
   }
   return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at ?? Math.floor(Date.now() / 1000) + (j.expires_in ?? 3600), user: { id: j.user?.id, email: j.user?.email } } as Session;
 }
@@ -209,12 +214,19 @@ let refreshing: Promise<Session | null> | null = null;
 export async function accessToken(): Promise<string | null> {
   let s = getSession(); if (!s) return null;
   // Shared with the main app: it may have refreshed since; use its newer tokens rather than our older copy.
-  if (s.shared) { const m = readMain(); if (m && m.user.id === s.user.id && m.refresh_token !== s.refresh_token) { cur = s = { ...m, profile: s.profile }; } }
+  if (s.shared) { const m = readMain(); if (m && m.user.id === s.user.id && m.refresh_token !== s.refresh_token) { cur = s = { ...m, profile: s.profile, meta: s.meta }; } }
   if (s.expires_at - 60 > Date.now() / 1000) return s.access_token;
   const was = s;
   refreshing ??= tokenCall('refresh_token', { refresh_token: was.refresh_token })
-    .then(n => { n.profile = was.profile; if (was.shared) n.shared = true; save(n); return n; })
-    .catch(e => { if (e instanceof AuthError && e.code === 'invalid') save(null); return null; })
+    .then(n => { n.profile = was.profile; n.meta = was.meta; if (was.shared) n.shared = true; save(n); return n; })
+    .catch(e => {
+      // Dec 15, 2026: a shared session whose refresh lost a race with the main app (it rotated the token first) is not signed
+      // out: the main app's newer tokens are adopted, whatever the error. Only a dead token chain signs the member out.
+      const m = was.shared ? readMain() : null;
+      if (m && m.user.id === was.user.id && m.refresh_token !== was.refresh_token) { const n = { ...m, profile: was.profile, meta: was.meta }; save(n); return n; }
+      if (e instanceof AuthError && e.code === 'invalid') save(null);
+      return null;
+    })
     .finally(() => { refreshing = null; });
   return (await refreshing)?.access_token ?? null;
 }
@@ -235,4 +247,34 @@ export async function setDiscoverable(on: boolean) {
   });
   if (!r.ok) throw new AuthError('failed');
   save({ ...getSession()!, profile: { ...(getSession()!.profile ?? ({} as Profile)), show_in_community: on } });
+}
+
+/* ---- Profile settings (Dec 15, 2026): the member's own auth user_metadata. Same calls as supabase.auth.getUser() /
+   supabase.auth.updateUser({ data }) in supabase-js (GET / PUT /auth/v1/user); this app talks to Supabase without the SDK. ---- */
+
+/** Reads the signed-in member's user_metadata from Supabase Auth and keeps it on the session (null = signed out). */
+export async function getUserMeta(): Promise<UserMeta | null> {
+  const t = await accessToken(), s = getSession(); if (!t || !s) return null;
+  const r = await fetch(`${URL_}/auth/v1/user`, { headers: { apikey: ANON, authorization: 'Bearer ' + t } });
+  if (!r.ok) throw new AuthError(r.status === 401 ? 'signed_out' : 'failed');
+  const meta = ((await r.json()) as { user_metadata?: UserMeta }).user_metadata ?? {};
+  if (getSession()?.user.id === s.user.id) save({ ...getSession()!, meta });
+  return meta;
+}
+
+/** Merges `data` into the member's user_metadata (Supabase keeps the other keys) and updates the session at once. */
+export async function updateUserMeta(data: Partial<UserMeta>): Promise<UserMeta> {
+  const t = await accessToken(), s = getSession(); if (!t || !s) throw new AuthError('signed_out');
+  const r = await fetch(`${URL_}/auth/v1/user`, { method: 'PUT', headers: { apikey: ANON, authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ data }) });
+  const j = await r.json().catch(() => ({})) as Record<string, any>;
+  if (!r.ok) throw new AuthError(r.status === 401 ? 'signed_out' : r.status === 429 ? 'busy' : 'failed');
+  const meta = (j.user_metadata ?? j.user?.user_metadata ?? { ...(getSession()?.meta ?? {}), ...data }) as UserMeta;
+  if (getSession()?.user.id === s.user.id) save({ ...getSession()!, meta });
+  return meta;
+}
+
+/** The name to greet the member by: the first word of their saved full name, else their profile's first name. */
+export function firstName(s: Session | null): string | null {
+  const full = typeof s?.meta?.full_name === 'string' ? s.meta.full_name.trim() : '';
+  return (full ? full.split(/\s+/)[0] : null) || s?.profile?.first_name?.trim() || null;
 }
