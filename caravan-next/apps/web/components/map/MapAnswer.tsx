@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { Bus, CalendarDays, Footprints, MapPin, UtensilsCrossed, Users } from 'lucide-react';
+import { Bus, CalendarDays, ExternalLink, Footprints, MapPin, UtensilsCrossed, Users } from 'lucide-react';
 import { getSession, useSession } from '@/lib/auth';
 import { select } from '@/lib/sb';
 import { listEvents, type EventHit } from '@/lib/search';
-import { fmtDistance, fmtMinutes, meters, nearestStation, walkEstimate, type LL } from '@/lib/maps/geo';
+import { DEFAULT_LOC, fmtDistance, fmtMinutes, meters, nearestStation, walkEstimate, type LL } from '@/lib/maps/geo';
 import { findGoogle, findLocal, findVenue } from '@/lib/maps/find';
 import { loadCircle } from '@/lib/maps/circle';
 import { locate, locateIfAllowed, mapStore, planTrip, useMap, type Pin } from '@/lib/maps/store';
@@ -16,6 +16,7 @@ import { originLabel } from './LiveMap';
 import { RouteSummary } from './RouteSummary';
 import { InViewToggle, MapRow } from './MapList';
 import { inView, reopenMapDrawer } from '@/lib/maps/drawer';
+import { findArea, KIND_LABEL, miles, PAGE_SIZE, placeCards, placesNear, type Area, type PlaceCard, type PlaceKind } from '@/lib/places';
 
 type MapIntent = Extract<Intent, { kind: 'map' }>;
 type Show = 'events' | 'circle' | 'food' | null;
@@ -32,15 +33,15 @@ export function MapAnswer({ intent }: { intent: MapIntent }) {
     // A new question starts clean: the last answer's route line and selection go.
     mapStore.setTrip(null); mapStore.select(null);
     // A map question is the member acting, so ask for their location now (once); otherwise use it if already allowed.
-    void (m.user.source === 'default' && (intent.travel || intent.show === 'food' || (!intent.target && !intent.show)) ? locate() : locateIfAllowed())
+    void (m.user.source === 'default' && (intent.travel || (intent.show === 'food' && !intent.near) || (!intent.target && !intent.show)) ? locate() : locateIfAllowed())
       .then(u => { if (!intent.target && !intent.show) mapStore.focus(u, 15); });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="grid min-w-0 gap-3">
-      <p className="text-[13px] text-ink-faint">From <span className="text-ink-soft">{originLabel(m.user)}</span>{m.user.source === 'default' ? '. Allow location, or drag the dot on the map to where you are.' : ''}</p>
+      {!intent.near && <p className="text-[13px] text-ink-faint">From <span className="text-ink-soft">{originLabel(m.user)}</span>{m.user.source === 'default' ? '. Allow location, or drag the dot on the map to where you are.' : ''}</p>}
       {intent.target && <Target q={intent.target} travel={intent.travel} />}
-      {show === 'food' && <Food walk={intent.travel === 'walk'} />}
+      {show === 'food' && (intent.near ? <FoodNear near={intent.near} kind={intent.placeKind ?? 'restaurant'} /> : <Food walk={intent.travel === 'walk'} />)}
       {show === 'events' && <Events />}
       {show === 'circle' && <Circle />}
       {!intent.target && (
@@ -106,6 +107,87 @@ function Food({ walk }: { walk: boolean }) {
     </div>
   );
 }
+
+/**
+ * Places of one kind within an area's 2.5 miles, nearest to the area first (Dec 16, 2026). The list of places comes from
+ * Caravan's collection (Google place IDs only); names and addresses are fetched live from Google a page at a time. An area
+ * Caravan hasn't collected yet gets Google's own nearest 20, labelled as such, never the sample guide.
+ */
+function FoodNear({ near, kind }: { near: string; kind: PlaceKind }) {
+  const [area, setArea] = useState<Area | null | undefined>(undefined);
+  const [cards, setCards] = useState<PlaceCard[] | null>(null), [total, setTotal] = useState(0), [offset, setOffset] = useState(0);
+  const [state, setState] = useState<'loading' | 'ok' | 'more' | 'nodetails' | 'live' | 'notfound' | 'error'>('loading');
+  const [live, setLive] = useState<Pin[]>([]);
+  const [one, many] = KIND_LABEL[kind];
+
+  const page = async (a: Area, from: number, prev: PlaceCard[]) => {
+    const { rows, total: t } = await placesNear(a.id, kind, from);
+    if (from === 0) setTotal(t);
+    const got = await placeCards(rows);
+    if (got === null) { setState('nodetails'); return; }
+    const all = [...prev, ...got];
+    setCards(all); setOffset(from + rows.length); setState('ok');
+    const pins = all.map((c): Pin => ({ id: `g-${c.id}`, kind: 'food', label: c.name, sub: `${miles(c.distance_m)} from ${a.label}`, lat: c.lat, lng: c.lng }));
+    mapStore.setPins('food', pins);
+    if (from === 0) mapStore.focus({ lat: a.anchor_lat, lng: a.anchor_lng }, 14);
+  };
+
+  useEffect(() => {
+    let dead = false;
+    (async () => {
+      const a = await findArea(near);
+      if (dead) return;
+      setArea(a);
+      if (a && a.place_count > 0) { try { await page(a, 0, []); } catch { if (!dead) setState('error'); } return; }
+      // Not collected yet: find the place, then ask Google for the nearest ones there.
+      const at = a ? { lat: a.anchor_lat, lng: a.anchor_lng } : findLocal(near)[0] ?? (await findGoogle(near, DEFAULT_LOC, { max: 1, radius: 50000 }))?.[0];
+      if (dead) return;
+      if (!at) { setState('notfound'); return; }
+      const g = await findGoogle(KIND_LABEL[kind][1], at, { type: kind, max: 20, radius: a?.radius_m ?? 4023 });
+      if (dead) return;
+      if (!g) { setState('notfound'); return; }
+      setLive(g); setState('live'); mapStore.setPins('food', g); mapStore.focus(at, 14);
+    })();
+    return () => { dead = true; };
+  }, [near, kind]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (state === 'loading') return <Skeleton />;
+  const label = area?.label ?? near;
+  if (state === 'notfound') return <p className="text-[15px] text-ink-soft">I couldn’t find “{near}” on the map. Try the name of a university, a neighbourhood or a city.</p>;
+  if (state === 'error') return <p className="text-[15px] text-ink-soft">Couldn’t load {many} near {label} right now. Try again in a moment.</p>;
+  if (state === 'nodetails') return <p className="text-[15px] text-ink-soft">{total} {total === 1 ? one : many} within 2.5 mi of {label}, but Google’s place details aren’t available on this page, so their names can’t be shown here.</p>;
+  if (state === 'live') return (
+    <div className="grid gap-2">
+      <p className="text-[13px] text-ink-faint">Caravan hasn’t collected every {one} around {label} yet. These are Google’s nearest {live.length}.</p>
+      {live.length ? <PinList pins={live} /> : <p className="text-[15px] text-ink-soft">Google found no {many} there.</p>}
+      <GoogleCredit />
+    </div>
+  );
+  return (
+    <div className="grid gap-2">
+      <h4 className="text-[15px] font-semibold text-ink"><span className="tabular-nums">{total}</span> {total === 1 ? one : many} within 2.5 mi of {label}</h4>
+      <p className="text-[13px] text-ink-faint">Nearest first, measured from {label}.</p>
+      <ul className="grid gap-2" aria-label={`${many} near ${label}`}>
+        {cards!.map(c => (
+          <MapRow key={c.id} id={`g-${c.id}`} className="glass-chip grid gap-1 p-3">
+            <button type="button" onClick={() => reopenMapDrawer({ id: `g-${c.id}`, kind: 'food', label: c.name, lat: c.lat, lng: c.lng })}
+              className="min-h-11 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+              <span className="block text-[15px] font-semibold text-ink">{c.name}</span>
+              <span className="block text-[13px] text-ink-soft"><span className="tabular-nums">{miles(c.distance_m)}</span>{c.type ? ` · ${c.type}` : ''}{c.address ? ` · ${c.address}` : ''}</span>
+            </button>
+            {c.mapsUri && <a href={c.mapsUri} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 w-fit items-center gap-1.5 text-[14px] text-ink-soft underline-offset-2 hover:underline">Open in Google Maps<ExternalLink size={14} aria-hidden /></a>}
+          </MapRow>
+        ))}
+      </ul>
+      {offset < total && (
+        <button type="button" disabled={state === 'more'} onClick={() => { setState('more'); void page(area!, offset, cards!).catch(() => setState('error')); }}
+          className="btn-secondary h-11 justify-center">{state === 'more' ? 'Loading…' : `Show ${Math.min(PAGE_SIZE, total - offset)} more`}</button>
+      )}
+      <GoogleCredit />
+    </div>
+  );
+}
+const GoogleCredit = () => <p className="text-[12px] text-ink-faint">Place details from Google Maps.</p>;
 
 /** Upcoming events near the member that match their profile interests; venues go on the map. */
 function Events() {

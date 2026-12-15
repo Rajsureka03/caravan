@@ -48,6 +48,10 @@ export function intentLine(i: Intent): string | null {
     case 'people': return i.want.name ? `Members named ${i.want.name}.` : 'Members you have things in common with.';
     case 'map': {
       const t = i.target ? i.target.replace(/\b\p{L}/gu, c => c.toUpperCase()) : '';
+      if (i.show === 'food' && i.near) {
+        const what = i.placeKind === 'bakery' ? 'Bakeries' : i.placeKind === 'bar' ? 'Bars' : 'Restaurants';
+        return `${what} near ${i.near.replace(/\b\p{L}/gu, c => c.toUpperCase()).replace(/^Gatech$/, 'Georgia Tech')}.`;
+      }
       if (i.show === 'food') return i.travel === 'walk' ? 'Restaurants near you, with walking times.' : 'Restaurants near you.';
       if (i.show === 'events') return 'Events near you on the map.';
       if (i.show === 'circle') return 'Your circle on the map.';

@@ -21,7 +21,7 @@ export type Intent =
   | { kind: 'feed'; mode: 'everyone' | 'following' | 'share'; who?: string }
   | { kind: 'people'; want: PeopleWant }
   | { kind: 'checklist' }
-  | { kind: 'map'; target?: string; travel?: 'walk' | 'transit'; show?: 'events' | 'circle' | 'food' };
+  | { kind: 'map'; target?: string; travel?: 'walk' | 'transit'; show?: 'events' | 'circle' | 'food'; near?: string; placeKind?: 'restaurant' | 'bakery' | 'bar' };
 
 /** What a people question asks for. `'mine'` means "the same as on my profile". */
 export interface PeopleWant {
@@ -117,6 +117,9 @@ const MAP_ONLY = /^ (?:show |open |see )?(?:me )?(?:the |a |my )?map (?:please )
 const MAP_CIRCLE = /\b(?:my (?:circle|connections|friends) (?:on the map|nearby|near me|around me|around)|where are my (?:friends|connections|circle)|(?:my )?circle on (?:the|a) map)\b/;
 const MAP_EVENTS = /\b(?:(?:events?|things to do|what s happening) (?:near me|around me|nearby|on the map|for me|close by)|nearby events|events (?:matching|that match|for) my interests|events i d like|events i would like)\b/;
 const MAP_FOOD = /\b(?:(?:restaurants?|places to eat|somewhere to eat|dinner|lunch|cafes?|coffee shops?) (?:near me|nearby|around me|close by|within walking distance|on the map)|walk(?:ing)? (?:time |distance )?to (?:a |the )?(?:nearest |closest )?restaurants?)\b/;
+/** "restaurants near Georgia Tech", "where to eat around tech square", "bakeries by gatech" (Dec 16, 2026). */
+const FOOD_NEAR = /\b(restaurants?|places? to eat|somewhere to eat|eat|food|dinner|lunch|bakery|bakeries|bars?)\b(?: [a-z0-9 ]*?)? (?:near|around|close to|next to|by|in) (.+?) $/;
+const HERE = /^(me|here|us|my (?:place|location|area)|where i am|campus|my campus|school|my school)$/;
 const MAP_WALK = /\b(?:walk|walking)(?: time| distance)? (?:to|from here to|from me to) (.+)$/;
 const MAP_TRANSIT = /\b(?:bus|buses|train|trains|transit|marta|subway|public transport)(?: route| routes)? (?:to|from here to|from me to) (.+)$/;
 const MAP_ROUTE = /\b(?:directions|route|how (?:do|can) i get|how to get|get me|take me|best way to get|fastest way to get)(?: to)? (.+)$/;
@@ -128,6 +131,12 @@ export function mapIntent(t: string): Extract<Intent, { kind: 'map' }> | null {
   if (MAP_ONLY.test(t)) return { kind: 'map' };
   if (MAP_CIRCLE.test(t)) return { kind: 'map', show: 'circle' };
   if (MAP_FOOD.test(t)) return { kind: 'map', show: 'food', ...(/\bwalk/.test(t) ? { travel: 'walk' as const } : {}) };
+  const fn = t.match(FOOD_NEAR);
+  if (fn) {
+    const near = cleanTarget(fn[2]!.replace(/\b(please|right now|tonight|today)\b/g, '')).replace(/^the /, '');
+    const placeKind = /^bak/.test(fn[1]!) ? 'bakery' as const : /^bar/.test(fn[1]!) ? 'bar' as const : 'restaurant' as const;
+    if (near && near.split(' ').length <= 6) return HERE.test(near) ? { kind: 'map', show: 'food', placeKind } : { kind: 'map', show: 'food', near, placeKind };
+  }
   if (MAP_EVENTS.test(t)) return { kind: 'map', show: 'events' };
   const walk = t.match(MAP_WALK); if (walk) { const target = cleanTarget(walk[1]!); if (target) return { kind: 'map', target, travel: 'walk' }; }
   const bus = t.match(MAP_TRANSIT); if (bus) { const target = cleanTarget(bus[1]!); if (target) return { kind: 'map', target, travel: 'transit' }; }
