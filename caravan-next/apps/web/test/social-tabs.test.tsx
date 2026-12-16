@@ -55,51 +55,66 @@ async function mount(ui: () => Promise<React.ReactElement>) {
 }
 
 describe('routing and shell', () => {
-  it('/next opens on Feed', async () => {
-    const { default: Home } = await import('../app/page');
-    render(<Home />); await flush();
-    expect(replaced).toEqual(['/feed/']);
+  it('/next opens on Community: the Ask Caravan conversation, centred welcome first', async () => {
+    pathName = '/';
+    const { default: Home } = await import('../app/(social)/page');
+    await mount(async () => <Home />);
+    expect(screen.getByRole('heading', { name: 'Community' })).toBeTruthy();
+    expect(screen.getByText('Welcome to Caravan')).toBeTruthy();
+    expect(within(screen.getByRole('list', { name: 'Try asking' })).getAllByRole('button').map(b => b.textContent)).toEqual(['Things to do nearby', 'Housing & subleases', 'Events this weekend', 'Campus & visa questions']);
+    expect(screen.getByRole('textbox', { name: 'Ask Caravan' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Ask Caravan/ })).toBeNull(); // no floating Ask button on the page that is the chat
+    expect(replaced).toEqual([]);
   });
 
-  it('one primary navigation: Feed, Discover, Options, Account; Discover is current on Jobs', async () => {
-    pathName = '/jobs/';
+  it('one primary navigation: Community, Feed, Discover, Messages, Account; Community is current at /', async () => {
+    pathName = '/';
     const { PrimaryNav } = await import('../components/nav/PrimaryNav');
     await mount(async () => <PrimaryNav />);
     for (const nav of screen.getAllByRole('navigation', { name: 'Caravan' })) {
       const links = within(nav).getAllByRole('link').filter(a => a.textContent !== 'Caravan' && a.textContent !== 'C').map(a => [a.textContent, a.getAttribute('href')]);
-      expect(links.slice(0, 4)).toEqual([['Feed', '/feed/'], ['Discover', '/events/'], ['Community', '/people/'], ['Account', '/profile/']]);
-      expect(within(nav).getByRole('link', { name: 'Discover' }).getAttribute('aria-current')).toBe('page');
+      expect(links.slice(0, 5)).toEqual([['Community', '/'], ['Feed', '/feed/'], ['Discover', '/events/'], ['Messages', '/messages/'], ['Account', '/profile/']]);
+      expect(within(nav).getByRole('link', { name: 'Community' }).getAttribute('aria-current')).toBe('page');
+      expect(within(nav).queryByRole('link', { name: /^(Chat|Ask Caravan)$/ })).toBeNull();
     }
   });
 
-  it('sub-tabs: Discover = Events | Jobs, Community = People | Q&A | Chat | Messages, each its own route', async () => {
+  it('Discover = Events | Jobs | People | Q&A; there is no Chat sub-tab anywhere', async () => {
     const m = await import('../components/nav/navModel');
-    expect(m.DISCOVER_TABS.map(t => [t.label, t.href])).toEqual([['Events', '/events/'], ['Jobs', '/jobs/']]);
-    expect(m.OPTIONS_TABS.map(t => [t.label, t.href])).toEqual([['People', '/people/'], ['Q&A', '/ask/'], ['Chat', '/chat/'], ['Messages', '/messages/']]);
+    expect(m.DISCOVER_TABS.map(t => [t.label, t.href])).toEqual([['Events', '/events/'], ['Jobs', '/jobs/'], ['People', '/people/'], ['Q&A', '/ask/']]);
+    expect(m.primaryTabOf('/')).toBe('community');
+    expect(m.primaryTabOf('/chat/')).toBe('community');
+    expect(m.primaryTabOf('/askcaravan/')).toBe('community');
     expect(m.primaryTabOf('/events/')).toBe('discover');
     expect(m.primaryTabOf('/jobs/?visa=1')).toBe('discover');
-    expect(m.primaryTabOf('/connect/')).toBe('options');
-    expect(m.primaryTabOf('/chat/')).toBe('options');
+    expect(m.primaryTabOf('/connect/')).toBe('discover');
+    expect(m.primaryTabOf('/messages/')).toBe('messages');
     expect(m.primaryTabOf('/settings/')).toBe('account');
     expect(m.primaryTabOf('/feed/')).toBe('feed');
     expect(m.primaryTabOf('/eventsx/')).toBeNull();
-    expect(m.optionsSubTabOf('/ask/')).toBe('questions');
-    expect(m.optionsSubTabOf('/questions/')).toBe('questions');
-    expect(m.primaryTabOf('/askcaravan/')).toBeNull();
+    expect(m.discoverSubTabOf('/questions/')).toBe('questions');
     pathName = '/ask/';
     const { SocialFrame } = await import('../components/social/SocialFrame');
     await mount(async () => <SocialFrame><p>page</p></SocialFrame>);
-    const sub = screen.getByRole('navigation', { name: 'Community' });
-    expect(within(sub).getAllByRole('link').map(a => a.textContent)).toEqual(['People', 'Q&A', 'Chat', 'Messages']);
+    const sub = screen.getByRole('navigation', { name: 'Discover' });
+    expect(within(sub).getAllByRole('link').map(a => a.textContent)).toEqual(['Events', 'Jobs', 'People', 'Q&A']);
     expect(within(sub).getByRole('link', { name: 'Q&A' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.queryByRole('navigation', { name: 'Community' })).toBeNull();
   });
 
-  it('bare /discover opens Events and bare /options opens People', async () => {
+  it('old addresses: bare /discover opens Events; /options, /askcaravan and plain /chat open Community; /chat?q= asks there', async () => {
     const { default: D } = await import('../app/(social)/discover/page');
     render(<D />); await flush();
     const { default: O } = await import('../app/(social)/options/page');
     render(<O />); await flush();
-    expect(replaced).toEqual(['/events/', '/people/']);
+    const { default: A } = await import('../app/askcaravan/page');
+    render(<A />); await flush();
+    const { ChatHome } = await import('../components/community/ChatHome');
+    window.history.replaceState(null, '', '/chat/');
+    render(<ChatHome />); await flush();
+    window.history.replaceState(null, '', '/chat/?q=opt%20rules');
+    render(<ChatHome />); await flush();
+    expect(replaced).toEqual(['/events/', '/', '/', '/', '/?q=opt%20rules']);
   });
 
   it('signed out, the persona is the labelled preview profile', async () => {
@@ -112,7 +127,9 @@ describe('routing and shell', () => {
 
   it('every primary page shares the one layout; the old navigations are gone', () => {
     const app = path.resolve(__dirname, '../app');
-    for (const r of ['feed', 'events', 'jobs', 'people', 'ask', 'questions', 'chat', 'profile', 'settings', 'discover', 'options']) {
+    expect(existsSync(path.join(app, '(social)/page.tsx'))).toBe(true);
+    expect(existsSync(path.join(app, 'page.tsx'))).toBe(false);
+    for (const r of ['feed', 'events', 'jobs', 'people', 'ask', 'questions', 'chat', 'messages', 'profile', 'settings', 'discover', 'options']) {
       expect(existsSync(path.join(app, `(social)/${r}/page.tsx`))).toBe(true);
     }
     expect(readFileSync(path.join(app, '(social)/layout.tsx'), 'utf8')).toMatch(/SocialFrame/);

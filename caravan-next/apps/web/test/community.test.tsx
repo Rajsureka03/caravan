@@ -137,13 +137,15 @@ describe('Community hub', () => {
   });
 });
 
-describe('one navigation (Dec 16, 2026): Feed is its own tab, /chat is Options › Chat (Ask Caravan)', () => {
+describe('one navigation (Dec 16, 2026): Feed is its own tab, Community (/) is the chat, /chat keeps its deep links', () => {
   const mountChat = async () => { cleanup(); vi.resetModules(); const { ChatHome } = await import('@/components/community/ChatHome'); render(<ChatHome />); await act(async () => {}); };
-  it('plain /chat opens the Ask Caravan conversation, with no community tab bar', async () => {
-    await mountChat();
-    expect(screen.getByText('ASK WORKSPACE')).toBeTruthy();
-    expect(screen.queryByRole('navigation', { name: 'Community' })).toBeNull();
-    expect(replaced).toEqual([]);
+  it('plain /chat and /chat?q= open Community (the conversation at /)', async () => {
+    for (const [u, to] of [['/chat/', '/'], ['/chat/?q=halal', '/?q=halal']] as const) {
+      replaced.length = 0; history.replaceState(null, '', u);
+      await mountChat();
+      expect(replaced).toEqual([to]);
+      expect(screen.queryByText('ASK WORKSPACE')).toBeNull();
+    }
   });
   it('the hub’s old addresses forward to their new homes: #yours → Account, #options → Compare options, #discover → Events', async () => {
     for (const [hash, to] of [['#yours', '/profile/'], ['#options', '/profile/'], ['#discover', '/events/']] as const) {
@@ -153,8 +155,8 @@ describe('one navigation (Dec 16, 2026): Feed is its own tab, /chat is Options �
       expect(screen.queryByText('ASK WORKSPACE')).toBeNull();
     }
   });
-  it('old Ask deep links (/chat#market, /chat?q=, /chat?kind=…#discover) still open Ask Caravan', async () => {
-    for (const u of ['/chat/#market', '/chat/?q=halal', '/chat/?kind=food#discover']) {
+  it('old deep links (/chat#market, /chat?kind=…#discover, /chat?place=…#discover) still open the workspace', async () => {
+    for (const u of ['/chat/#market', '/chat/?kind=food#discover', '/chat/?place=p1#discover']) {
       replaced.length = 0; history.replaceState(null, '', u);
       await mountChat();
       expect(screen.getByText('ASK WORKSPACE')).toBeTruthy();

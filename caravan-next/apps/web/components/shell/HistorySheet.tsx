@@ -6,7 +6,6 @@ import { History as HistoryIcon, RotateCcw, Search, Trash2 } from 'lucide-react'
 import { archive, useArchive, type ArchivedChat, type SyncState } from '@/lib/archive';
 import { useSession } from '@/lib/auth';
 import { TOPIC_LABEL, topicOf, type Topic } from '@/lib/topic';
-import { workspace } from '@/lib/workspace';
 import { restoreChat } from '@/components/sections/AskSection';
 import { GlassSheet } from '@/components/glass/GlassSheet';
 import { apple } from '../motion/primitives';
@@ -42,9 +41,11 @@ export function HistorySheet({ open, onClose }: { open: boolean; onClose: () => 
   const { chats, searches, sync } = useArchive(), session = useSession(), toast = useToast();
   const router = useRouter(), path = usePathname() || '/';
   useEffect(() => { if (open) void archive.pull(); }, [open, session?.user.id]);
-  const toChat = () => { onClose(); if (!path.startsWith('/chat')) router.push('/chat/'); };
+  // A past conversation reopens in the workspace it was kept from (/chat#reopen: plain /chat now forwards to Community);
+  // a past search is asked again on Community, the conversation at / (Dec 16, 2026).
+  const toChat = () => { onClose(); if (!path.startsWith('/chat')) router.push('/chat/#reopen'); };
   const reopen = (c: ArchivedChat) => { restoreChat(c); toChat(); };
-  const again = (q: string) => { workspace.submit(q); toChat(); };
+  const again = (q: string) => { onClose(); router.push(`/?q=${encodeURIComponent(q)}`); };
   const drop = (c: ArchivedChat) => { archive.remove('chat', c.id); toast('Conversation removed', { label: 'Undo', run: () => archive.restore(c) }); };
 
   return (

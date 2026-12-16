@@ -13,7 +13,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         <AmbientMesh />
         <Frame>
           <header className="flex items-center justify-between gap-2 px-4 pb-1 pt-[max(0.75rem,env(safe-area-inset-top))]">
-            <Link href="/feed/" className="inline-flex min-h-11 items-center rounded-full text-lg font-semibold tracking-display text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Caravan</Link>
+            <Link href="/" className="inline-flex min-h-11 items-center rounded-full text-lg font-semibold tracking-display text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Caravan</Link>
             <HeaderActions />
           </header>
           <main className="flex-1 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))]">{children}</main>

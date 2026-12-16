@@ -37,7 +37,7 @@ let draftEmail = '';
 function useNext() {
   const sp = useSearchParams();
   const raw = sp?.get('next') ?? '';
-  return raw.startsWith('/') && !raw.startsWith('//') ? raw : '/feed/';
+  return raw.startsWith('/') && !raw.startsWith('//') ? raw : '/';
 }
 /** The same ?next= for the link to the other page, so switching keeps the way back. */
 function useQs() { const s = useSearchParams()?.toString(); return s ? `?${s}` : ''; }

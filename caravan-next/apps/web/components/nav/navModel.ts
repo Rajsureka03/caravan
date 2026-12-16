@@ -1,42 +1,38 @@
 /**
- * One navigation model for the whole app (Dec 16, 2026, Raj): four primary tabs, two of which carry sub-tabs.
- * Every sub-tab keeps its own address (real routes, not ?tab=), so deep links, filters in the query string
- * (?q=, ?f=, ?visa=…) and the browser's Back button keep working.
+ * One navigation model for the whole app. Every sub-tab keeps its own address (real routes, not ?tab=), so deep links,
+ * filters in the query string (?q=, ?f=, ?visa=…) and the browser's Back button keep working.
+ *
+ * Dec 16, 2026 (Raj, "Chat as Community"): Community is the Ask Caravan conversation at / and the first tab; there is no
+ * separate Chat tab. The old Community sub-tabs moved: People and Q&A to Discover, Messages to its own tab. Old
+ * addresses still work: /chat and /askcaravan open Community, /options too, /connect is People, /questions is Q&A.
  */
-export type PrimaryNavTab = 'feed' | 'discover' | 'options' | 'account';
-export type DiscoverSubTab = 'events' | 'jobs';
-export type OptionsSubTab = 'people' | 'questions' | 'chat' | 'messages';
-export type SubTab = DiscoverSubTab | OptionsSubTab;
+export type PrimaryNavTab = 'community' | 'feed' | 'discover' | 'messages' | 'account';
+export type DiscoverSubTab = 'events' | 'jobs' | 'people' | 'questions';
+export type SubTab = DiscoverSubTab;
 
 export interface SubTabDef<T extends SubTab> { id: T; label: string; href: string; match: readonly string[] }
 export interface PrimaryTabDef { id: PrimaryNavTab; label: string; href: string; match: readonly string[] }
 
-/** Defaults: Discover opens Events, Community (id 'options') opens People. */
+/** Discover opens Events. */
 export const DISCOVER_DEFAULT: SubTabDef<DiscoverSubTab> = { id: 'events', label: 'Events', href: '/events/', match: ['/events'] };
-export const OPTIONS_DEFAULT: SubTabDef<OptionsSubTab> = { id: 'people', label: 'People', href: '/people/', match: ['/people', '/connect'] };
 
 export const DISCOVER_TABS: readonly SubTabDef<DiscoverSubTab>[] = [
   DISCOVER_DEFAULT,
   { id: 'jobs', label: 'Jobs', href: '/jobs/', match: ['/jobs'] },
-];
-export const OPTIONS_TABS: readonly SubTabDef<OptionsSubTab>[] = [
-  OPTIONS_DEFAULT,
+  { id: 'people', label: 'People', href: '/people/', match: ['/people', '/connect'] },
   { id: 'questions', label: 'Q&A', href: '/ask/', match: ['/ask', '/questions'] },
-  { id: 'chat', label: 'Chat', href: '/chat/', match: ['/chat'] },
-  { id: 'messages', label: 'Messages', href: '/messages/', match: ['/messages'] },
 ];
 
-/** The href of a primary tab is its default sub-tab: Discover opens Events, Community opens People. */
+/** Community comes first: it is the page Caravan opens on. */
 export const PRIMARY_TABS: readonly PrimaryTabDef[] = [
+  { id: 'community', label: 'Community', href: '/', match: ['/', '/chat', '/askcaravan', '/options'] },
   { id: 'feed', label: 'Feed', href: '/feed/', match: ['/feed'] },
   { id: 'discover', label: 'Discover', href: DISCOVER_DEFAULT.href, match: ['/discover', ...DISCOVER_TABS.flatMap(t => t.match)] },
-  // Shown as "Community" (Dec 16, 2026 audit: People, Questions and Chat aren't options). The id and the /options address
-  // stay the same, so links and the /options redirect keep working.
-  { id: 'options', label: 'Community', href: OPTIONS_DEFAULT.href, match: ['/options', ...OPTIONS_TABS.flatMap(t => t.match)] },
+  { id: 'messages', label: 'Messages', href: '/messages/', match: ['/messages'] },
   { id: 'account', label: 'Account', href: '/profile/', match: ['/profile', '/settings'] },
 ];
 
-const hit = (path: string, match: readonly string[]) => match.some(m => path === m || path.startsWith(`${m}/`) || path.startsWith(`${m}?`) || path.startsWith(`${m}#`));
+const hit = (path: string, match: readonly string[]) => match.some(m => path === m || (m !== '/' && (path.startsWith(`${m}/`) || path.startsWith(`${m}?`) || path.startsWith(`${m}#`))));
 
 export function primaryTabOf(path: string): PrimaryNavTab | null {
   return PRIMARY_TABS.find(t => hit(path, t.match))?.id ?? null;
@@ -44,12 +40,11 @@ export function primaryTabOf(path: string): PrimaryNavTab | null {
 export function discoverSubTabOf(path: string): DiscoverSubTab | null {
   return DISCOVER_TABS.find(t => hit(path, t.match))?.id ?? null;
 }
-export function optionsSubTabOf(path: string): OptionsSubTab | null {
-  return OPTIONS_TABS.find(t => hit(path, t.match))?.id ?? null;
-}
+/** The Community page's address, with or without a trailing slash or query. */
+export const isCommunityPath = (path: string) => primaryTabOf(path) === 'community';
 /** The visible page name: the sub-tab when there is one, else the primary tab. */
 export function pageTitleOf(path: string): string {
-  const sub = [...DISCOVER_TABS, ...OPTIONS_TABS].find(t => hit(path, t.match));
+  const sub = DISCOVER_TABS.find(t => hit(path, t.match));
   if (sub) return sub.label;
   return PRIMARY_TABS.find(t => hit(path, t.match))?.label ?? 'Caravan';
 }

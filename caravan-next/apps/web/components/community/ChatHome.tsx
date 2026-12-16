@@ -13,7 +13,9 @@ export async function findSources(text: string) {
 }
 
 /**
- * /chat = Options › Chat (Dec 16, 2026, Raj: one navigation): the full Ask Caravan conversation (Workspace, unchanged).
+ * /chat (Dec 16, 2026, Raj: "Chat as Community"): Community at / is now the conversation, so plain /chat opens it and
+ * /chat?q=… asks the question there. The older prompt workspace (Workspace, unchanged) still answers the deep links other
+ * pages use: /chat#market, /chat?place=…#discover, /chat?e_q=…#events and the like.
  * The community moved to Feed and the hub's tabs to their own homes, so their old hash links are forwarded:
  * #yours → Account, #options → Account › Compare options, #discover (no query) → Discover › Events.
  * Every other hash or query (/chat#market, /chat?q=…, /chat?kind=…#discover, the guides' links) is an Ask Caravan link.
@@ -24,6 +26,8 @@ export function ChatHome() {
   const router = useRouter();
   const [ready, setReady] = useState(false);
   useEffect(() => {
+    const sp = new URLSearchParams(location.search), onlyQ = [...sp.keys()].every(k => k === 'q');
+    if (!location.hash && onlyQ) { router.replace(sp.get('q') ? `/?q=${encodeURIComponent(sp.get('q')!)}` : '/'); return; }
     const to = location.search ? undefined : MOVED[location.hash];
     if (to) router.replace(to); else setReady(true);
   }, [router]);

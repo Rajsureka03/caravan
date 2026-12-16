@@ -1,8 +1,5 @@
 'use client';
-import { Suspense } from 'react';
-import { GoTo } from '@/components/sections/GoTo';
+import { Redirect } from '@/components/nav/Redirect';
 
-/**
- * Consolidated (Dec 14, 2026, Raj): the one Ask Caravan AI page is /chat. This address lands on its Ask section.
- */
-export default function AskCaravanPage() { return <Suspense fallback={null}><GoTo section="ask" /></Suspense>; }
+/** Old address of the Ask Caravan page: it is Community now, the conversation at / (Dec 16, 2026). */
+export default function AskCaravanPage() { return <Redirect to="/" />; }

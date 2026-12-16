@@ -1,5 +1,5 @@
 'use client';
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Check, Copy, MapPin, RotateCcw, SlidersHorizontal } from 'lucide-react';
@@ -49,6 +49,45 @@ function itemCard(it: ResultItem, a: Anchor | null): ResultCard {
   const d = a ? distanceOf(a, it.ll) : null;
   return { id: it.id, title: it.title, sub: it.sub, distance: d === null ? null : fmtDistance(d, it.llp), href: it.href };
 }
+
+/* ------------------------------------------------------------------ conversation store */
+
+interface Convo { turns: Turn[]; history: string[]; ctrl: AbortController | null }
+export interface ConvoStore { get: () => Convo; set: (f: (c: Convo) => Convo) => void; subscribe: (cb: () => void) => () => void }
+
+/**
+ * Where a conversation lives (Dec 16, 2026). The drawer's is thrown away when it closes; the Community page's is kept by
+ * key for the whole visit (module memory, plus sessionStorage so a reload keeps it), so leaving Community for Events and
+ * coming back shows the same thread, and an answer still being written keeps arriving while you're away.
+ */
+export function makeConvoStore(key: string | null): ConvoStore {
+  const read = (): Convo => {
+    const empty: Convo = { turns: [], history: [], ctrl: null };
+    if (!key || typeof sessionStorage === 'undefined') return empty;
+    try {
+      const j = JSON.parse(sessionStorage.getItem(key) || 'null') as { turns?: Turn[]; history?: string[] } | null;
+      if (!j?.turns) return empty;
+      // A reload stops anything that was still being worked on.
+      const turns = j.turns.map(t => t.role === 'assistant' && (t.status === 'working' || t.status === 'streaming') ? { ...t, status: 'stopped' as const, text: t.text ? `${t.text}\n\n(Stopped)` : 'Stopped.' } : t);
+      return { turns, history: j.history ?? [], ctrl: null };
+    } catch { return empty; }
+  };
+  let cur: Convo | null = null;
+  const subs = new Set<() => void>();
+  const get = () => (cur ??= read());
+  return {
+    get,
+    set: f => {
+      cur = f(get());
+      if (key) try { sessionStorage.setItem(key, JSON.stringify({ turns: cur.turns.slice(-40), history: cur.history })); } catch { /* full or blocked */ }
+      subs.forEach(cb => cb());
+    },
+    subscribe: cb => { subs.add(cb); return () => { subs.delete(cb); }; },
+  };
+}
+const kept = new Map<string, ConvoStore>();
+/** The kept conversation for a key (one per browser tab). */
+export const keptConvo = (key: string) => { let s = kept.get(key); if (!s) { s = makeConvoStore(key); kept.set(key, s); } return s; };
 
 /* ------------------------------------------------------------------ pieces */
 
@@ -127,6 +166,7 @@ export function AnchorControl({ anchor, onChange }: { anchor: Anchor; onChange: 
 /* ------------------------------------------------------------------ the conversation */
 
 export interface AskConversationHandle { send: (q: string) => void; focus: () => void }
+export interface Starter { label: string; q: string; icon: ReactNode }
 
 /**
  * Ask Caravan in the bottom drawer (Dec 16, 2026). It knows which page is open and filters it from plain words; asks one
@@ -134,18 +174,27 @@ export interface AskConversationHandle { send: (q: string) => void; focus: () =>
  * location → saved campus → Georgia Tech) or newest; real questions go to Caravan's answer search. Stop cancels the
  * request; Regenerate runs it again; Copy copies the answer. /chat keeps its own conversation.
  */
-export const AskConversation = forwardRef<AskConversationHandle, { onNavigate?: () => void }>(function AskConversation({ onNavigate }, ref) {
+export const AskConversation = forwardRef<AskConversationHandle, {
+  onNavigate?: () => void;
+  /** Keep the conversation under this key across pages (the Community page). Without it, it lasts as long as the drawer. */
+  storeKey?: string;
+  /** 'page': a centred welcome (hero, input, starter pills) until the first message, then a thread with the input pinned below. */
+  variant?: 'drawer' | 'page'; hero?: ReactNode; starters?: Starter[];
+}>(function AskConversation({ onNavigate, storeKey, variant = 'drawer', hero, starters }, ref) {
   const path = usePathname() || '/', router = useRouter();
   const section = sectionOf(path);
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const store = useMemo(() => storeKey ? keptConvo(storeKey) : makeConvoStore(null), [storeKey]);
+  const turns = useSyncExternalStore(store.subscribe, () => store.get().turns, () => store.get().turns);
+  const setTurns = useCallback((f: (ts: Turn[]) => Turn[]) => store.set(c => ({ ...c, turns: f(c.turns) })), [store]);
   const [draft, setDraft] = useState('');
   const [anchor, setAnchor] = useState<Anchor>(() => fallbackAnchor());
-  const ctrl = useRef<AbortController | null>(null), composer = useRef<ChatComposerHandle>(null);
-  const history = useRef<string[]>([]);
+  const composer = useRef<ChatComposerHandle>(null);
+  const ctrl = useMemo(() => ({ get current() { return store.get().ctrl; }, set current(v: AbortController | null) { store.set(c => ({ ...c, ctrl: v })); } }), [store]);
+  const history = useMemo(() => ({ get current() { return store.get().history; }, set current(v: string[]) { store.set(c => ({ ...c, history: v })); } }), [store]);
   const busy = turns.some(t => t.role === 'assistant' && (t.status === 'working' || t.status === 'streaming'));
   const scroll = useStickToBottom<HTMLDivElement>(turns.length);
 
-  const patch = useCallback((id: string, p: Partial<AssistantTurn>) => setTurns(ts => ts.map(t => t.id === id && t.role === 'assistant' ? { ...t, ...p } : t)), []);
+  const patch = useCallback((id: string, p: Partial<AssistantTurn>) => setTurns(ts => ts.map(t => t.id === id && t.role === 'assistant' ? { ...t, ...p } : t)), [setTurns]);
 
   const run = useCallback(async (q: string, replaceId?: string) => {
     ctrl.current?.abort();
@@ -220,11 +269,12 @@ export const AskConversation = forwardRef<AskConversationHandle, { onNavigate?: 
       if (isAbort(e)) setTurns(ts => ts.map(t => t.id === id && t.role === 'assistant' ? { ...t, status: 'stopped', text: t.status === 'streaming' && t.text ? `${t.text}\n\n(Stopped)` : 'Stopped.' } : t));
       else patch(id, { status: 'error', text: 'Couldn’t reach Caravan just now. Check your connection and try again.' });
     } finally { if (ctrl.current === c) ctrl.current = null; }
-  }, [section, path, router, patch]);
+  }, [section, path, router, patch, setTurns, ctrl, history]);
 
   const send = useCallback((q: string) => { const t = q.trim(); if (!t) return; setDraft(''); void run(t); }, [run]);
   useImperativeHandle(ref, () => ({ send, focus: () => composer.current?.focus() }), [send]);
-  useEffect(() => () => ctrl.current?.abort(), []);
+  // The drawer's conversation ends with it; a kept one (Community) carries on while you look at another page.
+  useEffect(() => () => { if (!storeKey) ctrl.current?.abort(); }, [storeKey, ctrl]);
   useEffect(() => { scroll.keepPinned(); }, [turns]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const open = (cd: ResultCard) => {
@@ -235,8 +285,33 @@ export const AskConversation = forwardRef<AskConversationHandle, { onNavigate?: 
     router.push(cd.href); onNavigate?.();
   };
 
+  const page = variant === 'page';
+  const input = (
+    <ChatComposer ref={composer} value={draft} onChange={setDraft} onSend={() => send(draft)} onStop={() => ctrl.current?.abort()} busy={busy}
+      label="Ask Caravan" placeholder={section === 'other' ? 'Ask Caravan anything…' : `Filter ${SECTION_LABEL[section]}, like “${STARTERS[section][0]?.toLowerCase()}”`} />
+  );
+  // Community splash (Dec 16, 2026): nothing asked yet, so the hero, the input and the starters sit centred on the page.
+  if (page && turns.length === 0) return (
+    <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 px-1 pb-[8vh]">
+      {hero}
+      <motion.div layoutId="community-composer" transition={apple} className="w-full max-w-2xl">{input}</motion.div>
+      {starters && starters.length > 0 && (
+        <ul className="grid w-full max-w-2xl grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-center" aria-label="Try asking">
+          {starters.map(st => (
+            <li key={st.label}>
+              <button type="button" onClick={() => send(st.q)}
+                className="glass-pill flex min-h-11 w-full items-center gap-2 rounded-full px-4 text-left text-[14px] font-medium text-ink transition-[background-color,border-color] duration-150 hover:[background-color:var(--gp-fill-hover)] hover:[border-color:var(--gp-edge-hover)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-auto">
+                <span aria-hidden className="shrink-0 text-ink-soft">{st.icon}</span><span className="min-w-0">{st.label}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className={`flex min-h-0 flex-1 flex-col ${page ? 'mx-auto w-full max-w-3xl' : ''}`}>
       <div className="relative min-h-0 flex-1">
         <div ref={scroll.ref} className="h-full overflow-y-auto overscroll-contain px-1 pb-3" aria-live="polite" aria-relevant="additions">
           {turns.length === 0 ? (
@@ -288,8 +363,7 @@ export const AskConversation = forwardRef<AskConversationHandle, { onNavigate?: 
       </div>
       <div className="grid shrink-0 gap-1 pt-1">
         {(section === 'events' || section === 'other') && <AnchorControl anchor={anchor} onChange={setAnchor} />}
-        <ChatComposer ref={composer} value={draft} onChange={setDraft} onSend={() => send(draft)} onStop={() => ctrl.current?.abort()} busy={busy}
-          label="Ask Caravan" placeholder={section === 'other' ? 'Ask Caravan anything…' : `Filter ${SECTION_LABEL[section]}, like “${STARTERS[section][0]?.toLowerCase()}”`} />
+        {page ? <motion.div layoutId="community-composer" transition={apple}>{input}</motion.div> : input}
       </div>
     </div>
   );

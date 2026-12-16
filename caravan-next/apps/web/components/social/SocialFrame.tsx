@@ -6,12 +6,13 @@ import { useShell } from '@/components/shell/Shell';
 import { ASK_DRAWER_ROOM } from '@/components/shell/AskPanel';
 import { PrimaryNav, useRailCollapsed } from '@/components/nav/PrimaryNav';
 import { SubHeaderTabs } from '@/components/nav/SubHeaderTabs';
-import { DISCOVER_TABS, OPTIONS_TABS, discoverSubTabOf, optionsSubTabOf, pageTitleOf, primaryTabOf } from '@/components/nav/navModel';
+import { DISCOVER_TABS, discoverSubTabOf, pageTitleOf, primaryTabOf } from '@/components/nav/navModel';
 
 /**
- * Page frame (Dec 16, 2026): the one primary navigation (rail on desktop, 4-item dock on phones), a title header, the
- * sub-tabs for Discover (Events · Jobs) and Community (People · Questions · Chat; id 'options'). Content keeps 9rem + safe area of
- * bottom padding on phones so the dock and the Ask Caravan button never cover it, and more while the Ask Caravan drawer is open.
+ * Page frame (Dec 16, 2026): the one primary navigation (rail on desktop, 5-item dock on phones), a title header and the
+ * Discover sub-tabs (Events · Jobs · People · Q&A). Content keeps 9rem + safe area of bottom padding on phones so the dock and
+ * the Ask Caravan button never cover it, and more while the Ask Caravan drawer is open. Community (the conversation at /) has
+ * no Ask button, sizes itself to the screen and only leaves room for the dock.
  */
 export function SocialFrame({ children }: { children: React.ReactNode }) {
   const path = usePathname() || '/', shell = useShell(), collapsed = useRailCollapsed();
@@ -29,9 +30,8 @@ export function SocialFrame({ children }: { children: React.ReactNode }) {
           <p className="inline-flex min-h-11 items-center text-lg font-semibold tracking-display text-ink lg:invisible">{`Caravan · ${pageTitleOf(path)}`}</p>
           <HeaderActions />
         </header>
-        <main id="content" tabIndex={-1} className={`flex-1 px-4 focus:outline-none ${shell.isAskCaravanOpen ? ASK_DRAWER_ROOM : 'pb-[calc(9rem+env(safe-area-inset-bottom))] lg:pb-24'}`}>
+        <main id="content" tabIndex={-1} className={`flex-1 px-4 focus:outline-none ${primary === 'community' ? 'pb-[calc(5.75rem+env(safe-area-inset-bottom)+var(--kb,0px))] lg:pb-4' : shell.isAskCaravanOpen ? ASK_DRAWER_ROOM : 'pb-[calc(9rem+env(safe-area-inset-bottom))] lg:pb-24'}`}>
           {primary === 'discover' && <SubHeaderTabs label="Discover" group="discover" tabs={DISCOVER_TABS} current={discoverSubTabOf(path)} />}
-          {primary === 'options' && <SubHeaderTabs label="Community" group="options" tabs={OPTIONS_TABS} current={optionsSubTabOf(path)} />}
           {children}
         </main>
       </div>
