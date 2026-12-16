@@ -1,4 +1,5 @@
 -- Messages: replies, photo attachments and group chats (Dec 16, 2026). caravan-next /next/messages.
+-- APPLIED Dec 16, 2026 (founder approved) as migrations messages_groups_replies_photos + messages_groups_internal_helpers.
 -- ADDITIVE ONLY: public.messages, send_message, conversation, my_conversations and mark_read are NOT changed,
 -- so the older Caravan app keeps working exactly as before.
 --  * 1:1 replies + photos ride in messages.metadata ({reply_to, attachment}); message_type 'photo' for photo messages.
@@ -252,7 +253,9 @@ grant execute on function public.dm_group_member(text),
   public.send_message_v2(uuid, text, uuid, jsonb), public.conversation_v2(uuid), public.create_group(text, uuid[]), public.my_groups(),
   public.group_members(uuid), public.group_messages(uuid), public.send_group_message(uuid, text, uuid, jsonb), public.mark_group_read(uuid),
   public.add_group_members(uuid, uuid[]), public.rename_group(uuid, text), public.leave_group(uuid) to authenticated;
--- dm_photo_check and dm_sent_today stay internal (called only from the functions above).
+-- dm_photo_check and dm_sent_today stay internal (called only from the functions above). Supabase grants new functions to
+-- authenticated by default, so revoke that too (applied as messages_groups_internal_helpers).
+revoke execute on function public.dm_photo_check(jsonb, text), public.dm_sent_today(uuid) from authenticated, anon, public;
 
 -- ---------------------------------------------------------------- storage: group photos (members only)
 drop policy if exists "dm-photos: group members upload" on storage.objects;
