@@ -3,12 +3,22 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 let query = new URLSearchParams();
-vi.mock('next/navigation', () => ({ useSearchParams: () => query, usePathname: () => '/profile/' }));
+vi.mock('next/navigation', () => ({ useSearchParams: () => query, usePathname: () => '/chat/' }));
+vi.mock('next/link', () => ({ default: ({ children, href, ...p }: { children: React.ReactNode; href: string }) => <a href={href} {...p}>{children}</a> }));
 
 let store: Record<string, string> = {};
 const saved = () => JSON.parse(store.caravan_profile_v1 ?? 'null');
 
-async function mount() {
+const newPost = vi.fn();
+/** Yours, as the Community hub hosts it (the hub passes its own rendered post lists). */
+async function mount(ctx: Partial<{ posts: React.ReactNode; postCount: number; saved: React.ReactNode; savedCount: number }> = {}) {
+  cleanup(); vi.resetModules();
+  const { YoursHub } = await import('@/components/profile/YoursHub');
+  const { ToastProvider } = await import('@/components/shell/Toast');
+  render(<ToastProvider><YoursHub posts={null} postCount={0} saved={null} savedCount={0} newPost={newPost} {...ctx} /></ToastProvider>);
+  await act(async () => {});
+}
+async function mountPublic() {
   cleanup(); vi.resetModules();
   const { ProfileScreen } = await import('@/components/profile/ProfileScreen');
   const { ToastProvider } = await import('@/components/shell/Toast');
@@ -28,7 +38,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe('Student profile', () => {
+describe('Yours: the student profile hub', () => {
   it('owner view: hero, verified check, stats, roots + languages, labelled Sample', async () => {
     await mount();
     expect(screen.getByRole('heading', { level: 1, name: /Rohan Mehta/ })).toBeTruthy();
@@ -37,6 +47,7 @@ describe('Student profile', () => {
     expect(screen.getByText('Connections')).toBeTruthy();
     expect(within(screen.getByRole('list', { name: 'Roots and languages' })).getByText(/Mumbai, India/)).toBeTruthy();
     expect(screen.getByText('Sample')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Yours' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Edit Profile' })).toBeTruthy();
   });
 
@@ -85,14 +96,44 @@ describe('Student profile', () => {
     expect(screen.queryByRole('button', { name: 'Edit Profile' })).toBeNull();
   });
 
-  it('?u= picks the visited student; DMs off and unverified are respected', async () => {
+  it('/profile?u= shows another student, view only; DMs off and unverified are respected', async () => {
     query = new URLSearchParams('u=mingyu.lee');
-    store.caravan_profile_mode_v1 = '"visitor"';
-    await mount();
+    await mountPublic();
+    expect(screen.queryByRole('radio', { name: 'owner' })).toBeNull();
     expect(screen.getByRole('heading', { level: 1, name: /Min-gyu Lee/ })).toBeTruthy();
     expect(screen.queryByRole('img', { name: '.edu verified' })).toBeNull();
     expect((screen.getByRole('button', { name: /DMs off/ }) as HTMLButtonElement).disabled).toBe(true);
     expect(within(screen.getByRole('list', { name: 'Roots and languages' })).queryByText(/Seoul/)).toBeNull();
+  });
+
+  it('/profile without another student\'s handle renders nothing (it sends you to Yours)', async () => {
+    const replace = vi.fn();
+    vi.stubGlobal('location', { ...window.location, href: 'http://x/next/profile/', replace });
+    await mountPublic();
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+    expect(replace).toHaveBeenCalledWith('http://x/next/chat/#yours');
+    vi.unstubAllGlobals();
+  });
+
+  it('one Posts | Events | Saved switcher holds your posts, events and saved items', async () => {
+    store['cv-saved-v1'] = JSON.stringify([{ kind: 'event', id: 'e9', title: 'Holi on the Quad', meta: 'Mar 14', href: '/events/' }, { kind: 'place', id: 'p1', title: 'Saravanaa Bhavan', href: '/discover/' }]);
+    store.caravan_v3_state = JSON.stringify({ savedJobs: ['https://x/job'], rsvps: ['a', 'b'] });
+    await mount({ posts: <p>MY POST CARDS</p>, postCount: 1, saved: <p>SAVED POST CARDS</p>, savedCount: 1 });
+    expect(screen.getAllByRole('tab').map(t => t.textContent)).toEqual(['Posts', 'Events', 'Saved']);
+    expect(screen.getByText('MY POST CARDS')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Events' }));
+    expect(screen.getByText('Holi on the Quad')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Saved' }));
+    expect(screen.getByText('SAVED POST CARDS')).toBeTruthy();
+    expect(screen.getByText('Saravanaa Bhavan')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Saved jobs/ }).getAttribute('href')).toBe('/jobs/?saved=1');
+    expect(screen.queryByText('Holi on the Quad')).toBeNull();
+  });
+
+  it('no posts yet: Create opens the hub composer', async () => {
+    await mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Create' }));
+    expect(newPost).toHaveBeenCalled();
   });
 
   it('light/dark toggle persists and sets data-theme', async () => {

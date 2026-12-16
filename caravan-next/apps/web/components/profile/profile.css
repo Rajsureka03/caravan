@@ -1,6 +1,6 @@
 /* Student Profile (Dec 16, 2026). Liquid Glass tokens for the profile screen in both appearances.
-   Dark is the app's charcoal glass (same fills and blur as globals.css). Light is frosted white on a pale grid; while the
-   profile is open in Light, the shared materials (--gp-*, --gc-*, --gd-*) and the shell's text colours follow it, so the
+   Dark is the app's charcoal glass (same fills and blur as globals.css). Light is frosted white on a pale grid; while a
+   profile (Yours, or /profile?u=) is open in Light, the shared materials (--gp-*, --gc-*, --gd-*) and the shell's text colours follow it, so the
    header, the rail and the bottom dock don't stay dark over a light page. Nothing outside /profile changes. */
 .cv-profile, .pf-sheet-root {
   --pf-ink: #F4F4F5; --pf-ink2: #A1A1AA; --pf-ink3: #9F9FA8;
@@ -47,17 +47,17 @@ html:has(.cv-profile[data-theme='light']) .sg-mesh {
     linear-gradient(rgb(0 0 0 / 0.05) 1px, transparent 1px), linear-gradient(90deg, rgb(0 0 0 / 0.05) 1px, transparent 1px),
     linear-gradient(rgb(0 0 0 / 0.03) 1px, transparent 1px), linear-gradient(90deg, rgb(0 0 0 / 0.03) 1px, transparent 1px);
 }
-html:has(.cv-profile[data-theme='light']) .cv-social :is(.text-ink) { color: #0A0A0B; }
-html:has(.cv-profile[data-theme='light']) .cv-social :is(.text-ink-soft) { color: #52525B; }
-html:has(.cv-profile[data-theme='light']) .cv-social :is(.text-ink-faint) { color: #5F5F66; }
-html:has(.cv-profile[data-theme='light']) .cv-social :is(.glass-pill) { color: #27272A; }
-html:has(.cv-profile[data-theme='light']) .cv-social :is(a, button).glass-pill:hover { color: #0A0A0B; }
-html:has(.cv-profile[data-theme='light']) .cv-social .btn-icon:hover { background-color: rgb(0 0 0 / 0.06); color: #0A0A0B; }
-html:has(.cv-profile[data-theme='light']) .cv-social :is(.btn-secondary, .glass-float) { color: #0A0A0B; }
-html:has(.cv-profile[data-theme='light']) .cv-social :is(.btn-secondary, .glass-float) .text-brand { color: #0A0A0B; }
-html:has(.cv-profile[data-theme='light']) .cv-social :is(.glass, .glass-card, .glass-float, .glass-drawer) :is(.glass, .glass-card) { background-color: rgb(255 255 255 / 0.7); }
-html:has(.cv-profile[data-theme='light']) .cv-social .border-white\/25 { border-color: rgb(0 0 0 / 0.3); }
-html:has(.cv-profile[data-theme='light']) .cv-social :is(.focus-visible\:outline-brand:focus-visible) { outline-color: #0A0A0B; }
+html:has(.cv-profile[data-theme='light']) body :is(.text-ink) { color: #0A0A0B; }
+html:has(.cv-profile[data-theme='light']) body :is(.text-ink-soft) { color: #52525B; }
+html:has(.cv-profile[data-theme='light']) body :is(.text-ink-faint) { color: #5F5F66; }
+html:has(.cv-profile[data-theme='light']) body :is(.glass-pill) { color: #27272A; }
+html:has(.cv-profile[data-theme='light']) body :is(a, button).glass-pill:hover { color: #0A0A0B; }
+html:has(.cv-profile[data-theme='light']) body .btn-icon:hover { background-color: rgb(0 0 0 / 0.06); color: #0A0A0B; }
+html:has(.cv-profile[data-theme='light']) body :is(.btn-secondary, .glass-float) { color: #0A0A0B; }
+html:has(.cv-profile[data-theme='light']) body :is(.btn-secondary, .glass-float) .text-brand { color: #0A0A0B; }
+html:has(.cv-profile[data-theme='light']) body :is(.glass, .glass-card, .glass-float, .glass-drawer) :is(.glass, .glass-card) { background-color: rgb(255 255 255 / 0.7); }
+html:has(.cv-profile[data-theme='light']) body .border-white\/25 { border-color: rgb(0 0 0 / 0.3); }
+html:has(.cv-profile[data-theme='light']) body :is(.focus-visible\:outline-brand:focus-visible) { outline-color: #0A0A0B; }
 
 /* Materials used by the profile components. */
 .pf-glass {
@@ -84,3 +84,17 @@ html:has(.cv-profile[data-theme='light']) .cv-social :is(.focus-visible\:outline
   .pf-glass, .pf-group, .pf-sheet { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .cv-profile .pf-glass, .cv-profile .pf-group, .pf-sheet-root .pf-sheet { background-color: var(--pf-raise); }
 }
+
+/* Yours lives inside the Community hub: in Light, the hub's rail, side cards and phone bar follow (dark-only elsewhere). */
+html:has(.cv-profile[data-theme='light']) .cv-hub-glass {
+  background-color: rgb(255 255 255 / 0.72); border-color: rgb(0 0 0 / 0.08); color: #0A0A0B;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 10px 30px -18px rgb(0 0 0 / 0.25);
+}
+html:has(.cv-profile[data-theme='light']) .cv-hub-glass :is(.text-white, .text-zinc-100) { color: #0A0A0B; }
+html:has(.cv-profile[data-theme='light']) .cv-hub-glass :is(.text-zinc-300) { color: #3F3F46; }
+html:has(.cv-profile[data-theme='light']) .cv-hub-glass :is(.text-zinc-400) { color: #5F5F66; }
+html:has(.cv-profile[data-theme='light']) .cv-hub-glass .bg-white { background-color: #0A0A0B; color: #fff; }
+html:has(.cv-profile[data-theme='light']) .cv-hub-glass .bg-white :is(svg) { color: #fff; }
+html:has(.cv-profile[data-theme='light']) .cv-hub-glass :is(.hover\:bg-white\/\[0\.05\]:hover) { background-color: rgb(0 0 0 / 0.05); }
+html:has(.cv-profile[data-theme='light']) .cv-hub-glass :is(.bg-white\/\[0\.09\], .bg-white\/\[0\.1\]) { background-color: rgb(0 0 0 / 0.07); }
+html:has(.cv-profile[data-theme='light']) .cv-hub-glass .hover\:text-white:hover { color: #0A0A0B; }

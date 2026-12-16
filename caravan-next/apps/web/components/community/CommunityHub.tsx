@@ -14,7 +14,7 @@
  * State lives in localStorage (`caravan_community_v1`) behind async `communityRepo` methods, ready to move to an API.
  * Seed posts and replies are invented examples and carry a "Sample" tag (Caravan rule: sample data is always labelled).
  */
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
   ArrowBigDown, ArrowBigUp, Bookmark, Check, ChevronLeft, ChevronRight, Clock, Compass, CornerDownRight, Flame, Hash, Home, Layers,
   Link2, MapPin, MessageSquare, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Pencil, Plus, Repeat2, Search, Sparkles, Trash2,
@@ -28,7 +28,9 @@ type Kind = 'post' | 'cards' | 'prompt';
 type Stage = 'Incoming' | 'First-year' | 'Undergrad' | 'Grad' | 'Alumni';
 type Reaction = '🔥' | '🫶' | '😂';
 type Tone = 'ink' | 'sand' | 'sky' | 'moss' | 'rose';
-type View = 'feed' | 'discover' | 'saved' | 'mine';
+export type View = 'feed' | 'discover' | 'saved' | 'mine';
+/** What the hub hands a host's Yours view: your posts and your saved posts, already rendered as cards. */
+export interface YoursCtx { posts: ReactNode; postCount: number; saved: ReactNode; savedCount: number; newPost: () => void }
 type Sort = 'hot' | 'new' | 'top';
 
 interface Author { name: string; handle: string; flag: string; school: string; stage: Stage; tz: string }
@@ -627,9 +629,14 @@ function Discover({ list, act }: { list: Post[]; act: CardActions }) {
 
 /** showFilterPills: the sort + channel pill row under the search bar (Dec 16, 2026: hidden by default; sorting and channel
  *  filtering still work, and channels stay in the desktop rail). */
-export function CommunityHub({ onAsk, findSources, showFilterPills = false }: { onAsk?: () => void; findSources?: FindSources; showFilterPills?: boolean }) {
+export function CommunityHub({ onAsk, findSources, showFilterPills = false, yours, initialView = 'feed', onView }: {
+  onAsk?: () => void; findSources?: FindSources; showFilterPills?: boolean;
+  /** Optional host view for Yours (Dec 16, 2026: the student profile hub). When given, Saved folds into it, so the hub's
+   *  own Saved tab is dropped and Yours is the one personal tab. Without it the hub works on its own as before. */
+  yours?: (ctx: YoursCtx) => ReactNode; initialView?: View; onView?: (v: View) => void;
+}) {
   const s = useCommunity();
-  const [view, setView] = useState<View>('feed'), [channel, setChannel] = useState<ChannelId | 'all'>('all'), [sort, setSort] = useState<Sort>('hot'), [q, setQ] = useState('');
+  const [view, setView] = useState<View>(initialView), [channel, setChannel] = useState<ChannelId | 'all'>('all'), [sort, setSort] = useState<Sort>('hot'), [q, setQ] = useState('');
   const [open, setOpen] = useState<Post | null>(null), [compose, setCompose] = useState<{ start: Draft; editing: Post | null } | null>(null), [msg, setMsg] = useState('');
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -654,7 +661,15 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false }: { 
   const trending = useMemo(() => [...s.posts].sort((a, b) => hot(s, b, 0) - hot(s, a, 0)).slice(0, 3), [s]);
   const upcoming = useMemo(() => s.posts.filter(p => p.when && +new Date(p.when) > Date.now()).sort((a, b) => +new Date(a.when!) - +new Date(b.when!)).slice(0, 3), [s.posts]);
 
-  const go = (v: View) => { setView(v); if (v !== 'feed' && v !== 'discover') setChannel('all'); };
+  const go = (v: View) => { setView(v); onView?.(v); if (v !== 'feed' && v !== 'discover') setChannel('all'); };
+  const mineList = useMemo(() => s.posts.filter(p => p.mine).sort((a, b) => +new Date(b.at) - +new Date(a.at)), [s.posts]);
+  const savedList = useMemo(() => s.posts.filter(p => s.saved.includes(p.id)), [s.posts, s.saved]);
+  const cards = (ps: Post[], label: string) => ps.length ? <ul aria-label={label} className="grid grid-cols-[minmax(0,1fr)] gap-3">{ps.map(p => <li key={p.id}><PostCard p={p} act={act} /></li>)}</ul> : null;
+  const hosted = !!yours && view === 'mine';
+  const bar = (yours
+    ? [['feed', 'Feed', Home], ['discover', 'Discover', Compass], ['create', 'Create', Plus], ['mine', 'Yours', User]]
+    : [['feed', 'Feed', Home], ['discover', 'Discover', Compass], ['create', 'Create', Plus], ['saved', 'Saved', Bookmark], ['mine', 'Yours', User]]) as [View | 'create', string, typeof Home][];
+  const barAt = bar.findIndex(([k]) => k === view);
   const rail = s.railOpen;
   const navBtn = (v: View, label: string, Icon: typeof Home, n?: number) => (
     <button key={v} type="button" onClick={() => go(v)} aria-current={view === v ? 'page' : undefined} title={rail ? undefined : label}
@@ -668,10 +683,10 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false }: { 
   return (
     <div className="relative text-zinc-100" style={{ fontFamily: 'var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif' }}>
       <div className={`grid gap-5 ${rail ? 'lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_260px]' : 'lg:grid-cols-[60px_minmax(0,1fr)] xl:grid-cols-[60px_minmax(0,1fr)_260px]'}`}>
-        <nav aria-label="Community" className={`sticky top-3 hidden h-fit max-h-[calc(100dvh-1.5rem)] content-start gap-1 overflow-y-auto rounded-[22px] p-2 lg:grid ${GLASS}`}>
+        <nav aria-label="Community" className={`cv-hub-glass sticky top-3 hidden h-fit max-h-[calc(100dvh-1.5rem)] content-start gap-1 overflow-y-auto rounded-[22px] p-2 lg:grid ${GLASS}`}>
           <button type="button" onClick={() => communityRepo.setRail(!rail)} aria-label={rail ? 'Collapse navigation' : 'Expand navigation'} aria-expanded={rail} className={`mb-1 flex h-10 items-center gap-2 rounded-xl px-3 text-zinc-400 hover:text-white ${FOCUS}`}>
             {rail ? <PanelLeftClose size={18} aria-hidden /> : <PanelLeftOpen size={18} aria-hidden />}{rail && <span className="text-[12px] font-semibold">Collapse</span>}</button>
-          {navBtn('feed', 'Feed', Home)}{navBtn('discover', 'Discover', Compass)}{navBtn('saved', 'Saved', Bookmark, s.saved.length)}{navBtn('mine', 'Your posts', User, s.posts.filter(p => p.mine).length)}
+          {navBtn('feed', 'Feed', Home)}{navBtn('discover', 'Discover', Compass)}{yours ? navBtn('mine', 'Yours', User) : <>{navBtn('saved', 'Saved', Bookmark, s.saved.length)}{navBtn('mine', 'Your posts', User, s.posts.filter(p => p.mine).length)}</>}
           <button type="button" onClick={newPost} className={`my-2 flex h-11 items-center justify-center gap-2 rounded-xl bg-white text-[14px] font-bold text-zinc-950 hover:bg-zinc-200 ${FOCUS}`}><Plus size={18} aria-hidden />{rail && 'Create'}{!rail && <span className="sr-only">Create</span>}</button>
           {rail && <p className="px-3 pb-1 pt-2 text-[12px] font-semibold text-zinc-400">Channels</p>}
           {CHANNELS.map(c => (
@@ -682,6 +697,7 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false }: { 
           ))}
         </nav>
 
+        {hosted ? <div className="min-w-0">{yours!({ posts: cards(mineList, 'Your posts'), postCount: mineList.length, saved: cards(savedList, 'Saved posts'), savedCount: savedList.length, newPost })}</div> : (
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="mr-auto text-[26px] font-extrabold tracking-[-0.03em] text-white">{title}</h1>
@@ -716,14 +732,14 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false }: { 
                     : view === 'mine' && !q && channel === 'all' ? <button type="button" onClick={newPost} className={`h-10 rounded-full bg-white px-4 text-[14px] font-bold text-zinc-950 ${FOCUS}`}>Create a post</button>
                     : <button type="button" onClick={() => { setQ(''); setChannel('all'); }} className={`h-10 rounded-full border border-white/15 px-4 text-[14px] font-semibold ${FOCUS}`}>Clear filters</button>}
                 </div>)}
-        </div>
+        </div>)}
 
         <aside aria-label="Around the community" className="sticky top-3 hidden h-fit gap-3 xl:grid">
-          <section className={`grid gap-2.5 rounded-[22px] p-4 ${GLASS}`}>
+          <section className={`cv-hub-glass grid gap-2.5 rounded-[22px] p-4 ${GLASS}`}>
             <h2 className="flex items-center gap-1.5 text-[14px] font-bold"><Flame size={15} aria-hidden />Trending</h2>
             {trending.map(p => <button key={p.id} type="button" onClick={() => setOpen(p)} className={`grid gap-0.5 rounded-lg text-left ${FOCUS}`}><span className="text-[13px] font-semibold leading-snug text-white hover:underline">{p.title}</span><span className="text-[12px] text-zinc-400">#{chName(p.channel)}</span></button>)}
           </section>
-          <section className={`grid gap-2.5 rounded-[22px] p-4 ${GLASS}`}>
+          <section className={`cv-hub-glass grid gap-2.5 rounded-[22px] p-4 ${GLASS}`}>
             <h2 className="flex items-center gap-1.5 text-[14px] font-bold"><Clock size={15} aria-hidden />Meetups, your time</h2>
             {upcoming.length ? upcoming.map(p => <button key={p.id} type="button" onClick={() => setOpen(p)} className={`grid gap-0.5 rounded-lg text-left ${FOCUS}`}><span className="text-[13px] font-semibold text-white hover:underline">{p.title}</span><span className="text-[12px] text-zinc-400 tabular-nums">{fmtIn(p.when!, viewerTz())}</span></button>)
               : <p className="text-[13px] text-zinc-400">No meetups coming up.</p>}
@@ -732,10 +748,13 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false }: { 
       </div>
 
       {/* Phones: thumb-reach bar. */}
-      <nav aria-label="Community" className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-5 items-center rounded-[24px] border border-white/10 bg-zinc-950/90 p-1.5 shadow-2xl backdrop-blur-xl lg:hidden">
-        {([['feed', 'Feed', Home], ['discover', 'Discover', Compass], ['create', 'Create', Plus], ['saved', 'Saved', Bookmark], ['mine', 'Yours', User]] as const).map(([k, l, I]) => k === 'create'
-          ? <button key={k} type="button" onClick={newPost} aria-label="Create" className={`mx-auto grid h-12 w-12 place-items-center rounded-full bg-white text-zinc-950 ${FOCUS}`}><Plus size={22} aria-hidden /></button>
-          : <button key={k} type="button" onClick={() => go(k)} aria-current={view === k ? 'page' : undefined} className={`grid h-14 place-items-center content-center gap-0.5 rounded-[18px] text-[11px] font-semibold ${view === k ? 'bg-white/[0.1] text-white' : 'text-zinc-400'} ${FOCUS}`}><I size={20} aria-hidden />{l}</button>)}
+      <nav aria-label="Community" className={`cv-hub-glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 grid items-center rounded-[24px] border border-white/10 bg-zinc-950/90 p-1.5 shadow-2xl backdrop-blur-xl lg:hidden ${bar.length === 4 ? 'grid-cols-4' : 'grid-cols-5'}`}>
+        {/* One active pill that slides between tabs (transform only; no overshoot). */}
+        {barAt >= 0 && <span aria-hidden className="pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 rounded-[18px] bg-white/[0.1] transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
+          style={{ width: `calc((100% - 0.75rem) / ${bar.length})`, transform: `translateX(${barAt * 100}%)` }} />}
+        {bar.map(([k, l, I]) => k === 'create'
+          ? <button key={k} type="button" onClick={newPost} aria-label="Create" className={`relative mx-auto grid h-12 w-12 place-items-center rounded-full bg-white text-zinc-950 transition-transform active:scale-[0.97] ${FOCUS}`}><Plus size={22} aria-hidden /></button>
+          : <button key={k} type="button" onClick={() => go(k)} aria-current={view === k ? 'page' : undefined} className={`relative grid h-14 place-items-center content-center gap-0.5 rounded-[18px] text-[11px] font-semibold transition-[color,transform] active:scale-[0.97] ${view === k ? 'text-white' : 'text-zinc-400'} ${FOCUS}`}><I size={20} aria-hidden />{l}</button>)}
       </nav>
 
       {open && <Thread p={open} onClose={closeThread} act={act} />}

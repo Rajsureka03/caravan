@@ -146,6 +146,23 @@ describe('/chat opens on Community, Ask Caravan one tap away', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Community' }));
     expect(screen.getByRole('heading', { name: 'Community' })).toBeTruthy();
   });
+  it('#yours opens Yours (profile hub); the phone bar is Feed, Discover, Create, Yours with no separate Saved', async () => {
+    history.replaceState(null, '', '/chat/#yours');
+    cleanup(); vi.resetModules();
+    const { ChatHome } = await import('@/components/community/ChatHome');
+    const { ToastProvider } = await import('@/components/shell/Toast');
+    render(<ToastProvider><ChatHome /></ToastProvider>); await act(async () => {});
+    expect(screen.getByRole('heading', { level: 1, name: 'Yours' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Edit Profile' })).toBeTruthy();
+    const bars = screen.getAllByRole('navigation', { name: 'Community' });
+    const phone = bars[bars.length - 1]!;
+    expect(within(phone).getAllByRole('button').map(b => b.textContent || b.getAttribute('aria-label'))).toEqual(['Feed', 'Discover', 'Create', 'Yours']);
+    fireEvent.click(within(phone).getByRole('button', { name: 'Feed' }));
+    expect(location.hash).toBe('');
+    expect(screen.getByRole('heading', { name: 'Community' })).toBeTruthy();
+    fireEvent.click(within(phone).getByRole('button', { name: 'Yours' }));
+    expect(location.hash).toBe('#yours');
+  });
   it('old deep links (/chat#market, /chat?q=) still open Ask Caravan', async () => {
     history.replaceState(null, '', '/chat/#market');
     await mountChat();

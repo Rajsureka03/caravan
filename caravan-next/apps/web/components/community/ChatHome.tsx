@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Workspace } from '@/components/workspace/Workspace';
-import { CommunityHub } from './CommunityHub';
+import { CommunityHub, type View } from './CommunityHub';
+import { YoursHub } from '@/components/profile/YoursHub';
 import { universalSearch } from '@/lib/search';
 
 /** Caravan search, used only when the writer taps "Find official sources": checked official pages, never invented links. */
@@ -18,10 +19,16 @@ async function findSources(text: string) {
  * and every old deep link (/chat#market, /chat?q=…, the guides' links, the Ask panel) still lands in it.
  */
 export function ChatHome() {
-  const [mode, setMode] = useState<'community' | 'ask' | null>(null);
-  useEffect(() => { setMode(location.hash || location.search ? 'ask' : 'community'); }, []);
+  const [mode, setMode] = useState<'community' | 'yours' | 'ask' | null>(null);
+  // #yours opens the personal hub (your profile, posts, events, saved); any other hash or query is an Ask Caravan link.
+  useEffect(() => { setMode(location.hash === '#yours' ? 'yours' : location.hash || location.search ? 'ask' : 'community'); }, []);
   if (!mode) return null;
-  if (mode === 'community') return <CommunityHub findSources={findSources} onAsk={() => { history.replaceState(null, '', `${location.pathname}#ask`); setMode('ask'); window.scrollTo({ top: 0 }); }} />;
+  if (mode !== 'ask') return (
+    <CommunityHub findSources={findSources} initialView={mode === 'yours' ? 'mine' : 'feed'}
+      yours={ctx => <YoursHub {...ctx} />}
+      onView={(v: View) => history.replaceState(null, '', `${location.pathname}${v === 'mine' ? '#yours' : ''}`)}
+      onAsk={() => { history.replaceState(null, '', `${location.pathname}#ask`); setMode('ask'); window.scrollTo({ top: 0 }); }} />
+  );
   return (
     <div className="grid gap-2">
       <button type="button" onClick={() => { history.replaceState(null, '', location.pathname); setMode('community'); window.scrollTo({ top: 0 }); }}

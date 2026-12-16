@@ -3,20 +3,19 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { BriefcaseBusiness, CalendarDays, MessageCircleQuestion, CircleUserRound, PanelLeftClose, PanelLeftOpen, Sparkles, UsersRound, type LucideIcon } from 'lucide-react';
+import { BriefcaseBusiness, CalendarDays, MessageCircleQuestion, PanelLeftClose, PanelLeftOpen, Sparkles, UsersRound, type LucideIcon } from 'lucide-react';
 import { apple } from '@/components/motion/primitives';
 import { createLocalStore } from '@/lib/localStore';
 import { PersonaPill } from './PersonaPill';
 import { InviteButton } from './people/InviteSheet';
 
-/** The six tabs of the Caravan v3 shell (Dec 16, 2026). Chat is a plain link to the existing, unchanged /chat page. */
+/** The five tabs of the Caravan v3 shell (Dec 16, 2026). Chat is a plain link to the existing, unchanged /chat page. */
 export const SOCIAL_TABS: { href: string; label: string; icon: LucideIcon; match: string[] }[] = [
   { href: '/events/', label: 'Events', icon: CalendarDays, match: ['/events'] },
   { href: '/jobs/', label: 'Jobs', icon: BriefcaseBusiness, match: ['/jobs'] },
   { href: '/people/', label: 'People', icon: UsersRound, match: ['/people', '/connect'] },
   { href: '/questions/', label: 'Questions', icon: MessageCircleQuestion, match: ['/questions'] },
   { href: '/chat/', label: 'Chat', icon: Sparkles, match: ['/chat'] },
-  { href: '/profile/', label: 'Profile', icon: CircleUserRound, match: ['/profile'] },
 ];
 
 const railStore = createLocalStore<boolean>('caravan_v3_rail_collapsed', false);
@@ -62,7 +61,7 @@ export function SocialNav() {
         </div>
       </nav>
       <nav aria-label="Caravan sections" className="glass-float fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-full p-1 lg:hidden">
-        <ul className="grid grid-cols-6">
+        <ul className="grid grid-cols-5">
           {SOCIAL_TABS.map(t => {
             const cur = on(t.match), Icon = t.icon;
             return (
