@@ -1,8 +1,8 @@
 'use client';
 import { Suspense } from 'react';
-import { EventsPage } from '@/components/features/EventsPage';
+import { EventsHub } from '@/components/social/events/EventsHub';
 
-/** Events (Dec 14, 2026 feature migration): its own page again, on Caravan's live data. */
+/** Events (Dec 16, 2026, Caravan v3): the landing page. Real events, one-tap going, event pass, activity. */
 export default function Page() {
-  return <Suspense fallback={null}><EventsPage /></Suspense>;
+  return <Suspense fallback={null}><EventsHub /></Suspense>;
 }

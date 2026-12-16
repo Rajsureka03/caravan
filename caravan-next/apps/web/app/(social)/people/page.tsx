@@ -1,8 +1,8 @@
 'use client';
 import { Suspense } from 'react';
-import { PeoplePage } from '@/components/features/PeoplePage';
+import { PeopleHub } from '@/components/social/people/PeopleHub';
 
-/** People (Dec 14, 2026 feature migration): its own page again, on Caravan's live data. */
+/** People (Dec 16, 2026, Caravan v3): the real member directory when signed in; sample students for the preview profile. */
 export default function Page() {
-  return <Suspense fallback={null}><PeoplePage /></Suspense>;
+  return <Suspense fallback={null}><PeopleHub /></Suspense>;
 }
