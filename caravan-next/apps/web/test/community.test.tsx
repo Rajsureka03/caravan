@@ -167,9 +167,13 @@ describe('one navigation (Dec 16, 2026): Feed is its own tab, /chat is Options â
     cleanup(); vi.resetModules();
     const { FeedHome } = await import('@/components/community/FeedHome');
     render(<FeedHome />); await act(async () => {});
-    expect(screen.getByRole('heading', { name: 'Community' })).toBeTruthy();
-    const bars = screen.queryAllByRole('navigation', { name: 'Community' });
-    for (const b of bars) expect(within(b).queryByRole('button', { name: 'Feed' })).toBeNull();
+    // Dec 16, 2026 audit: the page is titled Feed, the app rail is the only side menu, and channels + sort sit in one chip row.
+    expect(screen.getByRole('heading', { level: 1, name: 'Feed' })).toBeTruthy();
+    expect(screen.queryAllByRole('navigation', { name: 'Community' })).toHaveLength(0);
+    const channels = screen.getByRole('group', { name: 'Channel' });
+    expect(within(channels).getByRole('button', { name: 'All' }).getAttribute('aria-pressed')).toBe('true');
+    expect(within(screen.getByRole('group', { name: 'Sort' })).getByRole('button', { name: /Hot/ })).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThanOrEqual(10);
     expect(screen.queryByRole('button', { name: 'Ask Caravan' })).toBeNull();
     expect(screen.getAllByRole('button', { name: 'Create' }).length).toBeGreaterThan(0);
     expect(titles()).toEqual(order);

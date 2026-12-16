@@ -67,7 +67,7 @@ describe('routing and shell', () => {
     await mount(async () => <PrimaryNav />);
     for (const nav of screen.getAllByRole('navigation', { name: 'Caravan' })) {
       const links = within(nav).getAllByRole('link').filter(a => a.textContent !== 'Caravan' && a.textContent !== 'C').map(a => [a.textContent, a.getAttribute('href')]);
-      expect(links.slice(0, 4)).toEqual([['Feed', '/feed/'], ['Discover', '/events/'], ['Options', '/people/'], ['Account', '/profile/']]);
+      expect(links.slice(0, 4)).toEqual([['Feed', '/feed/'], ['Discover', '/events/'], ['Community', '/people/'], ['Account', '/profile/']]);
       expect(within(nav).getByRole('link', { name: 'Discover' }).getAttribute('aria-current')).toBe('page');
     }
   });
@@ -87,7 +87,7 @@ describe('routing and shell', () => {
     pathName = '/questions/';
     const { SocialFrame } = await import('../components/social/SocialFrame');
     await mount(async () => <SocialFrame><p>page</p></SocialFrame>);
-    const sub = screen.getByRole('navigation', { name: 'Options' });
+    const sub = screen.getByRole('navigation', { name: 'Community' });
     expect(within(sub).getAllByRole('link').map(a => a.textContent)).toEqual(['People', 'Questions', 'Chat']);
     expect(within(sub).getByRole('link', { name: 'Questions' }).getAttribute('aria-current')).toBe('page');
   });

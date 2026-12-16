@@ -154,7 +154,7 @@ function ThreadSheet({ t, ai, me, onClose }: { t: Thread | null; ai: boolean; me
             <label className="grid gap-1 text-[13px] text-ink-faint">Your reply
               <textarea value={text} onChange={e => setText(e.target.value)} rows={2} maxLength={1000} placeholder="Share what worked for you"
                 onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
-                className="field rounded-xl px-3 py-2 text-base text-ink" />
+                className="field min-h-11 rounded-xl px-3 py-2.5 text-base text-ink" />
             </label>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="inline-flex min-h-11 items-center gap-2 text-[14px] text-ink-soft"><input type="checkbox" checked={anon} onChange={e => setAnon(e.target.checked)} className="h-4 w-4" />Reply without my name</label>
@@ -235,7 +235,7 @@ export function QuestionsHub() {
           <textarea value={question} onChange={e => setQuestion(e.target.value)} maxLength={400} rows={expanded ? 3 : 1} placeholder="What do you want to know?"
             onFocus={() => setFocused(true)}
             onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void post(); } }}
-            className="field rounded-xl px-3 py-2 text-base text-ink" />
+            className="field min-h-11 rounded-xl px-3 py-2.5 text-base text-ink" />
         </label>
         {expanded && <>
         <div role="group" aria-label="Topic" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

@@ -10,6 +10,8 @@ const ORBS = [
   { color: 'rgb(255 255 255 / 0.03)', size: '65vmax', bottom: '-35vmax', right: '-30vmax', x: [0, -50, 20], y: [0, -40, 15], d: 44 },
   { color: 'rgb(255 255 255 / 0.03)', size: '50vmax', top: '30%', left: '40%', x: [0, -40, 30], y: [0, 30, -25], d: 32 },
 ] as const;
+/** Off while the orbs are retired (display:none). */
+const ORBS_DRIFT = false;
 
 export function AmbientMesh() {
   const still = useReducedMotion() ?? false;
@@ -20,7 +22,9 @@ export function AmbientMesh() {
         <motion.span key={i} className="sg-orb"
           style={{ '--sg-orb': o.color, width: o.size, top: 'top' in o ? o.top : undefined, left: 'left' in o ? o.left : undefined,
             bottom: 'bottom' in o ? o.bottom : undefined, right: 'right' in o ? o.right : undefined } as MotionStyle}
-          animate={still ? undefined : { x: [...o.x], y: [...o.y] }}
+          // The orbs are hidden (.sg-orb display:none since Dec 14, 2026), so they no longer animate: an endless loop on an
+          // invisible element only burned frames (Dec 16, 2026 audit). Set ORBS_DRIFT to true if the orbs come back.
+          animate={still || !ORBS_DRIFT ? undefined : { x: [...o.x], y: [...o.y] }}
           transition={{ duration: o.d, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }} />
       ))}
       </div>

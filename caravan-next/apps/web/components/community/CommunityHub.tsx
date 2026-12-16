@@ -253,10 +253,10 @@ function Votes({ id, base, row }: { id: string; base: number; row?: boolean }) {
   const s = useCommunity(), mine = s.myVotes[id];
   return (
     <div className={`flex items-center ${row ? 'gap-0.5 rounded-full border border-white/10' : 'flex-col'}`}>
-      <button type="button" aria-label="Upvote" aria-pressed={mine === 1} onClick={() => communityRepo.vote(id, 1)} className={`grid h-10 w-10 place-items-center rounded-full ${mine === 1 ? 'text-orange-400' : 'text-zinc-400 hover:text-white'} hover:bg-white/[0.07] ${FOCUS}`}>
+      <button type="button" aria-label="Upvote" aria-pressed={mine === 1} onClick={() => communityRepo.vote(id, 1)} className={`grid h-11 w-11 place-items-center rounded-full ${mine === 1 ? 'text-orange-400' : 'text-zinc-400 hover:text-white'} hover:bg-white/[0.07] ${FOCUS}`}>
         <ArrowBigUp size={22} aria-hidden className={mine === 1 ? 'fill-current' : ''} /></button>
       <span className="min-w-[2ch] text-center text-[13px] font-bold tabular-nums">{base + (mine ?? 0)}</span>
-      <button type="button" aria-label="Downvote" aria-pressed={mine === -1} onClick={() => communityRepo.vote(id, -1)} className={`grid h-10 w-10 place-items-center rounded-full ${mine === -1 ? 'text-sky-400' : 'text-zinc-400 hover:text-white'} hover:bg-white/[0.07] ${FOCUS}`}>
+      <button type="button" aria-label="Downvote" aria-pressed={mine === -1} onClick={() => communityRepo.vote(id, -1)} className={`grid h-11 w-11 place-items-center rounded-full ${mine === -1 ? 'text-sky-400' : 'text-zinc-400 hover:text-white'} hover:bg-white/[0.07] ${FOCUS}`}>
         <ArrowBigDown size={22} aria-hidden className={mine === -1 ? 'fill-current' : ''} /></button>
     </div>
   );
@@ -325,14 +325,14 @@ function PostCard({ p, act }: { p: Post; act: CardActions }) {
             : <Menu label="Post actions" items={[{ label: 'Edit', icon: Pencil, run: () => act.edit(p) }, { label: 'Delete', icon: Trash2, danger: true, run: () => arm(p.id) }]} />)}
         </header>
         <div className="flex flex-wrap items-center gap-1.5">
-          <button type="button" onClick={() => act.channel(p.channel)} className={`inline-flex h-7 items-center gap-1 rounded-full bg-white/[0.08] px-2.5 text-[12px] font-bold text-zinc-100 hover:bg-white/[0.14] ${FOCUS}`}><Hash size={12} aria-hidden />{chName(p.channel)}</button>
+          <button type="button" onClick={() => act.channel(p.channel)} className={`relative inline-flex h-7 items-center gap-1 rounded-full before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[''] before:rounded-full bg-white/[0.08] px-2.5 text-[12px] font-bold text-zinc-100 hover:bg-white/[0.14] ${FOCUS}`}><Hash size={12} aria-hidden />{chName(p.channel)}</button>
           {p.kind !== 'post' && <span className="inline-flex h-7 items-center gap-1 rounded-full border border-white/12 px-2.5 text-[12px] font-semibold text-zinc-300">{p.kind === 'cards' ? <><Layers size={12} aria-hidden />Cards</> : <><MessageSquare size={12} aria-hidden />Prompt</>}</span>}
           {p.flair.map(f => <span key={f} className="inline-flex h-7 items-center rounded-full border border-orange-400/40 px-2.5 text-[12px] font-semibold text-orange-200">{f}</span>)}
           {p.lang !== 'English' && <span className="inline-flex h-7 items-center rounded-full border border-white/12 px-2.5 text-[12px] text-zinc-300">{p.lang}</span>}
         </div>
-        <h3 className="text-[17px] font-bold leading-snug tracking-[-0.01em] text-white">
+        <h2 className="text-[17px] font-bold leading-snug tracking-[-0.01em] text-white">
           <button type="button" onClick={() => act.open(p)} className={`text-left hover:underline ${FOCUS} rounded`}>{p.title}</button>
-        </h3>
+        </h2>
         {remixed && <p className="flex items-center gap-1.5 text-[12px] text-zinc-400"><Repeat2 size={13} aria-hidden />Remix of “{remixed.title}”</p>}
         {p.body && <p className={`whitespace-pre-line text-[15px] leading-relaxed text-zinc-200 ${long && !more ? 'line-clamp-4' : ''}`}>{p.body}</p>}
         {long && <button type="button" onClick={() => setMore(!more)} className={`justify-self-start text-[13px] font-semibold text-zinc-300 underline underline-offset-4 ${FOCUS}`}>{more ? 'Less' : 'More'}</button>}
@@ -345,11 +345,11 @@ function PostCard({ p, act }: { p: Post; act: CardActions }) {
         ) : null}
         <footer className="-ml-1 flex flex-wrap items-center gap-1">
           <div className="sm:hidden"><Votes id={p.id} base={p.votes} row /></div>
-          <button type="button" onClick={() => act.open(p)} className={`inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-zinc-300 hover:bg-white/[0.07] hover:text-white ${FOCUS}`}>
+          <button type="button" onClick={() => act.open(p)} className={`inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-zinc-300 hover:bg-white/[0.07] hover:text-white ${FOCUS}`}>
             <MessageSquare size={17} aria-hidden /><span className="tabular-nums">{replies}</span><span className="sr-only">replies</span></button>
           {REACTIONS.map(r => { const on = mineR.includes(r); return (
             <button key={r} type="button" aria-pressed={on} aria-label={`React ${r}`} onClick={() => communityRepo.react(p.id, r)}
-              className={`inline-flex h-10 items-center gap-1 rounded-full border px-2.5 text-[13px] tabular-nums transition-transform active:scale-95 ${on ? 'border-white/40 bg-white/[0.1]' : 'border-transparent hover:bg-white/[0.07]'} ${FOCUS}`}>
+              className={`inline-flex h-11 items-center gap-1 rounded-full border px-2.5 text-[13px] tabular-nums transition-transform active:scale-95 ${on ? 'border-white/40 bg-white/[0.1]' : 'border-transparent hover:bg-white/[0.07]'} ${FOCUS}`}>
               <span aria-hidden>{r}</span><span className="text-zinc-400">{p.reacts[r] + (on ? 1 : 0)}</span></button>); })}
           <span className="ml-auto flex">
             <button type="button" onClick={() => act.remix(p)} aria-label="Remix: reply with your own post" className={ICONBTN}><Repeat2 size={18} aria-hidden /></button>
@@ -631,8 +631,10 @@ function Discover({ list, act }: { list: Post[]; act: CardActions }) {
 
 /** showFilterPills: the sort + channel pill row under the search bar (Dec 16, 2026: hidden by default; sorting and channel
  *  filtering still work, and channels stay in the desktop rail). */
-export function CommunityHub({ onAsk, findSources, showFilterPills = false, yours, options, discover, initialView = 'feed', onView, hideNav = false }: {
+export function CommunityHub({ onAsk, findSources, showFilterPills = false, yours, options, discover, initialView = 'feed', onView, hideNav = false, title: pageTitle }: {
   onAsk?: () => void; findSources?: FindSources; showFilterPills?: boolean;
+  /** Page heading for the main stream (Dec 16, 2026: "Feed" inside the app). Channel and personal views keep their own names. */
+  title?: string;
   /** Dec 16, 2026: inside the app's one navigation the hub draws no tab bar of its own (Create and channels stay). */
   hideNav?: boolean;
   /** Optional host view for Yours (Dec 16, 2026: the student profile hub). When given, Saved folds into it, so the hub's
@@ -690,13 +692,15 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
       {!rail && <span className="sr-only">{label}</span>}
     </button>
   );
-  const title = view === 'saved' ? 'Saved' : view === 'mine' ? 'Your posts' : channel === 'all' ? (view === 'discover' ? 'Discover' : 'Community') : chName(channel);
+  const title = view === 'saved' ? 'Saved' : view === 'mine' ? 'Your posts' : channel === 'all' ? (view === 'discover' ? 'Discover' : pageTitle ?? 'Community') : chName(channel);
+  // Inside the app (hideNav) the app rail is the only side menu: channels and sort move into one chip row at every size.
+  const chips = hideNav || showFilterPills;
 
   return (
     <div className="relative text-zinc-100" style={{ fontFamily: 'var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif' }}>
       {/* Dec 16, 2026: a hosted page inside the app's own navigation (Account › Yours) stands alone: no rail, no side column. */}
-      <div className={`grid gap-5 ${solo ? '' : rail ? 'lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_260px]' : 'lg:grid-cols-[60px_minmax(0,1fr)] xl:grid-cols-[60px_minmax(0,1fr)_260px]'}`}>
-        {!solo && <nav aria-label="Community" className={`cv-hub-glass sticky top-3 hidden h-fit max-h-[calc(100dvh-1.5rem)] content-start gap-1 overflow-y-auto rounded-[22px] p-2 lg:grid ${GLASS}`}>
+      <div className={`grid gap-5 ${solo ? '' : hideNav ? 'xl:grid-cols-[minmax(0,1fr)_260px]' : rail ? 'lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_260px]' : 'lg:grid-cols-[60px_minmax(0,1fr)] xl:grid-cols-[60px_minmax(0,1fr)_260px]'}`}>
+        {!solo && !hideNav && <nav aria-label="Community" className={`cv-hub-glass sticky top-3 hidden h-fit max-h-[calc(100dvh-1.5rem)] content-start gap-1 overflow-y-auto rounded-[22px] p-2 lg:grid ${GLASS}`}>
           <button type="button" onClick={() => communityRepo.setRail(!rail)} aria-label={rail ? 'Collapse navigation' : 'Expand navigation'} aria-expanded={rail} className={`mb-1 flex h-10 items-center gap-2 rounded-xl px-3 text-zinc-400 hover:text-white ${FOCUS}`}>
             {rail ? <PanelLeftClose size={18} aria-hidden /> : <PanelLeftOpen size={18} aria-hidden />}{rail && <span className="text-[12px] font-semibold">Collapse</span>}</button>
           {!hideNav && <>{navBtn('feed', 'Feed', Home)}{navBtn('discover', 'Discover', Compass)}{options && navBtn('options', 'Options', Scale)}{yours ? navBtn('mine', 'Yours', User) : <>{navBtn('saved', 'Saved', Bookmark, s.saved.length)}{navBtn('mine', 'Your posts', User, s.posts.filter(p => p.mine).length)}</>}</>}
@@ -714,7 +718,7 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="mr-auto text-[26px] font-extrabold tracking-[-0.03em] text-white">{title}</h1>
-            {hideNav && <button type="button" onClick={newPost} className={`inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-bold text-zinc-950 hover:bg-zinc-200 active:scale-[0.97] lg:hidden ${FOCUS}`}><Plus size={16} aria-hidden />Create</button>}
+            {hideNav && <button type="button" onClick={newPost} className={`inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-bold text-zinc-950 hover:bg-zinc-200 active:scale-[0.97] ${FOCUS}`}><Plus size={16} aria-hidden />Create</button>}
             {onAsk && <button type="button" onClick={onAsk} className={`inline-flex h-11 items-center gap-2 rounded-full border border-white/15 px-4 text-[14px] font-bold text-zinc-100 hover:border-white/35 ${FOCUS}`}><Sparkles size={16} aria-hidden />Ask Caravan</button>}
           </div>
           <label className="relative block">
@@ -723,16 +727,16 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
             <input type="search" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape' && q) { e.preventDefault(); setQ(''); } }} placeholder="Search posts, schools, languages" className={`h-12 w-full rounded-full pl-11 pr-12 text-base text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] placeholder:text-zinc-500 sm:text-[15px] [&::-webkit-search-cancel-button]:appearance-none ${GLASS} ${FOCUS}`} />
             {q && <button type="button" aria-label="Clear search" onClick={() => setQ('')} className={`absolute right-0 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-zinc-300 hover:text-white ${FOCUS}`}><span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-white/15"><X size={13} strokeWidth={2.5} /></span></button>}
           </label>
-          {showFilterPills && <div className="sticky top-0 z-20 -mx-4 flex items-center gap-2 overflow-x-auto bg-[#08080A]/80 px-4 py-2 backdrop-blur-xl [scrollbar-width:none] lg:mx-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none [&::-webkit-scrollbar]:hidden">
+          {chips && <div className="sticky top-0 z-20 -mx-4 flex items-center gap-2 overflow-x-auto bg-[#08080A]/80 px-4 py-2 backdrop-blur-xl [scrollbar-width:none] lg:mx-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none [&::-webkit-scrollbar]:hidden">
             <div role="group" aria-label="Sort" className="flex shrink-0 gap-1 rounded-full border border-white/10 p-1">
               {([['hot', 'Hot', Flame], ['new', 'New', Clock], ['top', 'Top', TrendingUp]] as const).map(([k, l, I]) => (
-                <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)} className={`inline-flex h-8 items-center gap-1 rounded-full px-3 text-[13px] font-bold ${sort === k ? 'bg-white text-zinc-950' : 'text-zinc-300 hover:text-white'} ${FOCUS}`}><I size={14} aria-hidden />{l}</button>
+                <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)} className={`inline-flex h-10 items-center sm:h-8 gap-1 rounded-full px-3 text-[13px] font-bold ${sort === k ? 'bg-white text-zinc-950' : 'text-zinc-300 hover:text-white'} ${FOCUS}`}><I size={14} aria-hidden />{l}</button>
               ))}
             </div>
             <span aria-hidden className="h-6 w-px shrink-0 bg-white/10" />
             <div role="group" aria-label="Channel" className="flex gap-1.5">
-              <button type="button" aria-pressed={channel === 'all'} onClick={() => setChannel('all')} className={pillCls(channel === 'all')}>All</button>
-              {CHANNELS.map(c => <button key={c.id} type="button" aria-pressed={channel === c.id} onClick={() => setChannel(c.id)} className={`${pillCls(channel === c.id)} lg:hidden`}>{c.name}</button>)}
+              <button type="button" aria-pressed={channel === 'all'} onClick={() => setChannel('all')} className={`${pillCls(channel === 'all')} max-sm:h-11`}>All</button>
+              {CHANNELS.map(c => <button key={c.id} type="button" aria-pressed={channel === c.id} onClick={() => setChannel(c.id)} className={`${pillCls(channel === c.id)} max-sm:h-11 ${hideNav ? '' : 'lg:hidden'}`}>{c.name}</button>)}
             </div>
           </div>}
 
@@ -764,7 +768,7 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
       {/* Phones: thumb-reach bar (not inside the app's own navigation). */}
       {!hideNav && <nav aria-label="Community" className={`cv-hub-glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 grid items-center rounded-[24px] border border-white/10 bg-zinc-950/90 p-1.5 shadow-2xl backdrop-blur-xl lg:hidden ${bar.length === 4 ? 'grid-cols-4' : bar.length === 6 ? 'grid-cols-6' : 'grid-cols-5'}`}>
         {/* One active pill that slides between tabs (transform only; no overshoot). */}
-        {barAt >= 0 && <span aria-hidden className="pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 rounded-[18px] bg-white/[0.1] transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
+        {barAt >= 0 && <span aria-hidden className="pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 rounded-[18px] bg-white/[0.1] transition-transform duration-300 ease-snap motion-reduce:transition-none"
           style={{ width: `calc((100% - 0.75rem) / ${bar.length})`, transform: `translateX(${barAt * 100}%)` }} />}
         {bar.map(([k, l, I]) => k === 'create'
           ? <button key={k} type="button" onClick={newPost} aria-label="Create" className={`relative mx-auto grid h-12 w-12 place-items-center rounded-full bg-white text-zinc-950 transition-transform active:scale-[0.97] ${FOCUS}`}><Plus size={22} aria-hidden /></button>

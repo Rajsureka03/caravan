@@ -26,7 +26,7 @@ export default {
       // SF-style system stack (apple-spatial-glass skill). No webfont download: SF on Apple devices, the platform UI font elsewhere.
       fontFamily: { sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'system-ui', 'Segoe UI', 'Roboto', 'sans-serif'] },
       letterSpacing: { display: '-0.02em' },
-      transitionTimingFunction: { snap: 'cubic-bezier(.2,.8,.2,1)' },
+      transitionTimingFunction: { snap: 'cubic-bezier(.22,1,.36,1)' }, // same curve as `snap` in motion/primitives.tsx
       // Concentric radii: a nested surface uses (outer radius - inset), floored at 12px (rows/tiles 12-16px).
       borderRadius: { xl2: '1.25rem', nested: 'max(12px, calc(var(--sg-r, 20px) - var(--sg-pad, 16px)))' },
     },

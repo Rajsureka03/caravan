@@ -8,8 +8,10 @@ export const hud: Transition = apple;
 export const hudIn = { initial: { opacity: 0, y: 8, scale: 0.98 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: 6, scale: 0.98 }, transition: hud };
 /** Ramp-style state switch: 150–250ms, no overshoot. */
 export const snap: Transition = { duration: 0.18, ease: [0.22, 1, 0.36, 1] };
-/** Tactile press. */
+/** Tactile press (kept for existing controls, incl. the chat workspace). */
 export const tap = { scale: 0.98 };
+/** Navigation press (Dec 16, 2026 audit): one 0.97 press on the shared spring for rail links, dock tabs, sub-tabs and folds. */
+export const press = { scale: 0.97 };
 
 /** Greptile-style list reveal: fast stagger, tiny lift. Children use <StaggerItem>. */
 const list: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.04, delayChildren: 0.02 } } };

@@ -79,7 +79,7 @@ time { font-variant-numeric: tabular-nums; }
   .glass-input {
     background-color: var(--gi-fill); border: 1px solid var(--gi-edge); box-shadow: var(--gi-shadow);
     -webkit-backdrop-filter: var(--blur-input); backdrop-filter: var(--blur-input);
-    color: #F4F4F5; transition: background-color 200ms cubic-bezier(.2,.8,.2,1), border-color 200ms cubic-bezier(.2,.8,.2,1);
+    color: #F4F4F5; transition: background-color 200ms cubic-bezier(.22,1,.36,1), border-color 200ms cubic-bezier(.22,1,.36,1);
   }
   .glass-input:focus-within, .glass-input:focus { background-color: var(--gi-fill-focus); border-color: var(--gi-edge-focus); outline: none; }
   .glass-input::placeholder, .glass-input ::placeholder { color: #71717A; }
@@ -87,7 +87,7 @@ time { font-variant-numeric: tabular-nums; }
   .glass-pill {
     background-color: var(--gp-fill); border: 1px solid var(--gp-edge); box-shadow: var(--gp-shadow); color: #D4D4D8;
     -webkit-backdrop-filter: var(--blur-pill); backdrop-filter: var(--blur-pill);
-    transition: background-color 200ms cubic-bezier(.2,.8,.2,1), border-color 200ms cubic-bezier(.2,.8,.2,1), color 200ms cubic-bezier(.2,.8,.2,1);
+    transition: background-color 200ms cubic-bezier(.22,1,.36,1), border-color 200ms cubic-bezier(.22,1,.36,1), color 200ms cubic-bezier(.22,1,.36,1);
   }
   :is(a, button, label).glass-pill:hover { background-color: var(--gp-fill-hover); border-color: var(--gp-edge-hover); color: #FFFFFF; }
   .glass-pill:is([aria-pressed='true'], [aria-selected='true'], [aria-current='page'], [data-on='true']) {
@@ -97,7 +97,7 @@ time { font-variant-numeric: tabular-nums; }
   .glass-card {
     background-color: var(--gc-fill); border: 1px solid var(--gc-edge); box-shadow: var(--gc-shadow);
     -webkit-backdrop-filter: var(--blur-card); backdrop-filter: var(--blur-card);
-    transition: background-color 200ms cubic-bezier(.2,.8,.2,1), border-color 200ms cubic-bezier(.2,.8,.2,1), transform 200ms cubic-bezier(.2,.8,.2,1);
+    transition: background-color 200ms cubic-bezier(.22,1,.36,1), border-color 200ms cubic-bezier(.22,1,.36,1), transform 200ms cubic-bezier(.22,1,.36,1);
   }
   @media (hover: hover) { .glass-card-lift:hover { background-color: var(--gc-fill-hover); border-color: var(--gc-edge-hover); transform: translate3d(0, -2px, 0); } }
   /* Sheets, drawers, menus, popovers, dialogs, and the scrim behind them. */
@@ -131,7 +131,7 @@ time { font-variant-numeric: tabular-nums; }
   .glass-hover::after, .sg-surface::after {
     content: ''; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
     background: rgb(255 255 255 / 0.04); box-shadow: inset 0 0 0 1px var(--glass-border-hover); /* lifts toward zinc-900/68, rim brightens; no layout shift */
-    transition: opacity 200ms cubic-bezier(.2,.8,.2,1);
+    transition: opacity 200ms cubic-bezier(.22,1,.36,1);
   }
   .sg-surface::after { z-index: 0; }
   .glass-hover:hover::after, .sg-stage:hover .sg-surface::after { opacity: 1; }
@@ -193,7 +193,7 @@ time { font-variant-numeric: tabular-nums; }
 .sg-sheen {
   position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
   background: none; /* minimal: no gradient sheen (Dec 14, 2026) */
-  opacity: 0; transition: opacity 200ms cubic-bezier(.2,.8,.2,1);
+  opacity: 0; transition: opacity 200ms cubic-bezier(.22,1,.36,1);
 }
 .sg-stage:hover .sg-sheen { opacity: 1; }
 .sg-content { position: relative; transform-style: preserve-3d; border-radius: inherit; }
@@ -202,11 +202,11 @@ time { font-variant-numeric: tabular-nums; }
 .sg-lift { transform: translateZ(var(--sg-z, 24px)); filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.45)); }
 /* Hover: a deeper shadow under the card fades in (opacity only). */
 .sg-elev { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
-  box-shadow: 0 22px 44px -18px rgb(0 0 0 / 0.7); transition: opacity 200ms cubic-bezier(.2,.8,.2,1); }
+  box-shadow: 0 22px 44px -18px rgb(0 0 0 / 0.7); transition: opacity 200ms cubic-bezier(.22,1,.36,1); }
 .sg-stage:hover .sg-elev { opacity: 1; }
 /* Press: the inner glow compresses (a darker inner layer fades in) while the card scales to 0.98. */
 .sg-surface::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; z-index: 1;
-  box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.45), inset 0 -1px 1px rgb(255 255 255 / 0.06); transition: opacity 120ms cubic-bezier(.2,.8,.2,1); }
+  box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.45), inset 0 -1px 1px rgb(255 255 255 / 0.06); transition: opacity 120ms cubic-bezier(.22,1,.36,1); }
 .sg-card[data-pressable]:active > .sg-surface::before { opacity: 1; }
 
 /* Touch screens and Reduce motion: no tilt, no sheen, lifted parts sit flush (keeps text crisp). Rim and bevel stay. */
@@ -232,7 +232,13 @@ time { font-variant-numeric: tabular-nums; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  /* Dec 16, 2026 audit: movement stops, but feedback stays. Keyframes and transform/size transitions end at once;
+     colour, outline and fade changes still take a short 120ms so a press or a state change remains visible. */
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow !important;
+    transition-duration: 120ms !important;
+  }
 }
 
 /* ---- Ambient wash (Dec 14, 2026): soft blue, periwinkle and lavender light across the whole screen, so every glass
@@ -270,3 +276,8 @@ time { font-variant-numeric: tabular-nums; }
 #map img { max-width: none; }
 /* Google's place search box in the map drawer, dark to match. */
 gmp-place-autocomplete { color-scheme: dark; width: 100%; }
+
+/* Dec 16, 2026 audit (WCAG 2.4.11): when keyboard focus scrolls a control into view, keep it clear of the fixed chrome:
+   the bottom dock + Ask Caravan button on phones (main pads 9rem there too), the Ask Caravan button on desktop. */
+html { scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom)); scroll-padding-top: 4rem; }
+@media (min-width: 1024px) { html { scroll-padding-bottom: 5.5rem; } }

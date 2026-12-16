@@ -35,19 +35,22 @@ const Capsule = ({ children }: { children: React.ReactNode }) => (
 );
 
 /** Avatar + status, name with .edu check, handle, school line, stats, roots + languages, and the owner or visitor actions. */
-export function ProfileHeroCard({ profile: p, mode, waved, onWave, onEdit, onPrivacy, onMessage, onShare }: {
+export function ProfileHeroCard({ profile: p, mode, waved, onWave, onEdit, onPrivacy, onMessage, onShare, headingLevel = 1 }: {
   profile: StudentProfile; mode: 'owner' | 'visitor'; waved: boolean;
+  /** 2 when the page already has its own H1 (Yours), so the page keeps one H1 (Dec 16, 2026 audit). */
+  headingLevel?: 1 | 2;
   onWave: () => void; onEdit: () => void; onPrivacy: () => void; onMessage: () => void; onShare: () => void;
 }) {
+  const H = headingLevel === 2 ? 'h2' : 'h1';
   const home = p.privacy.show_home_city ? `${p.roots.home_city}, ${p.roots.home_country}` : p.roots.home_country;
   return (
     <section aria-label={`${p.full_name}'s profile`} className="pf-glass grid gap-4 rounded-[28px] px-4 pb-4 pt-6">
       <Avatar p={p} />
       <div className="grid gap-0.5 pt-2 text-center">
-        <h1 className="pf-ink inline-flex items-center justify-center gap-1.5 text-[24px] font-semibold leading-tight tracking-[-0.02em]">
+        <H className="pf-ink inline-flex items-center justify-center gap-1.5 text-[24px] font-semibold leading-tight tracking-[-0.02em]">
           {p.full_name}
           {p.university.verified_edu && <BadgeCheck size={20} className="shrink-0" role="img" aria-label=".edu verified" />}
-        </h1>
+        </H>
         <p className="pf-ink2 text-[15px]">@{p.handle}</p>
         <p className="pf-ink2 text-[15px]">{p.university.name} • {p.academics.major} {yy(p.academics.grad_year)}</p>
       </div>

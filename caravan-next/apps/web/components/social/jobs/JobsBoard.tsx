@@ -172,7 +172,8 @@ export function JobsBoard() {
                 </ul>
                 {list.length > limit && <button type="button" onClick={() => setLimit(l => l + 30)} className="btn-secondary h-11 w-full justify-center font-medium">Show more jobs</button>}
               </div>
-              {lg && shown && <div className="sticky top-4 max-h-[calc(100dvh-2rem)] self-start overflow-y-auto"><JobDetail j={shown} /></div>}
+              {/* pb-20: the detail's last lines ("Not legal advice") stay clear of the Ask Caravan button (Dec 16, 2026 audit). */}
+              {lg && shown && <div className="sticky top-4 max-h-[calc(100dvh-2rem)] self-start overflow-y-auto pb-20"><JobDetail j={shown} /></div>}
             </div>
           ) : <Empty action={filtered ? <LinkBtn onClick={clear}>Clear filters</LinkBtn> : undefined}>{filtered ? 'No jobs match these filters.' : 'No postings in this view right now.'}</Empty>}
           {!lg && <GlassSheet open={!!sel} onClose={() => setSel(null)} title={sel?.title ?? 'Job'}>{sel && <JobDetail j={sel} />}</GlassSheet>}

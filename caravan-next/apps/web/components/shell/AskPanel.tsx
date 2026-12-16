@@ -17,29 +17,62 @@ export const askPage = (path: string) => path.startsWith('/chat') || path.starts
 /**
  * Ask AI on every page (Dec 14, 2026 migration): a right-side panel with the same conversation as the Ask page (one store,
  * one backend: universal search at /api/search). From 1024px it docks beside the page and the page stays usable; on smaller
- * screens it covers the screen like a sheet. Escape or × closes it and focus goes back to the button that opened it.
+ * screens it covers the screen like a sheet. Escape or × closes it and focus goes back to the button that opened it (the Ask Caravan
+ * button when it was the opener). On phones it is a modal dialog and Tab stays inside it.
  */
 export function AskPanel({ open, onOpen, onClose }: { open: boolean; onOpen: () => void; onClose: () => void }) {
   const path = usePathname() || '/', lg = useLg();
-  const panel = useRef<HTMLElement>(null), opener = useRef<HTMLElement | null>(null);
+  const panel = useRef<HTMLElement>(null), opener = useRef<HTMLElement | null>(null), fab = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
   const hidden = askPage(path);
   useEffect(() => { if (hidden && open) onClose(); }, [hidden, open, onClose]);
   useEffect(() => {
     if (!open) return;
-    opener.current = document.activeElement as HTMLElement | null;
+    // Remember who opened the panel, once per opening (this effect also re-runs when the width crosses 1024px).
+    if (!wasOpen.current) opener.current = document.activeElement as HTMLElement | null;
+    wasOpen.current = true;
     const t = requestAnimationFrame(() => panel.current?.querySelector<HTMLElement>('textarea')?.focus({ preventScroll: true }));
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && panel.current?.contains(document.activeElement)) { e.stopPropagation(); onClose(); } };
+    const key = (e: KeyboardEvent) => {
+      const p = panel.current;
+      if (!p) return;
+      if (e.key === 'Escape' && p.contains(document.activeElement)) { e.stopPropagation(); onClose(); return; }
+      // On phones the panel is a modal dialog: Tab and Shift+Tab stay inside it (Dec 16, 2026 audit).
+      if (e.key === 'Tab' && !lg) {
+        const items = Array.from(p.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+          // Only what Tab can really reach: enabled (Framer adds tabindex=0 even to a disabled button), drawn, not
+          // visibility:hidden, not inside an inert/aria-hidden part.
+          .filter(el => el === document.activeElement || (!el.matches(':disabled') && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[inert],[aria-hidden="true"]')));
+        if (!items.length) return;
+        const first = items[0]!, last = items[items.length - 1]!, at = document.activeElement as HTMLElement | null;
+        if (!at || !p.contains(at)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+      }
+    };
     document.addEventListener('keydown', key, true);
     const html = document.documentElement, prev = html.style.overflow;
     if (!lg) html.style.overflow = 'hidden';
-    return () => { cancelAnimationFrame(t); document.removeEventListener('keydown', key, true); html.style.overflow = prev; const o = opener.current; if (o && document.contains(o)) o.focus({ preventScroll: true }); };
+    return () => { cancelAnimationFrame(t); document.removeEventListener('keydown', key, true); html.style.overflow = prev; };
   }, [open, onClose, lg]);
+  // After closing (Escape, ×, or the Chat link), focus goes back to whatever opened the panel. The Ask Caravan button is
+  // unmounted while the panel is open, so when it was the opener, the freshly mounted button takes the focus instead.
+  useEffect(() => {
+    if (open || !wasOpen.current) return;
+    wasOpen.current = false;
+    const o = opener.current; opener.current = null;
+    const t = requestAnimationFrame(() => {
+      if (document.activeElement && document.activeElement !== document.body && !panel.current?.contains(document.activeElement)) return; // user already moved on (e.g. a link)
+      const target = o && document.contains(o) ? o : fab.current;
+      target?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(t);
+  }, [open]);
   if (hidden) return null;
   return (
     <>
       <AnimatePresence>
         {!open && (
-          <AskCaravanFAB key="fab" onOpen={onOpen} />
+          <AskCaravanFAB key="fab" ref={fab} onOpen={onOpen} />
         )}
       </AnimatePresence>
       <AnimatePresence>

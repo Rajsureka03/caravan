@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Bookmark, BookmarkCheck, CalendarPlus, Check, ExternalLink, Share2, Ticket } from 'lucide-react';
 import { Chip } from '@/components/Chip';
@@ -72,7 +72,8 @@ function EventPass({ e, onClose }: { e: EventHit | null; onClose: () => void }) 
  * Events (Dec 16, 2026, Caravan v3): the default landing page. Real upcoming events from Caravan's event sources, real counts
  * in the pulse strip, one-tap "I'm going", an event pass (calendar file + the host's page), and a sample activity feed.
  */
-export function EventsHub() {
+/** `picks` (Dec 16, 2026 audit): the folded "Picked for you" row, shown under the search box while nothing is searched. */
+export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
   const sp = useSearchParams(), router = useRouter(), path = usePathname();
   const [typed, setTyped] = useState(sp.get('q') ?? '');
   const filter = (EVENT_FILTERS.find(f => f.k === sp.get('f'))?.k ?? 'foryou') as FilterKey;
@@ -125,6 +126,7 @@ export function EventsHub() {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid content-start gap-4">
           <SearchField value={typed} onChange={setTyped} label="Search events" placeholder="Search events, like “career fair” or “Diwali”" />
+          {!filtered && picks}
           {SHOW_FILTER_PILLS && (
             <div role="group" aria-label="Kind of event" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {EVENT_FILTERS.map(f => <Chip key={f.k} on={filter === f.k} onClick={() => setParams({ f: f.k === 'foryou' || filter === f.k ? '' : f.k })}>{f.label}</Chip>)}

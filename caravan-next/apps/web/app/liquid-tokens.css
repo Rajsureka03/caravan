@@ -29,7 +29,7 @@
   --lg-r-sheet: 24px;
   --lg-r-pill: 9999px;
   --lg-ease: cubic-bezier(.22,1,.36,1);
-  --lg-snap: cubic-bezier(.2,.8,.2,1);
+  --lg-snap: cubic-bezier(.22,1,.36,1);
   --lg-fast: 120ms;
   --lg-base: 200ms;
   --lg-slow: 320ms;

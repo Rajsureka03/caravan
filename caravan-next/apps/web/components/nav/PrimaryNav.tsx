@@ -4,7 +4,8 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CircleUserRound, Compass, House, PanelLeftClose, PanelLeftOpen, UsersRound, type LucideIcon } from 'lucide-react';
-import { apple, tap } from '@/components/motion/primitives';
+import { apple, press } from '@/components/motion/primitives';
+import { MotionLink } from '@/components/motion/MotionLink';
 import { createLocalStore } from '@/lib/localStore';
 import { PersonaPill } from '@/components/social/PersonaPill';
 import { InviteButton } from '@/components/social/people/InviteSheet';
@@ -18,7 +19,7 @@ export const useRailCollapsed = () => railStore.use();
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
 
 /**
- * The one primary navigation (Dec 16, 2026, Raj): Feed · Discover · Options · Account. Desktop (1024px and up): a left rail,
+ * The one primary navigation (Dec 16, 2026, Raj): Feed · Discover · Community · Account (Community was "Options" until the Dec 16, 2026 audit). Desktop (1024px and up): a left rail,
  * 240px or 72px collapsed. Phones and tablets: a 4-item bottom dock (z-30; the Ask Caravan button sits above it at z-40).
  */
 export function PrimaryNav() {
@@ -44,10 +45,10 @@ export function PrimaryNav() {
             return (
               <li key={t.id} className="relative">
                 {on && mounted && <motion.span layoutId="primary-rail-on" transition={apple} aria-hidden className="absolute inset-0 rounded-xl glass-pill [background-color:var(--gp-fill-on)] [border-color:var(--gp-edge-on)]" />}
-                <Link href={t.href} aria-current={on ? 'page' : undefined} title={collapsed ? t.label : undefined}
+                <MotionLink href={t.href} aria-current={on ? 'page' : undefined} title={collapsed ? t.label : undefined} whileTap={press}
                   className={`relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition-colors duration-150 ${on ? 'text-ink' : 'text-ink-soft hover:text-ink'} ${collapsed ? 'justify-center' : ''} ${FOCUS}`}>
                   <Icon size={20} aria-hidden />{collapsed ? <span className="sr-only">{t.label}</span> : t.label}
-                </Link>
+                </MotionLink>
               </li>
             );
           })}
@@ -64,12 +65,10 @@ export function PrimaryNav() {
             return (
               <li key={t.id} className="relative">
                 {on && mounted && <motion.span layoutId="primary-dock-on" transition={apple} aria-hidden className="absolute inset-0 rounded-full glass-pill [background-color:var(--gp-fill-on)] [border-color:var(--gp-edge-on)]" />}
-                <motion.div whileTap={tap}>
-                  <Link href={t.href} aria-current={on ? 'page' : undefined}
-                    className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium leading-none ${on ? 'text-ink' : 'text-ink-soft'} ${FOCUS}`}>
-                    <Icon size={20} aria-hidden />{t.label}
-                  </Link>
-                </motion.div>
+                <MotionLink href={t.href} aria-current={on ? 'page' : undefined} whileTap={press}
+                  className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium leading-none ${on ? 'text-ink' : 'text-ink-soft'} ${FOCUS}`}>
+                  <Icon size={20} aria-hidden />{t.label}
+                </MotionLink>
               </li>
             );
           })}

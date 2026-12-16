@@ -69,7 +69,7 @@ Related surfaces: `.glass-bar` (sticky filter bars, white at 82%), `.glass-float
 | Depth planes | Ambient orbs `translateZ(-40px)` (`.sg-mesh-plane`), glass card `0`, `GlassLift` `translateZ(24px)` by default (`zDepth` prop) |
 | Press | `pressable` adds `whileTap` scale 0.98. Off by default, because cards contain buttons that already press |
 
-Only `transform` and `opacity` animate. Fill and rim colour changes use a 200ms CSS transition with `cubic-bezier(.2,.8,.2,1)`.
+Only `transform` and `opacity` animate. Fill and rim colour changes use a 200ms CSS transition with `cubic-bezier(.22,1,.36,1)` (the shared snap curve).
 
 ## 5. Where it turns off
 

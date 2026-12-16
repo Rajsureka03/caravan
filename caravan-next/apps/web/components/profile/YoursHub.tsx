@@ -91,7 +91,7 @@ export function YoursHub({ posts, postCount, saved, savedCount, newPost }: { pos
         </div>
       </div>
 
-      <ProfileHeroCard profile={p} mode={m} waved={!!waves[p.id]}
+      <ProfileHeroCard headingLevel={2} profile={p} mode={m} waved={!!waves[p.id]}
         onWave={() => profileRepo.toggleWave(p.id)} onEdit={() => setSheet('edit')} onPrivacy={() => setSheet('privacy')}
         onMessage={() => toast('Sample profile: messages aren’t sent')} onShare={() => void shareProfile(p.handle, p.full_name, toast)} />
       <ProfileHighlights key={p.id} profile={p} mode={m} onEdit={() => setSheet('edit')} />

@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { EventsHub } from '@/components/social/events/EventsHub';
 import { EventsForYou } from '@/components/nav/EventsForYou';
 
-/** Discover › Events (Dec 16, 2026): personalized picks first, then real events, one-tap going, event pass, activity. */
+/** Discover › Events (Dec 16, 2026): the Events heading and search first, then a folded "Picked for you" row, then real events. */
 export default function Page() {
-  return <Suspense fallback={null}><EventsForYou /><EventsHub /></Suspense>;
+  return <Suspense fallback={null}><EventsHub picks={<EventsForYou />} /></Suspense>;
 }

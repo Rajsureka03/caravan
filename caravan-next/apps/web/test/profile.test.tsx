@@ -41,7 +41,7 @@ afterEach(cleanup);
 describe('Yours: the student profile hub', () => {
   it('owner view: hero, verified check, stats, roots + languages, labelled Sample', async () => {
     await mount();
-    expect(screen.getByRole('heading', { level: 1, name: /Rohan Mehta/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: /Rohan Mehta/ })).toBeTruthy();
     expect(screen.getByRole('img', { name: '.edu verified' })).toBeTruthy();
     expect(screen.getByText("NYU Tandon • Computer Science '27")).toBeTruthy();
     expect(screen.getByText('Connections')).toBeTruthy();
@@ -85,7 +85,7 @@ describe('Yours: the student profile hub', () => {
   it('visitor view: wave toggles, saved jobs stay private, segmented tabs switch', async () => {
     await mount();
     fireEvent.click(screen.getByRole('radio', { name: 'visitor' }));
-    expect(screen.getByRole('heading', { level: 1, name: /Amara Okafor/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: /Amara Okafor/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Wave/ }));
     expect(screen.getByRole('button', { name: /Waved/ }).getAttribute('aria-pressed')).toBe('true');
     expect(JSON.parse(store.caravan_profile_waves_v1!)).toEqual({ 'sample-amara': true });

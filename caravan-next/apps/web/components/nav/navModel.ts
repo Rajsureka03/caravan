@@ -11,7 +11,7 @@ export type SubTab = DiscoverSubTab | OptionsSubTab;
 export interface SubTabDef<T extends SubTab> { id: T; label: string; href: string; match: readonly string[] }
 export interface PrimaryTabDef { id: PrimaryNavTab; label: string; href: string; match: readonly string[] }
 
-/** Defaults: Discover opens Events, Options opens People. */
+/** Defaults: Discover opens Events, Community (id 'options') opens People. */
 export const DISCOVER_DEFAULT: SubTabDef<DiscoverSubTab> = { id: 'events', label: 'Events', href: '/events/', match: ['/events'] };
 export const OPTIONS_DEFAULT: SubTabDef<OptionsSubTab> = { id: 'people', label: 'People', href: '/people/', match: ['/people', '/connect'] };
 
@@ -25,11 +25,13 @@ export const OPTIONS_TABS: readonly SubTabDef<OptionsSubTab>[] = [
   { id: 'chat', label: 'Chat', href: '/chat/', match: ['/chat'] },
 ];
 
-/** The href of a primary tab is its default sub-tab: Discover opens Events, Options opens People. */
+/** The href of a primary tab is its default sub-tab: Discover opens Events, Community opens People. */
 export const PRIMARY_TABS: readonly PrimaryTabDef[] = [
   { id: 'feed', label: 'Feed', href: '/feed/', match: ['/feed'] },
   { id: 'discover', label: 'Discover', href: DISCOVER_DEFAULT.href, match: ['/discover', ...DISCOVER_TABS.flatMap(t => t.match)] },
-  { id: 'options', label: 'Options', href: OPTIONS_DEFAULT.href, match: ['/options', ...OPTIONS_TABS.flatMap(t => t.match)] },
+  // Shown as "Community" (Dec 16, 2026 audit: People, Questions and Chat aren't options). The id and the /options address
+  // stay the same, so links and the /options redirect keep working.
+  { id: 'options', label: 'Community', href: OPTIONS_DEFAULT.href, match: ['/options', ...OPTIONS_TABS.flatMap(t => t.match)] },
   { id: 'account', label: 'Account', href: '/profile/', match: ['/profile', '/settings'] },
 ];
 

@@ -80,7 +80,8 @@ export function DiscoverHub({ swipe, openYours, embedded = false }: { swipe: Rea
   const owner = useOwnerProfile(), theme = useProfileTheme(), chosen = picks.use(), toast = useToast();
   const [mounted, setMounted] = useState(false), [edit, setEdit] = useState(false);
   useEffect(() => setMounted(true), []);
-  const p = mounted ? owner : SEED_PROFILES[0]!, dark = !mounted || theme === 'dark';
+  // Embedded on the dark Events page it stays dark: the page around it doesn't change theme (Dec 16, 2026 audit).
+  const p = mounted ? owner : SEED_PROFILES[0]!, dark = embedded || !mounted || theme === 'dark';
   const { row } = useAccountRow(), data = useDiscoverData();
   const s = useMemo(() => mergeSignals(signalsFrom(p), row), [p, row]);
 
@@ -98,6 +99,39 @@ export function DiscoverHub({ swipe, openYours, embedded = false }: { swipe: Rea
     return <Item key={e.id} icon={<I size={18} />} title={e.title} sub={`${when(e.when)} · ${e.where} · ${e.going} going`} reason={reason ?? EVENT_KIND_LABEL[e.kind]}
       action={<Toggle on={chosen.going.includes(e.id)} onClick={() => flip('going', e.id)} label="Go" onLabel="Going" />} />;
   };
+
+  // Embedded in Discover › Events (Dec 16, 2026 audit): one sideways row of event picks, each with its reason, at the page's
+  // own width. No heading of its own (the fold button above names it), no theme switch, no groups, people or empty sections.
+  if (embedded) {
+    const row = [...stage, ...events];
+    return (
+      <div className="cv-profile grid w-full gap-3" data-theme="dark">
+        {s.missing.length > 0 && (
+          <p className="pf-ink2 flex flex-wrap items-center gap-x-2 text-[14px]">Add your {s.missing.join(', ')} for better picks.
+            <button type="button" onClick={() => setEdit(true)} className="pf-ink pf-focus min-h-11 rounded-full px-1 font-semibold underline underline-offset-4">Complete profile</button>
+          </p>
+        )}
+        {row.length ? (
+          <ul aria-label="Events picked for you" className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {row.map(({ item: e, reason }) => {
+              const I = KIND_ICON[e.kind];
+              return (
+                <li key={e.id} className="pf-group grid w-[272px] shrink-0 snap-start content-between gap-3 rounded-2xl p-4">
+                  <div className="grid gap-1.5">
+                    <p className="pf-ink2 flex items-center gap-2 text-[13px]"><I size={16} aria-hidden /><Reason>{reason ?? EVENT_KIND_LABEL[e.kind]}</Reason></p>
+                    <p className="pf-ink text-[15px] font-medium leading-snug">{e.title}</p>
+                    <p className="pf-ink2 text-[13px] tabular-nums">{when(e.when)} · {e.where} · {e.going} going</p>
+                  </div>
+                  <div className="flex items-center justify-between gap-2"><SampleTag /><Toggle on={chosen.going.includes(e.id)} onClick={() => flip('going', e.id)} label="Go" onLabel="Going" /></div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : <p className="pf-ink2 text-[14px]">No picks yet. Add your home country and interests to get some.</p>}
+        <EditProfileSheet open={edit} profile={owner} onClose={() => setEdit(false)} onSaved={() => toast('Profile saved')} />
+      </div>
+    );
+  }
 
   return (
     <div className={`cv-profile mx-auto grid w-full max-w-[640px] gap-6 ${embedded ? '' : 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8'}`} data-theme={dark ? 'dark' : 'light'}>
