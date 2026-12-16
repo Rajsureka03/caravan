@@ -296,7 +296,7 @@ export const AskConversation = forwardRef<AskConversationHandle, {
       {hero}
       <motion.div layoutId="community-composer" transition={apple} className="w-full max-w-2xl">{input}</motion.div>
       {starters && starters.length > 0 && (
-        <ul className="mt-2 mb-4 grid w-full max-w-2xl grid-cols-2 gap-x-2 gap-y-3 sm:mt-3 sm:mb-6 sm:flex sm:flex-wrap sm:justify-center" aria-label="Try asking">
+        <ul className="mt-2 mb-4 grid w-full max-w-2xl grid-cols-2 gap-x-2 gap-y-7 sm:mt-3 sm:mb-6 sm:gap-y-3 sm:flex sm:flex-wrap sm:justify-center" aria-label="Try asking">
           {starters.map(st => (
             <li key={st.label}>
               <button type="button" onClick={() => send(st.q)}
