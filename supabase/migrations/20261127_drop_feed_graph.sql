@@ -1,5 +1,6 @@
 -- Remove member social-account feed curation (Nov 27, 2026, founder decision): undoes 20261126_feed_graph.sql.
--- NOT APPLIED until a founder approves. Before applying:
+-- APPLIED Dec 16, 2026 (founder approved). 2 sealed sign-ins (1 YouTube, 1 LinkedIn) were dropped and the Worker secrets
+-- FEED_TOKEN_KEY, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET deleted, so the tokens can no longer be decrypted. Checklist as written:
 --   1. The caravan Worker no longer serves /api/feed/* (deploy caravan-site first, so nothing calls these functions).
 --   2. Revoke the stored sign-ins (3 rows at time of writing: 2 YouTube, 1 LinkedIn): each account owner removes
 --      "Caravan" at myaccount.google.com/permissions and linkedin.com/mypreferences/d/permitted-services, or a founder

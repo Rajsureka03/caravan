@@ -3,7 +3,7 @@
 -- the timestamp), and everyone sees the totals: "47 views · 5 today". Sellers viewing their own listing don't count.
 -- Same conventions as 20261113_market_messaging.sql: security-definer functions, RLS on with no table policies, so the
 -- table is only reachable through these functions. View counts are public (anon can read them).
--- NOT APPLIED YET: apply with the Supabase migration tool when approved.
+-- APPLIED Dec 16, 2026 (founder approved). market_listings has no category column: it is details->>'cat' (else kind).
 
 create table if not exists public.market_listing_views (
   listing_id  uuid not null references public.market_listings(id) on delete cascade,
@@ -37,7 +37,7 @@ returns jsonb language sql stable security definer set search_path = public as $
   from (
     select listing_id, count(*) as views, count(*) filter (where last_seen > now() - interval '24 hours') as today
     from public.market_listing_views
-    where listing_id = any(coalesce(p_listings, '{}'::uuid[])[1:200])
+    where listing_id = any((coalesce(p_listings, '{}'::uuid[]))[1:200])
     group by listing_id
   ) v
 $$;
@@ -73,7 +73,7 @@ create or replace function public.market_followup_candidates(p_limit integer def
 returns table (listing_id uuid, viewer_id uuid, seller_id uuid, title text, price_cents integer, category text,
                details jsonb, listed_at timestamptz, first_seen timestamptz, views bigint, views_today bigint)
 language sql stable security definer set search_path = public as $$
-  select v.listing_id, v.viewer_id, l.seller_id, l.title, l.price_cents, l.category, l.details, l.created_at, v.first_seen,
+  select v.listing_id, v.viewer_id, l.seller_id, l.title, l.price_cents, coalesce(l.details->>'cat', l.kind), l.details, l.created_at, v.first_seen,
          c.views, c.today
   from public.market_listing_views v
   join public.market_listings l on l.id = v.listing_id and l.status = 'live' and l.seller_id <> v.viewer_id
@@ -99,3 +99,6 @@ begin
 end $$;
 revoke all on function public.market_followups_optout(uuid) from public, anon;
 grant execute on function public.market_followups_optout(uuid) to authenticated;
+
+-- Applied with it (Dec 16, 2026): the tables are reachable only through the functions above.
+revoke all on public.market_listing_views, public.market_followups, public.market_followup_optouts from anon, authenticated;

@@ -1,5 +1,5 @@
 -- Caravan Feed › Community (Nov 27, 2026): topic filtering on top of Caravan Threads (20261112_threads.sql).
--- NOT APPLIED until a founder approves. Adds, changes nothing that exists:
+-- APPLIED Dec 16, 2026 (founder approved). Adds, changes nothing that exists:
 --   threads.topics text[]  (1-3 from the fixed list below; GIN index for && filtering; old rows/posts get one from `folder`)
 --   user_feed_preferences  (pinned topics, muted topics, default sort; one row per member)
 --   cf_posts / cf_counts / cf_create / cf_prefs_get / cf_prefs_set  (security definer, signed-in members only)
@@ -182,3 +182,10 @@ revoke all on function public.cf_prefs_get(), public.cf_prefs_set(text[], text[]
   public.cf_threads_default_topic() from public, anon;
 grant execute on function public.cf_prefs_get(), public.cf_prefs_set(text[], text[], text), public.cf_posts(text[], text, text, jsonb, integer, integer), public.cf_counts(text, integer),
   public.cf_create(text, text[], text, text, boolean, integer), public.cf_get(uuid) to authenticated;
+
+-- Applied with it (Dec 16, 2026): pin search_path on the three topic helpers; internal helpers not callable directly.
+alter function public.cf_topics() set search_path = public;
+alter function public.cf_topic_ok(text[]) set search_path = public;
+alter function public.cf_folder_topic(text) set search_path = public;
+revoke execute on function public.cf_member_schools(), public.cf_school(integer), public.cf_can_post(integer), public.cf_threads_default_topic() from authenticated;
+revoke all on public.user_feed_preferences from anon, authenticated;

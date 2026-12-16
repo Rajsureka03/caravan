@@ -1,3 +1,4 @@
+-- Already live in javznbuiujiywzavssiw (checked Dec 16, 2026: tables and functions present).
 -- Caravan: Marketplace > Services — provider listings, endorsements, friend-first ranking (Nov 28, 2026).
 -- Paste into Supabase > SQL Editor and Run. Safe to run more than once.
 -- The onboarding network reuses public.invites (inviter_id -> accepted_by) and public.friendships.

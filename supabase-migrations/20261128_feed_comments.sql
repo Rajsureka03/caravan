@@ -1,3 +1,4 @@
+-- Already live in javznbuiujiywzavssiw (checked Dec 16, 2026: tables and functions present).
 -- Caravan: Feed comments and replies shared with every member (Nov 28, 2026). Paste into Supabase > SQL Editor and Run. Safe to run again.
 create table if not exists public.feed_comments (
   id uuid primary key default gen_random_uuid(),

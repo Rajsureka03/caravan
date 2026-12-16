@@ -1,3 +1,4 @@
+-- APPLIED Dec 16, 2026 (founder approved) to javznbuiujiywzavssiw.
 -- Caravan agent history (Nov 29, 2026): threads + messages for /api/caravan-agent, shared by web and mobile.
 -- The Worker writes with the member's own JWT, so these RLS policies are the only access rule (no service key).
 -- Stored: the member's own words, the agent's final reply, tool NAMES + status. Never tool inputs/outputs or documents.
