@@ -17,7 +17,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
   ArrowBigDown, ArrowBigUp, Bookmark, Check, ChevronLeft, ChevronRight, Clock, Compass, CornerDownRight, Flame, Hash, Home, Layers,
-  Link2, MapPin, MessageSquare, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Pencil, Plus, Repeat2, Search, Sparkles, Trash2,
+  Link2, MapPin, MessageSquare, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Pencil, Plus, Repeat2, Scale, Search, Sparkles, Trash2,
   TrendingUp, User, Wand2, X,
 } from 'lucide-react';
 
@@ -28,9 +28,11 @@ type Kind = 'post' | 'cards' | 'prompt';
 type Stage = 'Incoming' | 'First-year' | 'Undergrad' | 'Grad' | 'Alumni';
 type Reaction = '🔥' | '🫶' | '😂';
 type Tone = 'ink' | 'sand' | 'sky' | 'moss' | 'rose';
-export type View = 'feed' | 'discover' | 'saved' | 'mine';
+export type View = 'feed' | 'discover' | 'saved' | 'mine' | 'options';
 /** What the hub hands a host's Yours view: your posts and your saved posts, already rendered as cards. */
 export interface YoursCtx { posts: ReactNode; postCount: number; saved: ReactNode; savedCount: number; newPost: () => void }
+/** What the hub hands a host's Discover view: the community swipe (kept as is) and a way to open Yours. */
+export interface DiscoverCtx { swipe: ReactNode; openYours: () => void }
 type Sort = 'hot' | 'new' | 'top';
 
 interface Author { name: string; handle: string; flag: string; school: string; stage: Stage; tz: string }
@@ -629,11 +631,14 @@ function Discover({ list, act }: { list: Post[]; act: CardActions }) {
 
 /** showFilterPills: the sort + channel pill row under the search bar (Dec 16, 2026: hidden by default; sorting and channel
  *  filtering still work, and channels stay in the desktop rail). */
-export function CommunityHub({ onAsk, findSources, showFilterPills = false, yours, initialView = 'feed', onView }: {
+export function CommunityHub({ onAsk, findSources, showFilterPills = false, yours, options, discover, initialView = 'feed', onView }: {
   onAsk?: () => void; findSources?: FindSources; showFilterPills?: boolean;
   /** Optional host view for Yours (Dec 16, 2026: the student profile hub). When given, Saved folds into it, so the hub's
    *  own Saved tab is dropped and Yours is the one personal tab. Without it the hub works on its own as before. */
   yours?: (ctx: YoursCtx) => ReactNode; initialView?: View; onView?: (v: View) => void;
+  /** Optional host views (Dec 16, 2026): Options (compare housing, banking, phone, insurance) sits just left of Yours;
+   *  Discover gets personalized modules above the community swipe. Feed is never hosted. */
+  options?: () => ReactNode; discover?: (ctx: DiscoverCtx) => ReactNode;
 }) {
   const s = useCommunity();
   const [view, setView] = useState<View>(initialView), [channel, setChannel] = useState<ChannelId | 'all'>('all'), [sort, setSort] = useState<Sort>('hot'), [q, setQ] = useState('');
@@ -665,9 +670,13 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
   const mineList = useMemo(() => s.posts.filter(p => p.mine).sort((a, b) => +new Date(b.at) - +new Date(a.at)), [s.posts]);
   const savedList = useMemo(() => s.posts.filter(p => s.saved.includes(p.id)), [s.posts, s.saved]);
   const cards = (ps: Post[], label: string) => ps.length ? <ul aria-label={label} className="grid grid-cols-[minmax(0,1fr)] gap-3">{ps.map(p => <li key={p.id}><PostCard p={p} act={act} /></li>)}</ul> : null;
-  const hosted = !!yours && view === 'mine';
+  const hostView = view === 'mine' && yours ? yours({ posts: cards(mineList, 'Your posts'), postCount: mineList.length, saved: cards(savedList, 'Saved posts'), savedCount: savedList.length, newPost })
+    : view === 'options' && options ? options()
+    : view === 'discover' && discover ? discover({ swipe: ready ? <Discover list={list} act={act} /> : null, openYours: () => go('mine') })
+    : null;
+  const hosted = hostView !== null;
   const bar = (yours
-    ? [['feed', 'Feed', Home], ['discover', 'Discover', Compass], ['create', 'Create', Plus], ['mine', 'Yours', User]]
+    ? [['feed', 'Feed', Home], ['discover', 'Discover', Compass], ['create', 'Create', Plus], ...(options ? [['options', 'Options', Scale]] : []), ['mine', 'Yours', User]]
     : [['feed', 'Feed', Home], ['discover', 'Discover', Compass], ['create', 'Create', Plus], ['saved', 'Saved', Bookmark], ['mine', 'Yours', User]]) as [View | 'create', string, typeof Home][];
   const barAt = bar.findIndex(([k]) => k === view);
   const rail = s.railOpen;
@@ -686,7 +695,7 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
         <nav aria-label="Community" className={`cv-hub-glass sticky top-3 hidden h-fit max-h-[calc(100dvh-1.5rem)] content-start gap-1 overflow-y-auto rounded-[22px] p-2 lg:grid ${GLASS}`}>
           <button type="button" onClick={() => communityRepo.setRail(!rail)} aria-label={rail ? 'Collapse navigation' : 'Expand navigation'} aria-expanded={rail} className={`mb-1 flex h-10 items-center gap-2 rounded-xl px-3 text-zinc-400 hover:text-white ${FOCUS}`}>
             {rail ? <PanelLeftClose size={18} aria-hidden /> : <PanelLeftOpen size={18} aria-hidden />}{rail && <span className="text-[12px] font-semibold">Collapse</span>}</button>
-          {navBtn('feed', 'Feed', Home)}{navBtn('discover', 'Discover', Compass)}{yours ? navBtn('mine', 'Yours', User) : <>{navBtn('saved', 'Saved', Bookmark, s.saved.length)}{navBtn('mine', 'Your posts', User, s.posts.filter(p => p.mine).length)}</>}
+          {navBtn('feed', 'Feed', Home)}{navBtn('discover', 'Discover', Compass)}{options && navBtn('options', 'Options', Scale)}{yours ? navBtn('mine', 'Yours', User) : <>{navBtn('saved', 'Saved', Bookmark, s.saved.length)}{navBtn('mine', 'Your posts', User, s.posts.filter(p => p.mine).length)}</>}
           <button type="button" onClick={newPost} className={`my-2 flex h-11 items-center justify-center gap-2 rounded-xl bg-white text-[14px] font-bold text-zinc-950 hover:bg-zinc-200 ${FOCUS}`}><Plus size={18} aria-hidden />{rail && 'Create'}{!rail && <span className="sr-only">Create</span>}</button>
           {rail && <p className="px-3 pb-1 pt-2 text-[12px] font-semibold text-zinc-400">Channels</p>}
           {CHANNELS.map(c => (
@@ -697,7 +706,7 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
           ))}
         </nav>
 
-        {hosted ? <div className="min-w-0">{yours!({ posts: cards(mineList, 'Your posts'), postCount: mineList.length, saved: cards(savedList, 'Saved posts'), savedCount: savedList.length, newPost })}</div> : (
+        {hosted ? <div className="min-w-0">{hostView}</div> : (
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="mr-auto text-[26px] font-extrabold tracking-[-0.03em] text-white">{title}</h1>
@@ -748,7 +757,7 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
       </div>
 
       {/* Phones: thumb-reach bar. */}
-      <nav aria-label="Community" className={`cv-hub-glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 grid items-center rounded-[24px] border border-white/10 bg-zinc-950/90 p-1.5 shadow-2xl backdrop-blur-xl lg:hidden ${bar.length === 4 ? 'grid-cols-4' : 'grid-cols-5'}`}>
+      <nav aria-label="Community" className={`cv-hub-glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 grid items-center rounded-[24px] border border-white/10 bg-zinc-950/90 p-1.5 shadow-2xl backdrop-blur-xl lg:hidden ${bar.length === 4 ? 'grid-cols-4' : bar.length === 6 ? 'grid-cols-6' : 'grid-cols-5'}`}>
         {/* One active pill that slides between tabs (transform only; no overshoot). */}
         {barAt >= 0 && <span aria-hidden className="pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 rounded-[18px] bg-white/[0.1] transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
           style={{ width: `calc((100% - 0.75rem) / ${bar.length})`, transform: `translateX(${barAt * 100}%)` }} />}

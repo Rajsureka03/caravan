@@ -3,7 +3,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { INTEREST_OPTIONS, LANGUAGE_OPTIONS, STATUS_PRESETS } from '@/lib/profile/seed';
 import { profileRepo } from '@/lib/profile/store';
-import { BIO_MAX, INTERESTS_MAX, type StudentProfile } from '@/lib/profile/types';
+import { ARRIVAL_LABEL, BIO_MAX, INTERESTS_MAX, type ArrivalStage, type StudentProfile } from '@/lib/profile/types';
 import { ProfileSheet } from './ProfileSheet';
 
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter(x => x !== v) : [...list, v]);
@@ -45,6 +45,28 @@ export function EditProfileSheet({ open, profile, onClose, onSaved }: { open: bo
               <span aria-hidden>{s.emoji}</span>{s.label}
             </Pill>
           ))}
+        </div>
+      </Section>
+
+      <Section label="Arrival">
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(ARRIVAL_LABEL) as ArrivalStage[]).map(st => (
+            <Pill key={st} on={d.arrival?.stage === st} onClick={() => setD(p => ({ ...p, arrival: { ...p.arrival, stage: st } }))}>{ARRIVAL_LABEL[st]}</Pill>
+          ))}
+        </div>
+        <div className="pf-group divide-y overflow-hidden rounded-2xl [&>*]:border-[color:var(--pf-edge)]">
+          <label className="flex min-h-11 items-center gap-3 px-4">
+            <span className="pf-ink w-36 shrink-0 text-[16px]">Move-in</span>
+            <input type="month" value={d.arrival?.move_in ?? ''} disabled={!d.arrival}
+              onChange={e => setD(p => (p.arrival ? { ...p, arrival: { ...p.arrival, move_in: e.target.value || undefined } } : p))}
+              className="pf-ink min-w-0 flex-1 bg-transparent py-3 text-right text-[16px] outline-none disabled:opacity-40 focus-visible:underline" />
+          </label>
+          <label className="flex min-h-11 items-center gap-3 px-4">
+            <span className="pf-ink w-36 shrink-0 text-[16px]">Budget / month</span>
+            <input type="number" inputMode="numeric" min={0} step={50} placeholder="Add" value={d.budget?.monthly_max ?? ''}
+              onChange={e => setD(p => ({ ...p, budget: { monthly_max: e.target.value === '' ? undefined : Math.max(0, Math.round(Number(e.target.value))) } }))}
+              className="pf-ink min-w-0 flex-1 bg-transparent py-3 text-right text-[16px] tabular-nums outline-none placeholder:text-[color:var(--pf-ink3)] focus-visible:underline" />
+          </label>
         </div>
       </Section>
 

@@ -1170,3 +1170,10 @@ Rules promoted from `UI_LEARNINGS.md` (they came up more than once). Every UI ch
   (caravanAgent.ts SYSTEM) has the same platform-first block. t428 now measures the bar from the tab bar's top on phones.
   Checks: t428 123/123, dark audits 0/0, contrast 0 both sizes, e2e 32/32, light audit 7 (passport gradient), preview-site
   62 tests + typecheck. Backup: scratchpad src.pre-tabbar.html.
+
+## Options + Discover tabs (Dec 16, 2026, Raj)
+- Phone tab bar is now Home · Discover · Chat · Options · Yours (CV_TABS; unread badge on Chat; Yours = #profile). Desktop dock adds Discover / Options / Yours after Ask. Feed and Ask unchanged.
+- OD module in src.html (before `const spView`): spOptionsView() (Housing/Banking/Phone/Insurance/… comparison: guidance panel, category switcher, search #od-q, budget, eligibility pills, cards with Cost & fees / Eligibility / Documents / Student reviews + disclosure, Compare up to 3 as a table) and spDiscoverView() (stage nudge, For your stage, Events, Groups, Walked a similar path). Same data contract as caravan-next /next/chat (Options/Discover).
+- Data: SITE().rpc('options_catalog') / rpc('discover_catalog'); own profiles row for budget_range / move_in_month; falls back to OD_SAMPLE (fictional providers, labelled Sample) when there is no client, the function is missing or the catalog is empty. Order = lowest first-year cost; commercial relationship never changes order.
+- SQL (NOT applied; run in the Supabase SQL editor, in this order): supabase/migrations/20261216_options_discover.sql, then 20261216_options_discover_seed.sql. Both are additive and re-runnable. No Worker wiring needed (clients call the RPCs).
+- CSS redesign/~~j-options-discover.css (@layer cv-system, --sys-* tokens). Compare bar sits above the Ask Caravan AI bar. Backup backups/src-pre-20261216-options.html. Rollback of the site: `npx wrangler@4 rollback 86d5d594-56b3-472c-ae48-26b253301174` in caravan-site.

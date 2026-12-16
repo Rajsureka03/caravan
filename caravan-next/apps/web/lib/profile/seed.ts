@@ -21,6 +21,8 @@ export const SEED_PROFILES: StudentProfile[] = [
     socials: { instagram: 'rohan.builds', linkedin: 'rohanmehta' },
     privacy: { show_home_city: true, edu_only_visibility: false, allow_direct_messages: true },
     stats: { connections: 128, events_attended: 14, saved_jobs: 9 },
+    arrival: { stage: 'pre-arrival', move_in: '2027-01' },
+    budget: { monthly_max: 1500 },
   },
   {
     id: 'sample-amara', handle: 'amara.o', full_name: 'Amara Okafor', avatar_url: null,
@@ -38,6 +40,7 @@ export const SEED_PROFILES: StudentProfile[] = [
     socials: { instagram: 'amara.runs', linkedin: 'amaraokafor' },
     privacy: { show_home_city: true, edu_only_visibility: true, allow_direct_messages: true },
     stats: { connections: 312, events_attended: 41, saved_jobs: 3 },
+    arrival: { stage: 'settled' },
   },
   {
     id: 'sample-mingyu', handle: 'mingyu.lee', full_name: 'Min-gyu Lee', avatar_url: null,

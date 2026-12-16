@@ -19,6 +19,10 @@ export interface ProfilePrivacy {
   allow_direct_messages: boolean;
 }
 
+/** Where the student is in the move: before landing, first weeks, or settled in. Drives Discover's picks. */
+export type ArrivalStage = 'pre-arrival' | 'just-arrived' | 'settled';
+export const ARRIVAL_LABEL: Record<ArrivalStage, string> = { 'pre-arrival': 'Pre-arrival', 'just-arrived': 'Just arrived', settled: 'Settled in' };
+
 export interface StudentProfile {
   id: string;
   handle: string;
@@ -37,6 +41,9 @@ export interface StudentProfile {
   socials: { instagram?: string; linkedin?: string; whatsapp_or_wechat?: string };
   privacy: ProfilePrivacy;
   stats: { connections: number; events_attended: number; saved_jobs: number };
+  /** Optional (Dec 16, 2026): older stored profiles load without them, and Discover falls back to general picks. */
+  arrival?: { stage: ArrivalStage; move_in?: string /* YYYY-MM */ };
+  budget?: { monthly_max?: number /* USD */ };
 }
 
 export const BIO_MAX = 120;
