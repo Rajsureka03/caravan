@@ -1,0 +1,86 @@
+/* Student Profile (Dec 16, 2026). Liquid Glass tokens for the profile screen in both appearances.
+   Dark is the app's charcoal glass (same fills and blur as globals.css). Light is frosted white on a pale grid; while the
+   profile is open in Light, the shared materials (--gp-*, --gc-*, --gd-*) and the shell's text colours follow it, so the
+   header, the rail and the bottom dock don't stay dark over a light page. Nothing outside /profile changes. */
+.cv-profile, .pf-sheet-root {
+  --pf-ink: #F4F4F5; --pf-ink2: #A1A1AA; --pf-ink3: #9F9FA8;
+  --pf-edge: rgba(255, 255, 255, 0.12);
+  --pf-card: rgb(24 24 27 / 0.55); --pf-raise: rgb(39 39 42 / 0.55);
+  --pf-chip: rgb(255 255 255 / 0.06); --pf-chip-on: rgb(255 255 255 / 0.16);
+  --pf-seg: rgb(9 9 11 / 0.55); --pf-seg-on: rgb(63 63 70 / 0.95);
+  --pf-spec: inset 0 1px 0 rgb(255 255 255 / 0.14);
+  --pf-shadow: 0 12px 36px rgb(0 0 0 / 0.45);
+  --pf-sheet: rgb(18 18 21 / 0.86); --pf-scrim: rgb(0 0 0 / 0.55);
+  --pf-primary: #F4F4F5; --pf-on-primary: #09090B;
+  --pf-ring: #F4F4F5;
+  color: var(--pf-ink);
+}
+html:has(.cv-profile[data-theme='light']) .cv-profile,
+html:has(.cv-profile[data-theme='light']) .pf-sheet-root {
+  --pf-ink: #0A0A0B; --pf-ink2: #52525B; --pf-ink3: #5F5F66;
+  --pf-edge: rgba(0, 0, 0, 0.08);
+  --pf-card: rgb(255 255 255 / 0.68); --pf-raise: rgb(255 255 255 / 0.85);
+  --pf-chip: rgb(0 0 0 / 0.04); --pf-chip-on: rgb(0 0 0 / 0.10);
+  --pf-seg: rgb(118 118 128 / 0.12); --pf-seg-on: #FFFFFF;
+  --pf-spec: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --pf-shadow: 0 12px 32px rgb(0 0 0 / 0.08);
+  --pf-sheet: rgb(250 250 252 / 0.88); --pf-scrim: rgb(0 0 0 / 0.25);
+  --pf-primary: #0A0A0B; --pf-on-primary: #FFFFFF;
+  --pf-ring: #0A0A0B;
+}
+
+/* Light: the page canvas, the grid and the shared glass materials. */
+html:has(.cv-profile[data-theme='light']) {
+  color-scheme: light; background: #F2F2F7;
+  --gp-fill: rgb(255 255 255 / 0.70); --gp-fill-hover: rgb(255 255 255 / 0.90); --gp-fill-on: #FFFFFF;
+  --gp-edge: rgba(0, 0, 0, 0.08); --gp-edge-hover: rgba(0, 0, 0, 0.14); --gp-edge-on: rgba(0, 0, 0, 0.16);
+  --gp-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.9); --gp-shadow-on: inset 0 1px 0 0 #FFF, 0 2px 8px rgb(0 0 0 / 0.08);
+  --gc-fill: rgb(255 255 255 / 0.68); --gc-fill-hover: rgb(255 255 255 / 0.85); --gc-edge: rgba(0, 0, 0, 0.08); --gc-edge-hover: rgba(0, 0, 0, 0.14);
+  --gc-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.9), 0 12px 32px rgb(0 0 0 / 0.08);
+  --gd-fill: rgb(250 250 252 / 0.82); --gd-edge: rgba(0, 0, 0, 0.08); --gd-scrim: rgb(0 0 0 / 0.25);
+  --gd-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.9), 0 12px 40px rgb(0 0 0 / 0.12);
+  --gi-fill: rgb(255 255 255 / 0.75); --gi-fill-focus: #FFFFFF; --gi-edge: rgba(0, 0, 0, 0.10); --gi-edge-focus: rgba(0, 0, 0, 0.24);
+}
+html:has(.cv-profile[data-theme='light']) .sg-mesh {
+  background-color: #F2F2F7;
+  background-image:
+    linear-gradient(rgb(0 0 0 / 0.05) 1px, transparent 1px), linear-gradient(90deg, rgb(0 0 0 / 0.05) 1px, transparent 1px),
+    linear-gradient(rgb(0 0 0 / 0.03) 1px, transparent 1px), linear-gradient(90deg, rgb(0 0 0 / 0.03) 1px, transparent 1px);
+}
+html:has(.cv-profile[data-theme='light']) .cv-social :is(.text-ink) { color: #0A0A0B; }
+html:has(.cv-profile[data-theme='light']) .cv-social :is(.text-ink-soft) { color: #52525B; }
+html:has(.cv-profile[data-theme='light']) .cv-social :is(.text-ink-faint) { color: #5F5F66; }
+html:has(.cv-profile[data-theme='light']) .cv-social :is(.glass-pill) { color: #27272A; }
+html:has(.cv-profile[data-theme='light']) .cv-social :is(a, button).glass-pill:hover { color: #0A0A0B; }
+html:has(.cv-profile[data-theme='light']) .cv-social .btn-icon:hover { background-color: rgb(0 0 0 / 0.06); color: #0A0A0B; }
+html:has(.cv-profile[data-theme='light']) .cv-social :is(.btn-secondary, .glass-float) { color: #0A0A0B; }
+html:has(.cv-profile[data-theme='light']) .cv-social :is(.btn-secondary, .glass-float) .text-brand { color: #0A0A0B; }
+html:has(.cv-profile[data-theme='light']) .cv-social :is(.glass, .glass-card, .glass-float, .glass-drawer) :is(.glass, .glass-card) { background-color: rgb(255 255 255 / 0.7); }
+html:has(.cv-profile[data-theme='light']) .cv-social .border-white\/25 { border-color: rgb(0 0 0 / 0.3); }
+html:has(.cv-profile[data-theme='light']) .cv-social :is(.focus-visible\:outline-brand:focus-visible) { outline-color: #0A0A0B; }
+
+/* Materials used by the profile components. */
+.pf-glass {
+  background-color: var(--pf-card); border: 1px solid var(--pf-edge); box-shadow: var(--pf-spec), var(--pf-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+}
+.pf-group { background-color: var(--pf-card); border: 1px solid var(--pf-edge); box-shadow: var(--pf-spec);
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+.pf-chip { background-color: var(--pf-chip); border: 1px solid var(--pf-edge); color: var(--pf-ink); }
+.pf-chip[aria-pressed='true'] { background-color: var(--pf-chip-on); border-color: color-mix(in srgb, var(--pf-ink) 30%, transparent); }
+.pf-primary { background-color: var(--pf-primary); color: var(--pf-on-primary); }
+.pf-ink { color: var(--pf-ink); } .pf-ink2 { color: var(--pf-ink2); } .pf-ink3 { color: var(--pf-ink3); }
+.pf-hair { border-color: var(--pf-edge); }
+.pf-focus:focus-visible { outline: 2px solid var(--pf-ring); outline-offset: 2px; }
+.pf-sheet { background-color: var(--pf-sheet); border: 1px solid var(--pf-edge); box-shadow: var(--pf-spec), 0 -12px 48px rgb(0 0 0 / 0.35);
+  -webkit-backdrop-filter: blur(40px) saturate(160%); backdrop-filter: blur(40px) saturate(160%); }
+.pf-field { background-color: var(--pf-raise); border: 1px solid var(--pf-edge); color: var(--pf-ink); }
+.pf-field::placeholder { color: var(--pf-ink3); }
+.pf-field:focus { outline: 2px solid var(--pf-ring); outline-offset: 1px; }
+.pf-noscroll { scrollbar-width: none; } .pf-noscroll::-webkit-scrollbar { display: none; }
+
+/* Reduced transparency / more contrast: solid surfaces, no blur. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .pf-glass, .pf-group, .pf-sheet { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .cv-profile .pf-glass, .cv-profile .pf-group, .pf-sheet-root .pf-sheet { background-color: var(--pf-raise); }
+}
