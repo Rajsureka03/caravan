@@ -625,7 +625,9 @@ function Discover({ list, act }: { list: Post[]; act: CardActions }) {
 
 /* ------------------------------------------------------------------ app */
 
-export function CommunityHub({ onAsk, findSources }: { onAsk?: () => void; findSources?: FindSources }) {
+/** showFilterPills: the sort + channel pill row under the search bar (Dec 16, 2026: hidden by default; sorting and channel
+ *  filtering still work, and channels stay in the desktop rail). */
+export function CommunityHub({ onAsk, findSources, showFilterPills = false }: { onAsk?: () => void; findSources?: FindSources; showFilterPills?: boolean }) {
   const s = useCommunity();
   const [view, setView] = useState<View>('feed'), [channel, setChannel] = useState<ChannelId | 'all'>('all'), [sort, setSort] = useState<Sort>('hot'), [q, setQ] = useState('');
   const [open, setOpen] = useState<Post | null>(null), [compose, setCompose] = useState<{ start: Draft; editing: Post | null } | null>(null), [msg, setMsg] = useState('');
@@ -688,9 +690,10 @@ export function CommunityHub({ onAsk, findSources }: { onAsk?: () => void; findS
           <label className="relative block">
             <span className="sr-only">Search the community</span>
             <Search size={17} aria-hidden className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-zinc-400" />
-            <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search posts, schools, languages" className={`h-12 w-full rounded-full pl-11 pr-4 text-base text-white placeholder:text-zinc-500 sm:text-[15px] ${GLASS} ${FOCUS}`} />
+            <input type="search" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape' && q) { e.preventDefault(); setQ(''); } }} placeholder="Search posts, schools, languages" className={`h-12 w-full rounded-full pl-11 pr-12 text-base text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] placeholder:text-zinc-500 sm:text-[15px] [&::-webkit-search-cancel-button]:appearance-none ${GLASS} ${FOCUS}`} />
+            {q && <button type="button" aria-label="Clear search" onClick={() => setQ('')} className={`absolute right-0 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-zinc-300 hover:text-white ${FOCUS}`}><span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-white/15"><X size={13} strokeWidth={2.5} /></span></button>}
           </label>
-          <div className="sticky top-0 z-20 -mx-4 flex items-center gap-2 overflow-x-auto bg-[#08080A]/80 px-4 py-2 backdrop-blur-xl [scrollbar-width:none] lg:mx-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none [&::-webkit-scrollbar]:hidden">
+          {showFilterPills && <div className="sticky top-0 z-20 -mx-4 flex items-center gap-2 overflow-x-auto bg-[#08080A]/80 px-4 py-2 backdrop-blur-xl [scrollbar-width:none] lg:mx-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none [&::-webkit-scrollbar]:hidden">
             <div role="group" aria-label="Sort" className="flex shrink-0 gap-1 rounded-full border border-white/10 p-1">
               {([['hot', 'Hot', Flame], ['new', 'New', Clock], ['top', 'Top', TrendingUp]] as const).map(([k, l, I]) => (
                 <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)} className={`inline-flex h-8 items-center gap-1 rounded-full px-3 text-[13px] font-bold ${sort === k ? 'bg-white text-zinc-950' : 'text-zinc-300 hover:text-white'} ${FOCUS}`}><I size={14} aria-hidden />{l}</button>
@@ -701,7 +704,7 @@ export function CommunityHub({ onAsk, findSources }: { onAsk?: () => void; findS
               <button type="button" aria-pressed={channel === 'all'} onClick={() => setChannel('all')} className={pillCls(channel === 'all')}>All</button>
               {CHANNELS.map(c => <button key={c.id} type="button" aria-pressed={channel === c.id} onClick={() => setChannel(c.id)} className={`${pillCls(channel === c.id)} lg:hidden`}>{c.name}</button>)}
             </div>
-          </div>
+          </div>}
 
           {ready && (view === 'discover'
             ? <Discover list={list} act={act} />

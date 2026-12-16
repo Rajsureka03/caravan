@@ -3,6 +3,8 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 let path = '/events/';
+// These tests exercise the pill filters, so they switch the pill rows back on.
+vi.mock('@/lib/uiFlags', () => ({ SHOW_FILTER_PILLS: true }));
 vi.mock('next/link', () => ({ default: ({ children, href, ...p }: { children: React.ReactNode; href: string }) => <a href={href} {...p}>{children}</a> }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ replace: (u: string) => void replaced.push(u), push: (u: string) => void pushed.push(u) }), usePathname: () => path }));
 const pushed: string[] = [], replaced: string[] = [];

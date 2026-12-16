@@ -14,6 +14,7 @@ import { universalSearch, type SearchResponse } from '@/lib/search';
 import { caravanStore, useCaravan, type ThreadReply } from '@/lib/caravanStore';
 import { PREVIEW_PERSONA, SAMPLE_PEER_ANSWERS, SAMPLE_THREADS } from '@/lib/samples/social';
 import { SampleTag } from '../SampleTag';
+import { SHOW_FILTER_PILLS } from '@/lib/uiFlags';
 
 /** Topics, each with the hashtag shown on posts. */
 export const TOPICS = [
@@ -267,11 +268,13 @@ export function QuestionsHub() {
           <Segmented label="Sort" value={sort} onChange={setSort} options={[{ value: 'new', label: 'New' }, { value: 'top', label: 'Top' }]} />
         </div>
         <SearchField value={q} onChange={setQ} label="Search questions" placeholder="Search questions" />
-        <div role="group" aria-label="Filter by topic" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <Chip on={!feedTopic} onClick={() => setFeedTopic('')}>All</Chip>
-          {TOPICS.map(t => <Chip key={t.k} on={feedTopic === t.k} onClick={() => setFeedTopic(feedTopic === t.k ? '' : t.k)}>{t.tag} <span className="tabular-nums text-ink-faint">{counts[t.k]}</span></Chip>)}
-          <Chip on={mineOnly} onClick={() => setMineOnly(!mineOnly)}>Your questions ({state.questions.length})</Chip>
-        </div>
+        {SHOW_FILTER_PILLS && (
+          <div role="group" aria-label="Filter by topic" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <Chip on={!feedTopic} onClick={() => setFeedTopic('')}>All</Chip>
+            {TOPICS.map(t => <Chip key={t.k} on={feedTopic === t.k} onClick={() => setFeedTopic(feedTopic === t.k ? '' : t.k)}>{t.tag} <span className="tabular-nums text-ink-faint">{counts[t.k]}</span></Chip>)}
+            <Chip on={mineOnly} onClick={() => setMineOnly(!mineOnly)}>Your questions ({state.questions.length})</Chip>
+          </div>
+        )}
         <p className="text-[13px] text-ink-faint">Threads marked Sample are examples while the shared community board is built. Your posts stay on this device.</p>
         {shown.length ? (
           <ul className="grid gap-3" aria-label="Questions">

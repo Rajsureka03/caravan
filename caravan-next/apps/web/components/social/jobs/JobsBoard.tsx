@@ -12,6 +12,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { useAsync } from '@/lib/hooks';
 import { JOB_STAGES, caravanStore, useCaravan, type JobStage } from '@/lib/caravanStore';
 import { AUDIENCES, JOB_FILTERS, audienceScore, fmtWage, forAudience, isUniversity, loadJobs, matchJob, type Audience, type Job, type JobFilter } from '@/lib/jobs';
+import { SHOW_FILTER_PILLS } from '@/lib/uiFlags';
 
 const BADGE = 'inline-flex h-6 items-center rounded-md px-2 text-[12px] font-semibold';
 const fmtPosted = (d: string | null) => d ? new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Date not listed';
@@ -148,11 +149,13 @@ export function JobsBoard() {
         <Segmented label="Jobs for" fill value={aud} onChange={v => setParams({ for: v === 'students' ? '' : v })}
           options={AUDIENCES.map(a => ({ value: a.k, label: a.label, icon: a.k === 'students' ? GraduationCap : a.k === 'h1b' ? BadgeCheck : Sparkles, count: res.data ? counts[a.k] : undefined }))} />
         <SearchField value={typed} onChange={setTyped} label="Search jobs" placeholder="Search a role, company or city" />
-        <div role="group" aria-label="Visa and work authorization" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {JOB_FILTERS.map(f => <Chip key={f.k} on={on.includes(f.k)} title={f.title} onClick={() => toggle(f.k)}>{f.label}</Chip>)}
-          <Chip on={savedOnly} onClick={() => setParams({ saved: savedOnly ? '' : '1' })}>Saved ({state.savedJobs.length})</Chip>
-          <Chip on={trackOnly} onClick={() => setParams({ mine: trackOnly ? '' : '1' })}>Tracking ({tracked})</Chip>
-        </div>
+        {SHOW_FILTER_PILLS && (
+          <div role="group" aria-label="Visa and work authorization" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {JOB_FILTERS.map(f => <Chip key={f.k} on={on.includes(f.k)} title={f.title} onClick={() => toggle(f.k)}>{f.label}</Chip>)}
+            <Chip on={savedOnly} onClick={() => setParams({ saved: savedOnly ? '' : '1' })}>Saved ({state.savedJobs.length})</Chip>
+            <Chip on={trackOnly} onClick={() => setParams({ mine: trackOnly ? '' : '1' })}>Tracking ({tracked})</Chip>
+          </div>
+        )}
       </div>
       {res.loading && !res.data ? <Skeleton /> : res.error ? <ErrorBox error={res.error} retry={res.reload} /> : (
         <>

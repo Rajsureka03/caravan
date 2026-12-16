@@ -10,7 +10,7 @@ const KEY = 'caravan_community_v1';
 let store: Record<string, string> = {};
 const state = () => JSON.parse(store[KEY] ?? '{}');
 
-async function mountHub(props: Record<string, unknown> = {}) {
+async function mountHub(props: Record<string, unknown> = { showFilterPills: true }) {
   cleanup(); vi.resetModules();
   const { CommunityHub } = await import('@/components/community/CommunityHub');
   render(<CommunityHub {...props} />);

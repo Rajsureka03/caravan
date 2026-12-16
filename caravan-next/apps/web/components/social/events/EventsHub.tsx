@@ -16,6 +16,7 @@ import { listEvents, type EventHit } from '@/lib/search';
 import { caravanStore, useCaravan } from '@/lib/caravanStore';
 import { downloadIcs } from '@/lib/ics';
 import { ActivityFeed } from './ActivityFeed';
+import { SHOW_FILTER_PILLS } from '@/lib/uiFlags';
 
 /** Filter chips: each adds words the search Worker already understands (criteria.ts) or its online/free switches. */
 export const EVENT_FILTERS = [
@@ -124,10 +125,12 @@ export function EventsHub() {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid content-start gap-4">
           <SearchField value={typed} onChange={setTyped} label="Search events" placeholder="Search events, like “career fair” or “Diwali”" />
-          <div role="group" aria-label="Kind of event" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {EVENT_FILTERS.map(f => <Chip key={f.k} on={filter === f.k} onClick={() => setParams({ f: f.k === 'foryou' || filter === f.k ? '' : f.k })}>{f.label}</Chip>)}
-            <Chip on={free} onClick={() => setParams({ free: free ? '' : '1' })}>Free</Chip>
-          </div>
+          {SHOW_FILTER_PILLS && (
+            <div role="group" aria-label="Kind of event" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {EVENT_FILTERS.map(f => <Chip key={f.k} on={filter === f.k} onClick={() => setParams({ f: f.k === 'foryou' || filter === f.k ? '' : f.k })}>{f.label}</Chip>)}
+              <Chip on={free} onClick={() => setParams({ free: free ? '' : '1' })}>Free</Chip>
+            </div>
+          )}
           {res.loading && !res.data ? <Skeleton /> : res.error ? <ErrorBox error={res.error} retry={res.reload} /> : (
             <section aria-label="Event results" className="grid gap-3">
               <p className="text-sm text-ink-soft" aria-live="polite">

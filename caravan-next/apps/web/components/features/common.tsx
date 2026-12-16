@@ -1,6 +1,7 @@
 'use client';
-import { useEffect, useState, type ReactNode } from 'react';
-import { Search } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Search, X } from 'lucide-react';
 import { GlassSheet } from '@/components/glass/GlassSheet';
 import { useShell } from '@/components/shell/Shell';
 import { useToast } from '@/components/shell/Toast';
@@ -19,14 +20,32 @@ export function PageHeader({ title, intro, children }: { title: string; intro: s
   );
 }
 
+/**
+ * The search capsule every page uses: one Liquid Glass pill (input material: blur, 1px rim, top highlight), 44px tall,
+ * search icon, and a clear button once there's text (Escape clears too). The browser's own clear control is hidden.
+ */
 export function SearchField({ value, onChange, label, placeholder }: { value: string; onChange: (v: string) => void; label: string; placeholder: string }) {
+  const box = useRef<HTMLInputElement>(null);
   return (
-    <label className="relative block min-w-0 flex-1">
-      <span className="sr-only">{label}</span>
-      <Search size={18} aria-hidden className="pointer-events-none absolute left-4 top-1/2 z-[1] -translate-y-1/2 text-ink-faint" />
-      <input type="search" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} maxLength={80}
-        className="field h-11 w-full rounded-full pl-11 pr-4 text-base" />
-    </label>
+    <div className="relative min-w-0 flex-1">
+      <label className="block">
+        <span className="sr-only">{label}</span>
+        <Search size={18} aria-hidden className="pointer-events-none absolute left-4 top-1/2 z-[1] -translate-y-1/2 text-ink-faint" />
+        <input ref={box} type="search" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} maxLength={80}
+          onKeyDown={e => { if (e.key === 'Escape' && value) { e.preventDefault(); onChange(''); } }}
+          className="field h-11 w-full rounded-full pl-11 pr-12 text-base [&::-webkit-search-cancel-button]:appearance-none" />
+      </label>
+      <AnimatePresence>
+        {value && (
+          <motion.button type="button" aria-label="Clear search" onClick={() => { onChange(''); box.current?.focus(); }}
+            initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} whileTap={{ scale: 0.9 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+            className="absolute right-0 top-0 z-[1] grid h-11 w-11 place-items-center rounded-full text-ink-soft hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand">
+            <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-ink/[0.14]"><X size={13} strokeWidth={2.5} /></span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 

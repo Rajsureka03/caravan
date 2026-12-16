@@ -405,7 +405,8 @@ function Confirm({ t, post, onClose, toast }: { t: T; post: Post | null; onClose
 
 /* ------------------------------------------------------------------ app */
 
-export function CampusSocial({ onHome }: { onHome?: () => void }) {
+/** showFilterPills: the filter pill row under the search bar (Dec 16, 2026: hidden by default; the filter still works). */
+export function CampusSocial({ onHome, showFilterPills = false }: { onHome?: () => void; showFilterPills?: boolean }) {
   const s = useCampus(), t = useTokens(s.theme);
   const [view, setView] = useState<View>('feed'), [filter, setFilter] = useState<Filter>('foryou'), [circle, setCircle] = useState(''), [q, setQ] = useState('');
   const [savedCat, setSavedCat] = useState<'all' | Filter>('all');
@@ -485,17 +486,19 @@ export function CampusSocial({ onHome }: { onHome?: () => void }) {
             <span className="sr-only">Search</span>
             <Search size={17} aria-hidden className={`pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 ${t.faint}`} />
             <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={view === 'saved' ? 'Search saved' : 'Search posts, people, schools'}
-              className={`h-12 w-full rounded-full border pl-11 pr-4 text-[15px] ${t.field} ${t.glass} ${FOCUS} ${t.ring}`} />
+              onKeyDown={e => { if (e.key === 'Escape' && q) { e.preventDefault(); setQ(''); } }}
+              className={`h-12 w-full rounded-full border pl-11 pr-12 text-[16px] [&::-webkit-search-cancel-button]:appearance-none ${t.field} ${t.glass} ${FOCUS} ${t.ring}`} />
+            {q && <button type="button" aria-label="Clear search" onClick={() => setQ('')} className={`absolute right-0 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full ${t.faint} ${FOCUS}`}><span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-zinc-500/25"><X size={13} strokeWidth={2.5} /></span></button>}
           </label>
 
           {view === 'feed' && <>
             <PulseStrip t={t} active={circle} onPick={pick} />
-            <div role="group" aria-label="Filter" className={`sticky top-[60px] z-20 -mx-4 flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:rounded-full lg:border lg:px-2 ${t.line} ${t.dark ? 'bg-[#0B0B0D]/70 lg:bg-zinc-900/55' : 'bg-[#F7F7F8]/80 lg:bg-white/75'} backdrop-blur-xl`}>
+            {showFilterPills && <div role="group" aria-label="Filter" className={`sticky top-[60px] z-20 -mx-4 flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:rounded-full lg:border lg:px-2 ${t.line} ${t.dark ? 'bg-[#0B0B0D]/70 lg:bg-zinc-900/55' : 'bg-[#F7F7F8]/80 lg:bg-white/75'} backdrop-blur-xl`}>
               {FILTERS.map(f => (
                 <button key={f.k} type="button" aria-pressed={filter === f.k} onClick={() => setFilter(f.k)}
                   className={`h-9 shrink-0 rounded-full border px-4 text-[14px] font-medium transition-colors ${filter === f.k ? t.chipOn : t.chip} ${FOCUS} ${t.ring}`}>{f.label}</button>
               ))}
-            </div>
+            </div>}
             {activeCircle && (
               <div className={`flex items-center gap-3 rounded-[22px] border p-4 ${t.glass}`}>
                 <span aria-hidden className="h-3 w-3 shrink-0 rounded-full" style={{ background: activeCircle.hue }} />

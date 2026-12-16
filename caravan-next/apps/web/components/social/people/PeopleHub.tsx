@@ -12,6 +12,7 @@ import { caravanStore, useCaravan } from '@/lib/caravanStore';
 import { PREVIEW_PERSONA, SAMPLE_STUDENTS, VISA_STAGES, type Cohort, type SampleStudent } from '@/lib/samples/social';
 import { SampleTag } from '../SampleTag';
 import { InviteBanner, InviteButton } from './InviteSheet';
+import { SHOW_FILTER_PILLS } from '@/lib/uiFlags';
 
 type Tab = 'all' | Cohort | 'mine';
 const TABS: { k: Exclude<Tab, 'mine'>; label: string }[] = [
@@ -155,11 +156,13 @@ function SamplePeople() {
       <section aria-labelledby="find-h" className="grid gap-3">
         <h2 id="find-h" className="text-[17px] font-semibold tracking-display text-ink">Find students</h2>
         <SearchField value={q} onChange={setQ} label="Search students" placeholder="Search by name, @handle, school, major or country" />
-        <div role="group" aria-label="Cohort" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {TABS.map(t => <Chip key={t.k} on={tab === t.k} onClick={() => setTab(t.k)}>{t.label}</Chip>)}
-          <Chip on={same} onClick={() => setSame(!same)}>Same home country</Chip>
-          <Chip on={tab === 'mine'} onClick={() => setTab(tab === 'mine' ? 'all' : 'mine')}>Your requests ({mine})</Chip>
-        </div>
+        {SHOW_FILTER_PILLS && (
+          <div role="group" aria-label="Cohort" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {TABS.map(t => <Chip key={t.k} on={tab === t.k} onClick={() => setTab(t.k)}>{t.label}</Chip>)}
+            <Chip on={same} onClick={() => setSame(!same)}>Same home country</Chip>
+            <Chip on={tab === 'mine'} onClick={() => setTab(tab === 'mine' ? 'all' : 'mine')}>Your requests ({mine})</Chip>
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
           <label className="grid gap-1 text-[12px] text-ink-faint">University
             <select value={school} onChange={e => setSchool(e.target.value)} className={SELECT}><option value="">Any</option>{opts.school.map(o => <option key={o}>{o}</option>)}</select>

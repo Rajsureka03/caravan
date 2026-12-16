@@ -13,6 +13,7 @@ import { useSaved } from '@/lib/saved';
 import { listEvents, type EventHit } from '@/lib/search';
 import { insert, remove, sayError, select } from '@/lib/sb';
 import { Empty, LinkBtn, PageHeader, SearchField, useDebounced } from './common';
+import { SHOW_FILTER_PILLS } from '@/lib/uiFlags';
 
 /** Date windows the search Worker understands (criteria.ts dateWindow). */
 const WHEN = [['', 'Any time'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['this weekend', 'This weekend'], ['this week', 'This week'], ['this month', 'This month']] as const;
@@ -116,14 +117,17 @@ export function EventsPage({ initialQuery, bare = false }: { initialQuery?: stri
       {!bare && <PageHeader title="Events" intro="Upcoming events from campus calendars, Eventbrite, Meetup and Luma. Details come from each event’s own page." />}
       <div className="grid gap-3">
         {!bare && <SearchField value={typed} onChange={setTyped} label="Search events" placeholder="Search events, like “career fair” or “Diwali”" />}
-        <div role="group" aria-label="When" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {WHEN.map(([k, l]) => <Chip key={l} on={when === k} onClick={() => setParam('when', when === k ? '' : k)}>{l}</Chip>)}
-        </div>
-        <div role="group" aria-label="Cost and format" className="flex flex-wrap items-center gap-2">
-          <Chip on={free} onClick={() => setParam('free', free ? '' : '1')}>Free</Chip>
-          <Chip on={online} onClick={() => setParam('online', online ? '' : '1')}>Online</Chip>
-          {filtered && <LinkBtn onClick={() => { setTyped(''); router.replace(path, { scroll: false }); }}>Clear filters</LinkBtn>}
-        </div>
+        {/* Under the page's own search bar the pills follow SHOW_FILTER_PILLS; inside an Ask answer (bare) they stay. */}
+        {(bare || SHOW_FILTER_PILLS) && <>
+          <div role="group" aria-label="When" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {WHEN.map(([k, l]) => <Chip key={l} on={when === k} onClick={() => setParam('when', when === k ? '' : k)}>{l}</Chip>)}
+          </div>
+          <div role="group" aria-label="Cost and format" className="flex flex-wrap items-center gap-2">
+            <Chip on={free} onClick={() => setParam('free', free ? '' : '1')}>Free</Chip>
+            <Chip on={online} onClick={() => setParam('online', online ? '' : '1')}>Online</Chip>
+            {filtered && <LinkBtn onClick={() => { setTyped(''); router.replace(path, { scroll: false }); }}>Clear filters</LinkBtn>}
+          </div>
+        </>}
       </div>
       {res.loading && !res.data ? <Skeleton /> : res.error ? <ErrorBox error={res.error} retry={res.reload} /> : (
         <section aria-label="Event results" className="grid gap-3">

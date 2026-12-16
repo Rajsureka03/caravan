@@ -7,6 +7,8 @@ import path from 'node:path';
 
 let pathName = '/events/';
 const replaced: string[] = [];
+// These tests exercise the pill filters, so they switch the pill rows back on (the filter logic is the same either way).
+vi.mock('@/lib/uiFlags', () => ({ SHOW_FILTER_PILLS: true }));
 vi.mock('next/link', () => ({ default: ({ children, href, ...p }: { children: React.ReactNode; href: string }) => <a href={href} {...p}>{children}</a> }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ replace: (u: string) => void replaced.push(u), push: () => {} }), usePathname: () => pathName }));
 

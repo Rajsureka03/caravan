@@ -10,6 +10,7 @@ import { useAsync } from '@/lib/hooks';
 import { useSession } from '@/lib/auth';
 import { rpc, sayError } from '@/lib/sb';
 import { Empty, LinkBtn, MessageSheet, PageHeader, SearchField, SignInCard } from './common';
+import { SHOW_FILTER_PILLS } from '@/lib/uiFlags';
 
 /** One row of student_directory(): only members who chose "Show me to other members"; surname initial until connected. */
 export interface Member {
@@ -100,11 +101,13 @@ export function PeoplePage({ compact = false }: { compact?: boolean }) {
       )}
       <div className="grid gap-3">
         <SearchField value={q} onChange={setQ} label="Search people" placeholder="Search by name, school, major, country or language" />
-        <div role="group" aria-label="Show people" className="flex flex-wrap gap-2">
-          {me?.school_unitid ? <Chip on={filters.includes('school')} onClick={() => toggle('school')}>My school</Chip> : null}
-          {me?.country ? <Chip on={filters.includes('country')} onClick={() => toggle('country')}>From {me.country}</Chip> : null}
-          {me?.major ? <Chip on={filters.includes('major')} onClick={() => toggle('major')}>My major</Chip> : null}
-        </div>
+        {SHOW_FILTER_PILLS && (
+          <div role="group" aria-label="Show people" className="flex flex-wrap gap-2">
+            {me?.school_unitid ? <Chip on={filters.includes('school')} onClick={() => toggle('school')}>My school</Chip> : null}
+            {me?.country ? <Chip on={filters.includes('country')} onClick={() => toggle('country')}>From {me.country}</Chip> : null}
+            {me?.major ? <Chip on={filters.includes('major')} onClick={() => toggle('major')}>My major</Chip> : null}
+          </div>
+        )}
       </div>
       {res.loading && !res.data ? <Skeleton rows={3} /> : res.error ? <ErrorBox error={res.error} retry={res.reload} /> : list.length ? (
         <>

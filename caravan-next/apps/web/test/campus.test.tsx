@@ -11,7 +11,7 @@ async function mount() {
   cleanup();
   vi.resetModules();
   const { CampusSocial } = await import('@/components/campus/CampusSocial');
-  render(<CampusSocial />);
+  render(<CampusSocial showFilterPills />);
   await act(async () => {});
 }
 const feed = () => screen.getAllByRole('list', { name: 'Posts' })[0]!;
