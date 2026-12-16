@@ -9,7 +9,7 @@ import { HistorySheet } from './HistorySheet';
 import { SignInSheet } from './SignInSheet';
 
 type Panel = null | { kind: 'ask' | 'search'; q?: string } | { kind: 'saved' } | { kind: 'history' } | { kind: 'signin' };
-interface ShellApi { panel: Panel; openAsk: (q?: string) => void; openSearch: (q?: string) => void; openSaved: () => void; openHistory: () => void; openSignIn: () => void; close: () => void }
+interface ShellApi { panel: Panel; /** The Ask Caravan bottom drawer is open (Dec 16, 2026). */ isAskCaravanOpen: boolean; openAsk: (q?: string) => void; openSearch: (q?: string) => void; openSaved: () => void; openHistory: () => void; openSignIn: () => void; close: () => void }
 const Ctx = createContext<ShellApi | null>(null);
 
 export function useShell() {
@@ -24,7 +24,7 @@ export function ShellProvider({ children }: { children: ReactNode }) {
   const router = useRouter(), path = usePathname() || '/';
   const close = useCallback(() => setPanel(null), []);
   const api = useMemo<ShellApi>(() => ({
-    panel, close,
+    panel, close, isAskCaravanOpen: panel?.kind === 'ask',
     openAsk: q => setPanel({ kind: 'ask', q }),
     openSearch: q => setPanel({ kind: 'search', q }),
     openSaved: () => setPanel({ kind: 'saved' }),
