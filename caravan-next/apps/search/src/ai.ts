@@ -49,15 +49,36 @@ async function run(env: AiEnv, system: string, user: string, tool: Record<string
 }
 
 /** Writes from the retrieved pages only (no web tool). The pages it used are listed on a last line "USED: 1, 3". */
-async function writeFromDocs(env: AiEnv, system: string, q: string, docs: Doc[], history: string[], maxTokens = 3000): Promise<{ text: string; used: Doc[]; refused: boolean }> {
+/**
+ * Answer text as Claude writes it (Dec 16, 2026). Receives the readable part so far, never the trailing "USED:" line:
+ * the last few characters are held back until it's clear they aren't the start of that line.
+ */
+export type OnText = (soFar: string) => void;
+const visible = (t: string, final = false) => {
+  const m = t.match(/\n?\s*USED:/i);
+  if (m) return t.slice(0, m.index).replace(/\*\*/g, '');
+  return (final ? t : t.slice(0, Math.max(0, t.length - 8))).replace(/\*\*/g, '');
+};
+
+async function writeFromDocs(env: AiEnv, system: string, q: string, docs: Doc[], history: string[], maxTokens = 3000, onText?: OnText): Promise<{ text: string; used: Doc[]; refused: boolean }> {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 60_000 });
   const pages = docs.map((d, i) => `<page n="${i + 1}" url="${d.url}" title="${d.title.replace(/"/g, "'")}">\n${d.text}\n</page>`).join('\n\n');
   const ctx = history.length ? `Earlier questions in this conversation: ${history.slice(-3).join(' | ')}\n\n` : '';
-  const res = await client.beta.messages.create({
+  const body = {
     model: env.SEARCH_MODEL || 'claude-opus-5-5', max_tokens: maxTokens, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'low' },
     system: `${system}\nUse ONLY the numbered pages below; if they don't answer the question, say so. ${DATA_RULE}\nEnd with one last line: "USED: " and the numbers of the pages you relied on, like "USED: 1, 3".`,
     messages: [{ role: 'user', content: `${pages}\n\n${ctx}Question: ${q}` }],
-  } as unknown as Anthropic.Beta.MessageCreateParamsNonStreaming) as Anthropic.Beta.BetaMessage;
+  };
+  let res: Anthropic.Beta.BetaMessage;
+  if (onText) {
+    // Streaming: same request, the text is passed on as it arrives; the final message is read exactly as before.
+    const s = client.beta.messages.stream(body as unknown as Anthropic.Beta.MessageCreateParamsStreaming);
+    let last = '';
+    s.on('text', (_d: string, snap: string) => { const v = visible(snap); if (v !== last) { last = v; try { onText(v); } catch { /* the page went away */ } } });
+    res = await s.finalMessage() as Anthropic.Beta.BetaMessage;
+  } else {
+    res = await client.beta.messages.create(body as unknown as Anthropic.Beta.MessageCreateParamsNonStreaming) as Anthropic.Beta.BetaMessage;
+  }
   if (res.stop_reason === 'refusal') return { text: '', used: [], refused: true };
   let text = ''; for (const b of res.content as unknown as Block[]) if (b.type === 'text') text += b.text || '';
   const m = text.match(/\n?\s*USED:\s*([\d,\s]*)\s*$/i);
@@ -168,7 +189,7 @@ export async function immigrationAnswer(env: AiEnv, q: string, school: { name: s
 
 export interface GeneralAnswer { status: 'answered' | 'refused' | 'off' | 'empty' | 'limited'; answer: string; sources: Source[]; checkedAt: string; via?: Tier | 'claude-web' | 'tavily-answer' }
 
-export async function generalAnswer(env: AiEnv, q: string, school: { name: string; domain: string } | null, officialDomains: string[], history: string[], fetcher: typeof fetch = fetch): Promise<GeneralAnswer> {
+export async function generalAnswer(env: AiEnv, q: string, school: { name: string; domain: string } | null, officialDomains: string[], history: string[], fetcher: typeof fetch = fetch, onText?: OnText): Promise<GeneralAnswer> {
   const checkedAt = new Date().toISOString();
   if (!env.ANTHROPIC_API_KEY && !anyRetrieval(env)) return { status: 'off', answer: '', sources: [], checkedAt };
   const system = [
@@ -197,7 +218,7 @@ export async function generalAnswer(env: AiEnv, q: string, school: { name: strin
     if (r?.docs.length) {
       if (r.quickAnswer) quick = { status: 'answered', answer: noLinks(r.quickAnswer), sources: toSources(r.docs), checkedAt, via: 'tavily-answer' };
       if (env.ANTHROPIC_API_KEY) {
-        const w = await writeFromDocs(env, system, q, r.docs, history, 1500).catch(e => { console.error('claude_failed', String(e).slice(0, 200)); return null; });
+        const w = await writeFromDocs(env, system, q, r.docs, history, 1500, onText).catch(e => { console.error('claude_failed', String(e).slice(0, 200)); return null; });
         if (!w) return fallback();
         if (w.refused) return { status: 'refused', answer: '', sources: [], checkedAt };
         const answer = noLinks(w.text.replace(/\*\*/g, '')).slice(0, 1600);

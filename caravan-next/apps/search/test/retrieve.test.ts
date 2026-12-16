@@ -171,3 +171,46 @@ describe('answer text', () => {
     expect(noLinks('Read more (https://studyinthestates.dhs.gov/students) today.')).toBe('Read more today.');
   });
 });
+
+describe('streamed answers (Dec 16, 2026)', () => {
+  const EV = JSON.parse(readFileSync(join(__dirname, '../../web/out-search/_data/events.json'), 'utf8'));
+  const SCHOOLS = JSON.parse(readFileSync(join(__dirname, '../../web/out-search/_data/schools.json'), 'utf8'));
+  const env = (over: Partial<Env>): Env => ({
+    ASSETS: { fetch: async (r: Request | string) => { const p = new URL(typeof r === 'string' ? r : r.url).pathname; return p === '/_data/events.json' ? Response.json(EV) : p === '/_data/schools.json' ? Response.json(SCHOOLS) : p === '/_data/events-removed.json' ? Response.json([]) : new Response('x') } },
+    SUPABASE_URL: 'https://sb.example', SUPABASE_ANON: 'anon', ...over,
+  });
+  // A Claude streaming reply in server-sent events, split into small pieces.
+  const sse = (pieces: string[]) => {
+    const ev = (t: string, d: Any) => `event: ${t}\ndata: ${JSON.stringify(d)}\n\n`;
+    const body = ev('message_start', { type: 'message_start', message: { id: 'm', type: 'message', role: 'assistant', model: 'claude-opus-5-5', content: [], stop_reason: null, usage: { input_tokens: 1, output_tokens: 0 } } })
+      + ev('content_block_start', { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } })
+      + pieces.map(p => ev('content_block_delta', { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: p } })).join('')
+      + ev('content_block_stop', { type: 'content_block_stop', index: 0 })
+      + ev('message_delta', { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 9 } })
+      + ev('message_stop', { type: 'message_stop' });
+    return new Response(body, { headers: { 'content-type': 'text/event-stream' } });
+  };
+  const read = async (res: Response) => {
+    const txt = await res.text();
+    return txt.split('\n\n').filter(Boolean).map(b => ({ event: /event: (\w+)/.exec(b)![1]!, data: JSON.parse(/data: (.*)/.exec(b)![1]!) }));
+  };
+  it('sends the answer as it is written, never the USED line, then the same result as /api/search', async () => {
+    const words = ['Bring a ', 'jacket: ', 'Atlanta winters ', 'get **cold** ', 'at night.', '\nUSED: 1'];
+    const { f } = net({
+      tavily: () => tav([{ url: 'https://weather.gov/atlanta', title: 'Atlanta climate', content: LONG, score: 0.9 }]),
+      anthropic: b => b.stream ? sse(words) : msg(words.join('')),
+    });
+    vi.stubGlobal('fetch', f);
+    const res = await worker.fetch(new Request('https://search.example/api/search/stream', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: 'what should I pack for winter in atlanta' }) }), env({ TAVILY_API_KEY: 't', ANTHROPIC_API_KEY: 'k' }));
+    expect(res.headers.get('content-type')).toMatch(/text\/event-stream/);
+    const evs = await read(res);
+    const done = evs.find(e => e.event === 'done')!;
+    expect(done.data.general.status).toBe('answered');
+    expect(done.data.general.answer).toBe('Bring a jacket: Atlanta winters get cold at night.');
+    for (const e of evs.filter(e => e.event === 'text')) { expect(e.data.t).not.toMatch(/USED|\*\*/); expect(done.data.general.answer.startsWith(e.data.t.trim()) || e.data.t.length < 8).toBe(true); }
+  });
+  it('reports a bad request as an error event', async () => {
+    const res = await worker.fetch(new Request('https://search.example/api/search/stream', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: '  ' }) }), env({}));
+    expect(await read(res)).toEqual([{ event: 'error', data: { error: 'empty', status: 400 } }]);
+  });
+});

@@ -16,7 +16,7 @@ import { caravanStore, useCaravan } from '@/lib/caravanStore';
 import { downloadIcs } from '@/lib/ics';
 import { ActivityFeed } from './ActivityFeed';
 import { publishResults } from '@/lib/askResults';
-import { type Anchor, distanceOf, fmtMiles, getAnchor } from '@/lib/anchor';
+import { type Anchor, distanceOf, fmtDistance, getAnchor } from '@/lib/anchor';
 
 /** Filter chips: each adds words the search Worker already understands (criteria.ts) or its online/free switches. */
 export const EVENT_FILTERS = [
@@ -102,11 +102,11 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
     const ex = res.data?.exact ?? [];
     if (!near || !anchor) return ex;
     const d = new Map(ex.map(e => [e.id, distanceOf(anchor, e.ll)] as const));
-    return [...ex].sort((a, b) => (d.get(a.id) ?? Infinity) - (d.get(b.id) ?? Infinity));
+    return [...ex].sort((a, b) => (d.get(a.id) ?? Infinity) - (d.get(b.id) ?? Infinity) || Date.parse(a.start) - Date.parse(b.start));
   }, [res.data, near, anchor]);
   useEffect(() => {
     publishResults({ section: 'events', loading: res.loading || (near && !anchor), count: items.length, total: items.length,
-      items: items.slice(0, 5).map(e => ({ id: e.id, title: e.title, sub: [new Date(e.start).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), e.venue].filter(Boolean).join(' · '), ll: e.ll ?? null, start: e.start })) });
+      items: items.slice(0, 5).map(e => ({ id: e.id, title: e.title, sub: [new Date(e.start).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), e.venue].filter(Boolean).join(' · '), ll: e.ll ?? null, llp: e.llp, start: e.start })) });
   }, [items, res.loading, near, anchor]);
   const goingHere = items.filter(going.isGoing);
   const weekItems = week.data?.exact ?? [];
@@ -155,7 +155,7 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
                     const on = going.isGoing(e), isSaved = saved.has('event', e.id);
                     return (
                       <li key={e.id}>
-                        {near && anchor && distanceOf(anchor, e.ll) !== null && <p className="mb-1 text-[12px] font-medium tabular-nums text-ink-soft">{fmtMiles(distanceOf(anchor, e.ll)!)} away</p>}
+                        {near && anchor && distanceOf(anchor, e.ll) !== null && <p className="mb-1 text-[12px] font-medium tabular-nums text-ink-soft">{fmtDistance(distanceOf(anchor, e.ll)!, e.llp)} away</p>}
                         <EventHitCard e={e} actions={
                           <div className="-mb-1 flex flex-wrap items-center gap-1 border-t border-white/[0.06] pt-2">
                             <button type="button" aria-pressed={on} onClick={async () => { const was = on; await going.toggle(e); if (!was) setPass(e); }}

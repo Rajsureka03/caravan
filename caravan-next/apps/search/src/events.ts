@@ -26,10 +26,13 @@ export interface EventHit {
   sources: { name: string; url: string | null }[]; checkedAt: string; cancelled: boolean; why?: string;
   /** Venue [lat, lon] when the source gave one (Eventbrite, some Meetup); the map looks the rest up by venue name. */
   ll?: [number, number] | null;
+  /** How exact `ll` is (Dec 16, 2026): 'venue' from the source, 'campus' = the hosting school, 'city' = the city centre. */
+  llp?: LocPrecision;
 }
+export type LocPrecision = 'venue' | 'campus' | 'city';
 export interface EventsResult { exact: EventHit[]; related: EventHit[]; total: number; checkedAt: string; note?: string }
 
-export interface FlatEvent extends RawEvent { city: string }
+export interface FlatEvent extends RawEvent { city: string; llp?: LocPrecision }
 
 /** Every event once (records repeat across region buckets), minus ids the link check removed. */
 export function flatten(f: EventsFile, removed: Set<string> = new Set()): FlatEvent[] {
@@ -38,6 +41,37 @@ export function flatten(f: EventsFile, removed: Set<string> = new Set()): FlatEv
     for (const list of Object.values(c.ev)) for (const e of list)
       if (e && e.id && !removed.has(e.id) && !byId.has(e.id)) byId.set(e.id, { ...e, city });
   return [...byId.values()];
+}
+
+/**
+ * Gives every in-person event a place to measure distance from (Dec 16, 2026). Most pipeline events carry no venue
+ * coordinates, so: the source's venue point when there is one; else the hosting school's campus (IPEDS lat/lon, matched
+ * by name or alias); else the city centre. Online events get none. The precision travels with the point, so the app
+ * says "About 2 mi" for campus and city points and never presents them as the venue.
+ */
+export function locate(list: FlatEvent[], schools: [number, string, string, string, string, number, number, ...unknown[]][], cityLL: Record<string, [number, number]>): FlatEvent[] {
+  const campus = new Map<string, [number, number]>();
+  for (const r of schools) {
+    const lat = Number(r[5]), lon = Number(r[6]);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || (!lat && !lon)) continue;
+    for (const n of [r[1], ...String(r[2] || '').split(/\s{2,}|,|\|/)]) { const k = norm(n || ''); if (k.length >= 4 && !campus.has(k)) campus.set(k, [lat, lon]); }
+  }
+  // "University of Pittsburgh" → "University of Pittsburgh-Pittsburgh Campus": the shortest school name that starts with it.
+  const keys = [...campus.keys()], memo = new Map<string, [number, number] | undefined>();
+  const campusOf = (name: string) => {
+    const k = norm(name);
+    if (memo.has(k)) return memo.get(k);
+    const v = campus.get(k) ?? campus.get(keys.filter(x => x.startsWith(k + ' ')).sort((a, b) => a.length - b.length)[0] ?? '');
+    memo.set(k, v); return v;
+  };
+  return list.map(e => {
+    if (e.ll && e.ll.length === 2) return { ...e, llp: 'venue' as const };
+    if (e.online === true) return e;
+    const s = e.school ? campusOf(e.school) : undefined;
+    if (s) return { ...e, ll: s, llp: 'campus' as const };
+    const c = cityLL[e.city];
+    return c ? { ...e, ll: c, llp: 'city' as const } : e;
+  });
 }
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -78,7 +112,7 @@ function toHit(e: FlatEvent, checkedAt: string, why?: string): EventHit {
     cost: cost(e), online: e.online === true ? 'Online' : e.online === false ? 'In person' : NS,
     host: (e.host || '').trim() || NS, school: e.school || null, city: e.city, url: e.url || null,
     summary: e.desc ? e.desc.replace(/\s+/g, ' ').trim().slice(0, 240) : null, tags: (e.tags || []).slice(0, 4),
-    sources: [{ name: e.source || 'Caravan events pipeline', url: e.url || null }], checkedAt, cancelled: CANCELLED.test(e.title + ' ' + (e.desc || '')), ...(why ? { why } : {}), ...(e.ll ? { ll: e.ll } : {}),
+    sources: [{ name: e.source || 'Caravan events pipeline', url: e.url || null }], checkedAt, cancelled: CANCELLED.test(e.title + ' ' + (e.desc || '')), ...(why ? { why } : {}), ...(e.ll ? { ll: e.ll, llp: e.llp ?? 'venue' } : {}),
   };
 }
 

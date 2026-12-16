@@ -84,6 +84,34 @@ export async function upload(bucket: 'market-media' | 'feed-media', path: string
   return `${URL_}/storage/v1/object/public/${bucket}/${path}`;
 }
 
+/**
+ * Private photos for Messages (Dec 16, 2026): bucket dm-photos, images only, 2 MB. 1:1 photos go under
+ * <me>/<them>/…, group photos under g/<group>/<me>/… (storage policies check the folders). Returns the path, not a URL.
+ */
+export async function uploadPrivate(bucket: 'dm-photos', path: string, blob: Blob) {
+  if (!sbReady) throw new SbError(503, 'off');
+  const h = await headers(false, true);
+  h['content-type'] = blob.type || 'image/jpeg'; h['x-upsert'] = 'false';
+  await read(await fetch(`${URL_}/storage/v1/object/${bucket}/${path}`, { method: 'POST', headers: h, body: blob }));
+  return path;
+}
+
+const signed = new Map<string, { url: string; until: number }>();
+/** A short-lived link to a private photo the member is allowed to see (cached until 5 minutes before it expires). */
+export async function signedUrl(bucket: 'dm-photos', path: string, seconds = 3600) {
+  const k = bucket + '/' + path, hit = signed.get(k);
+  if (hit && hit.until > Date.now()) return hit.url;
+  if (!sbReady) throw new SbError(503, 'off');
+  const j = await read<{ signedURL?: string }>(await fetch(`${URL_}/storage/v1/object/sign/${bucket}/${path}`, { method: 'POST', headers: await headers(true, true), body: JSON.stringify({ expiresIn: seconds }) }));
+  if (!j?.signedURL) throw new SbError(404, 'not_found');
+  const url = `${URL_}/storage/v1${j.signedURL.startsWith('/') ? '' : '/'}${j.signedURL}`;
+  signed.set(k, { url, until: Date.now() + (seconds - 300) * 1000 });
+  return url;
+}
+
+/** True when a database function isn't there yet (PostgREST 404 / PGRST202), e.g. before a migration is applied. */
+export const missingFn = (e: unknown) => e instanceof SbError && e.status === 404;
+
 /** Shrinks a photo to at most `max` px on its long side as JPEG before upload (phones send 12 MP originals). */
 export async function shrinkPhoto(file: File, max = 1600): Promise<Blob> {
   const bmp = await createImageBitmap(file).catch(() => null);
@@ -114,6 +142,11 @@ export function sayError(e: unknown, fallback = 'That didn’t work. Try again.'
   if (/blocked/i.test(c)) return 'You can’t message this person.';
   if (/not_friends/i.test(c)) return 'You can message people once you’re connected.';
   if (/too_long/i.test(c)) return 'That’s too long. Shorten it and try again.';
+  if (/bad_attachment|row-level security|Unauthorized|403/i.test(c)) return 'That photo couldn’t be sent. Photos go to your connections and groups you’re in.';
+  if (/too_few/i.test(c)) return 'Pick at least two people for a group.';
+  if (/too_many_members/i.test(c)) return 'Groups can have up to 32 people.';
+  if (/not_member/i.test(c)) return 'You’re no longer in this group.';
+  if (/bad_name/i.test(c)) return 'Give the group a name (up to 60 characters).';
   if (/photo_required|need_photo/i.test(c)) return 'Add at least one photo.';
   if (/off/.test(c)) return 'This isn’t switched on in this preview.';
   return fallback;

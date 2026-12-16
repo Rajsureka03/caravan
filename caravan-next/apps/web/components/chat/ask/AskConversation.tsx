@@ -11,14 +11,14 @@ import { Markdown } from '@/components/chat/kit/Markdown';
 import { useStickToBottom } from '@/components/chat/kit/useStickToBottom';
 import { getSession } from '@/lib/auth';
 import { SECTION_LABEL, SECTION_PATH, applyParams, broadcastFilter, parseAsk, sectionOf, type AskSection, type ClarifyOption } from '@/lib/askFilter';
-import { type Anchor, campusOptions, clearSavedCampus, distanceOf, fallbackAnchor, fmtMiles, getAnchor, resetAnchor, saveCampus } from '@/lib/anchor';
+import { type Anchor, campusOptions, clearSavedCampus, distanceOf, fallbackAnchor, fmtDistance, PRECISION_NOTE, getAnchor, resetAnchor, saveCampus } from '@/lib/anchor';
 import { waitForResults, type ResultItem } from '@/lib/askResults';
-import { listEvents, universalSearch, type EventHit, type Source } from '@/lib/search';
+import { listEvents, universalSearchStream, type EventHit, type Source } from '@/lib/search';
 
 /* ------------------------------------------------------------------ types */
 
 export interface ResultCard { id: string; title: string; sub: string; distance: string | null; href?: string; external?: boolean }
-type Status = 'working' | 'done' | 'stopped' | 'error';
+type Status = 'working' | 'streaming' | 'done' | 'stopped' | 'error';
 interface UserTurn { id: string; role: 'user'; text: string }
 interface AssistantTurn {
   id: string; role: 'assistant'; q: string; section: AskSection; status: Status; progress: string; text: string;
@@ -43,11 +43,11 @@ const isAbort = (e: unknown) => e instanceof DOMException && e.name === 'AbortEr
 
 function eventCard(e: EventHit, a: Anchor | null): ResultCard {
   const d = a ? distanceOf(a, e.ll) : null;
-  return { id: e.id, title: e.title, sub: [when(e.start), e.venue].filter(Boolean).join(' · '), distance: d === null ? null : fmtMiles(d), href: `/events/?q=${encodeURIComponent(e.title)}` };
+  return { id: e.id, title: e.title, sub: [when(e.start), e.venue].filter(Boolean).join(' · '), distance: d === null ? null : fmtDistance(d, e.llp), href: `/events/?q=${encodeURIComponent(e.title)}` };
 }
 function itemCard(it: ResultItem, a: Anchor | null): ResultCard {
   const d = a ? distanceOf(a, it.ll) : null;
-  return { id: it.id, title: it.title, sub: it.sub, distance: d === null ? null : fmtMiles(d), href: it.href };
+  return { id: it.id, title: it.title, sub: it.sub, distance: d === null ? null : fmtDistance(d, it.llp), href: it.href };
 }
 
 /* ------------------------------------------------------------------ pieces */
@@ -142,7 +142,7 @@ export const AskConversation = forwardRef<AskConversationHandle, { onNavigate?: 
   const [anchor, setAnchor] = useState<Anchor>(() => fallbackAnchor());
   const ctrl = useRef<AbortController | null>(null), composer = useRef<ChatComposerHandle>(null);
   const history = useRef<string[]>([]);
-  const busy = turns.some(t => t.role === 'assistant' && t.status === 'working');
+  const busy = turns.some(t => t.role === 'assistant' && (t.status === 'working' || t.status === 'streaming'));
   const scroll = useStickToBottom<HTMLDivElement>(turns.length);
 
   const patch = useCallback((id: string, p: Partial<AssistantTurn>) => setTurns(ts => ts.map(t => t.id === id && t.role === 'assistant' ? { ...t, ...p } : t)), []);
@@ -192,7 +192,7 @@ export const AskConversation = forwardRef<AskConversationHandle, { onNavigate?: 
         const res = await listEvents('', false, c.signal);
         const now = Date.now();
         const up = res.exact.filter(e => !e.cancelled && Date.parse(e.end || e.start) >= now);
-        const located = up.map(e => [e, distanceOf(a, e.ll)] as const).filter((x): x is readonly [EventHit, number] => x[1] !== null).sort((x, y) => x[1] - y[1]);
+        const located = up.map(e => [e, distanceOf(a, e.ll)] as const).filter((x): x is readonly [EventHit, number] => x[1] !== null).sort((x, y) => x[1] - y[1] || Date.parse(x[0].start) - Date.parse(y[0].start));
         const picks = (located.length ? located.slice(0, 5).map(x => x[0]) : up.slice(0, 5));
         if (section === 'events') { router.replace(`${path}?${applyParams('events', window.location.search, { near: '1' })}`, { scroll: false }); broadcastFilter({ section: 'events', params: { near: '1' } }); }
         const from = a.source === 'geolocation' ? 'you' : a.label;
@@ -204,7 +204,8 @@ export const AskConversation = forwardRef<AskConversationHandle, { onNavigate?: 
       }
       // A real question: Caravan's answer search (official sources; events and people when the question asks for them).
       patch(id, { progress: 'Searching Caravan and official sources…' });
-      const res = await universalSearch(q, null, history.current.slice(0, -1), { signal: c.signal });
+      // The answer appears as it's written; the finished result below replaces it with the checked version.
+      const res = await universalSearchStream(q, null, history.current.slice(0, -1), { signal: c.signal, onText: soFar => { if (soFar.trim()) patch(id, { status: 'streaming', text: soFar }); } });
       const g = res.general, im = res.immigration;
       let text = '';
       if (im && (im.status === 'answered' || im.status === 'unverified') && im.shortAnswer) {
@@ -215,7 +216,8 @@ export const AskConversation = forwardRef<AskConversationHandle, { onNavigate?: 
       if (!text) text = 'I couldn’t find a reliable answer to that. Try asking it another way, or ask your school’s international office.';
       patch(id, { status: 'done', text, cards: evs.slice(0, 3).map(e => eventCard(e, null)), sources: (im?.sources ?? g?.sources ?? []).slice(0, 4) });
     } catch (e) {
-      if (isAbort(e)) patch(id, { status: 'stopped', text: 'Stopped.' });
+      // Stopped part-way through a written answer: keep what was already shown.
+      if (isAbort(e)) setTurns(ts => ts.map(t => t.id === id && t.role === 'assistant' ? { ...t, status: 'stopped', text: t.status === 'streaming' && t.text ? `${t.text}\n\n(Stopped)` : 'Stopped.' } : t));
       else patch(id, { status: 'error', text: 'Couldn’t reach Caravan just now. Check your connection and try again.' });
     } finally { if (ctrl.current === c) ctrl.current = null; }
   }, [section, path, router, patch]);
@@ -257,7 +259,7 @@ export const AskConversation = forwardRef<AskConversationHandle, { onNavigate?: 
                     </p>
                   )}
                   <Cards cards={t.cards} onOpen={open} />
-                  {t.anchor && <p className="text-[12px] text-ink-faint">Distance from {t.anchor.source === 'geolocation' ? 'your location (used on this device only)' : t.anchor.label}. Items without a map location show no distance.</p>}
+                  {t.anchor && <p className="text-[12px] text-ink-faint">Distance from {t.anchor.source === 'geolocation' ? 'your location (used on this device only)' : t.anchor.label}. Items without a map location show no distance.{t.cards.some(c => c.distance?.startsWith('About')) ? ` ${PRECISION_NOTE}` : ''}</p>}
                   {t.sources.length > 0 && (
                     <ul className="grid gap-1 text-[13px]" aria-label="Sources">
                       {t.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer" className="text-ink-soft underline decoration-white/25 underline-offset-4 [overflow-wrap:anywhere]">{s.title || s.host}</a> <span className="text-ink-faint">· {s.host}</span></li>)}
@@ -268,7 +270,7 @@ export const AskConversation = forwardRef<AskConversationHandle, { onNavigate?: 
                       {t.followups.map(f => <li key={f.label}><button type="button" disabled={busy} onClick={() => send(f.q)} className="min-h-11 rounded-full border border-white/[0.14] bg-white/[0.04] px-4 text-[14px] text-ink transition-[background-color,border-color] duration-150 hover:border-white/[0.26] hover:bg-white/[0.08] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">{f.label}</button></li>)}
                     </ul>
                   )}
-                  {t.status !== 'working' && (
+                  {t.status !== 'working' && t.status !== 'streaming' && (
                     <div className="-ml-2 flex flex-wrap items-center gap-0.5">
                       {t.status === 'done' && !t.clarify && <CopyBtn text={t.text} />}
                       <button type="button" disabled={busy} onClick={() => void run(t.q, t.id)} aria-label="Regenerate response"

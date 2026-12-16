@@ -13,7 +13,9 @@ export interface ChatComposerHandle { focus: () => void }
 export const ChatComposer = forwardRef<ChatComposerHandle, {
   value: string; onChange: (v: string) => void; onSend: () => void; onStop?: () => void;
   busy?: boolean; disabled?: boolean; label: string; placeholder: string; leading?: ReactNode; maxLength?: number; hint?: ReactNode;
-}>(function ChatComposer({ value, onChange, onSend, onStop, busy = false, disabled = false, label, placeholder, leading, maxLength = 2000, hint }, ref) {
+  /** Something other than text is ready to send (e.g. a photo), so an empty box can still send. */
+  ready?: boolean; top?: ReactNode;
+}>(function ChatComposer({ value, onChange, onSend, onStop, busy = false, disabled = false, label, placeholder, leading, maxLength = 2000, hint, ready = false, top }, ref) {
   const ta = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle(ref, () => ({ focus: () => ta.current?.focus({ preventScroll: true }) }), []);
   useLayoutEffect(() => {
@@ -21,9 +23,10 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
     el.style.height = 'auto';
     el.style.height = Math.min(el.scrollHeight, 6 * 22 + 20) + 'px';
   }, [value]);
-  const can = !disabled && !busy && value.trim().length > 0;
+  const can = !disabled && !busy && (value.trim().length > 0 || ready);
   return (
     <form className="grid gap-1" onSubmit={e => { e.preventDefault(); if (can) onSend(); }}>
+      {top}
       <div className="flex items-end gap-2 rounded-[20px] border border-white/[0.12] bg-white/[0.04] p-1.5 transition-[border-color] duration-150 focus-within:border-white/[0.28]">
         {leading}
         <textarea ref={ta} rows={1} value={value} maxLength={maxLength} aria-label={label} placeholder={placeholder} disabled={disabled}

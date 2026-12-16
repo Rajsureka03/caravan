@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import type { AskSection } from './askFilter';
 
-export interface ResultItem { id: string; title: string; sub: string; ll?: [number, number] | null; start?: string | null; href?: string }
+export interface ResultItem { id: string; title: string; sub: string; ll?: [number, number] | null; llp?: 'venue' | 'campus' | 'city'; start?: string | null; href?: string }
 export interface SectionResults { section: AskSection; count: number; total: number; items: ResultItem[]; loading: boolean; at: number }
 
 let cur: Partial<Record<AskSection, SectionResults>> = {};

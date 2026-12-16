@@ -60,6 +60,9 @@ export function milesBetween(a: { lat: number; lon: number }, b: { lat: number; 
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 export const fmtMiles = (mi: number) => mi < 0.1 ? 'under 0.1 mi' : mi < 10 ? `${mi.toFixed(1)} mi` : `${Math.round(mi)} mi`;
+/** Distance with its precision (Dec 16, 2026): campus and city-centre points read "About 2.1 mi", never as the venue. */
+export const fmtDistance = (mi: number, llp?: 'venue' | 'campus' | 'city' | null) => llp && llp !== 'venue' ? `About ${fmtMiles(mi)}` : fmtMiles(mi);
+export const PRECISION_NOTE = 'Most events list a campus or city rather than an exact address, so “About” distances are measured to the campus or city centre.';
 
 /** Distance from the anchor, or null when the item has no coordinates (most listings don't). */
 export function distanceOf(anchor: Anchor, ll: [number, number] | null | undefined) {

@@ -14,9 +14,9 @@ import { anyRetrieval } from './retrieve';
 import { topicCheck } from './topic';
 import { describe, isPublicRoleQuery, mergeFollowUp, parse, toSchool, type Category, type Criteria, type School, type SchoolRow } from './criteria';
 import { liveEvents, toCaravanCities, type ProviderEnv } from './providers';
-import { flatten, searchEvents, type EventsFile, type EventHit, type FlatEvent } from './events';
+import { flatten, locate, searchEvents, type EventsFile, type EventHit, type FlatEvent } from './events';
 import { loadDirectory, searchPeople, type PeopleResult } from './people';
-import { generalAnswer, immigrationAnswer, publicProfiles, webEvents, type GeneralAnswer, type ImmigrationAnswer } from './ai';
+import { generalAnswer, immigrationAnswer, publicProfiles, webEvents, type GeneralAnswer, type ImmigrationAnswer, type OnText } from './ai';
 
 export interface Env {
   ASSETS: { fetch(req: Request | string): Promise<Response> };
@@ -61,7 +61,8 @@ function loadData(env: Env) {
     const get = async (p: string) => { const r = await env.ASSETS.fetch(new Request('https://assets.local' + p)); if (!r.ok) throw new Error('data_missing ' + p); return r.json(); };
     const [ev, sc, rm] = await Promise.all([get('/_data/events.json') as Promise<EventsFile>, get('/_data/schools.json') as Promise<{ s: SchoolRow[] }>, get('/_data/events-removed.json').catch(() => []) as Promise<unknown>]);
     const removed = new Set<string>(Array.isArray(rm) ? rm.map(String) : Array.isArray((rm as { ids?: unknown }).ids) ? (rm as { ids: unknown[] }).ids.map(String) : []);
-    return { events: flatten(ev, removed), checkedAt: ev.generated, schools: sc.s, cityKeys: Object.keys(ev.cities), cityLL: Object.fromEntries(Object.entries(ev.cities).map(([k, c]) => [k, c.ll])) };
+    const cityLL = Object.fromEntries(Object.entries(ev.cities).map(([k, c]) => [k, c.ll])) as Record<string, [number, number]>;
+    return { events: locate(flatten(ev, removed), sc.s as never, cityLL), checkedAt: ev.generated, schools: sc.s, cityKeys: Object.keys(ev.cities), cityLL: Object.fromEntries(Object.entries(ev.cities).map(([k, c]) => [k, c.ll])) };
   })().catch(e => { data = null; throw e; }));
 }
 
@@ -132,7 +133,7 @@ function cleanContext(raw: unknown, schools: SchoolRow[]): Criteria | null {
 
 /* ------------------------------------------------------------------ search */
 
-export async function search(req: Request, env: Env, fetcher: typeof fetch = fetch): Promise<SearchResponse> {
+export async function search(req: Request, env: Env, fetcher: typeof fetch = fetch, onText?: OnText): Promise<SearchResponse> {
   const text = await req.text();
   if (text.length > 8_000) throw new HttpError(413, 'too_large');
   let body: Record<string, unknown>;
@@ -199,7 +200,7 @@ export async function search(req: Request, env: Env, fetcher: typeof fetch = fet
       const st = await answers();
       if (st !== 'ok') { out.general = { status: st, answer: '', sources: [], checkedAt: new Date().toISOString() }; return; }
       const official = [...GOV_DOMAINS, ...(schoolSite ? [schoolSite.domain] : [])];
-      const make = () => generalAnswer(env, q, schoolSite, official, history, fetcher);
+      const make = () => generalAnswer(env, q, schoolSite, official, history, fetcher, onText);
       try { out.general = history.length ? await make() : await cached(`gen2|${schoolSite?.domain}|${q.toLowerCase()}`, make, v => v.status === 'answered'); }
       catch (e) { console.error('general_failed', String(e).slice(0, 200)); out.general = { status: 'off', answer: '', sources: [], checkedAt: new Date().toISOString() }; }
     }
@@ -231,6 +232,33 @@ async function topic(req: Request, env: Env, h: Record<string, string>): Promise
   return v ? json(v, 200, h) : json({ error: 'unavailable' }, 503, h);
 }
 
+/**
+ * POST /api/search/stream (Dec 16, 2026): the same search as /api/search, sent as server-sent events.
+ * `text` events carry the general answer so far (whole text each time, so a dropped event loses nothing);
+ * `done` carries the exact SearchResponse /api/search returns; `error` carries { error, status }.
+ */
+function streamSearch(req: Request, env: Env, h: Record<string, string>): Response {
+  const ts = new TransformStream<Uint8Array, Uint8Array>(), w = ts.writable.getWriter(), enc = new TextEncoder();
+  let open = true;
+  const send = (event: string, data: unknown) => open ? w.write(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)).catch(() => { open = false; }) : Promise.resolve();
+  let pending = '', timer: ReturnType<typeof setTimeout> | null = null;
+  // At most ~12 updates a second, so a fast answer doesn't turn into hundreds of tiny writes.
+  const onText: OnText = t => { pending = t; timer ??= setTimeout(() => { timer = null; void send('text', { t: pending }); }, 80); };
+  (async () => {
+    try {
+      const out = await search(req, env, fetch, onText);
+      if (timer) { clearTimeout(timer); timer = null; }
+      await send('done', out);
+    } catch (e) {
+      if (timer) { clearTimeout(timer); timer = null; }
+      const he = e instanceof HttpError ? e : null;
+      if (!he) console.error('search_error', e instanceof Error ? e.message : String(e));
+      await send('error', { error: he?.code ?? 'server_error', status: he?.status ?? 500 });
+    } finally { open = false; await w.close().catch(() => {}); }
+  })();
+  return new Response(ts.readable, { status: 200, headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...h } });
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
@@ -242,6 +270,7 @@ export default {
         return json({ ok: true, ai: !!env.ANTHROPIC_API_KEY, retrieval: { tavily: !!env.TAVILY_API_KEY, firecrawl: !!env.FIRECRAWL_API_KEY, exa: !!env.EXA_API_KEY }, people: !!env.SUPABASE_URL, events: (await liveEvents(env as WorkerEnv)).status, liveCities: await liveCityCounts(env as WorkerEnv) }, 200, h);
       perMinute(req.headers.get('cf-connecting-ip') || 'local', 30);
       if (url.pathname === '/api/search' && req.method === 'POST') { sameSite(req, env); return json(await search(req, env), 200, h); }
+      if (url.pathname === '/api/search/stream' && req.method === 'POST') { sameSite(req, env); return streamSearch(req, env, h); }
       if (url.pathname === '/api/topic' && req.method === 'POST') { sameSite(req, env); return await topic(req, env, h); }
       if (url.pathname === '/api/events' && req.method === 'GET') { sameSite(req, env); return json(await eventsList(url, env), 200, h); }
       return json({ error: 'not_found' }, 404, h);
