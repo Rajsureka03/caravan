@@ -1,8 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useSession } from '@/lib/auth';
-import { notInstalled } from '@/lib/options/repo';
 import { rpc, select, SbError } from '@/lib/sb';
+
+/** A Supabase function or table that isn't installed yet (or Supabase is off): fall back to the Sample data. */
+const notInstalled = (e: unknown) => e instanceof SbError && (e.code === 'off' || e.status === 404 || /PGRST202|could not find the function|schema cache/i.test(e.code));
 import type { ArrivalStage } from '@/lib/profile/types';
 import { metroOf } from './personalize';
 import { SAMPLE_GROUPS, sampleEvents } from './seed';

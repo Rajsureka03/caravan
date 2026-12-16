@@ -146,7 +146,7 @@ describe('one navigation (Dec 16, 2026): Feed is its own tab, /chat is Options �
     expect(replaced).toEqual([]);
   });
   it('the hub’s old addresses forward to their new homes: #yours → Account, #options → Compare options, #discover → Events', async () => {
-    for (const [hash, to] of [['#yours', '/profile/'], ['#options', '/profile/#compare'], ['#discover', '/events/']] as const) {
+    for (const [hash, to] of [['#yours', '/profile/'], ['#options', '/profile/'], ['#discover', '/events/']] as const) {
       replaced.length = 0; history.replaceState(null, '', `/chat/${hash}`);
       await mountChat();
       expect(replaced).toEqual([to]);

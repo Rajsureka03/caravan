@@ -79,7 +79,7 @@ export function YoursHub({ posts, postCount, saved, savedCount, newPost }: { pos
   };
 
   return (
-    <div className="cv-profile mx-auto grid w-full max-w-[560px] gap-5 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8" data-theme={dark ? 'dark' : 'light'}>
+    <div className="cv-profile mx-auto grid w-full max-w-[560px] gap-5" data-theme={dark ? 'dark' : 'light'}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <h1 className="pf-ink text-[26px] font-semibold tracking-[-0.02em]">Yours</h1>

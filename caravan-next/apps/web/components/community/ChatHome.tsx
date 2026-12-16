@@ -18,7 +18,7 @@ export async function findSources(text: string) {
  * #yours → Account, #options → Account › Compare options, #discover (no query) → Discover › Events.
  * Every other hash or query (/chat#market, /chat?q=…, /chat?kind=…#discover, the guides' links) is an Ask Caravan link.
  */
-const MOVED: Record<string, string> = { '#yours': '/profile/', '#options': '/profile/#compare', '#discover': '/events/' };
+const MOVED: Record<string, string> = { '#yours': '/profile/', '#options': '/profile/', '#discover': '/events/' };
 
 export function ChatHome() {
   const router = useRouter();
