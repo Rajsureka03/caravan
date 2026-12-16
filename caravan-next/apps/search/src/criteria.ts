@@ -154,6 +154,13 @@ export function toSchool(r: SchoolRow, eduDomain: (w: string) => string | null):
 }
 
 const GENERIC = new Set(['university', 'college', 'state', 'of', 'the', 'community', 'institute', 'technology', 'school', 'at', 'in', 'and', 'campus', 'main', 'u', 'univ', 'students', 'student']);
+/**
+ * Everyday words that can't make a phrase a school name on their own (Dec 16, 2026: "When can I apply for the STEM OPT
+ * extension?" matched "Starr King School for the Ministry" through "for the").
+ */
+const SCHOOL_STOP = new Set(['for', 'the', 'a', 'an', 'to', 'of', 'and', 'or', 'in', 'on', 'at', 'with', 'from', 'by', 'as', 'is', 'are', 'was', 'be',
+  'i', 'me', 'my', 'we', 'our', 'you', 'your', 'it', 'its', 'can', 'could', 'should', 'would', 'will', 'do', 'does', 'did', 'how', 'what',
+  'when', 'where', 'which', 'who', 'why', 'if', 'about', 'apply', 'get', 'need', 'any', 'this', 'that', 'there', 'after', 'before']);
 const squash = (s: string) => ' ' + norm(s).replace(/-/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
 
 /**
@@ -175,7 +182,7 @@ export function findSchool(q: string, rows: SchoolRow[], cityNames: string[] = [
   for (let i = 0; i < toks.length; i++) for (let k = 4; k >= 1; k--) {
     const g = toks.slice(i, i + k); if (g.length < k || g.includes('|')) continue;
     const s = g.join(' ');
-    if (cities.has(s) || g.every(t => GENERIC.has(t))) continue;
+    if (cities.has(s) || g.every(t => GENERIC.has(t) || SCHOOL_STOP.has(t))) continue;
     if (k === 1 && !caps.has(s) && (s.length < 4 || GENERIC.has(s))) continue;
     grams.push(s);
   }

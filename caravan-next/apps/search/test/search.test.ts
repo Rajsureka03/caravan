@@ -43,6 +43,12 @@ describe('parse', () => {
     expect(P('events in georgia').hard.school).toBeUndefined();
     expect(findSchool('free food in new york', SCHOOLS, ['New York'])).toBeNull();
   });
+  it('common words like "for the" never make a school (Starr King School for the Ministry bug, Dec 16 2026)', () => {
+    expect(findSchool('When can I apply for the STEM OPT extension?', SCHOOLS)).toBeNull();
+    expect(findSchool('What financial documents do I need for an I-20?', SCHOOLS)).toBeNull();
+    expect(findSchool('OPT questions for the University of Michigan', SCHOOLS)?.[1]).toBe('University of Michigan-Ann Arbor');
+    expect(findSchool('School of the Art Institute of Chicago events', SCHOOLS)?.[1]).toBe('School of the Art Institute of Chicago');
+  });
   it('takes the school domain from IPEDS, .edu only', () => {
     expect(P('Georgia Tech').hard.school?.domain).toBe('gatech.edu');
     expect(eduDomain('www.apus.edu')).toBe('apus.edu');
