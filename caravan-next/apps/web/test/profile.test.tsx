@@ -106,12 +106,12 @@ describe('Yours: the student profile hub', () => {
     expect(within(screen.getByRole('list', { name: 'Roots and languages' })).queryByText(/Seoul/)).toBeNull();
   });
 
-  it('/profile without another student\'s handle renders nothing (it sends you to Yours)', async () => {
+  it('a handle that is not another student renders nothing and goes to Account (/profile/)', async () => {
     const replace = vi.fn();
-    vi.stubGlobal('location', { ...window.location, href: 'http://x/next/profile/', replace });
+    vi.stubGlobal('location', { ...window.location, href: 'http://x/next/profile/?u=nobody', hash: '', replace });
     await mountPublic();
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
-    expect(replace).toHaveBeenCalledWith('http://x/next/chat/#yours');
+    expect(replace).toHaveBeenCalledWith('http://x/next/profile/');
     vi.unstubAllGlobals();
   });
 

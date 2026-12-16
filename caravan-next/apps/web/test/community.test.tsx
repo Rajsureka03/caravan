@@ -3,6 +3,8 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/components/workspace/Workspace', () => ({ Workspace: () => <p>ASK WORKSPACE</p> }));
+const replaced: string[] = [];
+vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: (u: string) => void replaced.push(u), push: () => {} }), usePathname: () => location.pathname, useSearchParams: () => new URLSearchParams(location.search) }));
 const search = vi.fn();
 vi.mock('@/lib/search', () => ({ universalSearch: (...a: unknown[]) => search(...a) }));
 
@@ -21,7 +23,7 @@ const submitIn = (el: HTMLElement) => within(el).getAllByRole('button', { name: 
 const titles = () => posts().map(a => a.getAttribute('aria-label'));
 
 beforeEach(() => {
-  store = {}; search.mockReset();
+  store = {}; search.mockReset(); replaced.length = 0;
   Object.defineProperty(window, 'localStorage', { configurable: true, value: {
     getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = String(v); },
     removeItem: (k: string) => { delete store[k]; }, clear: () => { store = {}; },
@@ -135,66 +137,42 @@ describe('Community hub', () => {
   });
 });
 
-describe('/chat opens on Community, Ask Caravan one tap away', () => {
+describe('one navigation (Dec 16, 2026): Feed is its own tab, /chat is Options › Chat (Ask Caravan)', () => {
   const mountChat = async () => { cleanup(); vi.resetModules(); const { ChatHome } = await import('@/components/community/ChatHome'); render(<ChatHome />); await act(async () => {}); };
-  it('plain /chat shows the hub; Ask Caravan switches and back returns', async () => {
+  it('plain /chat opens the Ask Caravan conversation, with no community tab bar', async () => {
     await mountChat();
-    expect(screen.getByRole('heading', { name: 'Community' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Ask Caravan' }));
     expect(screen.getByText('ASK WORKSPACE')).toBeTruthy();
-    expect(location.hash).toBe('#ask');
-    fireEvent.click(screen.getByRole('button', { name: 'Community' }));
-    expect(screen.getByRole('heading', { name: 'Community' })).toBeTruthy();
+    expect(screen.queryByRole('navigation', { name: 'Community' })).toBeNull();
+    expect(replaced).toEqual([]);
   });
-  it('#yours opens Yours (profile hub); the phone bar is Feed, Discover, Create, Options, Yours with no separate Saved', async () => {
-    history.replaceState(null, '', '/chat/#yours');
-    cleanup(); vi.resetModules();
-    const { ChatHome } = await import('@/components/community/ChatHome');
-    const { ToastProvider } = await import('@/components/shell/Toast');
-    render(<ToastProvider><ChatHome /></ToastProvider>); await act(async () => {});
-    expect(screen.getByRole('heading', { level: 1, name: 'Yours' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Edit Profile' })).toBeTruthy();
-    const bars = screen.getAllByRole('navigation', { name: 'Community' });
-    const phone = bars[bars.length - 1]!;
-    expect(within(phone).getAllByRole('button').map(b => b.textContent || b.getAttribute('aria-label'))).toEqual(['Feed', 'Discover', 'Create', 'Options', 'Yours']);
-    const labels = within(phone).getAllByRole('button').map(b => b.textContent || b.getAttribute('aria-label'));
-    expect(labels.indexOf('Options')).toBe(labels.indexOf('Yours') - 1);
-    fireEvent.click(within(phone).getByRole('button', { name: 'Feed' }));
-    expect(location.hash).toBe('');
-    expect(screen.getByRole('heading', { name: 'Community' })).toBeTruthy();
-    fireEvent.click(within(phone).getByRole('button', { name: 'Yours' }));
-    expect(location.hash).toBe('#yours');
+  it('the hub’s old addresses forward to their new homes: #yours → Account, #options → Compare options, #discover → Events', async () => {
+    for (const [hash, to] of [['#yours', '/profile/'], ['#options', '/profile/#compare'], ['#discover', '/events/']] as const) {
+      replaced.length = 0; history.replaceState(null, '', `/chat/${hash}`);
+      await mountChat();
+      expect(replaced).toEqual([to]);
+      expect(screen.queryByText('ASK WORKSPACE')).toBeNull();
+    }
   });
-  it('Options sits left of Yours in both bars; #options and #discover open their views and the hash follows the tab', async () => {
-    history.replaceState(null, '', '/chat/#options');
-    await mountChat();
-    expect(screen.getByRole('heading', { level: 1, name: 'Options' })).toBeTruthy();
-    const [rail, phone] = screen.getAllByRole('navigation', { name: 'Community' });
-    const railLabels = within(rail!).getAllByRole('button').map(b => b.textContent?.trim()).filter(t => ['Feed', 'Discover', 'Options', 'Yours'].includes(t!));
-    expect(railLabels).toEqual(['Feed', 'Discover', 'Options', 'Yours']);
-    expect(within(phone!).getByRole('button', { name: 'Options' }).getAttribute('aria-current')).toBe('page');
-    fireEvent.click(within(phone!).getByRole('button', { name: 'Discover' }));
-    expect(location.hash).toBe('#discover');
-    expect(screen.getByRole('heading', { level: 1, name: 'Discover' })).toBeTruthy();
-    expect(screen.getByRole('list', { name: 'Discover' })).toBeTruthy(); // the community swipe is still there
-    history.replaceState(null, '', '/chat/#discover');
-    await mountChat();
-    expect(screen.getByRole('heading', { level: 1, name: 'Discover' })).toBeTruthy();
+  it('old Ask deep links (/chat#market, /chat?q=, /chat?kind=…#discover) still open Ask Caravan', async () => {
+    for (const u of ['/chat/#market', '/chat/?q=halal', '/chat/?kind=food#discover']) {
+      replaced.length = 0; history.replaceState(null, '', u);
+      await mountChat();
+      expect(screen.getByText('ASK WORKSPACE')).toBeTruthy();
+      expect(replaced).toEqual([]);
+    }
   });
-  it('Feed is unchanged with the new tabs: same 10 posts in the same order, search and channels intact', async () => {
-    await mountChat();
-    expect(screen.getByRole('heading', { name: 'Community' })).toBeTruthy();
-    const order = titles();
+  it('Feed (hideNav) draws no tab bar of its own, keeps Create, and shows the same 10 posts in the same order', async () => {
     await mountHub({});
+    const order = titles();
+    cleanup(); vi.resetModules();
+    const { FeedHome } = await import('@/components/community/FeedHome');
+    render(<FeedHome />); await act(async () => {});
+    expect(screen.getByRole('heading', { name: 'Community' })).toBeTruthy();
+    const bars = screen.queryAllByRole('navigation', { name: 'Community' });
+    for (const b of bars) expect(within(b).queryByRole('button', { name: 'Feed' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ask Caravan' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Create' }).length).toBeGreaterThan(0);
     expect(titles()).toEqual(order);
     expect(order).toHaveLength(10);
-  });
-  it('old deep links (/chat#market, /chat?q=) still open Ask Caravan', async () => {
-    history.replaceState(null, '', '/chat/#market');
-    await mountChat();
-    expect(screen.getByText('ASK WORKSPACE')).toBeTruthy();
-    history.replaceState(null, '', '/chat/?q=halal');
-    await mountChat();
-    expect(screen.getByText('ASK WORKSPACE')).toBeTruthy();
   });
 });

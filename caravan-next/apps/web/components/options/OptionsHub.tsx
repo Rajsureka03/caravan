@@ -82,7 +82,8 @@ function CompareTable({ items }: { items: MarketplaceOption[] }) {
  * Options (Dec 16, 2026): one place to compare what a newcomer has to set up. Same comparison fields on every listing,
  * guidance kept visibly apart from listings, and every commercial relationship disclosed. All listings are Sample.
  */
-export function OptionsHub({ source = liveOptions }: { source?: OptionsSource }) {
+/** `embedded` (Dec 16, 2026): shown as "Compare options" inside Account, under the profile. */
+export function OptionsHub({ source = liveOptions, embedded = false }: { source?: OptionsSource; embedded?: boolean }) {
   const theme = useProfileTheme(), stored = catStore.use(), filters = filterStore.use();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -106,10 +107,10 @@ export function OptionsHub({ source = liveOptions }: { source?: OptionsSource })
   const toggleCompare = (id: string) => setCompare(c => (c.includes(id) ? c.filter(x => x !== id) : c.length < MAX_COMPARE ? [...c, id] : c));
 
   return (
-    <div className="cv-profile mx-auto grid w-full max-w-[720px] gap-4 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8" data-theme={dark ? 'dark' : 'light'}>
+    <div className={`cv-profile mx-auto grid w-full max-w-[720px] gap-4 ${embedded ? '' : 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8'}`} data-theme={dark ? 'dark' : 'light'}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <h1 className="pf-ink text-[26px] font-semibold tracking-[-0.02em]">Options</h1>
+          {embedded ? <h2 className="pf-ink text-[20px] font-semibold tracking-[-0.01em]">Compare options</h2> : <h1 className="pf-ink text-[26px] font-semibold tracking-[-0.02em]">Options</h1>}
           {(load.state !== 'ready' || load.items.some(o => o.sample)) && <SampleTag />}
         </div>
         <ThemeToggle dark={dark} />

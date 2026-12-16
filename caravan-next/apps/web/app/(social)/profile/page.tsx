@@ -1,8 +1,11 @@
 import { Suspense } from 'react';
-import { ProfileScreen } from '@/components/profile/ProfileScreen';
+import { Plus_Jakarta_Sans } from 'next/font/google';
+import { AccountHome } from '@/components/nav/AccountHome';
 import '@/components/profile/profile.css';
 
-/** Profile (Dec 16, 2026): student profile with Edit and Privacy sheets. Device-local, Supabase-ready (lib/profile). */
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-jakarta', display: 'swap' });
+
+/** Account (Dec 16, 2026): Yours (profile, your posts, saved) then Compare options. ?u=<handle> = another student's profile. */
 export default function Page() {
-  return <Suspense fallback={null}><ProfileScreen /></Suspense>;
+  return <div className={jakarta.variable}><Suspense fallback={null}><AccountHome /></Suspense></div>;
 }

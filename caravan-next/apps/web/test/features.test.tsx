@@ -56,27 +56,17 @@ describe('event registration keys', () => {
 });
 
 describe('navigation', () => {
-  it('lists the sections (no Feed since Dec 15) and marks the current one', async () => {
-    path = '/market/';
-    const { AppNav } = await import('../components/shell/AppNav');
-    render(<AppNav />);
-    const nav = screen.getByRole('navigation', { name: 'Sections' });
-    expect(within(nav).getAllByRole('link').map(a => a.textContent)).toEqual(['Ask', 'Discover', 'Events', 'Marketplace', 'People']);
-    expect(within(nav).getByRole('link', { name: 'Marketplace' }).getAttribute('aria-current')).toBe('page');
-    path = '/connect/'; cleanup(); render(<AppNav />);
-    expect(screen.getByRole('link', { name: 'People' }).getAttribute('aria-current')).toBe('page');
-  });
-  it('offers Ask AI on feature pages, opening the same conversation as the Ask page, but not on the Ask page itself', async () => {
+  it('the Ask Caravan button opens the same conversation as Options › Chat, and is not shown on Chat itself', async () => {
     path = '/events/';
     await mount(async () => <div />);
-    fireEvent.click(screen.getByRole('button', { name: 'Ask AI' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ask Caravan' }));
     await flush();
-    const panel = screen.getByRole('dialog', { name: 'Ask AI' });
+    const panel = screen.getByRole('dialog', { name: 'Ask Caravan' });
     expect(within(panel).getByLabelText('Ask Caravan')).toBeTruthy();
-    expect(within(panel).getByRole('link', { name: 'Open the full Ask page' }).getAttribute('href')).toBe('/chat/');
+    expect(within(panel).getByRole('link', { name: 'Open Ask Caravan in Chat' }).getAttribute('href')).toBe('/chat/');
     cleanup(); path = '/chat/';
     await mount(async () => <div />);
-    expect(screen.queryByRole('button', { name: 'Ask AI' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ask Caravan' })).toBeNull();
   });
 });
 

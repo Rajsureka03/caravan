@@ -75,7 +75,8 @@ function Item({ icon, title, sub, reason, action }: { icon: ReactNode; title: st
  * home country, interests and city, and current students or alumni who made the same move. Each pick says why it's there.
  * With a partial profile it falls back to general picks and asks for the missing fields. The community swipe stays below.
  */
-export function DiscoverHub({ swipe, openYours }: { swipe: ReactNode; openYours: () => void }) {
+/** `embedded` (Dec 16, 2026): shown as the "For you" section at the top of Discover › Events, under that page's heading. */
+export function DiscoverHub({ swipe, openYours, embedded = false }: { swipe: ReactNode; openYours: () => void; embedded?: boolean }) {
   const owner = useOwnerProfile(), theme = useProfileTheme(), chosen = picks.use(), toast = useToast();
   const [mounted, setMounted] = useState(false), [edit, setEdit] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -99,11 +100,11 @@ export function DiscoverHub({ swipe, openYours }: { swipe: ReactNode; openYours:
   };
 
   return (
-    <div className="cv-profile mx-auto grid w-full max-w-[640px] gap-6 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8" data-theme={dark ? 'dark' : 'light'}>
+    <div className={`cv-profile mx-auto grid w-full max-w-[640px] gap-6 ${embedded ? '' : 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8'}`} data-theme={dark ? 'dark' : 'light'}>
       <div className="grid gap-1">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            <h1 className="pf-ink text-[26px] font-semibold tracking-[-0.02em]">Discover</h1>
+            {embedded ? <h2 className="pf-ink text-[20px] font-semibold tracking-[-0.01em]">For you</h2> : <h1 className="pf-ink text-[26px] font-semibold tracking-[-0.02em]">Discover</h1>}
             <SampleTag />
           </div>
           <ThemeToggle dark={dark} />

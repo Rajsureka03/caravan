@@ -631,8 +631,10 @@ function Discover({ list, act }: { list: Post[]; act: CardActions }) {
 
 /** showFilterPills: the sort + channel pill row under the search bar (Dec 16, 2026: hidden by default; sorting and channel
  *  filtering still work, and channels stay in the desktop rail). */
-export function CommunityHub({ onAsk, findSources, showFilterPills = false, yours, options, discover, initialView = 'feed', onView }: {
+export function CommunityHub({ onAsk, findSources, showFilterPills = false, yours, options, discover, initialView = 'feed', onView, hideNav = false }: {
   onAsk?: () => void; findSources?: FindSources; showFilterPills?: boolean;
+  /** Dec 16, 2026: inside the app's one navigation the hub draws no tab bar of its own (Create and channels stay). */
+  hideNav?: boolean;
   /** Optional host view for Yours (Dec 16, 2026: the student profile hub). When given, Saved folds into it, so the hub's
    *  own Saved tab is dropped and Yours is the one personal tab. Without it the hub works on its own as before. */
   yours?: (ctx: YoursCtx) => ReactNode; initialView?: View; onView?: (v: View) => void;
@@ -675,6 +677,7 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
     : view === 'discover' && discover ? discover({ swipe: ready ? <Discover list={list} act={act} /> : null, openYours: () => go('mine') })
     : null;
   const hosted = hostView !== null;
+  const solo = hideNav && hosted;
   const bar = (yours
     ? [['feed', 'Feed', Home], ['discover', 'Discover', Compass], ['create', 'Create', Plus], ...(options ? [['options', 'Options', Scale]] : []), ['mine', 'Yours', User]]
     : [['feed', 'Feed', Home], ['discover', 'Discover', Compass], ['create', 'Create', Plus], ['saved', 'Saved', Bookmark], ['mine', 'Yours', User]]) as [View | 'create', string, typeof Home][];
@@ -691,11 +694,12 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
 
   return (
     <div className="relative text-zinc-100" style={{ fontFamily: 'var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif' }}>
-      <div className={`grid gap-5 ${rail ? 'lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_260px]' : 'lg:grid-cols-[60px_minmax(0,1fr)] xl:grid-cols-[60px_minmax(0,1fr)_260px]'}`}>
-        <nav aria-label="Community" className={`cv-hub-glass sticky top-3 hidden h-fit max-h-[calc(100dvh-1.5rem)] content-start gap-1 overflow-y-auto rounded-[22px] p-2 lg:grid ${GLASS}`}>
+      {/* Dec 16, 2026: a hosted page inside the app's own navigation (Account › Yours) stands alone: no rail, no side column. */}
+      <div className={`grid gap-5 ${solo ? '' : rail ? 'lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_260px]' : 'lg:grid-cols-[60px_minmax(0,1fr)] xl:grid-cols-[60px_minmax(0,1fr)_260px]'}`}>
+        {!solo && <nav aria-label="Community" className={`cv-hub-glass sticky top-3 hidden h-fit max-h-[calc(100dvh-1.5rem)] content-start gap-1 overflow-y-auto rounded-[22px] p-2 lg:grid ${GLASS}`}>
           <button type="button" onClick={() => communityRepo.setRail(!rail)} aria-label={rail ? 'Collapse navigation' : 'Expand navigation'} aria-expanded={rail} className={`mb-1 flex h-10 items-center gap-2 rounded-xl px-3 text-zinc-400 hover:text-white ${FOCUS}`}>
             {rail ? <PanelLeftClose size={18} aria-hidden /> : <PanelLeftOpen size={18} aria-hidden />}{rail && <span className="text-[12px] font-semibold">Collapse</span>}</button>
-          {navBtn('feed', 'Feed', Home)}{navBtn('discover', 'Discover', Compass)}{options && navBtn('options', 'Options', Scale)}{yours ? navBtn('mine', 'Yours', User) : <>{navBtn('saved', 'Saved', Bookmark, s.saved.length)}{navBtn('mine', 'Your posts', User, s.posts.filter(p => p.mine).length)}</>}
+          {!hideNav && <>{navBtn('feed', 'Feed', Home)}{navBtn('discover', 'Discover', Compass)}{options && navBtn('options', 'Options', Scale)}{yours ? navBtn('mine', 'Yours', User) : <>{navBtn('saved', 'Saved', Bookmark, s.saved.length)}{navBtn('mine', 'Your posts', User, s.posts.filter(p => p.mine).length)}</>}</>}
           <button type="button" onClick={newPost} className={`my-2 flex h-11 items-center justify-center gap-2 rounded-xl bg-white text-[14px] font-bold text-zinc-950 hover:bg-zinc-200 ${FOCUS}`}><Plus size={18} aria-hidden />{rail && 'Create'}{!rail && <span className="sr-only">Create</span>}</button>
           {rail && <p className="px-3 pb-1 pt-2 text-[12px] font-semibold text-zinc-400">Channels</p>}
           {CHANNELS.map(c => (
@@ -704,12 +708,13 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
               <Hash size={16} aria-hidden className="shrink-0" />{rail ? <><span className="min-w-0 flex-1 truncate text-left">{c.name}</span><span className="text-[12px] text-zinc-400 tabular-nums">{counts[c.id]}</span></> : <span className="sr-only">{c.name}</span>}
             </button>
           ))}
-        </nav>
+        </nav>}
 
         {hosted ? <div className="min-w-0">{hostView}</div> : (
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="mr-auto text-[26px] font-extrabold tracking-[-0.03em] text-white">{title}</h1>
+            {hideNav && <button type="button" onClick={newPost} className={`inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-bold text-zinc-950 hover:bg-zinc-200 active:scale-[0.97] lg:hidden ${FOCUS}`}><Plus size={16} aria-hidden />Create</button>}
             {onAsk && <button type="button" onClick={onAsk} className={`inline-flex h-11 items-center gap-2 rounded-full border border-white/15 px-4 text-[14px] font-bold text-zinc-100 hover:border-white/35 ${FOCUS}`}><Sparkles size={16} aria-hidden />Ask Caravan</button>}
           </div>
           <label className="relative block">
@@ -743,7 +748,7 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
                 </div>)}
         </div>)}
 
-        <aside aria-label="Around the community" className="sticky top-3 hidden h-fit gap-3 xl:grid">
+        {!solo && <aside aria-label="Around the community" className="sticky top-3 hidden h-fit gap-3 xl:grid">
           <section className={`cv-hub-glass grid gap-2.5 rounded-[22px] p-4 ${GLASS}`}>
             <h2 className="flex items-center gap-1.5 text-[14px] font-bold"><Flame size={15} aria-hidden />Trending</h2>
             {trending.map(p => <button key={p.id} type="button" onClick={() => setOpen(p)} className={`grid gap-0.5 rounded-lg text-left ${FOCUS}`}><span className="text-[13px] font-semibold leading-snug text-white hover:underline">{p.title}</span><span className="text-[12px] text-zinc-400">#{chName(p.channel)}</span></button>)}
@@ -753,18 +758,18 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
             {upcoming.length ? upcoming.map(p => <button key={p.id} type="button" onClick={() => setOpen(p)} className={`grid gap-0.5 rounded-lg text-left ${FOCUS}`}><span className="text-[13px] font-semibold text-white hover:underline">{p.title}</span><span className="text-[12px] text-zinc-400 tabular-nums">{fmtIn(p.when!, viewerTz())}</span></button>)
               : <p className="text-[13px] text-zinc-400">No meetups coming up.</p>}
           </section>
-        </aside>
+        </aside>}
       </div>
 
-      {/* Phones: thumb-reach bar. */}
-      <nav aria-label="Community" className={`cv-hub-glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 grid items-center rounded-[24px] border border-white/10 bg-zinc-950/90 p-1.5 shadow-2xl backdrop-blur-xl lg:hidden ${bar.length === 4 ? 'grid-cols-4' : bar.length === 6 ? 'grid-cols-6' : 'grid-cols-5'}`}>
+      {/* Phones: thumb-reach bar (not inside the app's own navigation). */}
+      {!hideNav && <nav aria-label="Community" className={`cv-hub-glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 grid items-center rounded-[24px] border border-white/10 bg-zinc-950/90 p-1.5 shadow-2xl backdrop-blur-xl lg:hidden ${bar.length === 4 ? 'grid-cols-4' : bar.length === 6 ? 'grid-cols-6' : 'grid-cols-5'}`}>
         {/* One active pill that slides between tabs (transform only; no overshoot). */}
         {barAt >= 0 && <span aria-hidden className="pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 rounded-[18px] bg-white/[0.1] transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
           style={{ width: `calc((100% - 0.75rem) / ${bar.length})`, transform: `translateX(${barAt * 100}%)` }} />}
         {bar.map(([k, l, I]) => k === 'create'
           ? <button key={k} type="button" onClick={newPost} aria-label="Create" className={`relative mx-auto grid h-12 w-12 place-items-center rounded-full bg-white text-zinc-950 transition-transform active:scale-[0.97] ${FOCUS}`}><Plus size={22} aria-hidden /></button>
           : <button key={k} type="button" onClick={() => go(k)} aria-current={view === k ? 'page' : undefined} className={`relative grid h-14 place-items-center content-center gap-0.5 rounded-[18px] text-[11px] font-semibold transition-[color,transform] active:scale-[0.97] ${view === k ? 'text-white' : 'text-zinc-400'} ${FOCUS}`}><I size={20} aria-hidden />{l}</button>)}
-      </nav>
+      </nav>}
 
       {open && <Thread p={open} onClose={closeThread} act={act} />}
       {compose && <Composer start={compose.start} editing={compose.editing} onClose={closeCompose} toast={toast} findSources={findSources} />}

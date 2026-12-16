@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Maximize2, Sparkles, X } from 'lucide-react';
 import { AskSection } from '@/components/sections/AskSection';
 import { apple } from '../motion/primitives';
+import { AskCaravanFAB } from '@/components/nav/AskCaravanFAB';
 
 function subscribeLg(cb: () => void) { const m = matchMedia('(min-width: 1024px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); }
 export const useLg = () => useSyncExternalStore(subscribeLg, () => matchMedia('(min-width: 1024px)').matches, () => false);
@@ -38,22 +39,19 @@ export function AskPanel({ open, onOpen, onClose }: { open: boolean; onOpen: () 
     <>
       <AnimatePresence>
         {!open && (
-          <motion.button key="fab" type="button" onClick={onOpen} aria-haspopup="dialog" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={apple}
-            className="glass-float fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex h-12 items-center gap-2 rounded-full pl-4 pr-5 text-[15px] font-semibold text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
-            <Sparkles size={18} aria-hidden className="text-brand" />Ask AI
-          </motion.button>
+          <AskCaravanFAB key="fab" onOpen={onOpen} />
         )}
       </AnimatePresence>
       <AnimatePresence>
         {open && (
-          <motion.aside key="ask" ref={panel} role={lg ? 'complementary' : 'dialog'} aria-modal={lg ? undefined : true} aria-label="Ask AI"
+          <motion.aside key="ask" ref={panel} role={lg ? 'complementary' : 'dialog'} aria-modal={lg ? undefined : true} aria-label="Ask Caravan"
             initial={{ opacity: 0, x: lg ? 40 : 0, y: lg ? 0 : 40 }} animate={{ opacity: 1, x: 0, y: 0 }} exit={{ opacity: 0, x: lg ? 40 : 0, y: lg ? 0 : 40 }} transition={apple}
             className={`glass-float fixed z-50 flex flex-col overflow-hidden ${lg ? 'bottom-3 right-3 top-3 w-[420px] rounded-[28px]' : 'inset-0 rounded-none pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]'}`}>
             <header className="flex shrink-0 items-center gap-2 px-4 pb-1 pt-3">
               <Sparkles size={18} aria-hidden className="text-brand" />
-              <h2 className="flex-1 text-[17px] font-semibold text-ink">Ask AI</h2>
-              <Link href="/chat/" onClick={onClose} aria-label="Open the full Ask page" className="btn-icon"><Maximize2 size={18} aria-hidden /></Link>
-              <button type="button" onClick={onClose} aria-label="Close Ask AI" className="btn-icon"><X size={20} aria-hidden /></button>
+              <h2 className="flex-1 text-[17px] font-semibold text-ink">Ask Caravan</h2>
+              <Link href="/chat/" onClick={onClose} aria-label="Open Ask Caravan in Chat" className="btn-icon"><Maximize2 size={18} aria-hidden /></Link>
+              <button type="button" onClick={onClose} aria-label="Close Ask Caravan" className="btn-icon"><X size={20} aria-hidden /></button>
             </header>
             <div className="flex min-h-0 flex-1 flex-col px-3 pb-3">
               <Suspense fallback={null}><AskSection variant="panel" /></Suspense>

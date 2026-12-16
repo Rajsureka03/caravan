@@ -1,5 +1,1 @@
-/* Caravan v3 social tabs (Dec 16, 2026). Scoped to .cv-social so /chat is unaffected.
-   Below 1024px the section dock sits at the bottom, so the floating "Ask AI" button moves up above it. */
-@media (max-width: 1023px) {
-  .cv-social button.glass-float.fixed[aria-haspopup="dialog"] { bottom: calc(5.25rem + env(safe-area-inset-bottom)) !important; }
-}
+/* Caravan shell (Dec 16, 2026). The Ask Caravan button places itself above the bottom dock (components/nav/AskCaravanFAB). */

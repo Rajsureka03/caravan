@@ -98,7 +98,7 @@ describe('Sign in', () => {
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@school.edu' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'pw' } });
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' })); await flush();
-    expect(replaced).toEqual(['/chat/']);
+    expect(replaced).toEqual(['/feed/']);
   });
 });
 

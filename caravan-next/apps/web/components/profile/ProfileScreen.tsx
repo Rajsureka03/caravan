@@ -9,19 +9,19 @@ import { shareProfile, ThemeToggle } from './ProfileControls';
 import { ProfileHeroCard } from './ProfileHeroCard';
 import { ProfileHighlights } from './ProfileHighlights';
 
-/** Where your own profile lives now: Chat › Yours. */
-export const YOURS_PATH = '../chat/#yours';
+/** Where your own profile lives now: Account (Dec 16, 2026). */
+export const YOURS_PATH = '../profile/';
 
 /**
  * /profile?u=<handle> (Dec 16, 2026): another student's public profile, view only. Your own profile moved into Yours
- * (Chat › Yours), so /profile without a known handle, or with your own, goes there.
+ * (Account, /profile/ with no handle), so an unknown handle, or your own, goes there.
  */
 export function ProfileScreen() {
   const params = useSearchParams(), theme = useProfileTheme(), waves = useWaves(), toast = useToast();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const p = profileRepo.others().find(o => o.handle === params?.get('u'));
-  useEffect(() => { if (!p) location.replace(new URL(YOURS_PATH, location.href).href); }, [p]);
+  useEffect(() => { if (!p) location.replace(new URL(`${YOURS_PATH}${location.hash}`, location.href).href); }, [p]);
   if (!p) return null;
   const dark = !mounted || theme === 'dark';
 
