@@ -29,7 +29,12 @@ async function searchPage(cell: Cell, kind: Kind, pageToken?: string): Promise<{
     body: JSON.stringify({ textQuery: kind, includedType: KIND_TYPE[kind], strictTypeFiltering: true,
       locationRestriction: rectangle(cell), pageSize: PAGE, ...(pageToken ? { pageToken } : {}) }),
   });
-  if (!r.ok) throw new Error(`google ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  if (!r.ok) {
+    // Keep Google's own reason (e.g. API_KEY_SERVICE_BLOCKED, SERVICE_DISABLED, API_KEY_HTTP_REFERRER_BLOCKED).
+    const t = await r.text(); let why = t.slice(0, 600);
+    try { const e = JSON.parse(t).error; why = [e.status, e.message, ...(e.details ?? []).map((d: Any) => [d.reason, d.metadata && JSON.stringify(d.metadata)].filter(Boolean).join(' '))].filter(Boolean).join(' | '); } catch { /* raw text */ }
+    throw new Error(`google ${r.status}: ${why}`);
+  }
   const j: Any = await r.json();
   const hits = (j.places ?? []).filter((p: Any) => p.id && p.location && p.businessStatus !== "CLOSED_PERMANENTLY")
     .map((p: Any) => ({ id: p.id, lat: p.location.latitude, lng: p.location.longitude }));
@@ -93,7 +98,10 @@ Deno.serve(async (req) => {
     if (action === "test") {
       const cell = planCells({ lat: area.anchor_lat, lng: area.anchor_lng }, area.radius_m)[0]!;
       const run = await newRun(area, kind, "test", 1, []);
-      const { hits, next } = await searchPage(cell, kind);
+      let page;
+      try { page = await searchPage(cell, kind); }
+      catch (e) { await admin.from("place_ingest_runs").update({ status: "failed", requests: 1, error: String((e as Error).message).slice(0, 900), finished_at: new Date().toISOString() }).eq("id", run.id); throw e; }
+      const { hits, next } = page;
       const kept = await save(area, kind, hits);
       await admin.from("place_ingest_runs").update({ status: "done", requests: 1, cells_done: 1, found: hits.length, kept, finished_at: new Date().toISOString() }).eq("id", run.id);
       return json({ run: run.id, google_calls: 1, returned: hits.length, inside_circle: kept, more_pages: !!next,
@@ -153,6 +161,6 @@ Deno.serve(async (req) => {
     }
     return json({ error: "bad_action" }, 400);
   } catch (e) {
-    return json({ error: "failed", detail: String((e as Error).message).slice(0, 400) }, 502);
+    return json({ error: "failed", detail: String((e as Error).message).slice(0, 900) }, 502);
   }
 });
