@@ -20,6 +20,8 @@ const JOBS = { updated: '2026-11-29', rule: 'F-1/H-1B only', jobs: [
   { company: 'Datadog', title: 'Software Engineer Intern', cat: 'Software engineering', type: 'Internship', loc: 'Boston, MA', workplace: 'Hybrid', filings: 214, ef: 67, wage: 165700, apply_url: 'https://a.example/1', states: ['MA'], ev: 'record', quote: '', f1: false, source: 'Greenhouse', posted: '2026-11-20', live: 'open' },
   { company: 'Makermaker.Ai', title: 'Research Intern', cat: 'Research & science', type: 'Internship', loc: 'San Francisco', workplace: 'On-site', filings: 0, ef: 0, wage: null, apply_url: 'https://a.example/2', states: ['CA'], ev: 'says', quote: 'We sponsor visas.', f1: true, source: 'Ashby', posted: '2026-11-19', live: 'open' },
   { company: 'Georgia Institute of Technology', title: 'Research Engineer', cat: 'Research & science', type: 'Full-time', loc: 'Atlanta, GA', workplace: 'On-site', filings: 900, ef: 300, wage: 70000, apply_url: 'https://a.example/3', states: ['GA'], ev: 'record', quote: '', f1: false, source: 'Workday', posted: '2026-11-10', live: 'unverified' },
+  { company: 'Kiss Products', title: 'Product Associate', cat: 'Product', type: 'Full-time', loc: 'Port Washington, NY', workplace: 'On-site', filings: 12, ef: 4, wage: 90000, apply_url: 'https://a.example/4', states: ['NY'], ev: 'says', quote: 'Visa Sponsorships (100% paid by the company) i.e., New H-1B, H-1B Transfer, O-1, and Green Card', f1: false, source: 'Workday', posted: '2026-11-24', live: 'open',
+    o1: 'Visa Sponsorships (100% paid by the company) i.e., New H-1B, H-1B Transfer, O-1, and Green Card', transfer: 'Visa Sponsorships (100% paid by the company) i.e., New H-1B, H-1B Transfer, O-1, and Green Card', gc: 'Visa Sponsorships (100% paid by the company) i.e., New H-1B, H-1B Transfer, O-1, and Green Card' },
 ] };
 
 beforeEach(() => {
@@ -149,7 +151,7 @@ describe('Jobs', () => {
     const { JobsBoard } = await import('../components/social/jobs/JobsBoard');
     await mount(async () => <JobsBoard />);
     expect(calls.some(c => c.url.endsWith('/data/jobs-f1.json'))).toBe(true);
-    expect(screen.getByText((_, el) => el?.tagName === 'P' && /^3 of 3 jobs/.test(el.textContent ?? ''))).toBeTruthy();
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && /^4 of 4 jobs/.test(el.textContent ?? ''))).toBeTruthy();
     expect(screen.getAllByText('214 H-1B filings · 67 entry-level').length).toBeGreaterThan(0);
     expect(screen.queryByText(/approval/i)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Posting says it sponsors' }));
@@ -179,6 +181,58 @@ describe('Jobs', () => {
     await flush();
     expect(JSON.parse(window.localStorage.getItem('caravan_v3_state')!).savedJobs).toEqual(['https://a.example/2']);
   });
+
+  it('On an H-1B: full-time employers that file or sponsor, transfers first', async () => {
+    window.history.replaceState(null, '', '/jobs/?for=h1b');
+    route = url => url.includes('jobs-f1.json') ? JOBS : [];
+    const { JobsBoard } = await import('../components/social/jobs/JobsBoard');
+    await mount(async () => <JobsBoard />);
+    const rows = within(screen.getByRole('list', { name: 'Jobs' })).getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]!.textContent).toContain('Product Associate');
+    expect(rows[1]!.textContent).toContain('Research Engineer');
+    expect(within(rows[0]!).getByText('H-1B transfer')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /On an H-1B/ }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByText(/files a new petition/)).toBeTruthy();
+  });
+
+  it('O-1: only postings that name O-1, with the posting’s own words', async () => {
+    pathName = '/jobs/'; window.history.replaceState(null, '', '/jobs/?for=o1');
+    route = url => url.includes('jobs-f1.json') ? JOBS : [];
+    const { JobsBoard } = await import('../components/social/jobs/JobsBoard');
+    await mount(async () => <JobsBoard />);
+    const list = screen.getByRole('list', { name: 'Jobs' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(list).getByText('Posting offers O-1')).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: /F-1 students/ }));
+    expect(replaced.at(-1)).toBe('/jobs/');
+  });
+
+  it('tracks where you are with a job in the store, ready for D1', async () => {
+    route = url => url.includes('jobs-f1.json') ? JOBS : [];
+    const { JobsBoard } = await import('../components/social/jobs/JobsBoard');
+    await mount(async () => <JobsBoard />);
+    fireEvent.click(screen.getByText('Product Associate').closest('button')!);
+    await flush();
+    const sheet = screen.getByRole('dialog', { name: 'Product Associate' });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Interviewing' }));
+    await flush();
+    const st = JSON.parse(window.localStorage.getItem('caravan_v3_state')!);
+    expect(st.jobTrack['https://a.example/4'].stage).toBe('interviewing');
+    expect(st.appliedJobs).toEqual(['https://a.example/4']);
+    expect(within(sheet).getByRole('button', { name: 'Interviewing' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Interviewing' }));
+    await flush();
+    expect(JSON.parse(window.localStorage.getItem('caravan_v3_state')!).jobTrack).toEqual({});
+  });
+
+  it('jobs marked applied before stages existed still show as applied', async () => {
+    window.localStorage.setItem('caravan_v3_state', JSON.stringify({ appliedJobs: ['https://a.example/1'] }));
+    const { caravanStore } = await import('../lib/caravanStore');
+    expect(caravanStore.get().jobTrack['https://a.example/1']!.stage).toBe('applied');
+    expect(await caravanStore.setJobStage('https://a.example/1', 'offer')).toBe('offer');
+    expect(caravanStore.get().jobTrack['https://a.example/1']!.stage).toBe('offer');
+  });
 });
 
 describe('People', () => {
@@ -195,6 +249,62 @@ describe('People', () => {
     expect(calls.filter(c => c.url.includes('/rpc/'))).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: 'Alumni & mentors' }));
     expect(within(screen.getByRole('list', { name: 'Sample students' })).getAllByRole('article')).toHaveLength(2);
+  });
+
+  it('recommends students by what they share with the preview profile, with the reason', async () => {
+    const { PeopleHub } = await import('../components/social/people/PeopleHub');
+    await mount(async () => <PeopleHub />);
+    const recs = within(screen.getByRole('list', { name: 'Recommended students' })).getAllByRole('article');
+    expect(recs.map(r => r.getAttribute('aria-label'))).toEqual(['Priya Shah, sample profile', 'Arjun Nair, sample profile', 'Omar Haddad, sample profile']);
+    expect(within(recs[0]!).getByText(/Same home country · Also at NYU Tandon/)).toBeTruthy();
+    recs.forEach(r => expect(within(r).getByText('Sample')).toBeTruthy());
+  });
+
+  it('filters by intake term and visa stage, and finds people by @handle', async () => {
+    const { PeopleHub } = await import('../components/social/people/PeopleHub');
+    await mount(async () => <PeopleHub />);
+    fireEvent.change(screen.getByLabelText('Intake term'), { target: { value: 'Fall ’26' } });
+    fireEvent.change(screen.getByLabelText('Visa stage'), { target: { value: 'Admitted' } });
+    const names = within(screen.getByRole('list', { name: 'Sample students' })).getAllByRole('article').map(a => a.getAttribute('aria-label'));
+    expect(names).toEqual(['Priya Shah, sample profile', 'Ana Souza, sample profile', 'Omar Haddad, sample profile']);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Reset filters' })[0]!);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search students' }), { target: { value: '@kenji' } });
+    await flush();
+    expect(within(screen.getByRole('list', { name: 'Sample students' })).getAllByRole('article')).toHaveLength(1);
+  });
+
+  it('Say hi saves an editable opener on this device; Your requests lists them', async () => {
+    const { PeopleHub } = await import('../components/social/people/PeopleHub');
+    await mount(async () => <PeopleHub />);
+    const card = within(screen.getByRole('list', { name: 'Sample students' })).getAllByRole('article')[1]!; // Kenji
+    fireEvent.click(within(card).getByRole('button', { name: /Say hi/ }));
+    await flush();
+    const sheet = screen.getByRole('dialog', { name: 'Say hi to Kenji' });
+    const box = within(sheet).getByLabelText('Your message') as HTMLTextAreaElement;
+    expect(box.value).toMatch(/^Hi Kenji!/);
+    fireEvent.change(box, { target: { value: 'Hi Kenji, robotics club?' } });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Save hello' }));
+    await flush();
+    const st = JSON.parse(window.localStorage.getItem('caravan_v3_state')!);
+    expect(st.hellos.s2.text).toBe('Hi Kenji, robotics club?');
+    expect(calls.filter(c => c.url.includes('/rpc/'))).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Your requests (1)' }));
+    expect(within(screen.getByRole('list', { name: 'Sample students' })).getAllByRole('article').map(a => a.getAttribute('aria-label'))).toEqual(['Kenji Tanaka, sample profile']);
+  });
+
+  it('connection requests keep their time; invites are counted on this device', async () => {
+    const { caravanStore } = await import('../lib/caravanStore');
+    await caravanStore.togglePeerConnect('s3');
+    expect(caravanStore.get().connectedAt.s3).toMatch(/^\d{4}-/);
+    await caravanStore.togglePeerConnect('s3');
+    expect(caravanStore.get().connectedAt.s3).toBeUndefined();
+    const { PeopleHub } = await import('../components/social/people/PeopleHub');
+    await mount(async () => <PeopleHub />);
+    expect(screen.getByText(/No invites shared yet/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('link', { name: /WhatsApp/ }));
+    await flush();
+    expect(screen.getByText(/1 invite shared from this device/)).toBeTruthy();
+    expect(JSON.parse(window.localStorage.getItem('caravan_v3_state')!).invites[0].via).toBe('whatsapp');
   });
 
   it('signed in: the real member directory (student_directory)', async () => {

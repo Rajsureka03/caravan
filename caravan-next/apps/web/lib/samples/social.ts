@@ -14,23 +14,27 @@ export type Cohort = 'incoming' | 'current' | 'prospective' | 'alumni';
 export interface SampleStudent {
   id: string; name: string; handle: string; school: string; program: string; flag: string; from: string; city: string;
   cohort: Cohort; status: string; tags: string[]; country: string;
+  /** Term they start (or started) their program; visa stage for the Visa stage filter. */
+  intake: string; stage: VisaStage;
 }
+export type VisaStage = 'Applying' | 'Admitted' | 'F-1 student' | 'OPT' | 'STEM OPT';
+export const VISA_STAGES: VisaStage[] = ['Applying', 'Admitted', 'F-1 student', 'OPT', 'STEM OPT'];
 
 export const COHORT_LABEL: Record<Cohort, string> = { incoming: 'Incoming', current: 'Current student', prospective: 'Prospective', alumni: 'Alumni & mentor' };
 
 export const SAMPLE_STUDENTS: SampleStudent[] = [
-  { id: 's1', name: 'Priya Shah', handle: '@priya_s', school: 'NYU Tandon', program: 'MS CS', flag: '🇮🇳', from: 'Pune', city: 'New York', cohort: 'incoming', status: 'Incoming Fall ’26', tags: ['Roommates', 'AI research'], country: 'India' },
-  { id: 's2', name: 'Kenji Tanaka', handle: '@kenji_t', school: 'Georgia Tech', program: 'MS Robotics', flag: '🇯🇵', from: 'Osaka', city: 'Atlanta', cohort: 'current', status: 'Current F-1', tags: ['Hackathons', 'Study partner'], country: 'Japan' },
-  { id: 's3', name: 'Ana Souza', handle: '@ana_souza', school: 'UT Austin', program: 'MS Data Science', flag: '🇧🇷', from: 'São Paulo', city: 'Austin', cohort: 'incoming', status: 'Incoming Fall ’26', tags: ['Housing', 'Startups'], country: 'Brazil' },
-  { id: 's4', name: 'Chidi Okafor', handle: '@chidi_o', school: 'Columbia', program: 'MBA', flag: '🇳🇬', from: 'Lagos', city: 'New York', cohort: 'current', status: 'Current F-1', tags: ['Startups', 'Football'], country: 'Nigeria' },
-  { id: 's5', name: 'Minh Tran', handle: '@minh_t', school: 'Purdue', program: 'BS ECE', flag: '🇻🇳', from: 'Hanoi', city: 'West Lafayette', cohort: 'prospective', status: 'Applying Fall ’27', tags: ['SOP help', 'TOEFL'], country: 'Vietnam' },
-  { id: 's6', name: 'Ji-woo Park', handle: '@jiwoo_p', school: 'UC Berkeley', program: 'PhD EECS', flag: '🇰🇷', from: 'Seoul', city: 'Berkeley', cohort: 'current', status: 'Current F-1', tags: ['AI research', 'Hiking'], country: 'South Korea' },
-  { id: 's7', name: 'Mei Lin', handle: '@mei_l', school: 'Northeastern', program: 'MS Information Systems', flag: '🇨🇳', from: 'Chengdu', city: 'Boston', cohort: 'alumni', status: 'OPT year 1', tags: ['Job search', 'Mentoring'], country: 'China' },
-  { id: 's8', name: 'Arjun Nair', handle: '@arjun_n', school: 'UIUC', program: 'MS CS', flag: '🇮🇳', from: 'Kochi', city: 'Champaign', cohort: 'incoming', status: 'Incoming Spring ’27', tags: ['Roommates', 'Cricket'], country: 'India' },
-  { id: 's9', name: 'Lena Fischer', handle: '@lena_f', school: 'Columbia', program: 'MPA', flag: '🇩🇪', from: 'Munich', city: 'New York', cohort: 'current', status: 'Current F-1', tags: ['Policy', 'Running'], country: 'Germany' },
-  { id: 's10', name: 'Sofia Martínez', handle: '@sofia_m', school: 'Georgia Tech', program: 'MS Industrial Eng.', flag: '🇲🇽', from: 'Monterrey', city: 'Atlanta', cohort: 'alumni', status: 'STEM OPT', tags: ['H-1B lottery', 'Mentoring'], country: 'Mexico' },
-  { id: 's11', name: 'Omar Haddad', handle: '@omar_h', school: 'NYU Stern', program: 'MS Business Analytics', flag: '🇯🇴', from: 'Amman', city: 'New York', cohort: 'prospective', status: 'Admitted Fall ’26', tags: ['I-20', 'Housing'], country: 'Jordan' },
-  { id: 's12', name: 'Aisha Bello', handle: '@aisha_b', school: 'UT Austin', program: 'PhD Chemistry', flag: '🇳🇬', from: 'Abuja', city: 'Austin', cohort: 'current', status: 'Current F-1', tags: ['Study partner', 'Church'], country: 'Nigeria' },
+  { id: 's1', name: 'Priya Shah', handle: '@priya_s', school: 'NYU Tandon', program: 'MS CS', flag: '🇮🇳', from: 'Pune', city: 'New York', cohort: 'incoming', status: 'Incoming Fall ’26', tags: ['Roommates', 'AI research'], country: 'India', intake: 'Fall ’26', stage: 'Admitted' },
+  { id: 's2', name: 'Kenji Tanaka', handle: '@kenji_t', school: 'Georgia Tech', program: 'MS Robotics', flag: '🇯🇵', from: 'Osaka', city: 'Atlanta', cohort: 'current', status: 'Current F-1', tags: ['Hackathons', 'Study partner'], country: 'Japan', intake: 'Fall ’25', stage: 'F-1 student' },
+  { id: 's3', name: 'Ana Souza', handle: '@ana_souza', school: 'UT Austin', program: 'MS Data Science', flag: '🇧🇷', from: 'São Paulo', city: 'Austin', cohort: 'incoming', status: 'Incoming Fall ’26', tags: ['Housing', 'Startups'], country: 'Brazil', intake: 'Fall ’26', stage: 'Admitted' },
+  { id: 's4', name: 'Chidi Okafor', handle: '@chidi_o', school: 'Columbia', program: 'MBA', flag: '🇳🇬', from: 'Lagos', city: 'New York', cohort: 'current', status: 'Current F-1', tags: ['Startups', 'Football'], country: 'Nigeria', intake: 'Fall ’25', stage: 'F-1 student' },
+  { id: 's5', name: 'Minh Tran', handle: '@minh_t', school: 'Purdue', program: 'BS ECE', flag: '🇻🇳', from: 'Hanoi', city: 'West Lafayette', cohort: 'prospective', status: 'Applying Fall ’27', tags: ['SOP help', 'TOEFL'], country: 'Vietnam', intake: 'Fall ’27', stage: 'Applying' },
+  { id: 's6', name: 'Ji-woo Park', handle: '@jiwoo_p', school: 'UC Berkeley', program: 'PhD EECS', flag: '🇰🇷', from: 'Seoul', city: 'Berkeley', cohort: 'current', status: 'Current F-1', tags: ['AI research', 'Hiking'], country: 'South Korea', intake: 'Fall ’24', stage: 'F-1 student' },
+  { id: 's7', name: 'Mei Lin', handle: '@mei_l', school: 'Northeastern', program: 'MS Information Systems', flag: '🇨🇳', from: 'Chengdu', city: 'Boston', cohort: 'alumni', status: 'OPT year 1', tags: ['Job search', 'Mentoring'], country: 'China', intake: 'Fall ’23', stage: 'OPT' },
+  { id: 's8', name: 'Arjun Nair', handle: '@arjun_n', school: 'UIUC', program: 'MS CS', flag: '🇮🇳', from: 'Kochi', city: 'Champaign', cohort: 'incoming', status: 'Incoming Spring ’27', tags: ['Roommates', 'Cricket'], country: 'India', intake: 'Spring ’27', stage: 'Admitted' },
+  { id: 's9', name: 'Lena Fischer', handle: '@lena_f', school: 'Columbia', program: 'MPA', flag: '🇩🇪', from: 'Munich', city: 'New York', cohort: 'current', status: 'Current F-1', tags: ['Policy', 'Running'], country: 'Germany', intake: 'Fall ’25', stage: 'F-1 student' },
+  { id: 's10', name: 'Sofia Martínez', handle: '@sofia_m', school: 'Georgia Tech', program: 'MS Industrial Eng.', flag: '🇲🇽', from: 'Monterrey', city: 'Atlanta', cohort: 'alumni', status: 'STEM OPT', tags: ['H-1B lottery', 'Mentoring'], country: 'Mexico', intake: 'Fall ’22', stage: 'STEM OPT' },
+  { id: 's11', name: 'Omar Haddad', handle: '@omar_h', school: 'NYU Stern', program: 'MS Business Analytics', flag: '🇯🇴', from: 'Amman', city: 'New York', cohort: 'prospective', status: 'Admitted Fall ’26', tags: ['I-20', 'Housing'], country: 'Jordan', intake: 'Fall ’26', stage: 'Admitted' },
+  { id: 's12', name: 'Aisha Bello', handle: '@aisha_b', school: 'UT Austin', program: 'PhD Chemistry', flag: '🇳🇬', from: 'Abuja', city: 'Austin', cohort: 'current', status: 'Current F-1', tags: ['Study partner', 'Church'], country: 'Nigeria', intake: 'Fall ’24', stage: 'F-1 student' },
 ];
 
 export interface SampleActivity { id: string; handle: string; school: string; verb: string; what: string; ago: string; kind: 'events' | 'peers' }
