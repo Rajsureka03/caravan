@@ -2,12 +2,11 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Bookmark, BookmarkCheck, CalendarPlus, Check, ExternalLink, Share2, Ticket } from 'lucide-react';
-import { Chip } from '@/components/Chip';
 import { ErrorBox, Skeleton } from '@/components/States';
 import { GlassSheet } from '@/components/glass/GlassSheet';
 import { EventHitCard } from '@/components/search/UniversalResults';
 import { useToast } from '@/components/shell/Toast';
-import { Empty, LinkBtn, PageHeader, SearchField, useDebounced } from '@/components/features/common';
+import { Empty, LinkBtn, PageHeader, SearchField, useAskSearch, useDebounced } from '@/components/features/common';
 import { useRegistrations } from '@/components/features/EventsPage';
 import { useAsync } from '@/lib/hooks';
 import { useSession } from '@/lib/auth';
@@ -16,6 +15,8 @@ import { listEvents, type EventHit } from '@/lib/search';
 import { caravanStore, useCaravan } from '@/lib/caravanStore';
 import { downloadIcs } from '@/lib/ics';
 import { ActivityFeed } from './ActivityFeed';
+import { publishResults } from '@/lib/askResults';
+import { type Anchor, distanceOf, fmtMiles, getAnchor } from '@/lib/anchor';
 
 /** Filter chips: each adds words the search Worker already understands (criteria.ts) or its online/free switches. */
 export const EVENT_FILTERS = [
@@ -76,8 +77,9 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
   const sp = useSearchParams(), router = useRouter(), path = usePathname();
   const [typed, setTyped] = useState(sp.get('q') ?? '');
   const filter = (EVENT_FILTERS.find(f => f.k === sp.get('f'))?.k ?? 'foryou') as FilterKey;
-  const free = sp.get('free') === '1';
+  const free = sp.get('free') === '1', near = sp.get('near') === '1';
   const q = useDebounced(typed.trim());
+  useAskSearch('events', setTyped);
   const setParams = useCallback((patch: Record<string, string>) => {
     const p = new URLSearchParams(window.location.search);
     for (const [k, v] of Object.entries(patch)) { if (v) p.set(k, v); else p.delete(k); }
@@ -93,11 +95,23 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
   const [pass, setPass] = useState<EventHit | null>(null);
   const [limit, setLimit] = useState(12);
   useEffect(() => setLimit(12), [full, free]);
-  const items = res.data?.exact ?? [];
+  const [anchor, setAnchor] = useState<Anchor | null>(null);
+  useEffect(() => { if (!near) { setAnchor(null); return; } let live = true; void getAnchor().then(a => { if (live) setAnchor(a); }); return () => { live = false; }; }, [near]);
+  // Closest first (Ask: "near me"): events with a map location by distance, the rest after them by date.
+  const items = useMemo(() => {
+    const ex = res.data?.exact ?? [];
+    if (!near || !anchor) return ex;
+    const d = new Map(ex.map(e => [e.id, distanceOf(anchor, e.ll)] as const));
+    return [...ex].sort((a, b) => (d.get(a.id) ?? Infinity) - (d.get(b.id) ?? Infinity));
+  }, [res.data, near, anchor]);
+  useEffect(() => {
+    publishResults({ section: 'events', loading: res.loading || (near && !anchor), count: items.length, total: items.length,
+      items: items.slice(0, 5).map(e => ({ id: e.id, title: e.title, sub: [new Date(e.start).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), e.venue].filter(Boolean).join(' · '), ll: e.ll ?? null, start: e.start })) });
+  }, [items, res.loading, near, anchor]);
   const goingHere = items.filter(going.isGoing);
   const weekItems = week.data?.exact ?? [];
   const weekFree = weekItems.filter(e => /free|\$0\b/i.test(e.cost)).length;
-  const filtered = !!(q || filter !== 'foryou' || free);
+  const filtered = !!(q || filter !== 'foryou' || free || near);
   const clear = () => { setTyped(''); router.replace(path, { scroll: false }); };
 
   const share = async (e: EventHit) => {
@@ -126,14 +140,12 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
         <div className="grid content-start gap-4">
           <SearchField value={typed} onChange={setTyped} label="Search events" placeholder="Search events, like “career fair” or “Diwali”" />
           {!filtered && picks}
-          <div role="group" aria-label="Kind of event" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {EVENT_FILTERS.map(f => <Chip key={f.k} on={filter === f.k} onClick={() => setParams({ f: f.k === 'foryou' || filter === f.k ? '' : f.k })}>{f.label}</Chip>)}
-            <Chip on={free} onClick={() => setParams({ free: free ? '' : '1' })}>Free</Chip>
-          </div>
           {res.loading && !res.data ? <Skeleton /> : res.error ? <ErrorBox error={res.error} retry={res.reload} /> : (
             <section aria-label="Event results" className="grid gap-3">
               <p className="text-sm text-ink-soft" aria-live="polite">
                 <span className="tabular-nums">{items.length}</span> upcoming event{items.length === 1 ? '' : 's'}
+                {filter !== 'foryou' && ` · ${EVENT_FILTERS.find(f => f.k === filter)!.label}`}{free && ' · Free'}
+                {near && anchor && ` · closest first from ${anchor.source === 'geolocation' ? 'your location' : anchor.label}`}
                 {res.data?.checkedAt ? ` · collected ${new Date(res.data.checkedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : ''}
                 {filtered && <> · <button type="button" onClick={clear} className="min-h-11 font-medium text-ink underline decoration-white/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear filters</button></>}
               </p>
@@ -143,6 +155,7 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
                     const on = going.isGoing(e), isSaved = saved.has('event', e.id);
                     return (
                       <li key={e.id}>
+                        {near && anchor && distanceOf(anchor, e.ll) !== null && <p className="mb-1 text-[12px] font-medium tabular-nums text-ink-soft">{fmtMiles(distanceOf(anchor, e.ll)!)} away</p>}
                         <EventHitCard e={e} actions={
                           <div className="-mb-1 flex flex-wrap items-center gap-1 border-t border-white/[0.06] pt-2">
                             <button type="button" aria-pressed={on} onClick={async () => { const was = on; await going.toggle(e); if (!was) setPass(e); }}

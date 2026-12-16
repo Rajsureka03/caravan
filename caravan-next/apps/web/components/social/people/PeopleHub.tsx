@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import { ASK_FILTER_EVENT, readAskParams, type AskFilterDetail } from '@/lib/askFilter';
+import { publishResults } from '@/lib/askResults';
 import { BadgeCheck, Check, MessageCircle, UserPlus } from 'lucide-react';
-import { Chip } from '@/components/Chip';
 import { ErrorBox, Skeleton } from '@/components/States';
 import { useToast } from '@/components/shell/Toast';
 import { Empty, LinkBtn, MessageSheet, PageHeader, SearchField, SignInCard } from '@/components/features/common';
@@ -12,7 +13,6 @@ import { rpc, sayError } from '@/lib/sb';
 import { InviteBanner, InviteButton } from './InviteSheet';
 
 type Cohort = 'all' | 'current' | 'alumni' | 'requests';
-const SELECT = 'field h-11 min-w-0 rounded-xl px-3 text-[14px] text-ink';
 const uniq = (xs: (string | null | undefined)[]) => [...new Set(xs.filter((x): x is string => !!x))].sort((a, b) => a.localeCompare(b));
 const year = new Date().getFullYear();
 const gradYear = (m: Member) => Number(String(m.grad_year ?? '').slice(0, 4)) || null;
@@ -54,6 +54,23 @@ export function PeopleHub() {
     words.every(w => [name(m), m.school, m.major, m.degree, m.country, m.home_city, m.current_city, ...(m.languages ?? []), ...(m.interests ?? [])].join(' ').toLowerCase().includes(w))),
   [rows, tab, sameHome, school, country, klass, words.join(' '), me?.country]); // eslint-disable-line react-hooks/exhaustive-deps
   const filtered = !!(q || tab !== 'all' || sameHome || school || country || klass);
+  // Dec 16, 2026: no chip or dropdown rows; Ask Caravan sets cohort, home country, school, class and search (?cohort, ?home, …).
+  useEffect(() => {
+    const ci = (v: string | undefined, pool: string[]) => !v ? '' : pool.find(o => o.toLowerCase() === v.toLowerCase()) ?? pool.find(o => o.toLowerCase().includes(v.toLowerCase())) ?? v;
+    const apply = (p: Record<string, string>) => {
+      setQ(p.q ?? ''); setTab(p.cohort === 'current' || p.cohort === 'alumni' || p.cohort === 'requests' ? p.cohort : 'all');
+      setSameHome(p.home === '1'); setSchool(ci(p.school, opts.school)); setCountry(ci(p.country, opts.country)); setKlass(p.class ?? '');
+    };
+    const init = readAskParams('people'); if (Object.keys(init).length) apply(init);
+    const on = (e: Event) => { const d = (e as CustomEvent<AskFilterDetail>).detail; if (d?.section === 'people') apply(d.params); };
+    window.addEventListener(ASK_FILTER_EVENT, on);
+    return () => window.removeEventListener(ASK_FILTER_EVENT, on);
+  }, [opts]);
+  useEffect(() => {
+    publishResults({ section: 'people', loading: !!session && res.loading, count: list.length, total: rows.length,
+      items: list.slice(0, 5).map(m => ({ id: m.id, title: name(m), sub: [[m.major, m.school].filter(Boolean).join(' @ '), m.country].filter(Boolean).join(' · ') })) });
+  }, [list, rows.length, res.loading, session]);
+  const summary = [tab === 'current' ? 'Current students' : tab === 'alumni' ? 'Alumni' : tab === 'requests' ? 'Requests' : '', sameHome && me?.country ? `From ${me.country}` : '', country && `From ${country}`, school, klass && `Class of ${klass}`].filter(Boolean).join(' · ');
   const reset = () => { setQ(''); setTab('all'); setSameHome(false); setSchool(''); setCountry(''); setKlass(''); };
   const setState = (id: string, state: Member['state']) => setRows(r => r.map(m => m.id === id ? { ...m, state } : m));
   const respond = async (m: Member, accept: boolean) => {
@@ -98,22 +115,6 @@ export function PeopleHub() {
       {!session ? <SignInCard text="Sign in to see Caravan members and connect with them." /> : (
         <section aria-label="Find people" className="grid gap-3">
           <SearchField value={q} onChange={setQ} label="Search people" placeholder="Search by name, school, major, country or language" />
-          <div role="group" aria-label="Cohort" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {([['all', 'All'], ['current', 'Current students'], ['alumni', 'Alumni']] as const).map(([k, l]) => <Chip key={k} on={tab === k} onClick={() => setTab(k)}>{l}</Chip>)}
-            {me?.country ? <Chip on={sameHome} onClick={() => setSameHome(!sameHome)}>From {me.country}</Chip> : null}
-            <Chip on={tab === 'requests'} onClick={() => setTab(tab === 'requests' ? 'all' : 'requests')}>Requests ({rows.filter(m => m.state === 'incoming' || m.state === 'pending').length})</Chip>
-          </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <label className="grid gap-1 text-[12px] text-ink-faint">University
-              <select value={school} onChange={e => setSchool(e.target.value)} className={SELECT}><option value="">Any</option>{opts.school.map(o => <option key={o}>{o}</option>)}</select>
-            </label>
-            <label className="grid gap-1 text-[12px] text-ink-faint">Home country
-              <select value={country} onChange={e => setCountry(e.target.value)} className={SELECT}><option value="">Any</option>{opts.country.map(o => <option key={o}>{o}</option>)}</select>
-            </label>
-            <label className="grid gap-1 text-[12px] text-ink-faint">Class year
-              <select value={klass} onChange={e => setKlass(e.target.value)} className={SELECT}><option value="">Any</option>{opts.klass.map(o => <option key={o}>{o}</option>)}</select>
-            </label>
-          </div>
           {res.loading && !res.data ? <Skeleton rows={3} /> : res.error ? <ErrorBox error={res.error} retry={res.reload} /> : <>
             {incoming.length > 0 && tab === 'all' && !filtered && (
               <section aria-labelledby="pp-req" className="grid gap-2">
@@ -122,7 +123,7 @@ export function PeopleHub() {
               </section>
             )}
             <p className="text-sm text-ink-soft" aria-live="polite">
-              <span className="tabular-nums">{list.length}</span> member{list.length === 1 ? '' : 's'}
+              <span className="tabular-nums">{list.length}</span> member{list.length === 1 ? '' : 's'}{summary && ` · ${summary}`}
               {filtered && <> · <button type="button" onClick={reset} className="min-h-11 font-medium text-ink underline decoration-white/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Reset filters</button></>}
             </p>
             {list.length ? (

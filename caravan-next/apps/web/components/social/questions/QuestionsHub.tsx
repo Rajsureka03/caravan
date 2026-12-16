@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useId, useMemo, useState } from 'react';
+import { ASK_FILTER_EVENT, readAskParams, type AskFilterDetail } from '@/lib/askFilter';
+import { publishResults } from '@/lib/askResults';
 import { ArrowUp, MessageCircle, Sparkles, Trash2 } from 'lucide-react';
 import { Chip } from '@/components/Chip';
 import { ErrorBox, Skeleton } from '@/components/States';
 import { GlassSheet } from '@/components/glass/GlassSheet';
-import { Segmented } from '@/components/ui/Segmented';
 import { UniversalResults } from '@/components/search/UniversalResults';
 import { useShell } from '@/components/shell/Shell';
 import { useToast } from '@/components/shell/Toast';
@@ -188,10 +189,21 @@ export function QuestionsHub() {
     const score = (t: Thread) => (state.upvotes.includes(t.id) ? 1 : 0) + t.replies.length * 2;
     return [...list].sort((a, b) => sort === 'top' ? score(b) - score(a) || a.mins - b.mins : a.mins - b.mins);
   }, [threads, feedTopic, q, sort, state.upvotes]);
-  const counts = useMemo(() => Object.fromEntries(TOPICS.map(t => [t.k, threads.filter(x => x.topic === t.k).length])) as Record<Topic, number>, [threads]);
   const openThread = threads.find(t => t.id === open?.id) ?? null;
-  const filtered = !!(feedTopic || q);
-  const reset = () => { setFeedTopic(''); setQ(''); };
+  const filtered = !!(feedTopic || q || sort === 'top');
+  const reset = () => { setFeedTopic(''); setQ(''); setSort('new'); };
+  // Dec 16, 2026: no topic row or sort switch on the board; Ask Caravan sets them (?topic, ?sort, ?q).
+  useEffect(() => {
+    const apply = (p: Record<string, string>) => { setQ(p.q ?? ''); setFeedTopic(TOPICS.some(t => t.k === p.topic) ? p.topic as Topic : ''); setSort(p.sort === 'top' ? 'top' : 'new'); };
+    const init = readAskParams('questions'); if (Object.keys(init).length) apply(init);
+    const on = (e: Event) => { const d = (e as CustomEvent<AskFilterDetail>).detail; if (d?.section === 'questions') apply(d.params); };
+    window.addEventListener(ASK_FILTER_EVENT, on);
+    return () => window.removeEventListener(ASK_FILTER_EVENT, on);
+  }, []);
+  useEffect(() => {
+    publishResults({ section: 'questions', loading: false, count: shown.length, total: threads.length,
+      items: shown.slice(0, 5).map(t => ({ id: t.id, title: t.question, sub: [topicOf(t.topic).label, `${t.replies.length} repl${t.replies.length === 1 ? 'y' : 'ies'}`].join(' · ') })) });
+  }, [shown, threads.length]);
 
   const post = async () => {
     const text = question.trim();
@@ -253,14 +265,11 @@ export function QuestionsHub() {
       <section aria-labelledby="board-h" className="grid gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="board-h" className="text-[17px] font-semibold tracking-display text-ink">Your questions</h2>
-          {threads.length > 1 && <Segmented label="Sort" value={sort} onChange={setSort} options={[{ value: 'new', label: 'New' }, { value: 'top', label: 'Top' }]} />}
+          {filtered && <p className="text-[13px] text-ink-soft">{[feedTopic && topicOf(feedTopic).label, sort === 'top' && 'Most replies first'].filter(Boolean).join(' · ')}{' '}
+            <button type="button" onClick={reset} className="min-h-11 font-medium text-ink underline decoration-white/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear</button></p>}
         </div>
         {threads.length > 0 && <>
           <SearchField value={q} onChange={setQ} label="Search questions" placeholder="Search your questions" />
-          <div role="group" aria-label="Filter by topic" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <Chip on={!feedTopic} onClick={() => setFeedTopic('')}>All</Chip>
-            {TOPICS.map(t => <Chip key={t.k} on={feedTopic === t.k} onClick={() => setFeedTopic(feedTopic === t.k ? '' : t.k)}>{t.label} <span className="tabular-nums text-ink-faint">{counts[t.k]}</span></Chip>)}
-          </div>
         </>}
         <p className="text-[13px] text-ink-faint">The shared board isn’t live yet, so questions and replies stay on this device.</p>
         {shown.length ? (

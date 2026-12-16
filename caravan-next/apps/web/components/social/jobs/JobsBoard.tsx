@@ -1,17 +1,17 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Bookmark, BookmarkCheck, ExternalLink, GraduationCap, Sparkles, BadgeCheck, Check, Handshake } from 'lucide-react';
+import { Bookmark, BookmarkCheck, ExternalLink, Check, Handshake } from 'lucide-react';
 import { Chip } from '@/components/Chip';
 import { ErrorBox, Skeleton } from '@/components/States';
 import { GlassSheet } from '@/components/glass/GlassSheet';
 import { useLg } from '@/components/shell/AskPanel';
 import { useToast } from '@/components/shell/Toast';
-import { Empty, LinkBtn, PageHeader, SearchField, useDebounced } from '@/components/features/common';
-import { Segmented } from '@/components/ui/Segmented';
+import { Empty, LinkBtn, PageHeader, SearchField, useAskSearch, useDebounced } from '@/components/features/common';
 import { useAsync } from '@/lib/hooks';
 import { JOB_STAGES, caravanStore, useCaravan, type JobStage } from '@/lib/caravanStore';
-import { AUDIENCES, JOB_FILTERS, VISA_PILLS, audienceScore, fmtWage, forAudience, isUniversity, loadJobs, matchJob, type Audience, type Job, type JobFilter } from '@/lib/jobs';
+import { publishResults } from '@/lib/askResults';
+import { AUDIENCES, JOB_FILTERS, audienceScore, fmtWage, forAudience, isUniversity, loadJobs, matchJob, type Audience, type Job, type JobFilter } from '@/lib/jobs';
 
 const BADGE = 'inline-flex h-6 items-center rounded-md px-2 text-[12px] font-semibold';
 const fmtPosted = (d: string | null) => d ? new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Date not listed';
@@ -121,6 +121,7 @@ export function JobsBoard() {
   const savedOnly = sp.get('saved') === '1', trackOnly = sp.get('mine') === '1';
   const aud: Audience = AUDIENCES.some(a => a.k === sp.get('for')) ? sp.get('for') as Audience : 'students';
   const q = useDebounced(typed.trim());
+  useAskSearch('jobs', setTyped);
   const setParams = useCallback((patch: Record<string, string>) => {
     const p = new URLSearchParams(window.location.search);
     for (const [k, v] of Object.entries(patch)) { if (v) p.set(k, v); else p.delete(k); }
@@ -134,7 +135,6 @@ export function JobsBoard() {
     const all = (res.data?.jobs ?? []).filter(j => forAudience(j, aud));
     return aud === 'students' ? all : all.map((j, i) => [j, audienceScore(j, aud), i] as const).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(x => x[0]);
   }, [res.data, aud]);
-  const counts = useMemo(() => Object.fromEntries(AUDIENCES.map(a => [a.k, (res.data?.jobs ?? []).filter(j => forAudience(j, a.k)).length])) as Record<Audience, number>, [res.data]);
   const list = useMemo(() => pool.filter(j => matchJob(j, on, q) && (!savedOnly || state.savedJobs.includes(j.apply_url)) && (!trackOnly || !!state.jobTrack[j.apply_url])),
     [pool, on, q, savedOnly, trackOnly, state.savedJobs, state.jobTrack]);
   const tracked = Object.keys(state.jobTrack).length;
@@ -143,31 +143,25 @@ export function JobsBoard() {
   const onKey = on.join(',');
   useEffect(() => { setLimit(30); setSel(null); }, [onKey, q, savedOnly, trackOnly, aud]);
   const shown = lg ? (sel && list.includes(sel) ? sel : list[0] ?? null) : sel;
-  const toggle = (k: JobFilter) => setParams({ visa: (on.includes(k) ? on.filter(x => x !== k) : [...on, k]).join(',') });
   const filtered = !!(q || on.length || savedOnly || trackOnly);
   const clear = () => { setTyped(''); setParams({ q: '', visa: '', saved: '', mine: '' }); };
   const intro = AUDIENCES.find(a => a.k === aud)!;
+  useEffect(() => {
+    publishResults({ section: 'jobs', loading: res.loading, count: list.length, total: pool.length,
+      items: list.slice(0, 5).map(j => ({ id: j.apply_url, title: j.title, sub: [j.company, j.loc, j.type].filter(Boolean).join(' · '), href: `/jobs/?q=${encodeURIComponent(j.title)}` })) });
+  }, [list, pool.length, res.loading]);
 
   return (
     <div className="grid gap-5">
       <PageHeader title="Jobs" intro={intro.intro} />
       <div className="grid gap-3">
-        <Segmented label="Jobs for" fill value={aud} onChange={v => setParams({ for: v === 'students' ? '' : v })}
-          options={AUDIENCES.map(a => ({ value: a.k, label: a.label, icon: a.k === 'students' ? GraduationCap : a.k === 'h1b' ? BadgeCheck : Sparkles, count: res.data ? counts[a.k] : undefined }))} />
         <SearchField value={typed} onChange={setTyped} label="Search jobs" placeholder="Search a role, company or city" />
-        <div role="group" aria-label="Visa and work authorization" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {VISA_PILLS.map(k => { const f = JOB_FILTERS.find(x => x.k === k)!; return <Chip key={k} on={on.includes(k)} title={f.title} onClick={() => toggle(k)}>{f.label}</Chip>; })}
-        </div>
-        <div role="group" aria-label="More filters" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <Chip on={on.includes('remote')} title={JOB_FILTERS.find(x => x.k === 'remote')!.title} onClick={() => toggle('remote')}>Remote</Chip>
-          <Chip on={savedOnly} onClick={() => setParams({ saved: savedOnly ? '' : '1' })}>Saved ({state.savedJobs.length})</Chip>
-          <Chip on={trackOnly} onClick={() => setParams({ mine: trackOnly ? '' : '1' })}>Tracking ({tracked})</Chip>
-        </div>
       </div>
       {res.loading && !res.data ? <Skeleton /> : res.error ? <ErrorBox error={res.error} retry={res.reload} /> : (
         <>
           <p className="text-sm text-ink-soft" aria-live="polite">
-            <span className="tabular-nums">{list.length}</span> of <span className="tabular-nums">{pool.length}</span> jobs
+            <span className="tabular-nums">{list.length}</span> of <span className="tabular-nums">{pool.length}</span> jobs{aud !== 'students' && ` for ${intro.label}`}
+            {on.length > 0 && ` · ${on.map(k => JOB_FILTERS.find(f => f.k === k)!.label).join(', ')}`}{savedOnly && ` · Saved (${state.savedJobs.length})`}{trackOnly && ` · Tracking (${tracked})`}
             {res.data!.updated ? ` · updated ${new Date(res.data!.updated + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : ''}
             {filtered && <> · <button type="button" onClick={clear} className="min-h-11 font-medium text-ink underline decoration-white/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear filters</button></>}
           </p>

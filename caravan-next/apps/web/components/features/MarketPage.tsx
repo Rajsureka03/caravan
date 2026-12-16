@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bookmark, BookmarkCheck, ImagePlus, MessageCircle, Plus, X } from 'lucide-react';
 import { Chip } from '@/components/Chip';
 import { ErrorBox, Skeleton } from '@/components/States';
@@ -14,6 +14,8 @@ import { Empty, LinkBtn, MessageSheet, PageHeader, SearchField } from './common'
 import { CampusScopePill } from './CampusScopePill';
 import { atCampus, showAllCampuses, useCampusScope } from '@/lib/campusScope';
 import { campusLabel } from '@/lib/campuses';
+import { ASK_FILTER_EVENT, readAskParams, type AskFilterDetail } from '@/lib/askFilter';
+import { publishResults } from '@/lib/askResults';
 
 /** The main app's listing categories and conditions (src.html LCATS / LCOND), so listings read the same in both. */
 export const CATS: [string, string][] = [['furniture', 'Furniture'], ['kitchen', 'Kitchen'], ['bedding', 'Bed & bedding'], ['clothes', 'Clothes & winter gear'],
@@ -60,6 +62,21 @@ export function MarketPage({ compact = false, initialQuery = '', bare = false }:
     .sort((a, b) => sort === 'low' ? a.price_cents - b.price_cents : sort === 'high' ? b.price_cents - a.price_cents : Date.parse(b.created_at) - Date.parse(a.created_at)),
   [live, cat, sort, words.join(' ')]); // eslint-disable-line react-hooks/exhaustive-deps
   const cats = CATS.filter(c => live.some(l => (l.details?.cat ?? 'other') === c[0]));
+  // Full page (Dec 16, 2026): no category row or sort menu; Ask Caravan sets them (?q, ?cat, ?sort). Chat's copy keeps its controls.
+  const page = !compact && !bare;
+  useEffect(() => {
+    if (!page) return;
+    const apply = (p: Record<string, string>) => { setQ(p.q ?? ''); setCat(p.cat ?? ''); setSort(p.sort === 'low' || p.sort === 'high' ? p.sort : 'new'); };
+    const init = readAskParams('market'); if (Object.keys(init).length) apply(init);
+    const on = (e: Event) => { const d = (e as CustomEvent<AskFilterDetail>).detail; if (d?.section === 'market') apply(d.params); };
+    window.addEventListener(ASK_FILTER_EVENT, on);
+    return () => window.removeEventListener(ASK_FILTER_EVENT, on);
+  }, [page]);
+  useEffect(() => {
+    if (!page) return;
+    publishResults({ section: 'market', loading: res.loading, count: shown.length, total: live.length,
+      items: shown.slice(0, 5).map(l => ({ id: l.id, title: `${l.title} · ${price(l)}`, sub: [l.details?.cond, l.details?.area, l.seller_first].filter(Boolean).join(' · ') })) });
+  }, [page, shown, live.length, res.loading]);
   const startSell = () => session ? setSell(true) : shell.openSignIn();
   const message = (l: Listing) => { if (!session) { shell.openSignIn(); return; } setOpen(null); setMsg(l); };
 
@@ -72,13 +89,21 @@ export function MarketPage({ compact = false, initialQuery = '', bare = false }:
       )}
       <div className="flex flex-wrap items-center gap-2">
         {!bare && <SearchField value={q} onChange={setQ} label="Search listings" placeholder="Search listings, like “desk” or “bike”" />}
-        <label className="sr-only" htmlFor="mk-sort">Sort</label>
-        <select id="mk-sort" value={sort} onChange={e => setSort(e.target.value as Sort)} className="field h-11 rounded-full px-4 text-sm">
-          <option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
-        </select>
+        {!page && <>
+          <label className="sr-only" htmlFor="mk-sort">Sort</label>
+          <select id="mk-sort" value={sort} onChange={e => setSort(e.target.value as Sort)} className="field h-11 rounded-full px-4 text-sm">
+            <option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
+          </select>
+        </>}
       </div>
       {!compact && <CampusScopePill scope={cscope} />}
-      {cats.length > 1 && !bare && (
+      {page && (cat || sort !== 'new') && (
+        <p className="text-sm text-ink-soft" aria-live="polite">
+          {cat ? catLabel(cat) : 'All categories'} · {sort === 'low' ? 'Price: low to high' : sort === 'high' ? 'Price: high to low' : 'Newest'} ·{' '}
+          <button type="button" onClick={() => { setCat(''); setSort('new'); }} className="min-h-11 font-medium text-ink underline decoration-white/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear filters</button>
+        </p>
+      )}
+      {cats.length > 1 && compact && !bare && (
         <div role="group" aria-label="Category" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <Chip on={!cat} onClick={() => setCat('')}>All <span className="tabular-nums">{live.length}</span></Chip>
           {cats.map(([k, l]) => <Chip key={k} on={cat === k} onClick={() => setCat(cat === k ? '' : k)}>{l}</Chip>)}

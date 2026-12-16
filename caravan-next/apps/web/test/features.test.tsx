@@ -56,23 +56,25 @@ describe('event registration keys', () => {
 });
 
 describe('navigation', () => {
-  it('the Ask Caravan button opens the conversation in a bottom drawer (Escape closes it), and is not shown on Chat itself', async () => {
+  it('the persistent Ask bar opens the conversation in a bottom drawer (Escape closes it), and is not shown on Chat itself', async () => {
     path = '/events/';
     await mount(async () => <div />);
-    fireEvent.click(screen.getByRole('button', { name: 'Ask Caravan' }));
+    expect(screen.getByRole('search', { name: 'Ask Caravan' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Ask Caravan' }));
     await flush();
     const panel = screen.getByRole('dialog', { name: 'Ask Caravan' });
     expect(within(panel).getByLabelText('Ask Caravan')).toBeTruthy();
+    expect(within(panel).getByText('Filtering Events')).toBeTruthy();
     // Dec 16, 2026: a bottom-third drawer over the page, not a page change: no backdrop, no modal, no full-page link.
     expect(panel.getAttribute('aria-modal')).toBeNull();
     expect(panel.style.height).toBe('34vh');
     expect(within(panel).queryByRole('link', { name: 'Open Ask Caravan in Chat' })).toBeNull();
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Ask Caravan' })).toBeNull());
-    expect(screen.getByRole('button', { name: 'Ask Caravan' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Open Ask Caravan' })).toBeTruthy();
     cleanup(); path = '/chat/';
     await mount(async () => <div />);
-    expect(screen.queryByRole('button', { name: 'Ask Caravan' })).toBeNull();
+    expect(screen.queryByRole('search', { name: 'Ask Caravan' })).toBeNull();
   });
 });
 

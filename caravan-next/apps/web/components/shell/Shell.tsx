@@ -7,6 +7,7 @@ import { SearchSheet } from './SearchSheet';
 import { SavedSheet } from './SavedSheet';
 import { HistorySheet } from './HistorySheet';
 import { SignInSheet } from './SignInSheet';
+import { Splash } from './Splash';
 
 type Panel = null | { kind: 'ask' | 'search'; q?: string } | { kind: 'saved' } | { kind: 'history' } | { kind: 'signin' };
 interface ShellApi { panel: Panel; /** The Ask Caravan bottom drawer is open (Dec 16, 2026). */ isAskCaravanOpen: boolean; openAsk: (q?: string) => void; openSearch: (q?: string) => void; openSaved: () => void; openHistory: () => void; openSignIn: () => void; close: () => void }
@@ -39,11 +40,12 @@ export function ShellProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={api}>
       {children}
-      <AskPanel open={panel?.kind === 'ask'} onOpen={() => setPanel({ kind: 'ask' })} onClose={close} />
+      <AskPanel open={panel?.kind === 'ask'} initial={panel?.kind === 'ask' ? panel.q : undefined} onOpen={q => setPanel({ kind: 'ask', q })} onClose={close} />
       <SearchSheet open={panel?.kind === 'search'} initial={panel?.kind === 'search' ? panel.q : undefined} onClose={close} />
       <SavedSheet open={panel?.kind === 'saved'} onClose={close} />
       <HistorySheet open={panel?.kind === 'history'} onClose={close} />
       <SignInSheet open={panel?.kind === 'signin'} onClose={close} />
+      <Splash />
     </Ctx.Provider>
   );
 }

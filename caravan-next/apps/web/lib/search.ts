@@ -31,19 +31,19 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   return j as T;
 }
 
-export function universalSearch(q: string, prev: SearchResponse | null, history: string[], opts: { more?: boolean } = {}) {
+export function universalSearch(q: string, prev: SearchResponse | null, history: string[], opts: { more?: boolean; signal?: AbortSignal } = {}) {
   const schoolId = getSession()?.profile?.school_unitid ?? undefined;
   return call<SearchResponse>('/api/search', {
-    method: 'POST',
+    method: 'POST', signal: opts.signal,
     body: JSON.stringify({ q, context: prev?.criteria ?? null, history: history.slice(-3), schoolId, tzOffset: -new Date().getTimezoneOffset(), ...(opts.more ? { more: true } : {}) }),
   });
 }
 
-export function listEvents(q = '', free = false) {
+export function listEvents(q = '', free = false, signal?: AbortSignal) {
   const p = new URLSearchParams();
   if (q) p.set('q', q);
   if (free) p.set('free', '1');
   const sid = getSession()?.profile?.school_unitid; if (sid) p.set('school', String(sid));
   p.set('tz', String(-new Date().getTimezoneOffset()));
-  return call<{ exact: EventHit[]; total: number; checkedAt: string; filters: string[] }>('/api/events?' + p.toString());
+  return call<{ exact: EventHit[]; total: number; checkedAt: string; filters: string[] }>('/api/events?' + p.toString(), { signal });
 }

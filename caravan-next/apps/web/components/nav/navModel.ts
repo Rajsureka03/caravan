@@ -5,7 +5,7 @@
  */
 export type PrimaryNavTab = 'feed' | 'discover' | 'options' | 'account';
 export type DiscoverSubTab = 'events' | 'jobs';
-export type OptionsSubTab = 'people' | 'questions' | 'chat';
+export type OptionsSubTab = 'people' | 'questions' | 'chat' | 'messages';
 export type SubTab = DiscoverSubTab | OptionsSubTab;
 
 export interface SubTabDef<T extends SubTab> { id: T; label: string; href: string; match: readonly string[] }
@@ -23,6 +23,7 @@ export const OPTIONS_TABS: readonly SubTabDef<OptionsSubTab>[] = [
   OPTIONS_DEFAULT,
   { id: 'questions', label: 'Q&A', href: '/ask/', match: ['/ask', '/questions'] },
   { id: 'chat', label: 'Chat', href: '/chat/', match: ['/chat'] },
+  { id: 'messages', label: 'Messages', href: '/messages/', match: ['/messages'] },
 ];
 
 /** The href of a primary tab is its default sub-tab: Discover opens Events, Community opens People. */

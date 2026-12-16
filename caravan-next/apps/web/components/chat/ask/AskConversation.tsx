@@ -1,0 +1,294 @@
+'use client';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
+import { Check, Copy, MapPin, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { apple } from '@/components/motion/primitives';
+import { ChatComposer, type ChatComposerHandle } from '@/components/chat/kit/ChatComposer';
+import { ChatEmptyState } from '@/components/chat/kit/ChatEmptyState';
+import { JumpToLatest } from '@/components/chat/kit/JumpToLatest';
+import { Markdown } from '@/components/chat/kit/Markdown';
+import { useStickToBottom } from '@/components/chat/kit/useStickToBottom';
+import { getSession } from '@/lib/auth';
+import { SECTION_LABEL, SECTION_PATH, applyParams, broadcastFilter, parseAsk, sectionOf, type AskSection, type ClarifyOption } from '@/lib/askFilter';
+import { type Anchor, campusOptions, clearSavedCampus, distanceOf, fallbackAnchor, fmtMiles, getAnchor, resetAnchor, saveCampus } from '@/lib/anchor';
+import { waitForResults, type ResultItem } from '@/lib/askResults';
+import { listEvents, universalSearch, type EventHit, type Source } from '@/lib/search';
+
+/* ------------------------------------------------------------------ types */
+
+export interface ResultCard { id: string; title: string; sub: string; distance: string | null; href?: string; external?: boolean }
+type Status = 'working' | 'done' | 'stopped' | 'error';
+interface UserTurn { id: string; role: 'user'; text: string }
+interface AssistantTurn {
+  id: string; role: 'assistant'; q: string; section: AskSection; status: Status; progress: string; text: string;
+  chips: string[]; cards: ResultCard[]; followups: ClarifyOption[]; sources: Source[]; anchor: Anchor | null; clarify: boolean;
+}
+type Turn = UserTurn | AssistantTurn;
+
+const STARTERS: Record<AskSection, string[]> = {
+  events: ['Free events this weekend', 'Career events near me', 'Social mixers', 'What’s on closest to me?'],
+  jobs: ['Internships that sponsor H-1B', 'Remote software roles', 'OPT-friendly data jobs', 'My saved jobs'],
+  market: ['Cheap furniture', 'Free stuff', 'A room for spring', 'Newest listings'],
+  people: ['People from my country', 'Alumni', 'Class of 2027', 'Current students'],
+  questions: ['OPT questions', 'H-1B questions', 'Questions about SEVIS', 'Admissions questions'],
+  other: ['Free events this weekend near me', 'Internships that sponsor H-1B', 'How do I apply for OPT?', 'Cheap furniture near campus'],
+};
+const NOUN: Record<AskSection, [string, string]> = {
+  events: ['event', 'events'], jobs: ['role', 'roles'], market: ['listing', 'listings'], people: ['member', 'members'], questions: ['question', 'questions'], other: ['result', 'results'],
+};
+const uid = () => Math.random().toString(36).slice(2, 10);
+const when = (iso?: string | null) => iso ? new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+const isAbort = (e: unknown) => e instanceof DOMException && e.name === 'AbortError';
+
+function eventCard(e: EventHit, a: Anchor | null): ResultCard {
+  const d = a ? distanceOf(a, e.ll) : null;
+  return { id: e.id, title: e.title, sub: [when(e.start), e.venue].filter(Boolean).join(' · '), distance: d === null ? null : fmtMiles(d), href: `/events/?q=${encodeURIComponent(e.title)}` };
+}
+function itemCard(it: ResultItem, a: Anchor | null): ResultCard {
+  const d = a ? distanceOf(a, it.ll) : null;
+  return { id: it.id, title: it.title, sub: it.sub, distance: d === null ? null : fmtMiles(d), href: it.href };
+}
+
+/* ------------------------------------------------------------------ pieces */
+
+function CopyBtn({ text }: { text: string }) {
+  const [ok, setOk] = useState(false);
+  return (
+    <button type="button" aria-label={ok ? 'Copied' : 'Copy answer'} onClick={async () => { try { await navigator.clipboard.writeText(text); setOk(true); setTimeout(() => setOk(false), 1600); } catch { /* blocked */ } }}
+      className="inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 text-[13px] text-ink-faint transition-colors duration-150 hover:bg-white/[0.06] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+      {ok ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}{ok ? 'Copied' : 'Copy'}
+    </button>
+  );
+}
+
+function Working({ text }: { text: string }) {
+  return (
+    <p role="status" className="flex items-center gap-2 text-[14px] text-ink-soft">
+      <span aria-hidden className="relative inline-flex h-2 w-2"><span className="absolute inset-0 rounded-full bg-white/70" /></span>
+      {text}
+    </p>
+  );
+}
+
+function Cards({ cards, onOpen }: { cards: ResultCard[]; onOpen: (c: ResultCard) => void }) {
+  if (!cards.length) return null;
+  return (
+    <ul className="grid gap-2" aria-label="Matches">
+      {cards.map(c => (
+        <li key={c.id}>
+          <button type="button" onClick={() => onOpen(c)}
+            className="grid w-full grid-cols-[1fr_auto] items-start gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-left transition-[background-color,border-color] duration-150 hover:border-white/[0.18] hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+            <span className="grid min-w-0 gap-0.5">
+              <span className="line-clamp-2 text-[15px] font-medium text-ink [overflow-wrap:anywhere]">{c.title}</span>
+              {c.sub && <span className="truncate text-[13px] text-ink-faint">{c.sub}</span>}
+            </span>
+            {c.distance && <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-white/[0.08] px-2 text-[12px] font-medium tabular-nums text-ink-soft"><MapPin size={12} aria-hidden />{c.distance}</span>}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Where distances are measured from, and a way to switch / save a campus. */
+export function AnchorControl({ anchor, onChange }: { anchor: Anchor; onChange: (a: Anchor) => void }) {
+  const [open, setOpen] = useState(false);
+  const label = anchor.source === 'geolocation' ? 'Your location' : anchor.label;
+  return (
+    <div className="grid gap-2">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}
+        className="inline-flex min-h-9 items-center gap-1.5 self-start rounded-full px-2.5 text-[13px] text-ink-soft hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+        <MapPin size={14} aria-hidden />Near <span className="font-medium text-ink">{label}</span>{anchor.source === 'default' ? ' (default)' : ''}<span className="text-ink-faint"> · Change</span>
+      </button>
+      {open && (
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-2">
+          <button type="button" className="btn-secondary h-10 px-3 text-[14px]" onClick={async () => { resetAnchor(); const a = await getAnchor(); onChange(a); setOpen(false); }}>Use my location</button>
+          <label className="flex min-w-0 flex-1 items-center gap-2 text-[13px] text-ink-faint">
+            <span className="shrink-0">or campus</span>
+            <select className="field h-10 min-w-0 flex-1 rounded-full px-3 text-[14px]" defaultValue=""
+              onChange={e => {
+                const v = e.target.value;
+                if (v === '__default') { clearSavedCampus(); resetAnchor(); onChange(fallbackAnchor()); setOpen(false); return; }
+                const c = campusOptions().find(x => x.id === v); if (!c) return;
+                const s = saveCampus(c); resetAnchor(); onChange({ lat: s.lat, lon: s.lon, label: s.label, source: 'campus' }); setOpen(false);
+              }}>
+              <option value="" disabled>Choose and save…</option>
+              <option value="__default">Georgia Tech · Midtown Atlanta (default)</option>
+              {campusOptions().map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ the conversation */
+
+export interface AskConversationHandle { send: (q: string) => void; focus: () => void }
+
+/**
+ * Ask Caravan in the bottom drawer (Dec 16, 2026). It knows which page is open and filters it from plain words; asks one
+ * short question when a request is too vague to filter on; with no constraints shows what's closest (events: browser
+ * location → saved campus → Georgia Tech) or newest; real questions go to Caravan's answer search. Stop cancels the
+ * request; Regenerate runs it again; Copy copies the answer. /chat keeps its own conversation.
+ */
+export const AskConversation = forwardRef<AskConversationHandle, { onNavigate?: () => void }>(function AskConversation({ onNavigate }, ref) {
+  const path = usePathname() || '/', router = useRouter();
+  const section = sectionOf(path);
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [draft, setDraft] = useState('');
+  const [anchor, setAnchor] = useState<Anchor>(() => fallbackAnchor());
+  const ctrl = useRef<AbortController | null>(null), composer = useRef<ChatComposerHandle>(null);
+  const history = useRef<string[]>([]);
+  const busy = turns.some(t => t.role === 'assistant' && t.status === 'working');
+  const scroll = useStickToBottom<HTMLDivElement>(turns.length);
+
+  const patch = useCallback((id: string, p: Partial<AssistantTurn>) => setTurns(ts => ts.map(t => t.id === id && t.role === 'assistant' ? { ...t, ...p } : t)), []);
+
+  const run = useCallback(async (q: string, replaceId?: string) => {
+    ctrl.current?.abort();
+    const c = new AbortController(); ctrl.current = c;
+    const id = replaceId ?? uid();
+    const base: AssistantTurn = { id, role: 'assistant', q, section, status: 'working', progress: 'Reading your request…', text: '', chips: [], cards: [], followups: [], sources: [], anchor: null, clarify: false };
+    setTurns(ts => replaceId ? ts.map(t => t.id === replaceId ? base : t) : [...ts, { id: uid(), role: 'user', text: q }, base]);
+    history.current = [...history.current, q].slice(-4);
+    const intent = parseAsk(section, q, { country: getSession()?.profile?.country ?? null });
+    const [one, many] = NOUN[section];
+    try {
+      if (intent.kind === 'clarify') {
+        patch(id, { status: 'done', text: intent.question, followups: intent.options, clarify: true });
+        return;
+      }
+      if (intent.kind === 'filter' || (intent.kind === 'nearest' && section !== 'events' && section !== 'other')) {
+        const params = intent.kind === 'filter' ? intent.params : {};
+        const near = intent.kind === 'filter' && intent.near;
+        patch(id, { progress: near ? 'Finding the closest matches near you…' : `Filtering ${SECTION_LABEL[section]}…` });
+        let a: Anchor | null = null;
+        if (near) { a = await getAnchor(); setAnchor(a); }
+        if (c.signal.aborted) throw new DOMException('stopped', 'AbortError');
+        const since = Date.now();
+        router.replace(`${path}${Object.keys(params).length || window.location.search ? '?' + applyParams(section, window.location.search, params) : ''}`, { scroll: false });
+        broadcastFilter({ section, params });
+        const r = await waitForResults(section, since);
+        if (c.signal.aborted) throw new DOMException('stopped', 'AbortError');
+        const chips = intent.kind === 'filter' ? intent.chips : [];
+        const n = r?.count ?? 0;
+        const text = intent.kind === 'nearest'
+          ? `Here’s what’s newest on ${SECTION_LABEL[section]}${r ? `: **${n}** ${n === 1 ? one : many}` : ''}. Tell me what to narrow it to.`
+          : !chips.length ? `Cleared the filters. ${r ? `Showing all **${n}** ${n === 1 ? one : many}.` : ''}`
+          : r && n === 0 ? `Nothing on ${SECTION_LABEL[section]} matches that yet. Try fewer words, or clear the filters.`
+          : `Showing ${r ? `**${n}** ${n === 1 ? one : many}` : 'the matches'} on ${SECTION_LABEL[section]}.`;
+        const vague = parseAsk(section, 'something good');
+        const follow: ClarifyOption[] = intent.kind === 'nearest' ? (vague.kind === 'clarify' ? vague.options : []) : chips.length ? [{ label: 'Clear filters', q: 'clear filters' }] : [];
+        patch(id, { status: 'done', text, chips, cards: (r?.items ?? []).slice(0, 3).map(it => itemCard(it, a)), anchor: a, followups: follow });
+        return;
+      }
+      if (intent.kind === 'nearest') {
+        patch(id, { progress: 'Finding the closest upcoming events near you…' });
+        const a = await getAnchor(); setAnchor(a);
+        if (c.signal.aborted) throw new DOMException('stopped', 'AbortError');
+        const res = await listEvents('', false, c.signal);
+        const now = Date.now();
+        const up = res.exact.filter(e => !e.cancelled && Date.parse(e.end || e.start) >= now);
+        const located = up.map(e => [e, distanceOf(a, e.ll)] as const).filter((x): x is readonly [EventHit, number] => x[1] !== null).sort((x, y) => x[1] - y[1]);
+        const picks = (located.length ? located.slice(0, 5).map(x => x[0]) : up.slice(0, 5));
+        if (section === 'events') { router.replace(`${path}?${applyParams('events', window.location.search, { near: '1' })}`, { scroll: false }); broadcastFilter({ section: 'events', params: { near: '1' } }); }
+        const from = a.source === 'geolocation' ? 'you' : a.label;
+        const text = !up.length ? 'There are no upcoming events listed right now.'
+          : located.length ? `The closest upcoming events to ${from}${a.source === 'default' ? ' (no location shared, so I used Georgia Tech in Midtown Atlanta)' : ''}.${section === 'events' ? ' The Events page is now sorted closest first.' : ''}`
+          : `These events don’t list a map location, so here are the soonest ones instead.`;
+        patch(id, { status: 'done', text, cards: picks.map(e => eventCard(e, a)), anchor: a, followups: [{ label: 'Only free ones', q: 'free events near me' }, { label: 'This weekend', q: 'events this weekend near me' }] });
+        return;
+      }
+      // A real question: Caravan's answer search (official sources; events and people when the question asks for them).
+      patch(id, { progress: 'Searching Caravan and official sources…' });
+      const res = await universalSearch(q, null, history.current.slice(0, -1), { signal: c.signal });
+      const g = res.general, im = res.immigration;
+      let text = '';
+      if (im && (im.status === 'answered' || im.status === 'unverified') && im.shortAnswer) {
+        text = [im.shortAnswer, ...(im.eligibility.length ? ['', ...im.eligibility.map(x => `- ${x}`)] : [])].join('\n');
+      } else if (g && g.status === 'answered' && g.answer) text = g.answer;
+      const evs = res.events?.exact ?? [];
+      if (!text && evs.length) text = `Here ${evs.length === 1 ? 'is the event' : `are ${Math.min(evs.length, 3)} events`} that match.`;
+      if (!text) text = 'I couldn’t find a reliable answer to that. Try asking it another way, or ask your school’s international office.';
+      patch(id, { status: 'done', text, cards: evs.slice(0, 3).map(e => eventCard(e, null)), sources: (im?.sources ?? g?.sources ?? []).slice(0, 4) });
+    } catch (e) {
+      if (isAbort(e)) patch(id, { status: 'stopped', text: 'Stopped.' });
+      else patch(id, { status: 'error', text: 'Couldn’t reach Caravan just now. Check your connection and try again.' });
+    } finally { if (ctrl.current === c) ctrl.current = null; }
+  }, [section, path, router, patch]);
+
+  const send = useCallback((q: string) => { const t = q.trim(); if (!t) return; setDraft(''); void run(t); }, [run]);
+  useImperativeHandle(ref, () => ({ send, focus: () => composer.current?.focus() }), [send]);
+  useEffect(() => () => ctrl.current?.abort(), []);
+  useEffect(() => { scroll.keepPinned(); }, [turns]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const open = (cd: ResultCard) => {
+    if (!cd.href) return;
+    if (cd.external) { window.open(cd.href, '_blank', 'noopener,noreferrer'); return; }
+    const target = cd.href.split('?')[0] ?? '';
+    if (section !== 'other' && target.startsWith(SECTION_PATH[section as Exclude<AskSection, 'other'>] ?? '__')) return; // already on that page
+    router.push(cd.href); onNavigate?.();
+  };
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="relative min-h-0 flex-1">
+        <div ref={scroll.ref} className="h-full overflow-y-auto overscroll-contain px-1 pb-3" aria-live="polite" aria-relevant="additions">
+          {turns.length === 0 ? (
+            <ChatEmptyState title={section === 'other' ? 'Ask anything about life in the U.S.' : `Filter ${SECTION_LABEL[section]} in plain words`}
+              text={section === 'other' ? 'Events, jobs, listings, visas: I’ll answer from Caravan and official sources.' : 'Say what you want and I’ll filter the page behind this panel. With nothing specific, I’ll show what’s closest.'}
+              starters={STARTERS[section]} onStarter={send} />
+          ) : (
+            <ol className="grid gap-5 py-2">
+              {turns.map(t => t.role === 'user' ? (
+                <li key={t.id} className="flex justify-end">
+                  <p className="max-w-[85%] rounded-2xl rounded-br-md bg-white/[0.1] px-3.5 py-2 text-[15px] text-ink [overflow-wrap:anywhere]">{t.text}</p>
+                </li>
+              ) : (
+                <motion.li key={t.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={apple} className="grid gap-3 border-l-2 border-white/[0.14] pl-3">
+                  {t.status === 'working' ? <Working text={t.progress} /> : <Markdown text={t.text} />}
+                  {t.chips.length > 0 && (
+                    <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-ink-faint">
+                      <SlidersHorizontal size={14} aria-hidden /><span className="sr-only">Filters applied:</span>
+                      {t.chips.map(ch => <span key={ch} className="inline-flex h-7 items-center rounded-full border border-white/[0.14] px-2.5 font-medium text-ink">{ch}</span>)}
+                    </p>
+                  )}
+                  <Cards cards={t.cards} onOpen={open} />
+                  {t.anchor && <p className="text-[12px] text-ink-faint">Distance from {t.anchor.source === 'geolocation' ? 'your location (used on this device only)' : t.anchor.label}. Items without a map location show no distance.</p>}
+                  {t.sources.length > 0 && (
+                    <ul className="grid gap-1 text-[13px]" aria-label="Sources">
+                      {t.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer" className="text-ink-soft underline decoration-white/25 underline-offset-4 [overflow-wrap:anywhere]">{s.title || s.host}</a> <span className="text-ink-faint">· {s.host}</span></li>)}
+                    </ul>
+                  )}
+                  {t.followups.length > 0 && t.status === 'done' && (
+                    <ul className="flex flex-wrap gap-2" aria-label={t.clarify ? 'Choose one' : 'Follow-ups'}>
+                      {t.followups.map(f => <li key={f.label}><button type="button" disabled={busy} onClick={() => send(f.q)} className="min-h-11 rounded-full border border-white/[0.14] bg-white/[0.04] px-4 text-[14px] text-ink transition-[background-color,border-color] duration-150 hover:border-white/[0.26] hover:bg-white/[0.08] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">{f.label}</button></li>)}
+                    </ul>
+                  )}
+                  {t.status !== 'working' && (
+                    <div className="-ml-2 flex flex-wrap items-center gap-0.5">
+                      {t.status === 'done' && !t.clarify && <CopyBtn text={t.text} />}
+                      <button type="button" disabled={busy} onClick={() => void run(t.q, t.id)} aria-label="Regenerate response"
+                        className="inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 text-[13px] text-ink-faint transition-colors duration-150 hover:bg-white/[0.06] hover:text-ink disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+                        <RotateCcw size={14} aria-hidden />{t.status === 'error' ? 'Try again' : 'Regenerate'}
+                      </button>
+                    </div>
+                  )}
+                </motion.li>
+              ))}
+            </ol>
+          )}
+        </div>
+        <JumpToLatest show={scroll.away} unseen={scroll.unseen} onJump={() => scroll.jump()} />
+      </div>
+      <div className="grid shrink-0 gap-1 pt-1">
+        {(section === 'events' || section === 'other') && <AnchorControl anchor={anchor} onChange={setAnchor} />}
+        <ChatComposer ref={composer} value={draft} onChange={setDraft} onSend={() => send(draft)} onStop={() => ctrl.current?.abort()} busy={busy}
+          label="Ask Caravan" placeholder={section === 'other' ? 'Ask Caravan anything…' : `Filter ${SECTION_LABEL[section]}, like “${STARTERS[section][0]?.toLowerCase()}”`} />
+      </div>
+    </div>
+  );
+});

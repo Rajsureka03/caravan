@@ -72,10 +72,10 @@ describe('routing and shell', () => {
     }
   });
 
-  it('sub-tabs: Discover = Events | Jobs, Community = People | Q&A | Chat, each its own route', async () => {
+  it('sub-tabs: Discover = Events | Jobs, Community = People | Q&A | Chat | Messages, each its own route', async () => {
     const m = await import('../components/nav/navModel');
     expect(m.DISCOVER_TABS.map(t => [t.label, t.href])).toEqual([['Events', '/events/'], ['Jobs', '/jobs/']]);
-    expect(m.OPTIONS_TABS.map(t => [t.label, t.href])).toEqual([['People', '/people/'], ['Q&A', '/ask/'], ['Chat', '/chat/']]);
+    expect(m.OPTIONS_TABS.map(t => [t.label, t.href])).toEqual([['People', '/people/'], ['Q&A', '/ask/'], ['Chat', '/chat/'], ['Messages', '/messages/']]);
     expect(m.primaryTabOf('/events/')).toBe('discover');
     expect(m.primaryTabOf('/jobs/?visa=1')).toBe('discover');
     expect(m.primaryTabOf('/connect/')).toBe('options');
@@ -90,7 +90,7 @@ describe('routing and shell', () => {
     const { SocialFrame } = await import('../components/social/SocialFrame');
     await mount(async () => <SocialFrame><p>page</p></SocialFrame>);
     const sub = screen.getByRole('navigation', { name: 'Community' });
-    expect(within(sub).getAllByRole('link').map(a => a.textContent)).toEqual(['People', 'Q&A', 'Chat']);
+    expect(within(sub).getAllByRole('link').map(a => a.textContent)).toEqual(['People', 'Q&A', 'Chat', 'Messages']);
     expect(within(sub).getByRole('link', { name: 'Q&A' }).getAttribute('aria-current')).toBe('page');
   });
 
@@ -172,15 +172,14 @@ describe('Events', () => {
     expect(screen.getByText('No upcoming events match these filters.')).toBeTruthy();
   });
 
-  it('shows only your own plans, never example activity; chips use the brief’s names', async () => {
+  it('shows only your own plans, never example activity; no filter row (Ask Caravan filters)', async () => {
     route = url => url.includes('/api/events') ? { exact: [], total: 0, checkedAt: '2026-12-15', filters: [] } : [];
     const { EventsHub } = await import('../components/social/events/EventsHub');
     await mount(async () => <EventsHub />);
     const plans = screen.getByRole('complementary', { name: 'Your plans' });
     expect(within(plans).getByText(/I’m going/)).toBeTruthy();
     expect(screen.queryByText('Sample')).toBeNull();
-    const chips = within(screen.getByRole('group', { name: 'Kind of event' })).getAllByRole('button').map(b => b.textContent!.replace('✓', ''));
-    expect(chips).toEqual(['For You', 'This Weekend', 'Visa Clinics', 'Tech & Career', 'Social & Mixers', 'Virtual', 'Free']);
+    expect(screen.queryByRole('group', { name: 'Kind of event' })).toBeNull();
   });
 });
 
@@ -194,12 +193,12 @@ describe('Jobs', () => {
     expect(screen.getByText((_, el) => el?.tagName === 'P' && /^4 of 4 jobs/.test(el.textContent ?? ''))).toBeTruthy();
     expect(screen.getAllByText('214 H-1B filings · 67 entry-level').length).toBeGreaterThan(0);
     expect(screen.queryByText(/approval/i)).toBeNull();
-    const pills = within(screen.getByRole('group', { name: 'Visa and work authorization' })).getAllByRole('button').map(b => b.textContent);
-    expect(pills).toEqual(['H-1B Sponsor', 'O-1 Visa Friendly', 'F-1 OPT / STEM OPT', 'CPT Internships', 'Cap-Exempt']);
-    fireEvent.click(screen.getByRole('button', { name: 'H-1B Sponsor' }));
-    expect(replaced.at(-1)).toBe('/jobs/?visa=h1b');
-    fireEvent.click(screen.getByRole('button', { name: 'Remote' }));
-    expect(replaced.at(-1)).toBe('/jobs/?visa=remote');
+    // Dec 16, 2026: no pill rows; Ask Caravan sets the same filters, which the board applies from the address.
+    expect(screen.queryByRole('group', { name: 'Visa and work authorization' })).toBeNull();
+    const { parseAsk, applyParams } = await import('../lib/askFilter');
+    const it1 = parseAsk('jobs', 'remote roles that sponsor h-1b');
+    expect(it1.kind).toBe('filter');
+    expect(applyParams('jobs', '', (it1 as { params: Record<string, string> }).params)).toContain('visa=');
   });
 
   it('reads filters from the address: universities only', async () => {
@@ -240,7 +239,7 @@ describe('Jobs', () => {
     expect(rows[0]!.textContent).toContain('Product Associate');
     expect(rows[1]!.textContent).toContain('Research Engineer');
     expect(within(rows[0]!).getByText('H-1B transfer')).toBeTruthy();
-    expect(screen.getByRole('radio', { name: /On an H-1B/ }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && /jobs for On an H-1B/.test(el.textContent ?? ''))).toBeTruthy();
     expect(screen.getByText(/files a new petition/)).toBeTruthy();
   });
 
@@ -252,8 +251,6 @@ describe('Jobs', () => {
     const list = screen.getByRole('list', { name: 'Jobs' });
     expect(within(list).getAllByRole('listitem')).toHaveLength(1);
     expect(within(list).getByText('Posting offers O-1')).toBeTruthy();
-    fireEvent.click(screen.getByRole('radio', { name: /F-1 students/ }));
-    expect(replaced.at(-1)).toBe('/jobs/');
   });
 
   it('tracks where you are with a job in the store, ready for D1', async () => {
@@ -324,10 +321,14 @@ describe('People', () => {
     expect(list()).toHaveLength(2);
     expect(within(list()[0]!).getByText(/Pune, India/).textContent).toMatch(/New York/);
     expect(within(list()[0]!).getByText('MS · Class of 2027')).toBeTruthy();
-    fireEvent.change(screen.getByLabelText('Home country'), { target: { value: 'Brazil' } });
+    // Dec 16, 2026: no dropdowns or chips; Ask Caravan's filters arrive as an event.
+    expect(screen.queryByLabelText('Home country')).toBeNull();
+    const { broadcastFilter } = await import('../lib/askFilter');
+    act(() => broadcastFilter({ section: 'people', params: { country: 'brazil' } }));
     expect(list().map(a => a.getAttribute('aria-label'))).toEqual(['Ana K.']);
-    fireEvent.change(screen.getByLabelText('Home country'), { target: { value: '' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Alumni' }));
+    act(() => broadcastFilter({ section: 'people', params: {} }));
+    expect(list()).toHaveLength(2);
+    act(() => broadcastFilter({ section: 'people', params: { cohort: 'alumni' } }));
     expect(list().map(a => a.getAttribute('aria-label'))).toEqual(['Ana K.']);
     expect(screen.queryByText('Sample')).toBeNull();
   });
@@ -369,9 +370,9 @@ describe('Questions', () => {
     expect(board()).toHaveLength(2);
     expect(screen.queryByText('Sample')).toBeNull();
     expect(document.querySelector('.rounded-full.h-9.w-9')).toBeNull();
-    const topics = within(screen.getByRole('group', { name: 'Filter by topic' })).getAllByRole('button').map(b => b.textContent!.replace('✓', '').replace(/\s*\d+$/, ''));
-    expect(topics).toEqual(['All', 'F-1 & SEVIS', 'OPT / STEM OPT', 'H-1B & O-1', 'US Admissions']);
-    fireEvent.click(within(screen.getByRole('group', { name: 'Filter by topic' })).getByRole('button', { name: /H-1B & O-1/ }));
+    expect(screen.queryByRole('group', { name: 'Filter by topic' })).toBeNull();
+    const { broadcastFilter } = await import('../lib/askFilter');
+    act(() => broadcastFilter({ section: 'questions', params: { topic: 'h1b' } }));
     expect(board().map(a => a.getAttribute('aria-label'))).toEqual(['What counts as evidence for an O-1A?']);
     expect(calls.filter(c => c.url.includes('/api/search'))).toHaveLength(0);
   });

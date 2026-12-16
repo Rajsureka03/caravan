@@ -1,4 +1,5 @@
 'use client';
+import { ASK_FILTER_EVENT, type AskFilterDetail, type AskSection } from '@/lib/askFilter';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search, X } from 'lucide-react';
@@ -108,4 +109,13 @@ export function MessageSheet({ to, open, onClose, draft = '' }: { to: { id: stri
       {err && <p role="alert" className="mt-2 text-sm text-warm">{err}</p>}
     </GlassSheet>
   );
+}
+
+/** Keeps a page's search box in step with Ask Caravan (Dec 16, 2026): when Ask filters this section, its words land here. */
+export function useAskSearch(section: AskSection, set: (q: string) => void) {
+  useEffect(() => {
+    const on = (e: Event) => { const d = (e as CustomEvent<AskFilterDetail>).detail; if (d?.section === section) set(d.params.q ?? ''); };
+    window.addEventListener(ASK_FILTER_EVENT, on);
+    return () => window.removeEventListener(ASK_FILTER_EVENT, on);
+  }, [section, set]);
 }
