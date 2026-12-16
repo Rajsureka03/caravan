@@ -14,7 +14,9 @@ export const JOB_STAGES: { k: JobStage; label: string }[] = [
   { k: 'applied', label: 'Applied' }, { k: 'interviewing', label: 'Interviewing' }, { k: 'offer', label: 'Offer' }, { k: 'closed', label: 'Closed' },
 ];
 export interface JobTrack { stage: JobStage; at: string }
-export interface AskPost { id: string; topic: string; context: string; question: string; at: string }
+/** A question posted from the Questions page. `anon` = shown without the member's name. */
+export interface AskPost { id: string; topic: string; context: string; question: string; at: string; anon?: boolean }
+export interface ThreadReply { id: string; text: string; at: string; anon?: boolean }
 export interface CaravanState {
   /** Event ids marked going on this device (preview profile only). */
   rsvps: string[];
@@ -38,11 +40,13 @@ export interface CaravanState {
   reactions: Record<string, string[]>;
   /** Questions asked from the Questions page, newest first. */
   questions: AskPost[];
-  /** Peer answer ids upvoted. */
+  /** Peer answer and question ids upvoted. */
   upvotes: string[];
+  /** Thread id (a sample thread or one of `questions`) -> replies this member wrote. */
+  threadReplies: Record<string, ThreadReply[]>;
 }
 
-export const EMPTY: CaravanState = { rsvps: [], savedJobs: [], appliedJobs: [], jobTrack: {}, connections: {}, waves: [], connectedAt: {}, hellos: {}, invites: [], reactions: {}, questions: [], upvotes: [] };
+export const EMPTY: CaravanState = { rsvps: [], savedJobs: [], appliedJobs: [], jobTrack: {}, connections: {}, waves: [], connectedAt: {}, hellos: {}, invites: [], reactions: {}, questions: [], upvotes: [], threadReplies: {} };
 
 const store = createLocalStore<CaravanState>('caravan_v3_state', EMPTY);
 /** Older saved states may miss newer fields; jobs marked applied before jobTrack existed count as 'applied'. */
@@ -91,6 +95,15 @@ export const caravanStore = {
   },
   async addSocialReaction(cardId: string, emoji: string) {
     store.set(s => { const r = { ...cur().reactions }; r[cardId] = toggleIn(r[cardId] ?? [], emoji); return { ...EMPTY, ...s, reactions: r }; });
+  },
+  async replyToThread(threadId: string, text: string, anon = false) {
+    const r: ThreadReply = { id: 'r' + Date.now().toString(36), text: text.trim().slice(0, 1000), at: new Date().toISOString(), ...(anon ? { anon } : {}) };
+    store.set(s => { const all = { ...cur().threadReplies }; all[threadId] = [...(all[threadId] ?? []), r]; return { ...EMPTY, ...s, threadReplies: all }; });
+    return r;
+  },
+  /** Removes one of the member's own questions and the replies on it. */
+  async deleteQuestion(id: string) {
+    store.set(s => { const r = { ...cur().threadReplies }; delete r[id]; return { ...EMPTY, ...s, questions: cur().questions.filter(q => q.id !== id), threadReplies: r }; });
   },
   async submitAskQuestion(p: Omit<AskPost, 'id' | 'at'>) {
     const post: AskPost = { ...p, id: 'q' + Date.now().toString(36), at: new Date().toISOString() };

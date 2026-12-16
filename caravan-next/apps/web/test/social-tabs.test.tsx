@@ -318,18 +318,76 @@ describe('People', () => {
 });
 
 describe('Questions', () => {
-  it('asks Caravan’s real answer search and keeps the question on this device', async () => {
-    route = url => url.includes('/api/search') ? { query: 'q', criteria: {}, followUp: false, filters: [], categories: ['general'],
-      general: { status: 'answered', answer: 'Apply up to 90 days before your STEM OPT ends.', sources: [], checkedAt: '2026-12-15' } } : [];
+  const ANSWER = { query: 'q', criteria: {}, followUp: false, filters: [], categories: ['general'],
+    general: { status: 'answered', answer: 'Apply up to 90 days before your STEM OPT ends.', sources: [], checkedAt: '2026-12-15' } };
+
+  it('posting keeps the question in the store, puts it on the board and gets Caravan’s real answer', async () => {
+    route = url => url.includes('/api/search') ? ANSWER : [];
     const { QuestionsHub } = await import('../components/social/questions/QuestionsHub');
     await mount(async () => <QuestionsHub />);
     fireEvent.click(screen.getByRole('button', { name: 'When can I apply for the STEM OPT extension?' }));
-    await flush();
-    const ask = calls.find(c => c.url.includes('/api/search'))!;
-    expect(ask.body!.q).toBe('When can I apply for the STEM OPT extension?');
-    expect(screen.getByText(/Apply up to 90 days/)).toBeTruthy();
+    expect((screen.getByLabelText('Question') as HTMLTextAreaElement).value).toBe('When can I apply for the STEM OPT extension?');
+    fireEvent.click(screen.getByRole('button', { name: 'Post question' }));
+    await flush(); await flush();
     const saved = JSON.parse(window.localStorage.getItem('caravan_v3_state')!);
     expect(saved.questions[0]).toMatchObject({ topic: 'opt', question: 'When can I apply for the STEM OPT extension?' });
-    expect(within(screen.getByRole('region', { name: /From students/ })).getByText('Sample')).toBeTruthy();
+    expect(calls.find(c => c.url.includes('/api/search'))!.body!.q).toBe('When can I apply for the STEM OPT extension?');
+    const sheet = screen.getByRole('dialog', { name: 'When can I apply for the STEM OPT extension?' });
+    expect(within(sheet).getByText(/Apply up to 90 days/)).toBeTruthy();
+    const board = screen.getByRole('list', { name: 'Questions' });
+    const first = within(board).getAllByRole('article')[0]!;
+    expect(first.getAttribute('aria-label')).toBe('When can I apply for the STEM OPT extension?');
+    expect(within(first).getByText('@rohan_m')).toBeTruthy();
+  });
+
+  it('sample threads are labelled Sample; topic tags filter and Top sorts by votes', async () => {
+    const { QuestionsHub } = await import('../components/social/questions/QuestionsHub');
+    await mount(async () => <QuestionsHub />);
+    const board = () => within(screen.getByRole('list', { name: 'Questions' })).getAllByRole('article');
+    expect(board()).toHaveLength(8);
+    board().forEach(a => expect(within(a).getByText('Sample')).toBeTruthy());
+    expect(board()[0]!.getAttribute('aria-label')).toMatch(/work on campus/);
+    fireEvent.click(screen.getByRole('radio', { name: 'Top' }));
+    expect(board()[0]!.getAttribute('aria-label')).toMatch(/file for OPT/);
+    fireEvent.click(screen.getByRole('button', { name: /#H1B/ }));
+    expect(board().map(a => a.getAttribute('aria-label'))).toEqual([
+      'Didn’t get picked in the H-1B lottery twice. Are cap-exempt jobs worth looking at?', 'If I change jobs on an H-1B, do I go through the lottery again?']);
+    expect(calls.filter(c => c.url.includes('/api/search'))).toHaveLength(0);
+  });
+
+  it('replies and upvotes on a sample thread stay on this device', async () => {
+    const { QuestionsHub } = await import('../components/social/questions/QuestionsHub');
+    await mount(async () => <QuestionsHub />);
+    const card = within(screen.getByRole('list', { name: 'Questions' })).getAllByRole('article').find(a => /change jobs on an H-1B/.test(a.getAttribute('aria-label')!))!;
+    fireEvent.click(within(card).getByRole('button', { name: /Upvote this question/ }));
+    await flush();
+    expect(within(card).getByRole('button', { name: /Remove upvote/ }).textContent).toContain('10');
+    fireEvent.click(within(card).getByRole('button', { name: /0 replies/ }));
+    await flush();
+    const sheet = screen.getByRole('dialog', { name: /change jobs on an H-1B/ });
+    expect(within(sheet).getByText(/No replies yet/)).toBeTruthy();
+    fireEvent.click(within(sheet).getByLabelText('Reply without my name'));
+    fireEvent.change(within(sheet).getByLabelText('Your reply'), { target: { value: 'Usually not, if you were counted before.' } });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Reply as Anonymous' }));
+    await flush();
+    const st = JSON.parse(window.localStorage.getItem('caravan_v3_state')!);
+    expect(st.threadReplies.t6[0]).toMatchObject({ text: 'Usually not, if you were counted before.', anon: true });
+    expect(st.upvotes).toContain('t6');
+    expect(within(sheet).getByText('Usually not, if you were counted before.')).toBeTruthy();
+    expect(calls.filter(c => c.url.includes('/rpc/') || c.url.includes('/api/search'))).toHaveLength(0);
+  });
+
+  it('you can delete your own question', async () => {
+    const { caravanStore } = await import('../lib/caravanStore');
+    const p = await caravanStore.submitAskQuestion({ topic: 'h1b', context: '', question: 'Can I start a side project on H-1B?' });
+    await caravanStore.replyToThread(p.id, 'note to self');
+    const { QuestionsHub } = await import('../components/social/questions/QuestionsHub');
+    await mount(async () => <QuestionsHub />);
+    fireEvent.click(screen.getByRole('button', { name: 'Your questions (1)' }));
+    expect(within(screen.getByRole('list', { name: 'Questions' })).getAllByRole('article')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete your question' }));
+    await flush();
+    expect(caravanStore.get().questions).toEqual([]);
+    expect(caravanStore.get().threadReplies[p.id]).toBeUndefined();
   });
 });

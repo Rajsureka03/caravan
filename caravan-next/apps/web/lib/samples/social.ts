@@ -56,3 +56,19 @@ export const SAMPLE_PEER_ANSWERS: PeerAnswer[] = [
   { id: 'p4', topic: 'admissions', handle: '@omar_h', school: 'NYU Stern', votes: 11, text: 'Ask each school’s international office which bank statement format they accept for the I-20. Mine needed a letter, not a screenshot.' },
   { id: 'p5', topic: 'o1', handle: '@jiwoo_p', school: 'UC Berkeley', votes: 9, text: 'For O-1A you need to meet at least 3 of the 8 criteria. Papers, reviews you did for journals and press coverage each count separately.' },
 ];
+
+/**
+ * Sample question threads for the Questions board (Dec 16, 2026), each labelled Sample. Askers are the sample students;
+ * replies reuse SAMPLE_PEER_ANSWERS. Some threads have no replies on purpose, so there is something to answer.
+ */
+export interface SampleThread { id: string; topic: string; handle: string; school: string; question: string; context: string; ago: string; mins: number; votes: number; replies: string[] }
+export const SAMPLE_THREADS: SampleThread[] = [
+  { id: 't1', topic: 'opt', handle: '@arjun_n', school: 'UIUC', question: 'When should I file for OPT if my program ends in May?', context: 'MS CS, graduating May ’27', ago: '2h', mins: 120, votes: 31, replies: ['p1'] },
+  { id: 't2', topic: 'f1', handle: '@priya_s', school: 'NYU Tandon', question: 'First F-1 visa interview next month. What did they ask you?', context: 'Incoming Fall ’26', ago: '4h', mins: 240, votes: 27, replies: ['p2'] },
+  { id: 't3', topic: 'h1b', handle: '@mei_l', school: 'Northeastern', question: 'Didn’t get picked in the H-1B lottery twice. Are cap-exempt jobs worth looking at?', context: 'OPT year 1', ago: '7h', mins: 420, votes: 22, replies: ['p3'] },
+  { id: 't4', topic: 'admissions', handle: '@minh_t', school: 'Purdue', question: 'Do schools accept bank statements for the I-20, or do I need a bank letter?', context: 'Applying Fall ’27', ago: '1d', mins: 1440, votes: 14, replies: ['p4'] },
+  { id: 't5', topic: 'o1', handle: '@lena_f', school: 'Columbia', question: 'Can a PhD student realistically qualify for an O-1A?', context: '', ago: '1d', mins: 1500, votes: 12, replies: ['p5'] },
+  { id: 't6', topic: 'h1b', handle: '@chidi_o', school: 'Columbia', question: 'If I change jobs on an H-1B, do I go through the lottery again?', context: 'MBA, H-1B next year', ago: '3h', mins: 180, votes: 9, replies: [] },
+  { id: 't7', topic: 'admissions', handle: '@omar_h', school: 'NYU Stern', question: 'Is the GRE still worth taking for MS applications next year?', context: 'Admitted Fall ’26', ago: '5h', mins: 300, votes: 6, replies: [] },
+  { id: 't8', topic: 'f1', handle: '@ana_souza', school: 'UT Austin', question: 'Can I work on campus in my first semester on F-1?', context: 'Incoming Fall ’26', ago: '35m', mins: 35, votes: 4, replies: [] },
+];
