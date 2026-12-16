@@ -13,7 +13,7 @@
 .xa-steps li{flex:1;display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.1);color:#71717A;font-size:var(--fs-caption);font-weight:var(--fw-caption);line-height:var(--lh-caption)}
 .xa-steps li i{flex:none;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid currentColor;font-style:normal;font-size:var(--fs-caption);line-height:var(--lh-caption)}
 .xa-steps li.done{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.1);color:#6EE7B7}
-.xa-steps li.now{border-color:rgba(33,37,41,.5);color:#FCD9BD}
+.xa-steps li.now{border-color:rgba(36,36,36,.5);color:#FCD9BD}
 .xa-t{margin:0 0 6px;color:#F4F4F5;font-weight:var(--fw-h2);font-size:var(--fs-h2);line-height:var(--lh-h2);font-family:var(--font-sans);letter-spacing:var(--ls-h2)}
 .xa-p{margin:0 0 16px;color:#A1A1AA;font-size:var(--fs-body);line-height:var(--lh-body)}
 .xa-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}

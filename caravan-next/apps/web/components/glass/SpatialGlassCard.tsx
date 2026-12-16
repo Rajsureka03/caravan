@@ -5,7 +5,7 @@ import { tap } from '../motion/primitives';
 import { useSpatialTilt } from './useSpatialTilt';
 
 /** Apple-calibrated spring for hover scale and press. */
-const SPRING = { type: 'spring', stiffness: 320, damping: 28, mass: 0.9 } as const;
+const SPRING = { type: 'spring', stiffness: 400, damping: 34, mass: 0.9 } as const;
 const HOVER_SCALE = 1.015;
 
 function subscribeHoverNone(cb: () => void) {
@@ -46,7 +46,7 @@ export function SpatialGlassCard({ children, as = 'article', className, wrapperC
   const live = tilt && !touch && !reduce;
 
   // Hover scale is driven from the stage, which never moves, so a tilted corner swinging out from under the cursor can't drop it.
-  const hs = useMotionValue(1), scale = useSpring(hs, { stiffness: 320, damping: 28, mass: 0.9 });
+  const hs = useMotionValue(1), scale = useSpring(hs, { stiffness: 400, damping: 34, mass: 0.9 });
   const onMove = useCallback((e: PointerEvent<HTMLDivElement>) => {
     if (!live || e.pointerType !== 'mouse') return;
     hs.set(HOVER_SCALE);

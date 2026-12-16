@@ -74,7 +74,7 @@
 .mr-more{border-style:solid;border-width:1.5px;font-size:var(--fs-body);line-height:var(--lh-body)}
 
 /* ============ Messages panel ============ */
-.mdock .mpanel{border-radius:var(--r-panel);box-shadow:0 30px 60px -34px rgba(0,0,0,0.5), 0 0 0 1px rgba(14,31,77,.06)}
+.mdock .mpanel{border-radius:var(--r-panel);box-shadow:0 30px 60px -34px rgba(0,0,0,0.5), 0 0 0 1px rgba(34,34,34,.06)}
 .mhome .mh{padding:14px 16px 12px}
 .mhome .mh h2{font-size:var(--fs-display);line-height:var(--lh-display);color:var(--blue-ink);letter-spacing:var(--ls-display)}
 .mclose{min-height:40px}
@@ -97,7 +97,7 @@
 .mstrip button:focus-visible{outline:3px solid var(--gold);outline-offset:0}
 .mstrip .pav{box-shadow:0 0 0 2px #fff, 0 0 0 2px rgba(30,158,90,1)}
 .mppl{padding:6px 8px 10px}
-.mppl li+li{border-top:1px solid #E1E7F0}
+.mppl li+li{border-top:1px solid #E6E6E6}
 .mppl button{min-height:60px;padding:8px;border-radius:var(--r-btn-sm)}
 .mppl button:hover{background:var(--tint-blue)}
 .mppl button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}

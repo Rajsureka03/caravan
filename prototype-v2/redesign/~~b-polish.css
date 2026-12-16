@@ -24,14 +24,14 @@
   /* No text glows anywhere outside the passport artwork */
   :where(body) *:not(:is(.pp, .pp-book, .pp-cover, .pass, [class*="pp-"]) *):not([class*="pp-"]) { text-shadow: none !important; }
 
-  /* Profile rows: the divider between rows was a near-white 1px line (#E5E7EB); hairline like every other list */
+  /* Profile rows: the divider between rows was a near-white 1px line (#E7E7E7); hairline like every other list */
   .pf-grp .pf-row::before { background: var(--sys-line-2) !important; }
   .pf-grp .pf-row { border-bottom-color: var(--sys-line) !important; }
   /* Passport page: "Earn your first stamp" prompt was a white card on navy (the passport book itself is untouched) */
   .pp-next { background: var(--sys-s2) !important; border: 1px solid var(--sys-line-2) !important; border-radius: var(--sys-r-card) !important; }
   .pp-next, .pp-next :not(a):not(button):not(svg):not(path) { color: var(--sys-ink) !important; -webkit-text-fill-color: var(--sys-ink) !important; }
 
-  /* Sell: For sale / Free / Swap segment — a light #CED4DA right border on the segment label drew a stray arc beside "Free" */
+  /* Sell: For sale / Free / Swap segment — a light #D3D3D3 right border on the segment label drew a stray arc beside "Free" */
   .mkf-mode .mkf-modeb > span { border-color: transparent !important; }
 
   /* ---------- 2. Radius scale: 12 controls / 14 inputs / 18 cards / 24 sheets / 9999 pills ---------- */
@@ -158,7 +158,7 @@
     /* Sell / listing sheet: Cancel + Post ride the bottom of the scrolling sheet, above the home indicator */
     .sp-drw .sp-drw-acts {
       position: sticky !important; bottom: 0 !important; z-index: 2 !important;
-      background: rgb(12,17,30) !important; border-top: 1px solid var(--sys-line) !important; border-radius: 0 !important;
+      background: rgb(17,17,17) !important; border-top: 1px solid var(--sys-line) !important; border-radius: 0 !important;
       margin-inline: -4px !important; padding: 12px 4px max(12px, env(safe-area-inset-bottom, 0px)) !important; gap: 8px !important;
     }
     .sp-drw .sp-drw-acts > * { min-height: 44px !important; }
@@ -166,7 +166,7 @@
     /* Result Details drawer: its action row stays reachable when the record is long */
     aside.ak-drawer .ak-dacts {
       position: sticky !important; bottom: 0 !important; z-index: 2 !important;
-      background: rgb(12,17,30) !important; border-top: 1px solid var(--sys-line) !important;
+      background: rgb(17,17,17) !important; border-top: 1px solid var(--sys-line) !important;
       padding: 12px 0 max(12px, env(safe-area-inset-bottom, 0px)) !important; gap: 8px !important;
     }
     /* Post sheet: Cancel + Post clear the home indicator */

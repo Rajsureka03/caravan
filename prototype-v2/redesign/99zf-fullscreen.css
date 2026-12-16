@@ -24,7 +24,7 @@ html.sp-on .sp :is(.sp-chips,.sp-bar>.sp-chips,.spf-pills,.cwc-pills,.nf-grp){fl
 html.sp-on .sp .nf-chips{flex-wrap:wrap!important;overflow:hidden!important;scroll-snap-type:none!important;-webkit-mask:none!important;mask:none!important;max-height:80px;align-content:flex-start}
 html.sp-on .sp .nf-chips.all{max-height:none}
 html.sp-on .sp .nf-row1{align-items:flex-start}
-html.sp-on .sp .nf-morechips{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px dashed #3A3A42;background:transparent;color:#D1D5DB;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);cursor:pointer}
+html.sp-on .sp .nf-morechips{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px dashed #3A3A42;background:transparent;color:#D5D5D5;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);cursor:pointer}
 html.sp-on .sp .nf-morechips[hidden]{display:none}
 html.sp-on .sp .nf-grp{row-gap:6px}
 html.sp-on .sp .nf-grp .nf-gl{width:100%}
@@ -42,12 +42,12 @@ html.sp-on .sp .cwc-row>.cwc{flex:none!important}
   html.sp-on:not(.sp-mfo) .sp .nf-chips,html.sp-on:not(.sp-mfo) .sp .nf-morechips{display:none!important}
 }
 /* full-screen button */
-html.sp-on .sp .sp-fs[aria-pressed="true"]{border-color:#212529;color:#CED4DA}
+html.sp-on .sp .sp-fs[aria-pressed="true"]{border-color:#242424;color:#D3D3D3}
 @media (max-width:640px){html.sp-on .sp .sp-fs{display:none}}
 /* Ask Caravan: close button in the bar; on phones the ✦ sits in the top bar, not over content */
 html.sp-on .sp .sp-askx{flex:none;display:grid;place-items:center;width:34px;height:34px;margin-left:4px;border-radius:999px;border:0;background:transparent;color:#5F676E;cursor:pointer}
 html.sp-on .sp .sp-askx:hover{background:#1C1C21;color:#F3F4F6}
-html.sp-on .sp .sp-askhd{display:grid;color:#CED4DA}
-html.sp-on:not(.sp-askmin) .sp .sp-askhd{border-color:#212529}
+html.sp-on .sp .sp-askhd{display:grid;color:#D3D3D3}
+html.sp-on:not(.sp-askmin) .sp .sp-askhd{border-color:#242424}
 html.sp-on .sp .sp-askfab{display:none!important}
 html.sp-on body .sp.sp .sp-cmd input:not([type=file]):not([type=checkbox]):not([type=radio]){outline:none!important;box-shadow:none!important;border:0!important}

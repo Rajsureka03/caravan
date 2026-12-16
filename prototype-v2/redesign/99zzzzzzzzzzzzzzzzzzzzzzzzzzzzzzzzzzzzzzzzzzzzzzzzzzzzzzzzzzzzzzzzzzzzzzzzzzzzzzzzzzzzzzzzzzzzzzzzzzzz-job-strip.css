@@ -16,7 +16,7 @@
 #jb3-pane:not(#_x):not(#_y) .jb3-strip.over:not(.at-start):not(.at-end) { -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); mask-image:linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); }
 #jb3-pane:not(#_x):not(#_y) .jb3-strip.over.at-start:not(.at-end) { -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 28px), transparent 100%); mask-image:linear-gradient(90deg, #000 calc(100% - 28px), transparent 100%); }
 #jb3-pane:not(#_x):not(#_y) .jb3-strip.over.at-end:not(.at-start) { -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 28px); mask-image:linear-gradient(90deg, transparent 0, #000 28px); }
-#jb3-pane:not(#_x):not(#_y) .jb3-strip:focus-visible { outline:2px solid #2563EB; outline-offset:2px; -webkit-mask-image:none; mask-image:none; }
+#jb3-pane:not(#_x):not(#_y) .jb3-strip:focus-visible { outline:2px solid #6D6D6D; outline-offset:2px; -webkit-mask-image:none; mask-image:none; }
 /* popover lives beside the strip (not inside it), so scrolling can never clip it */
 #jb3-pane:not(#_x):not(#_y) .jb3-pills > .jst-pop { position:absolute; top:calc(100% - 4px); left:16px; }
 @media (max-width:560px) { #jb3-pane:not(#_x):not(#_y) .jb3-pills > .jst-pop { position:fixed; left:12px; right:12px; top:auto; } }

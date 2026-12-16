@@ -4,7 +4,7 @@
 .fx-card:not(#_x) :is(.fx-gal,.fx-vid,.fx-tile,.fx-mapcard,.fx-stk):not(#_y){aspect-ratio:var(--fx-ar)!important;height:auto!important;min-height:0!important;max-height:none!important;width:100%!important}
 .fx-card:not(#_x) .fx-car:not(#_y),.fx-card:not(#_x) .fx-ph:not(#_y){height:100%!important}
 @keyframes fxShim{0%{background-position:-200% 0}100%{background-position:200% 0}}
-.fx-card:not(#_x) :is(.fx-ph,.fx-vid):not(.ok):not(.bad):not(#_y){background:linear-gradient(90deg,#F1F3F5 25%,#E9ECEF 50%,#F1F3F5 75%)!important;background-size:200% 100%!important;animation:fxShim 1.4s linear infinite!important}
+.fx-card:not(#_x) :is(.fx-ph,.fx-vid):not(.ok):not(.bad):not(#_y){background:linear-gradient(90deg,#F1F3F5 25%,#ECECEC 50%,#F1F3F5 75%)!important;background-size:200% 100%!important;animation:fxShim 1.4s linear infinite!important}
 @media (prefers-reduced-motion:reduce){.fx-card :is(.fx-ph,.fx-vid){animation:none!important}}
 .fx-card:not(#_x) .fx-ph.bad:not(#_y)::after{background:#F1F3F5!important}
 /* gallery arrows */
@@ -12,7 +12,7 @@
 .fx-nav.prev{left:10px}.fx-nav.next{right:10px}
 .fx-gal:hover .fx-nav:not(:disabled),.fx-nav:focus-visible{opacity:1}
 .fx-nav:disabled{display:none}
-.fx-nav:focus-visible{outline:2px solid #212529;outline-offset:2px}
+.fx-nav:focus-visible{outline:2px solid #242424;outline-offset:2px}
 @media (hover:none){.fx-nav{display:none}}
 /* video */
 .fx-vid{position:relative;overflow:hidden;background:#F1F3F5}
@@ -23,7 +23,7 @@
 .fx-vid.playing .fx-vplay{opacity:0}
 .fx-vid.playing .fx-vplay:focus-visible{opacity:1}
 .fx-vmute{position:absolute;right:12px;bottom:12px;z-index:2;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:0;background:rgba(24,25,27,.72);color:#FFFFFF;cursor:pointer;padding:0}
-:is(.fx-vplay,.fx-vmute):focus-visible{outline:2px solid #FFFFFF;outline-offset:2px;box-shadow:0 0 0 4px #212529}
+:is(.fx-vplay,.fx-vmute):focus-visible{outline:2px solid #FFFFFF;outline-offset:2px;box-shadow:0 0 0 4px #242424}
 .fx-vbad{display:none;position:absolute;inset:0;z-index:4;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#F1F3F5;color:#5F676E;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans)}
 .fx-vid.bad .fx-vbad{display:flex}
 .fx-vid.bad :is(.fx-vplay,.fx-vmute,.fx-dur){display:none}

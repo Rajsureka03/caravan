@@ -10,6 +10,6 @@ svg.gi:not([stroke]) path:not([stroke]){stroke:none !important}
 :is(a,button,label,summary,[role="button"],[role="menuitem"],[role="tab"]):is(:hover,:active,[aria-current="true"],[aria-pressed="true"]) svg.gi .gi-2{opacity:.45}
 @media (prefers-reduced-motion: reduce){svg.gi .gi-2{transition:none}}
 /* on the dark Ask page the icon core is near-white so the duotone reads as lit glass (icon color only) */
-html.sp-on.sp-ask body .sp .ak svg.gi:not(#_w):not(#_x):not(#_y){color:#E2E8F0}
-html.sp-on.sp-ask body .sp .ak :is(.ak-ri,.ak-side-l button)[aria-current="true"] svg.gi:not(#_w):not(#_x):not(#_y){color:#7DD3FC}
+html.sp-on.sp-ask body .sp .ak svg.gi:not(#_w):not(#_x):not(#_y){color:#E7E7E7}
+html.sp-on.sp-ask body .sp .ak :is(.ak-ri,.ak-side-l button)[aria-current="true"] svg.gi:not(#_w):not(#_x):not(#_y){color:#C8C8C8}
 html.sp-on.sp-ask body .sp .ak .ak-send svg.gi:not(#_w):not(#_x):not(#_y){color:currentColor;filter:none}

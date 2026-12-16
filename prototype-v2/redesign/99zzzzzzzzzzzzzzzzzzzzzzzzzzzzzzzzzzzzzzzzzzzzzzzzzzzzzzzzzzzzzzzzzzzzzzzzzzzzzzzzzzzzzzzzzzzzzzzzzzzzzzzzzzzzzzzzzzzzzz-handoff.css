@@ -1,15 +1,15 @@
 /* Pass 270 — Handoff agent: "Carried over" pills, sublease form, Caravan Autofill bar */
 .ho-strip { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; padding: 10px 12px; border: 1px solid #E6E2DA; border-radius: 12px; background: #FAFAF8; color: #18191B; }
-.ho-strip .ho-h { display: flex; align-items: center; gap: 6px; margin: 0; font-weight:var(--fw-meta); font-size:var(--fs-meta); line-height:var(--lh-meta); font-family:var(--font-sans); color: #343A40; }
+.ho-strip .ho-h { display: flex; align-items: center; gap: 6px; margin: 0; font-weight:var(--fw-meta); font-size:var(--fs-meta); line-height:var(--lh-meta); font-family:var(--font-sans); color: #393939; }
 .ho-strip .ho-h span { flex: 1; }
-.ho-strip .ho-all { flex: none; border: 0; background: none; color: #1F3D8C; font-weight:var(--fw-meta); font-size:var(--fs-meta); line-height:var(--lh-meta); font-family:inherit; font-family: inherit; text-decoration: underline; cursor: pointer; min-height: 32px; padding: 0 4px; }
+.ho-strip .ho-all { flex: none; border: 0; background: none; color: #424242; font-weight:var(--fw-meta); font-size:var(--fs-meta); line-height:var(--lh-meta); font-family:inherit; font-family: inherit; text-decoration: underline; cursor: pointer; min-height: 32px; padding: 0 4px; }
 .ho-strip .ho-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-.ho-strip .ho-pill { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 34px; padding: 4px 10px; border: 1px solid #CED4DA; border-radius: 999px; background: #FFFFFF; color: #18191B; font-size:var(--fs-meta); line-height:var(--lh-meta); font-family:var(--font-sans); cursor: pointer; text-align: left; }
+.ho-strip .ho-pill { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 34px; padding: 4px 10px; border: 1px solid #D3D3D3; border-radius: 999px; background: #FFFFFF; color: #18191B; font-size:var(--fs-meta); line-height:var(--lh-meta); font-family:var(--font-sans); cursor: pointer; text-align: left; }
 .ho-strip .ho-pill span { color: #5F676E; }
 .ho-strip .ho-pill b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
-.ho-strip .ho-pill i { font-style: normal; font-size:var(--fs-caption); color: #1F3D8C;line-height:var(--lh-caption); }
+.ho-strip .ho-pill i { font-style: normal; font-size:var(--fs-caption); color: #424242;line-height:var(--lh-caption); }
 .ho-strip .ho-pill.ho-ro { cursor: default; }
-.ho-strip .ho-pill:focus-visible, .ho-strip .ho-all:focus-visible { outline: 2px solid #1F3D8C; outline-offset: 2px; }
+.ho-strip .ho-pill:focus-visible, .ho-strip .ho-all:focus-visible { outline: 2px solid #424242; outline-offset: 2px; }
 .ho-strip .ho-alert { margin: 0; padding: 8px 10px; border-radius: 8px; background: #FFF4E5; color: #6B3E00; font-size:var(--fs-meta); line-height:var(--lh-meta); }
 .ho-strip .ho-split { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size:var(--fs-meta);line-height:var(--lh-meta); }
 .ho-strip .ho-split input { width: 90px; min-height: 34px; }
@@ -22,7 +22,7 @@
 .sbf .sbf-ck input { width: 18px; height: 18px; }
 .sbf .mkf-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
 .sbf .mkf-row > .sbf-f { flex: 1 1 140px; }
-.sbf .sb-fit { border: 1px solid #CED4DA; border-radius: 12px; padding: 10px 12px 2px; margin: 0 0 12px; }
+.sbf .sb-fit { border: 1px solid #D3D3D3; border-radius: 12px; padding: 10px 12px 2px; margin: 0 0 12px; }
 .sbf .sb-fit legend { padding: 0 6px; font-weight:var(--fw-meta); font-size:var(--fs-meta);line-height:var(--lh-meta); }
 .sbf .sb-cks { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .sbf .sb-vid small { color: inherit; opacity: .8; font-size:var(--fs-meta);line-height:var(--lh-meta); }

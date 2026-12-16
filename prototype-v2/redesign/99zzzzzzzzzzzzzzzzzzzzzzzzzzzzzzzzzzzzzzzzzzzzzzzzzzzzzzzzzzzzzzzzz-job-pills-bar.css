@@ -16,6 +16,6 @@
 @media (max-width:899px){#jb3-pane:not(#_x):not(#_y) .jb3-pills{padding:10px 18px}}
 @media (max-width:480px){#jb3-pane:not(#_x):not(#_y) .jb3-pills .jb3-conn{white-space:normal;height:auto;min-height:26px;padding:4px 9px;line-height:1.25}}
 /* sign-in gate heading was invisible in dark mode (theme recoloured h2) */
-.tfa-gate:not(#_x) .tfa-gate-card h2{color:#111827!important;-webkit-text-fill-color:#111827}
-.tfa-gate:not(#_x) .tfa-gate-card p,.tfa-gate:not(#_x) .tfa-gate-card .cw-f{color:#374151!important}
+.tfa-gate:not(#_x) .tfa-gate-card h2{color:#181818!important;-webkit-text-fill-color:#181818}
+.tfa-gate:not(#_x) .tfa-gate-card p,.tfa-gate:not(#_x) .tfa-gate-card .cw-f{color:#404040!important}
 @media (max-width:899px){html.jb3-sheet #jb3-pane:not(#_x):not(#_y) .jb3-pills{padding-top:22px}}   /* clear the sheet's grab handle */

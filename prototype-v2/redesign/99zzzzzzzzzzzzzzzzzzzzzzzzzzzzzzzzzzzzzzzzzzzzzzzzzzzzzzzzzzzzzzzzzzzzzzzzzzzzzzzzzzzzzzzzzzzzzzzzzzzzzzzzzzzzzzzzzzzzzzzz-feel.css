@@ -1,8 +1,8 @@
 /* UI loop (Dec 10, 2026) — design tokens + "feel" layer. See docs/design-brief.md and docs/ui-loop-ledger.md.
    Last in the cascade on purpose: shared fixes live here once instead of as one-offs on every screen. */
 :root {
-  --cv-ink: #0B0B0D; --cv-text: #111827; --cv-text-2: #374151; --cv-text-3: #4B5563; --cv-muted: #6B7280; --cv-line: #E5E7EB;
-  --cv-accent: #2563EB; --cv-danger: #B91C1C; --cv-success: #047857;
+  --cv-ink: #0B0B0D; --cv-text: #181818; --cv-text-2: #404040; --cv-text-3: #545454; --cv-muted: #727272; --cv-line: #E7E7E7;
+  --cv-accent: #6D6D6D; --cv-danger: #B91C1C; --cv-success: #047857;
   --cv-ease: cubic-bezier(.23, 1, .32, 1); --cv-press: 120ms;
 }
 
@@ -11,7 +11,7 @@
 html.sp-on body .sp :is(a.fx-cu-go, .jb3-cta:not(.sec)):not(#_cv) { background: var(--cv-ink); border-color: var(--cv-ink); color: #FFFFFF; }
 
 /* P1 — Jobs › "Apply with Caravan": a near-black box on a white page made its heading and the "Apply in one tap"
-   button unreadable (#18191B on #121216, #1A1206 on #212529). Now a light card like the rest of the page. */
+   button unreadable (#18191B on #121216, #1A1206 on #242424). Now a light card like the rest of the page. */
 html.sp-on body .sp .ej-sec:not(#_cv) { background: #FFFFFF; border: 1px solid var(--cv-line); color: var(--cv-text); }
 html.sp-on body .sp .ej-sec:not(#_cv) #ej-h { color: var(--cv-text); }
 html.sp-on body .sp .ej-sec:not(#_cv) :is(.sp-meta, .spj-ev) { color: var(--cv-text-3); }
@@ -55,16 +55,16 @@ html.sp-on body .sp #ev3-pane:has(#ev3-reg .xr-cta) .jb3-ph .jb3-acts > a.jb3-ct
    so cards painted on top of the location dialog and other in-page overlays. Cards stack normally again. */
 .fc:not([role="dialog"]) { z-index: auto; }
 
-/* P1 — location tool: its panel turned white but kept light text (white title, #CBD5E1 hints, white links) */
+/* P1 — location tool: its panel turned white but kept light text (white title, #D4D4D4 hints, white links) */
 html.sp-on body .sp .sl-tool:not(#_x):not(#_y):not(#_cv) { color: var(--cv-text) !important; }
 html.sp-on body .sp .sl-tool:not(#_cv) :is(#sl-h, h2, h3, b, strong) { color: var(--cv-text) !important; }
 html.sp-on body .sp .sl-tool:not(#_x) :is(.sl-hint, .sl-note, .sl-msg, small):not(#_y):not(#_cv) { color: var(--cv-text-3) !important; }
 html.sp-on body .sp .sl-tool:not(#_x) :is(p, .sl-hint) b:not(#_y):not(#_cv) { color: var(--cv-text) !important; }
-html.sp-on body .sp .sl-tool:not(#_x) :is(a, .sp-link):not(#_y):not(#_cv) { color: #1F3D8C !important; }
+html.sp-on body .sp .sl-tool:not(#_x) :is(a, .sp-link):not(#_y):not(#_cv) { color: #424242 !important; }
 
 /* P1 — employer area, Easy Apply and the application drawer on light pages kept the dark theme's #E4E4E7 text */
 html.sp-on.sp-light :is(.ej-dr, #ax):not(#_cv) { color: var(--cv-text); }
-html.sp-on.sp-light .ej-dr:not(#_cv) :is(summary, .kit-copy, .sp-link) { color: #1F3D8C; }
+html.sp-on.sp-light .ej-dr:not(#_cv) :is(summary, .kit-copy, .sp-link) { color: #424242; }
 html.sp-on.sp-light .ej-dr:not(#_cv) .ej-tabs [role="tab"][aria-selected="true"] { background: var(--cv-ink) !important; color: #FFFFFF !important; border-color: var(--cv-ink) !important; }
 html.sp-on.sp-light .ej-dr:not(#_cv) .ej-tabs [role="tab"]:not([aria-selected="true"]) { color: var(--cv-text-2) !important; }
 html.sp-on.sp-light .ej-dr:not(#_cv) .ej-pill.s-live, html.sp-on.sp-light .ej-dr:not(#_cv) :is(.ej-pill.s-offer, .ej-pill.s-shortlisted, .ej-pill.s-interviewing) { background: #E8F5EE; color: var(--cv-success); }
@@ -85,17 +85,17 @@ html.sp-on #sp-drw-h:focus { outline: none !important; box-shadow: none !importa
 /* P2 — on light pages the Sell form's fields and the event Category picker were solid black boxes inside a white sheet;
    they now match every other form (light field, dark text, 1px border, ink focus ring) */
 html.sp-on.sp-light body .sp :is(#mk-form, #sp-evform, #sb-form) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea):not(#_x):not(#_y):not(#_cv) {
-  background: #F8F9FA !important; color: var(--cv-text) !important; -webkit-text-fill-color: currentColor !important; border: 1px solid #CED4DA !important;
+  background: #F8F9FA !important; color: var(--cv-text) !important; -webkit-text-fill-color: currentColor !important; border: 1px solid #D3D3D3 !important;
   border-radius: 12px !important; min-height: 44px !important; height: auto !important; padding-left: 12px !important; padding-right: 12px !important; box-sizing: border-box; }
 html.sp-on.sp-light body .sp :is(#mk-form, #sp-evform, #sb-form) :is(input, select, textarea):not(#_x):not(#_y):not(#_cv):focus-visible { outline: 2px solid var(--cv-text) !important; outline-offset: 1px; }
-html.sp-on.sp-light body .sp :is(#mk-form, #sp-evform, #sb-form) .mkf-money:not(#_x):not(#_y):not(#_cv) { background: #F8F9FA !important; color: var(--cv-text) !important; border-color: #CED4DA !important; }
-html.sp-on.sp-light body .sp #mk-form .mkf-free:not(#_x):not(#_y):not(#_cv) { background: #FFFFFF !important; color: var(--cv-text) !important; border: 1px solid #CED4DA !important; }
+html.sp-on.sp-light body .sp :is(#mk-form, #sp-evform, #sb-form) .mkf-money:not(#_x):not(#_y):not(#_cv) { background: #F8F9FA !important; color: var(--cv-text) !important; border-color: #D3D3D3 !important; }
+html.sp-on.sp-light body .sp #mk-form .mkf-free:not(#_x):not(#_y):not(#_cv) { background: #FFFFFF !important; color: var(--cv-text) !important; border: 1px solid #D3D3D3 !important; }
 
 /* Pass 3 (Dec 10): Close (X) icon in the application box was white on white; drawer Cancel reads as secondary, same height as the primary */
 html body #jbm .jbm-x svg:not(#_x), html body #jbm .jbm-x svg:not(#_x) * { color: #18181B !important; stroke: currentColor; }
-html.sp-on.sp-light body .sp .sp-drw .sp-sec[data-spclose]:not(#_x):not(#_y) { background: #FFFFFF !important; color: var(--cv-text) !important; -webkit-text-fill-color: currentColor !important; border: 1px solid #CED4DA !important; min-height: 40px; }
+html.sp-on.sp-light body .sp .sp-drw .sp-sec[data-spclose]:not(#_x):not(#_y) { background: #FFFFFF !important; color: var(--cv-text) !important; -webkit-text-fill-color: currentColor !important; border: 1px solid #D3D3D3 !important; min-height: 40px; }
 html.sp-on.sp-light body .sp .sp-drw .sp-sec[data-spclose]:not(#_x):not(#_y):hover { background: #F8F9FA !important; }
-html body #jbs .jbs-st.gone { background: #F1F3F5; color: #4B5563; }
+html body #jbs .jbs-st.gone { background: #F1F3F5; color: #545454; }
 /* Pass 3: phone touch targets — Messages Chats/People tabs (28px), small connect / market pills (36px) */
 @media (max-width: 600px) {
   html body .seg.mtabs > button[data-mtab]:not(#_x):not(#_y) { min-height: 36px !important; }

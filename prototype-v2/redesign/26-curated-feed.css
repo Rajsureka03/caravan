@@ -54,14 +54,14 @@ span.cf-badge{cursor:default}
 .cf-act[aria-pressed=true]{background:var(--red-fill);border-color:var(--red-fill);color:#fff}
 
 /* topic colours: text-coloured outline badges, AA in both themes */
-.cf-t-h1b{--tc:#1F3D8C}.cf-t-jobs{--tc:#8A3B00}.cf-t-student{--tc:#0B6B3A}.cf-t-housing{--tc:#6B2C91}.cf-t-market{--tc:#9B1C1C}.cf-t-events{--tc:#0F5E73}
-html[data-theme=dark] .cf-t-h1b{--tc:#A9C1FF}html[data-theme=dark] .cf-t-jobs{--tc:#FFB37A}html[data-theme=dark] .cf-t-student{--tc:#7BE0A6}
-html[data-theme=dark] .cf-t-housing{--tc:#D9A8FF}html[data-theme=dark] .cf-t-market{--tc:#FF9C9C}html[data-theme=dark] .cf-t-events{--tc:#7FD8EE}
-.cf-t-immigration{--tc:#283593}.cf-t-academics{--tc:#5D4037}.cf-t-food{--tc:#A3330F}.cf-t-culture{--tc:#A0124F}.cf-t-nightlife{--tc:#4527A0}
-.cf-t-clothing{--tc:#00695C}.cf-t-money{--tc:#6B5300}.cf-t-health{--tc:#AD1A1A}.cf-t-travel{--tc:#01579B}
-html[data-theme=dark] .cf-t-immigration{--tc:#B3BCFF}html[data-theme=dark] .cf-t-academics{--tc:#E3C3A8}html[data-theme=dark] .cf-t-food{--tc:#FFAE8A}
-html[data-theme=dark] .cf-t-culture{--tc:#FF9CC5}html[data-theme=dark] .cf-t-nightlife{--tc:#C9B8FF}html[data-theme=dark] .cf-t-clothing{--tc:#7FE0CF}
-html[data-theme=dark] .cf-t-money{--tc:#F2D46B}html[data-theme=dark] .cf-t-health{--tc:#FFA3A3}html[data-theme=dark] .cf-t-travel{--tc:#8FCBFF}
+.cf-t-h1b{--tc:#424242}.cf-t-jobs{--tc:#8A3B00}.cf-t-student{--tc:#0B6B3A}.cf-t-housing{--tc:#4B4B4B}.cf-t-market{--tc:#9B1C1C}.cf-t-events{--tc:#565656}
+html[data-theme=dark] .cf-t-h1b{--tc:#C2C2C2}html[data-theme=dark] .cf-t-jobs{--tc:#FFB37A}html[data-theme=dark] .cf-t-student{--tc:#7BE0A6}
+html[data-theme=dark] .cf-t-housing{--tc:#BBBBBB}html[data-theme=dark] .cf-t-market{--tc:#FF9C9C}html[data-theme=dark] .cf-t-events{--tc:#CBCBCB}
+.cf-t-immigration{--tc:#404040}.cf-t-academics{--tc:#5D4037}.cf-t-food{--tc:#A3330F}.cf-t-culture{--tc:#A0124F}.cf-t-nightlife{--tc:#414141}
+.cf-t-clothing{--tc:#00695C}.cf-t-money{--tc:#6B5300}.cf-t-health{--tc:#AD1A1A}.cf-t-travel{--tc:#555555}
+html[data-theme=dark] .cf-t-immigration{--tc:#C0C0C0}html[data-theme=dark] .cf-t-academics{--tc:#E3C3A8}html[data-theme=dark] .cf-t-food{--tc:#FFAE8A}
+html[data-theme=dark] .cf-t-culture{--tc:#FF9CC5}html[data-theme=dark] .cf-t-nightlife{--tc:#C2C2C2}html[data-theme=dark] .cf-t-clothing{--tc:#7FE0CF}
+html[data-theme=dark] .cf-t-money{--tc:#F2D46B}html[data-theme=dark] .cf-t-health{--tc:#FFA3A3}html[data-theme=dark] .cf-t-travel{--tc:#C5C5C5}
 
 /* skeletons: static, no shimmer (no looping animation) */
 .cf-skel i{display:block;height:14px;border-radius:7px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin:8px 0}

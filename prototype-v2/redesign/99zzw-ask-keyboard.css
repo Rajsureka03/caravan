@@ -4,5 +4,5 @@
   html.sp-on.sp-kbup .sp .sp-ans{bottom:calc(var(--askkb,0px) + 74px)!important;max-height:max(140px,calc(var(--askvh,60vh) - 96px))!important}
   html.sp-on.sp-kbup .sp .sp-dock,html.sp-on.sp-kbup .sp .sp-askfab{visibility:hidden}
   /* a suggestion is in the bar, keyboard down: make Go obvious */
-  html.sp-on .sp .sp-send.sp-send-hi{background:#212529!important;color:#1A1206!important;border-radius:10px;box-shadow:0 0 0 4px rgba(33,37,41,.18)}
+  html.sp-on .sp .sp-send.sp-send-hi{background:#242424!important;color:#1A1206!important;border-radius:10px;box-shadow:0 0 0 4px rgba(36,36,36,.18)}
 }

@@ -1,7 +1,7 @@
 /* Pass 351 (Dec 12, 2026, Raj): Food & Nightlife screen. One search box (the feed's own), the filter button sits on its own
    row, and an empty feed offers "Share a spot you love" / "Widen the radius". */
 html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cb-menu[data-cb="food"] .cb-row { justify-content: flex-end !important; }
-html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .dfd-empty .fx-ecta button.nf-ghost { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 9999px; border: 1px solid #CBD5E1 !important; background: #FFFFFF !important; color: #0F172A !important; font-size: var(--fs-body); }
+html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .dfd-empty .fx-ecta button.nf-ghost { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 9999px; border: 1px solid #D4D4D4 !important; background: #FFFFFF !important; color: #171717 !important; font-size: var(--fs-body); }
 /* feed mode (no search box in the bar): the filter button joins the "Curated for …" row instead of taking a row of its own */
 html.sp-on body .sp:not(#_a):not(#_b) .sp-view:has(.cb-menu[data-cb="food"] .cb-row > .cb-grow) { position: relative; }
 html.sp-on body .sp:not(#_a):not(#_b):not(#_c) .cb-menu[data-cb="food"]:has(.cb-row > .cb-grow) { position: absolute !important; top: 52px; right: 12px; margin: 0 !important; padding: 0 !important; width: auto !important; z-index: 5; background: transparent !important; }

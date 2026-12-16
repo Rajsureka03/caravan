@@ -1,7 +1,7 @@
 /* 99m-hybrid.css (Nov 30, 2026, Raj): hybrid pass. The previous Caravan craft (true-black canvas, solid borderless #1C1C1E cards,
    heavy display titles, ringed date discs, outline tag pills, white active pills, round tinted icon containers) applied inside the
    current minimal Spatial layout. Same four tabs, same content; only the surface layer changes. Springs/touch targets from 99l stay. */
-.sp,.sj{--s0:#000;--card:#1C1C1E;--card-h:#232326;--card-2:#2C2C2E;--ink:#FFFFFF;--mute:#A1A1A6;--dim:#8E8E93;--tint-or:#212529;--tint-bl:#5AB0F0;--tint-gr:#5FD47A;--tint-gd:#F5C84A}
+.sp,.sj{--s0:#000;--card:#1C1C1E;--card-h:#232326;--card-2:#2C2C2E;--ink:#FFFFFF;--mute:#A1A1A6;--dim:#8E8E93;--tint-or:#242424;--tint-bl:#A9A9A9;--tint-gr:#5FD47A;--tint-gd:#F5C84A}
 html.sp-on,html.sp-on body,.sp,.sj{background:#000!important}
 .sp-glow{display:none!important}
 /* solid, borderless cards (no glass): the previous surface */
@@ -23,11 +23,11 @@ html.sp-on,html.sp-on body,.sp,.sj{background:#000!important}
 .sp-mod-h{margin:0 2px 10px}
 .sp-mod-h h2{display:flex;align-items:center;gap:10px;font-size:var(--fs-h2) !important;font-weight:var(--fw-h2) !important;letter-spacing:var(--ls-h2) !important;text-transform:none!important;color:var(--ink)!important;line-height:var(--lh-h2) !important}
 .sp-more{background:transparent!important;color:var(--tint-or)!important;font-size:var(--fs-meta);font-weight:var(--fw-meta);padding:0 2px!important;line-height:var(--lh-meta)}
-.sp-more:hover{color:#343A40!important;text-decoration:underline;text-underline-offset:3px}
+.sp-more:hover{color:#393939!important;text-decoration:underline;text-underline-offset:3px}
 /* round tinted icon containers */
 .sp-ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:999px;flex:none}
-.sp-ic-ev{background:rgba(33,37,41,.16);color:var(--tint-or)}
-.sp-ic-mk{background:rgba(90,176,240,.16);color:var(--tint-bl)}
+.sp-ic-ev{background:rgba(36,36,36,.16);color:var(--tint-or)}
+.sp-ic-mk{background:rgba(169,169,169,.16);color:var(--tint-bl)}
 .sp-ic-fd{background:rgba(95,212,122,.16);color:var(--tint-gr)}
 /* heavy display titles */
 .sp-hero{display:flex;align-items:center;gap:14px;min-width:0}
@@ -36,7 +36,7 @@ html.sp-on,html.sp-on body,.sp,.sj{background:#000!important}
 .sp-h1{margin:0;font-size:var(--fs-display);font-weight:var(--fw-display);letter-spacing:var(--ls-display);line-height:var(--lh-display);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-view>.sp-h1{margin:2px 0 2px}
 /* ringed date disc (previous event treatment) */
-.sp-disc{width:46px;height:46px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:inset 0 0 0 2px rgba(33,37,41,.7);color:var(--ink)}
+.sp-disc{width:46px;height:46px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:inset 0 0 0 2px rgba(36,36,36,.7);color:var(--ink)}
 .sp-disc small{font-size:var(--fs-caption);font-weight:var(--fw-caption);letter-spacing:.08em;color:var(--tint-or);line-height:var(--lh-caption)}
 .sp-disc b{font-size:var(--fs-h3);font-weight:var(--fw-h3);margin-top:1px;line-height:var(--lh-h3)}
 .sp-disc.hot{background:var(--tint-or);box-shadow:none}
@@ -46,9 +46,9 @@ html.sp-on,html.sp-on body,.sp,.sj{background:#000!important}
 .sp-ev .sp-meta span:nth-child(2){flex:0 1 auto!important;min-width:0}
 .sp-ev .sp-meta span:first-child{flex:none!important}
 /* outline tag pills */
-.sp-tag{background:transparent!important;border:1px solid rgba(33,37,41,.55);color:#343A40!important;height:24px;padding:0 10px;font-weight:650;letter-spacing:.01em}
+.sp-tag{background:transparent!important;border:1px solid rgba(36,36,36,.55);color:#393939!important;height:24px;padding:0 10px;font-weight:650;letter-spacing:.01em}
 .sp-tile-b .sp-tag{border-color:rgba(255,255,255,.18);color:var(--mute)!important}
-.sp-tag.acc{background:rgba(33,37,41,.14)!important}
+.sp-tag.acc{background:rgba(36,36,36,.14)!important}
 /* white active pills (tab bar and filters), like the previous nav */
 .sp-dock{background:var(--card)!important;border-color:rgba(255,255,255,.08)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 @media (max-width:760px){.sp-dock{background:rgba(28,28,30,.94)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}
@@ -68,7 +68,7 @@ html.sp-on,html.sp-on body,.sp,.sj{background:#000!important}
 .sp-go{border-color:rgba(255,255,255,.18);background:transparent}
 .sp-go[aria-pressed="true"]{background:var(--tint-or)!important;border-color:var(--tint-or)!important;color:#1A1206!important}
 .sp-ib{background:var(--card)!important;border-color:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-.sp-me{background:linear-gradient(135deg,#F5C84A,#212529)!important;color:#1A1206!important;font-weight:800}
+.sp-me{background:linear-gradient(135deg,#F5C84A,#242424)!important;color:#1A1206!important;font-weight:800}
 .sp-cmd{background:rgba(28,28,30,.92)!important;border-color:rgba(255,255,255,.1)!important}
 .sp-when b{font-size:var(--fs-body);line-height:var(--lh-body)}
 /* phones */

@@ -8,16 +8,16 @@ html.sp-on .sp .sp-dock-ask{display:none!important}
 }
 @media (max-width:760px){
   html.sp-on .sp .sp-dock{grid-template-columns:repeat(6,1fr)!important}
-  html.sp-on .sp .sp-dock .sp-dock-ask{display:flex!important;color:#CED4DA!important}
-  html.sp-on:not(.sp-askmin) .sp .sp-dock .sp-dock-ask{background:rgba(33,37,41,.14)!important;border-radius:14px}
+  html.sp-on .sp .sp-dock .sp-dock-ask{display:flex!important;color:#D3D3D3!important}
+  html.sp-on:not(.sp-askmin) .sp .sp-dock .sp-dock-ask{background:rgba(36,36,36,.14)!important;border-radius:14px}
   html.sp-on .sp .sp-fs{display:grid!important}
 }
 /* iPhone: how to get full screen */
 .fs-hint{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:end center}
 .fs-hint-scrim{position:absolute;inset:0;background:rgba(0,0,0,.7)}
-.fs-hint-card{position:relative;width:100%;max-width:520px;margin:0;padding:20px 20px max(20px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:#0B0B0D;border:1px solid #222226;border-bottom:0;color:#E5E7EB;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans)}
+.fs-hint-card{position:relative;width:100%;max-width:520px;margin:0;padding:20px 20px max(20px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:#0B0B0D;border:1px solid #222226;border-bottom:0;color:#E7E7E7;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans)}
 .fs-hint-card h2{margin:0 0 6px;font-weight:var(--fw-h2);font-size:var(--fs-h2);line-height:var(--lh-h2);font-family:var(--font-sans);color:#fff;letter-spacing:var(--ls-h2)}
 .fs-hint-card p{margin:0 0 10px;color:#5F676E}
 .fs-hint-card ol{margin:0 0 16px;padding-left:20px}.fs-hint-card li{margin:4px 0}
-.fs-hint-ok{width:100%;min-height:46px;border:0;border-radius:999px;background:#212529;color:#FFFFFF;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);cursor:pointer}
-html.sp-on .sp .sp-menu [data-install]{display:flex;align-items:center;gap:8px;color:#CED4DA}
+.fs-hint-ok{width:100%;min-height:46px;border:0;border-radius:999px;background:#242424;color:#FFFFFF;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);cursor:pointer}
+html.sp-on .sp .sp-menu [data-install]{display:flex;align-items:center;gap:8px;color:#D3D3D3}

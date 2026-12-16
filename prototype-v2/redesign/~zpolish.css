@@ -3,17 +3,17 @@
 @layer cv-system {
   /* Passport: "Earn your first stamp" was a white card with white text (1.0:1) */
   html.sp-on .pp-next {
-    background: #132342 !important; background-image: none !important; border: 1px solid rgba(255,255,255,.12) !important;
+    background: #242424 !important; background-image: none !important; border: 1px solid rgba(255,255,255,.12) !important;
     border-radius: 16px !important; color: #FFFFFF !important; box-shadow: none !important;
   }
   html.sp-on .pp-next b { color: #F4F4F5 !important; -webkit-text-fill-color: #F4F4F5 !important; }
   html.sp-on .pp-next span { color: rgba(255,255,255,.68) !important; -webkit-text-fill-color: rgba(255,255,255,.68) !important; }
   html.sp-on .pp-next .pp-next-go {
-    background: #1B325E !important; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important;
+    background: #333333 !important; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important;
     border: 1px solid rgba(255,255,255,.16) !important; border-radius: 999px !important; min-height: 44px !important;
     display: inline-flex !important; align-items: center !important; padding: 0 16px !important;
   }
-  html.sp-on .pp-next .pp-next-go:hover { background: #1A2E56 !important; border-color: rgba(255,255,255,.22) !important; }
+  html.sp-on .pp-next .pp-next-go:hover { background: #2F2F2F !important; border-color: rgba(255,255,255,.22) !important; }
 
   /* Messages: hover actions on a bubble (heart, reply, copy) were 1.8:1 */
   html.sp-on .mqa button { color: rgba(255,255,255,.85) !important; -webkit-text-fill-color: rgba(255,255,255,.85) !important; }

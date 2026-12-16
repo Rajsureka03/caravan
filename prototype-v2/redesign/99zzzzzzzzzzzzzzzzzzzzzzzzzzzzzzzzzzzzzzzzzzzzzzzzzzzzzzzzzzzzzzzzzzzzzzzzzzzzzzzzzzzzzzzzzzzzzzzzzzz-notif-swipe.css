@@ -18,8 +18,8 @@
 #bellp .bn-r.has-ctr { flex-wrap:wrap; }
 /* counter amount (offers) inside a bell row */
 #bellp .bn-ctr { flex:1 0 100%; display:flex; align-items:center; gap:8px; padding:6px 0 2px 18px; }
-#bellp .bn-ctr input { width:96px; min-height:32px; padding:0 10px; border-radius:10px; border:1px solid rgba(148,163,184,.55); background:rgba(255,255,255,.06); color:inherit; font:inherit; font-variant-numeric:tabular-nums; }
-#bellp .bn-ctr input:focus-visible { outline:2px solid #60A5FA; outline-offset:1px; }
+#bellp .bn-ctr input { width:96px; min-height:32px; padding:0 10px; border-radius:10px; border:1px solid rgba(162,162,162,.55); background:rgba(255,255,255,.06); color:inherit; font:inherit; font-variant-numeric:tabular-nums; }
+#bellp .bn-ctr input:focus-visible { outline:2px solid #A2A2A2; outline-offset:1px; }
 /* bell count: tidy pill for 10+ and 99+ */
 [data-bell] .badge, [data-bell] .sp-badge { font-variant-numeric:tabular-nums; white-space:nowrap; pointer-events:none; }
 [data-bell] .badge.wide, [data-bell] .sp-badge.wide { min-width:22px; padding:0 5px; border-radius:999px; }

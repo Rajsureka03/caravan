@@ -1,7 +1,7 @@
 /* Pass 170 (Dec 6, 2026, Raj): one search bar across Feed, Events, Jobs, Market, Food and Connect.
    Text: Inter (the app font), 14px / 400 / 20px line, ink #18191B; placeholder #5F676E, same font and size.
    Phones (<=640px): 16px everywhere, because iOS zooms the page into any input smaller than 16px.
-   Box: 40px tall, white, 1px #DEE2E6, fully rounded, 16px icon in #5F676E, dark border + soft ring on focus. */
+   Box: 40px tall, white, 1px #E1E1E1, fully rounded, 16px icon in #5F676E, dark border + soft ring on focus. */
 :root{--cv-sq-fs:var(--fs-body);--cv-sq-lh:20px;--cv-sq-h:40px}
 @media (max-width:640px){:root{--cv-sq-fs:var(--fs-h3);--cv-sq-lh:22px}}
 
@@ -9,10 +9,10 @@
 .disc-q:not(#_x):not(#_y),.jb3-q:not(#_x):not(#_y),.cw-q:not(#_x):not(#_y){
   height:var(--cv-sq-h)!important;min-height:var(--cv-sq-h)!important;box-sizing:border-box!important;
   display:flex!important;align-items:center!important;gap:8px!important;padding:0 14px!important;
-  background:#FFFFFF!important;border:1px solid #DEE2E6!important;border-radius:999px!important;box-shadow:none!important;
+  background:#FFFFFF!important;border:1px solid #E1E1E1!important;border-radius:999px!important;box-shadow:none!important;
   font-family:inherit!important}
 .disc-q:not(#_x):not(#_y)>svg,.jb3-q:not(#_x):not(#_y)>svg,.cw-q:not(#_x):not(#_y)>svg{width:16px!important;height:16px!important;flex:0 0 16px!important;color:#5F676E!important;stroke:currentColor!important}
-.disc-q:not(#_x):not(#_y):focus-within,.jb3-q:not(#_x):not(#_y):focus-within,.cw-q:not(#_x):not(#_y):focus-within{border-color:#212529!important;box-shadow:0 0 0 3px rgba(33,37,41,.12)!important}
+.disc-q:not(#_x):not(#_y):focus-within,.jb3-q:not(#_x):not(#_y):focus-within,.cw-q:not(#_x):not(#_y):focus-within{border-color:#242424!important;box-shadow:0 0 0 3px rgba(36,36,36,.12)!important}
 .disc-q:not(#_x):not(#_y) input,.jb3-q:not(#_x):not(#_y) input,.cw-q:not(#_x):not(#_y) input{
   flex:1 1 auto!important;min-width:0!important;height:100%!important;margin:0!important;padding:0!important;
   background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important}
@@ -21,8 +21,8 @@
 .sp-srch:not(#_x):not(#_y){height:var(--cv-sq-h)!important;min-height:0!important}
 .sp-srch:not(#_x):not(#_y) input{
   height:var(--cv-sq-h)!important;min-height:0!important;box-sizing:border-box!important;padding:0 38px 0 38px!important;
-  background:#FFFFFF!important;border:1px solid #DEE2E6!important;border-radius:999px!important;box-shadow:none!important;outline:none!important}
-.sp-srch:not(#_x):not(#_y) input:focus{border-color:#212529!important;box-shadow:0 0 0 3px rgba(33,37,41,.12)!important}
+  background:#FFFFFF!important;border:1px solid #E1E1E1!important;border-radius:999px!important;box-shadow:none!important;outline:none!important}
+.sp-srch:not(#_x):not(#_y) input:focus{border-color:#242424!important;box-shadow:0 0 0 3px rgba(36,36,36,.12)!important}
 .sp-srch:not(#_x):not(#_y) svg{width:16px!important;height:16px!important;color:#5F676E!important;stroke:currentColor!important}
 
 /* the shared type, typed value and placeholder alike */

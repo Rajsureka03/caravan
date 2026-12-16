@@ -1,15 +1,15 @@
 /* Pass 155 (Dec 5, 2026, Raj): Caravan gray — replaces the Google/Gmail layer (gmail-icons.css, google-feed-connect.css retired).
    Tokens
-     canvas #F8F9FA · cards/modals #FFFFFF · surfaces #F1F3F5 / #E9ECEF · hairlines #DEE2E6
-     ink #18191B (titles) · body #495057 · meta text #5F676E (AA 4.85–5.75:1 on every gray surface; #868E96 is only 3.3:1); inactive icons #6C757D
-     primary #212529 (hover #343A40) with #FFFFFF · selected #E9ECEF with #18191B
+     canvas #F8F9FA · cards/modals #FFFFFF · surfaces #F1F3F5 / #ECECEC · hairlines #E1E1E1
+     ink #18191B (titles) · body #4F4F4F · meta text #5F676E (AA 4.85–5.75:1 on every gray surface; #868E96 is only 3.3:1); inactive icons #6C757D
+     primary #242424 (hover #393939) with #FFFFFF · selected #ECECEC with #18191B
    Type: Inter (Plus Jakarta Sans / system fallback); 600 headings with -0.01em, 500 tabs/nav, 400 body.
-   Icons: one colour (currentColor), 1.75 stroke at 24px; inactive #6C757D, active #18191B on an #E9ECEF indicator. */
+   Icons: one colour (currentColor), 1.75 stroke at 24px; inactive #6C757D, active #18191B on an #ECECEC indicator. */
 html.sp-on{
-  --cg-canvas:#F8F9FA; --cg-card:#FFFFFF; --cg-s1:#F1F3F5; --cg-s2:#E9ECEF; --cg-line:#DEE2E6;
-  --cg-ink:#18191B; --cg-body:#495057; --cg-meta:#5F676E; --cg-pri:#212529; --cg-pri-h:#343A40;
+  --cg-canvas:#F8F9FA; --cg-card:#FFFFFF; --cg-s1:#F1F3F5; --cg-s2:#ECECEC; --cg-line:#E1E1E1;
+  --cg-ink:#18191B; --cg-body:#4F4F4F; --cg-meta:#5F676E; --cg-pri:#242424; --cg-pri-h:#393939;
   --fig:"Inter","Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  --nav-ink:#6C757D; --nav-ink-hover:#18191B; --nav-on:#18191B; --nav-on-icon:#18191B; --nav-pill:#E9ECEF; --nav-line:#DEE2E6;
+  --nav-ink:#6C757D; --nav-ink-hover:#18191B; --nav-on:#18191B; --nav-on-icon:#18191B; --nav-pill:#ECECEC; --nav-line:#E1E1E1;
 }
 /* canvas */
 html.sp-on.sp-light,html.sp-on.sp-light body{background:var(--cg-canvas)!important}
@@ -38,7 +38,7 @@ html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a[aria-current="page"]::
 html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock{border-color:var(--cg-line)!important}
 
 /* ---------- avatars: quiet monograms, photos untouched ---------- */
-html.sp-on body :is(.g-av,.cw-av:not(:has(img))):not(#_a):not(#_b){background:var(--cg-s2)!important;color:#343A40!important;box-shadow:inset 0 0 0 1px var(--cg-line)!important;
+html.sp-on body :is(.g-av,.cw-av:not(:has(img))):not(#_a):not(#_b){background:var(--cg-s2)!important;color:#393939!important;box-shadow:inset 0 0 0 1px var(--cg-line)!important;
   font-family:var(--font-sans) !important;font-weight:600!important}
 html.sp-on body .g-av{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;font-size:var(--fs-h3);line-height:var(--lh-h3);letter-spacing:0;user-select:none}
 html.sp-on body .cw-av:has(img):not(#_a){box-shadow:0 0 0 1px var(--cg-line)!important;background:var(--cg-s1)!important}
@@ -49,10 +49,10 @@ html.sp-on body .sp .sp-cs.sp-row>.g-av:not(#_a){align-self:start}
 html.sp-on body .sp .sp-cs.sp-row:not(#_a):not(#_b):not(#_c){grid-template-columns:40px minmax(0,1fr) auto auto!important;padding-left:12px!important}
 html.sp-on body .sp.sp-wide .sp-cs.sp-row:not(#_a):not(#_b):not(#_c){grid-template-columns:40px minmax(0,1.6fr) minmax(0,1fr) 56px 104px!important}
 /* people/story avatars: neutral rings instead of colour rings */
-html.sp-on body :is(.pav,.spf-av):not(.tme):not(#_a){background:var(--cg-s2)!important;color:#343A40!important;box-shadow:inset 0 0 0 1px var(--cg-line)!important}
+html.sp-on body :is(.pav,.spf-av):not(.tme):not(#_a){background:var(--cg-s2)!important;color:#393939!important;box-shadow:inset 0 0 0 1px var(--cg-line)!important}
 
 /* unread / new */
-.g-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#212529;flex:none;vertical-align:middle;margin-right:6px}
+.g-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#242424;flex:none;vertical-align:middle;margin-right:6px}
 html.sp-on body .mpanel button[data-thread] .g-dot{margin:0 0 0 8px}
 html.sp-on body #cwp .cwp-wm b .g-dot{margin:0 0 0 6px}
 
@@ -75,14 +75,14 @@ html.sp-on body .cwc .cwc-tag:not(#_a){background:var(--cg-s1)!important;border:
 html.sp-on.sp-light body .sp .fx-filters button[aria-pressed="true"]:not(#_a):not(#_b){background:var(--cg-pri)!important;border-color:var(--cg-pri)!important;color:#FFFFFF!important}
 html.sp-on body .sp .fx-filters button:not([aria-pressed="true"]):not(#_a){border-color:var(--cg-line)!important;color:var(--cg-body)!important}
 /* messaging badges: text + a status dot, no emoji */
-.msgi-badge{background:var(--cg-s1,#F1F3F5)!important;color:#343A40!important;box-shadow:inset 0 0 0 1px #DEE2E6}
+.msgi-badge{background:var(--cg-s1,#F1F3F5)!important;color:#393939!important;box-shadow:inset 0 0 0 1px #E1E1E1}
 .msgi-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:#2B8A3E;margin-right:2px}
 .msgi-badge.off::before{background:#B35C00}
 /* restrained motion */
 html.sp-on body .sp :is(button,a,.cw-btn,.sp-chip):not(#_a){transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 /* one accent only: tags, category dots and section ornaments go neutral */
-html.sp-on body .sp .ev3-src:not(#_a):not(#_b){border-color:#DEE2E6!important;background:#F1F3F5!important;color:#495057!important}
-html.sp-on body .sp .nf-dot:not(#_a){background:#ADB5BD!important}
+html.sp-on body .sp .ev3-src:not(#_a):not(#_b){border-color:#E1E1E1!important;background:#F1F3F5!important;color:#4F4F4F!important}
+html.sp-on body .sp .nf-dot:not(#_a){background:#B4B4B4!important}
 html.sp-on body .sp :is(#fdr-h,.fdr-h h2,.nf-why)::before{content:none!important;display:none!important}
 /* contrast fixes found by the AA scan */
 html.sp-on body .sp .jb3-cta:not(#_a):not(#_b){color:#FFFFFF!important}

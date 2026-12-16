@@ -1,0 +1,485 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T16:55:54.715603+00:00",
+  "title": "Design System: Caravan (prototype-v2)",
+  "extensions": {
+    "colorMeta": {
+      "caravan-navy": {
+        "role": "primary",
+        "displayName": "Caravan Navy",
+        "canonical": "#1B325E",
+        "tonalRamp": [
+          "#1B2332",
+          "#1E3767",
+          "#2A4E93",
+          "#3765BE",
+          "#5D84D0",
+          "#88A5DD",
+          "#B8C9EB",
+          "#EEF1F6"
+        ]
+      },
+      "navy-canvas": {
+        "role": "neutral",
+        "displayName": "Navy Canvas",
+        "canonical": "#080E1E",
+        "tonalRamp": [
+          "#1A2132",
+          "#1C3169",
+          "#284695",
+          "#345AC1",
+          "#5A7BD3",
+          "#869EDF",
+          "#B7C5EC",
+          "#EEF0F6"
+        ]
+      },
+      "navy-card": {
+        "role": "neutral",
+        "displayName": "Navy Card",
+        "canonical": "#0F1B33",
+        "tonalRamp": [
+          "#1B2232",
+          "#1E3666",
+          "#2B4D92",
+          "#3864BD",
+          "#5D83CF",
+          "#89A5DC",
+          "#B8C9EA",
+          "#EEF1F6"
+        ]
+      },
+      "navy-nested": {
+        "role": "neutral",
+        "displayName": "Navy Nested",
+        "canonical": "#132342",
+        "tonalRamp": [
+          "#1B2332",
+          "#1E3767",
+          "#2A4E93",
+          "#3765BE",
+          "#5D84D0",
+          "#88A5DD",
+          "#B8C9EA",
+          "#EEF1F6"
+        ]
+      },
+      "moon-ink": {
+        "role": "neutral",
+        "displayName": "Moon Ink",
+        "canonical": "#F4F4F5",
+        "tonalRamp": [
+          "#252527",
+          "#3F3F45",
+          "#5A5A63",
+          "#757580",
+          "#91919B",
+          "#AFAFB6",
+          "#CFCFD3",
+          "#F2F2F3"
+        ]
+      },
+      "moon-ink-soft": {
+        "role": "neutral",
+        "displayName": "Moon Ink Soft",
+        "canonical": "#A1A1AA",
+        "tonalRamp": [
+          "#252527",
+          "#3F3F46",
+          "#5A5A63",
+          "#747481",
+          "#91919C",
+          "#AFAFB6",
+          "#CFCFD3",
+          "#F2F2F3"
+        ]
+      },
+      "sky-link": {
+        "role": "accent",
+        "displayName": "Sky Link",
+        "canonical": "#93C5FD",
+        "tonalRamp": [
+          "#12253B",
+          "#023F82",
+          "#0359B9",
+          "#0474F0",
+          "#3291FB",
+          "#69AEFC",
+          "#A5CFFD",
+          "#EBF2F9"
+        ]
+      },
+      "frost-canvas": {
+        "role": "neutral",
+        "displayName": "Frost Canvas",
+        "canonical": "#EEF2F7",
+        "tonalRamp": [
+          "#1F252E",
+          "#2A405A",
+          "#3C5B80",
+          "#4E76A6",
+          "#7192BC",
+          "#97AFCE",
+          "#C1CFE2",
+          "#F0F2F5"
+        ]
+      },
+      "frost-nested": {
+        "role": "neutral",
+        "displayName": "Frost Nested",
+        "canonical": "#E4EAF3",
+        "tonalRamp": [
+          "#1E252E",
+          "#293D5C",
+          "#3A5783",
+          "#4B71A9",
+          "#6E8EBF",
+          "#95ADD0",
+          "#BFCEE3",
+          "#F0F2F5"
+        ]
+      },
+      "slate-ink": {
+        "role": "neutral",
+        "displayName": "Slate Ink",
+        "canonical": "#0F172A",
+        "tonalRamp": [
+          "#1C2230",
+          "#233662",
+          "#324C8B",
+          "#4063B4",
+          "#6582C8",
+          "#8EA4D7",
+          "#BBC8E7",
+          "#EFF1F6"
+        ]
+      },
+      "slate-ink-soft": {
+        "role": "neutral",
+        "displayName": "Slate Ink Soft",
+        "canonical": "#475569",
+        "tonalRamp": [
+          "#22262A",
+          "#35404F",
+          "#4C5B71",
+          "#637692",
+          "#8293AB",
+          "#A4B0C1",
+          "#C8D0DA",
+          "#F1F2F4"
+        ]
+      },
+      "cobalt-link": {
+        "role": "accent",
+        "displayName": "Cobalt Link",
+        "canonical": "#1D4ED8",
+        "tonalRamp": [
+          "#161F36",
+          "#102A75",
+          "#163CA6",
+          "#1D4ED8",
+          "#4770E6",
+          "#7897ED",
+          "#AEC0F4",
+          "#EDF0F8"
+        ]
+      },
+      "mint-ok": {
+        "role": "status",
+        "displayName": "Mint",
+        "canonical": "#34D399",
+        "tonalRamp": [
+          "#19342A",
+          "#186D4E",
+          "#229B6F",
+          "#2CC990",
+          "#53DAA9",
+          "#81E4C0",
+          "#B4EFD9",
+          "#EEF7F3"
+        ]
+      },
+      "amber-warn": {
+        "role": "status",
+        "displayName": "Amber",
+        "canonical": "#F5B544",
+        "tonalRamp": [
+          "#392B13",
+          "#7E5307",
+          "#B3760A",
+          "#E8990C",
+          "#F4B039",
+          "#F7C66E",
+          "#FADDA8",
+          "#F9F4EC"
+        ]
+      },
+      "coral-error": {
+        "role": "status",
+        "displayName": "Coral",
+        "canonical": "#F87171",
+        "tonalRamp": [
+          "#391313",
+          "#7E0606",
+          "#B40909",
+          "#E90C0C",
+          "#F53838",
+          "#F86D6D",
+          "#FBA8A8",
+          "#F9ECEC"
+        ]
+      },
+      "forest-ok": {
+        "role": "status",
+        "displayName": "Forest",
+        "canonical": "#047857",
+        "tonalRamp": [
+          "#133A2F",
+          "#04805D",
+          "#06B784",
+          "#08EDAC",
+          "#35F8C1",
+          "#6BFAD1",
+          "#A6FCE4",
+          "#ECF9F5"
+        ]
+      },
+      "ochre-warn": {
+        "role": "status",
+        "displayName": "Ochre",
+        "canonical": "#A16207",
+        "tonalRamp": [
+          "#3A2A13",
+          "#7F4D06",
+          "#B56E08",
+          "#EB8F0A",
+          "#F6A837",
+          "#F9BF6C",
+          "#FBD9A7",
+          "#F9F3EC"
+        ]
+      },
+      "brick-error": {
+        "role": "status",
+        "displayName": "Brick",
+        "canonical": "#B91C1C",
+        "tonalRamp": [
+          "#361717",
+          "#731111",
+          "#A41919",
+          "#D52020",
+          "#E44949",
+          "#EB7A7A",
+          "#F3AFAF",
+          "#F7EDED"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles such as Options or Discover."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section and module headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card titles and list-row names."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions, notes and paragraphs."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Secondary lines, counts and dates."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Small labels, captions and tags."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Code, pre, kbd and samp only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "navy-rim",
+        "value": "inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px rgba(255,255,255,.12)",
+        "purpose": "Raised controls in Navy."
+      },
+      {
+        "name": "light-rim",
+        "value": "inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(15,23,42,.05), 0 10px 24px -14px rgba(15,23,42,.18)",
+        "purpose": "Glass cards and bars in Light."
+      },
+      {
+        "name": "input-focus",
+        "value": "0 0 0 2px rgba(59,130,246,.5)",
+        "purpose": "Focused inputs in Navy."
+      },
+      {
+        "name": "floating-action",
+        "value": "0 10px 30px -10px rgba(0,0,0,.6)",
+        "purpose": "Only the floating compare button."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.22,1,.36,1)",
+        "purpose": "All colour and border transitions."
+      },
+      {
+        "name": "fast",
+        "value": "120ms",
+        "purpose": "Quick feedback."
+      },
+      {
+        "name": "base",
+        "value": "200ms",
+        "purpose": "Default transition."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "767px"
+      },
+      {
+        "name": "ask-phone",
+        "value": "900px"
+      },
+      {
+        "name": "desktop",
+        "value": "901px"
+      }
+    ],
+    "glass": {
+      "blur": "blur(20px) saturate(160%)",
+      "theme": "light only"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The member’s action: send, compare, save. Caravan navy with white text.",
+      "html": "<button class=\"ds-btn-primary\">Compare (2)</button>",
+      "css": ".ds-btn-primary{font-family:'Plus Jakarta Sans',ui-sans-serif,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:9999px;background:#1B325E;color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:background-color 200ms cubic-bezier(.22,1,.36,1)}.ds-btn-primary:hover{background:#23407A}.ds-btn-primary:active{background:#1E3A6E}.ds-btn-primary:focus-visible{outline:2px solid #60A5FA;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Quiet actions next to a primary.",
+      "html": "<button class=\"ds-btn-sec\">Reset filters</button>",
+      "css": ".ds-btn-sec{font-family:'Plus Jakarta Sans',ui-sans-serif,sans-serif;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.12);border-radius:9999px;background:#132342;color:#F4F4F5;font-size:15px;font-weight:600;cursor:pointer;transition:background-color 200ms cubic-bezier(.22,1,.36,1)}.ds-btn-sec:hover{background:#1A2E56}.ds-btn-sec:active{background:#1E3A6E}.ds-btn-sec:focus-visible{outline:2px solid #60A5FA;outline-offset:2px}"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Toggle filter; navy with white text when on.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">No SSN</button><button class=\"ds-chip\" aria-pressed=\"false\">No guarantor</button></div>",
+      "css": ".ds-chips{display:flex;gap:8px}.ds-chip{font-family:'Plus Jakarta Sans',ui-sans-serif,sans-serif;min-height:44px;padding:0 14px;border-radius:9999px;border:1px solid rgba(255,255,255,.12);background:#0F1B33;color:#F4F4F5;font-size:15px;font-weight:500;cursor:pointer}.ds-chip:hover{background:#1A2E56}.ds-chip[aria-pressed=true]{background:#1B325E;border-color:#1B325E;color:#fff}.ds-chip:focus-visible{outline:2px solid #60A5FA;outline-offset:2px}"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Pill search with the icon inside; the whole pill takes focus.",
+      "html": "<label class=\"ds-search\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input type=\"search\" placeholder=\"Search housing: provider, no SSN\" aria-label=\"Search options\"></label>",
+      "css": ".ds-search{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:9999px;background:#0D162B;border:1px solid rgba(255,255,255,.12);color:#A1A1AA}.ds-search:focus-within{border-color:#60A5FA;box-shadow:0 0 0 2px rgba(59,130,246,.5)}.ds-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-family:'Plus Jakarta Sans',ui-sans-serif,sans-serif;font-size:16px;color:#F4F4F5}.ds-search input::placeholder{color:#8B95A8}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Navy card with sections divided by a top hairline.",
+      "html": "<article class=\"ds-card\"><h3>Sample Shared House</h3><p>Room in a 4-bed house, 15 min by bus</p><div class=\"ds-sec\"><span>Cost &amp; fees</span><b>$820 / month</b></div></article>",
+      "css": ".ds-card{font-family:'Plus Jakarta Sans',ui-sans-serif,sans-serif;display:grid;gap:12px;padding:16px;border-radius:18px;background:#0F1B33;border:1px solid rgba(255,255,255,.08);color:#F4F4F5}.ds-card h3{margin:0;font-size:16px;font-weight:600}.ds-card p{margin:0;font-size:14px;color:#A1A1AA}.ds-sec{display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:#A1A1AA}.ds-sec b{color:#F4F4F5;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Glass Card (Light)",
+      "kind": "card",
+      "refersTo": "card-light",
+      "description": "Frosted card for the Light glass theme.",
+      "html": "<div class=\"ds-frost\"><article class=\"ds-glass\"><h3>Events for you</h3><p>Afrobeats night · Midtown</p></article></div>",
+      "css": ".ds-frost{padding:24px;background:#EEF2F7;background-image:radial-gradient(circle at 0 0,rgba(27,50,94,.07),transparent 60%),radial-gradient(circle at 100% 100%,rgba(56,189,248,.08),transparent 60%)}.ds-glass{font-family:'Plus Jakarta Sans',ui-sans-serif,sans-serif;padding:16px;border-radius:18px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(15,23,42,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(15,23,42,.05),0 10px 24px -14px rgba(15,23,42,.18);color:#0F172A}.ds-glass h3{margin:0 0 4px;font-size:16px;font-weight:600}.ds-glass p{margin:0;font-size:14px;color:#475569}"
+    },
+    {
+      "name": "Phone Tab Bar",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Home · Discover · Chat · Options · Yours; current tab marked with aria-current.",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"Sections\"><a href=\"#\">Home</a><a href=\"#\">Discover</a><a href=\"#\">Chat</a><a href=\"#\" aria-current=\"page\">Options</a><a href=\"#\">Yours</a></nav>",
+      "css": ".ds-tabs{font-family:'Plus Jakarta Sans',ui-sans-serif,sans-serif;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;background:#0F1B33;border-top:1px solid rgba(255,255,255,.08)}.ds-tabs a{display:grid;place-items:center;min-height:44px;border-radius:9999px;color:#A1A1AA;font-size:12px;font-weight:500;text-decoration:none}.ds-tabs a:hover{color:#F4F4F5}.ds-tabs a[aria-current=page]{background:#1B325E;color:#fff}.ds-tabs a:focus-visible{outline:2px solid #60A5FA;outline-offset:2px}"
+    },
+    {
+      "name": "Ask Bar",
+      "kind": "custom",
+      "refersTo": "ask-bar",
+      "description": "Pinned composer on every signed-in page; never covers content.",
+      "html": "<form class=\"ds-ask\" onsubmit=\"return false\"><textarea rows=\"1\" placeholder=\"Ask Caravan AI, or type /\" aria-label=\"Ask Caravan AI\"></textarea><button type=\"submit\">Enter</button></form>",
+      "css": ".ds-ask{font-family:'Plus Jakarta Sans',ui-sans-serif,sans-serif;display:flex;gap:8px;align-items:flex-end;padding:8px;border-radius:24px;background:#0F1B33;border:1px solid rgba(255,255,255,.12)}.ds-ask textarea{flex:1;resize:none;min-height:44px;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:#0D162B;color:#F4F4F5;font:inherit;font-size:16px}.ds-ask textarea:focus{outline:none;box-shadow:0 0 0 2px rgba(59,130,246,.5)}.ds-ask button{min-height:44px;padding:0 18px;border:0;border-radius:9999px;background:#1B325E;color:#fff;font:inherit;font-weight:600;cursor:pointer}.ds-ask button:hover{background:#23407A}.ds-ask button:focus-visible{outline:2px solid #60A5FA;outline-offset:2px}"
+    },
+    {
+      "name": "Sample Tag",
+      "kind": "chip",
+      "refersTo": "",
+      "description": "Labels sample data: warn-colour outline, never a fill.",
+      "html": "<span class=\"ds-sample\">Sample</span>",
+      "css": ".ds-sample{font-family:'Plus Jakarta Sans',ui-sans-serif,sans-serif;display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:9999px;border:1px solid currentColor;color:#F5B544;font-size:12px;font-weight:600}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Your Choice in Navy",
+    "overview": "Caravan is for people learning a new country, so the interface stays calm and gets out of the way. Everything a member hasn't acted on is quiet: dark navy surfaces at night, frosted glass by day, gray edges, one family of type. The one bold colour is Caravan navy (#1B325E), and it means one thing in both themes: this is yours. The tab you're on, the filter you picked, the message you sent, the option you're comparing, the switch you turned on.\n\nTwo themes share one structure. **Light glass** (Crisp Light and Warm Daylight) is what new visitors get: a pale slate canvas with frosted white cards that blur the soft fields behind them. **Navy** (Midnight and High Contrast) is the dark theme. Profile › App & security › Appearance switches between them, and Match device follows the device. Some pages (Ask, Feed, Jobs, Events, Market, Food, Connect, Profile, Messages, Discover, Options) also carry the older `html.sp-light` class. Printed things keep their own ink in both themes: the passport cover (white type, tier metal), stamps and flags.\n\nWhat it rejects: gradients and glows on surfaces, bounce easing, emoji as decoration, purple, square containers, and anything that ranks or highlights for reasons the member can't see.",
+    "keyCharacteristics": [
+      "Quiet surfaces; Caravan navy marks the member's own choices and actions.",
+      "Two themes, one structure: Navy at night, frosted glass by day.",
+      "Rounded everywhere: cards 18–24px, pills and buttons fully round.",
+      "One typeface, Plus Jakarta Sans, with tabular numbers.",
+      "The Ask bar is always pinned at the bottom; nothing hides under it."
+    ],
+    "rules": [
+      {
+        "name": "The Your Choice in Navy Rule",
+        "body": "Caravan navy (#1B325E) appears only on things the member chose, sent or is acting on. If nothing was chosen, nothing is navy.",
+        "section": "colors"
+      },
+      {
+        "name": "The No White Night Rule",
+        "body": "In Navy there are no white or light backgrounds anywhere; text is white or a white alpha. (Audit: `light=0`, `palette=0`.)",
+        "section": "colors"
+      },
+      {
+        "name": "The Frost Needs a Field Rule",
+        "body": "Glass only goes on surfaces floating over the canvas fields. Never put glass on glass, and never use blur in Navy.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use the `--sys-*` tokens in `@layer cv-system` with `!important`, so one rule serves Navy and Light.",
+      "**Do** keep Caravan navy (#1B325E) for chosen, sent and selected things, with white text.",
+      "**Do** keep text inputs at 16px on phones and tap targets at 44px.",
+      "**Do** label sample data \"Sample\", in the warn colour as an outline tag.",
+      "**Do** use 200ms ease-out (`cubic-bezier(.22,1,.36,1)`) on colour and border; 120ms for fast feedback.",
+      "**Do** turn transitions and sheet entrances off under `prefers-reduced-motion`.",
+      "**Do** make empty sends focus the box instead of doing nothing."
+    ],
+    "donts": [
+      "**Don't** use white or light backgrounds in Navy.",
+      "**Don't** use gradients, glows, purple, bounce easing or emoji decoration.",
+      "**Don't** use square containers; every card, row and control is rounded.",
+      "**Don't** put anything fixed at the bottom that the Ask bar can cover, or leave content under it.",
+      "**Don't** use pulsing or looping attention animations.",
+      "**Don't** rank, highlight or colour a listing because of a commercial relationship."
+    ]
+  }
+}

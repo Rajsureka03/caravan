@@ -1,7 +1,7 @@
 /* Pass 328 (Dec 11, 2026, Raj): "Night editorial" design tokens (see prototype-v2/DESIGN.md) + the Feed, the first view on it.
    Every night view is scoped to html.cv-night. Only transform / opacity / clip-path animate. */
 :root{
-  --cv-canvas:#0A0A0C; --cv-s1:#121216; --cv-s2:#18181E; --cv-line:rgba(255,255,255,.06); --cv-line-2:rgba(255,255,255,.10);
+  --cv-canvas:#0A0A0C; --cv-s1:#121216; --cv-s2:#181818; --cv-line:rgba(255,255,255,.06); --cv-line-2:rgba(255,255,255,.10);
   --cv-ink:#ECECEF; --cv-ink-2:#A3A3AD; --cv-ink-3:#6E6E78; --cv-accent:#FF6B00; --cv-accent-ink:#1A0B00; --cv-accent-soft:rgba(255,107,0,.14);
   --cv-ok:#3DD68C; --cv-warn:#F5B544; --cv-glass:rgba(255,255,255,.03);
   --cv-font:"Plus Jakarta Sans",ui-sans-serif,"Segoe UI Variable",sans-serif; --cv-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;

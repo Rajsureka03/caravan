@@ -1,13 +1,13 @@
 /* Pass 215 (Dec 8, 2026, Raj): the restaurant's live deal inside its card + "Deals near you" at the top of Food.
-   Neutral system: #FFFFFF surface, #F8FAFC wash, #0F172A text, #475569 secondary, 1px #E2E8F0 borders. */
-:root{--rc-ink:#0F172A;--rc-mute:#475569;--rc-line:#E2E8F0;--rc-wash:#F8FAFC}
+   Neutral system: #FFFFFF surface, #F8FAFC wash, #171717 text, #545454 secondary, 1px #E7E7E7 borders. */
+:root{--rc-ink:#171717;--rc-mute:#545454;--rc-line:#E7E7E7;--rc-wash:#F8FAFC}
 .rp-cpn{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px;padding:10px;border-radius:12px;border:1px solid var(--rc-line);background:#FFFFFF;color:var(--rc-ink)!important;text-align:left;min-width:0}
 .rp-cpn *{color:inherit}
 .rp-cname{font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);color:var(--rc-ink)!important}
 .rp-cmain{display:flex;gap:10px;align-items:flex-start;min-width:0}
 .rp-cimg{position:relative;flex:0 0 72px;width:72px;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:var(--rc-wash)}
 .rp-cimg img{width:100%;height:100%;object-fit:cover;display:block}
-.rp-cimgtag{position:absolute;left:0;right:0;bottom:0;padding:2px 4px;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);background:rgba(15,23,42,.72);color:#FFFFFF!important;text-align:center}
+.rp-cimgtag{position:absolute;left:0;right:0;bottom:0;padding:2px 4px;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);background:rgba(23,23,23,.72);color:#FFFFFF!important;text-align:center}
 .rp-ctext{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-width:0}
 .rp-ctitle{font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);color:var(--rc-ink)!important}
 .rp-pills{display:flex;flex-wrap:wrap;gap:6px}
@@ -37,8 +37,8 @@
    by their terms) is now a small round "i" in the corner; hover, focus or tap shows the full credit in a dark label. */
 html body .dfd-credit:not(#_x):not(#_y):not(#_z){position:absolute!important;right:8px!important;bottom:8px!important;left:auto!important;z-index:3!important;
   width:22px!important;height:22px!important;max-width:22px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:999px!important;
-  background:rgba(17,24,39,.6)!important;color:transparent!important;font-size:0!important;line-height:0!important;overflow:hidden!important;white-space:nowrap!important;box-shadow:none!important;text-decoration:none!important}
+  background:rgba(24,24,24,.6)!important;color:transparent!important;font-size:0!important;line-height:0!important;overflow:hidden!important;white-space:nowrap!important;box-shadow:none!important;text-decoration:none!important}
 html body .dfd-credit:not(#_x):not(#_y):not(#_z)::before{content:"i";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans)}
 html body .dfd-credit:not(#_x):not(#_y):not(#_z):is(:hover,:focus-visible,:active){width:auto!important;max-width:calc(100% - 16px)!important;height:auto!important;padding:4px 8px!important;border-radius:6px!important;
-  background:rgba(17,24,39,.88)!important;color:#F9FAFB!important;font-weight:var(--fw-caption) !important;font-size:var(--fs-caption) !important;line-height:var(--lh-caption) !important;font-family:var(--font-sans) !important;text-overflow:ellipsis!important}
+  background:rgba(24,24,24,.88)!important;color:#F9FAFB!important;font-weight:var(--fw-caption) !important;font-size:var(--fs-caption) !important;line-height:var(--lh-caption) !important;font-family:var(--font-sans) !important;text-overflow:ellipsis!important}
 html body .dfd-credit:not(#_x):not(#_y):not(#_z):is(:hover,:focus-visible,:active)::before{content:none}

@@ -8,13 +8,13 @@
      4. navy: selected and primary things stay Caravan navy with white text in both themes — the one thing that carries over. */
 @layer cv-system {
   html[data-theme="light"] {
-    --lt-canvas: #EEF2F7; --lt-glass: rgba(255,255,255,.72); --lt-glass-strong: rgba(255,255,255,.88); --lt-s2: #E4EAF3;
-    --lt-input: #FFFFFF; --lt-hover: #DCE4EF; --lt-tint: rgba(15,23,42,.05); --lt-blue-tint: rgba(29,78,216,.10);
-    --lt-blue: #1D4ED8; --lt-knob: #94A3B8; --lt-navy: #1B325E; --lt-navy-hover: #23407A;
-    --lt-ink: #0F172A; --lt-ink-2: #475569; --lt-ph: #64748B; --lt-link: #1D4ED8;
-    --lt-line: rgba(15,23,42,.10); --lt-line-2: rgba(15,23,42,.16); --lt-line-3: rgba(15,23,42,.24);
+    --lt-canvas: #F2F2F2; --lt-glass: rgba(255,255,255,.72); --lt-glass-strong: rgba(255,255,255,.88); --lt-s2: #E9E9E9;
+    --lt-input: #FFFFFF; --lt-hover: #E3E3E3; --lt-tint: rgba(23,23,23,.05); --lt-blue-tint: rgba(92,92,92,.10);
+    --lt-blue: #5C5C5C; --lt-knob: #A2A2A2; --lt-navy: #333333; --lt-navy-hover: #424242;
+    --lt-ink: #171717; --lt-ink-2: #545454; --lt-ph: #737373; --lt-link: #5C5C5C;
+    --lt-line: rgba(23,23,23,.10); --lt-line-2: rgba(23,23,23,.16); --lt-line-3: rgba(23,23,23,.24);
     --lt-blur: blur(20px) saturate(160%);
-    --lt-rim: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(15,23,42,.05), 0 10px 24px -14px rgba(15,23,42,.18);
+    --lt-rim: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(23,23,23,.05), 0 10px 24px -14px rgba(23,23,23,.18);
     /* the system layer's own tokens */
     --sys-canvas: var(--lt-canvas); --sys-s1: #FFFFFF; --sys-s2: var(--lt-s2); --sys-in: var(--lt-input);
     --sys-hover: var(--lt-hover); --sys-active: var(--lt-navy); --sys-primary: var(--lt-navy); --sys-overlay: var(--lt-glass-strong);
@@ -27,8 +27,8 @@
   /* canvas: flat cool paper plus two soft, fixed colour fields (navy top-left, sky bottom-right) for the glass to frost */
   html[data-theme="light"] body {
     background-color: var(--lt-canvas) !important; color: var(--lt-ink) !important;
-    background-image: radial-gradient(60vw 50vh at 0% 0%, rgba(27,50,94,.07), transparent 70%),
-                      radial-gradient(50vw 50vh at 100% 100%, rgba(56,189,248,.08), transparent 70%) !important;
+    background-image: radial-gradient(60vw 50vh at 0% 0%, rgba(51,51,51,.07), transparent 70%),
+                      radial-gradient(50vw 50vh at 100% 100%, rgba(177,177,177,.08), transparent 70%) !important;
     background-attachment: fixed !important;
   }
   html[data-theme="light"] body :where(.sp, #main, #sp-view, .sp-view, .sp-scroll, #ak) { background-color: transparent !important; }
@@ -60,13 +60,13 @@
     -webkit-backdrop-filter: var(--lt-blur) !important; backdrop-filter: var(--lt-blur) !important;
     border-color: var(--lt-line) !important; box-shadow: var(--lt-rim) !important;
   }
-  html[data-theme="light"] body :is(#ak-form, .ak-form):focus-within { box-shadow: var(--lt-rim), 0 0 0 2px rgba(29,78,216,.35) !important; }
+  html[data-theme="light"] body :is(#ak-form, .ak-form):focus-within { box-shadow: var(--lt-rim), 0 0 0 2px rgba(92,92,92,.35) !important; }
   html[data-theme="light"] body :where(textarea#ak-in, textarea#ak-gin) { border-color: var(--lt-line-2) !important; }
   html[data-theme="light"] body :where(textarea#ak-in, textarea#ak-gin):focus { border-color: var(--lt-blue) !important; }
   html[data-theme="light"] body :where(button, a, [role="button"]):focus-visible { outline: 2px solid var(--lt-blue) !important; outline-offset: 2px !important; }
   html[data-theme="light"] body :where(button.ak-ri, button.af-opt, button.ak-qc, span.ak-qchip, button.ak-qadd, a.sp-sec, button.ak-insp, button.ak-primary):hover { background-color: var(--lt-hover) !important; }
   html[data-theme="light"] body :where(button.ak-gsend, button.sp-cta.ak-send):hover { background-color: var(--lt-navy-hover) !important; }
-  html[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(15,23,42,.18) !important; }
+  html[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(23,23,23,.18) !important; }
 
   /* 5. the Ask composer and side rows: older passes pin these with id-weight selectors (:not(#_x)… chains), so these
         rules carry two extra ids (:not(#_l):not(#_m)) to stay ahead. Nothing else in this file needs it. */
@@ -74,9 +74,9 @@
     background: var(--lt-glass) !important; -webkit-backdrop-filter: var(--lt-blur) !important; backdrop-filter: var(--lt-blur) !important;
     border: 1px solid var(--lt-line) !important; box-shadow: var(--lt-rim) !important;
   }
-  html[data-theme="light"].sp-on body :is(#ak-form, #ak-gbar):focus-within:not(#_l):not(#_m) { box-shadow: var(--lt-rim), 0 0 0 2px rgba(29,78,216,.30) !important; }
+  html[data-theme="light"].sp-on body :is(#ak-form, #ak-gbar):focus-within:not(#_l):not(#_m) { box-shadow: var(--lt-rim), 0 0 0 2px rgba(92,92,92,.30) !important; }
   html[data-theme="light"].sp-on body :is(#ak-in, #ak-gin):not(#_l):not(#_m) { background: var(--lt-input) !important; border: 1px solid var(--lt-line-2) !important; color: var(--lt-ink) !important; }
-  html[data-theme="light"].sp-on body :is(#ak-in, #ak-gin):focus:not(#_l):not(#_m) { border-color: var(--lt-blue) !important; box-shadow: 0 0 0 2px rgba(29,78,216,.25) !important; }
+  html[data-theme="light"].sp-on body :is(#ak-in, #ak-gin):focus:not(#_l):not(#_m) { border-color: var(--lt-blue) !important; box-shadow: 0 0 0 2px rgba(92,92,92,.25) !important; }
   html[data-theme="light"].sp-on body :is(#ak-form .ak-send, #ak-form .enter-btn, #ak-gbar .ak-gsend):not(#_l):not(#_m) {
     background: var(--lt-navy) !important; border: 1px solid var(--lt-navy) !important; color: #fff !important;
   }
@@ -102,8 +102,8 @@
   html[data-theme="light"] body .pp-next :where(*):not(#_l) { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; opacity: 1 !important; }
   html[data-theme="light"] body .pp-next :is(small, span, p):not(#_l) { color: var(--lt-ink-2) !important; -webkit-text-fill-color: var(--lt-ink-2) !important; }
   html[data-theme="light"] body .pp-next .pp-next-go:not(#_l) { background: var(--lt-navy) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border-color: var(--lt-navy) !important; }
-  /* switches: the off track needs 3:1 against white glass (slate #74839A = 3.9:1); on = navy */
-  html[data-theme="light"] body .pb-sw .pb-track:not(#_l) { background: #74839A !important; border-color: transparent !important; }
+  /* switches: the off track needs 3:1 against white glass (slate #828282 = 3.9:1); on = navy */
+  html[data-theme="light"] body .pb-sw .pb-track:not(#_l) { background: #828282 !important; border-color: transparent !important; }
   html[data-theme="light"] body .pb-sw input:checked + .pb-track:not(#_l), html[data-theme="light"] body .pb-sw input[aria-checked="true"] + .pb-track:not(#_l) { background: var(--lt-navy) !important; }
   html[data-theme="light"] body .mppl > li > button:not(#_l):not(#_m) {
     background: var(--lt-glass) !important; border: 1px solid var(--lt-line) !important; box-shadow: var(--lt-rim) !important;
@@ -111,7 +111,7 @@
   html[data-theme="light"] body .mppl > li > button:hover:not(#_l):not(#_m) { background: var(--lt-input) !important; }
 
   /* 7. conversations: incoming = white glass with ink, outgoing = navy with white (the same navy as everything you chose) */
-  html[data-theme="light"] body :is(.mdw, #mdock, .mpanel) .msg.them:not(#_l):not(#_m) { background: var(--lt-input) !important; border: 1px solid var(--lt-line) !important; box-shadow: 0 1px 2px rgba(15,23,42,.05) !important; }
+  html[data-theme="light"] body :is(.mdw, #mdock, .mpanel) .msg.them:not(#_l):not(#_m) { background: var(--lt-input) !important; border: 1px solid var(--lt-line) !important; box-shadow: 0 1px 2px rgba(23,23,23,.05) !important; }
   html[data-theme="light"] body :is(.mdw, #mdock, .mpanel) .msg.them:not(#_l):not(#_m) :where(*), html[data-theme="light"] body :is(.mdw, #mdock, .mpanel) .msg.them:not(#_l):not(#_m) { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; }
   html[data-theme="light"] body :is(.mdw, #mdock, .mpanel) .msg:not(.them):not(#_l):not(#_m) { background: var(--lt-navy) !important; border-color: var(--lt-navy) !important; }
   html[data-theme="light"] body :is(.mdw, #mdock, .mpanel) .msg:not(.them):not(#_l):not(#_m) :where(*), html[data-theme="light"] body :is(.mdw, #mdock, .mpanel) .msg:not(.them):not(#_l):not(#_m) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
@@ -125,15 +125,15 @@
   html[data-theme="light"] body .seg > button:is([aria-selected="true"], [aria-pressed="true"], .on):not(#_l):not(#_m) { background: var(--lt-navy) !important; color: #fff !important; }
   html[data-theme="light"] body .seg > button:not([aria-selected="true"]):not([aria-pressed="true"]):not(.on):hover:not(#_l):not(#_m) { background: var(--lt-tint) !important; color: var(--lt-ink) !important; }
   /* the pinned composer is strong glass, so results scrolling under it don't show through the chips */
-  html[data-theme="light"].sp-on body :is(#ak-form, #ak-gbar):not(#_l):not(#_m) { background: var(--lt-glass-strong) !important; box-shadow: var(--lt-rim), 0 -12px 24px -14px rgba(15,23,42,.14) !important; }
+  html[data-theme="light"].sp-on body :is(#ak-form, #ak-gbar):not(#_l):not(#_m) { background: var(--lt-glass-strong) !important; box-shadow: var(--lt-rim), 0 -12px 24px -14px rgba(23,23,23,.14) !important; }
   /* duotone icons: in ink the pale back layer carried the shape and read as a smudge at 16px; slate ink + a firmer back layer */
-  html[data-theme="light"] body :where(.ak-side, .mdw, #mdock, .pf-grp, .pb, .sp-top) svg.gi { color: #1E293B !important; }
+  html[data-theme="light"] body :where(.ak-side, .mdw, #mdock, .pf-grp, .pb, .sp-top) svg.gi { color: #292929 !important; }
   html[data-theme="light"] body :where(.ak-side, .mdw, #mdock, .pf-grp, .pb, .sp-top) svg.gi .gi-2 { opacity: .5 !important; }
   html[data-theme="light"] body :where(.ak-side) button.ak-ri:is(.on, .active, [aria-current="page"], [aria-current="true"]) svg.gi:not(#_l) { color: #fff !important; }
   /* Jobs/Events cards: the first action (Apply ↗, Event page ↗) is the navy primary; "H-1B likely" is a status, so a tint, not a button */
   html[data-theme="light"] body .ak-card .ak-act > a.sp-sec:first-child:not(#_l):not(#_m) { background: var(--lt-navy) !important; color: #fff !important; border-color: var(--lt-navy) !important; }
   html[data-theme="light"] body .ak-card .ak-act > a.sp-sec:first-child:hover:not(#_l):not(#_m) { background: var(--lt-navy-hover) !important; }
-  html[data-theme="light"] body span.ak-spons:not(#_l):not(#_m) { background: var(--lt-blue-tint) !important; color: var(--lt-navy) !important; border: 1px solid rgba(27,50,94,.25) !important; }
+  html[data-theme="light"] body span.ak-spons:not(#_l):not(#_m) { background: var(--lt-blue-tint) !important; color: var(--lt-navy) !important; border: 1px solid rgba(51,51,51,.25) !important; }
   html[data-theme="light"] body span.ak-spons :where(*):not(#_l) { color: var(--lt-navy) !important; }
   /* your own messages in Ask read as yours (navy bubble), not as a disabled grey pill */
   html[data-theme="light"] body li.ak-user:not(#_l):not(#_m) { background: var(--lt-navy) !important; color: #fff !important; border-color: var(--lt-navy) !important; border-radius: 18px 18px 6px 18px !important; }

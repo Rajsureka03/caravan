@@ -1,15 +1,15 @@
 /* Pass 186 (Dec 6, 2026, Raj): minimal Feed composer (photos or one video + caption) and AI category pills the author can remove. */
 .fx-sheet:not(#_x) .fx-big:not(#_y){grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
-.fx-sheet:not(#_x) .fx-capin:not(#_y){height:auto;min-height:64px;padding:10px 12px;resize:vertical;line-height:var(--lh-body);font-size:var(--fs-body);border-color:#DEE2E6;background:#FFFFFF;color:#18191B}
-.fx-sheet:not(#_x) .fx-capin:focus-visible{outline:2px solid #212529;outline-offset:1px}
+.fx-sheet:not(#_x) .fx-capin:not(#_y){height:auto;min-height:64px;padding:10px 12px;resize:vertical;line-height:var(--lh-body);font-size:var(--fs-body);border-color:#E1E1E1;background:#FFFFFF;color:#18191B}
+.fx-sheet:not(#_x) .fx-capin:focus-visible{outline:2px solid #242424;outline-offset:1px}
 .fx-thumbs{display:flex;flex-wrap:wrap;gap:8px}
 .fx-thumbs:empty{display:none}
-.fx-th{position:relative;display:inline-flex;align-items:center;gap:6px;height:56px;min-width:56px;border-radius:10px;overflow:hidden;background:#F1F3F5;color:#343A40;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans)}
+.fx-th{position:relative;display:inline-flex;align-items:center;gap:6px;height:56px;min-width:56px;border-radius:10px;overflow:hidden;background:#F1F3F5;color:#393939;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans)}
 .fx-th img{width:56px;height:56px;object-fit:cover;display:block}
 .fx-th>span{padding:0 34px 0 10px}
 .fx-th button{position:absolute;top:4px;right:4px;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:0;background:rgba(24,25,27,.72);color:#FFFFFF;cursor:pointer;padding:0}
-.fx-th button:focus-visible{outline:2px solid #212529;outline-offset:2px}
-.fx-evtag{display:flex;align-items:center;gap:8px;margin:0;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);color:#343A40}
+.fx-th button:focus-visible{outline:2px solid #242424;outline-offset:2px}
+.fx-evtag{display:flex;align-items:center;gap:8px;margin:0;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);color:#393939}
 .fx-evtag span{flex:1;min-width:0}
 .fx-aihint{display:flex;align-items:flex-start;gap:6px;margin:0;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);color:#5F676E}
 .fx-aihint svg{flex:none;margin-top:2px}
@@ -17,4 +17,4 @@
 .fx-card:not(#_x) .fx-pill.fx-tag:not(#_y){overflow:visible}
 .fx-tagx{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 -4px 0 2px;border-radius:999px;border:0;background:transparent;color:inherit;opacity:.7;cursor:pointer;padding:0}
 .fx-tagx:hover{opacity:1;background:rgba(127,127,127,.18)}
-.fx-tagx:focus-visible{outline:2px solid #212529;outline-offset:1px;opacity:1}
+.fx-tagx:focus-visible{outline:2px solid #242424;outline-offset:1px;opacity:1}

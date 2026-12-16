@@ -16,7 +16,7 @@ html.sp-on.sp-ask body .sp .ak .ak-pcan:hover:not(#_x){background:#F5F5F4}
 @media (prefers-reduced-motion: reduce){html.sp-on.sp-ask body .sp .ak .ak-ring:not(#_x){animation:none;border-top-color:#1A1A1A}html.sp-on.sp-ask body .sp .ak .ak-pend .ak-dots i:not(#_x){animation:none;opacity:.6}}
 /* ambient: two soft light fields + glassy bubbles (overrides Pass 389's flat version) */
 html.sp-on.sp-ask #ak-amb .ak-l.l1{display:block !important;opacity:.35 !important;background:radial-gradient(circle,rgba(255,231,76,.45),rgba(255,231,76,0) 70%) !important}
-html.sp-on.sp-ask #ak-amb .ak-l.l2{display:block !important;opacity:.35 !important;background:radial-gradient(circle,rgba(124,196,232,.40),rgba(124,196,232,0) 70%) !important}
+html.sp-on.sp-ask #ak-amb .ak-l.l2{display:block !important;opacity:.35 !important;background:radial-gradient(circle,rgba(187,187,187,.40),rgba(187,187,187,0) 70%) !important}
 html.sp-on.sp-ask #ak-amb .ak-bub i{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,1) 0 12%,rgba(255,255,255,.35) 13% 45%,rgba(26,26,26,.04) 70%,rgba(26,26,26,.10) 100%) !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 2px 8px rgba(26,26,26,.06) !important}
 html.sp-on.sp-ask #ak-amb .ak-bub.far{filter:blur(1px) !important;opacity:.5}
 html.ak-still #ak-amb .ak-l,html.ak-still #ak-amb .ak-bub{animation:none !important}

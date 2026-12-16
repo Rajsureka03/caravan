@@ -2,7 +2,7 @@
 html body .ev3-wkrow:not(#_a){ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 12px; }
 html body .evpf:not(#_a){ display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
 html body .evpf-l:not(#_a){ font-size:var(--fs-caption); font-weight:var(--fw-caption); color:#52525B;line-height:var(--lh-caption); }
-html body .evpf-seg:not(#_a){ display:inline-flex; gap:2px; padding:3px; border-radius:999px; background:rgba(15,23,42,.06); }
+html body .evpf-seg:not(#_a){ display:inline-flex; gap:2px; padding:3px; border-radius:999px; background:rgba(23,23,23,.06); }
 html body .evpf-seg button:not(#_a):not(#_b){ all:unset; box-sizing:border-box; height:28px; min-width:44px; padding:0 12px; border-radius:999px; font-family:inherit; font-size:var(--fs-meta); font-weight:var(--fw-meta); color:#52525B; text-align:center; cursor:pointer;line-height:var(--lh-meta); }
 html body .evpf-seg button[aria-pressed="true"]:not(#_a):not(#_b){ background:#0B0B0D; color:#FFF; }
 html body .evpf-seg button:focus-visible:not(#_a){ outline:2px solid #0B0B0D; outline-offset:2px; }

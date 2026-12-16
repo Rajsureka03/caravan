@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useDragControls, type Transition } from 'framer-motion';
 
 /** iOS detent spring for the sheet and its backdrop. */
-export const detent: Transition = { type: 'spring', stiffness: 380, damping: 32 };
+export const detent: Transition = { type: 'spring', stiffness: 400, damping: 34, mass: 0.9 };
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 

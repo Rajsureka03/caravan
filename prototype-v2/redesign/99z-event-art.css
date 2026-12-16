@@ -8,20 +8,20 @@ html.sp-on body .sp .ev-art .ev-ic svg{width:24px;height:24px;stroke-width:1.9}
 html.sp-on body .sp .ev-art::after{content:none}
 html.sp-on body .sp .ev-art small{position:relative;z-index:1;font-weight:var(--fw-caption) !important;font-size:var(--fs-caption) !important;line-height:var(--lh-caption) !important;font-family:var(--font-sans) !important;letter-spacing:.1em;color:rgba(255,255,255,.85)!important}
 html.sp-on body .sp .ev-art b{position:relative;z-index:1;font-size:var(--fs-h3) !important;line-height:var(--lh-h3) !important;margin-top:2px;color:#fff!important}
-html.sp-on body .sp .ev-a-night{--a1:#7C3AED;--a2:#DB2777}
-html.sp-on body .sp .ev-a-music{--a1:#BE185D;--a2:#212529}
-html.sp-on body .sp .ev-a-study{--a1:#18191B;--a2:#0EA5E9}
+html.sp-on body .sp .ev-a-night{--a1:#676767;--a2:#DB2777}
+html.sp-on body .sp .ev-a-music{--a1:#BE185D;--a2:#242424}
+html.sp-on body .sp .ev-a-study{--a1:#18191B;--a2:#9B9B9B}
 html.sp-on body .sp .ev-a-career{--a1:#0F766E;--a2:#14B8A6}
-html.sp-on body .sp .ev-a-tech{--a1:#4338CA;--a2:#06B6D4}
+html.sp-on body .sp .ev-a-tech{--a1:#515151;--a2:#A6A6A6}
 html.sp-on body .sp .ev-a-sports{--a1:#15803D;--a2:#84CC16}
 html.sp-on body .sp .ev-a-well{--a1:#047857;--a2:#34D399}
-html.sp-on body .sp .ev-a-lang{--a1:#0369A1;--a2:#6366F1}
-html.sp-on body .sp .ev-a-food{--a1:#212529;--a2:#F59E0B}
+html.sp-on body .sp .ev-a-lang{--a1:#646464;--a2:#777777}
+html.sp-on body .sp .ev-a-food{--a1:#242424;--a2:#F59E0B}
 html.sp-on body .sp .ev-a-cafe{--a1:#78350F;--a2:#D97706}
-html.sp-on body .sp .ev-a-culture{--a1:#212529;--a2:#E11D48}
-html.sp-on body .sp .ev-a-social{--a1:#7E22CE;--a2:#6366F1}
+html.sp-on body .sp .ev-a-culture{--a1:#242424;--a2:#E11D48}
+html.sp-on body .sp .ev-a-social{--a1:#595959;--a2:#777777}
 html.sp-on body .sp .ev-a-volunteer{--a1:#BE123C;--a2:#FB7185}
-html.sp-on body .sp .ev-a-spark{--a1:#343A40;--a2:#5F676E}
+html.sp-on body .sp .ev-a-spark{--a1:#393939;--a2:#5F676E}
 html.sp-on body .sp .sp-ev .ev-sum{margin:3px 0 0;color:#5F676E;font-size:var(--fs-meta);line-height:var(--lh-meta);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
 html.sp-on body .sp.sp-wide .sp-ev .ev-sum{-webkit-line-clamp:2}
 @media (max-width:767px){

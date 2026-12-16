@@ -2,7 +2,7 @@
    Neutral surfaces, 1px hairlines, type-driven hierarchy, one accent, status as 6px dots.
    Dark theme kept: neutral-50/200/500/900 are mapped to their dark equivalents below. */
 :root{--cv-bg:#09090B;--cv-s1:#111113;--cv-s2:#18181B;--cv-line:rgba(255,255,255,.08);--cv-line2:rgba(255,255,255,.14);
-  --cv-ink:#FAFAFA;--cv-ink2:#D4D4D8;--cv-mute:#A1A1AA;--cv-dim:#71717A;--cv-amber:#F59E0B;--cv-ok:#22C55E;--cv-acc:#212529}
+  --cv-ink:#FAFAFA;--cv-ink2:#D4D4D8;--cv-mute:#A1A1AA;--cv-dim:#71717A;--cv-amber:#F59E0B;--cv-ok:#22C55E;--cv-acc:#242424}
 
 /* ---- status dot ---------------------------------------------------------------------------------------------------- */
 .cv-dot{display:inline-block;flex:none;width:6px;height:6px;border-radius:50%;background:var(--cv-amber);vertical-align:middle}

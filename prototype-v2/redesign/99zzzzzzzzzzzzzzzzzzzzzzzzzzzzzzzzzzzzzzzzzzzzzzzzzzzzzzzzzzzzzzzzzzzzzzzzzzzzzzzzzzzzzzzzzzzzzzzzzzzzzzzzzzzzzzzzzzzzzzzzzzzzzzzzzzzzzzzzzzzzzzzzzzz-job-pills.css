@@ -7,11 +7,11 @@ html body .jpx:not(#_a):not(#_b){ display:inline-flex; align-items:center; gap:5
   font-size:var(--fs-caption); font-weight:var(--fw-caption); line-height:var(--lh-caption); white-space:nowrap; letter-spacing:0; border:1px solid transparent; cursor:default; }
 html body .jpx span:not(#_a){ overflow:hidden; text-overflow:ellipsis; min-width:0; }
 html body .jpx svg:not(#_a){ flex:none; width:12px; height:12px; }
-html body .jpx-info:not(#_a):not(#_b){ background:rgba(15,23,42,.05); color:#27272A; border-color:rgba(15,23,42,.06); }
+html body .jpx-info:not(#_a):not(#_b){ background:rgba(23,23,23,.05); color:#27272A; border-color:rgba(23,23,23,.06); }
 html body .jpx-ok:not(#_a):not(#_b){ background:#E8F5EC; color:#14532D; border-color:#BFE3CB; }
 html body .jpx-warn:not(#_a):not(#_b){ background:#FEF3E2; color:#7C2D12; border-color:#F6D7A8; }
 html body .jpx-unk:not(#_a):not(#_b){ background:transparent; color:#52525B; border:1px dashed #C4C4CC; }
-html body .jpx-pay:not(#_a):not(#_b){ background:rgba(15,23,42,.05); color:#18181B; border-color:rgba(15,23,42,.06); font-variant-numeric:tabular-nums; }
+html body .jpx-pay:not(#_a):not(#_b){ background:rgba(23,23,23,.05); color:#18181B; border-color:rgba(23,23,23,.06); font-variant-numeric:tabular-nums; }
 html body .jpx-ev:not(#_a):not(#_b){ background:transparent; color:#3F3F46; border:1px solid #D4D4D8; }
 html body .jpx-more:not(#_a):not(#_b){ background:transparent; color:#52525B; border:1px solid #D4D4D8; padding:0 9px; }
 html body .jpx-st:not(#_a){ display:flex; margin-top:8px; }

@@ -6,7 +6,7 @@ description: Motion rules for caravan-next (Framer Motion). Use when adding or c
 # Motion in caravan-next
 
 ## Springs and timings (components/motion/primitives.tsx)
-- `apple` = `{ type: 'spring', stiffness: 320, damping: 28, mass: 0.9 }`. Use it for sheets, sliding pills, layout moves, toasts and the card hover scale. No visible overshoot.
+- `apple` = `{ type: 'spring', stiffness: 400, damping: 34, mass: 0.9 }` (Dec 16, 2026). Use it for sheets, sliding pills, layout moves, toasts and the card hover scale. No visible overshoot.
 - Card tilt and glare only: `useSpring({ stiffness: 260, damping: 24 })` on pointer motion values.
 - `snap` = 180ms `cubic-bezier(.2,.8,.2,1)` for small state swaps (label changes, counters). CSS colour transitions use 150–200ms `ease-snap`.
 - `tap` = `{ scale: 0.98 }` for presses. Bookmarks may pop with stiffness 520, damping 22.

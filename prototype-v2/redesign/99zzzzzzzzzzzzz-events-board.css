@@ -16,28 +16,28 @@ html.sp-on body .sp[data-tab="events"] #sp-view{height:100%;overflow-y:auto;over
 /* Pass 123 (Dec 4, 2026, Raj): Events board details on top of the shared Jobs workspace look */
 .ev3 .jb3-row{grid-template-columns:42px minmax(0,1fr) auto}
 .ev3-date{display:flex;flex-direction:column;align-items:center;justify-content:center;width:42px;height:46px;border:1px solid #E6E2DA;border-radius:4px;background:#FAF8F5;line-height:1}
-.ev3-date b{font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);letter-spacing:.06em;color:#212529!important}
+.ev3-date b{font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);letter-spacing:.06em;color:#242424!important}
 .ev3-date i{font-weight:var(--fw-h2);font-size:var(--fs-h2);line-height:var(--lh-h2);font-family:var(--font-sans);font-style:normal;color:#18181B;letter-spacing:var(--ls-h2)}
 .ev3 .jb3-rr{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
 .ev3-src{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:4px;border:1px solid #E6E2DA;background:#fff;color:#52525B!important;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
 .ev3-src.s-caravan{border-color:#B9D3C6;background:#EEF5F1;color:#1E4D3B!important}
-.ev3-src.s-Eventbrite{border-color:#F3C9BC;background:#FFF4F0;color:#343A40!important}
+.ev3-src.s-Eventbrite{border-color:#F3C9BC;background:#FFF4F0;color:#393939!important}
 .ev3-src.s-Meetup{border-color:#E9C6D1;background:#FCF1F4;color:#8E2C4A!important}
-.ev3-src.s-Luma{border-color:#D5D0EC;background:#F4F2FC;color:#4B3F8F!important}
+.ev3-src.s-Luma{border-color:#D3D3D3;background:#F3F3F3;color:#4B4B4B!important}
 .ev3 .jb3-co .ev3-src{margin-right:8px}
-.ev3-fmt{font-style:normal;font-weight:700;color:#4B3F8F}
+.ev3-fmt{font-style:normal;font-weight:700;color:#4B4B4B}
 .ev3-st.ok{border-color:#B9D3C6!important;background:#EEF5F1!important;color:#1E4D3B!important}
 .ev3-st.need{border-color:#F5D5A0!important;background:#FFF8EB!important;color:#9A5A06!important}
 .ev3-st.int{border-color:#E6E2DA!important;background:#FAF8F5!important;color:#52525B!important}
 html.sp-on body .sp .jb3 .ev3-meta{margin:0 0 16px!important;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);color:#52525B!important}
-.ev3-post{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid #212529;border-radius:6px;background:#fff;color:#212529!important;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);cursor:pointer}
+.ev3-post{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid #242424;border-radius:6px;background:#fff;color:#242424!important;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);cursor:pointer}
 .ev3-post:hover{background:#FFF4F0}
 .ev3-post svg{width:15px;height:15px}
 html.sp-on body .sp .jb3 .ev3-reg{margin:0 0 4px;padding:18px 18px 16px!important;border:1px solid #E6E2DA;border-radius:6px;background:#FAF8F5}
 html.sp-on body .sp .jb3 .ev3-help{margin:0 0 14px!important;color:#52525B!important;font-size:var(--fs-body);line-height:var(--lh-body)}
 .ev3-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .ev3-acts .jb3-cta{text-decoration:none}
-html.sp-on body .sp .jb3 .ev3-link{border:0;background:none;padding:6px 2px;color:#343A40!important;font-weight:var(--fw-body);font-size:var(--fs-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;line-height:var(--lh-body)}
+html.sp-on body .sp .jb3 .ev3-link{border:0;background:none;padding:6px 2px;color:#393939!important;font-weight:var(--fw-body);font-size:var(--fs-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;line-height:var(--lh-body)}
 .ev3-form .jbm-f{margin:0 0 8px}
 .ev3-form .jbm-f label{display:block;margin:0 0 6px;font-size:var(--fs-meta);font-weight:var(--fw-meta);color:#18181B!important;line-height:var(--lh-meta)}
 html.sp-on body #ev3 .ev3-form input{display:block;width:100%;max-width:420px;height:44px;padding:0 12px;border:1px solid #D9D4CA!important;border-radius:6px!important;background:#fff!important;color:#18181B!important;font-weight:var(--fw-body) !important;font-size:var(--fs-body) !important;line-height:var(--lh-body) !important;font-family:var(--font-sans) !important;box-shadow:none!important}

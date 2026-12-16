@@ -3,8 +3,8 @@
 .rl-src.mu{background:#F64060}
 .rl-src.eb{background:#F05537}
 .evc-a{flex-wrap:wrap;row-gap:8px}
-.evc-reg{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:#fff;color:var(--ink,#16181D);font-weight:var(--fw-body);font-size:var(--fs-body);text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.18);line-height:var(--lh-body)}
-.evc-reg:hover{background:var(--tint-blue,#E8EEFB)}
+.evc-reg{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:#fff;color:var(--ink,#181818);font-weight:var(--fw-body);font-size:var(--fs-body);text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.18);line-height:var(--lh-body)}
+.evc-reg:hover{background:var(--tint-blue,#EEEEEE)}
 .rd-fsrc{margin:0 0 6px}
 /* long event titles stay clear of the date card on phones */
 .reel.evc .rl-cap{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}

@@ -32,11 +32,11 @@
 }
 @media (prefers-reduced-motion:reduce){.agr-dot,.agr-steps .st-running .agr-i,.agr-wait::after{animation:none}}
 /* Nov 29, 2026 (Raj): Caravan agent result cards (events, jobs, people…) stay readable when hovered, tapped or focused.
-   The old hover filled them with near-white #F5F7FC behind white text in the dark Messages panel and dark mode. */
+   The old hover filled them with near-white #F7F7F7 behind white text in the dark Messages panel and dark mode. */
 .mdw .cb-card,html[data-theme=dark] .cb-card{background:#1C1C1E;border-color:rgba(255,255,255,.09);color:#FFFFFF}
 .mdw .cb-card small,html[data-theme=dark] .cb-card small{color:#98989F}
 .mdw .cb-card:hover,.mdw .cb-card:active,.mdw .cb-card:focus-visible,
-html[data-theme=dark] .cb-card:hover,html[data-theme=dark] .cb-card:active,html[data-theme=dark] .cb-card:focus-visible{background:#3B2716!important;border-color:#212529!important;color:#fff!important}
-.mdw .cb-card:hover small,.mdw .cb-card:active small,html[data-theme=dark] .cb-card:hover small,html[data-theme=dark] .cb-card:active small{color:#343A40!important}
-.mdw .cb-card:focus-visible,html[data-theme=dark] .cb-card:focus-visible{outline:3px solid #212529;outline-offset:1px}
-.cb-card:active{background:#E9EEF9}   /* light mode: a slightly deeper tint when tapped, dark text stays readable */
+html[data-theme=dark] .cb-card:hover,html[data-theme=dark] .cb-card:active,html[data-theme=dark] .cb-card:focus-visible{background:#3B2716!important;border-color:#242424!important;color:#fff!important}
+.mdw .cb-card:hover small,.mdw .cb-card:active small,html[data-theme=dark] .cb-card:hover small,html[data-theme=dark] .cb-card:active small{color:#393939!important}
+.mdw .cb-card:focus-visible,html[data-theme=dark] .cb-card:focus-visible{outline:3px solid #242424;outline-offset:1px}
+.cb-card:active{background:#EEEEEE}   /* light mode: a slightly deeper tint when tapped, dark text stays readable */

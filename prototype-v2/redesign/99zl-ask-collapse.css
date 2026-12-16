@@ -3,5 +3,5 @@ html.sp-on .sp .sp-ans.is-min{padding-top:8px!important;padding-bottom:8px!impor
 html.sp-on .sp .sp-ans.is-min .sp-ans-h{margin-bottom:0!important}
 .sp-ans .sp-ans-min{margin-left:auto}
 .sp-ans .sp-ans-min + [data-spansx]{margin-left:0}
-.sp-chips-off{display:block;margin:10px 0 0;padding:4px 0;border:0;background:none;color:var(--mute,#9CA3AF);font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.sp-chips-off:hover{color:var(--ink,#E5E7EB)}
+.sp-chips-off{display:block;margin:10px 0 0;padding:4px 0;border:0;background:none;color:var(--mute,#A2A2A2);font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sp-chips-off:hover{color:var(--ink,#E7E7E7)}

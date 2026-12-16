@@ -1,6 +1,6 @@
 /* Pass 159 (Dec 5, 2026, Raj): stock pictures on every Feed card. Picture layer (z 0) → scrim (z 1) → content and buttons (z 2). */
-.stk-media{position:relative;display:block;overflow:hidden;background:linear-gradient(100deg,#E9ECEF 30%,#F1F3F5 50%,#E9ECEF 70%) 0 0/300% 100%;animation:stkSk 1.4s linear infinite}
-.stk-media.ok{animation:none;background:#DEE2E6}
+.stk-media{position:relative;display:block;overflow:hidden;background:linear-gradient(100deg,#ECECEC 30%,#F1F3F5 50%,#ECECEC 70%) 0 0/300% 100%;animation:stkSk 1.4s linear infinite}
+.stk-media.ok{animation:none;background:#E1E1E1}
 .stk-media .stk-img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease,transform .5s cubic-bezier(.4,0,.2,1)}
 .stk-media.ok .stk-img{opacity:1}
 @keyframes stkSk{from{background-position:100% 0}to{background-position:0 0}}
@@ -20,9 +20,9 @@
 .dfc .dfc-c .disc-price{color:#FFFFFF}
 .dfc .dfc-acts{display:flex;gap:8px;margin-top:6px}
 .dfc .dfc-acts .disc-pri,.dfc .dfc-acts .disc-sec{margin-top:0;position:relative;z-index:2}
-.dfc .dfc-acts .disc-pri{background:#FFFFFF;color:#18191B!important}.dfc .dfc-acts .disc-pri:hover{background:#E9ECEF}
+.dfc .dfc-acts .disc-pri{background:#FFFFFF;color:#18191B!important}.dfc .dfc-acts .disc-pri:hover{background:#ECECEC}
 .dfc .dfc-acts .disc-sec{background:rgba(255,255,255,.14);color:#FFFFFF!important;border:1px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.dfc .dfc-acts .disc-sec:hover{background:rgba(255,255,255,.26)}
-.disc-card.dfc:focus-visible,.dfc .dfc-acts :focus-visible{outline:2px solid #212529;outline-offset:3px;box-shadow:0 0 0 5px #FFFFFF}
+.disc-card.dfc:focus-visible,.dfc .dfc-acts :focus-visible{outline:2px solid #242424;outline-offset:3px;box-shadow:0 0 0 5px #FFFFFF}
 .disc-card.dfc:hover .stk-img{transform:scale(1.03)}
 /* For You / Following / Live: posts without a photo get a stock picture across the card */
 .fx-card .fx-stk{aspect-ratio:4/3;width:100%;border-radius:16px;margin:0}

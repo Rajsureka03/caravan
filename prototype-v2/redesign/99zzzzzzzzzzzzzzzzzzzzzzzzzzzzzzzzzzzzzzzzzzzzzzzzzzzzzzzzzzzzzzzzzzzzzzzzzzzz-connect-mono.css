@@ -1,29 +1,29 @@
 /* Pass 206 (Dec 7, 2026, Raj): Connect page in black, white and gray only. Primary text is pure black (#000); muted
-   metadata #4B5563; borders #E5E7EB; primary buttons black fill + white text; focus rings black. No accent hues.
+   metadata #545454; borders #E7E7E7; primary buttons black fill + white text; focus rings black. No accent hues.
    Scope: the Connect page (.cwc-page) and the profile sheet it opens (.cw-mod-host) while Connect is showing. */
-:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :where(*):not(#_x):not(#_y):not(#_z){color:#000000!important;border-color:#E5E7EB!important;outline-color:#000000!important;text-decoration-color:currentColor}
+:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :where(*):not(#_x):not(#_y):not(#_z){color:#000000!important;border-color:#E7E7E7!important;outline-color:#000000!important;text-decoration-color:currentColor}
 :is(.cwc-page, html:has(.cwc-page) .cw-mod-host):not(#_x):not(#_y):not(#_z){color:#000000!important;background-color:#FFFFFF!important}
 /* muted metadata */
-:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(.cwc-sub, .fc-sub, .fc-body, .sp-count, .cwc-count, .cwc-nudge, .cw-meta, .cw-sub, small, .sp-dim, .cw-q input::placeholder):not(#_x):not(#_y):not(#_z){color:#4B5563!important}
-:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) input::placeholder{color:#6B7280!important}
+:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(.cwc-sub, .fc-sub, .fc-body, .sp-count, .cwc-count, .cwc-nudge, .cw-meta, .cw-sub, small, .sp-dim, .cw-q input::placeholder):not(#_x):not(#_y):not(#_z){color:#545454!important}
+:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) input::placeholder{color:#727272!important}
 /* icons follow the text colour (no green/yellow/red strokes) */
 :is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(svg, svg *):not(#_x):not(#_y):not(#_z){stroke:currentColor!important}
 :is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(svg [fill]:not([fill="none"])):not(#_x):not(#_y):not(#_z){fill:currentColor!important}
 /* avatars and pills: gray surfaces, black text */
-:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(.cw-av, .pav, .fc-av):not(#_x):not(#_y):not(#_z){background:#E5E7EB!important;color:#000000!important;box-shadow:none!important}
-:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(.fc-pill, .cw-tag, .tag, .chip, .cw-chip, .badge):not(#_x):not(#_y):not(#_z){background:#FFFFFF!important;color:#111111!important;border:1px solid #E5E7EB!important}
+:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(.cw-av, .pav, .fc-av):not(#_x):not(#_y):not(#_z){background:#E7E7E7!important;color:#000000!important;box-shadow:none!important}
+:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(.fc-pill, .cw-tag, .tag, .chip, .cw-chip, .badge):not(#_x):not(#_y):not(#_z){background:#FFFFFF!important;color:#111111!important;border:1px solid #E7E7E7!important}
 /* cards */
-:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(.fc, .cw-card, .cwc-nudge):not(#_x):not(#_y):not(#_z){background:#FFFFFF!important;border:1px solid #E5E7EB!important;box-shadow:none!important}
-:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(.fc, .cw-card):hover:not(#_x):not(#_y):not(#_z){border-color:#9CA3AF!important}
+:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(.fc, .cw-card, .cwc-nudge):not(#_x):not(#_y):not(#_z){background:#FFFFFF!important;border:1px solid #E7E7E7!important;box-shadow:none!important}
+:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(.fc, .cw-card):hover:not(#_x):not(#_y):not(#_z){border-color:#A2A2A2!important}
 /* buttons: primary = black fill, white text; secondary = white with gray border; hover inverts */
-:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(.cw-btn, .cwc-new, button.sp-cta, .sp-sec, .cw-act):not(#_x):not(#_y):not(#_z){background:#FFFFFF!important;color:#000000!important;border:1px solid #9CA3AF!important;box-shadow:none!important}
+:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(.cw-btn, .cwc-new, button.sp-cta, .sp-sec, .cw-act):not(#_x):not(#_y):not(#_z){background:#FFFFFF!important;color:#000000!important;border:1px solid #A2A2A2!important;box-shadow:none!important}
 :is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(.cw-btn.pri, .cw-btn.primary, button.sp-cta, .cw-btn[data-cwact="connect"], .cw-btn[data-cwact="accept"]):not(#_x):not(#_y):not(#_z),
 :is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(.cw-btn, .cwc-new, button.sp-cta, .sp-sec, .cw-act):hover:not(#_x):not(#_y):not(#_z){background:#000000!important;color:#FFFFFF!important;border-color:#000000!important}
-:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(.cw-btn.pri, .cw-btn.primary, button.sp-cta):hover:not(#_x):not(#_y):not(#_z){background:#1F2937!important;border-color:#1F2937!important}
+:is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(.cw-btn.pri, .cw-btn.primary, button.sp-cta):hover:not(#_x):not(#_y):not(#_z){background:#282828!important;border-color:#282828!important}
 :is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :is(.cw-btn.pri, .cw-btn.primary, button.sp-cta, .cw-btn, .cwc-new, .sp-sec, .cw-act):is(:hover, .pri) *:not(#_x):not(#_y):not(#_z){color:inherit!important}
 :is(.cwc-page, html:has(.cwc-page) .cw-mod-host) a:not(#_x):not(#_y):not(#_z){color:#000000!important;text-decoration:underline;text-underline-offset:2px}
 /* search box */
-html body :is(.cwc-page) .cw-q:not(#_x):not(#_y):not(#_z){background:#FFFFFF!important;border:1px solid #9CA3AF!important;box-shadow:none!important}
+html body :is(.cwc-page) .cw-q:not(#_x):not(#_y):not(#_z){background:#FFFFFF!important;border:1px solid #A2A2A2!important;box-shadow:none!important}
 html body :is(.cwc-page) .cw-q:focus-within:not(#_x):not(#_y):not(#_z){border-color:#000000!important;box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px #000000!important}
 /* focus rings: black, high contrast */
 :is(.cwc-page, html:has(.cwc-page) .cw-mod-host) :focus-visible:not(#_x):not(#_y):not(#_z){outline:2px solid #000000!important;outline-offset:2px!important;box-shadow:0 0 0 4px #FFFFFF!important}

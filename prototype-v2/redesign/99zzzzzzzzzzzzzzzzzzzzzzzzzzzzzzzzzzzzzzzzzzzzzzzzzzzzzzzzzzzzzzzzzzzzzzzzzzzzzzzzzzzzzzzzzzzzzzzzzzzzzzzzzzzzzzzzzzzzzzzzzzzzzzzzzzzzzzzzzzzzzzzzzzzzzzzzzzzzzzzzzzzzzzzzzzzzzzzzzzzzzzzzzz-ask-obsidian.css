@@ -1,13 +1,13 @@
 /* Pass 393 (Dec 12, 2026, Raj): the obsidian glass look from the CaravanGlassChat prototype, on the live Ask page.
-   Canvas #090A0F · orbs blue rgba(59,130,246,.12) + violet rgba(139,92,246,.10) · glass rgba(255,255,255,.04) blur 24px saturate 160%
+   Canvas #0A0A0A · orbs blue rgba(133,133,133,.12) + violet rgba(123,123,123,.10) · glass rgba(255,255,255,.04) blur 24px saturate 160%
    · rim: top 1px rgba(255,255,255,.22), left .14 · shadow 0 20px 40px -15px rgba(0,0,0,.7) · active rgba(255,255,255,.08) + inset 0 1px 1px rgba(255,255,255,.25)
-   · text #F8FAFC / muted #94A3B8 · accent sky #7DD3FC · spring-like ease cubic-bezier(.22,1,.36,1) 320ms. Icons unchanged for now. */
-html.sp-on.sp-ask:not(#_x):not(#_y):not(#_z){--o-bg:#090A0F;--o-ink:#F8FAFC;--o-mute:#94A3B8;--o-dim:#64748B;--o-glass:rgba(255,255,255,.04);--o-glass2:rgba(255,255,255,.08);--o-edge:rgba(255,255,255,.08);--o-acc:#7DD3FC;--o-fx:blur(24px) saturate(160%);--o-spring:cubic-bezier(.22,1,.36,1);background:#090A0F !important;color-scheme:dark}
-html.sp-on.sp-ask #ak-amb{background:#090A0F !important}
-html.sp-on.sp-ask #ak-amb .ak-l.l1{opacity:1 !important;filter:blur(40px);background:radial-gradient(circle,rgba(59,130,246,.12),rgba(59,130,246,0) 65%) !important}
-html.sp-on.sp-ask #ak-amb .ak-l.l2{opacity:1 !important;filter:blur(40px);background:radial-gradient(circle,rgba(139,92,246,.10),rgba(139,92,246,0) 65%) !important}
+   · text #F8FAFC / muted #A2A2A2 · accent sky #C8C8C8 · spring-like ease cubic-bezier(.22,1,.36,1) 320ms. Icons unchanged for now. */
+html.sp-on.sp-ask:not(#_x):not(#_y):not(#_z){--o-bg:#0A0A0A;--o-ink:#F8FAFC;--o-mute:#A2A2A2;--o-dim:#737373;--o-glass:rgba(255,255,255,.04);--o-glass2:rgba(255,255,255,.08);--o-edge:rgba(255,255,255,.08);--o-acc:#C8C8C8;--o-fx:blur(24px) saturate(160%);--o-spring:cubic-bezier(.22,1,.36,1);background:#0A0A0A !important;color-scheme:dark}
+html.sp-on.sp-ask #ak-amb{background:#0A0A0A !important}
+html.sp-on.sp-ask #ak-amb .ak-l.l1{opacity:1 !important;filter:blur(40px);background:radial-gradient(circle,rgba(133,133,133,.12),rgba(133,133,133,0) 65%) !important}
+html.sp-on.sp-ask #ak-amb .ak-l.l2{opacity:1 !important;filter:blur(40px);background:radial-gradient(circle,rgba(123,123,123,.10),rgba(123,123,123,0) 65%) !important}
 html.sp-on.sp-ask #ak-amb .ak-bub{opacity:.35}
-html.sp-on.sp-ask #ak-amb .ak-bub i{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.5) 0 10%,rgba(255,255,255,.06) 12% 60%,rgba(125,211,252,.10) 100%) !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18) !important}
+html.sp-on.sp-ask #ak-amb .ak-bub i{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.5) 0 10%,rgba(255,255,255,.06) 12% 60%,rgba(200,200,200,.10) 100%) !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18) !important}
 /* glass recipe as a reusable look */
 html.sp-on.sp-ask body .sp .ak :is(.ak-chat .ak-ai,.ak-grid > *,.ak-sum,.ak-side,.ak-pend,.ak-drawer,.ak-form,.ak-qchip,.ak-card,.ak-ask,.ak-qc,.af-opt,.ak-sidebtn,.ak-insp,.ak-pill,.ak-cell):not(#_x):not(#_y):not(#_z){background-color:rgba(255,255,255,.04) !important;-webkit-backdrop-filter:blur(24px) saturate(160%) !important;backdrop-filter:blur(24px) saturate(160%) !important;border:1px solid rgba(255,255,255,.06) !important;border-top-color:rgba(255,255,255,.22) !important;border-left-color:rgba(255,255,255,.14) !important;color:#F8FAFC !important}
 html.sp-on.sp-ask body .sp .ak :is(.ak-chat .ak-ai,.ak-grid > *,.ak-pend,.ak-drawer,.ak-form):not(#_x):not(#_y):not(#_z){box-shadow:0 20px 40px -15px rgba(0,0,0,.7) !important}
@@ -15,53 +15,53 @@ html.sp-on.sp-ask body .sp .ak :is(.ak-chat .ak-ai,.ak-grid > *,.ak-pend,.ak-dra
 @media (hover:hover){html.sp-on.sp-ask body .sp .ak :is(.ak-chat .ak-ai,.ak-grid > *,.ak-sum,.ak-ask):hover:not(#_x):not(#_y):not(#_z){background-image:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.08),transparent 60%) !important}}
 /* text */
 html.sp-on.sp-ask body .sp .ak:not(#_x):not(#_y):not(#_z),html.sp-on.sp-ask body .sp .ak :is(h1,h2,h3,h4,b,strong,dd,p,span,li,label,a):not(#_x):not(#_y){color:#F8FAFC}
-html.sp-on.sp-ask body .sp .ak :is(.ak-rh,.ak-crumb > span,.ak-crumb i,.ak-stepn,.ak-meta,.ak-why,.ak-cell span,.ak-kv dt,.ak-upd,.ak-me small,.ak-side-l time,.ak-dl dt,.ak-dk,.ak-qchip .k,.ak-hint,.ak-side-e,.ak-pl,.ak-plab,.ak-src .ak-pill,.ak-sec h2 .num,.ak-grid small,.ak-grid .sp-dim):not(#_x):not(#_y):not(#_z){color:#94A3B8 !important}
+html.sp-on.sp-ask body .sp .ak :is(.ak-rh,.ak-crumb > span,.ak-crumb i,.ak-stepn,.ak-meta,.ak-why,.ak-cell span,.ak-kv dt,.ak-upd,.ak-me small,.ak-side-l time,.ak-dl dt,.ak-dk,.ak-qchip .k,.ak-hint,.ak-side-e,.ak-pl,.ak-plab,.ak-src .ak-pill,.ak-sec h2 .num,.ak-grid small,.ak-grid .sp-dim):not(#_x):not(#_y):not(#_z){color:#A2A2A2 !important}
 html.sp-on.sp-ask body .sp .ak .ak-grid > * :is(p,span,div,small,time):not(.ak-st):not(#_x):not(#_y){color:inherit}
-html.sp-on.sp-ask body .sp .ak .ak-grid > * :is(.ak-meta,.ak-why,.fc-sub,.cwc-sub):not(#_x):not(#_y){color:#94A3B8 !important}
+html.sp-on.sp-ask body .sp .ak .ak-grid > * :is(.ak-meta,.ak-why,.fc-sub,.cwc-sub):not(#_x):not(#_y){color:#A2A2A2 !important}
 html.sp-on.sp-ask body .sp .ak .ak-sec h2:not(#_x):not(#_y){color:#F8FAFC;letter-spacing:-.015em}
-html.sp-on.sp-ask body .sp .ak .ak-none:not(#_x){color:#94A3B8}
+html.sp-on.sp-ask body .sp .ak .ak-none:not(#_x){color:#A2A2A2}
 /* sidebar */
-html.sp-on.sp-ask body .sp .ak .ak-side:not(#_x):not(#_y):not(#_z){background-color:rgba(12,14,20,.55) !important;border-width:0 1px 0 0 !important;border-right-color:rgba(255,255,255,.08) !important;box-shadow:none !important}
+html.sp-on.sp-ask body .sp .ak .ak-side:not(#_x):not(#_y):not(#_z){background-color:rgba(14,14,14,.55) !important;border-width:0 1px 0 0 !important;border-right-color:rgba(255,255,255,.08) !important;box-shadow:none !important}
 html.sp-on.sp-ask body .sp .ak .ak-brand:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-brand b:not(#_x){color:#F8FAFC}
-html.sp-on.sp-ask body .sp .ak .ak-ri:not(#_x):not(#_y):not(#_z){color:#E2E8F0 !important;background:transparent !important;transition:background-color 200ms var(--o-spring)}
-html.sp-on.sp-ask body .sp .ak .ak-ri svg:not(#_x):not(#_y){color:#94A3B8}
+html.sp-on.sp-ask body .sp .ak .ak-ri:not(#_x):not(#_y):not(#_z){color:#E7E7E7 !important;background:transparent !important;transition:background-color 200ms var(--o-spring)}
+html.sp-on.sp-ask body .sp .ak .ak-ri svg:not(#_x):not(#_y){color:#A2A2A2}
 @media (hover:hover){html.sp-on.sp-ask body .sp .ak .ak-ri:hover:not(#_x):not(#_y):not(#_z){background:rgba(255,255,255,.06) !important}}
 html.sp-on.sp-ask body .sp .ak :is(.ak-ri,.ak-side-l button)[aria-current="true"]:not(#_x):not(#_y):not(#_z){background:rgba(255,255,255,.08) !important;box-shadow:inset 0 1px 1px rgba(255,255,255,.25),inset 0 0 0 transparent !important;color:#F8FAFC !important}
-html.sp-on.sp-ask body .sp .ak .ak-side-l button:not(#_x):not(#_y){color:#E2E8F0}
+html.sp-on.sp-ask body .sp .ak .ak-side-l button:not(#_x):not(#_y){color:#E7E7E7}
 @media (hover:hover){html.sp-on.sp-ask body .sp .ak .ak-side-l button:hover:not(#_x):not(#_y){background:rgba(255,255,255,.06)}}
-html.sp-on.sp-ask body .sp .ak .ak-ri kbd:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-k:not(#_x):not(#_y){background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#94A3B8}
-html.sp-on.sp-ask body .sp .ak .ak-ri .ak-cnt:not(#_x):not(#_y){background:#7DD3FC;border-color:#7DD3FC;color:#082F49}
+html.sp-on.sp-ask body .sp .ak .ak-ri kbd:not(#_x):not(#_y),html.sp-on.sp-ask body .sp .ak .ak-k:not(#_x):not(#_y){background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#A2A2A2}
+html.sp-on.sp-ask body .sp .ak .ak-ri .ak-cnt:not(#_x):not(#_y){background:#C8C8C8;border-color:#C8C8C8;color:#2C2C2C}
 html.sp-on.sp-ask body .sp .ak .ak-acct:not(#_x){border-top-color:rgba(255,255,255,.08)}
 html.sp-on.sp-ask body .sp .ak .ak-av:not(#_x):not(#_y){background:rgba(255,255,255,.1);color:#F8FAFC}
-html.sp-on.sp-ask body .sp .ak .ak-x:not(#_x):not(#_y){color:#94A3B8}
+html.sp-on.sp-ask body .sp .ak .ak-x:not(#_x):not(#_y){color:#A2A2A2}
 html.sp-on.sp-ask body .sp .ak .ak-seg:not(#_x):not(#_y){background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1)}
-html.sp-on.sp-ask body .sp .ak .ak-seg button:not(#_x):not(#_y){border-right-color:rgba(255,255,255,.08);color:#94A3B8}
-html.sp-on.sp-ask body .sp .ak .ak-seg button[aria-checked="true"]:not(#_x):not(#_y){background:rgba(125,211,252,.18);color:#F8FAFC;box-shadow:inset 0 1px 1px rgba(255,255,255,.25)}
+html.sp-on.sp-ask body .sp .ak .ak-seg button:not(#_x):not(#_y){border-right-color:rgba(255,255,255,.08);color:#A2A2A2}
+html.sp-on.sp-ask body .sp .ak .ak-seg button[aria-checked="true"]:not(#_x):not(#_y){background:rgba(200,200,200,.18);color:#F8FAFC;box-shadow:inset 0 1px 1px rgba(255,255,255,.25)}
 html.sp-on.sp-ask body .sp .ak .ak-sw:not(#_x):not(#_y){background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16)}
 html.sp-on.sp-ask body .sp .ak .ak-sw i:not(#_x):not(#_y){background:#F8FAFC;border-color:transparent}
-html.sp-on.sp-ask body .sp .ak .ak-sw[aria-checked="true"]:not(#_x):not(#_y){background:#7DD3FC;border-color:#7DD3FC}
+html.sp-on.sp-ask body .sp .ak .ak-sw[aria-checked="true"]:not(#_x):not(#_y){background:#C8C8C8;border-color:#C8C8C8}
 html.sp-on.sp-ask body .sp .ak .ak-saved:not(#_x):not(#_y){color:#6EE7B7}
 /* sticky bar */
-html.sp-on.sp-ask body .sp .ak .ak-bar:not(#_x):not(#_y):not(#_z){background:rgba(9,10,15,.6);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border-bottom-color:rgba(255,255,255,.08)}
+html.sp-on.sp-ask body .sp .ak .ak-bar:not(#_x):not(#_y):not(#_z){background:rgba(10,10,10,.6);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border-bottom-color:rgba(255,255,255,.08)}
 html.sp-on.sp-ask body .sp .ak .ak-crumb h1:not(#_x):not(#_y):not(#_z),html.sp-on.sp-ask body .sp .ak .ak-crumb b:not(#_x):not(#_y){color:#F8FAFC}
 html.sp-on.sp-ask body .sp .ak .ak-ham i:not(#_x){background:#F8FAFC}
 /* primary actions: sky */
-html.sp-on.sp-ask body .sp .ak :is(.ak-primary,.ak-dbtn:not(.sec)):not(#_x):not(#_y):not(#_z){background:#7DD3FC !important;border:1px solid rgba(186,230,253,.6) !important;color:#082F49 !important;border-radius:999px !important;box-shadow:inset 0 1px 1px rgba(255,255,255,.6) !important}
-@media (hover:hover){html.sp-on.sp-ask body .sp .ak :is(.ak-primary,.ak-dbtn:not(.sec)):hover:not(#_x):not(#_y):not(#_z){background:#A5E3FD !important}}
+html.sp-on.sp-ask body .sp .ak :is(.ak-primary,.ak-dbtn:not(.sec)):not(#_x):not(#_y):not(#_z){background:#C8C8C8 !important;border:1px solid rgba(223,223,223,.6) !important;color:#2C2C2C !important;border-radius:999px !important;box-shadow:inset 0 1px 1px rgba(255,255,255,.6) !important}
+@media (hover:hover){html.sp-on.sp-ask body .sp .ak :is(.ak-primary,.ak-dbtn:not(.sec)):hover:not(#_x):not(#_y):not(#_z){background:#DADADA !important}}
 html.sp-on.sp-ask body .sp .ak .ak-dbtn.sec:not(#_x):not(#_y){background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#F8FAFC;border-radius:999px}
 /* chips and option pills */
-html.sp-on.sp-ask body .sp .ak :is(.af-opt,.ak-qc,.ak-insp,.ak-sidebtn):not(#_x):not(#_y):not(#_z){border-radius:999px !important;color:#E2E8F0 !important;transition:transform 320ms var(--o-spring),background-color 200ms}
+html.sp-on.sp-ask body .sp .ak :is(.af-opt,.ak-qc,.ak-insp,.ak-sidebtn):not(#_x):not(#_y):not(#_z){border-radius:999px !important;color:#E7E7E7 !important;transition:transform 320ms var(--o-spring),background-color 200ms}
 @media (hover:hover){html.sp-on.sp-ask body .sp .ak :is(.af-opt,.ak-qc,.ak-insp,.ak-sidebtn,.ak-cell,.ak-qadd):hover:not(#_x):not(#_y):not(#_z){background-color:rgba(255,255,255,.08) !important;border-color:rgba(255,255,255,.14) !important}}
-html.sp-on.sp-ask body .sp .ak :is(.af-opt,.ak-sidebtn):is(.on,[aria-pressed="true"],[aria-current="true"],[aria-expanded="true"]):not(#_x):not(#_y):not(#_z){background-color:rgba(125,211,252,.14) !important;border-color:rgba(125,211,252,.4) !important;color:#F8FAFC !important;box-shadow:inset 0 1px 1px rgba(255,255,255,.25) !important}
+html.sp-on.sp-ask body .sp .ak :is(.af-opt,.ak-sidebtn):is(.on,[aria-pressed="true"],[aria-current="true"],[aria-expanded="true"]):not(#_x):not(#_y):not(#_z){background-color:rgba(200,200,200,.14) !important;border-color:rgba(200,200,200,.4) !important;color:#F8FAFC !important;box-shadow:inset 0 1px 1px rgba(255,255,255,.25) !important}
 html.sp-on.sp-ask body .sp .ak .ak-qchip:not(#_x):not(#_y):not(#_z){border-radius:999px}
 html.sp-on.sp-ask body .sp .ak .ak-qchip .k:not(#_x):not(#_y){background:rgba(255,255,255,.04);border-right-color:rgba(255,255,255,.08);font-family:'JetBrains Mono',ui-monospace,monospace}
-html.sp-on.sp-ask body .sp .ak .ak-qchip button:not(#_x):not(#_y){border-left-color:rgba(255,255,255,.08);color:#94A3B8}
+html.sp-on.sp-ask body .sp .ak .ak-qchip button:not(#_x):not(#_y){border-left-color:rgba(255,255,255,.08);color:#A2A2A2}
 html.sp-on.sp-ask body .sp .ak .ak-qchip button:hover:not(#_x):not(#_y){background:rgba(255,255,255,.08);color:#F8FAFC}
-html.sp-on.sp-ask body .sp .ak .ak-qadd:not(#_x):not(#_y){border-color:rgba(255,255,255,.18);color:#94A3B8;border-radius:999px}
-html.sp-on.sp-ask body .sp .ak .ak-st:not(#_x):not(#_y):not(#_z){background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12);color:#CBD5E1}
+html.sp-on.sp-ask body .sp .ak .ak-qadd:not(#_x):not(#_y){border-color:rgba(255,255,255,.18);color:#A2A2A2;border-radius:999px}
+html.sp-on.sp-ask body .sp .ak .ak-st:not(#_x):not(#_y):not(#_z){background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12);color:#D4D4D4}
 html.sp-on.sp-ask body .sp .ak .ak-st.ok:not(#_x):not(#_y):not(#_z){color:#6EE7B7;border-color:rgba(110,231,183,.25)}
 html.sp-on.sp-ask body .sp .ak .ak-st.warn:not(#_x):not(#_y):not(#_z){color:#FCD34D;border-color:rgba(252,211,77,.25);background:rgba(252,211,77,.06)}
-html.sp-on.sp-ask body .sp .ak .ak-pill i:not(#_x){background:#7DD3FC}
+html.sp-on.sp-ask body .sp .ak .ak-pill i:not(#_x){background:#C8C8C8}
 /* chat */
 html.sp-on.sp-ask body .sp .ak .ak-chat .ak-user:not(#_x):not(#_y):not(#_z){background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.08);border-top-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(255,255,255,.25);color:#F8FAFC;border-radius:18px 18px 6px 18px}
 html.sp-on.sp-ask body .sp .ak .ak-chat .ak-ai:not(#_x):not(#_y):not(#_z){border-radius:24px}
@@ -72,45 +72,45 @@ html.sp-on.sp-ask body .sp .ak .ak-cell.main:not(#_x):not(#_y){box-shadow:inset 
 html.sp-on.sp-ask body .sp .ak .ak-cell.warn b:not(#_x):not(#_y){color:#FCD34D}
 html.sp-on.sp-ask body .sp .ak .ak-trace ol:not(#_x):not(#_y){border-left-color:rgba(255,255,255,.1)}
 html.sp-on.sp-ask body .sp .ak .ak-rail .ak-track:not(#_x){background:rgba(255,255,255,.1)}
-html.sp-on.sp-ask body .sp .ak .ak-rail .ak-fill:not(#_x):not(#_y){background:#7DD3FC}
-html.sp-on.sp-ask body .sp .ak .ak-stop:not(#_x):not(#_y):not(#_z){background:#090A0F;border-color:rgba(255,255,255,.2)}
-html.sp-on.sp-ask body .sp .ak .ak-stop.done:not(#_x):not(#_y):not(#_z){background:#7DD3FC;border-color:#7DD3FC}
-html.sp-on.sp-ask body .sp .ak .ak-stop.now:not(#_x):not(#_y):not(#_z){background:#090A0F;border-color:#7DD3FC;box-shadow:0 0 0 3px rgba(125,211,252,.2)}
+html.sp-on.sp-ask body .sp .ak .ak-rail .ak-fill:not(#_x):not(#_y){background:#C8C8C8}
+html.sp-on.sp-ask body .sp .ak .ak-stop:not(#_x):not(#_y):not(#_z){background:#0A0A0A;border-color:rgba(255,255,255,.2)}
+html.sp-on.sp-ask body .sp .ak .ak-stop.done:not(#_x):not(#_y):not(#_z){background:#C8C8C8;border-color:#C8C8C8}
+html.sp-on.sp-ask body .sp .ak .ak-stop.now:not(#_x):not(#_y):not(#_z){background:#0A0A0A;border-color:#C8C8C8;box-shadow:0 0 0 3px rgba(200,200,200,.2)}
 html.sp-on.sp-ask body .sp .ak :is(.ak-chat,.ak-fresh,.ak-feed.ak-fresh .ak-grid > *,.ak-qs .af-opt):not(#_x){animation-timing-function:cubic-bezier(.22,1,.36,1) !important}
 /* result cards */
 html.sp-on.sp-ask body .sp .ak .ak-grid > *:not(#_x):not(#_y):not(#_z){border-radius:20px}
 html.sp-on.sp-ask body .sp .ak .ak-grid > * :is(.sp-sec,.sp-cta,.cw-btn,a.sp-sec):not(#_x):not(#_y){background:rgba(255,255,255,.06) !important;border:1px solid rgba(255,255,255,.12) !important;color:#F8FAFC !important;border-radius:999px !important}
-html.sp-on.sp-ask body .sp .ak .ak-about:not(#_x):not(#_y){color:#7DD3FC !important}
+html.sp-on.sp-ask body .sp .ak .ak-about:not(#_x):not(#_y){color:#C8C8C8 !important}
 html.sp-on.sp-ask body .sp .ak .ak-wrapc:not(#_x):not(#_y){background:transparent}
 /* drawer */
-html.sp-on.sp-ask body .sp .ak .ak-drawer:not(#_x):not(#_y):not(#_z){background-color:rgba(14,16,23,.82) !important;border-width:0 0 0 1px !important;border-left-color:rgba(255,255,255,.14) !important}
+html.sp-on.sp-ask body .sp .ak .ak-drawer:not(#_x):not(#_y):not(#_z){background-color:rgba(16,16,16,.82) !important;border-width:0 0 0 1px !important;border-left-color:rgba(255,255,255,.14) !important}
 html.sp-on.sp-ask body .sp .ak .ak-dl:not(#_x),html.sp-on.sp-ask body .sp .ak .ak-dl > div:not(#_x){border-color:rgba(255,255,255,.08)}
 html.sp-on.sp-ask body .sp .ak .ak-dscrim:not(#_x){background:rgba(0,0,0,.45)}
 /* thinking pill */
 html.sp-on.sp-ask body .sp .ak .ak-pend:not(#_x):not(#_y):not(#_z){display:inline-flex;border-radius:999px;position:relative;width:auto}
-html.sp-on.sp-ask body .sp .ak .ak-pend::after{content:'';position:absolute;inset:-1px;border-radius:inherit;border:1px solid rgba(125,211,252,.45);animation:akPulse 1.6s ease-in-out infinite;pointer-events:none}
+html.sp-on.sp-ask body .sp .ak .ak-pend::after{content:'';position:absolute;inset:-1px;border-radius:inherit;border:1px solid rgba(200,200,200,.45);animation:akPulse 1.6s ease-in-out infinite;pointer-events:none}
 @keyframes akPulse{0%,100%{opacity:.2}50%{opacity:.85}}
-html.sp-on.sp-ask body .sp .ak .ak-ring:not(#_x):not(#_y){border-color:rgba(255,255,255,.18);border-top-color:#7DD3FC;border-right-color:#7DD3FC}
-html.sp-on.sp-ask body .sp .ak .ak-pend .ak-dots i:not(#_x):not(#_y){background:#CBD5E1}
+html.sp-on.sp-ask body .sp .ak .ak-ring:not(#_x):not(#_y){border-color:rgba(255,255,255,.18);border-top-color:#C8C8C8;border-right-color:#C8C8C8}
+html.sp-on.sp-ask body .sp .ak .ak-pend .ak-dots i:not(#_x):not(#_y){background:#D4D4D4}
 html.sp-on.sp-ask body .sp .ak .ak-plab:not(#_x):not(#_y){font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px}
 html.sp-on.sp-ask body .sp .ak .ak-pcan:not(#_x):not(#_y){background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#F8FAFC;border-radius:999px}
 /* composer: floating 28px pill, chips float above it, a fade keeps content from crowding it */
 html.sp-on.sp-ask body .sp .ak .ak-form:not(#_x):not(#_y):not(#_z){border-radius:28px !important;padding:8px 8px 8px 16px !important;align-items:center;max-width:780px}
-html.sp-on.sp-ask body .sp .ak .ak-form::before{content:'';position:fixed;left:0;right:0;bottom:0;height:200px;z-index:-1;pointer-events:none;background:linear-gradient(to top,#090A0F 45%,rgba(9,10,15,.85) 70%,rgba(9,10,15,0))}
+html.sp-on.sp-ask body .sp .ak .ak-form::before{content:'';position:fixed;left:0;right:0;bottom:0;height:200px;z-index:-1;pointer-events:none;background:linear-gradient(to top,#0A0A0A 45%,rgba(10,10,10,.85) 70%,rgba(10,10,10,0))}
 html.sp-on.sp-ask body .sp .ak .ak-form input:not(#_x):not(#_y):not(#_z){background:transparent !important;border:0 !important;box-shadow:none !important;color:#F8FAFC !important;padding:10px 4px !important}
-html.sp-on.sp-ask body .sp .ak .ak-form input::placeholder{color:#64748B}
+html.sp-on.sp-ask body .sp .ak .ak-form input::placeholder{color:#737373}
 html.sp-on.sp-ask body .sp .ak .ak-form:focus-within:not(#_x):not(#_y):not(#_z){background-color:rgba(255,255,255,.07) !important}
 html.sp-on.sp-ask body .sp .ak .ak-quick:not(#_x):not(#_y){position:absolute;left:0;right:0;bottom:calc(100% + 10px);padding:0}
 html.sp-on.sp-ask body .sp .ak .ak-hint:not(#_x):not(#_y){display:none}
 html.sp-on.sp-ask body .sp .ak .ak-focus:not(#_x):not(#_y){background:rgba(255,255,255,.08);color:#F8FAFC;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);bottom:calc(100% + 56px)}
-html.sp-on.sp-ask body .sp .ak .ak-form .sp-cta.ak-send:not(#_x):not(#_y):not(#_z){width:44px;min-width:44px;height:44px;min-height:44px;border-radius:999px;background:#7DD3FC !important;border:1px solid rgba(186,230,253,.6) !important;color:#082F49 !important;box-shadow:inset 0 1px 1px rgba(255,255,255,.6) !important;transition:transform 320ms var(--o-spring),background-color 200ms}
-html.sp-on.sp-ask body .sp .ak .ak-form .sp-cta.ak-send[aria-disabled="true"]:not(.ak-sending):not(#_x):not(#_y):not(#_z){background:rgba(255,255,255,.04) !important;border-color:rgba(255,255,255,.1) !important;color:#64748B !important;box-shadow:none !important}
-html.sp-on.sp-ask body .sp .ak .ak-form .sp-cta.ak-send.ak-sending .ak-dots i:not(#_x):not(#_y){background:#082F49}
-html.sp-on.sp-ask body .sp .ak :is(a,button,input,summary,[tabindex]):focus-visible:not(#_x):not(#_y):not(#_z){outline:2px solid #7DD3FC !important;outline-offset:2px}
-@media (max-width:899px){html.sp-on.sp-ask body .sp .ak .ak-side:not(#_x):not(#_y):not(#_z){background-color:rgba(12,14,20,.92) !important}}
+html.sp-on.sp-ask body .sp .ak .ak-form .sp-cta.ak-send:not(#_x):not(#_y):not(#_z){width:44px;min-width:44px;height:44px;min-height:44px;border-radius:999px;background:#C8C8C8 !important;border:1px solid rgba(223,223,223,.6) !important;color:#2C2C2C !important;box-shadow:inset 0 1px 1px rgba(255,255,255,.6) !important;transition:transform 320ms var(--o-spring),background-color 200ms}
+html.sp-on.sp-ask body .sp .ak .ak-form .sp-cta.ak-send[aria-disabled="true"]:not(.ak-sending):not(#_x):not(#_y):not(#_z){background:rgba(255,255,255,.04) !important;border-color:rgba(255,255,255,.1) !important;color:#737373 !important;box-shadow:none !important}
+html.sp-on.sp-ask body .sp .ak .ak-form .sp-cta.ak-send.ak-sending .ak-dots i:not(#_x):not(#_y){background:#2C2C2C}
+html.sp-on.sp-ask body .sp .ak :is(a,button,input,summary,[tabindex]):focus-visible:not(#_x):not(#_y):not(#_z){outline:2px solid #C8C8C8 !important;outline-offset:2px}
+@media (max-width:899px){html.sp-on.sp-ask body .sp .ak .ak-side:not(#_x):not(#_y):not(#_z){background-color:rgba(14,14,14,.92) !important}}
 /* fallbacks */
-@media (prefers-reduced-transparency: reduce){html.sp-on.sp-ask body .sp .ak :is(.ak-chat .ak-ai,.ak-grid > *,.ak-sum,.ak-side,.ak-pend,.ak-drawer,.ak-form,.ak-card):not(#_x):not(#_y):not(#_z){background-color:#151821 !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}html.sp-on.sp-ask #ak-amb .ak-l,html.sp-on.sp-ask #ak-amb .ak-bub{display:none !important}}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.sp-on.sp-ask body .sp .ak :is(.ak-chat .ak-ai,.ak-grid > *,.ak-sum,.ak-side,.ak-pend,.ak-drawer,.ak-form):not(#_x):not(#_y):not(#_z){background-color:#151821 !important}}
+@media (prefers-reduced-transparency: reduce){html.sp-on.sp-ask body .sp .ak :is(.ak-chat .ak-ai,.ak-grid > *,.ak-sum,.ak-side,.ak-pend,.ak-drawer,.ak-form,.ak-card):not(#_x):not(#_y):not(#_z){background-color:#181818 !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}html.sp-on.sp-ask #ak-amb .ak-l,html.sp-on.sp-ask #ak-amb .ak-bub{display:none !important}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.sp-on.sp-ask body .sp .ak :is(.ak-chat .ak-ai,.ak-grid > *,.ak-sum,.ak-side,.ak-pend,.ak-drawer,.ak-form):not(#_x):not(#_y):not(#_z){background-color:#181818 !important}}
 @media (prefers-reduced-motion: reduce){html.sp-on.sp-ask body .sp .ak .ak-pend::after{animation:none;opacity:.5}}
 /* contrast fixes found in the first render (light-theme rules with !important were winning) */
 html.sp-on.sp-ask body .sp .ak .ak-brand:not(#_w):not(#_x):not(#_y):not(#_z){background:transparent !important;color:#F8FAFC !important}
@@ -119,8 +119,8 @@ html.sp-on.sp-ask body .sp .ak .ak-crumb :is(h1,b):not(#_w):not(#_x):not(#_y):no
 html.sp-on.sp-ask body .sp .ak .ak-sec h2:not(#_w):not(#_x):not(#_y):not(#_z){color:#F8FAFC !important}
 html.sp-on.sp-ask body .sp .ak .ak-grid > * :is(h3,h4,strong,.fc-title,.cwc-name):not(#_w):not(#_x):not(#_y):not(#_z){color:#F8FAFC !important}
 html.sp-on.sp-ask body .sp .ak .ak-grid > * :is(.sp-sec,.sp-cta,.cw-btn):not(#_w):not(#_x):not(#_y):not(#_z){background:rgba(255,255,255,.06) !important;background-image:none !important;border:1px solid rgba(255,255,255,.12) !important;color:#F8FAFC !important;border-radius:999px !important}
-html.sp-on.sp-ask body .sp .ak .ak-insp:not(#_w):not(#_x):not(#_y):not(#_z){color:#E2E8F0 !important}
+html.sp-on.sp-ask body .sp .ak .ak-insp:not(#_w):not(#_x):not(#_y):not(#_z){color:#E7E7E7 !important}
 html.sp-on.sp-ask body .sp .ak .ak-form input:focus-visible:not(#_w):not(#_x):not(#_y):not(#_z){outline:none !important}
-html.sp-on.sp-ask body .sp .ak .ak-form:focus-within:not(#_w):not(#_x):not(#_y):not(#_z){box-shadow:0 0 0 2px rgba(125,211,252,.35),0 20px 40px -15px rgba(0,0,0,.7) !important}
+html.sp-on.sp-ask body .sp .ak .ak-form:focus-within:not(#_w):not(#_x):not(#_y):not(#_z){box-shadow:0 0 0 2px rgba(200,200,200,.35),0 20px 40px -15px rgba(0,0,0,.7) !important}
 html.sp-on.sp-ask body .sp .ak .ak-brand svg circle{fill:rgba(255,255,255,.12)}
-html.sp-on.sp-ask body .sp .ak .ak-trace summary:not(#_w):not(#_x):not(#_y):not(#_z){color:#E2E8F0 !important}
+html.sp-on.sp-ask body .sp .ak .ak-trace summary:not(#_w):not(#_x):not(#_y):not(#_z){color:#E7E7E7 !important}

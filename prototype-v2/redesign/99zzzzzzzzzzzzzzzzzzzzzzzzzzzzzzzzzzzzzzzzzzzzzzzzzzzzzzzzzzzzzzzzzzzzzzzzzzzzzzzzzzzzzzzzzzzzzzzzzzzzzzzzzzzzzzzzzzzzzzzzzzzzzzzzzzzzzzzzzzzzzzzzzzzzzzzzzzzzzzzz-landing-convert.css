@@ -2,10 +2,10 @@
    numbers under it as proof, clear Log in. Nothing invented: counts come from the jobs/events/campus/city data. */
 .env .hero h1 em { color: #F2C14E !important; opacity: 1 !important; -webkit-text-fill-color: #F2C14E !important; }
 .env .lnav a.go { color: #FFFFFF !important; opacity: 1 !important; }
-.env .hero .lede { color: #E5E7EB !important; max-width: 34ch; }
-.env .hero .lproof { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size:var(--fs-meta); color: #CBD5E1;line-height:var(--lh-meta); }
+.env .hero .lede { color: #E7E7E7 !important; max-width: 34ch; }
+.env .hero .lproof { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size:var(--fs-meta); color: #D4D4D4;line-height:var(--lh-meta); }
 .env .hero .lproof b { color: #FFFFFF; font-weight: 700; }
-.env .hero .lret { color: #CBD5E1 !important; font-size:var(--fs-meta);line-height:var(--lh-meta); }
+.env .hero .lret { color: #D4D4D4 !important; font-size:var(--fs-meta);line-height:var(--lh-meta); }
 .env .hero .lret a { color: #FFFFFF !important; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 767px) { .env .hero .acts { display: flex; flex-direction: column; align-items: stretch; gap: 10px; } .env .hero .acts .btn { justify-content: center; } .env .hero h1 { font-size:var(--fs-display) !important; line-height:var(--lh-display) !important;letter-spacing:var(--ls-display) !important; } }
 @media (min-width: 768px) { .env .hero h1 { font-size:var(--fs-display) !important; line-height:var(--lh-display) !important; max-width: 12ch;letter-spacing:var(--ls-display) !important; } }

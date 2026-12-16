@@ -65,7 +65,7 @@
 .evnone{box-shadow:none;border:1px solid var(--rule);background:var(--paper);border-radius:var(--r-card)}
 
 /* ---------- Passport ---------- */
-.book{background:#DCE5F3;box-shadow:none;border:1px solid var(--rule);border-radius:var(--r-panel)}
+.book{background:#E4E4E4;box-shadow:none;border:1px solid var(--rule);border-radius:var(--r-panel)}
 .leaf{min-height:480px}
 .leaf.l{box-shadow:inset -10px 0 14px -12px rgba(0,0,0,0.3)}
 .leaf.r{box-shadow:inset 10px 0 14px -12px rgba(0,0,0,0.3)}
@@ -74,13 +74,13 @@
 .pp-kind{font-family:var(--font-sans);font-weight:var(--fw-body);letter-spacing:.2em;color:var(--red);font-size:var(--fs-body);line-height:var(--lh-body)}
 .leaf h2.pp-h{font-size:var(--fs-display);color:var(--ink);margin:0 0 10px;display:flex;align-items:baseline;gap:10px;line-height:var(--lh-display);letter-spacing:var(--ls-display)}
 .pp-h .num{font-family:var(--font-sans);font-size:var(--fs-meta);font-weight:var(--fw-meta);color:var(--mute);letter-spacing:0;line-height:var(--lh-meta)}
-.seal{border-color:#AEBCD3}
+.seal{border-color:#BBBBBB}
 .miles{font-size:var(--fs-body);line-height:var(--lh-body)}
 .miles li:not(.on){color:var(--mute)}
 .leaf .rd-link{align-self:flex-start}
 /* Empty stamps page: an honest "no stamps yet" with one action */
-.pp-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:28px 12px 36px;border:2px dashed #B9C6DD;border-radius:var(--r-card)}
-.pp-ghost{width:104px;height:84px;border:2.5px dashed #AEBCD3;border-radius:50%;transform:rotate(-10deg);margin-bottom:10px}
+.pp-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:28px 12px 36px;border:2px dashed #C5C5C5;border-radius:var(--r-card)}
+.pp-ghost{width:104px;height:84px;border:2.5px dashed #BBBBBB;border-radius:50%;transform:rotate(-10deg);margin-bottom:10px}
 .pp-none{margin:0;font-family:var(--font-sans);font-weight:var(--fw-display);font-size:var(--fs-display);line-height:var(--lh-display);color:var(--blue);letter-spacing:var(--ls-display)}
 .pp-empty p:not(.pp-none){margin:0 0 10px;max-width:34ch;color:var(--mute);font-size:var(--fs-body);line-height:var(--lh-body)}
 

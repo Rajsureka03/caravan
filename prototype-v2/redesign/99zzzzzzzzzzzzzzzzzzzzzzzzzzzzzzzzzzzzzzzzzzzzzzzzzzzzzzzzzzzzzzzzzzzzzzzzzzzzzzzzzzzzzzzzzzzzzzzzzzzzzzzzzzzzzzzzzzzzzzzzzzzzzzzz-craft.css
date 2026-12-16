@@ -1,10 +1,10 @@
 /* Pass 285 (Dec 11, 2026): continuous craft loop, iteration 1. One container geometry across pages:
-   radius 12 for small notes, 16 for sections and list items, 20 for cards; one hairline border colour (#E5E7EB).
+   radius 12 for small notes, 16 for sections and list items, 20 for cards; one hairline border colour (#E7E7E7).
    Before: 10 / 12 / 14 / 16 / 20 / 22 / 26 px and three different greys, depending on the page. */
-html body :is(span.fd-tip,p.cwc-nudge,p.cwc-empty):not(#_c){border-radius:12px!important;border-color:#E5E7EB!important}
+html body :is(span.fd-tip,p.cwc-nudge,p.cwc-empty):not(#_c){border-radius:12px!important;border-color:#E7E7E7!important}
 html body :is(article.sp-row.sp-jb,div.fxn-nudge,section.ej-sec,li.msw,section.pb,div.pf-grp,section.mdw,section.sheet.cm-sec):not(#_c){border-radius:16px!important}
 html body :is(article.fx-card,article.jbs-card,aside.jbs-tray,aside.mpanel,.jb3 .fc.fc-row,article.fc.fc-mk):not(#_c){border-radius:20px!important}
-html body :is(section.mdw,aside.mpanel,aside.jbs-tray,div.pf-grp,article.jbs-card):not(#_c){border-color:#E5E7EB!important}
+html body :is(section.mdw,aside.mpanel,aside.jbs-tray,div.pf-grp,article.jbs-card):not(#_c){border-color:#E7E7E7!important}
 /* small text links inside cards: a 24px target (WCAG 2.2 AA) without changing how they look */
 html body :is(.fxn-nudge,.cwc-nudge,.dfd-empty) .sp-link:not(#_c){display:inline-flex;align-items:center;min-height:28px}
 html body a.sj-link.sj-forgot:not(#_c){display:inline-flex;align-items:center;min-height:28px}   /* Pass 306: login "Forgot password?" tap target */

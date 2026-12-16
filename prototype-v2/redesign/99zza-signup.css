@@ -15,5 +15,5 @@
   .sj2 .sj-art{display:grid;place-items:center;min-height:100%;border-left:1px solid #222226}
   .sj2 .sj-art .env2{width:min(78%,560px)}
 }
-/* the postcard's ink: same near-black as Login and the sign-up postmark (#16181D) */
-.sj2 .sj-art .env2 .to b:first-of-type,.sj2 .sj-art .lg-pm,.sj2 .sj-art .lg-pm span,.sj2 .sj-art .lg-pm b{color:#16181D;border-color:#16181D}
+/* the postcard's ink: same near-black as Login and the sign-up postmark (#181818) */
+.sj2 .sj-art .env2 .to b:first-of-type,.sj2 .sj-art .lg-pm,.sj2 .sj-art .lg-pm span,.sj2 .sj-art .lg-pm b{color:#181818;border-color:#181818}

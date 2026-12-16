@@ -1,7 +1,7 @@
 /* Par Avion redesign, shared system (Nov 22, 2026). Follows prototype-v2/DESIGN.md.
    Loads after the app's own CSS, so these rules set the common vocabulary every screen file builds on. */
 :root{
-  --tint-blue:#EEF2FB; --tint-red:#FBE3E4; --tint-red-line:#F3B9BC; --tint-gold:#FCEFC7; --tint-gold-line:#F1D98A;
+  --tint-blue:#F2F2F2; --tint-red:#FBE3E4; --tint-red-line:#F3B9BC; --tint-gold:#FCEFC7; --tint-gold-line:#F1D98A;
   --r-tag:6px; --r-btn:6px; --r-btn-sm:8px; --r-input:10px; --r-card:12px; --r-panel:14px;
   --pad-card:20px; --gap-card:14px;
 }

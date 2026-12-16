@@ -1,6 +1,6 @@
 /* 99l-tactile.css (Nov 30, 2026, Raj): "Tactile & Spatial" pass over the Spatial shell. Layered surfaces instead of flat borders,
    a top-edge specular highlight on glass, one spring curve for every press / pop / slide, a sliding tab indicator, shimmer
-   skeletons, tighter display type and 44px touch targets on touch screens. Brand palette unchanged (accent #212529).
+   skeletons, tighter display type and 44px touch targets on touch screens. Brand palette unchanged (accent #242424).
    Spring = stiffness 400, damping 25, mass 1 (ζ≈0.63): ~8% overshoot, settles in ~0.5s, written as CSS linear(). */
 .sp,.sj{
   --s0:#09090B;                       /* canvas */
@@ -39,7 +39,7 @@
 .sp-go,.sp-cta,.sp-chip,.sp-msgbtn,.sp-dir,.sp-ib,.sp-send,.sp-more,.sp-sec,.sj-go,.sp-dock a{transition:transform var(--glide-d) var(--glide),background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,filter .18s ease}
 .sp-go:active,.sp-chip:active,.sp-msgbtn:active,.sp-dir:active,.sp-ib:active,.sp-more:active,.sp-sec:active{transform:scale(.94);transition-duration:.1s}
 .sp-cta:active,.sp-send:active,.sj-go:active{transform:scale(.96);transition-duration:.1s}
-.sp-go[aria-pressed="true"]{box-shadow:0 0 0 1px rgba(33,37,41,.5)}
+.sp-go[aria-pressed="true"]{box-shadow:0 0 0 1px rgba(36,36,36,.5)}
 .sp-go svg path{stroke-dasharray:24;stroke-dashoffset:0;transition:stroke-dashoffset .35s ease .05s}
 .sp-go.sp-popped svg path{animation:spTick .4s ease-out both}
 @keyframes spTick{from{stroke-dashoffset:24}}
@@ -48,7 +48,7 @@
 .sp-msgbtn:hover svg,.sp-cta:hover svg{transform:translate(2px,-1px) rotate(-8deg)}
 .sp-send:hover svg{transform:translateX(3px)}
 /* chips: the pressed state springs in */
-.sp-chip[aria-pressed="true"]{background:linear-gradient(180deg,rgba(33,37,41,.18),rgba(33,37,41,.1));border-color:rgba(33,37,41,.55);box-shadow:var(--spec)}
+.sp-chip[aria-pressed="true"]{background:linear-gradient(180deg,rgba(36,36,36,.18),rgba(36,36,36,.1));border-color:rgba(36,36,36,.55);box-shadow:var(--spec)}
 /* dock: one pill slides between tabs (shared indicator, like a layoutId) */
 @media (min-width:761px){.sp-dock{position:relative}}   /* phones: the dock is already position:fixed at the bottom */
 .sp-ind{position:absolute;left:0;top:0;width:0;height:0;border-radius:999px;pointer-events:none;z-index:0;

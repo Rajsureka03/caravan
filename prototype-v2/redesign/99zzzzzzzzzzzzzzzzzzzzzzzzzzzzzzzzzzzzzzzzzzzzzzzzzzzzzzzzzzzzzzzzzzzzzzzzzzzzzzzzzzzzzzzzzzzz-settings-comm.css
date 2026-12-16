@@ -8,19 +8,19 @@
 .cm-badge.on { background:#DCFCE7; color:#14532D; border-color:#BBF7D0; }
 .cm-badge.off { background:transparent; color:inherit; border-color:currentColor; opacity:.65; }
 .cm-f { display:flex; flex-direction:column; gap:6px; font-size:var(--fs-meta); font-weight:var(--fw-meta);line-height:var(--lh-meta); }
-.cm-f input, .cm-f select, .cm-f textarea { min-height:44px; padding:8px 12px; border-radius:10px; border:1.5px solid #94A3B8; background:transparent; color:inherit; font:inherit; font-weight:var(--fw-body); font-size:var(--fs-body); width:100%; box-sizing:border-box;line-height:var(--lh-body); }
+.cm-f input, .cm-f select, .cm-f textarea { min-height:44px; padding:8px 12px; border-radius:10px; border:1.5px solid #A2A2A2; background:transparent; color:inherit; font:inherit; font-weight:var(--fw-body); font-size:var(--fs-body); width:100%; box-sizing:border-box;line-height:var(--lh-body); }
 .cm-f select option { color:#0B0B0D; }
-.cm-f input:focus-visible, .cm-f select:focus-visible, .cm-f textarea:focus-visible { outline:2px solid #60A5FA; outline-offset:1px; }
+.cm-f input:focus-visible, .cm-f select:focus-visible, .cm-f textarea:focus-visible { outline:2px solid #A2A2A2; outline-offset:1px; }
 .cm-f input[aria-invalid="true"] { border-color:#F87171; }
 .cm-opt { font-weight:400; opacity:.7; }
-.cm-panel { display:flex; flex-direction:column; gap:12px; padding:14px; border-radius:14px; border:1px solid rgba(148,163,184,.35); }
+.cm-panel { display:flex; flex-direction:column; gap:12px; padding:14px; border-radius:14px; border:1px solid rgba(162,162,162,.35); }
 .cm-sw { display:flex; align-items:center; gap:12px; font-weight:var(--fw-body); font-size:var(--fs-body); cursor:pointer; position:relative;line-height:var(--lh-body); }
 .cm-sw input { position:absolute; opacity:0; width:44px; height:26px; margin:0; cursor:pointer; }
-.cm-track { width:44px; height:26px; flex:none; border-radius:999px; background:#64748B; position:relative; transition:background .15s ease; }
+.cm-track { width:44px; height:26px; flex:none; border-radius:999px; background:#737373; position:relative; transition:background .15s ease; }
 .cm-track::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#FFFFFF; transition:transform .15s ease; }
 .cm-sw input:checked + .cm-track { background:#16A34A; }
 .cm-sw input:checked + .cm-track::after { transform:translateX(18px); }
-.cm-sw input:focus-visible + .cm-track { outline:2px solid #60A5FA; outline-offset:2px; }
+.cm-sw input:focus-visible + .cm-track { outline:2px solid #A2A2A2; outline-offset:2px; }
 .cm-note { margin:0; font-size:var(--fs-meta); opacity:.75;line-height:var(--lh-meta); }
 .cm-err { margin:0; color:#F87171; font-size:var(--fs-meta);line-height:var(--lh-meta); }
 .cm-err:empty, .cm-ok:empty { display:none; }
@@ -28,10 +28,10 @@
 .cm-acts { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
 .cm-save, .iv-btn { min-height:42px; padding:0 18px; border-radius:999px; border:1px solid #F8FAFC; background:#F8FAFC; color:#0B0B0D; font-weight:var(--fw-body); font-size:var(--fs-body); cursor:pointer; white-space:nowrap;line-height:var(--lh-body); }
 .cm-save:hover, .iv-btn:hover { background:#FFFFFF; }
-.cm-save:focus-visible, .iv-btn:focus-visible { outline:2px solid #60A5FA; outline-offset:2px; }
+.cm-save:focus-visible, .iv-btn:focus-visible { outline:2px solid #A2A2A2; outline-offset:2px; }
 .cm-save:disabled, .iv-btn:disabled { opacity:.6; cursor:default; }
 .iv-btn.done { background:#DCFCE7; border-color:#DCFCE7; color:#14532D; }
 .cm-link { align-self:flex-start; background:none; border:0; padding:0; color:inherit; text-decoration:underline; font:inherit; font-size:var(--fs-body); cursor:pointer;line-height:var(--lh-body); }
 .iv-row { display:flex; gap:8px; }
-.iv-row input { flex:1; min-width:0; min-height:44px; padding:8px 12px; border-radius:10px; border:1.5px solid #94A3B8; background:transparent; color:inherit; font:inherit; font-size:var(--fs-body);line-height:var(--lh-body); }
+.iv-row input { flex:1; min-width:0; min-height:44px; padding:8px 12px; border-radius:10px; border:1.5px solid #A2A2A2; background:transparent; color:inherit; font:inherit; font-size:var(--fs-body);line-height:var(--lh-body); }
 .cm-sec + .cm-sec { margin-top:4px; }

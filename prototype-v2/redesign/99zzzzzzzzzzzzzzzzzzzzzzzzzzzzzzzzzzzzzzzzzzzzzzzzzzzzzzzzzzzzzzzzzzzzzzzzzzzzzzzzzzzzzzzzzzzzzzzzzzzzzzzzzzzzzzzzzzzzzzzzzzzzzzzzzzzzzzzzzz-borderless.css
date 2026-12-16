@@ -16,7 +16,7 @@ html body :is(.jb3-close,.evi-cal,.jb3-cta.sec,.sp-sec):not(#_b):not(#_c):not(#_
 html body .ev3-qb:not(#_b):not(#_c):not(#_d){border-color:transparent!important;box-shadow:none!important}
 
 /* Selected event card: soft gray, not a black ring */
-html body .fc-row.on:not(#_b):not(#_c):not(#_d){border-color:#E5E7EB!important;background:#F4F4F5!important}
+html body .fc-row.on:not(#_b):not(#_c):not(#_d){border-color:#E7E7E7!important;background:#F4F4F5!important}
 
 /* Same idea on Feed, Jobs and Food text buttons */
 html body :is(.fx-follow,.jbs-more,.sp-fcity):not(#_b):not(#_c):not(#_d){border-color:transparent!important;box-shadow:none!important}

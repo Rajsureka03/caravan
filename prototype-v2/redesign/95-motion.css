@@ -23,10 +23,10 @@ html.fx-tilt .prof-trip.mo-tilting{transition:transform 90ms linear}
 .prof-trip.mo-tilting .mo-glare{opacity:1}
 
 /* ---- Food: After hours (Bars & nightlife, Music & shows) ---- */
-html.fx-food .mo-nite .npc{background:#0E1220;color:#E8EDF6;border-color:#2A3350;box-shadow:0 0 0 1px rgba(255,122,128,.25);
+html.fx-food .mo-nite .npc{background:#131313;color:#EDEDED;border-color:#343434;box-shadow:0 0 0 1px rgba(255,122,128,.25);
   transition:box-shadow .8s ease,background-color .4s ease}
 html.fx-food .mo-nite .npc *{color:inherit}
-html.fx-food .mo-nite .npc .npc-m,html.fx-food .mo-nite .npc small{color:#AEB8CE}
+html.fx-food .mo-nite .npc .npc-m,html.fx-food .mo-nite .npc small{color:#B8B8B8}
 html.fx-food .mo-nite .npc a,html.fx-food .mo-nite .npc button{color:#FFD36E}
 html.fx-food .mo-nite{position:relative}
 .mo-bokeh{display:none}

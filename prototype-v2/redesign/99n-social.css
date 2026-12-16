@@ -24,7 +24,7 @@
 .spf-compose textarea::placeholder{color:var(--dim)}
 .spf-cbar{display:flex;align-items:center;gap:4px;margin-top:6px}
 .spf-ib{display:inline-grid;place-items:center;width:44px;height:44px;margin:-4px 0;border:0;border-radius:999px;background:none;color:var(--acc);cursor:pointer;transition:background .15s}
-.spf-ib:hover{background:rgba(33,37,41,.1)}
+.spf-ib:hover{background:rgba(36,36,36,.1)}
 .spf-ccount{margin-left:auto;color:var(--dim);font-size:var(--fs-meta);padding-right:8px;line-height:var(--lh-meta)}
 .spf-post-btn{margin-left:auto;height:36px;padding:0 20px;font-size:var(--fs-body);line-height:var(--lh-body)}
 .spf-ccount:not(:empty)+.spf-post-btn{margin-left:0}
@@ -33,10 +33,10 @@
 .spf-cx{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:999px;border:0;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center;cursor:pointer}
 /* avatars */
 .spf-av{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:999px;flex:none;font-weight:var(--fw-body);font-size:var(--fs-body);letter-spacing:.01em;color:#fff;box-shadow:0 0 0 2px #09090B,0 0 0 3.5px rgba(255,255,255,.12);line-height:var(--lh-body)}
-.spf-av.t0{background:linear-gradient(135deg,#7C3AED,#4F46E5)}.spf-av.t1{background:linear-gradient(135deg,#0EA5E9,#0369A1)}.spf-av.t2{background:linear-gradient(135deg,#10B981,#047857)}
+.spf-av.t0{background:linear-gradient(135deg,#676767,#606060)}.spf-av.t1{background:linear-gradient(135deg,#9B9B9B,#646464)}.spf-av.t2{background:linear-gradient(135deg,#10B981,#047857)}
 .spf-av.t3{background:linear-gradient(135deg,#F43F5E,#BE123C)}.spf-av.t4{background:linear-gradient(135deg,#EAB308,#A16207)}.spf-av.t5{background:linear-gradient(135deg,#14B8A6,#0F766E)}
-.spf-av.tme{background:linear-gradient(135deg,#212529,#212529);box-shadow:0 0 0 2px #09090B,0 0 0 3.5px rgba(33,37,41,.55)}
-.spf-av-cv{background:#18181B;color:var(--acc);box-shadow:0 0 0 2px #09090B,0 0 0 3.5px rgba(33,37,41,.45)}
+.spf-av.tme{background:linear-gradient(135deg,#242424,#242424);box-shadow:0 0 0 2px #09090B,0 0 0 3.5px rgba(36,36,36,.55)}
+.spf-av-cv{background:#18181B;color:var(--acc);box-shadow:0 0 0 2px #09090B,0 0 0 3.5px rgba(36,36,36,.45)}
 /* post card */
 .spf-post{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:18px 4px 10px;border-bottom:1px solid rgba(255,255,255,.06);transition:background .2s}
 .spf-list .spf-post:hover{background:rgba(255,255,255,.015)}
@@ -68,7 +68,7 @@ div.spf-media:not(.spf-vidon) img{position:static;max-height:520px}
 .spf-a.lk:hover,.spf-a.lk[aria-pressed="true"]{color:#F43F5E}.spf-a.lk:hover{background:rgba(244,63,94,.1)}
 .spf-a.lk[aria-pressed="true"] svg{fill:currentColor}
 .spf-a.rt:hover,.spf-a.rt[aria-pressed="true"]{color:#22C55E}.spf-a.rt:hover{background:rgba(34,197,94,.1)}
-.spf-a.sv:hover,.spf-a.sv[aria-pressed="true"]{color:var(--acc)}.spf-a.sv:hover{background:rgba(33,37,41,.1)}
+.spf-a.sv:hover,.spf-a.sv[aria-pressed="true"]{color:var(--acc)}.spf-a.sv:hover{background:rgba(36,36,36,.1)}
 .spf-a.sv[aria-pressed="true"] svg{fill:currentColor}
 .spf-more{display:block;margin:18px auto;height:40px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:none;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .spf-more:hover{background:rgba(255,255,255,.04)}
@@ -114,6 +114,6 @@ div.spf-media:not(.spf-vidon) img{position:static;max-height:520px}
 .sp .spf-rcard .spf-follow[aria-pressed="true"]{background:transparent!important;color:var(--ink)!important}
 .sp form.spf-compose textarea#sp-cin{background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0!important;padding:9px 0 6px!important;box-shadow:none!important;outline:none!important}
 .sp .spf-compose .spf-ib{color:var(--acc)!important;background:none!important;border:0!important}
-.sp .spf-compose .spf-ib:hover{background:rgba(33,37,41,.1)!important}
-.sp .spf-compose:focus-within{border-bottom-color:rgba(33,37,41,.35)}
+.sp .spf-compose .spf-ib:hover{background:rgba(36,36,36,.1)!important}
+.sp .spf-compose:focus-within{border-bottom-color:rgba(36,36,36,.35)}
 .sp-drw .spf-post.full .spf-h{padding-right:44px}

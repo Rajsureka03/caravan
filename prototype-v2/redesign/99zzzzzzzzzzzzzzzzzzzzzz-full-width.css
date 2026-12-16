@@ -4,7 +4,7 @@ html.sp-on body .sp.sp[data-tab="events"] .sp-main{padding-left:0!important;padd
 html.sp-on body .sp.sp[data-tab="events"] .jb3{max-width:none!important;width:100%!important;margin:0!important;border-left:0!important;border-right:0!important;border-radius:0!important}
 html.sp-on body .sp.sp[data-tab="events"] .jb3-split{max-width:none!important}
 html.sp-on body .sp.sp[data-tab="feed"] .fx-card{border-left:0!important;border-right:0!important;border-top:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
-html.sp-on body .sp.sp[data-tab="feed"] .fx-card+.fx-card,html.sp-on body .sp.sp[data-tab="feed"] .fx-list>.fx-card{border-bottom:1px solid #DEE2E6!important}
+html.sp-on body .sp.sp[data-tab="feed"] .fx-card+.fx-card,html.sp-on body .sp.sp[data-tab="feed"] .fx-list>.fx-card{border-bottom:1px solid #E1E1E1!important}
 @media (max-width:899px){
   html.sp-on body .sp.sp[data-tab="feed"] .sp-main{padding-left:0!important;padding-right:0!important}
   html.sp-on body .sp.sp[data-tab="feed"] .sp-scroll.spf-scroll{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}

@@ -27,7 +27,7 @@
 .lg-pm span{font-size:var(--fs-caption);letter-spacing:.2em;line-height:var(--lh-caption)}
 .lg-pm b{font-weight:var(--fw-display);font-size:var(--fs-display);line-height:var(--lh-display);font-family:var(--font-sans);letter-spacing:var(--ls-display);margin:2px 0}
 @media (max-width:760px){.lg-pm{width:66px;height:66px;right:4%;top:4%;border-width:2px}.lg-pm b{font-size:var(--fs-body);line-height:var(--lh-body)}.lg-pm span{font-size:var(--fs-caption);line-height:var(--lh-caption)}}
-/* Dec 2, 2026 (Raj): Login postcard ink matches the Signup postcard's postmark ink (#16181D, postmarkSVG). The member name was
+/* Dec 2, 2026 (Raj): Login postcard ink matches the Signup postcard's postmark ink (#181818, postmarkSVG). The member name was
    var(--ink), which is white in the dark theme and vanished on the white card; the WELCOME BACK stamp (ring + text) was orange. */
-.acct-art.lg-art .env2 .to b:first-of-type{color:#16181D}
-.acct-art.lg-art .env2 .lg-pm,.acct-art.lg-art .env2 .lg-pm span,.acct-art.lg-art .env2 .lg-pm b{color:#16181D;border-color:#16181D}
+.acct-art.lg-art .env2 .to b:first-of-type{color:#181818}
+.acct-art.lg-art .env2 .lg-pm,.acct-art.lg-art .env2 .lg-pm span,.acct-art.lg-art .env2 .lg-pm b{color:#181818;border-color:#181818}

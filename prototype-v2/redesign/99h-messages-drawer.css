@@ -4,7 +4,7 @@
      (--cu-bg, --cu-surface, --io-raise, --cu-line, --cu-accent, --cu-accent-ink, --cu-ink, --cu-mute). Written as fixed
      values on purpose: Messages stays dark even when Appearance is Light, where --cu-* would turn light. */
   --mw-canvas:#000000;--mw-canvas2:#000000;--mw-shell:#000000;--mw-card:#1C1C1E;--mw-card2:#2C2C2E;--mw-in:#2C2C2E;
-  --mw-line:rgba(255,255,255,.09);--mw-line2:rgba(255,255,255,.18);--mw-acc:#212529;--mw-acc2:#343A40;--mw-on:#1A1206;
+  --mw-line:rgba(255,255,255,.09);--mw-line2:rgba(255,255,255,.18);--mw-acc:#242424;--mw-acc2:#393939;--mw-on:#1A1206;
   --mw-sec:#2C2C2E;--mw-ink:#FFFFFF;--mw-mute:#98989F;--mw-bar:rgba(30,30,32,.78);--mw-green:#5FD47A;--mw-red:#FF6961;--mw-thumb:#3A3A3C;
   --mw-r:18px;--mw-ease:cubic-bezier(.22,1,.36,1);
   position:fixed!important;inset:0!important;top:0!important;right:0!important;bottom:0!important;left:0!important;width:auto!important;height:auto!important;max-height:none!important;
@@ -31,7 +31,7 @@ html:has(.mdock.mdw-on){overflow:hidden}
 .mdw .msearch{order:-1;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:999px!important;background:var(--mw-card)!important;border:1px solid var(--mw-line)!important;color:var(--mw-mute)}
 .mdw .msearch svg{width:16px;height:16px;flex:none}
 .mdw .msearch input{flex:1;min-width:0;background:none!important;border:0!important;outline:0;color:var(--mw-ink)!important;font:inherit;font-size:var(--fs-body);padding:0!important;box-shadow:none!important;height:auto;line-height:var(--lh-body)}
-.mdw .msearch:focus-within{border-color:var(--mw-acc)!important;box-shadow:0 0 0 3px rgba(33,37,41,.3)}
+.mdw .msearch:focus-within{border-color:var(--mw-acc)!important;box-shadow:0 0 0 3px rgba(36,36,36,.3)}
 .mdw .msearch input::placeholder{color:var(--mw-mute)}
 .mdw .mtabs{display:flex;gap:4px;padding:3px;border-radius:999px!important;background:var(--mw-card)!important;border:1px solid var(--mw-line)!important;box-shadow:none!important}
 .mdw .mtabs button{flex:1;border:0!important;border-radius:999px!important;background:none!important;color:var(--mw-mute)!important;font-size:var(--fs-meta);font-weight:var(--fw-meta);padding:7px 8px!important;min-height:0;box-shadow:none!important;line-height:var(--lh-meta)}
@@ -143,7 +143,7 @@ html:has(.mdock.mdw-on){overflow:hidden}
 .mdw .wlbar .wl{display:flex;align-items:center;gap:6px;font-size:var(--fs-caption);color:var(--mw-mute)!important;line-height:var(--lh-caption)}
 .mdw .wlbar select{background:var(--mw-card)!important;color:var(--mw-ink)!important;border:1px solid var(--mw-line)!important;border-radius:999px!important;font-size:var(--fs-caption);padding:4px 10px!important;line-height:var(--lh-caption)}
 .mdw .composer{position:relative;display:flex!important;align-items:flex-end;gap:6px;margin:8px 14px 14px!important;padding:6px!important;border-radius:22px!important;background:var(--mw-card)!important;border:1px solid var(--mw-line)!important;box-shadow:none!important;transition:border-color .15s,box-shadow .15s}
-.mdw .composer:focus-within{border-color:var(--mw-acc)!important;box-shadow:0 0 0 3px rgba(33,37,41,.22)!important}
+.mdw .composer:focus-within{border-color:var(--mw-acc)!important;box-shadow:0 0 0 3px rgba(36,36,36,.22)!important}
 .mdw .composer textarea{flex:1;min-width:0;resize:none;border:0!important;outline:0;background:none!important;color:var(--mw-ink)!important;font:inherit;font-size:var(--fs-body);line-height:var(--lh-body);padding:8px 6px!important;max-height:160px;min-height:36px;box-shadow:none!important;overflow-y:auto}
 .mdw .composer textarea::placeholder{color:var(--mw-mute)}
 .mdw .composer .btn{flex:none;width:36px;height:36px;min-height:0;padding:0!important;border-radius:999px!important;display:inline-flex;align-items:center;justify-content:center;box-shadow:none!important}
@@ -177,9 +177,9 @@ html:has(.mdock.mdw-on){overflow:hidden}
 /* the rail (closed state): hover, tooltips, saffron unread dots */
 .mrail2 .mr-top,.mrail2 [data-dm],.mrail2 .mr-more{position:relative;transition:transform .16s,box-shadow .16s,background .16s}
 .mrail2 [data-dm]:hover,.mrail2 [data-dm]:focus-visible{transform:translateY(-2px)}
-.mrail2 [data-dm]:hover .pav,.mrail2 [data-dm]:focus-visible .pav{box-shadow:0 0 0 2px #212529}
+.mrail2 [data-dm]:hover .pav,.mrail2 [data-dm]:focus-visible .pav{box-shadow:0 0 0 2px #242424}
 .mrail2 .mr-more:hover,.mrail2 .mr-top:hover{filter:brightness(1.12)}
-.mr-dot{position:absolute;top:-1px;right:-1px;width:10px;height:10px;border-radius:50%;background:#212529;box-shadow:0 0 0 2px #000000;pointer-events:none}
+.mr-dot{position:absolute;top:-1px;right:-1px;width:10px;height:10px;border-radius:50%;background:#242424;box-shadow:0 0 0 2px #000000;pointer-events:none}
 .mrail2 [data-tip]::after{content:attr(data-tip);position:absolute;right:calc(100% + 10px);top:50%;transform:translate(4px,-50%);white-space:nowrap;padding:5px 10px;border-radius:999px;background:#1C1C1E;border:1px solid rgba(255,255,255,.09);color:#fff;font-size:var(--fs-caption);font-weight:var(--fw-caption);opacity:0;pointer-events:none;transition:opacity .14s,transform .14s;z-index:5;line-height:var(--lh-caption)}
 .mrail2 [data-tip]:hover::after,.mrail2 [data-tip]:focus-visible::after{opacity:1;transform:translate(0,-50%)}
 /* mobile: full screen, one pane at a time */
@@ -222,7 +222,7 @@ html:has(.mdock.mdw-on){overflow:hidden}
 .mob-exit svg{width:20px;height:20px}
 html.dark .mob-exit,[data-theme=dark] .mob-exit{background:rgba(28,28,30,.92);color:#fff;border-color:#2C2C2E}
 /* Caravan agent conversation in Messages (Nov 29, 2026) */
-.pav.mc-av{background:var(--mw-acc,#212529)!important;color:var(--mw-on,#1A1206)!important;display:inline-grid;place-items:center}
+.pav.mc-av{background:var(--mw-acc,#242424)!important;color:var(--mw-on,#1A1206)!important;display:inline-grid;place-items:center}
 .pav.mc-av svg{width:58%;height:58%}
 .mdw .msg.mc-run{padding:6px!important;background:transparent!important;max-width:min(440px,86%)!important}
 .mdw .msg.mc-run .agr{background:var(--mw-card,#1C1C1E);border-color:var(--mw-line,#2C2C2E);color:#fff}
@@ -279,7 +279,7 @@ html.dark .mob-exit,[data-theme=dark] .mob-exit{background:rgba(28,28,30,.92);co
 .mdw .msg.has-ev .mev-t small{color:inherit!important;opacity:.85}
 .mdw .agr{background:var(--mw-card)!important;border-color:var(--mw-line)!important;color:var(--mw-ink)}
 .mdw .agr-dot,.mdw .agr-steps .st-running .agr-i{background-color:var(--mw-acc)!important;box-shadow:none!important}
-.mdw .agr-pill{background:rgba(33,37,41,.18)!important;color:var(--mw-acc2)!important}
+.mdw .agr-pill{background:rgba(36,36,36,.18)!important;color:var(--mw-acc2)!important}
 .mdw .agr-i{background:rgba(95,212,122,.16)!important;color:var(--mw-green)!important}
 .mdw .agr-steps .st-error .agr-i{background:rgba(255,105,97,.16)!important;color:var(--mw-red)!important}
 .mdw .agr-steps li{color:var(--mw-ink)!important}
@@ -290,8 +290,8 @@ html.dark .mob-exit,[data-theme=dark] .mob-exit{background:rgba(28,28,30,.92);co
    repainted the panel white behind white text; the drawer now carries the dark platform tokens for everything inside it. */
 .mdock.mdw-on{
   --cu-bg:#000000;--cu-surface:#1C1C1E;--cu-fill:#2C2C2E;--cu-ink:#FFFFFF;--cu-mute:#98989F;--cu-line:rgba(255,255,255,.09);
-  --cu-accent:#212529;--cu-accent-ink:#343A40;--cu-on:#FFFFFF;--io-raise:#2C2C2E;--io-bar:rgba(30,30,32,.78);--io-cur:rgba(255,255,255,.10);
-  --paper:#000000;--sheet:#2C2C2E;--card:#1C1C1E;--ink:#FFFFFF;--mute:#98989F;--rule:rgba(255,255,255,.09);--blue:#343A40;--blue-ink:#FFFFFF;--red:#212529;
+  --cu-accent:#242424;--cu-accent-ink:#393939;--cu-on:#FFFFFF;--io-raise:#2C2C2E;--io-bar:rgba(30,30,32,.78);--io-cur:rgba(255,255,255,.10);
+  --paper:#000000;--sheet:#2C2C2E;--card:#1C1C1E;--ink:#FFFFFF;--mute:#98989F;--rule:rgba(255,255,255,.09);--blue:#393939;--blue-ink:#FFFFFF;--red:#242424;
   color:#FFFFFF}
 #mdock .mdw .badge,#mdock .mdw .badge *{background:var(--mw-acc)!important;color:var(--mw-on)!important;-webkit-text-fill-color:var(--mw-on)}
 #mdock .mdw .pav.t-gold,#mdock .mdw .mstrip .pav.t-gold{color:var(--mw-on)!important;-webkit-text-fill-color:var(--mw-on)}

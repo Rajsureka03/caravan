@@ -1,13 +1,13 @@
 'use client';
 import { motion, type HTMLMotionProps, type Transition, type Variants } from 'framer-motion';
 
-/** Apple-calibrated spring (apple-spatial-glass skill): crisp, no visible overshoot. Modals, pills, layout moves. */
-export const apple: Transition = { type: 'spring', stiffness: 320, damping: 28, mass: 0.9 };
+/** Shared spring (Dec 16, 2026: 400/34, snappier, still no visible overshoot). Modals, pills, layout moves. */
+export const apple: Transition = { type: 'spring', stiffness: 400, damping: 34, mass: 0.9 };
 /** Floating glass (popovers, panels, notices) arrives on the Apple spring. */
 export const hud: Transition = apple;
 export const hudIn = { initial: { opacity: 0, y: 8, scale: 0.98 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: 6, scale: 0.98 }, transition: hud };
 /** Ramp-style state switch: 150–250ms, no overshoot. */
-export const snap: Transition = { duration: 0.18, ease: [0.2, 0.8, 0.2, 1] };
+export const snap: Transition = { duration: 0.18, ease: [0.22, 1, 0.36, 1] };
 /** Tactile press. */
 export const tap = { scale: 0.98 };
 

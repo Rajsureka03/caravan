@@ -56,6 +56,6 @@ html body .lx-sheet:not(#_a):not(#_b) .lx-row, html body .lx-sheet:not(#_a):not(
 @media (max-width: 520px) { html body .lx-sheet:not(#_a):not(#_b) .lx-tag { display: none; } }
 /* Profile > LinkedIn: Sign In with LinkedIn row */
 .li-set .lia-st { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; font-size: var(--fs-caption); }
-.li-set .lia-go { height: 36px; padding: 0 16px; border-radius: 9999px; border: 0; background: #0A66C2; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.li-set .lia-go { height: 36px; padding: 0 16px; border-radius: 9999px; border: 0; background: #676767; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 .li-set .lia-st .ro-dim { flex-basis: 100%; }
 .ej-rec { margin-top: 4px; }

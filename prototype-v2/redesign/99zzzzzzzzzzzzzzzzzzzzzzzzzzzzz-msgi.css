@@ -2,8 +2,8 @@
 html.sp-on body #msgi-sec .msgi-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
 html.sp-on body #msgi-sec .msgi-row .er-m{flex:1 1 200px;min-width:0}
 html.sp-on body #msgi-sec .msgi-form{flex:1 1 100%;display:flex;flex-direction:column;gap:10px}
-html.sp-on body #msgi-sec .msgi-form input:not([type=checkbox]),html.sp-on body #msgi-sec .msgi-form select{height:44px;padding:0 12px;border:1px solid #CED4DA;border-radius:10px;background:#fff;color:#18191B;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body)}
-html.sp-on body #msgi-sec .msgi-ok{display:flex;gap:8px;align-items:flex-start;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);color:#495057}
+html.sp-on body #msgi-sec .msgi-form input:not([type=checkbox]),html.sp-on body #msgi-sec .msgi-form select{height:44px;padding:0 12px;border:1px solid #D3D3D3;border-radius:10px;background:#fff;color:#18191B;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body)}
+html.sp-on body #msgi-sec .msgi-ok{display:flex;gap:8px;align-items:flex-start;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);color:#4F4F4F}
 html.sp-on body #msgi-sec .msgi-ok input{margin-top:2px;width:18px;height:18px;flex:none}
 html.sp-on body #msgi-sec .msgi-err{flex:1 1 100%;margin:0;color:#B91C1C;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta)}
 html.sp-on body #msgi-sec .msgi-note{flex:1 1 100%;margin:0;color:#047857;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta)}
@@ -11,5 +11,5 @@ html.sp-on body #msgi-sec .msgi-note{flex:1 1 100%;margin:0;color:#047857;font-w
 .msgi-badges:empty{display:none}
 .msgi-badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);white-space:nowrap}
 .msgi-badge.wa{background:#E6F4EA;color:#137333}
-.msgi-badge.im{background:#E8F0FE;color:#174EA6}
+.msgi-badge.im{background:#EFEFEF;color:#525252}
 .msgi-badge.off{background:#FEF7E0;color:#8A5300}

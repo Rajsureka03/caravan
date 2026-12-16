@@ -1,7 +1,7 @@
 /* 69-schoolv.css */
 /* School email verification on the profile (Nov 23, 2026). schoolVerify() in src.html. */
 .sev{display:flex;gap:14px;align-items:flex-start;width:100%;max-width:980px;margin:0 auto}
-.sev-ic{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--tint-blue,#E8EEFB);color:var(--blue,#1F3D8C)}
+.sev-ic{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--tint-blue,#EEEEEE);color:var(--blue,#424242)}
 .sev-ic svg{width:26px;height:26px}
 .sev.ok .sev-ic{background:rgba(18,128,92,.12);color:#12805C}
 .sev h2{margin:0 0 4px;font-weight:var(--fw-h2);font-size:var(--fs-h2);line-height:var(--lh-h2);font-family:var(--font-sans);color:var(--ink);letter-spacing:var(--ls-h2)}

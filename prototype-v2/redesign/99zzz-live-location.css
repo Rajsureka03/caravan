@@ -2,10 +2,10 @@
 .sl-line{display:flex;align-items:center;gap:6px;min-width:0;margin-top:2px}
 button.sl-btn{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;margin:0;padding:4px 10px 4px 8px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:#141417;color:var(--mute,#A1A1AA);font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);cursor:pointer;text-align:left;transition:border-color .15s ease,background .15s ease}
 button.sl-btn:hover{border-color:rgba(255,255,255,.28)}
-button.sl-btn[aria-expanded="true"]{border-color:#212529;background:#1A1410}
-button.sl-btn:focus-visible,.sl-x:focus-visible,.sl-a:focus-visible,.sl-done:focus-visible{outline:2px solid #212529;outline-offset:2px}
+button.sl-btn[aria-expanded="true"]{border-color:#242424;background:#1A1410}
+button.sl-btn:focus-visible,.sl-x:focus-visible,.sl-a:focus-visible,.sl-done:focus-visible{outline:2px solid #242424;outline-offset:2px}
 .sl-btn .sl-where{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#E4E4E7}
-.sl-btn .sl-chg{flex:none;color:#212529;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta)}
+.sl-btn .sl-chg{flex:none;color:#242424;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta)}
 .sl-x{flex:none;width:28px;height:28px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:#141417;color:#D4D4D8;font-size:var(--fs-caption);cursor:pointer;line-height:var(--lh-caption)}
 .sl-evline{margin:0 0 8px}
 .sl-slot:empty{display:none}
@@ -15,18 +15,18 @@ button.sl-btn:focus-visible,.sl-x:focus-visible,.sl-a:focus-visible,.sl-done:foc
 @media (prefers-reduced-motion:reduce){.sl-tool{animation:none}}
 .sl-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .sl-top h2{margin:0;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);color:#F3F4F6}
-.sl-done{height:32px;padding:0 14px;border-radius:999px;border:0;background:#212529;color:#1A1206;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);cursor:pointer}
+.sl-done{height:32px;padding:0 14px;border-radius:999px;border:0;background:#242424;color:#1A1206;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);cursor:pointer}
 .sl-srch{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#0E0E11;color:#A1A1AA}
-.sl-srch:focus-within{border-color:#212529}
+.sl-srch:focus-within{border-color:#242424}
 html body .sl-srch input:focus,html body .sl-srch input:focus-visible{outline:none!important;box-shadow:none!important}
 .sl-srch input{flex:1;min-width:0;height:100%;border:0;background:none;color:#F3F4F6;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);outline:none}
 .sl-sug{list-style:none;margin:-2px 0 0;padding:4px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#16161B;max-height:240px;overflow:auto}
 .sl-sug li{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;color:#E4E4E7}
-.sl-sug li svg{flex:none;margin-top:2px;color:#212529}
+.sl-sug li svg{flex:none;margin-top:2px;color:#242424}
 .sl-sug li span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .sl-sug li b{font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body)}
 .sl-sug li small{color:#A1A1AA;font-size:var(--fs-meta);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:var(--lh-meta)}
-.sl-sug li:hover,.sl-sug li[aria-selected="true"]{background:#24242B}
+.sl-sug li:hover,.sl-sug li[aria-selected="true"]{background:#252525}
 .sl-map{position:relative;height:220px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:#1B1B20;z-index:0}
 @media (min-width:900px){.sl-map{height:300px}}
 .sl-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.6)}
@@ -36,18 +36,18 @@ html body .sl-srch input:focus,html body .sl-srch input:focus-visible{outline:no
 .sl-map .leaflet-bar a{background:#16161B;color:#F3F4F6;border-color:#2E2E34}
 .sl-map-fb{margin:0;padding:16px;color:#A1A1AA;font-size:var(--fs-body);line-height:var(--lh-body)}
 .sl-you{position:relative}
-.sl-you .sl-you-dot{position:absolute;left:13px;top:13px;width:18px;height:18px;border-radius:50%;background:#3B82F6;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-.sl-you .sl-you-pulse{position:absolute;left:4px;top:4px;width:36px;height:36px;border-radius:50%;background:rgba(59,130,246,.28);animation:slPulse 2s ease-out infinite}
+.sl-you .sl-you-dot{position:absolute;left:13px;top:13px;width:18px;height:18px;border-radius:50%;background:#858585;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.sl-you .sl-you-pulse{position:absolute;left:4px;top:4px;width:36px;height:36px;border-radius:50%;background:rgba(133,133,133,.28);animation:slPulse 2s ease-out infinite}
 @keyframes slPulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.4);opacity:0}}
 @media (prefers-reduced-motion:reduce){.sl-you .sl-you-pulse{animation:none}}
-.sl-you .sl-you-lb{position:absolute;left:50%;top:-14px;transform:translateX(-50%);padding:1px 6px;border-radius:999px;background:#3B82F6;color:#fff;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);white-space:nowrap}
+.sl-you .sl-you-lb{position:absolute;left:50%;top:-14px;transform:translateX(-50%);padding:1px 6px;border-radius:999px;background:#858585;color:#fff;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);white-space:nowrap}
 .sl-you:focus-visible{outline:none}
-.sl-you:focus-visible .sl-you-dot{outline:3px solid #212529;outline-offset:3px}
+.sl-you:focus-visible .sl-you-dot{outline:3px solid #242424;outline-offset:3px}
 .leaflet-dragging .sl-you{cursor:grabbing}
 .sl-hint{margin:0;color:#A1A1AA;font-size:var(--fs-meta);line-height:var(--lh-meta)}
 .sl-acts{display:flex;flex-wrap:wrap;gap:6px}
 .sl-a{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:#141417;color:#FFFFFF;font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans);cursor:pointer}
-.sl-a svg{color:#3B82F6}
+.sl-a svg{color:#858585}
 .sl-msg{margin:0;min-height:0;color:#FCD9BD;font-size:var(--fs-meta);line-height:var(--lh-meta)}
 .sl-msg:empty{display:none}
 .sl-note{margin:0;color:#71717A;font-size:var(--fs-caption);line-height:var(--lh-caption)}

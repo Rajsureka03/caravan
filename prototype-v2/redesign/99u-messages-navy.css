@@ -1,8 +1,8 @@
 /* 99u-messages-navy.css — Dec 1, 2026 (Raj): Messages on a navy-slate frame.
-   Black (#000000) conversation rows and incoming bubbles with the #212529 navy-slate edge used on search and tabs;
-   outgoing bubbles in deep navy (#131D2E / #263A59). Loads last, and every rule is scoped
+   Black (#000000) conversation rows and incoming bubbles with the #242424 navy-slate edge used on search and tabs;
+   outgoing bubbles in deep navy (#1D1D1D / #393939). Loads last, and every rule is scoped
    html.sp-on body #mdock .mdw … with !important, so no earlier grey/charcoal rule (99q, 99r, 99s, 99t) can win. */
-html.sp-on body #mdock{--nv-frame:#0D1117;--nv-line:#212529;--nv-line-unread:#2D3F59;--nv-line-hover:#343A40;--nv-line-active:#3B5275;--nv-hover:#090D14;--nv-active:#0D1420;--nv-out:#131D2E;--nv-out-line:#263A59;--nv-ink:#F1F3F5;--nv-head:#F8F9FA;--nv-meta:#ADB5BD;--nv-banner:#0A0E15}
+html.sp-on body #mdock{--nv-frame:#111111;--nv-line:#242424;--nv-line-unread:#3E3E3E;--nv-line-hover:#393939;--nv-line-active:#515151;--nv-hover:#0D0D0D;--nv-active:#141414;--nv-out:#1D1D1D;--nv-out-line:#393939;--nv-ink:#F1F3F5;--nv-head:#F8F9FA;--nv-meta:#B4B4B4;--nv-banner:#0E0E0E}
 
 /* ---- 3. frame: the whole Messages container, list pane and chat pane ---- */
 html.sp-on body #mdock .mdw,
@@ -13,13 +13,13 @@ html.sp-on body #mdock .mdw .mdw-list,
 html.sp-on body #mdock .mdw .mpanel,
 html.sp-on body #mdock .mdw .mscroll{background:var(--nv-frame)!important;background-image:none!important}
 html.sp-on body #mdock .mdw{border-color:var(--nv-line)!important}
-html.sp-on body #mdock .mdw .mdw-thread .mh{background:rgba(13,17,23,.92)!important;border-bottom-color:var(--nv-line)!important}
+html.sp-on body #mdock .mdw .mdw-thread .mh{background:rgba(17,17,17,.92)!important;border-bottom-color:var(--nv-line)!important}
 /* "Pick a conversation" banner: a quiet surface with a dashed edge, so it doesn't compete with the rows */
 html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-h{background:var(--nv-banner)!important;border:0!important;border-bottom:1px dashed var(--nv-line)!important;box-shadow:none!important}
 html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-tools{background:var(--nv-frame)!important;border-bottom:1px solid var(--nv-line)!important}
 /* search + Chats/People tabs share the same navy-slate edge */
 html.sp-on body #mdock .mdw .msearch,html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-tools .msearch{background:#000000!important;border:1px solid var(--nv-line)!important}
-html.sp-on body #mdock .mdw .msearch:focus-within{border-color:rgba(33,37,41,.6)!important}
+html.sp-on body #mdock .mdw .msearch:focus-within{border-color:rgba(36,36,36,.6)!important}
 html.sp-on body #mdock .mdw .mtabs,html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-tools .mtabs{background:#000000!important;border:1px solid var(--nv-line)!important}
 html.sp-on body #mdock .mdw .mdw-pick .mdw-pick-tools .mtabs button[aria-selected="true"],html.sp-on body #mdock .mdw .mtabs button[aria-selected="true"]{background:var(--nv-out)!important;color:var(--nv-head)!important}
 
@@ -49,7 +49,7 @@ html.sp-on body #mdock .mdw .mdw-div span{color:var(--nv-meta)!important}
 html.sp-on body #mdock .mdw .mdw-hello{color:var(--nv-meta)!important}
 /* the composer sits on the same navy frame */
 html.sp-on body #mdock .mdw #composer{background:#000000!important;border-color:var(--nv-line)!important}
-html.sp-on body #mdock .mdw #composer:focus-within{border-color:rgba(33,37,41,.6)!important}
+html.sp-on body #mdock .mdw #composer:focus-within{border-color:rgba(36,36,36,.6)!important}
 html.sp-on body #mdock .mdw :is(.mh select,.mdw-thread select){background-color:#000000!important;border-color:var(--nv-line)!important}
 
 /* Dec 1, 2026: on computers the Messages drawer opens below the header, so Profile / account / requests stay clickable */

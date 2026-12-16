@@ -6,12 +6,12 @@ html.sp-light{
   --g-surface:rgba(255,255,255,.74);
   --g-surface-strong:rgba(255,255,255,.86);
   --g-chrome:rgba(255,255,255,.72);
-  --g-border:rgba(15,23,42,.08);
-  --g-border-strong:rgba(15,23,42,.12);
+  --g-border:rgba(23,23,23,.08);
+  --g-border-strong:rgba(23,23,23,.12);
   --g-hi:inset 0 1px 0 rgba(255,255,255,.7);
   --g-blur:saturate(160%) blur(14px);
-  --g-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.06);
-  --g-shadow-lift:0 2px 4px rgba(15,23,42,.05),0 14px 32px rgba(15,23,42,.10);
+  --g-shadow:0 1px 2px rgba(23,23,23,.04),0 6px 20px rgba(23,23,23,.06);
+  --g-shadow-lift:0 2px 4px rgba(23,23,23,.05),0 14px 32px rgba(23,23,23,.10);
   --g-spring:cubic-bezier(.22,1,.36,1);
   --g-ease:cubic-bezier(.23,1,.32,1);
 }
@@ -22,7 +22,7 @@ html.sp-light body :is(.sp-top,.sp-dock,.sp-cmd,.jb3-bar,.jb3-ph):not(#_g){backg
 /* blur only where content actually scrolls underneath (sticky / fixed chrome); never on a box that holds a fixed button */
 html.sp-light body :is(.sp-dock,.sp-cmd,.jb3-bar,.jb3-ph):not(#_g){-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
 html.sp-light body .fx-tabrow:not(#_g){background:transparent}
-html.sp-light body :is(.sp-dock,.sp-cmd):not(#_g){box-shadow:var(--g-hi),0 8px 28px rgba(15,23,42,.10)!important}
+html.sp-light body :is(.sp-dock,.sp-cmd):not(#_g){box-shadow:var(--g-hi),0 8px 28px rgba(23,23,23,.10)!important}
 html.sp-light body :is(.sp-top,.jb3-bar,.jb3-ph):not(#_g){border-bottom:1px solid var(--g-border)!important}
 
 /* ===== Priority 1: Feed ===== */
@@ -48,7 +48,7 @@ html.sp-light body .jb3 .fc.fc-row:not(#_g){
   background:var(--g-surface-strong)!important;border:1px solid var(--g-border)!important;
   box-shadow:var(--g-hi),var(--g-shadow)!important;transition:transform .35s var(--g-spring),box-shadow .3s var(--g-ease),border-color .2s}
 @media (hover:hover){html.sp-light body .jb3 .fc.fc-row:not(#_g):hover{transform:translateY(-2px);box-shadow:var(--g-hi),var(--g-shadow-lift)!important}}
-html.sp-light body .jb3 .fc.fc-row[aria-selected="true"]:not(#_g),html.sp-light body .jb3 .fc.fc-row.on:not(#_g){border-color:#111827!important}
+html.sp-light body .jb3 .fc.fc-row[aria-selected="true"]:not(#_g),html.sp-light body .jb3 .fc.fc-row.on:not(#_g){border-color:#181818!important}
 /* frosted date / place / status pills on event cards */
 html.sp-light body .jb3 .fc-pill.evp:not(#_g){background:rgba(255,255,255,.62)!important;border:1px solid var(--g-border-strong)!important;box-shadow:var(--g-hi)}
 html.sp-light body .jb3-pane:not(#_g){background:var(--g-surface-strong)!important}
@@ -70,7 +70,7 @@ html.sp-light body :is(article.fc.fc-mk,article.sp-row,li.msw):not(#_g){transiti
 html.sp-light body :is(.dfd-q,.msearch,.cw-q,label.ev3-qs):not(#_g){box-shadow:var(--g-hi)}
 
 /* skeletons: translucent shimmer */
-html.sp-light body :is(.sk,.skel,.skeleton,[class*="-skel"]):not(#_g){background:linear-gradient(100deg,rgba(15,23,42,.05) 30%,rgba(15,23,42,.09) 50%,rgba(15,23,42,.05) 70%)!important;background-size:300% 100%!important;animation:g-shim 1.4s linear infinite}
+html.sp-light body :is(.sk,.skel,.skeleton,[class*="-skel"]):not(#_g){background:linear-gradient(100deg,rgba(23,23,23,.05) 30%,rgba(23,23,23,.09) 50%,rgba(23,23,23,.05) 70%)!important;background-size:300% 100%!important;animation:g-shim 1.4s linear infinite}
 @keyframes g-shim{from{background-position:100% 0}to{background-position:0 0}}
 
 /* fallbacks */

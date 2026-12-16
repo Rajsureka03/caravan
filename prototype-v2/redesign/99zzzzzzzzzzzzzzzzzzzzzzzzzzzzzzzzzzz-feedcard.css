@@ -1,12 +1,12 @@
 /* Pass 158 (Dec 5, 2026, Raj): one card shell, the Feed › Discover card, for Events, Jobs, Food, Market and Connect.
-   Same tokens as .disc-card: 20px radius, 1px #E9ECEF border, white, 16px padding, hover lift, 40px pill buttons, Inter.
+   Same tokens as .disc-card: 20px radius, 1px #ECECEC border, white, 16px padding, hover lift, 40px pill buttons, Inter.
    :not(#_x):not(#_y) lifts these above the older per-page row rules without !important. */
-.fc:not(#_x):not(#_y){position:relative;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;width:100%;min-width:0;min-height:0;height:auto;margin:0;padding:16px;border-radius:20px;background:#FFFFFF;border:1px solid #E9ECEF;color:#18191B;text-align:left;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);box-shadow:none;cursor:default;overflow:hidden;transform:none;grid-template-columns:none;transition:transform .2s cubic-bezier(.4,0,.2,1),box-shadow .2s cubic-bezier(.4,0,.2,1),border-color .2s}
+.fc:not(#_x):not(#_y){position:relative;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;width:100%;min-width:0;min-height:0;height:auto;margin:0;padding:16px;border-radius:20px;background:#FFFFFF;border:1px solid #ECECEC;color:#18191B;text-align:left;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);box-shadow:none;cursor:default;overflow:hidden;transform:none;grid-template-columns:none;transition:transform .2s cubic-bezier(.4,0,.2,1),box-shadow .2s cubic-bezier(.4,0,.2,1),border-color .2s}
 .fc:not(#_x):not(#_y)::before,.fc:not(#_x):not(#_y)::after{content:none}
 .fc[data-spopen]:not(#_x),button.fc:not(#_x){cursor:pointer}
 .fc:not(#_x):not(#_y):hover{transform:translateY(-4px);box-shadow:0 20px 40px -16px rgba(24,25,27,.28)}
-.fc:not(#_x):not(#_y):focus-visible,.fc:not(#_x) a:focus-visible,.fc:not(#_x) button:focus-visible{outline:2px solid #212529;outline-offset:2px}
-button.fc.on:not(#_x):not(#_y),button.fc[aria-selected="true"]:not(#_x):not(#_y){border-color:#212529;box-shadow:0 0 0 1px #212529}
+.fc:not(#_x):not(#_y):focus-visible,.fc:not(#_x) a:focus-visible,.fc:not(#_x) button:focus-visible{outline:2px solid #242424;outline-offset:2px}
+button.fc.on:not(#_x):not(#_y),button.fc[aria-selected="true"]:not(#_x):not(#_y){border-color:#242424;box-shadow:0 0 0 1px #242424}
 .fc:not(#_x) .fc-h{display:flex;align-items:center;gap:12px;min-width:0;width:100%}
 .fc:not(#_x) .fc-hbtn{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:12px;height:auto;min-height:0;box-shadow:none}
 .fc:not(#_x) .fc-h>:first-child:not(.fc-id){flex:none;width:40px;height:40px;min-width:40px;margin:0}
@@ -18,20 +18,20 @@ button.fc.on:not(#_x):not(#_y),button.fc[aria-selected="true"]:not(#_x):not(#_y)
 .fc:not(#_x) .fc-sub{display:block;font-size:var(--fs-meta);line-height:var(--lh-meta);color:#5F676E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fc:not(#_x) .fc-side{flex:none;align-self:flex-start;font-weight:var(--fw-h3);font-size:var(--fs-h3);line-height:var(--lh-h3);font-family:var(--font-sans);letter-spacing:-.01em;color:#18191B;white-space:nowrap}
 .fc:not(#_x) .fc-side s{font-weight:var(--fw-meta);font-size:var(--fs-meta);color:#5F676E;line-height:var(--lh-meta)}
-.fc:not(#_x) .fc-body{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--fs-body);line-height:var(--lh-body);color:#495057}
+.fc:not(#_x) .fc-body{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--fs-body);line-height:var(--lh-body);color:#4F4F4F}
 .fc:not(#_x) .fc-media{position:relative;display:block;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#F1F3F5}
 .fc:not(#_x) .fc-media img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.4,0,.2,1)}
 .fc:not(#_x):hover .fc-media img{transform:scale(1.03)}
 .fc:not(#_x) .fc-mtag{position:absolute;top:12px;left:12px;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);padding:6px 10px;border-radius:999px;background:#FFFFFF;color:#18191B;box-shadow:0 2px 8px rgba(24,25,27,.15)}
 .fc:not(#_x) .fc-kick{align-self:flex-start;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:#5F676E}
 .fc:not(#_x) .fc-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0}
-.fc:not(#_x) .fc-pill{display:inline-flex;align-items:center;height:26px;max-width:100%;padding:0 10px;border-radius:999px;background:#F1F3F5;color:#343A40;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
-.fc:not(#_x) .fc-pill.st{background:#FFFFFF;border:1px solid #DEE2E6}
-.fc:not(#_x) .fc-pill.acc{background:#212529;color:#FFFFFF}
+.fc:not(#_x) .fc-pill{display:inline-flex;align-items:center;height:26px;max-width:100%;padding:0 10px;border-radius:999px;background:#F1F3F5;color:#393939;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+.fc:not(#_x) .fc-pill.st{background:#FFFFFF;border:1px solid #E1E1E1}
+.fc:not(#_x) .fc-pill.acc{background:#242424;color:#FFFFFF}
 .fc:not(#_x) .fc-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto}
 .fc:not(#_x) .fc-btn,.fc:not(#_x) .fc-f .cw-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;min-height:40px;padding:0 18px;border-radius:999px;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);text-decoration:none;cursor:pointer;box-sizing:border-box;transition:background-color .15s,border-color .15s}
-.fc:not(#_x) .fc-btn.pri{background:#212529;color:#FFFFFF;border:0}.fc:not(#_x) .fc-btn.pri:hover{background:#343A40}
-.fc:not(#_x) .fc-btn.sec{background:#FFFFFF;color:#18191B;border:1px solid #CED4DA}
+.fc:not(#_x) .fc-btn.pri{background:#242424;color:#FFFFFF;border:0}.fc:not(#_x) .fc-btn.pri:hover{background:#393939}
+.fc:not(#_x) .fc-btn.sec{background:#FFFFFF;color:#18191B;border:1px solid #D3D3D3}
 .fc:not(#_x) .fc-btn.sec:hover,button.fc:not(#_x):hover .fc-btn.sec{background:#F1F3F5}
 .fc:not(#_x) .fc-f .sp-xlink{display:none}
 /* the containers: the same grid as Discover (lists in the Events/Jobs side pane stay one column) */
@@ -54,7 +54,7 @@ button.fc.on:not(#_x):not(#_y),button.fc[aria-selected="true"]:not(#_x):not(#_y)
 @media (min-width:768px){.cwc-grid:not(#_x):not(#_y),.cwc-row:not(#_x):not(#_y){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 /* Pass 162 fix: the light theme forces `.sp-main a[href]{background:#FFF!important}`, which turned the Food card
    "Directions" link (an <a>) white-on-white. Card buttons keep their own fills. */
-.fc:not(#_x) .fc-btn.pri:not(#_y){background:#212529!important;color:#FFFFFF!important}
-.fc:not(#_x) .fc-btn.pri:not(#_y):hover{background:#343A40!important}
+.fc:not(#_x) .fc-btn.pri:not(#_y){background:#242424!important;color:#FFFFFF!important}
+.fc:not(#_x) .fc-btn.pri:not(#_y):hover{background:#393939!important}
 .fc:not(#_x) .fc-btn.sec:not(#_y){background:#FFFFFF!important;color:#18191B!important}
 .fc:not(#_x) .fc-btn.sec:not(#_y):hover,button.fc:not(#_x):hover .fc-btn.sec:not(#_y){background:#F1F3F5!important}

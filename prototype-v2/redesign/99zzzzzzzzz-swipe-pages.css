@@ -1,7 +1,7 @@
 /* Pass 118 (Dec 4, 2026, Raj): swipe between pages; the Jobs close button sits lower */
 .psw-hint{position:fixed;top:50%;z-index:120;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:999px;background:rgba(24,24,27,.92);border:1px solid rgba(255,255,255,.16);color:#F4F4F5;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);pointer-events:none;transform:translateY(-50%) scale(calc(.9 + var(--p,0) * .1));transition:background-color .15s ease}
 .psw-hint.r{right:14px}.psw-hint.l{left:14px}
-.psw-hint.go{background:#212529;color:#1A1206;border-color:#212529}
+.psw-hint.go{background:#242424;color:#1A1206;border-color:#242424}
 @keyframes pswInL{from{transform:translate3d(36px,0,0);opacity:.4}to{transform:none;opacity:1}}
 @keyframes pswInR{from{transform:translate3d(-36px,0,0);opacity:.4}to{transform:none;opacity:1}}
 #sp-view.psw-in-l{animation:pswInL .32s cubic-bezier(.2,.8,.2,1) both}

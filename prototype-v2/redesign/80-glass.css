@@ -7,12 +7,12 @@
   --body:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
 
   /* Glass tiers */
-  --glass-ut-bg:rgba(18,20,26,.30);         --glass-ut-fx:blur(14px) saturate(160%);   /* ultra-thin, over video */
+  --glass-ut-bg:rgba(20,20,20,.30);         --glass-ut-fx:blur(14px) saturate(160%);   /* ultra-thin, over video */
   --glass-bg:rgba(247,249,252,.70);         --glass-fx:blur(24px) saturate(180%);      /* regular: tab bar */
   --glass-menu-bg:rgba(247,249,252,.86);                                                /* regular, text-heavy: menus, popovers */
   --glass-thick-bg:rgba(247,249,252,.88);   --glass-thick-fx:blur(32px) saturate(180%);/* thick: sheets with lots of text */
-  --glass-tint-bg:rgba(31,61,140,.86);      --glass-tint-fx:blur(22px) saturate(170%); /* tinted: Caravan-blue top bar */
-  --glass-ink-bg:rgba(22,24,29,.80);                                                    /* tinted dark: toasts */
+  --glass-tint-bg:rgba(66,66,66,.86);      --glass-tint-fx:blur(22px) saturate(170%); /* tinted: Caravan-blue top bar */
+  --glass-ink-bg:rgba(24,24,24,.80);                                                    /* tinted dark: toasts */
   --glass-edge:inset 0 0 0 1px rgba(255,255,255,.35);   /* specular top edge */
   --glass-edge-dark:inset 0 0 0 1px rgba(255,255,255,.12);
   --glass-shadow:0 12px 32px -14px rgba(0,0,0,0.38), 0 2px 6px -2px rgba(0,0,0,0.12);
@@ -95,4 +95,4 @@ svg[viewBox="0 0 24 24"][stroke]:not([stroke="none"]),svg[viewBox="0 0 24 24"] [
 }
 
 /* Phones: the sticky "‹ Explore" back link sits just under the top bar instead of covering it when you scroll */
-@media (max-width:760px){ .mback{top:calc(env(safe-area-inset-top,0px) + 62px);z-index:19;background:rgba(233,238,245,.9);-webkit-backdrop-filter:var(--glass-fx);backdrop-filter:var(--glass-fx)} }
+@media (max-width:760px){ .mback{top:calc(env(safe-area-inset-top,0px) + 62px);z-index:19;background:rgba(237,237,237,.9);-webkit-backdrop-filter:var(--glass-fx);backdrop-filter:var(--glass-fx)} }

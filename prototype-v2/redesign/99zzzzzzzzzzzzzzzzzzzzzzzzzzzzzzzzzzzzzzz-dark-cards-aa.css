@@ -1,61 +1,61 @@
 /* Pass 162 (Dec 5, 2026, Raj): dark cards in Food & Nightlife — Student ID picker (.fdp-school), "Student ID deals"
    callout (.fdp-call) and the "Where are you exploring from?" location tool (.sl-tool).
-   Cause: an older theme (99zzf-flat-surfaces) paints these cards #111318 with !important, while the Pass 155 gray
-   swap turned their text, placeholders and button labels into the light-page ink (#18191B / #495057 / #5F676E).
-   Result was dark-on-dark at 1.06–3.4:1. Here every colour is set for the dark surface; ratios are against #111318.
+   Cause: an older theme (99zzf-flat-surfaces) paints these cards #131313 with !important, while the Pass 155 gray
+   swap turned their text, placeholders and button labels into the light-page ink (#18191B / #4F4F4F / #5F676E).
+   Result was dark-on-dark at 1.06–3.4:1. Here every colour is set for the dark surface; ratios are against #131313.
    Specificity :not(#_x):not(#_y) + !important because the theme rules this overrides use !important. */
-:is(.fdp-school,.fdp-call,.sl-tool):not(#_x):not(#_y){background:#111318!important;border:1px solid #2A2F38!important;color:#E2E8F0!important}
+:is(.fdp-school,.fdp-call,.sl-tool):not(#_x):not(#_y){background:#131313!important;border:1px solid #2F2F2F!important;color:#E7E7E7!important}
 /* 1. headings + primary text: white (18.9:1) */
 :is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(h2,h3,#sch-h,#fdp-h,#sl-h){color:#FFFFFF!important;opacity:1!important}
 :is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(h2,h3) svg{color:#FFFFFF!important;stroke:currentColor!important}
-/* body copy #E2E8F0 (14.6:1); helper / notes #CBD5E1 (12.1:1) */
-:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) p:not(#_y){color:#E2E8F0!important;opacity:1!important}
-:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(.sl-hint,.sl-note,.sl-msg,.sch-foot,.fdp-fine,small):not(#_y){color:#CBD5E1!important}
+/* body copy #E7E7E7 (14.6:1); helper / notes #D4D4D4 (12.1:1) */
+:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) p:not(#_y){color:#E7E7E7!important;opacity:1!important}
+:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(.sl-hint,.sl-note,.sl-msg,.sch-foot,.fdp-fine,small):not(#_y){color:#D4D4D4!important}
 :is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(p,.sl-hint) b{color:#FFFFFF!important}
 /* links: white + underline, not muted */
 :is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(a,.sp-link):not(#_y){color:#FFFFFF!important;text-decoration:underline!important;text-underline-offset:3px;text-decoration-thickness:1px;opacity:1!important;background:none!important}
 :is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(a,.sp-link):not(#_y):hover{text-decoration-thickness:2px}
-/* 2. inputs: own raised surface + visible border; text #F8FAFC, placeholder #CBD5E1 (10.9:1 on #1C2027) */
-:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(input[type="search"],input[type="text"],input:not([type])):not(#_y){background:#1C2027!important;border:1px solid #64748B!important;color:#F8FAFC!important;caret-color:#FFFFFF;border-radius:12px!important;min-height:44px;opacity:1!important}
-:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) input::placeholder{color:#CBD5E1!important;opacity:1!important}
+/* 2. inputs: own raised surface + visible border; text #F8FAFC, placeholder #D4D4D4 (10.9:1 on #202020) */
+:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(input[type="search"],input[type="text"],input:not([type])):not(#_y){background:#202020!important;border:1px solid #737373!important;color:#F8FAFC!important;caret-color:#FFFFFF;border-radius:12px!important;min-height:44px;opacity:1!important}
+:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) input::placeholder{color:#D4D4D4!important;opacity:1!important}
 :is(.fdp-school,.fdp-call,.sl-tool):not(#_x) input:not(#_y):focus,:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) input:not(#_y):focus-visible{outline:2px solid #F8FAFC!important;outline-offset:2px!important;border-color:#F8FAFC!important}
 /* the Address search in the location tool wraps its input in .sl-srch (icon + field) */
-.sl-tool:not(#_x) .sl-srch:not(#_y){background:#1C2027!important;border:1px solid #64748B!important;border-radius:12px!important;color:#CBD5E1!important}
+.sl-tool:not(#_x) .sl-srch:not(#_y){background:#202020!important;border:1px solid #737373!important;border-radius:12px!important;color:#D4D4D4!important}
 .sl-tool:not(#_x) .sl-srch:not(#_y) input{border:0!important;background:transparent!important;outline:none!important}
 .sl-tool:not(#_x) .sl-srch:not(#_y):focus-within{outline:2px solid #F8FAFC!important;outline-offset:2px;border-color:#F8FAFC!important}
 /* primary actions: light fill, dark label (Done, Notify me, Suggest) — 17.8:1 */
-:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(.sl-done,.fdp-notify,.fdp-req button[type="submit"]):not(#_y){background:#F8FAFC!important;color:#111318!important;border:1px solid #F8FAFC!important;opacity:1!important;font-weight:600!important;min-height:40px;border-radius:999px!important;padding:0 16px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
-:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(.sl-done,.fdp-notify,.fdp-req button[type="submit"]):not(#_y) svg{color:#111318!important;stroke:currentColor!important}
-:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(.sl-done,.fdp-notify,.fdp-req button[type="submit"]):not(#_y):hover{background:#E2E8F0!important;border-color:#E2E8F0!important}
-:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(.sl-done,.fdp-notify,.fdp-req button[type="submit"]):not(#_y):active{background:#CBD5E1!important;transform:translateY(1px)}
-.fdp-call:not(#_x) .fdp-notify[aria-pressed="true"]:not(#_y){background:#1C2027!important;color:#F8FAFC!important;border-color:#94A3B8!important}
+:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(.sl-done,.fdp-notify,.fdp-req button[type="submit"]):not(#_y){background:#F8FAFC!important;color:#131313!important;border:1px solid #F8FAFC!important;opacity:1!important;font-weight:600!important;min-height:40px;border-radius:999px!important;padding:0 16px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(.sl-done,.fdp-notify,.fdp-req button[type="submit"]):not(#_y) svg{color:#131313!important;stroke:currentColor!important}
+:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(.sl-done,.fdp-notify,.fdp-req button[type="submit"]):not(#_y):hover{background:#E7E7E7!important;border-color:#E7E7E7!important}
+:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(.sl-done,.fdp-notify,.fdp-req button[type="submit"]):not(#_y):active{background:#D4D4D4!important;transform:translateY(1px)}
+.fdp-call:not(#_x) .fdp-notify[aria-pressed="true"]:not(#_y){background:#202020!important;color:#F8FAFC!important;border-color:#A2A2A2!important}
 .fdp-call:not(#_x) .fdp-notify[aria-pressed="true"]:not(#_y) svg{color:#F8FAFC!important}
 /* secondary actions: raised dark fill + visible border, white label (Use my current location, Back to my saved location) — 16.9:1 */
-.sl-tool:not(#_x) .sl-a:not(#_y){background:#1C2027!important;color:#FFFFFF!important;border:1px solid #64748B!important;opacity:1!important;min-height:44px;border-radius:999px!important;padding:0 16px!important;display:inline-flex;align-items:center;gap:8px;font-weight:500!important;cursor:pointer}
+.sl-tool:not(#_x) .sl-a:not(#_y){background:#202020!important;color:#FFFFFF!important;border:1px solid #737373!important;opacity:1!important;min-height:44px;border-radius:999px!important;padding:0 16px!important;display:inline-flex;align-items:center;gap:8px;font-weight:500!important;cursor:pointer}
 .sl-tool:not(#_x) .sl-a:not(#_y) :is(span,svg){color:inherit!important;opacity:1!important}
-.sl-tool:not(#_x) .sl-a:not(#_y):hover{background:#262B33!important;border-color:#94A3B8!important}
-.sl-tool:not(#_x) .sl-a:not(#_y):active{background:#2E343E!important}
+.sl-tool:not(#_x) .sl-a:not(#_y):hover{background:#2B2B2B!important;border-color:#A2A2A2!important}
+.sl-tool:not(#_x) .sl-a:not(#_y):active{background:#343434!important}
 /* disabled reads as disabled (and only then): dimmed fill, dashed border, no hover */
-:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) button:disabled:not(#_y){background:#1A1D23!important;color:#94A3B8!important;border:1px dashed #475569!important;cursor:not-allowed;transform:none}
-:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) button:disabled:not(#_y) :is(span,svg){color:#94A3B8!important}
+:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) button:disabled:not(#_y){background:#1D1D1D!important;color:#A2A2A2!important;border:1px dashed #545454!important;cursor:not-allowed;transform:none}
+:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) button:disabled:not(#_y) :is(span,svg){color:#A2A2A2!important}
 /* every control gets a visible keyboard ring */
 :is(.fdp-school,.fdp-call,.sl-tool):not(#_x) :is(button,a):focus-visible{outline:2px solid #F8FAFC!important;outline-offset:2px!important}
 /* small bits */
-.fdp-call:not(#_x) .fdp-badge:not(#_y){background:#2A2F38!important;color:#E2E8F0!important;border:0!important}
-.fdp-school:not(#_x) .sch-list:not(#_y){background:#1C2027!important;border:1px solid #64748B!important}
+.fdp-call:not(#_x) .fdp-badge:not(#_y){background:#2F2F2F!important;color:#E7E7E7!important;border:0!important}
+.fdp-school:not(#_x) .sch-list:not(#_y){background:#202020!important;border:1px solid #737373!important}
 .fdp-school:not(#_x) .sch-list:not(#_y) :is(li,button,span,b){color:#F8FAFC!important}
-.fdp-school:not(#_x) .sch-list:not(#_y) small{color:#CBD5E1!important}
-.fdp-school:not(#_x) .sch-list:not(#_y) [aria-selected="true"]{background:#2E343E!important}
-.sl-tool:not(#_x) .sl-sug:not(#_y){background:#1C2027!important;border:1px solid #64748B!important}
+.fdp-school:not(#_x) .sch-list:not(#_y) small{color:#D4D4D4!important}
+.fdp-school:not(#_x) .sch-list:not(#_y) [aria-selected="true"]{background:#343434!important}
+.sl-tool:not(#_x) .sl-sug:not(#_y){background:#202020!important;border:1px solid #737373!important}
 .sl-tool:not(#_x) .sl-sug:not(#_y) *{color:#F8FAFC!important}
-.sl-tool:not(#_x) .sl-sug:not(#_y) [aria-selected="true"]{background:#2E343E!important}
+.sl-tool:not(#_x) .sl-sug:not(#_y) [aria-selected="true"]{background:#343434!important}
 /* the map is light tiles: keep its own controls dark-on-white */
-.sl-tool:not(#_x) .leaflet-bar a:not(#_y){background:#FFFFFF!important;color:#111318!important;border-color:#CED4DA!important}
-.sl-tool:not(#_x) .leaflet-bar a:not(#_y) span{color:#111318!important}
-.sl-tool:not(#_x) .leaflet-control-attribution:not(#_y){background:rgba(255,255,255,.92)!important;color:#343A40!important}
+.sl-tool:not(#_x) .leaflet-bar a:not(#_y){background:#FFFFFF!important;color:#131313!important;border-color:#D3D3D3!important}
+.sl-tool:not(#_x) .leaflet-bar a:not(#_y) span{color:#131313!important}
+.sl-tool:not(#_x) .leaflet-control-attribution:not(#_y){background:rgba(255,255,255,.92)!important;color:#393939!important}
 .sl-tool:not(#_x) .leaflet-control-attribution:not(#_y) :is(a,span){color:#18191B!important;text-decoration:underline!important}
-.sl-tool:not(#_x) .sl-you-lb:not(#_y){background:#111318!important;color:#FFFFFF!important}
-.sl-tool:not(#_x) .sl-map-fb:not(#_y){color:#CBD5E1!important}
+.sl-tool:not(#_x) .sl-you-lb:not(#_y){background:#131313!important;color:#FFFFFF!important}
+.sl-tool:not(#_x) .sl-map-fb:not(#_y){color:#D4D4D4!important}
 /* an older rule sets -webkit-text-fill-color on inputs, which wins over `color` for both typed text and placeholders */
 :is(.fdp-school,.fdp-call,.sl-tool):not(#_x) input:not(#_y){-webkit-text-fill-color:#F8FAFC!important}
-:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) input:not(#_y)::placeholder{-webkit-text-fill-color:#CBD5E1!important;color:#CBD5E1!important;opacity:1!important}
+:is(.fdp-school,.fdp-call,.sl-tool):not(#_x) input:not(#_y)::placeholder{-webkit-text-fill-color:#D4D4D4!important;color:#D4D4D4!important;opacity:1!important}

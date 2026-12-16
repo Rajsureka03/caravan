@@ -1,26 +1,26 @@
 /* Pass 371 (Dec 12, 2026, Raj): Ask Caravan AI discovery page (#ask): chat, short questions, five result sections. Light theme. */
-html.sp-on body .sp .ak:not(#_x){max-width:980px;margin:0 auto;padding:12px 14px 120px;box-sizing:border-box;color:var(--cv-text,#212529)}
-html.sp-on body .sp .ak-head h1:not(#_x){margin:4px 0 4px;font:700 26px/1.2 var(--font-sans);color:var(--cv-text,#212529)}
+html.sp-on body .sp .ak:not(#_x){max-width:980px;margin:0 auto;padding:12px 14px 120px;box-sizing:border-box;color:var(--cv-text,#242424)}
+html.sp-on body .sp .ak-head h1:not(#_x){margin:4px 0 4px;font:700 26px/1.2 var(--font-sans);color:var(--cv-text,#242424)}
 html.sp-on body .sp .ak-head p:not(#_x){margin:0 0 14px;color:#5F676E;font-size:var(--fs-body);line-height:var(--lh-body)}
 html.sp-on body .sp .ak-chat:not(#_x){list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px;max-height:280px;overflow:auto}
 html.sp-on body .sp .ak-chat li:not(#_x){max-width:85%;padding:10px 14px;border-radius:16px;font-size:var(--fs-body);line-height:var(--lh-body)}
-html.sp-on body .sp .ak-chat .ak-user:not(#_x){align-self:flex-end;background:#212529;color:#FFFFFF;border-bottom-right-radius:4px}
-html.sp-on body .sp .ak-chat .ak-ai:not(#_x){align-self:flex-start;background:#F1F3F5;color:var(--cv-text,#212529);border-bottom-left-radius:4px}
+html.sp-on body .sp .ak-chat .ak-user:not(#_x){align-self:flex-end;background:#242424;color:#FFFFFF;border-bottom-right-radius:4px}
+html.sp-on body .sp .ak-chat .ak-ai:not(#_x){align-self:flex-start;background:#F1F3F5;color:var(--cv-text,#242424);border-bottom-left-radius:4px}
 html.sp-on body .sp .ak-qs:not(#_x){display:flex;flex-direction:column;gap:10px;margin:0 0 12px}
 html.sp-on body .sp .ak-q p:not(#_x){margin:0 0 6px;font:600 15px/1.3 var(--font-sans)}
 html.sp-on body .sp .ak-opts:not(#_x){display:flex;flex-wrap:wrap;gap:8px}
 html.sp-on body .sp .ak-form:not(#_x){display:flex;gap:8px;margin:0 0 12px}
-html.sp-on body .sp .ak-form input:not(#_x):not(#_y):not(#_z){flex:1;min-width:0;min-height:50px;padding:12px 14px !important;border-radius:14px !important;border:1px solid #CED4DA !important;background:#FFFFFF !important;color:var(--cv-text,#212529) !important;font:500 16px/1.3 var(--font-sans) !important;box-sizing:border-box}
-html.sp-on body .sp .ak-form input:focus{outline:none;border-color:#212529 !important;box-shadow:0 0 0 3px rgba(33,37,41,.15)}
+html.sp-on body .sp .ak-form input:not(#_x):not(#_y):not(#_z){flex:1;min-width:0;min-height:50px;padding:12px 14px !important;border-radius:14px !important;border:1px solid #D3D3D3 !important;background:#FFFFFF !important;color:var(--cv-text,#242424) !important;font:500 16px/1.3 var(--font-sans) !important;box-sizing:border-box}
+html.sp-on body .sp .ak-form input:focus{outline:none;border-color:#242424 !important;box-shadow:0 0 0 3px rgba(36,36,36,.15)}
 html.sp-on body .sp .ak-form .sp-cta:not(#_x){min-height:50px;flex:none}
 html.sp-on body .sp .ak-prefs:not(#_x){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;color:#5F676E;font-size:var(--fs-meta)}
 html.sp-on body .sp .ak-sec:not(#_x){margin:0 0 22px}
-html.sp-on body .sp .ak-sec h2:not(#_x){margin:0 0 10px;font:700 19px/1.3 var(--font-sans);color:var(--cv-text,#212529)}
+html.sp-on body .sp .ak-sec h2:not(#_x){margin:0 0 10px;font:700 19px/1.3 var(--font-sans);color:var(--cv-text,#242424)}
 html.sp-on body .sp .ak-sec h2 .num{color:#5F676E;font-weight:600}
 html.sp-on body .sp .ak-grid:not(#_x){display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-html.sp-on body .sp .ak-card:not(#_x){display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid #DEE2E6;border-radius:14px;background:#FFFFFF}
-html.sp-on body .sp .ak-card h3:not(#_x){margin:0;font:700 16px/1.3 var(--font-sans);color:var(--cv-text,#212529)}
-html.sp-on body .sp .ak-meta:not(#_x){margin:0;color:#343A40;font-size:var(--fs-meta);line-height:var(--lh-meta)}
+html.sp-on body .sp .ak-card:not(#_x){display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid #E1E1E1;border-radius:14px;background:#FFFFFF}
+html.sp-on body .sp .ak-card h3:not(#_x){margin:0;font:700 16px/1.3 var(--font-sans);color:var(--cv-text,#242424)}
+html.sp-on body .sp .ak-meta:not(#_x){margin:0;color:#393939;font-size:var(--fs-meta);line-height:var(--lh-meta)}
 html.sp-on body .sp .ak-why:not(#_x){margin:0;color:#5F676E;font-size:var(--fs-meta);line-height:var(--lh-meta)}
 html.sp-on body .sp .ak-act:not(#_x){margin-top:auto;padding-top:4px;display:flex;gap:8px}
 html.sp-on body .sp .ak-none:not(#_x){margin:0;color:#5F676E}
@@ -28,9 +28,9 @@ html.sp-on body .sp .ak-none:not(#_x){margin:0;color:#5F676E}
 html.sp-on body .sp .ak .ak-chat:not(#_x):not(#_y){height:auto !important;min-height:0;max-height:none !important;overflow:visible !important;flex:none !important}
 html.sp-on body .sp .ak .ak-chat li:not(#_x):not(#_y){display:block !important;flex:none}
 html.sp-on body .sp .ak-doms:not(#_x){display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
-html.sp-on body .sp .ak-doms .af-opt.on:not(#_x):not(#_y){background:#212529 !important;color:#FFFFFF !important;border-color:#212529 !important}
+html.sp-on body .sp .ak-doms .af-opt.on:not(#_x):not(#_y){background:#242424 !important;color:#FFFFFF !important;border-color:#242424 !important}
 html.sp-on body .sp .ak-more:not(#_x){margin-top:10px}
 /* Pass 373 (Dec 12, 2026, Raj): the Ask box stays put. It sticks above the bottom tab bar while the chat and results grow,
    so it never drops off the screen. */
-html.sp-on body .sp .ak .ak-form:not(#_x):not(#_y){position:sticky;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:30;margin:0 -6px 12px;padding:8px 6px;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 8px 28px rgba(33,37,41,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.sp-on body .sp .ak .ak-form:not(#_x):not(#_y){position:sticky;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:30;margin:0 -6px 12px;padding:8px 6px;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 8px 28px rgba(36,36,36,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 html.sp-on body .sp .ak:not(#_x):not(#_y){padding-bottom:180px}

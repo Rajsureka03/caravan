@@ -4,16 +4,16 @@
    so nothing here needs the :not(#_a)... chains. New style work changes tokens here instead of adding another 99zzz file. */
 @layer cv-system {
   :root {
-    --sys-canvas: #080E1E; --sys-s1: #0F1B33; --sys-s2: #132342; --sys-in: #0D162B;
-    --sys-hover: #1A2E56; --sys-active: #1E3A6E; --sys-primary: #1B325E; --sys-overlay: rgba(12,17,30,.9);
+    --sys-canvas: #0F0F0F; --sys-s1: #1B1B1B; --sys-s2: #242424; --sys-in: #171717;
+    --sys-hover: #2F2F2F; --sys-active: #3B3B3B; --sys-primary: #333333; --sys-overlay: rgba(17,17,17,.9);
     --sys-line: rgba(255,255,255,.08); --sys-line-2: rgba(255,255,255,.12); --sys-line-3: rgba(255,255,255,.16); --sys-line-4: rgba(255,255,255,.22);
-    --sys-ink: #F4F4F5; --sys-ink-2: #A1A1AA; --sys-ph: #8B95A8; --sys-link: #93C5FD; --sys-focus: #60A5FA;
+    --sys-ink: #F4F4F5; --sys-ink-2: #A1A1AA; --sys-ph: #949494; --sys-link: #C1C1C1; --sys-focus: #A2A2A2;
     --sys-ok: #34D399; --sys-warn: #F5B544; --sys-err: #F87171;
     --sys-r-ctl: 12px; --sys-r-in: 14px; --sys-r-card: 18px; --sys-r-sheet: 24px; --sys-r-pill: 9999px;
     --sys-ease: cubic-bezier(.22,1,.36,1); --sys-fast: 120ms; --sys-base: 200ms;
   }
 
-  /* Placeholders: 6.0:1 on inputs (was #64748B, 3.8:1) */
+  /* Placeholders: 6.0:1 on inputs (was #737373, 3.8:1) */
   input::placeholder, textarea::placeholder {
     color: var(--sys-ph) !important; -webkit-text-fill-color: var(--sys-ph) !important; opacity: 1 !important;
   }
@@ -46,7 +46,7 @@
   .ak-side .ak-side-l > li > button, .ak-side button.ak-ri { background-image: none !important; }
   .ak-side .ak-side-l > li > button:not([aria-current="true"]) { box-shadow: none !important; }
   /* Shortcut hints: tinted light ink, readable on any navy step */
-  .ak-side kbd, .ak-ri kbd { color: #C7D7F0 !important; background: rgba(255,255,255,.06) !important; border: 1px solid var(--sys-line-2) !important; border-radius: 6px !important; }
+  .ak-side kbd, .ak-ri kbd { color: #D6D6D6 !important; background: rgba(255,255,255,.06) !important; border: 1px solid var(--sys-line-2) !important; border-radius: 6px !important; }
   /* Sections inside the sidebar panel are grouped by spacing and a hairline, not boxed as cards inside the panel */
   .ak-side section.ak-card, .ak-side .ak-card {
     background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important;
@@ -65,7 +65,7 @@
   .g-dot { background: var(--sys-link) !important; width: 8px !important; height: 8px !important; border-radius: 50% !important; }
 
   /* Current recent-chat row: its timestamp stays readable on the active fill */
-  .ak-side [aria-current="true"] time, .ak-side-l [aria-current="true"] time { color: #C7D7F0 !important; }
+  .ak-side [aria-current="true"] time, .ak-side-l [aria-current="true"] time { color: #D6D6D6 !important; }
   /* Distill: route shortcuts (/feed, /events…) repeated on every nav row are noise; ⌘K on "Ask anything" stays */
   .ak-side .ak-ri:not(.ak-ask) kbd { display: none !important; }
   /* Segmented tabs: the selected segment is a fill, not a glow */
@@ -166,7 +166,7 @@
   #ak.ak-jobs .wa-bar { flex-wrap: nowrap !important; overflow-x: auto !important; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 0 10px !important; padding-bottom: 2px !important; max-width: 100% !important; }
   #ak.ak-jobs .wa-bar::-webkit-scrollbar { display: none; }
   #ak.ak-jobs .wa-f { flex: 0 0 auto !important; min-height: 44px !important; white-space: nowrap !important; }
-  #ak.ak-jobs .wa-f[aria-pressed="true"] { background: var(--sys-active) !important; border-color: #93C5FD !important; color: #fff !important; }
+  #ak.ak-jobs .wa-f[aria-pressed="true"] { background: var(--sys-active) !important; border-color: #C1C1C1 !important; color: #fff !important; }
   #ak.ak-jobs article.ak-card { flex-flow: row wrap !important; align-items: center !important; column-gap: 8px !important; row-gap: 6px !important; padding: 14px 16px !important; }
   #ak.ak-jobs article.ak-card > * { flex: 1 1 100% !important; min-width: 0 !important; }
   #ak.ak-jobs article.ak-card > h3 { margin: 0 !important; }
@@ -201,7 +201,7 @@
   #ak.ak-events .wa-bar { flex-wrap: nowrap !important; overflow-x: auto !important; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 0 10px !important; padding-bottom: 2px !important; max-width: 100% !important; }
   #ak.ak-events .wa-bar::-webkit-scrollbar { display: none; }
   #ak.ak-events .wa-f { flex: 0 0 auto !important; min-height: 44px !important; white-space: nowrap !important; }
-  #ak.ak-events .wa-f[aria-pressed="true"] { background: var(--sys-active) !important; border-color: #93C5FD !important; color: #fff !important; }
+  #ak.ak-events .wa-f[aria-pressed="true"] { background: var(--sys-active) !important; border-color: #C1C1C1 !important; color: #fff !important; }
   #ak.ak-events article.ak-card { flex-flow: row wrap !important; align-items: center !important; column-gap: 8px !important; row-gap: 6px !important; padding: 14px 16px !important; }
   #ak.ak-events article.ak-card > * { flex: 1 1 100% !important; min-width: 0 !important; }
   #ak.ak-events article.ak-card > h3 { margin: 0 !important; }
@@ -248,7 +248,7 @@
   #ak.ak-food .wa-bar { flex-wrap: nowrap !important; overflow-x: auto !important; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 0 10px !important; padding-bottom: 2px !important; max-width: 100% !important; }
   #ak.ak-food .wa-bar::-webkit-scrollbar { display: none; }
   #ak.ak-food .wa-f { flex: 0 0 auto !important; min-height: 44px !important; white-space: nowrap !important; }
-  #ak.ak-food .wa-f[aria-pressed="true"] { background: var(--sys-active) !important; border-color: #93C5FD !important; color: #fff !important; }
+  #ak.ak-food .wa-f[aria-pressed="true"] { background: var(--sys-active) !important; border-color: #C1C1C1 !important; color: #fff !important; }
   #ak.ak-food article.ak-card { flex-flow: row wrap !important; align-items: center !important; column-gap: 8px !important; row-gap: 6px !important; padding: 14px 16px !important; }
   #ak.ak-food article.ak-card > * { flex: 1 1 100% !important; min-width: 0 !important; }
   #ak.ak-food article.ak-card > h3 { margin: 0 !important; }
@@ -289,7 +289,7 @@
   html.sp-ask #ak-live .aklv-r > :is(b, span) { min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
   html.sp-ask #ak-live :is(.aklv-hint, .aklv-empty) { overflow-wrap: anywhere !important; }
   html.sp-ask #ak-live[aria-busy="true"] .aklv-list { opacity: .6; transition: opacity .15s; }
-  html.sp-ask :is(#ak-live .aklv-p, #ak-live .aklv-r, #ak-form .ak-send, #ak-form .ak-qc):focus-visible { outline: 2px solid #93C5FD !important; outline-offset: 2px !important; }
+  html.sp-ask :is(#ak-live .aklv-p, #ak-live .aklv-r, #ak-form .ak-send, #ak-form .ak-qc):focus-visible { outline: 2px solid #C1C1C1 !important; outline-offset: 2px !important; }
   html.sp-ask :is(#ak-live .aklv-p, #ak-live .aklv-r, #ak-form .ak-send, #ak-form .ak-qc):active { transform: scale(.97); }
   @media (prefers-reduced-motion: reduce) { html.sp-ask :is(#ak-live .aklv-p, #ak-live .aklv-r, #ak-form .ak-send, #ak-form .ak-qc):active { transform: none; } }
 
@@ -320,7 +320,7 @@
     transition: border-color var(--sys-base) var(--sys-ease), box-shadow var(--sys-base) var(--sys-ease) !important;
   }
   .cv-sb:hover { border-color: var(--sys-line-3) !important; }
-  .cv-sb:focus-within { border-color: var(--sys-line-4) !important; box-shadow: 0 0 0 2px rgba(59,130,246,.5) !important; }
+  .cv-sb:focus-within { border-color: var(--sys-line-4) !important; box-shadow: 0 0 0 2px rgba(133,133,133,.5) !important; }
   .cv-sb-ic {
     flex: none !important; display: inline-flex !important; align-items: center; position: static !important;
     margin: 0 !important; padding: 0 !important; color: var(--sys-ph) !important; pointer-events: none;

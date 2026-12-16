@@ -22,10 +22,10 @@ html body .jb3 .fc .fc-pill.evp:not(#_m)::before{content:"";flex:none;width:12px
 .jb3 .fc .evp:not(.evp-when):not(.evp-where):not(.evp-host){--m-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
 /* the card's one-tap action (Register / RSVP on events, Save on jobs) sits on the card's bottom row */
 html body .jb3 li > :is(.ev3-qa,.jb3-qa):not(#_m){position:absolute;right:14px;bottom:12px;margin:0!important;z-index:2;display:flex;gap:6px}
-html body .jb3 :is(.ev3-qa .ev3-qb,.jb3-qsave):not(#_m){display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 16px;border-radius:999px;border:1px solid #0B0B0D;background:#0B0B0D;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;font-weight:var(--fw-body);font-size:var(--fs-body);font-family:var(--font-sans);cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.12);transition:transform .28s cubic-bezier(.22,1,.36,1),background-color .2s;line-height:var(--lh-body)}
-html body .jb3 .jb3-qsave[aria-pressed="false"]:not(#_m){background:rgba(255,255,255,.9);color:#111827;-webkit-text-fill-color:#111827;border-color:rgba(15,23,42,.16)}
+html body .jb3 :is(.ev3-qa .ev3-qb,.jb3-qsave):not(#_m){display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 16px;border-radius:999px;border:1px solid #0B0B0D;background:#0B0B0D;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;font-weight:var(--fw-body);font-size:var(--fs-body);font-family:var(--font-sans);cursor:pointer;box-shadow:0 1px 2px rgba(23,23,23,.12);transition:transform .28s cubic-bezier(.22,1,.36,1),background-color .2s;line-height:var(--lh-body)}
+html body .jb3 .jb3-qsave[aria-pressed="false"]:not(#_m){background:rgba(255,255,255,.9);color:#181818;-webkit-text-fill-color:#181818;border-color:rgba(23,23,23,.16)}
 html body .jb3 :is(.ev3-qa .ev3-qb,.jb3-qsave):not(#_m):active{transform:scale(.96)}
 @media (hover:hover){html body .jb3 :is(.ev3-qa .ev3-qb,.jb3-qsave):not(#_m):hover{transform:translateY(-1px)}}
-html body .jb3 :is(.ev3-qa .ev3-qb,.jb3-qsave):not(#_m):focus-visible{outline:2px solid #111827;outline-offset:2px}
+html body .jb3 :is(.ev3-qa .ev3-qb,.jb3-qsave):not(#_m):focus-visible{outline:2px solid #181818;outline-offset:2px}
 @media (max-width:600px){html body .jb3 .fc .fc-pills:not(#_m){padding-right:0}html body .jb3 .fc .fc-pill:not(#_m){max-width:100%}}
 @media (prefers-reduced-motion:reduce){.m-in,.m-pane>*{animation:none!important}}

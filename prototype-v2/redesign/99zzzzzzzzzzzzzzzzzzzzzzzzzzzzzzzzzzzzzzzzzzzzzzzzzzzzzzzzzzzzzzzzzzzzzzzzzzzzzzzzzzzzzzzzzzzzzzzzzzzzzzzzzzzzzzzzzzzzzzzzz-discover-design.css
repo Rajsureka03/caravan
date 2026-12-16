@@ -2,29 +2,29 @@
    pictures, the price as the headline on Market cards, one clear action per card, a slightly slower image zoom on hover,
    and video cards as full-bleed pictures with the title over a dark gradient (the design's News card). */
 .dfd-mw{position:relative;overflow:hidden}
-.dfd-date{position:absolute;top:12px;left:12px;z-index:2;width:56px;padding:6px 0;border-radius:12px;background:#FFFFFF;text-align:center;box-shadow:0 4px 12px rgba(17,24,39,.2);pointer-events:none}
+.dfd-date{position:absolute;top:12px;left:12px;z-index:2;width:56px;padding:6px 0;border-radius:12px;background:#FFFFFF;text-align:center;box-shadow:0 4px 12px rgba(24,24,24,.2);pointer-events:none}
 .dfd-date b{display:block;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);letter-spacing:.08em;color:#DC2626}
-.dfd-date i{display:block;font-weight:var(--fw-display);font-size:var(--fs-display);line-height:var(--lh-display);font-family:var(--font-sans);font-style:normal;color:#111827;letter-spacing:var(--ls-display)}
-.dfd-price{margin:0;font-weight:var(--fw-display);font-size:var(--fs-display);line-height:var(--lh-display);font-family:var(--font-sans);letter-spacing:var(--ls-display);color:#111827}
+.dfd-date i{display:block;font-weight:var(--fw-display);font-size:var(--fs-display);line-height:var(--lh-display);font-family:var(--font-sans);font-style:normal;color:#181818;letter-spacing:var(--ls-display)}
+.dfd-price{margin:0;font-weight:var(--fw-display);font-size:var(--fs-display);line-height:var(--lh-display);font-family:var(--font-sans);letter-spacing:var(--ls-display);color:#181818}
 .dfd-card.rail .dfd-price{font-size:var(--fs-h2);line-height:var(--lh-h2);letter-spacing:var(--ls-h2)}
 .dfd-acts{align-items:center}
-.dfd-cta{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border-radius:999px;border:0;background:#111827;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;font-weight:var(--fw-body);font-size:var(--fs-body);font-family:var(--font-sans);cursor:pointer;transition:background-color .2s,transform .12s;line-height:var(--lh-body)}
-.dfd-cta:hover{background:#1F2937}
-.dfd-cta.sec{background:#FFFFFF;color:#111827;-webkit-text-fill-color:#111827;border:1px solid #D1D5DB}
+.dfd-cta{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border-radius:999px;border:0;background:#181818;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;font-weight:var(--fw-body);font-size:var(--fs-body);font-family:var(--font-sans);cursor:pointer;transition:background-color .2s,transform .12s;line-height:var(--lh-body)}
+.dfd-cta:hover{background:#282828}
+.dfd-cta.sec{background:#FFFFFF;color:#181818;-webkit-text-fill-color:#181818;border:1px solid #D5D5D5}
 .dfd-cta.sec:hover{background:#F3F4F6}
 .dfd-cta:active{transform:scale(.97)}
-.dfd-cta:focus-visible{outline:2px solid #111827;outline-offset:2px}
+.dfd-cta:focus-visible{outline:2px solid #181818;outline-offset:2px}
 .dfd-card.rail .dfd-cta{height:36px;padding:0 14px;font-size:var(--fs-meta);line-height:var(--lh-meta)}
 .dfd-m img{transition:transform .5s cubic-bezier(.4,0,.2,1)}
 .dfd-card:hover .dfd-m img{transform:scale(1.03)}
 /* video cards: the picture fills the card, text sits on a gradient at the bottom */
-.dfd-grid .dfd-card.s-video{background:#111827;border-color:#111827;color:#FFFFFF}
-.dfd-grid .dfd-card.s-video .dfd-b{position:relative;margin-top:-88px;padding-top:40px;background:linear-gradient(180deg,rgba(17,24,39,0) 0,rgba(17,24,39,.92) 52px);z-index:1;pointer-events:none}
+.dfd-grid .dfd-card.s-video{background:#181818;border-color:#181818;color:#FFFFFF}
+.dfd-grid .dfd-card.s-video .dfd-b{position:relative;margin-top:-88px;padding-top:40px;background:linear-gradient(180deg,rgba(24,24,24,0) 0,rgba(24,24,24,.92) 52px);z-index:1;pointer-events:none}
 .dfd-grid .dfd-card.s-video .dfd-b > *{pointer-events:auto}
 .dfd-grid .dfd-card.s-video .dfd-src{background:rgba(255,255,255,.18);color:#FFFFFF}
 .dfd-grid .dfd-card.s-video h4{color:#FFFFFF}
 .dfd-grid .dfd-card.s-video .dfd-sub,.dfd-grid .dfd-card.s-video .dfd-chips span{color:rgba(255,255,255,.84);border-color:rgba(255,255,255,.28)}
-.dfd-grid .dfd-card.s-video .dfd-cta{background:#FFFFFF;color:#111827;-webkit-text-fill-color:#111827}
+.dfd-grid .dfd-card.s-video .dfd-cta{background:#FFFFFF;color:#181818;-webkit-text-fill-color:#181818}
 .dfd-grid .dfd-card.s-video .dfd-act{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#FFFFFF}
 @media (prefers-reduced-motion:reduce){.dfd-m img,.dfd-cta{transition:none}.dfd-card:hover .dfd-m img{transform:none}.dfd-cta:active{transform:none}}
 @media (max-width:600px){.dfd-cta{height:44px}.dfd-act{height:40px}}
@@ -32,4 +32,4 @@
 .dfd-grid .dfd-card:is(.s-event,.s-place) .dfd-m:is(.a45,.a916){aspect-ratio:4/3;max-height:none}
 .dfd-grid .dfd-card.s-market .dfd-m:is(.a45,.a916){aspect-ratio:1/1;max-height:none}
 /* an event with no picture: the calendar tile on a soft indigo field (its "ev" class picked up an unrelated dark .ev style) */
-html body .dfd-m > .dfd-ni.ev:not(#_x){position:absolute;inset:0;height:auto;margin:0;padding:0;border:0;border-radius:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#EEF2FF,#E0E7FF)!important;color:#3730A3!important;box-shadow:none}
+html body .dfd-m > .dfd-ni.ev:not(#_x){position:absolute;inset:0;height:auto;margin:0;padding:0;border:0;border-radius:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#F2F2F2,#E7E7E7)!important;color:#434343!important;box-shadow:none}

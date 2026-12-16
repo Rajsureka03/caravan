@@ -2,7 +2,7 @@
    Root cause of the top clipping: .sp is position:fixed and .sp-main is overflow:hidden; the Ask view had no scroll container of its own,
    so scrollIntoView() scrolled the overflow:hidden main and the member could not scroll back up to the title. Ask now sits in .sp-view > .sp-scroll like every other page.
    Surfaces: one base (#F8F9FA), one glass recipe for floating chrome (header, dock, composer, sidebar), solid white for content, one set of control states. */
-html.sp-on.sp-ask:not(#_x){--ak-base:#F8F9FA;--ak-ink:#212529;--ak-mute:#5F676E;--ak-edge:rgba(33,37,41,.10);--ak-edge2:rgba(33,37,41,.16);--ak-route:#0B7A75;--ak-route-ink:#085E5A;--ak-glass:rgba(255,255,255,.78);--ak-glass-fx:blur(20px) saturate(1.4);--ak-lift:0 1px 2px rgba(33,37,41,.04),0 8px 24px rgba(33,37,41,.06);background:#F8F9FA !important}
+html.sp-on.sp-ask:not(#_x){--ak-base:#F8F9FA;--ak-ink:#242424;--ak-mute:#5F676E;--ak-edge:rgba(36,36,36,.10);--ak-edge2:rgba(36,36,36,.16);--ak-route:#0B7A75;--ak-route-ink:#085E5A;--ak-glass:rgba(255,255,255,.78);--ak-glass-fx:blur(20px) saturate(1.4);--ak-lift:0 1px 2px rgba(36,36,36,.04),0 8px 24px rgba(36,36,36,.06);background:#F8F9FA !important}
 /* the scroll container */
 html.sp-on.sp-ask body .sp .sp-view.ak-view:not(#_x):not(#_y):not(#_z){display:flex;flex-direction:column;height:100%;min-height:0;padding:0;background:transparent}
 html.sp-on.sp-ask body .sp .sp-view.ak-view > .ak-sc:not(#_x):not(#_y):not(#_z){flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0;padding:0;-webkit-mask:none;mask:none;scroll-padding-top:12px;background:transparent !important}

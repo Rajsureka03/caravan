@@ -6,7 +6,7 @@
   background:#FFFFFF;color:#0B0D10!important;font-weight:var(--fw-h3);font-size:var(--fs-h3);line-height:var(--lh-h3);font-family:var(--font-sans);letter-spacing:.005em;box-shadow:0 1px 0 rgba(255,255,255,.08) inset}
 .pk-btn svg{flex:0 0 auto}
 .pk-btn:hover{background:#F1F3F5}.pk-btn:active{transform:translateY(1px)}
-.pk-btn:focus-visible{outline:3px solid #60A5FA;outline-offset:3px}
+.pk-btn:focus-visible{outline:3px solid #A2A2A2;outline-offset:3px}
 .pk-btn[aria-busy="true"]{opacity:.85;cursor:progress}
 .pk-btn[aria-busy="true"] svg{animation:pk-pulse 1.2s ease-in-out infinite}
 @keyframes pk-pulse{50%{opacity:.35}}
@@ -19,26 +19,26 @@
 @media (min-width:900px){.pk-btn{min-height:48px;font-size:var(--fs-body);background:transparent;color:inherit!important;border:1.5px solid rgba(255,255,255,.35);line-height:var(--lh-body)}.pk-btn:hover{background:rgba(255,255,255,.06)}}
 /* Pass 222: after-sign-in invitation. Phones: bottom sheet above the tab bar. Computers: corner card. Never modal. */
 .pk-offer{position:fixed;z-index:70;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start;padding:18px;border-radius:18px;
-  background:#0F172A;color:#F8FAFC;box-shadow:0 18px 40px rgba(15,23,42,.30),0 2px 6px rgba(15,23,42,.18);font-family:var(--font-sans);
+  background:#171717;color:#F8FAFC;box-shadow:0 18px 40px rgba(23,23,23,.30),0 2px 6px rgba(23,23,23,.18);font-family:var(--font-sans);
   animation:pk-in .22s ease-out both}
 .pk-offer.pk-sheet{left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto}
 .pk-offer.pk-card{right:24px;bottom:24px;width:380px}
 @keyframes pk-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.pk-offer{animation:none}}
-.pk-o-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#1E293B;color:#FFFFFF}
+.pk-o-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#292929;color:#FFFFFF}
 .pk-o-ic.ok{background:#14532D;color:#BBF7D0}
 .pk-o-tx{min-width:0}
 .pk-o-tx h2{margin:2px 0 4px;font-weight:var(--fw-h3);font-size:var(--fs-h3);line-height:var(--lh-h3);font-family:inherit;color:#FFFFFF;letter-spacing:-.005em}
-.pk-o-tx p{margin:0;font-size:var(--fs-body);line-height:var(--lh-body);color:#CBD5E1}
-.pk-o-st{margin-top:8px!important;color:#E2E8F0!important;font-weight:600}
+.pk-o-tx p{margin:0;font-size:var(--fs-body);line-height:var(--lh-body);color:#D4D4D4}
+.pk-o-st{margin-top:8px!important;color:#E7E7E7!important;font-weight:600}
 .pk-o-st:empty{display:none}
 .pk-offer.err .pk-o-st{color:#FCA5A5!important}
 .pk-o-acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 .pk-o-acts button{min-height:48px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans)}
-.pk-o-yes{background:#FFFFFF;color:#0F172A}.pk-o-yes:hover{background:#E2E8F0}
-.pk-o-no{background:transparent;color:#E2E8F0;border:1px solid #334155!important}.pk-o-no:hover{background:#1E293B}
+.pk-o-yes{background:#FFFFFF;color:#171717}.pk-o-yes:hover{background:#E7E7E7}
+.pk-o-no{background:transparent;color:#E7E7E7;border:1px solid #404040!important}.pk-o-no:hover{background:#292929}
 .pk-o-acts button:disabled{cursor:progress;opacity:.8}
-.pk-o-acts button:focus-visible{outline:3px solid #60A5FA;outline-offset:2px}
+.pk-o-acts button:focus-visible{outline:3px solid #A2A2A2;outline-offset:2px}
 .pk-offer.pk-sheet .pk-o-acts{display:grid;grid-template-columns:1fr 1.6fr}
 .pk-offer.done{grid-template-columns:auto 1fr}
 /* Settings › Passkeys */
@@ -50,6 +50,6 @@
 .pk-sec .pk-msg{color:#B91C1C}.pk-sec .pk-msg.ok{color:#15803D}
 /* Pass 219: Face ID is the default once it's on for this device: the email form waits behind one link */
 .pk-alt{display:none;align-self:center;min-height:44px;padding:0 12px;border:0;background:none;cursor:pointer;color:inherit;opacity:.8;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);text-decoration:underline;text-underline-offset:3px}
-.pk-alt:focus-visible{outline:3px solid #60A5FA;outline-offset:2px}
+.pk-alt:focus-visible{outline:3px solid #A2A2A2;outline-offset:2px}
 .sj-card.pk-default .pk-alt{display:block}
 .sj-card.pk-default .pk-or,.sj-card.pk-default #acct,.sj-card.pk-default .sar-or,.sj-card.pk-default .sar,.sj-card.pk-default .sar-or + .sar{display:none!important}

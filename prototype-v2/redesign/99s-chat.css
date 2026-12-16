@@ -8,8 +8,8 @@
    Applies to the Messages slide-over and the Messages page (same #mdock component), incl. the Ask Caravan thread. */
 html.sp-on{
   --chat-surface:#141417;--chat-surface-2:#1C1C21;--chat-canvas:#0B0B0D;--chat-line:#26262A;--chat-line-2:#2E2E34;--chat-line-hover:#3A3A42;
-  --chat-ink:#F3F4F6;--chat-head:#FFFFFF;--chat-muted:#9CA3AF;--chat-dim:#8B95A5;
-  --chat-acc:#212529;--chat-acc-hover:#343A40;--chat-acc-press:#212529;--chat-acc-ink:#0B0B0D;--chat-acc-wash:rgba(33,37,41,.14);--chat-acc-line:rgba(33,37,41,.45);
+  --chat-ink:#F3F4F6;--chat-head:#FFFFFF;--chat-muted:#A2A2A2;--chat-dim:#949494;
+  --chat-acc:#242424;--chat-acc-hover:#393939;--chat-acc-press:#242424;--chat-acc-ink:#0B0B0D;--chat-acc-wash:rgba(36,36,36,.14);--chat-acc-line:rgba(36,36,36,.45);
   --chat-r-card:16px;--chat-r-bar:14px;--chat-r-btn:10px;--chat-r-send:8px;--chat-r-tail:6px;
   --chat-text:400 14.5px/1.5 "Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--chat-meta:500 11.5px/1.3 "Figtree",system-ui,sans-serif;
   --chat-shimmer:linear-gradient(90deg,#222226 0%,#26262B 50%,#222226 100%);
@@ -51,7 +51,7 @@ html.sp-on #mdock .mdw .mrow{margin-top:2px}
 html.sp-on #mdock .mdw .mrow.c-first{margin-top:10px}
 /* metadata: timestamps, "Seen", translation notes — one quiet line, like the Ask Caravan status text */
 html.sp-on #mdock .mdw .msg > small,html.sp-on #mdock .mdw .msg .msg-xlnote{display:block;margin-top:4px;font:var(--chat-meta)!important;color:var(--chat-muted)!important;-webkit-text-fill-color:var(--chat-muted)!important;opacity:1!important}
-html.sp-on #mdock .mdw .msg.me > small{color:#CED4DA!important;-webkit-text-fill-color:#CED4DA!important}
+html.sp-on #mdock .mdw .msg.me > small{color:#D3D3D3!important;-webkit-text-fill-color:#D3D3D3!important}
 html.sp-on #mdock .mdw .mrow-av .pav,html.sp-on #mdock .mdw .mrow-av > *{width:28px;height:28px;box-shadow:0 0 0 1px var(--chat-line-2)}
 html.sp-on #mdock .mdw .mrx{background:var(--chat-surface-2)!important;border:1px solid var(--chat-line-2)!important;color:var(--chat-ink)!important}
 html.sp-on #mdock .mdw .mqa{background:var(--chat-surface)!important;border:1px solid var(--chat-line-2)!important;border-radius:var(--chat-r-btn)!important;box-shadow:0 10px 24px rgba(0,0,0,.45)!important}
@@ -113,11 +113,11 @@ html.sp-on #mdock .mdw .mdw-list{border-right-color:#26262A!important}
 html.sp-on #mdock .mdw .mdw-thread .mh{background:rgba(14,14,17,.9)!important;border-bottom-color:#26262A!important}
 html.sp-on #mdock .mdw .mdw-pick-h{border-bottom-color:#26262A}
 html.sp-on #mdock .mdw .msg.them{background:#000000!important;border:1px solid #26262A!important}
-html.sp-on #mdock .mdw .msg.me{background:rgba(33,37,41,.16)!important;border:1px solid rgba(33,37,41,.5)!important}
+html.sp-on #mdock .mdw .msg.me{background:rgba(36,36,36,.16)!important;border:1px solid rgba(36,36,36,.5)!important}
 html.sp-on #mdock .mdw .mdw-typing{background:#000000!important;border-color:#26262A!important}
 html.sp-on #mdock .mdw .mppl > li > button{background:#000000!important;border:1px solid #26262A!important}
 html.sp-on #mdock .mdw .mppl > li > button:hover{background:#000000!important;border-color:#2E2E34!important}
-html.sp-on #mdock .mdw .mppl > li > button[aria-current="true"]{background:rgba(33,37,41,.12)!important;border-color:rgba(33,37,41,.5)!important}
+html.sp-on #mdock .mdw .mppl > li > button[aria-current="true"]{background:rgba(36,36,36,.12)!important;border-color:rgba(36,36,36,.5)!important}
 html.sp-on #mdock .mdw .mdw-list .mstrip button:hover{background:#000000!important}
 html.sp-on #mdock .mdw #composer{background:#000000!important;border-color:#2E2E34!important}
 html.sp-on #mdock .mdw :is(.msearch,select){background-color:#000000!important;border-color:#2E2E34!important}

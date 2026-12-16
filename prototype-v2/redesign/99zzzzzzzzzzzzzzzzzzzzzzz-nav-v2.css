@@ -1,9 +1,9 @@
 /* Pass 146 (Dec 5, 2026, Raj): bottom navigation — the visual standard for the rest of the app.
    Plus Jakarta Sans labels (11px; 500 inactive, 600 active, one line), Lucide icons at 1.65 stroke in muted neutral,
    active = blue text/icon + a soft blue pill behind the icon only. Calm surface: white, hairline border, no heavy shadow.
-   Tokens: --nav-ink #5F676E (neutral-500) · --nav-ink-hover #18191B · --nav-on #18191B (blue-700) · --nav-on-icon #212529
-           · --nav-pill rgba(33,37,41,.10) · --nav-line #DEE2E6. */
-html.sp-on{--dock-h:64px;--nav-ink:#5F676E;--nav-ink-hover:#18191B;--nav-on:#18191B;--nav-on-icon:#212529;--nav-pill:rgba(33,37,41,.10);--nav-line:#DEE2E6}
+   Tokens: --nav-ink #5F676E (neutral-500) · --nav-ink-hover #18191B · --nav-on #18191B (blue-700) · --nav-on-icon #242424
+           · --nav-pill rgba(36,36,36,.10) · --nav-line #E1E1E1. */
+html.sp-on{--dock-h:64px;--nav-ink:#5F676E;--nav-ink-hover:#18191B;--nav-on:#18191B;--nav-on-icon:#242424;--nav-pill:rgba(36,36,36,.10);--nav-line:#E1E1E1}
 html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock{background:rgba(255,255,255,.96)!important;-webkit-backdrop-filter:saturate(140%) blur(16px)!important;backdrop-filter:saturate(140%) blur(16px)!important;
   border:1px solid var(--nav-line)!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important;gap:0!important;padding:4px 4px!important;height:64px!important}
 html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a{position:relative!important;min-height:48px!important;padding:6px 2px 4px!important;gap:4px!important;justify-content:flex-start!important;

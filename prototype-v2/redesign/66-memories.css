@@ -7,12 +7,12 @@
 .rem-l b{display:block;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink)}
 .rem-l small{display:block;margin-top:2px;font-size:var(--fs-meta);line-height:var(--lh-meta);color:var(--mute)}
 .rem-l .btn{white-space:nowrap}
-.rem-ic{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:var(--tint-blue,#E8EEFB);color:var(--blue,#1F3D8C)}
+.rem-ic{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:var(--tint-blue,#EEEEEE);color:var(--blue,#424242)}
 .rem-ic.k-conn,.rem-ic.k-review{background:rgba(246,195,66,.22);color:#8A5A00}
 .rem-ic.k-reg,.rem-ic.k-visit{background:rgba(215,38,46,.1);color:var(--red,#D7262E)}
 .rem-ic.k-photo,.rem-ic.k-video{background:rgba(18,128,92,.1);color:#12805C}
 .bellp .rem{padding:4px 16px 10px;border-bottom:1px solid var(--rule)}
-.remsh-bg{position:fixed;inset:0;z-index:72;background:rgba(14,31,77,.45)}
+.remsh-bg{position:fixed;inset:0;z-index:72;background:rgba(34,34,34,.45)}
 .remsh{position:fixed;left:0;right:0;bottom:0;z-index:73;max-height:86vh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:10px 20px calc(18px + env(safe-area-inset-bottom,0px));border-radius:18px 18px 0 0;background:var(--card,#fff);color:var(--ink);box-shadow:0 -12px 30px rgba(0,0,0,.25);animation:ppsheet 300ms cubic-bezier(.22,1,.36,1) both}
 .remsh .ppsh-grab{align-self:center}
 .remsh-k{font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--red,#D7262E)}
@@ -22,12 +22,12 @@
 /* Memories is the passport's 4th page */
 .pp-memw{display:flex;flex-direction:column;gap:10px}
 .mem-l:not(.all) .mem-x{display:none}
-.pp-mem .mem-it a{border-bottom:1px dashed rgba(0,0,0,.15);color:#141826}
+.pp-mem .mem-it a{border-bottom:1px dashed rgba(0,0,0,.15);color:#181818}
 .pp-mem .mem-tx b{font-family:var(--font-sans);font-weight:700}
 .pp-mem .mem-mo{font-family:var(--font-sans);color:var(--pp-cobalt)}
-.pp-mem .mem-it time,.pp-mem .mem-tx small{color:#5B6070}
-.pp-mem .mem-none{color:#4B5568;font-weight:var(--fw-h3);font-size:var(--fs-h3);line-height:var(--lh-h3);font-family:var(--font-sans)}
-.mem-tb{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"k k" "i t" "i s";column-gap:12px;row-gap:2px;align-items:center;padding:14px;border-radius:14px;text-decoration:none;color:var(--ink);background:linear-gradient(115deg,#FFF4D6,#FDE6E7 60%,#E8EEFB);box-shadow:inset 0 0 0 1px rgba(31,61,140,.12)}
+.pp-mem .mem-it time,.pp-mem .mem-tx small{color:#606060}
+.pp-mem .mem-none{color:#555555;font-weight:var(--fw-h3);font-size:var(--fs-h3);line-height:var(--lh-h3);font-family:var(--font-sans)}
+.mem-tb{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"k k" "i t" "i s";column-gap:12px;row-gap:2px;align-items:center;padding:14px;border-radius:14px;text-decoration:none;color:var(--ink);background:linear-gradient(115deg,#FFF4D6,#FDE6E7 60%,#EEEEEE);box-shadow:inset 0 0 0 1px rgba(66,66,66,.12)}
 .mem-tb .mem-tbk{grid-area:k;margin-bottom:6px;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--red,#D7262E)}
 .mem-tb .rem-ic{grid-area:i;width:44px;height:44px;background:#fff}
 .mem-tb b{grid-area:t;font-size:var(--fs-h3);line-height:var(--lh-h3)}.mem-tb small{grid-area:s;font-size:var(--fs-meta);color:var(--mute);line-height:var(--lh-meta)}

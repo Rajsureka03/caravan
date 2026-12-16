@@ -1,6 +1,6 @@
 /* Pass 310 — Events monochrome. Black / white / gray only, scoped to Events
    (list .ev3, detail .evi-d / .evd drawer, RSVP sheet .ea-sheet). */
-:root{--evm-ink:#111111;--evm-body:#1F2937;--evm-body2:#374151;--evm-lab:#6B7280;--evm-pill:#F4F4F5;--evm-pillt:#18181B;--evm-line:#E5E7EB;--evm-soft:#FAFAFA}
+:root{--evm-ink:#111111;--evm-body:#282828;--evm-body2:#404040;--evm-lab:#727272;--evm-pill:#F4F4F5;--evm-pillt:#18181B;--evm-line:#E7E7E7;--evm-soft:#FAFAFA}
 
 /* Titles, body, labels */
 html body :is(.ev3,.evd,.evi-d) :is(h1,h2,.evi-n,.jb3-h1,.jb3-title,.evd-title):not(#_m):not(#_n):not(#_o){color:var(--evm-ink)!important}

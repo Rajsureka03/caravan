@@ -21,7 +21,7 @@ html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a .sp-l-long{display:non
 html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a .sp-l-short{display:block!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a:hover{color:#18181B!important}
 html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a[aria-current="page"]{background:#18181B!important;color:#FFFFFF!important}
-html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a:focus-visible{outline:2px solid #212529!important;outline-offset:1px}
+html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a:focus-visible{outline:2px solid #242424!important;outline-offset:1px}
 html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock .sp-ind{display:none!important}
 @media (prefers-reduced-motion:reduce){html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock,html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a{transition:none!important}}
 /* things that float above it */

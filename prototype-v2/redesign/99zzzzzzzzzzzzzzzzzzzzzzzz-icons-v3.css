@@ -3,7 +3,7 @@
    Type: Figtree only (Bricolage removed from the font request; every Bricolage stack already falls back to Figtree).
    Nav: one accent. The current tab uses terracotta, not blue. */
 html.sp-on{--f-display:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --nav-ink:#5F676E;--nav-ink-hover:#18191B;--nav-on:#18191B;--nav-on-icon:#212529;--nav-pill:#F1F3F5;--nav-line:#DEE2E6}
+  --nav-ink:#5F676E;--nav-ink-hover:#18191B;--nav-on:#18191B;--nav-on-icon:#242424;--nav-pill:#F1F3F5;--nav-line:#E1E1E1}
 /* icon sizes beat older per-component sizes; bigger feature icons keep theirs */
 html.sp-on body svg.ci.ci-16:not(#_a):not(#_b){width:16px!important;height:16px!important;flex:none}
 html.sp-on body svg.ci.ci-20:not(#_a):not(#_b){width:20px!important;height:20px!important;flex:none}

@@ -1,21 +1,21 @@
 /* GENERATED from design-tokens/liquid-glass.json by design-tokens/gen.py. Do not edit by hand. */
 @layer cv-system {
 :root {
-  --lg-chrome-fill: rgba(13,24,46,0.74);
+  --lg-chrome-fill: rgba(24,24,24,0.74);
   --lg-chrome-blur: blur(20px) saturate(180%);
-  --lg-overlay-fill: rgba(12,20,38,0.94);
+  --lg-overlay-fill: rgba(20,20,20,0.94);
   --lg-overlay-blur: blur(28px) saturate(180%);
   --lg-control-fill: rgba(255,255,255,0.07);
   --lg-control-blur: blur(12px) saturate(160%);
-  --lg-feature-fill: rgba(19,35,66,0.72);
+  --lg-feature-fill: rgba(36,36,36,0.72);
   --lg-feature-blur: blur(16px) saturate(170%);
-  --lg-solid: #0F1B33;
-  --lg-solid2: #132342;
-  --lg-canvas: #080E1E;
+  --lg-solid: #1B1B1B;
+  --lg-solid2: #242424;
+  --lg-canvas: #0F0F0F;
   --lg-ink: #F4F4F5;
   --lg-ink2: #A1A1AA;
-  --lg-accent: #93C5FD;
-  --lg-focus: #60A5FA;
+  --lg-accent: #C1C1C1;
+  --lg-focus: #A2A2A2;
   --lg-edge: rgba(255,255,255,0.10);
   --lg-edge-strong: rgba(255,255,255,0.20);
   --lg-specular: rgba(255,255,255,0.14);
@@ -46,20 +46,20 @@ html[data-theme="light"] {
   --lg-feature-fill: rgba(255,255,255,0.70);
   --lg-feature-blur: blur(16px) saturate(170%);
   --lg-solid: #FFFFFF;
-  --lg-solid2: #F5F7FB;
+  --lg-solid2: #F7F7F7;
   --lg-canvas: #FFFFFF;
-  --lg-ink: #0B1220;
-  --lg-ink2: #3B475A;
-  --lg-accent: #1D4ED8;
-  --lg-focus: #1D4ED8;
-  --lg-edge: rgba(15,23,42,0.08);
-  --lg-edge-strong: rgba(15,23,42,0.16);
+  --lg-ink: #121212;
+  --lg-ink2: #464646;
+  --lg-accent: #5C5C5C;
+  --lg-focus: #5C5C5C;
+  --lg-edge: rgba(23,23,23,0.08);
+  --lg-edge-strong: rgba(23,23,23,0.16);
   --lg-specular: rgba(255,255,255,0.92);
-  --lg-rim-top-left: rgba(15,23,42,0.06);
-  --lg-rim-bottom-right: rgba(15,23,42,0.14);
-  --lg-shadow1: 0 1px 2px rgba(15,23,42,0.04), 0 8px 24px -14px rgba(15,23,42,0.18);
-  --lg-shadow2: 0 2px 6px rgba(15,23,42,0.05), 0 22px 44px -18px rgba(15,23,42,0.28);
-  --lg-contrast-edge: #0B1220;
+  --lg-rim-top-left: rgba(23,23,23,0.06);
+  --lg-rim-bottom-right: rgba(23,23,23,0.14);
+  --lg-shadow1: 0 1px 2px rgba(23,23,23,0.04), 0 8px 24px -14px rgba(23,23,23,0.18);
+  --lg-shadow2: 0 2px 6px rgba(23,23,23,0.05), 0 22px 44px -18px rgba(23,23,23,0.28);
+  --lg-contrast-edge: #121212;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root, html[data-theme="light"] { --lg-chrome-fill: var(--lg-solid); --lg-chrome-blur: none; --lg-overlay-fill: var(--lg-solid); --lg-overlay-blur: none; --lg-control-fill: var(--lg-solid); --lg-control-blur: none; --lg-feature-fill: var(--lg-solid); --lg-feature-blur: none; } }
 @media (prefers-reduced-transparency: reduce) { :root, html[data-theme="light"] { --lg-chrome-fill: var(--lg-solid); --lg-chrome-blur: none; --lg-overlay-fill: var(--lg-solid); --lg-overlay-blur: none; --lg-control-fill: var(--lg-solid); --lg-control-blur: none; --lg-feature-fill: var(--lg-solid); --lg-feature-blur: none; } }

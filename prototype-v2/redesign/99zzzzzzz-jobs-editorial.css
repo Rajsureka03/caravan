@@ -1,7 +1,7 @@
 /* Pass 116 (Dec 4, 2026, Raj): Jobs · campus-editorial, warm paper & ink, master-detail. Jobs tab only. */
 .sp[data-tab="jobs"] .sp-glow{display:none}
 .sp[data-tab="jobs"] .sp-main{background:#FAF8F5}
-.jb3{--paper:#FAF8F5;--surface:#FFFFFF;--line:#E6E2DA;--ink:#18181B;--ink2:#52525B;--mute:#71717A;--terra:#212529;--terra-d:#343A40;--forest:#1E4D3B;--ochre:#D97706;
+.jb3{--paper:#FAF8F5;--surface:#FFFFFF;--line:#E6E2DA;--ink:#18181B;--ink2:#52525B;--mute:#71717A;--terra:#242424;--terra-d:#393939;--forest:#1E4D3B;--ochre:#D97706;
   --serif:"Newsreader",Georgia,"Times New Roman",serif;--ui:"Plus Jakarta Sans","Geist",system-ui,-apple-system,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   display:flex;flex-direction:column;min-height:0;height:calc(100dvh - var(--jb3-top,64px));max-width:none!important;margin:0!important;padding:0!important;background:var(--paper);color:var(--ink);font-family:var(--font-sans);font-size:var(--fs-body);color-scheme:light;line-height:var(--lh-body)}
 .jb3 *{box-sizing:border-box}

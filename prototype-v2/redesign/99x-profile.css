@@ -1,5 +1,5 @@
 /* 99x-profile.css — Dec 1, 2026 (Raj): compact Profile. Hero bar + tabs + two-column grids; platform tokens only
-   (page #0B0B0D, cards #000 / #222226, surfaces #141417 / #1C1C21, orange #212529, indigo tag pills). */
+   (page #0B0B0D, cards #000 / #222226, surfaces #141417 / #1C1C21, orange #242424, indigo tag pills). */
 html.sp-on .sp .sp-prof .pf-gone{display:none!important}
 html.sp-on .sp .sp-prof-in{max-width:1040px}
 html.sp-on .sp .sp-prof .prof.pf-on{display:flex!important;flex-direction:column;gap:12px;grid-template-columns:none!important}
@@ -9,13 +9,13 @@ html.sp-on .sp .pf-av{position:relative;flex:none}
 html.sp-on .sp .pf-av .avatar{width:68px!important;height:68px!important;font-size:var(--fs-display) !important;margin:0!important;box-shadow:0 0 0 2px #000,0 0 0 3px #2E2E34;line-height:var(--lh-display) !important;letter-spacing:var(--ls-display) !important}
 html.sp-on .sp .pf-av-edit{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:28px;height:28px;padding:0!important;border-radius:999px!important;background:#1C1C21!important;border:1px solid #3A3A42!important;color:#F3F4F6!important;cursor:pointer;min-height:0!important}
 html.sp-on .sp .pf-av-edit:hover{background:#26262B!important}
-html.sp-on .sp .pf-av-edit:focus-within,html.sp-on .sp .pf-av-edit:focus-visible{outline:2px solid #212529;outline-offset:2px}
+html.sp-on .sp .pf-av-edit:focus-within,html.sp-on .sp .pf-av-edit:focus-visible{outline:2px solid #242424;outline-offset:2px}
 html.sp-on .sp .pf-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 html.sp-on .sp .pf-name{margin:0;font-weight:var(--fw-display);font-size:var(--fs-display);line-height:var(--lh-display);font-family:var(--font-sans);letter-spacing:var(--ls-display);color:#fff;overflow-wrap:anywhere}
 html.sp-on .sp .pf-sub{margin:0;color:var(--c-muted);font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);overflow-wrap:anywhere}
 html.sp-on .sp .pf-badges{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
 html.sp-on .sp .pf-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:var(--c-tag-bg);border:1px solid var(--c-tag-line);color:var(--c-tag-ink);font-weight:var(--fw-meta);font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--font-sans)}
-html.sp-on .sp .pf-badge.tier{background:rgba(33,37,41,.12);border-color:rgba(33,37,41,.4);color:#495057}
+html.sp-on .sp .pf-badge.tier{background:rgba(36,36,36,.12);border-color:rgba(36,36,36,.4);color:#4F4F4F}
 html.sp-on .sp .pf-counts{display:inline-flex!important;flex-wrap:wrap;gap:6px;margin:0!important;padding:0!important;background:none!important;border:0!important;grid-template-columns:none!important}
 html.sp-on .sp .pf-counts a{display:inline-flex!important;flex-direction:row!important;align-items:baseline;gap:5px;min-height:0!important;height:auto!important;padding:4px 10px!important;border-radius:999px!important;background:#141417!important;border:1px solid #2E2E34!important;text-decoration:none;color:var(--c-muted)!important}
 html.sp-on .sp .pf-counts a:hover{border-color:#3A3A42!important}
@@ -34,7 +34,7 @@ html.sp-on .sp .pf-tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;pad
 html.sp-on .sp .pf-tabs::-webkit-scrollbar{display:none}
 html.sp-on .sp .pf-tabs button{flex:1 0 auto;height:38px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:var(--c-muted);font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans);white-space:nowrap;cursor:pointer}
 html.sp-on .sp .pf-tabs button[aria-selected="true"]{background:#1C1C21;color:#fff;box-shadow:inset 0 0 0 transparent}
-html.sp-on .sp .pf-tabs button:focus-visible{outline:2px solid #212529;outline-offset:-2px}
+html.sp-on .sp .pf-tabs button:focus-visible{outline:2px solid #242424;outline-offset:-2px}
 /* panels */
 html.sp-on .sp .pf-panel[hidden]{display:none!important}
 html.sp-on .sp .pf-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}

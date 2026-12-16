@@ -1,10 +1,10 @@
 /* Pass 192: 6-box code input. The real input lies over the boxes (transparent text), so autofill and paste stay native. */
 .otp6:not(#_x):not(#_y):not(#_z){position:relative!important;width:100%!important;max-width:360px!important;height:56px!important;background:transparent!important}
 .otp6:not(#_x):not(#_y):not(#_z) .otp6-boxes{position:absolute!important;inset:0!important;display:grid!important;grid-template-columns:repeat(6,1fr)!important;gap:8px!important;pointer-events:none!important;background:transparent!important}
-.otp6:not(#_x):not(#_y):not(#_z) .otp6-b{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:56px!important;border:1.5px solid #CED4DA!important;border-radius:12px!important;background:#fff!important;color:#111827!important;font-weight:var(--fw-display) !important;font-size:var(--fs-display) !important;line-height:var(--lh-display) !important;font-family:var(--font-sans) !important;transition:border-color .12s,box-shadow .12s;letter-spacing:var(--ls-display) !important}
-.otp6:not(#_x):not(#_y):not(#_z) .otp6-b.on{border-color:#6B7280!important;background:#F9FAFB!important}
-.otp6:not(#_x):not(#_y):not(#_z) .otp6-b.cur{border-color:#111827!important;box-shadow:0 0 0 3px rgba(17,24,39,.18)!important}
-.otp6:not(#_x):not(#_y):not(#_z) .otp6-b.cur:empty::after{content:"";width:2px;height:24px;background:#111827;animation:otp6-blink 1s steps(1) infinite}
+.otp6:not(#_x):not(#_y):not(#_z) .otp6-b{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:56px!important;border:1.5px solid #D3D3D3!important;border-radius:12px!important;background:#fff!important;color:#181818!important;font-weight:var(--fw-display) !important;font-size:var(--fs-display) !important;line-height:var(--lh-display) !important;font-family:var(--font-sans) !important;transition:border-color .12s,box-shadow .12s;letter-spacing:var(--ls-display) !important}
+.otp6:not(#_x):not(#_y):not(#_z) .otp6-b.on{border-color:#727272!important;background:#F9FAFB!important}
+.otp6:not(#_x):not(#_y):not(#_z) .otp6-b.cur{border-color:#181818!important;box-shadow:0 0 0 3px rgba(24,24,24,.18)!important}
+.otp6:not(#_x):not(#_y):not(#_z) .otp6-b.cur:empty::after{content:"";width:2px;height:24px;background:#181818;animation:otp6-blink 1s steps(1) infinite}
 @keyframes otp6-blink{50%{opacity:0}}
 .otp6.err:not(#_x):not(#_y):not(#_z) .otp6-b{border-color:#DC2626!important;background:#FEF2F2!important}
 .otp6.err:not(#_x):not(#_y):not(#_z) .otp6-b.cur{box-shadow:0 0 0 3px rgba(220,38,38,.2)!important}

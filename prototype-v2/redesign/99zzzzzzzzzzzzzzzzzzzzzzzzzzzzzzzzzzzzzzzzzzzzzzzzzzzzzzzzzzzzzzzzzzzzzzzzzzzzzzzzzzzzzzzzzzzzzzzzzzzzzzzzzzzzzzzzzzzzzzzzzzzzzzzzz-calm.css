@@ -1,10 +1,10 @@
 /* Pass 286–288: calm details — event meta as quiet icon rows, profile counts as plain stats, tighter feed divider */
-html body .ev3-fc .evp:not(#_p):not(#_q){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:24px;height:auto!important;gap:6px;color:#4B5563!important;font-size:var(--fs-meta) !important;max-width:100%;border-radius:6px!important;line-height:var(--lh-meta) !important}
-html body .ev3-fc .evp:not(#_p):not(#_q):hover{background:transparent!important;color:#111827!important;text-decoration:underline;text-underline-offset:3px}
+html body .ev3-fc .evp:not(#_p):not(#_q){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:24px;height:auto!important;gap:6px;color:#545454!important;font-size:var(--fs-meta) !important;max-width:100%;border-radius:6px!important;line-height:var(--lh-meta) !important}
+html body .ev3-fc .evp:not(#_p):not(#_q):hover{background:transparent!important;color:#181818!important;text-decoration:underline;text-underline-offset:3px}
 html body .ev3-fc .evp:not(#_p)::before{opacity:.55}
 html body nav.pf-counts:not(#_p){gap:0!important;justify-content:center;align-items:center}
-html body nav.pf-counts:not(#_p) a:not(#_q){border:0!important;background:transparent!important;box-shadow:none!important;padding:0 8px!important;min-height:28px;height:28px;border-radius:8px!important;color:#6B7280!important}
+html body nav.pf-counts:not(#_p) a:not(#_q){border:0!important;background:transparent!important;box-shadow:none!important;padding:0 8px!important;min-height:28px;height:28px;border-radius:8px!important;color:#727272!important}
 html body nav.pf-counts:not(#_p) a:not(#_q):hover{background:#F3F4F6!important}
-html body nav.pf-counts:not(#_p) a:not(#_q) b{color:#111827!important;font-weight:700}
-html body nav.pf-counts:not(#_p) a+a::before{content:"";width:3px;height:3px;border-radius:50%;background:#D1D5DB;margin:0 8px 0 -8px;align-self:center}
+html body nav.pf-counts:not(#_p) a:not(#_q) b{color:#181818!important;font-weight:700}
+html body nav.pf-counts:not(#_p) a+a::before{content:"";width:3px;height:3px;border-radius:50%;background:#D5D5D5;margin:0 8px 0 -8px;align-self:center}
 html body .fx-list h3.fxn-div:not(#_p){margin-top:4px!important}

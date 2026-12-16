@@ -3,8 +3,8 @@
       (200ms, cubic-bezier(.4,0,.2,1)) whenever the current tab changes — the bar re-renders, so the circle settles on the new tab.
    2) Counter badge: 18px charcoal circle, white 11px bold number, 2px white ring (messages, connection requests).
    3) Focus dot: prompts and menu options grow a 6px leading dot on hover / keyboard focus.
-   Gray tokens only: #212529 active, #343A40 badges, #E9ECEF/#DEE2E6 neutral, #495057 neutral text. */
-html.sp-on{--ci-on:#212529;--ci-badge:#343A40;--ci-soft:#E9ECEF;--ci-line:#DEE2E6;--ci-ease:cubic-bezier(.4,0,.2,1)}
+   Gray tokens only: #242424 active, #393939 badges, #ECECEC/#E1E1E1 neutral, #4F4F4F neutral text. */
+html.sp-on{--ci-on:#242424;--ci-badge:#393939;--ci-soft:#ECECEC;--ci-line:#E1E1E1;--ci-ease:cubic-bezier(.4,0,.2,1)}
 
 /* ---------- 1) bottom bar ---------- */
 html.sp-on body .sp.sp .sp-dock.sp-dock.sp-dock.sp-dock>a::before{

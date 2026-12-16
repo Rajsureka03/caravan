@@ -38,7 +38,7 @@
     align-items: safe center !important;
   }
 
-  /* 5. Non-text contrast: the sign-up/log-in Back arrow kept the old white-theme ink (#0F172A) on navy
+  /* 5. Non-text contrast: the sign-up/log-in Back arrow kept the old white-theme ink (#171717) on navy
         (1.04:1, the arrow was invisible). Draw it in the link colour of its button. */
   html.sj-light .sj-white .sj-back svg,
   html.sj-light .sj-white .sj-back svg *,

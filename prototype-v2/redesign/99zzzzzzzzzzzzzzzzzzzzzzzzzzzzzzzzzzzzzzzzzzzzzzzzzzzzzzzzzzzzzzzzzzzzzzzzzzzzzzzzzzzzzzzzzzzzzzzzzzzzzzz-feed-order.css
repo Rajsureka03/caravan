@@ -2,6 +2,6 @@
 .fxn-div { display:flex; align-items:center; gap:8px; margin:18px 4px 8px; font-size:var(--fs-meta); font-weight:var(--fw-meta); letter-spacing:.02em; text-transform:uppercase; opacity:.75;line-height:var(--lh-meta); }
 .fxn-div:first-child { margin-top:4px; }
 .fxn-div svg { flex:none; }
-.fxn-nudge { margin:4px 0 12px; padding:14px 16px; border-radius:14px; border:1px dashed rgba(100,116,139,.45); }
+.fxn-nudge { margin:4px 0 12px; padding:14px 16px; border-radius:14px; border:1px dashed rgba(115,115,115,.45); }
 .fxn-nudge b { display:block; font-size:var(--fs-body); margin-bottom:2px;line-height:var(--lh-body); }
 .fxn-nudge p { margin:0 0 8px; font-size:var(--fs-meta); opacity:.8;line-height:var(--lh-meta); }

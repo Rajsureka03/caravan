@@ -26,7 +26,7 @@ export function FocusResults({ ranked, selected, query, onOpen, panelId, labelle
       {cur.nearby && <p className="text-sm text-ink-soft [overflow-wrap:anywhere]">No {FOCUS_LABEL[cur.category]} match “{query}”. Latest in {FOCUS_LABEL[cur.category]}:</p>}
       <motion.ul key={cur.category} className="grid gap-2" initial="hidden" animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.04 } } }}>
         {cur.top.map(it => (
-          <motion.li key={it.id} variants={{ hidden: { opacity: 0, y: 6 }, show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 420, damping: 34 } } }}>
+          <motion.li key={it.id} variants={{ hidden: { opacity: 0, y: 6 }, show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 400, damping: 34, mass: 0.9 } } }}>
             <button type="button" onClick={() => onOpen(cur.category, it)} title={it.title}
               className="grid min-h-14 w-full min-w-0 gap-0.5 rounded-2xl glass-card px-4 py-2.5 text-left text-ink transition-[background-color,transform] duration-150 hover:bg-zinc-800/70 active:scale-[.99] active:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none motion-reduce:active:scale-100">
               <span className="flex min-w-0 items-center gap-2">

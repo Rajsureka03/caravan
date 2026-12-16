@@ -4,7 +4,7 @@
 .ro-min .rsv-body.ro-b { display:flex; flex-direction:column; gap:12px; padding-top:4px; }
 .ro-min .fx-h2 { font-size:var(--fs-h3); line-height:var(--lh-h3); padding-right:44px; }
 .ro-min #ro-msg { width:100%; box-sizing:border-box; min-height:112px; resize:vertical; font:inherit; font-size:var(--fs-h3); line-height:var(--lh-h3);
-  padding:12px 14px; border:1px solid #E5E7EB; border-radius:14px; background:#fff; color:#0B0B0D; }
+  padding:12px 14px; border:1px solid #E7E7E7; border-radius:14px; background:#fff; color:#0B0B0D; }
 .ro-min #ro-msg:focus-visible { outline:2px solid #0B0B0D; outline-offset:2px; }
 .ro-min .ro-go { min-height:48px; border:0; border-radius:999px; background:#0B0B0D; color:#fff; font:inherit; font-weight:var(--fw-h3); font-size:var(--fs-h3); cursor:pointer;line-height:var(--lh-h3); }
 .ro-min .ro-go:disabled { opacity:.6; cursor:default; }

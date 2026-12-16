@@ -2,26 +2,26 @@
 /* the bar spans the whole bottom edge at every width (at some widths the header is a grid, which centred it as a narrow pill) */
 html.sp-on body .sp.sp .sp-dock.sp-dock{width:100%!important;justify-self:stretch!important;align-self:auto!important;inset:auto 0 0 0!important}
 /* Ask Caravan chat on white */
-html.sp-on body .sp.sp .sp-ans,html.sp-on body .sp.sp .sp-cmd{background:#FFFFFF!important;border:1px solid #DEE2E6!important;color:#18191B!important;box-shadow:0 8px 24px -12px rgba(24,25,27,.18)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.sp-on body .sp.sp .sp-ans,html.sp-on body .sp.sp .sp-cmd{background:#FFFFFF!important;border:1px solid #E1E1E1!important;color:#18191B!important;box-shadow:0 8px 24px -12px rgba(24,25,27,.18)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.sp-on body .sp.sp .sp-ans *:not(svg):not(path):not(a):not(button){color:#18191B!important}
-html.sp-on body .sp.sp .sp-ans a{color:#343A40!important}
-html.sp-on body .sp.sp .sp-ans :is(button,.chip,[class*="chip"]){background:#F8F9FA!important;border:1px solid #DEE2E6!important;color:#343A40!important}
+html.sp-on body .sp.sp .sp-ans a{color:#393939!important}
+html.sp-on body .sp.sp .sp-ans :is(button,.chip,[class*="chip"]){background:#F8F9FA!important;border:1px solid #E1E1E1!important;color:#393939!important}
 html.sp-on body .sp.sp .sp-cmd input{color:#18191B!important;background:transparent!important}
 html.sp-on body .sp.sp .sp-cmd input::placeholder{color:#5F676E!important}
-html.sp-on body .sp.sp .sp-cmd .sp-cmd-ic,html.sp-on body .sp.sp .sp-cmd .sp-askx{color:#495057!important}
-html.sp-on body .sp.sp .sp-cmd .sp-send{background:#212529!important;color:#FFFFFF!important}
-html.sp-on body .sp.sp .sp-askfab{background:#FFFFFF!important;color:#212529!important;border:1px solid #DEE2E6!important;box-shadow:0 4px 14px -6px rgba(24,25,27,.25)!important}
+html.sp-on body .sp.sp .sp-cmd .sp-cmd-ic,html.sp-on body .sp.sp .sp-cmd .sp-askx{color:#4F4F4F!important}
+html.sp-on body .sp.sp .sp-cmd .sp-send{background:#242424!important;color:#FFFFFF!important}
+html.sp-on body .sp.sp .sp-askfab{background:#FFFFFF!important;color:#242424!important;border:1px solid #E1E1E1!important;box-shadow:0 4px 14px -6px rgba(24,25,27,.25)!important}
 /* Connect: names in black */
 html.sp-on body .sp.sp .cwc-id b,html.sp-on body .sp.sp .cwc-id b *,html.sp-on body .sp.sp .cw-name,html.sp-on body .sp.sp .cwb-name{color:#000000!important}
-html.sp-on.sp-light body .sp.sp .cwc-id>span{color:#495057!important}
+html.sp-on.sp-light body .sp.sp .cwc-id>span{color:#4F4F4F!important}
 /* less space above the content */
 html.sp-on body .sp.sp .sp-main{padding-top:12px!important}
 html.sp-on body .sp.sp[data-tab="feed"] .sp-main{padding-top:0!important}
 html.sp-on body .sp.sp[data-tab="jobs"] #sp-view,html.sp-on body .sp.sp[data-tab="events"] #sp-view{padding-top:12px!important}
 @media (min-width:900px){html.sp-on body .sp[data-tab="jobs"] .jb3,html.sp-on body .sp[data-tab="events"] .jb3{height:calc(100dvh - 64px - 12px - var(--bn-h) - 12px)!important}}
-html.sp-on.sp-light body .sp.sp .cwc-chips span{background:#F8F9FA!important;border:1px solid #DEE2E6!important;color:#343A40!important}
-html.sp-on.sp-light body .sp.sp .cw-btn{background:#FFFFFF!important;border:1px solid #DEE2E6!important;color:#343A40!important}
-html.sp-on.sp-light body .sp.sp .cw-btn:not(.ghost):not(.pend):not(.sec){background:#212529!important;border-color:#212529!important;color:#FFFFFF!important}
+html.sp-on.sp-light body .sp.sp .cwc-chips span{background:#F8F9FA!important;border:1px solid #E1E1E1!important;color:#393939!important}
+html.sp-on.sp-light body .sp.sp .cw-btn{background:#FFFFFF!important;border:1px solid #E1E1E1!important;color:#393939!important}
+html.sp-on.sp-light body .sp.sp .cw-btn:not(.ghost):not(.pend):not(.sec){background:#242424!important;border-color:#242424!important;color:#FFFFFF!important}
 /* Jobs + Events: Close sits at the right, on the same line as the title */
 html.sp-on body .sp .jb3 .jb3-trow{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 12px}
 html.sp-on body .sp .jb3 .jb3-trow h2{flex:1;min-width:0;margin:0!important}

@@ -1,14 +1,14 @@
 /* Pass 65 (Dec 3, 2026): Feed topic pills. The pills themselves are the shared .nf-chip pills (99y-niches.css), so the
    Feed matches Events, Market and Food: same sizes, borders, orange active state, phone "Topics" toggle. */
 html.sp-on .sp .pf-bar{margin:2px 0 8px}
-.pf-c-student-life{background:#C084FC}.pf-c-gpa-academics{background:#60A5FA}.pf-c-visa{background:#495057}.pf-c-immigration{background:#F87171}.pf-c-housing{background:#34D399}.pf-c-cost-budgeting{background:#FBBF24}.pf-c-mine{background:#E5E7EB}
+.pf-c-student-life{background:#9F9F9F}.pf-c-gpa-academics{background:#A2A2A2}.pf-c-visa{background:#4F4F4F}.pf-c-immigration{background:#F87171}.pf-c-housing{background:#34D399}.pf-c-cost-budgeting{background:#FBBF24}.pf-c-mine{background:#E7E7E7}
 html.sp-on .sp .pf-chip.pf-own{border-style:dashed;border-color:#3A3A42;margin-right:-4px}
 html.sp-on .sp .pf-rm{flex:none;display:inline-grid;place-items:center;width:26px;height:34px;border:0;background:transparent;color:#5F676E;cursor:pointer;border-radius:999px}
 html.sp-on .sp .pf-rm:hover{color:#F3F4F6;background:#141417}
 html.sp-on .sp .pf-hint{margin:0;font-size:var(--fs-meta);color:#5F676E;line-height:var(--lh-meta)}
 html.sp-on .sp .pf-hint b{color:#F3F4F6;font-weight:650}
 html.sp-on .sp .pf-nomatch{padding:12px 14px;border-radius:14px;border:1px dashed #3A3A42;background:#0B0B0D}
-html.sp-on .sp .pf-nomatch p{margin:0 0 10px;font-size:var(--fs-body);color:#D1D5DB;line-height:var(--lh-body)}
+html.sp-on .sp .pf-nomatch p{margin:0 0 10px;font-size:var(--fs-body);color:#D5D5D5;line-height:var(--lh-body)}
 html.sp-on .sp .pf-nomatch b{color:#F3F4F6}
 html.sp-on .sp .pf-cpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px}
 html.sp-on .sp .pf-cpick[hidden]{display:none}

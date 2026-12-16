@@ -19,5 +19,5 @@ html.fs-pane:not(#_x) #main.sp-main{z-index:auto!important}
 .jb3-split.fs-open:not(#_x):not(#_y){background:#FFFFFF!important}
 .sp-drw:not(#_x):not(#_y),.cw-mod-host.drawer .cw-mod:not(#_x):not(#_y){background:#FFFFFF!important}
 /* Jobs: the application column keeps a fixed share; the role brief takes the rest */
-@media (min-width:1024px){.jb3-split.fs-open:not(#_x)>:not(.jb3-list):not(.jb3-pane){flex:0 0 min(460px,40vw)!important;width:min(460px,40vw)!important;max-width:none!important;min-width:0!important;border-left:1px solid #E9ECEF}}
+@media (min-width:1024px){.jb3-split.fs-open:not(#_x)>:not(.jb3-list):not(.jb3-pane){flex:0 0 min(460px,40vw)!important;width:min(460px,40vw)!important;max-width:none!important;min-width:0!important;border-left:1px solid #ECECEC}}
 .jb3-split.fs-open:not(#_x)>.jb3-pane>*{max-width:820px!important;width:auto!important;margin-left:auto!important;margin-right:auto!important}

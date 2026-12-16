@@ -39,7 +39,7 @@ export function SearchField({ value, onChange, label, placeholder }: { value: st
         {value && (
           <motion.button type="button" aria-label="Clear search" onClick={() => { onChange(''); box.current?.focus(); }}
             initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} whileTap={{ scale: 0.9 }}
-            transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 34, mass: 0.9 }}
             className="absolute right-0 top-0 z-[1] grid h-11 w-11 place-items-center rounded-full text-ink-soft hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand">
             <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-ink/[0.14]"><X size={13} strokeWidth={2.5} /></span>
           </motion.button>

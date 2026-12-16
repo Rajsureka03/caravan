@@ -33,9 +33,9 @@
 .fpass{border-radius:var(--r-panel);background:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--paper) 14px 21px,var(--blue-ink) 21px 35px,var(--paper) 35px 42px) left bottom/100% 8px no-repeat,var(--blue)}
 .mkpass h2,.fpass h2{font-family:var(--font-sans);font-size:var(--fs-display);line-height:var(--lh-display);letter-spacing:var(--ls-display)}
 .mkpass .fstamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;overflow:visible}
-.mkpass .fstamps .fst{flex:none;min-height:44px;padding:6px 2px;border-radius:var(--r-btn-sm);color:#DCE4F5}
+.mkpass .fstamps .fst{flex:none;min-height:44px;padding:6px 2px;border-radius:var(--r-btn-sm);color:#E4E4E4}
 .mkpass .fst svg{width:52px;height:52px}
-.mkpass .fst small{color:#C7D4F2}
+.mkpass .fst small{color:#D4D4D4}
 .mkpass .fst[aria-pressed=true]{background:rgba(255,255,255,.1);color:#fff}
 .mkpass .fst[aria-pressed=true] svg{border:2.5px solid var(--gold);color:var(--gold)}
 

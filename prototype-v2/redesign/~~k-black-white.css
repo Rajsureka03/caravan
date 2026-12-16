@@ -1,0 +1,51 @@
+/* Black & white (Dec 16, 2026, Raj): the whole app takes the /next/events look. Loads last.
+   Navy is retired: every blue/navy/slate value in redesign/*.css and src.html <style> was turned into the gray of the same
+   luminance (contrast unchanged; backups/pre-bw-20261216-redesign.tar, backups/src-pre-bw-20261216.html). This layer then
+   pins the exact /next tokens (caravan-next/apps/web/app/globals.css + tailwind.config.ts):
+   obsidian #08080A + faint white grid, zinc surfaces, ink #F4F4F5 / #A1A1AA, charcoal selected state, near-white primary
+   action with dark text, system SF font. Light theme = white and zinc with black ink. Status colours keep their hue. */
+@layer cv-system {
+  /* ---- Dark (default when not Light) ---- */
+  html:not([data-theme="light"]) {
+    --sys-canvas: #08080A; --sys-s1: #18181B; --sys-s2: #27272A; --sys-in: #111113;
+    --sys-hover: #27272A; --sys-active: #3F3F46; --sys-primary: #3F3F46; --sys-overlay: rgba(9,9,11,.9);
+    --sys-line: rgba(255,255,255,.09); --sys-line-2: rgba(255,255,255,.12); --sys-line-3: rgba(255,255,255,.18); --sys-line-4: rgba(255,255,255,.24);
+    --sys-ink: #F4F4F5; --sys-ink-2: #A1A1AA; --sys-ph: #71717A; --sys-link: #F4F4F5; --sys-focus: #F4F4F5;
+    background-color: #08080A;
+    background-image:
+      linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px),
+      linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+    background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+    background-attachment: fixed;
+  }
+  @media (prefers-contrast: more), (forced-colors: active) { html:not([data-theme="light"]) { background-image: none; } }
+
+  /* ---- Light: white and zinc, black ink, black for what you chose ---- */
+  html[data-theme="light"] {
+    --lt-canvas: #F4F4F5; --lt-s2: #E4E4E7; --lt-hover: #D4D4D8; --lt-tint: rgba(9,9,11,.05); --lt-blue-tint: rgba(9,9,11,.08);
+    --lt-blue: #18181B; --lt-knob: #A1A1AA; --lt-navy: #18181B; --lt-navy-hover: #27272A;
+    --lt-ink: #09090B; --lt-ink-2: #52525B; --lt-ph: #71717A; --lt-link: #18181B;
+    --lt-line: rgba(9,9,11,.10); --lt-line-2: rgba(9,9,11,.16); --lt-line-3: rgba(9,9,11,.24);
+    --lt-rim: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(9,9,11,.05), 0 10px 24px -14px rgba(9,9,11,.16);
+  }
+
+  /* ---- One typeface, as on /next: the system SF stack ---- */
+  html { --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif; }
+  html body, html body :where(button, input, select, textarea) { font-family: var(--font-sans) !important; }
+  html body :where(code, pre, kbd, samp) { font-family: var(--font-code, ui-monospace, monospace) !important; }
+
+  /* ---- The one primary action: near-white with dark text in Dark (the /next "I'm going" button) ---- */
+  html:not([data-theme="light"]) body :is(#ak-gbar .ak-gsend, #ak-form .ak-send, #ak-form .enter-btn, .od .od-primary, .od .od-cmpbar):not(#_a):not(#_b):not(#_c) {
+    background: #F4F4F5 !important; color: #09090B !important; -webkit-text-fill-color: #09090B !important; border-color: #F4F4F5 !important;
+  }
+  html:not([data-theme="light"]) body :is(#ak-gbar .ak-gsend, #ak-form .ak-send, #ak-form .enter-btn, .od .od-primary, .od .od-cmpbar):not(#_a):not(#_b):not(#_c) * {
+    color: #09090B !important; -webkit-text-fill-color: #09090B !important; border-color: rgba(9,9,11,.35) !important; background: transparent !important;
+  }
+  html:not([data-theme="light"]) body :is(#ak-gbar .ak-gsend, #ak-form .ak-send, #ak-form .enter-btn, .od .od-primary, .od .od-cmpbar):hover:not(#_a):not(#_b):not(#_c) { background: #FFFFFF !important; }
+  /* Light: the same buttons are black with white text */
+  html[data-theme="light"] body :is(#ak-gbar .ak-gsend, #ak-form .ak-send, #ak-form .enter-btn, .od .od-primary, .od .od-cmpbar):not(#_a):not(#_b):not(#_c) { background: #18181B !important; }
+  html[data-theme="light"] body :is(#ak-gbar .ak-gsend, #ak-form .ak-send, #ak-form .enter-btn, .od .od-primary, .od .od-cmpbar):hover:not(#_a):not(#_b):not(#_c) { background: #27272A !important; }
+}

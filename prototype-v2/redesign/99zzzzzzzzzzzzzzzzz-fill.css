@@ -1,5 +1,5 @@
 /* Pass 127 (Dec 4, 2026, Raj): the Caravan name in terracotta; pages run all the way down to the bottom bar (no dead band) */
-html.sp-on body .sp.sp .sp-top .sp-word{color:#212529!important}
+html.sp-on body .sp.sp .sp-top .sp-word{color:#242424!important}
 /* scrollers reach the bottom edge; their last item clears the bar with inner padding */
 html.sp-on body .sp.sp .sp-main{padding-bottom:0!important}
 html.sp-on body .sp.sp .sp-scroll{padding-bottom:calc(var(--bn-h) + 24px + env(safe-area-inset-bottom,0px))!important}

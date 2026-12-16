@@ -1,6 +1,6 @@
 /* 99r-system.css — Dec 1, 2026 (Raj): the platform takes on the landing page's design system (landing-site/site/styles.css).
    Source of truth: navy-black canvas #0B0B0D, slate surfaces #141417 / #222226, 1px borders #222226 / #2E2E34,
-   orange #212529 (press #212529, text #495057), indigo tags, green #34D399 for live/done; Bricolage Grotesque headings,
+   orange #242424 (press #242424, text #4F4F4F), indigo tags, green #34D399 for live/done; Bricolage Grotesque headings,
    Figtree body, JetBrains Mono uppercase labels, Newsreader wordmark; cards 16px, controls 10px, chips/avatars round;
    flat surfaces (no drop shadows except menus and dialogs), blur only on the sticky header and overlays.
    Loaded last: it re-points every earlier token (99k spatial, 99l tactile, 99m hybrid, 99h messages) and restyles the shared
@@ -10,9 +10,9 @@
 html.sp-on .sp,html.sp-on .sj,html .sj{
   --c-bg:#0B0B0D;--c-surface:#141417;--c-surface-2:#1C1C21;--c-surface-3:#26262B;
   --c-border:#222226;--c-border-strong:#2E2E34;--c-border-hover:#3A3A42;
-  --c-head:#FFFFFF;--c-text:#F3F4F6;--c-muted:#9CA3AF;--c-dim:#8B95A5;
-  --c-brand:#212529;--c-brand-hover:#343A40;--c-brand-press:#212529;--c-brand-text:#495057;--c-brand-ink:#0B0B0D;--c-brand-wash:rgba(33,37,41,.14);
-  --c-tag-ink:#A5B4FC;--c-tag-bg:rgba(129,140,248,.14);--c-tag-line:rgba(129,140,248,.4);
+  --c-head:#FFFFFF;--c-text:#F3F4F6;--c-muted:#A2A2A2;--c-dim:#949494;
+  --c-brand:#242424;--c-brand-hover:#393939;--c-brand-press:#242424;--c-brand-text:#4F4F4F;--c-brand-ink:#0B0B0D;--c-brand-wash:rgba(36,36,36,.14);
+  --c-tag-ink:#B8B8B8;--c-tag-bg:rgba(149,149,149,.14);--c-tag-line:rgba(149,149,149,.4);
   --c-success:#34D399;--c-warning:#FBBF24;--c-danger:#F87171;
   --f-display:"Bricolage Grotesque","Figtree",system-ui,sans-serif;--f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--f-brand:"Newsreader",Georgia,serif;
@@ -23,15 +23,15 @@ html.sp-on .sp,html.sp-on .sj,html .sj{
   --line:var(--c-border);--line2:var(--c-border-strong);--hair:var(--c-border);--hair2:var(--c-border-strong);
   --ink:var(--c-text);--mute:var(--c-muted);--dim:var(--c-dim);
   --acc:var(--c-brand);--acc2:var(--c-brand-text);--on:var(--c-brand-ink);
-  --tint-or:var(--c-brand);--tint-bl:#93C5FD;--tint-gr:var(--c-success);--tint-gd:var(--c-warning);--food:var(--c-brand);--night:#A5B4FC;
+  --tint-or:var(--c-brand);--tint-bl:#C1C1C1;--tint-gr:var(--c-success);--tint-gd:var(--c-warning);--food:var(--c-brand);--night:#B8B8B8;
   --spec:none;--lift:none;--lift2:none;--blur:none;--r:var(--r-card);
 }
 html.sp-on .mdock.mdw-on{   /* Messages uses the same palette */
   --mw-canvas:#0B0B0D;--mw-canvas2:#0E0E11;--mw-shell:#0B0B0D;--mw-card:#141417;--mw-card2:#1C1C21;--mw-in:#141417;
-  --mw-line:#26262A;--mw-line2:#2E2E34;--mw-acc:#212529;--mw-acc2:#495057;--mw-on:#0B0B0D;--mw-sec:#1C1C21;--mw-ink:#F3F4F6;--mw-mute:#9CA3AF;
+  --mw-line:#26262A;--mw-line2:#2E2E34;--mw-acc:#242424;--mw-acc2:#4F4F4F;--mw-on:#0B0B0D;--mw-sec:#1C1C21;--mw-ink:#F3F4F6;--mw-mute:#A2A2A2;
   --mw-bar:rgba(11,11,13,.82);--mw-green:#34D399;--mw-red:#F87171;--mw-thumb:#2E2E34;--mw-r:16px;
-  --cu-bg:#0B0B0D;--cu-surface:#141417;--cu-fill:#1C1C21;--cu-ink:#F3F4F6;--cu-mute:#9CA3AF;--cu-line:#26262A;--cu-accent:#212529;--cu-accent-ink:#495057;
-  --io-raise:#1C1C21;--io-bar:rgba(11,11,13,.82);--paper:#0B0B0D;--sheet:#1C1C21;--card:#141417;--ink:#F3F4F6;--mute:#9CA3AF;--rule:#26262A;--blue:#495057;--red:#212529;
+  --cu-bg:#0B0B0D;--cu-surface:#141417;--cu-fill:#1C1C21;--cu-ink:#F3F4F6;--cu-mute:#A2A2A2;--cu-line:#26262A;--cu-accent:#242424;--cu-accent-ink:#4F4F4F;
+  --io-raise:#1C1C21;--io-bar:rgba(11,11,13,.82);--paper:#0B0B0D;--sheet:#1C1C21;--card:#141417;--ink:#F3F4F6;--mute:#A2A2A2;--rule:#26262A;--blue:#4F4F4F;--red:#242424;
   font-family:var(--font-sans)}
 
 /* ===================== 2. Base type ===================== */
@@ -117,7 +117,7 @@ html.sp-on .sp :is(.sp-seg,.sp-wctl) button{height:30px;border-radius:7px!import
 html.sp-on .sp :is(.sp-seg,.sp-wctl) button[aria-pressed="true"]{background:var(--c-surface-2)!important;color:var(--c-head)!important;box-shadow:inset 0 0 0 1px var(--c-border-strong)}
 html.sp-on .sp .sp-seg button .num{font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);color:var(--c-dim);opacity:1}
 html.sp-on .sp .sp-tag{height:22px;padding:0 9px;border-radius:999px;background:var(--c-tag-bg)!important;border:1px solid var(--c-tag-line)!important;color:var(--c-tag-ink)!important;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);box-shadow:none}
-html.sp-on .sp .sp-tag.acc{background:var(--c-brand-wash)!important;border-color:rgba(33,37,41,.45)!important;color:var(--c-brand-text)!important}
+html.sp-on .sp .sp-tag.acc{background:var(--c-brand-wash)!important;border-color:rgba(36,36,36,.45)!important;color:var(--c-brand-text)!important}
 html.sp-on .sp :is(.spf-sample){border-color:var(--c-border-strong);color:var(--c-dim);font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);letter-spacing:.06em;text-transform:uppercase}
 html.sp-on .sp .spf-type{border-radius:999px;font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans)}
 html.sp-on .sp .spf-type.ty-recs{background:var(--c-brand-wash);color:var(--c-brand-text)}
@@ -134,7 +134,7 @@ html.sp-on .sp .sp-row h3{font-size:var(--fs-body);font-weight:var(--fw-body);co
 html.sp-on .sp .sp-row .sp-meta{font-size:var(--fs-meta);color:var(--c-muted);line-height:var(--lh-meta)}
 html.sp-on .sp .sp-disc{border-radius:12px!important;background:var(--c-surface-2)!important;border:1px solid var(--c-border-strong)!important;color:var(--c-text)!important;box-shadow:none!important}
 html.sp-on .sp .sp-disc small{font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);letter-spacing:.08em;color:var(--c-brand-text)}
-html.sp-on .sp .sp-disc.hot{background:var(--c-brand-wash)!important;border-color:rgba(33,37,41,.5)!important}
+html.sp-on .sp .sp-disc.hot{background:var(--c-brand-wash)!important;border-color:rgba(36,36,36,.5)!important}
 html.sp-on .sp :is(.sp-csic,.sp-stic,.sp-thumb){border-radius:12px;box-shadow:inset 0 0 0 1px var(--c-border-strong)}
 html.sp-on .sp .sp-when b{font-family:var(--font-sans);color:var(--c-head)}
 html.sp-on .sp .sp-when span{font-weight:var(--fw-caption);font-size:var(--fs-caption);line-height:var(--lh-caption);font-family:var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--c-dim)}
@@ -153,7 +153,7 @@ html.sp-on .sp :is(.spf-handle,.spf-dot,.spf-h time){color:var(--c-dim)}
 html.sp-on .sp .spf-media{border-radius:var(--r-card);background:var(--c-surface)}
 html.sp-on .sp .spf-media::after{box-shadow:inset 0 0 0 1px var(--c-border-strong)}
 html.sp-on .sp .spf-av{box-shadow:0 0 0 2px var(--c-bg),0 0 0 3px var(--c-border-strong)}
-html.sp-on .sp .spf-av.tme{box-shadow:0 0 0 2px var(--c-bg),0 0 0 3px rgba(33,37,41,.6)}
+html.sp-on .sp .spf-av.tme{box-shadow:0 0 0 2px var(--c-bg),0 0 0 3px rgba(36,36,36,.6)}
 html.sp-on .sp .spf-av.tme,html.sp-on .sp .spf-av-cv{background:var(--c-surface-2);color:var(--c-brand)}
 html.sp-on .sp .spf-av.tme{background:var(--c-brand);color:var(--c-brand-ink)}
 html.sp-on .sp .spf-rcard h2{font-weight:var(--fw-h3);font-size:var(--fs-h3);line-height:var(--lh-h3);font-family:var(--font-sans);letter-spacing:-.01em;color:var(--c-head)}
@@ -164,7 +164,7 @@ html.sp-on .sp .sp-quick:focus-within,html.sp-on .sp .spf-replyf textarea:focus{
 html.sp-on .sp .sp-quick input{color:var(--c-text)!important;font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);font-family:var(--font-sans)}
 html.sp-on .sp :is(input,textarea)::placeholder{color:var(--c-dim)!important;opacity:1}
 html.sp-on .sp .sp-quick .sp-cta{height:32px;padding:0 14px;border-radius:var(--r-sm)!important}
-html.sp-on .sp .spf-compose:focus-within{border-bottom-color:rgba(33,37,41,.5)}
+html.sp-on .sp .spf-compose:focus-within{border-bottom-color:rgba(36,36,36,.5)}
 html.sp-on .sp .spf-ib{border-radius:var(--r-sm)!important}
 html.sp-on .sp .sp-cmd{border-radius:14px!important;background:var(--c-surface)!important;border:1px solid var(--c-border-strong)!important;box-shadow:0 12px 30px rgba(0,0,0,.45)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.sp-on .sp .sp-cmd:focus-within{border-color:var(--c-brand)!important;box-shadow:0 0 0 3px var(--c-brand-wash),0 12px 30px rgba(0,0,0,.45)!important}
@@ -174,7 +174,7 @@ html.sp-on .sp .sp-send{border-radius:var(--r-sm)!important;background:var(--c-b
 html.sp-on .sp .sp-ans{background:var(--c-surface)!important;border:1px solid var(--c-border-strong)!important;border-radius:var(--r-card)!important;box-shadow:0 20px 50px rgba(0,0,0,.55)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
 /* ===================== 9. Slide-over, scrim, empty states, toast ===================== */
-html.sp-on .sp .sp-scrim{background:rgba(3,5,9,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+html.sp-on .sp .sp-scrim{background:rgba(5,5,5,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 html.sp-on .sp .sp-drw{background:var(--c-surface)!important;border:1px solid var(--c-border-strong)!important;border-radius:20px!important;box-shadow:0 30px 80px rgba(0,0,0,.6)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.sp-on .sp .sp-drw .sp-x{border-radius:var(--r-ctl)!important}
 html.sp-on .sp :is(.sp-desc,.sp-drw p){color:var(--c-text)}
@@ -248,7 +248,7 @@ html.sp-on .sp :is(.sp-mk,.sp-cs,.sp-spot).sp-row > :is(.sp-go,.sp-msgbtn,.sp-ta
 /* sign-up: the member picks where they're from and where they are / are headed (no defaults) */
 html .sj .sj-sel{width:100%}
 html .sj .sj-hint{margin:6px 0 0;font-size:var(--fs-meta);color:#5F676E;line-height:var(--lh-meta)}
-html .sj .sj-hint .sj-link{color:#495057;font-weight:600}
+html .sj .sj-hint .sj-link{color:#4F4F4F;font-weight:600}
 
 /* ===================== 14. High-contrast cards (Dec 1, 2026) ===================== */
 /* Page and scroll areas sit on #0B0B0D; every list/grid item is a pure black (#000000) card with a 1px #222226 border
@@ -263,10 +263,10 @@ html.sp-on body .sp .spf-list .spf-post{background:#000000;border:1px solid #222
 html.sp-on body .sp .spf-list .spf-post:hover{background:#000000;border-color:#2E2E34}
 html.sp-on body .sp .spf-list .spf-count{padding:0 4px}
 html.sp-on body .sp .spf-av{box-shadow:0 0 0 2px #000,0 0 0 3px #2E2E34}
-html.sp-on body .sp .spf-av.tme{box-shadow:0 0 0 2px #000,0 0 0 3px rgba(33,37,41,.6)}
+html.sp-on body .sp .spf-av.tme{box-shadow:0 0 0 2px #000,0 0 0 3px rgba(36,36,36,.6)}
 /* things inside a black card keep their own edge so nothing blends in */
 html.sp-on body .sp .sp-disc{background:#141417!important;border:1px solid #2E2E34!important}
-html.sp-on body .sp .sp-disc.hot{background:rgba(33,37,41,.16)!important;border-color:rgba(33,37,41,.55)!important}
+html.sp-on body .sp .sp-disc.hot{background:rgba(36,36,36,.16)!important;border-color:rgba(36,36,36,.55)!important}
 html.sp-on body .sp :is(.sp-thumb,.sp-csic,.sp-stic){box-shadow:inset 0 0 0 1px #2E2E34}
 html.sp-on body .sp .sp-thumb:not([style*="--img"]){background-color:#141417}
 html.sp-on body .sp :is(.sp-go,.sp-msgbtn,.sp-sec){background:#141417!important;border-color:#2E2E34!important;color:var(--on-black,#FFFFFF)!important}

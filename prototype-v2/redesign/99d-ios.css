@@ -3,10 +3,10 @@
    Ideas taken: true-black canvas, borderless rounded cards (#1C1C1E), heavy large titles, grey secondary text, one warm
    orange accent, coloured accents per data type, pill buttons and chips, a floating capsule tab bar whose current tab
    sits in its own capsule, 44pt+ targets, SF system font. */
-html[data-skin="ios"]{--cu-bg:#000000;--cu-surface:#1C1C1E;--cu-ink:#FFFFFF;--cu-mute:#98989F;--cu-line:rgba(255,255,255,.09);--cu-accent:#212529;--cu-accent-ink:#343A40;--cu-on:#FFFFFF;--cu-fill:#2C2C2E;--cu-r:26px;
-  --io-raise:#2C2C2E;--io-bar:rgba(30,30,32,.78);--io-cur:rgba(255,255,255,.10);--io-green:#5FD47A;--io-blue:#5AB0F0;--io-gold:#F5C84A;--io-violet:#A584FF}
+html[data-skin="ios"]{--cu-bg:#000000;--cu-surface:#1C1C1E;--cu-ink:#FFFFFF;--cu-mute:#98989F;--cu-line:rgba(255,255,255,.09);--cu-accent:#242424;--cu-accent-ink:#393939;--cu-on:#FFFFFF;--cu-fill:#2C2C2E;--cu-r:26px;
+  --io-raise:#2C2C2E;--io-bar:rgba(30,30,32,.78);--io-cur:rgba(255,255,255,.10);--io-green:#5FD47A;--io-blue:#A9A9A9;--io-gold:#F5C84A;--io-violet:#999999}
 html[data-skin="ios-l"]{--cu-bg:#F2F2F7;--cu-surface:#FFFFFF;--cu-ink:#000000;--cu-mute:#6E6E73;--cu-line:rgba(60,60,67,.12);--cu-accent:#E8742A;--cu-accent-ink:#C25A12;--cu-on:#FFFFFF;--cu-fill:#E9E9EE;--cu-r:26px;
-  --io-raise:#F2F2F7;--io-bar:rgba(250,250,252,.82);--io-cur:rgba(0,0,0,.06);--io-green:#2E9E4F;--io-blue:#2F7FC4;--io-gold:#B98400;--io-violet:#6B4FD6}
+  --io-raise:#F2F2F7;--io-bar:rgba(250,250,252,.82);--io-cur:rgba(0,0,0,.06);--io-green:#2E9E4F;--io-blue:#7B7B7B;--io-gold:#B98400;--io-violet:#676767}
 html[data-skin^="ios"]{--cu-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI","Helvetica Neue",Arial,sans-serif;--cu-mono:ui-monospace,SFMono-Regular,Menlo,monospace;
   --paper:var(--cu-bg);--sheet:var(--cu-fill);--card:var(--cu-surface);--ink:var(--cu-ink);--mute:var(--cu-mute);--rule:var(--cu-line);--blue:var(--cu-accent-ink);--blue-ink:var(--cu-ink);--red:var(--cu-accent);
   --display:var(--cu-font);--body:var(--cu-font)}

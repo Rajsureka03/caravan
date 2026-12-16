@@ -7,7 +7,7 @@ html:not(.sp-light) .mppl>li.msw.msw-show>[data-thread]{background:var(--mw-bg,#
 .mppl>li.msw.msw-show>.msw-acts{visibility:visible!important}
 .mppl>li.msw>.msw-acts button{flex:1 1 0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;min-height:44px!important;border:0!important;border-radius:0!important;padding:0 6px!important;font-weight:var(--fw-meta) !important;font-size:var(--fs-meta) !important;line-height:var(--lh-meta) !important;font-family:inherit !important;font-family:inherit!important;cursor:pointer!important;color:#FFFFFF!important}
 .mppl>li.msw>.msw-acts button svg{stroke:currentColor!important}
-.mppl>li.msw>.msw-acts .msw-rep{background:#495057!important}
+.mppl>li.msw>.msw-acts .msw-rep{background:#4F4F4F!important}
 .mppl>li.msw>.msw-acts .msw-blk{background:#C92A2A!important}
 .mppl>li.msw>.msw-acts button:focus-visible{outline:2px solid #FFFFFF!important;outline-offset:-4px!important}
 @media (prefers-reduced-motion:reduce){.mppl>li.msw>[data-thread]{transition:none!important}}
