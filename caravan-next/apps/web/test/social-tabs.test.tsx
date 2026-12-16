@@ -77,11 +77,12 @@ describe('routing and shell', () => {
     expect(screen.getByText('Sample')).toBeTruthy();
   });
 
-  it('/chat stays in the untouched (main) layout; the social pages have their own', () => {
+  it('/chat stays in the (main) layout (Community hub + the Ask Caravan workspace); the social pages have their own', () => {
     const app = path.resolve(__dirname, '../app');
     const main = readFileSync(path.join(app, '(main)/layout.tsx'), 'utf8');
     expect(main).not.toMatch(/SocialNav|social/);
-    expect(readFileSync(path.join(app, '(main)/chat/page.tsx'), 'utf8')).toMatch(/Workspace/);
+    expect(readFileSync(path.join(app, '(main)/chat/page.tsx'), 'utf8')).toMatch(/ChatHome/);
+    expect(readFileSync(path.resolve(__dirname, '../components/community/ChatHome.tsx'), 'utf8')).toMatch(/<Workspace \/>/);
     expect(readFileSync(path.join(app, '(social)/layout.tsx'), 'utf8')).toMatch(/SocialFrame/);
   });
 });
