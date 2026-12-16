@@ -92,7 +92,32 @@
         ],
         "createdAt": "2026-11-13T23:43:46.660Z",
         "reason": "assistant decided: throwaway decision-round sketch rendered as a skeleton on the choice page, never shipped"
+      },
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "files": [
+          "map-discovery/index.html"
+        ],
+        "createdAt": "2026-12-15T04:27:10.704Z",
+        "reason": "Brief pasted by the user specifies 'Use Plus Jakarta Sans or Inter' for the map discovery app"
+      },
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "files": [
+          "map-discovery/styles.css"
+        ],
+        "createdAt": "2026-12-15T04:27:10.722Z",
+        "reason": "Brief pasted by the user specifies 'Use Plus Jakarta Sans or Inter' for the map discovery app"
       }
     ]
+  },
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
   }
 }
