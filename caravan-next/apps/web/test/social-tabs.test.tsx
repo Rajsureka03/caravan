@@ -72,10 +72,10 @@ describe('routing and shell', () => {
     }
   });
 
-  it('sub-tabs: Discover = Events | Jobs, Options = People | Questions | Chat, each its own route', async () => {
+  it('sub-tabs: Discover = Events | Jobs, Community = People | Q&A | Chat, each its own route', async () => {
     const m = await import('../components/nav/navModel');
     expect(m.DISCOVER_TABS.map(t => [t.label, t.href])).toEqual([['Events', '/events/'], ['Jobs', '/jobs/']]);
-    expect(m.OPTIONS_TABS.map(t => [t.label, t.href])).toEqual([['People', '/people/'], ['Questions', '/questions/'], ['Chat', '/chat/']]);
+    expect(m.OPTIONS_TABS.map(t => [t.label, t.href])).toEqual([['People', '/people/'], ['Q&A', '/ask/'], ['Chat', '/chat/']]);
     expect(m.primaryTabOf('/events/')).toBe('discover');
     expect(m.primaryTabOf('/jobs/?visa=1')).toBe('discover');
     expect(m.primaryTabOf('/connect/')).toBe('options');
@@ -83,13 +83,15 @@ describe('routing and shell', () => {
     expect(m.primaryTabOf('/settings/')).toBe('account');
     expect(m.primaryTabOf('/feed/')).toBe('feed');
     expect(m.primaryTabOf('/eventsx/')).toBeNull();
+    expect(m.optionsSubTabOf('/ask/')).toBe('questions');
     expect(m.optionsSubTabOf('/questions/')).toBe('questions');
-    pathName = '/questions/';
+    expect(m.primaryTabOf('/askcaravan/')).toBeNull();
+    pathName = '/ask/';
     const { SocialFrame } = await import('../components/social/SocialFrame');
     await mount(async () => <SocialFrame><p>page</p></SocialFrame>);
     const sub = screen.getByRole('navigation', { name: 'Community' });
-    expect(within(sub).getAllByRole('link').map(a => a.textContent)).toEqual(['People', 'Questions', 'Chat']);
-    expect(within(sub).getByRole('link', { name: 'Questions' }).getAttribute('aria-current')).toBe('page');
+    expect(within(sub).getAllByRole('link').map(a => a.textContent)).toEqual(['People', 'Q&A', 'Chat']);
+    expect(within(sub).getByRole('link', { name: 'Q&A' }).getAttribute('aria-current')).toBe('page');
   });
 
   it('bare /discover opens Events and bare /options opens People', async () => {
@@ -110,7 +112,7 @@ describe('routing and shell', () => {
 
   it('every primary page shares the one layout; the old navigations are gone', () => {
     const app = path.resolve(__dirname, '../app');
-    for (const r of ['feed', 'events', 'jobs', 'people', 'questions', 'chat', 'profile', 'settings', 'discover', 'options']) {
+    for (const r of ['feed', 'events', 'jobs', 'people', 'ask', 'questions', 'chat', 'profile', 'settings', 'discover', 'options']) {
       expect(existsSync(path.join(app, `(social)/${r}/page.tsx`))).toBe(true);
     }
     expect(readFileSync(path.join(app, '(social)/layout.tsx'), 'utf8')).toMatch(/SocialFrame/);
@@ -170,12 +172,15 @@ describe('Events', () => {
     expect(screen.getByText('No upcoming events match these filters.')).toBeTruthy();
   });
 
-  it('sample activity is labelled Sample', async () => {
+  it('shows only your own plans, never example activity; chips use the brief’s names', async () => {
     route = url => url.includes('/api/events') ? { exact: [], total: 0, checkedAt: '2026-12-15', filters: [] } : [];
     const { EventsHub } = await import('../components/social/events/EventsHub');
     await mount(async () => <EventsHub />);
-    const feed = screen.getByRole('complementary', { name: 'Activity' });
-    expect(within(feed).getByText('Sample')).toBeTruthy();
+    const plans = screen.getByRole('complementary', { name: 'Your plans' });
+    expect(within(plans).getByText(/I’m going/)).toBeTruthy();
+    expect(screen.queryByText('Sample')).toBeNull();
+    const chips = within(screen.getByRole('group', { name: 'Kind of event' })).getAllByRole('button').map(b => b.textContent!.replace('✓', ''));
+    expect(chips).toEqual(['For You', 'This Weekend', 'Visa Clinics', 'Tech & Career', 'Social & Mixers', 'Virtual', 'Free']);
   });
 });
 
@@ -189,8 +194,12 @@ describe('Jobs', () => {
     expect(screen.getByText((_, el) => el?.tagName === 'P' && /^4 of 4 jobs/.test(el.textContent ?? ''))).toBeTruthy();
     expect(screen.getAllByText('214 H-1B filings · 67 entry-level').length).toBeGreaterThan(0);
     expect(screen.queryByText(/approval/i)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Posting says it sponsors' }));
-    expect(replaced.at(-1)).toBe('/jobs/?visa=says-sponsors');
+    const pills = within(screen.getByRole('group', { name: 'Visa and work authorization' })).getAllByRole('button').map(b => b.textContent);
+    expect(pills).toEqual(['H-1B Sponsor', 'O-1 Visa Friendly', 'F-1 OPT / STEM OPT', 'CPT Internships', 'Cap-Exempt']);
+    fireEvent.click(screen.getByRole('button', { name: 'H-1B Sponsor' }));
+    expect(replaced.at(-1)).toBe('/jobs/?visa=h1b');
+    fireEvent.click(screen.getByRole('button', { name: 'Remote' }));
+    expect(replaced.at(-1)).toBe('/jobs/?visa=remote');
   });
 
   it('reads filters from the address: universities only', async () => {
@@ -211,10 +220,14 @@ describe('Jobs', () => {
     await flush();
     const sheet = screen.getByRole('dialog', { name: 'Research Intern' });
     expect(within(sheet).getByText(/We sponsor visas/)).toBeTruthy();
-    expect(within(sheet).getByRole('link', { name: /Apply on Ashby/ }).getAttribute('href')).toBe('https://a.example/2');
-    fireEvent.click(within(sheet).getByRole('button', { name: /Save job/ }));
+    expect(within(sheet).getByRole('link', { name: /^Apply/ }).getAttribute('href')).toBe('https://a.example/2');
+    fireEvent.click(within(sheet).getByRole('button', { name: /Save role/ }));
+    fireEvent.click(within(sheet).getByRole('button', { name: /Request peer intro/ }));
     await flush();
-    expect(JSON.parse(window.localStorage.getItem('caravan_v3_state')!).savedJobs).toEqual(['https://a.example/2']);
+    const st = JSON.parse(window.localStorage.getItem('caravan_v3_state')!);
+    expect(st.savedJobs).toEqual(['https://a.example/2']);
+    expect(st.peerIntros['https://a.example/2']).toMatch(/^\d{4}-/);
+    expect(within(sheet).getByRole('button', { name: /Intro requested/ }).getAttribute('aria-pressed')).toBe('true');
   });
 
   it('On an H-1B: full-time employers that file or sponsor, transfers first', async () => {
@@ -271,60 +284,13 @@ describe('Jobs', () => {
 });
 
 describe('People', () => {
-  it('signed out: sample students, each labelled Sample; Connect stays on this device', async () => {
+  it('signed out: no sample profiles, a sign-in card instead', async () => {
     const { PeopleHub } = await import('../components/social/people/PeopleHub');
     await mount(async () => <PeopleHub />);
-    const list = screen.getByRole('list', { name: 'Sample students' });
-    const cards = within(list).getAllByRole('article');
-    expect(cards.length).toBe(12);
-    cards.forEach(c => expect(within(c).getByText('Sample')).toBeTruthy());
-    fireEvent.click(within(cards[0]!).getByRole('button', { name: /Connect/ }));
-    await flush();
-    expect(within(cards[0]!).getByRole('button', { name: /Requested/ })).toBeTruthy();
-    expect(calls.filter(c => c.url.includes('/rpc/'))).toHaveLength(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Alumni & mentors' }));
-    expect(within(screen.getByRole('list', { name: 'Sample students' })).getAllByRole('article')).toHaveLength(2);
-  });
-
-  it('recommends students by what they share with the preview profile, with the reason', async () => {
-    const { PeopleHub } = await import('../components/social/people/PeopleHub');
-    await mount(async () => <PeopleHub />);
-    const recs = within(screen.getByRole('list', { name: 'Recommended students' })).getAllByRole('article');
-    expect(recs.map(r => r.getAttribute('aria-label'))).toEqual(['Priya Shah, sample profile', 'Arjun Nair, sample profile', 'Omar Haddad, sample profile']);
-    expect(within(recs[0]!).getByText(/Same home country · Also at NYU Tandon/)).toBeTruthy();
-    recs.forEach(r => expect(within(r).getByText('Sample')).toBeTruthy());
-  });
-
-  it('filters by intake term and visa stage, and finds people by @handle', async () => {
-    const { PeopleHub } = await import('../components/social/people/PeopleHub');
-    await mount(async () => <PeopleHub />);
-    fireEvent.change(screen.getByLabelText('Intake term'), { target: { value: 'Fall ’26' } });
-    fireEvent.change(screen.getByLabelText('Visa stage'), { target: { value: 'Admitted' } });
-    const names = within(screen.getByRole('list', { name: 'Sample students' })).getAllByRole('article').map(a => a.getAttribute('aria-label'));
-    expect(names).toEqual(['Priya Shah, sample profile', 'Ana Souza, sample profile', 'Omar Haddad, sample profile']);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Reset filters' })[0]!);
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search students' }), { target: { value: '@kenji' } });
-    await flush();
-    expect(within(screen.getByRole('list', { name: 'Sample students' })).getAllByRole('article')).toHaveLength(1);
-  });
-
-  it('Say hi saves an editable opener on this device; Your requests lists them', async () => {
-    const { PeopleHub } = await import('../components/social/people/PeopleHub');
-    await mount(async () => <PeopleHub />);
-    const card = within(screen.getByRole('list', { name: 'Sample students' })).getAllByRole('article')[1]!; // Kenji
-    fireEvent.click(within(card).getByRole('button', { name: /Say hi/ }));
-    await flush();
-    const sheet = screen.getByRole('dialog', { name: 'Say hi to Kenji' });
-    const box = within(sheet).getByLabelText('Your message') as HTMLTextAreaElement;
-    expect(box.value).toMatch(/^Hi Kenji!/);
-    fireEvent.change(box, { target: { value: 'Hi Kenji, robotics club?' } });
-    fireEvent.click(within(sheet).getByRole('button', { name: 'Save hello' }));
-    await flush();
-    const st = JSON.parse(window.localStorage.getItem('caravan_v3_state')!);
-    expect(st.hellos.s2.text).toBe('Hi Kenji, robotics club?');
-    expect(calls.filter(c => c.url.includes('/rpc/'))).toHaveLength(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Your requests (1)' }));
-    expect(within(screen.getByRole('list', { name: 'Sample students' })).getAllByRole('article').map(a => a.getAttribute('aria-label'))).toEqual(['Kenji Tanaka, sample profile']);
+    expect(screen.getByText(/Sign in to see Caravan members/)).toBeTruthy();
+    expect(screen.queryByRole('list', { name: 'Caravan members' })).toBeNull();
+    expect(screen.queryByText('Sample')).toBeNull();
+    expect(calls.some(c => c.url.includes('/rpc/'))).toBe(false);
   });
 
   it('connection requests keep their time; invites are counted on this device', async () => {
@@ -344,11 +310,26 @@ describe('People', () => {
 
   it('signed in: the real member directory (student_directory)', async () => {
     window.localStorage.setItem('caravan-next.session', JSON.stringify({ access_token: 'tok', refresh_token: 'r', expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'me-1' }, profile: { first_name: 'Ana' } }));
-    route = url => url.includes('/rpc/student_directory') ? [] : [];
+    const M = (id: string, first: string, o: Record<string, unknown>) => ({ id, first_name: first, last_name: 'K.', country: null, home_city: null, current_city: null, school: null, school_unitid: null,
+      degree: null, grad_year: null, major: null, avatar_url: null, bio: null, ask_me_about: null, open_to: null, interests: null, languages: null, contact_handle: null,
+      verified: false, state: 'none', request_id: null, request_note: null, hidden: false, ...o });
+    route = url => url.includes('/rpc/student_directory') ? [
+      M('a', 'Priya', { country: 'India', home_city: 'Pune', current_city: 'New York', school: 'NYU', degree: 'MS', grad_year: '2027' }),
+      M('b', 'Ana', { country: 'Brazil', current_city: 'Boston', school: 'MIT', grad_year: '2020' }),
+    ] : [];
     const { PeopleHub } = await import('../components/social/people/PeopleHub');
     await mount(async () => <PeopleHub />);
     expect(calls.some(c => c.url.includes('/rpc/student_directory'))).toBe(true);
-    expect(screen.queryByRole('list', { name: 'Sample students' })).toBeNull();
+    const list = () => within(screen.getByRole('list', { name: 'Caravan members' })).getAllByRole('article');
+    expect(list()).toHaveLength(2);
+    expect(within(list()[0]!).getByText(/Pune, India/).textContent).toMatch(/New York/);
+    expect(within(list()[0]!).getByText('MS · Class of 2027')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Home country'), { target: { value: 'Brazil' } });
+    expect(list().map(a => a.getAttribute('aria-label'))).toEqual(['Ana K.']);
+    fireEvent.change(screen.getByLabelText('Home country'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Alumni' }));
+    expect(list().map(a => a.getAttribute('aria-label'))).toEqual(['Ana K.']);
+    expect(screen.queryByText('Sample')).toBeNull();
   });
 });
 
@@ -356,47 +337,51 @@ describe('Questions', () => {
   const ANSWER = { query: 'q', criteria: {}, followUp: false, filters: [], categories: ['general'],
     general: { status: 'answered', answer: 'Apply up to 90 days before your STEM OPT ends.', sources: [], checkedAt: '2026-12-15' } };
 
-  it('posting keeps the question in the store, puts it on the board and gets Caravan’s real answer', async () => {
+  it('posting keeps the question with its stage tags, puts it on the board and gets Caravan’s real answer', async () => {
     route = url => url.includes('/api/search') ? ANSWER : [];
     const { QuestionsHub } = await import('../components/social/questions/QuestionsHub');
     await mount(async () => <QuestionsHub />);
+    expect(screen.getByText(/No questions yet/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'When can I apply for the STEM OPT extension?' }));
-    expect((screen.getByLabelText('Question') as HTMLTextAreaElement).value).toBe('When can I apply for the STEM OPT extension?');
-    fireEvent.click(screen.getByRole('button', { name: 'Post question' }));
+    expect((screen.getByLabelText('Your question') as HTMLTextAreaElement).value).toBe('When can I apply for the STEM OPT extension?');
+    fireEvent.click(within(screen.getByRole('group', { name: 'Visa stage' })).getByRole('button', { name: 'OPT' }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Degree stage' })).getByRole('button', { name: "Master's" }));
+    fireEvent.click(screen.getByRole('button', { name: 'Post as @rohan_m' }));
     await flush(); await flush();
     const saved = JSON.parse(window.localStorage.getItem('caravan_v3_state')!);
-    expect(saved.questions[0]).toMatchObject({ topic: 'opt', question: 'When can I apply for the STEM OPT extension?' });
-    expect(calls.find(c => c.url.includes('/api/search'))!.body!.q).toBe('When can I apply for the STEM OPT extension?');
+    expect(saved.questions[0]).toMatchObject({ topic: 'opt', question: 'When can I apply for the STEM OPT extension?', visa: 'OPT', degree: "Master's" });
+    expect(calls.find(c => c.url.includes('/api/search'))!.body!.q).toBe("When can I apply for the STEM OPT extension? (OPT, Master's)");
     const sheet = screen.getByRole('dialog', { name: 'When can I apply for the STEM OPT extension?' });
     expect(within(sheet).getByText(/Apply up to 90 days/)).toBeTruthy();
-    const board = screen.getByRole('list', { name: 'Questions' });
-    const first = within(board).getAllByRole('article')[0]!;
+    const first = within(screen.getByRole('list', { name: 'Questions' })).getAllByRole('article')[0]!;
     expect(first.getAttribute('aria-label')).toBe('When can I apply for the STEM OPT extension?');
     expect(within(first).getByText('@rohan_m')).toBeTruthy();
+    expect(within(first).getByText('OPT')).toBeTruthy();
   });
 
-  it('sample threads are labelled Sample; topic tags filter and Top sorts by votes', async () => {
+  it('no example threads or avatars; the four topics filter your questions', async () => {
+    const { caravanStore } = await import('../lib/caravanStore');
+    await caravanStore.submitAskQuestion({ topic: 'o1', context: '', question: 'What counts as evidence for an O-1A?' });
+    await caravanStore.submitAskQuestion({ topic: 'f1', context: '', question: 'Can I travel during winter break on F-1?' });
     const { QuestionsHub } = await import('../components/social/questions/QuestionsHub');
     await mount(async () => <QuestionsHub />);
     const board = () => within(screen.getByRole('list', { name: 'Questions' })).getAllByRole('article');
-    expect(board()).toHaveLength(8);
-    board().forEach(a => expect(within(a).getByText('Sample')).toBeTruthy());
-    expect(board()[0]!.getAttribute('aria-label')).toMatch(/work on campus/);
-    fireEvent.click(screen.getByRole('radio', { name: 'Top' }));
-    expect(board()[0]!.getAttribute('aria-label')).toMatch(/file for OPT/);
-    fireEvent.click(screen.getByRole('button', { name: /#H1B/ }));
-    expect(board().map(a => a.getAttribute('aria-label'))).toEqual([
-      'Didn’t get picked in the H-1B lottery twice. Are cap-exempt jobs worth looking at?', 'If I change jobs on an H-1B, do I go through the lottery again?']);
+    expect(board()).toHaveLength(2);
+    expect(screen.queryByText('Sample')).toBeNull();
+    expect(document.querySelector('.rounded-full.h-9.w-9')).toBeNull();
+    const topics = within(screen.getByRole('group', { name: 'Filter by topic' })).getAllByRole('button').map(b => b.textContent!.replace('✓', '').replace(/\s*\d+$/, ''));
+    expect(topics).toEqual(['All', 'F-1 & SEVIS', 'OPT / STEM OPT', 'H-1B & O-1', 'US Admissions']);
+    fireEvent.click(within(screen.getByRole('group', { name: 'Filter by topic' })).getByRole('button', { name: /H-1B & O-1/ }));
+    expect(board().map(a => a.getAttribute('aria-label'))).toEqual(['What counts as evidence for an O-1A?']);
     expect(calls.filter(c => c.url.includes('/api/search'))).toHaveLength(0);
   });
 
-  it('replies and upvotes on a sample thread stay on this device', async () => {
+  it('replies and upvotes stay on this device', async () => {
+    const { caravanStore } = await import('../lib/caravanStore');
+    const p = await caravanStore.submitAskQuestion({ topic: 'h1b', context: '', question: 'If I change jobs on an H-1B, do I go through the lottery again?' });
     const { QuestionsHub } = await import('../components/social/questions/QuestionsHub');
     await mount(async () => <QuestionsHub />);
-    const card = within(screen.getByRole('list', { name: 'Questions' })).getAllByRole('article').find(a => /change jobs on an H-1B/.test(a.getAttribute('aria-label')!))!;
-    fireEvent.click(within(card).getByRole('button', { name: /Upvote this question/ }));
-    await flush();
-    expect(within(card).getByRole('button', { name: /Remove upvote/ }).textContent).toContain('10');
+    const card = within(screen.getByRole('list', { name: 'Questions' })).getAllByRole('article')[0]!;
     fireEvent.click(within(card).getByRole('button', { name: /0 replies/ }));
     await flush();
     const sheet = screen.getByRole('dialog', { name: /change jobs on an H-1B/ });
@@ -405,10 +390,9 @@ describe('Questions', () => {
     fireEvent.change(within(sheet).getByLabelText('Your reply'), { target: { value: 'Usually not, if you were counted before.' } });
     fireEvent.click(within(sheet).getByRole('button', { name: 'Reply as Anonymous' }));
     await flush();
-    const st = JSON.parse(window.localStorage.getItem('caravan_v3_state')!);
-    expect(st.threadReplies.t6[0]).toMatchObject({ text: 'Usually not, if you were counted before.', anon: true });
-    expect(st.upvotes).toContain('t6');
-    expect(within(sheet).getByText('Usually not, if you were counted before.')).toBeTruthy();
+    expect(caravanStore.get().threadReplies[p.id]![0]).toMatchObject({ text: 'Usually not, if you were counted before.', anon: true });
+    await caravanStore.upvoteAnswer(p.id);
+    expect(caravanStore.get().upvotes).toContain(p.id);
     expect(calls.filter(c => c.url.includes('/rpc/') || c.url.includes('/api/search'))).toHaveLength(0);
   });
 
@@ -418,11 +402,16 @@ describe('Questions', () => {
     await caravanStore.replyToThread(p.id, 'note to self');
     const { QuestionsHub } = await import('../components/social/questions/QuestionsHub');
     await mount(async () => <QuestionsHub />);
-    fireEvent.click(screen.getByRole('button', { name: 'Your questions (1)' }));
     expect(within(screen.getByRole('list', { name: 'Questions' })).getAllByRole('article')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Delete your question' }));
     await flush();
     expect(caravanStore.get().questions).toEqual([]);
     expect(caravanStore.get().threadReplies[p.id]).toBeUndefined();
+  });
+
+  it('/questions forwards to /ask', async () => {
+    const { default: Q } = await import('../app/(social)/questions/page');
+    render(<Q />); await flush();
+    expect(replaced).toEqual(['/ask/']);
   });
 });

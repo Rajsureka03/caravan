@@ -21,7 +21,7 @@ export const DISCOVER_TABS: readonly SubTabDef<DiscoverSubTab>[] = [
 ];
 export const OPTIONS_TABS: readonly SubTabDef<OptionsSubTab>[] = [
   OPTIONS_DEFAULT,
-  { id: 'questions', label: 'Questions', href: '/questions/', match: ['/questions'] },
+  { id: 'questions', label: 'Q&A', href: '/ask/', match: ['/ask', '/questions'] },
   { id: 'chat', label: 'Chat', href: '/chat/', match: ['/chat'] },
 ];
 

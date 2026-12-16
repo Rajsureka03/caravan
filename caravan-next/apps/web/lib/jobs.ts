@@ -19,24 +19,31 @@ export interface Job {
 }
 export interface JobsFile { updated: string | null; rule: string | null; jobs: Job[] }
 
-export type JobFilter = 'sponsor-record' | 'says-sponsors' | 'opt-cpt' | 'o1' | 'h1b-transfer' | 'green-card' | 'internship' | 'full-time' | 'university';
+export type JobFilter = 'h1b' | 'remote' | 'sponsor-record' | 'says-sponsors' | 'opt-cpt' | 'o1' | 'h1b-transfer' | 'green-card' | 'internship' | 'full-time' | 'university';
 export const JOB_FILTERS: { k: JobFilter; label: string; title: string }[] = [
+  { k: 'h1b', label: 'H-1B Sponsor', title: 'The employer has certified H-1B filings with the Department of Labor in the last 2 years, or the posting says it sponsors' },
+  { k: 'remote', label: 'Remote', title: 'The posting lists the job as remote' },
   { k: 'sponsor-record', label: 'H-1B filing record', title: 'The employer has certified H-1B filings with the Department of Labor in the last 2 years' },
   { k: 'says-sponsors', label: 'Posting says it sponsors', title: 'The job posting itself says it sponsors visas or accepts OPT/CPT' },
-  { k: 'opt-cpt', label: 'Mentions F-1 / OPT / CPT', title: 'The posting mentions F-1 students, OPT or CPT' },
-  { k: 'o1', label: 'Posting offers O-1', title: 'The posting says it sponsors O-1 visas' },
+  { k: 'opt-cpt', label: 'F-1 OPT / STEM OPT', title: 'The posting mentions F-1 students, OPT or CPT' },
+  { k: 'o1', label: 'O-1 Visa Friendly', title: 'The posting says it sponsors O-1 visas' },
   { k: 'h1b-transfer', label: 'H-1B transfer', title: 'The posting says it handles H-1B transfers' },
   { k: 'green-card', label: 'Green card sponsor', title: 'The posting says it sponsors green cards / permanent residence' },
-  { k: 'internship', label: 'Internships (CPT)', title: 'Internships; CPT approval comes from your school' },
+  { k: 'internship', label: 'CPT Internships', title: 'Internships; CPT approval comes from your school' },
   { k: 'full-time', label: 'Full-time (OPT)', title: 'Full-time and new-grad roles' },
-  { k: 'university', label: 'Universities (often cap-exempt)', title: 'Universities and colleges are usually exempt from the H-1B lottery cap' },
+  { k: 'university', label: 'Cap-Exempt', title: 'Universities and colleges are usually exempt from the H-1B lottery cap' },
 ];
+
+/** The multi-select visa pills on the Jobs board, in the order shown; Remote is its own switch. */
+export const VISA_PILLS: JobFilter[] = ['h1b', 'o1', 'opt-cpt', 'internship', 'university'];
 
 export const isUniversity = (company: string) => /\b(university|college|institute of technology|school of medicine)\b/i.test(company);
 
 export function matchJob(j: Job, on: JobFilter[], q: string): boolean {
   if (q) { const t = `${j.title} ${j.company} ${j.loc} ${j.cat}`.toLowerCase(); if (!q.toLowerCase().split(/\s+/).filter(Boolean).every(w => t.includes(w))) return false; }
   return on.every(f =>
+    f === 'h1b' ? j.filings > 0 || j.ev === 'says' :
+    f === 'remote' ? /remote/i.test(j.workplace ?? '') :
     f === 'sponsor-record' ? j.filings > 0 :
     f === 'says-sponsors' ? j.ev === 'says' :
     f === 'opt-cpt' ? j.f1 :

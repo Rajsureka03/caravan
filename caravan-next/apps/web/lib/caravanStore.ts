@@ -15,7 +15,7 @@ export const JOB_STAGES: { k: JobStage; label: string }[] = [
 ];
 export interface JobTrack { stage: JobStage; at: string }
 /** A question posted from the Questions page. `anon` = shown without the member's name. */
-export interface AskPost { id: string; topic: string; context: string; question: string; at: string; anon?: boolean }
+export interface AskPost { id: string; topic: string; context: string; question: string; at: string; anon?: boolean; visa?: string; degree?: string }
 export interface ThreadReply { id: string; text: string; at: string; anon?: boolean }
 export interface CaravanState {
   /** Event ids marked going on this device (preview profile only). */
@@ -44,9 +44,11 @@ export interface CaravanState {
   upvotes: string[];
   /** Thread id (a sample thread or one of `questions`) -> replies this member wrote. */
   threadReplies: Record<string, ThreadReply[]>;
+  /** Apply link -> when the member asked for a peer intro at that company. Kept on this device; nobody is contacted yet. */
+  peerIntros: Record<string, string>;
 }
 
-export const EMPTY: CaravanState = { rsvps: [], savedJobs: [], appliedJobs: [], jobTrack: {}, connections: {}, waves: [], connectedAt: {}, hellos: {}, invites: [], reactions: {}, questions: [], upvotes: [], threadReplies: {} };
+export const EMPTY: CaravanState = { rsvps: [], savedJobs: [], appliedJobs: [], jobTrack: {}, connections: {}, waves: [], connectedAt: {}, hellos: {}, invites: [], reactions: {}, questions: [], upvotes: [], threadReplies: {}, peerIntros: {} };
 
 const store = createLocalStore<CaravanState>('caravan_v3_state', EMPTY);
 /** Older saved states may miss newer fields; jobs marked applied before jobTrack existed count as 'applied'. */
@@ -109,6 +111,12 @@ export const caravanStore = {
     const post: AskPost = { ...p, id: 'q' + Date.now().toString(36), at: new Date().toISOString() };
     store.set(s => ({ ...EMPTY, ...s, questions: [post, ...cur().questions].slice(0, 50) }));
     return post;
+  },
+  /** Toggles a peer-intro request for a job; returns true when it is now requested. */
+  async requestPeerIntro(url: string) {
+    const was = !!cur().peerIntros[url];
+    store.set(s => { const r = { ...cur().peerIntros }; if (was) delete r[url]; else r[url] = new Date().toISOString(); return { ...EMPTY, ...s, peerIntros: r }; });
+    return !was;
   },
   async upvoteAnswer(id: string) { store.set(s => ({ ...EMPTY, ...s, upvotes: toggleIn(cur().upvotes, id) })); },
   /** Testing and "start over". */

@@ -19,11 +19,17 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('Filter pills hidden under search bars (Dec 16, 2026)', () => {
-  it('the switch is off, and every page gates its pill row with it', async () => {
+  it('the switch is off, and the older pages gate their pill row with it', async () => {
     const { SHOW_FILTER_PILLS } = await import('@/lib/uiFlags');
     expect(SHOW_FILTER_PILLS).toBe(false);
-    for (const f of ['social/events/EventsHub', 'social/jobs/JobsBoard', 'social/people/PeopleHub', 'social/questions/QuestionsHub', 'features/EventsPage', 'features/PeoplePage']) {
+    for (const f of ['features/EventsPage', 'features/PeoplePage']) {
       expect(readFileSync(path.resolve(__dirname, `../components/${f}.tsx`), 'utf8')).toMatch(/SHOW_FILTER_PILLS/);
+    }
+  });
+
+  it('Events, Jobs, People and Q&A always show their filter pills (Dec 16, 2026 decision)', () => {
+    for (const f of ['social/events/EventsHub', 'social/jobs/JobsBoard', 'social/people/PeopleHub', 'social/questions/QuestionsHub']) {
+      expect(readFileSync(path.resolve(__dirname, `../components/${f}.tsx`), 'utf8')).not.toMatch(/SHOW_FILTER_PILLS/);
     }
   });
 

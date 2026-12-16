@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Bookmark, BookmarkCheck, ExternalLink, GraduationCap, Sparkles, BadgeCheck } from 'lucide-react';
+import { Bookmark, BookmarkCheck, ExternalLink, GraduationCap, Sparkles, BadgeCheck, Check, Handshake } from 'lucide-react';
 import { Chip } from '@/components/Chip';
 import { ErrorBox, Skeleton } from '@/components/States';
 import { GlassSheet } from '@/components/glass/GlassSheet';
@@ -11,8 +11,7 @@ import { Empty, LinkBtn, PageHeader, SearchField, useDebounced } from '@/compone
 import { Segmented } from '@/components/ui/Segmented';
 import { useAsync } from '@/lib/hooks';
 import { JOB_STAGES, caravanStore, useCaravan, type JobStage } from '@/lib/caravanStore';
-import { AUDIENCES, JOB_FILTERS, audienceScore, fmtWage, forAudience, isUniversity, loadJobs, matchJob, type Audience, type Job, type JobFilter } from '@/lib/jobs';
-import { SHOW_FILTER_PILLS } from '@/lib/uiFlags';
+import { AUDIENCES, JOB_FILTERS, VISA_PILLS, audienceScore, fmtWage, forAudience, isUniversity, loadJobs, matchJob, type Audience, type Job, type JobFilter } from '@/lib/jobs';
 
 const BADGE = 'inline-flex h-6 items-center rounded-md px-2 text-[12px] font-semibold';
 const fmtPosted = (d: string | null) => d ? new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Date not listed';
@@ -48,14 +47,14 @@ function JobRow({ j, on, onOpen }: { j: Job; on: boolean; onOpen: () => void }) 
         </span>
       </span>
       <VisaFacts j={j} />
-      <span className="text-[12px] tabular-nums text-ink-faint">{j.type} · {j.cat} · posted {fmtPosted(j.posted)}</span>
+      <span className="text-[12px] tabular-nums text-ink-faint">{j.type} · {j.cat}{fmtWage(j.wage) ? ` · ${fmtWage(j.wage)}` : ''} · posted {fmtPosted(j.posted)}</span>
     </button>
   );
 }
 
 function JobDetail({ j }: { j: Job }) {
   const state = useCaravan(), toast = useToast();
-  const saved = state.savedJobs.includes(j.apply_url), track = state.jobTrack[j.apply_url];
+  const saved = state.savedJobs.includes(j.apply_url), track = state.jobTrack[j.apply_url], intro = !!state.peerIntros[j.apply_url];
   const quotes = ([['o1', 'On O-1 sponsorship'], ['transfer', 'On H-1B transfers'], ['gc', 'On green cards']] as const)
     .map(([k, t]) => [t, j[k]] as const).filter(([, q]) => q && q !== j.quote);
   const stage = async (k: JobStage) => {
@@ -84,12 +83,19 @@ function JobDetail({ j }: { j: Job }) {
         {isUniversity(j.company) && <p className="text-[14px] text-ink-soft">Universities are usually exempt from the H-1B lottery cap. Confirm with the employer.</p>}
       </section>
       <div className="grid gap-2 sm:grid-cols-2">
-        <a href={j.apply_url} target="_blank" rel="noopener noreferrer" className="btn-primary h-11 justify-center">Apply on {j.source}<ExternalLink size={16} aria-hidden /></a>
+        <a href={j.apply_url} target="_blank" rel="noopener noreferrer" className="btn-primary h-11 justify-center sm:col-span-2">Apply<ExternalLink size={16} aria-hidden /></a>
         <button type="button" className="btn-secondary h-11 justify-center font-medium" aria-pressed={saved}
-          onClick={async () => toast((await caravanStore.toggleSaveJob(j.apply_url)) ? 'Job saved on this device.' : 'Removed from saved jobs.')}>
-          {saved ? <BookmarkCheck size={18} aria-hidden /> : <Bookmark size={18} aria-hidden />}{saved ? 'Saved' : 'Save job'}
+          onClick={async () => toast((await caravanStore.toggleSaveJob(j.apply_url)) ? 'Role saved on this device.' : 'Removed from saved roles.')}>
+          {saved ? <BookmarkCheck size={18} aria-hidden /> : <Bookmark size={18} aria-hidden />}{saved ? 'Saved' : 'Save role'}
+        </button>
+        <button type="button" className="btn-secondary h-11 justify-center font-medium" aria-pressed={intro}
+          onClick={async () => toast((await caravanStore.requestPeerIntro(j.apply_url))
+            ? `Intro request saved on this device. Caravan doesn’t send intros yet, so nobody at ${j.company} is contacted.`
+            : 'Intro request removed.')}>
+          {intro ? <><Check size={18} aria-hidden />Intro requested</> : <><Handshake size={18} aria-hidden />Request peer intro</>}
         </button>
       </div>
+      <p className="-mt-2 text-[12px] text-ink-faint">Apply opens the posting on {j.source}.</p>
       <section aria-label="Where you are with this job" className="grid gap-2">
         <h3 className="text-[15px] font-semibold text-ink">Where you are</h3>
         <div className="flex flex-wrap gap-2">
@@ -149,13 +155,14 @@ export function JobsBoard() {
         <Segmented label="Jobs for" fill value={aud} onChange={v => setParams({ for: v === 'students' ? '' : v })}
           options={AUDIENCES.map(a => ({ value: a.k, label: a.label, icon: a.k === 'students' ? GraduationCap : a.k === 'h1b' ? BadgeCheck : Sparkles, count: res.data ? counts[a.k] : undefined }))} />
         <SearchField value={typed} onChange={setTyped} label="Search jobs" placeholder="Search a role, company or city" />
-        {SHOW_FILTER_PILLS && (
-          <div role="group" aria-label="Visa and work authorization" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {JOB_FILTERS.map(f => <Chip key={f.k} on={on.includes(f.k)} title={f.title} onClick={() => toggle(f.k)}>{f.label}</Chip>)}
-            <Chip on={savedOnly} onClick={() => setParams({ saved: savedOnly ? '' : '1' })}>Saved ({state.savedJobs.length})</Chip>
-            <Chip on={trackOnly} onClick={() => setParams({ mine: trackOnly ? '' : '1' })}>Tracking ({tracked})</Chip>
-          </div>
-        )}
+        <div role="group" aria-label="Visa and work authorization" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {VISA_PILLS.map(k => { const f = JOB_FILTERS.find(x => x.k === k)!; return <Chip key={k} on={on.includes(k)} title={f.title} onClick={() => toggle(k)}>{f.label}</Chip>; })}
+        </div>
+        <div role="group" aria-label="More filters" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <Chip on={on.includes('remote')} title={JOB_FILTERS.find(x => x.k === 'remote')!.title} onClick={() => toggle('remote')}>Remote</Chip>
+          <Chip on={savedOnly} onClick={() => setParams({ saved: savedOnly ? '' : '1' })}>Saved ({state.savedJobs.length})</Chip>
+          <Chip on={trackOnly} onClick={() => setParams({ mine: trackOnly ? '' : '1' })}>Tracking ({tracked})</Chip>
+        </div>
       </div>
       {res.loading && !res.data ? <Skeleton /> : res.error ? <ErrorBox error={res.error} retry={res.reload} /> : (
         <>

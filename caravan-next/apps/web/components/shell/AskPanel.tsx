@@ -11,7 +11,7 @@ function subscribeLg(cb: () => void) { const m = matchMedia('(min-width: 1024px)
 export const useLg = () => useSyncExternalStore(subscribeLg, () => matchMedia('(min-width: 1024px)').matches, () => false);
 
 /** Ask AI belongs to every page except the Ask page itself (already the full conversation) and Sign in / Sign up. */
-export const askPage = (path: string) => path.startsWith('/chat') || path.startsWith('/ask') || path.startsWith('/signin') || path.startsWith('/signup');
+export const askPage = (path: string) => path.startsWith('/chat') || path.startsWith('/askcaravan') || path.startsWith('/signin') || path.startsWith('/signup');
 
 /** Room the page leaves at the bottom while the drawer is open, so its last lines can scroll up above it. */
 export const ASK_DRAWER_ROOM = 'pb-[calc(clamp(280px,34vh,45vh)+1rem)] lg:pb-[calc(clamp(280px,34vh,45vh)+1rem)]';

@@ -1,8 +1,5 @@
 'use client';
-import { Suspense } from 'react';
-import { QuestionsHub } from '@/components/social/questions/QuestionsHub';
+import { Redirect } from '@/components/nav/Redirect';
 
-/** Questions (Dec 16, 2026, Caravan v3): immigration and admissions questions, answered from official pages. */
-export default function Page() {
-  return <Suspense fallback={null}><QuestionsHub /></Suspense>;
-}
+/** Old address: the Q&A hub moved to /ask (Dec 16, 2026). */
+export default function Page() { return <Redirect to="/ask/" />; }

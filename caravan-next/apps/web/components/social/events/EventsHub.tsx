@@ -16,15 +16,14 @@ import { listEvents, type EventHit } from '@/lib/search';
 import { caravanStore, useCaravan } from '@/lib/caravanStore';
 import { downloadIcs } from '@/lib/ics';
 import { ActivityFeed } from './ActivityFeed';
-import { SHOW_FILTER_PILLS } from '@/lib/uiFlags';
 
 /** Filter chips: each adds words the search Worker already understands (criteria.ts) or its online/free switches. */
 export const EVENT_FILTERS = [
-  { k: 'foryou', label: 'For you', q: '' },
-  { k: 'weekend', label: 'This weekend', q: 'this weekend' },
-  { k: 'visa', label: 'Visa & legal clinics', q: 'visa immigration' },
-  { k: 'career', label: 'Tech & career', q: 'career' },
-  { k: 'culture', label: 'Cultural & social', q: 'cultural' },
+  { k: 'foryou', label: 'For You', q: '' },
+  { k: 'weekend', label: 'This Weekend', q: 'this weekend' },
+  { k: 'visa', label: 'Visa Clinics', q: 'visa immigration' },
+  { k: 'career', label: 'Tech & Career', q: 'career' },
+  { k: 'social', label: 'Social & Mixers', q: 'social' },
   { k: 'virtual', label: 'Virtual', q: 'online' },
 ] as const;
 type FilterKey = (typeof EVENT_FILTERS)[number]['k'];
@@ -70,7 +69,7 @@ function EventPass({ e, onClose }: { e: EventHit | null; onClose: () => void }) 
 
 /**
  * Events (Dec 16, 2026, Caravan v3): the default landing page. Real upcoming events from Caravan's event sources, real counts
- * in the pulse strip, one-tap "I'm going", an event pass (calendar file + the host's page), and a sample activity feed.
+ * in the pulse strip, one-tap "I'm going", an event pass (calendar file + the host's page) and the member's own plans.
  */
 /** `picks` (Dec 16, 2026 audit): the folded "Picked for you" row, shown under the search box while nothing is searched. */
 export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
@@ -127,12 +126,10 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
         <div className="grid content-start gap-4">
           <SearchField value={typed} onChange={setTyped} label="Search events" placeholder="Search events, like “career fair” or “Diwali”" />
           {!filtered && picks}
-          {SHOW_FILTER_PILLS && (
-            <div role="group" aria-label="Kind of event" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {EVENT_FILTERS.map(f => <Chip key={f.k} on={filter === f.k} onClick={() => setParams({ f: f.k === 'foryou' || filter === f.k ? '' : f.k })}>{f.label}</Chip>)}
-              <Chip on={free} onClick={() => setParams({ free: free ? '' : '1' })}>Free</Chip>
-            </div>
-          )}
+          <div role="group" aria-label="Kind of event" className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {EVENT_FILTERS.map(f => <Chip key={f.k} on={filter === f.k} onClick={() => setParams({ f: f.k === 'foryou' || filter === f.k ? '' : f.k })}>{f.label}</Chip>)}
+            <Chip on={free} onClick={() => setParams({ free: free ? '' : '1' })}>Free</Chip>
+          </div>
           {res.loading && !res.data ? <Skeleton /> : res.error ? <ErrorBox error={res.error} retry={res.reload} /> : (
             <section aria-label="Event results" className="grid gap-3">
               <p className="text-sm text-ink-soft" aria-live="polite">
