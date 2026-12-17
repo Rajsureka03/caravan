@@ -206,7 +206,7 @@ describe('streamed answers (Dec 16, 2026)', () => {
     const evs = await read(res);
     const done = evs.find(e => e.event === 'done')!;
     expect(done.data.general.status).toBe('answered');
-    expect(done.data.general.answer).toBe('Bring a jacket: Atlanta winters get cold at night.');
+    expect(done.data.general.answer).toBe('- Bring a jacket: Atlanta winters get cold at night.');
     for (const e of evs.filter(e => e.event === 'text')) { expect(e.data.t).not.toMatch(/USED|\*\*/); expect(done.data.general.answer.startsWith(e.data.t.trim()) || e.data.t.length < 8).toBe(true); }
   });
   it('reports a bad request as an error event', async () => {

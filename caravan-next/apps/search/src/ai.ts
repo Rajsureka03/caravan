@@ -121,6 +121,13 @@ const IMM_COVER = [
 ].join(' ');
 /** No raw links in answer text (sources are listed separately): markdown links keep their words, bare URLs go. */
 export const noLinks = (s: string) => s.replace(/\[([^\]]+)\]\((?:https?:)?[^)]*\)/g, '$1').replace(/\(?\s*(?:https?:\/\/|www\.)[^\s)]*[^\s.,;:)]\s*\)?/g, '').replace(/[ \t]{2,}/g, ' ').replace(/\s+([.,;])/g, '$1').trim();
+/** Home-page answers are bullet points only (Dec 17, 2026 brief): one short sentence per "- " line, at most 10. */
+/** Splits a plain summary into sentences (keeps U.S., e.g. and similar together). */
+export const sentencesOf = (s: string): string[] => s.split(/(?<=[.!?])(?<!\b(?:U\.S|e\.g|i\.e|Dr|St|No|vs)\.)\s+/).map(x => x.trim()).filter(Boolean);
+export function asBullets(s: string): string {
+  return s.split(/\n+/).map(l => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').replace(/\*\*/g, '').trim()).filter(Boolean)
+    .flatMap(sentencesOf).slice(0, 10).map(l => `- ${l}`).join('\n');
+}
 const bullets = (s: string) => s.split(/\n+/).map(l => noLinks(l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').replace(/\*\*/g, ''))).filter(Boolean).slice(0, 8);
 
 export async function immigrationAnswer(env: AiEnv, q: string, school: { name: string; domain: string } | null, domains: string[], history: string[], fetcher: typeof fetch = fetch): Promise<ImmigrationAnswer> {
@@ -195,7 +202,12 @@ export async function generalAnswer(env: AiEnv, q: string, school: { name: strin
   const system = [
     'You answer everyday questions for international students and immigrants in the U.S. Use web search; never invent facts, prices, hours, dates or links.',
     school ? `Prefer ${school.name}'s official pages (${school.domain}) and U.S. government sites; use other reliable sources only when those don't answer it.` : 'Prefer official sources (government, universities, the organization itself).',
-    'Answer in one or two short paragraphs of plain text (at most 5 sentences in all): no bullet points, no headings, no markdown, no links or URLs (sources are listed separately). If you could not find a reliable answer, say so in one sentence.',
+    'You are the assistant on Caravan\'s home page, where international students connect, share local info, explore housing and subleases, jobs and community updates, and get help safely.',
+    'Format: ONLY bullet points, one per line, each starting with "- " and holding ONE short, clear sentence. Write at least 2 and at most 10 bullets (aim for 3 to 7).',
+    'No paragraphs, no introductions, no sign-offs, no headings, no bold, no links or URLs (sources are listed separately). If you could not find a reliable answer, say so in a bullet and say where to ask.',
+    'Privacy: never ask for, or suggest posting in open community spaces, visa details, passport or SSN numbers, exact home addresses, financial account details, or private phone numbers or emails. If the question involves them, remind the student to share them only with their school or the official office.',
+    'If the question is broad or ambiguous, ask ONE short clarifying question as one of the bullets instead of guessing.',
+    'Be practical and respectful, tailored to international students navigating campus and local life.',
     'For visa or immigration status questions, say they should ask their school\'s international student office.',
     'For admissions questions, list what the school\'s own pages say is needed (application, deadlines, tests, transcripts, financial documents, the I-20 steps for international students).',
     DATA_RULE,
@@ -216,13 +228,13 @@ export async function generalAnswer(env: AiEnv, q: string, school: { name: strin
   if (anyRetrieval(env)) {
     const r = await retrieve(env, q, { lockTo: null, prefer: officialDomains }, fetcher).catch(() => null);
     if (r?.docs.length) {
-      if (r.quickAnswer) quick = { status: 'answered', answer: noLinks(r.quickAnswer), sources: toSources(r.docs), checkedAt, via: 'tavily-answer' };
+      if (r.quickAnswer) quick = { status: 'answered', answer: asBullets(sentencesOf(noLinks(r.quickAnswer)).join('\n')), sources: toSources(r.docs), checkedAt, via: 'tavily-answer' };
       if (env.ANTHROPIC_API_KEY) {
         const w = await writeFromDocs(env, system, q, r.docs, history, 1500, onText).catch(e => { console.error('claude_failed', String(e).slice(0, 200)); return null; });
         if (!w) return fallback();
         if (w.refused) return { status: 'refused', answer: '', sources: [], checkedAt };
-        const answer = noLinks(w.text.replace(/\*\*/g, '')).slice(0, 1600);
-        if (answer && !/^i (could not|couldn['’]t) find/i.test(answer)) return { status: 'answered', answer, sources: toSources(w.used), checkedAt, via: r.docs[0]!.tier };
+        const answer = asBullets(w.text.split('\n').map(noLinks).join('\n')).slice(0, 1600);
+        if (answer && !/^(?:- )?i (could not|couldn['’]t) find/i.test(answer)) return { status: 'answered', answer, sources: toSources(w.used), checkedAt, via: r.docs[0]!.tier };
       } else if (quick) return quick;
     }
   }
@@ -232,7 +244,7 @@ export async function generalAnswer(env: AiEnv, q: string, school: { name: strin
   const out = await run(env, system, ctx + q, { max_uses: 4 }, 'low', 4000).catch(e => { console.error('claude_failed', String(e).slice(0, 200)); return null; });
   if (!out) return fallback();
   if (out.refused) return { status: 'refused', answer: '', sources: [], checkedAt };
-  const answer = noLinks(out.text.replace(/\*\*/g, '')).slice(0, 1600);
+  const answer = asBullets(out.text.split('\n').map(noLinks).join('\n')).slice(0, 1600);
   return { status: answer ? 'answered' : 'empty', answer, sources: toSources([...out.cited, ...out.seen]), checkedAt, via: 'claude-web' };
 }
 

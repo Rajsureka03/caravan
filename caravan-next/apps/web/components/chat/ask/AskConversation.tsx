@@ -8,6 +8,8 @@ import { ChatComposer, type ChatComposerHandle } from '@/components/chat/kit/Cha
 import { ChatEmptyState } from '@/components/chat/kit/ChatEmptyState';
 import { JumpToLatest } from '@/components/chat/kit/JumpToLatest';
 import { Markdown } from '@/components/chat/kit/Markdown';
+
+const splitSentences = (t: string) => t.split(/(?<=[.!?])(?<!\b(?:U\.S|e\.g|i\.e|Dr|St|No|vs)\.)\s+/).map(x => x.trim()).filter(Boolean);
 import { useStickToBottom } from '@/components/chat/kit/useStickToBottom';
 import { getSession } from '@/lib/auth';
 import { isFollowUpOrFeedbackPrompt } from '@/lib/followUp';
@@ -269,7 +271,8 @@ export const AskConversation = forwardRef<AskConversationHandle, {
       const g = res.general, im = res.immigration;
       let text = '';
       if (im && (im.status === 'answered' || im.status === 'unverified') && im.shortAnswer) {
-        text = [im.shortAnswer, ...(im.eligibility.length ? ['', ...im.eligibility.map(x => `- ${x}`)] : [])].join('\n');
+        // Home-page answers are bullets only, one short sentence each, at most 10 (Dec 17, 2026).
+        text = [...splitSentences(im.shortAnswer), ...im.eligibility].slice(0, 10).map(x => `- ${x}`).join('\n');
       } else if (g && g.status === 'answered' && g.answer) text = g.answer;
       const evs = res.events?.exact ?? [];
       if (!text && evs.length) text = `Here ${evs.length === 1 ? 'is the event' : `are ${Math.min(evs.length, 3)} events`} that match.`;
