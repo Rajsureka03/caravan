@@ -18,12 +18,19 @@ const calls: { url: string; body: Any | null }[] = [];
 
 const EV = (id: string, title: string, extra: Any = {}) => ({ id, title, start: '2026-12-20T23:00:00Z', end: '2026-12-21T01:00:00Z', venue: 'Student Center', cost: 'Free', online: 'In person',
   host: 'ISSS', url: `https://example.edu/e/${id}`, sources: [{ name: 'campus' }], summary: '', why: '', cancelled: false, checkedAt: '2026-12-15', ...extra });
-const JOBS = { updated: '2026-11-29', rule: 'F-1/H-1B only', jobs: [
-  { company: 'Datadog', title: 'Software Engineer Intern', cat: 'Software engineering', type: 'Internship', loc: 'Boston, MA', workplace: 'Hybrid', filings: 214, ef: 67, wage: 165700, apply_url: 'https://a.example/1', states: ['MA'], ev: 'record', quote: '', f1: false, source: 'Greenhouse', posted: '2026-11-20', live: 'open' },
-  { company: 'Makermaker.Ai', title: 'Research Intern', cat: 'Research & science', type: 'Internship', loc: 'San Francisco', workplace: 'On-site', filings: 0, ef: 0, wage: null, apply_url: 'https://a.example/2', states: ['CA'], ev: 'says', quote: 'We sponsor visas.', f1: true, source: 'Ashby', posted: '2026-11-19', live: 'open' },
-  { company: 'Georgia Institute of Technology', title: 'Research Engineer', cat: 'Research & science', type: 'Full-time', loc: 'Atlanta, GA', workplace: 'On-site', filings: 900, ef: 300, wage: 70000, apply_url: 'https://a.example/3', states: ['GA'], ev: 'record', quote: '', f1: false, source: 'Workday', posted: '2026-11-10', live: 'unverified' },
-  { company: 'Kiss Products', title: 'Product Associate', cat: 'Product', type: 'Full-time', loc: 'Port Washington, NY', workplace: 'On-site', filings: 12, ef: 4, wage: 90000, apply_url: 'https://a.example/4', states: ['NY'], ev: 'says', quote: 'Visa Sponsorships (100% paid by the company) i.e., New H-1B, H-1B Transfer, O-1, and Green Card', f1: false, source: 'Workday', posted: '2026-11-24', live: 'open',
-    o1: 'Visa Sponsorships (100% paid by the company) i.e., New H-1B, H-1B Transfer, O-1, and Green Card', transfer: 'Visa Sponsorships (100% paid by the company) i.e., New H-1B, H-1B Transfer, O-1, and Green Card', gc: 'Visa Sponsorships (100% paid by the company) i.e., New H-1B, H-1B Transfer, O-1, and Green Card' },
+/* jobs-sponsored.json records (scripts/jobs-pipeline): each job carries its evidence; fit is for the reference profile. */
+const dolEv = (n: number, e: number, who: string) => ({ kind: 'dol-record', visas: ['H-1B'], snippet: `DOL record: ${n} certified H-1B filings, ${e} entry-level (FY2025–FY2026)`, matched: who });
+const sj = (o: Record<string, unknown>) => ({ canonicalUrl: o.applyUrl, sources: ['career-ops'], salary: null, checkedAt: '2026-12-17T00:00:00Z', fit: null, dol: null, ...o });
+const FIT = (score: number) => ({ score, by: 'career-ops', profile: 'New-grad and intern international students in STEM', highlights: ['Role matches “Software Engineer”'] });
+const JOBS = { updated: '2026-11-29T10:00:00Z', rule: 'Sponsored only', fitProfile: 'New-grad and intern international students in STEM', jobs: [
+  sj({ id: 'a1', applyUrl: 'https://a.example/1', company: 'Datadog', title: 'Software Engineer Intern', category: 'Software engineering', type: 'Internship', location: 'Boston, MA', workMode: 'hybrid', ats: 'greenhouse', postedAt: '2026-11-20',
+    evidence: [dolEv(214, 67, 'Datadog, Inc.')], visas: ['H-1B'], dol: { employer: 'Datadog, Inc.', filings: 214, entryLevel: 67, medianWage: 165700 }, fit: FIT(4.2) }),
+  sj({ id: 'a2', applyUrl: 'https://a.example/2', company: 'Makermaker.Ai', title: 'Research Intern', category: 'Research & science', type: 'Internship', location: 'San Francisco', workMode: 'onsite', ats: 'ashby', postedAt: '2026-11-19',
+    evidence: [{ kind: 'jd-phrase', visas: ['OPT'], snippet: 'We sponsor visas. F-1 students on OPT are welcome.', matched: 'We sponsor' }], visas: ['OPT'], fit: FIT(1.9) }),
+  sj({ id: 'a3', applyUrl: 'https://a.example/3', company: 'Georgia Institute of Technology', title: 'Research Engineer', category: 'Research & science', type: 'Full-time', location: 'Atlanta, GA', workMode: 'onsite', ats: 'workday', postedAt: '2026-11-10',
+    evidence: [dolEv(900, 300, 'Georgia Tech Research Corporation')], visas: ['H-1B'], dol: { employer: 'Georgia Tech Research Corporation', filings: 900, entryLevel: 300, medianWage: 70000 } }),
+  sj({ id: 'a4', applyUrl: 'https://a.example/4', company: 'Kiss Products', title: 'Product Associate', category: 'Product', type: 'Full-time', location: 'Port Washington, NY', workMode: 'remote', ats: 'workday', postedAt: '2026-11-24',
+    evidence: [{ kind: 'jd-phrase', visas: ['H-1B', 'O-1', 'Green card'], snippet: 'Visa Sponsorships (100% paid by the company) i.e., New H-1B, H-1B Transfer, O-1, and Green Card', matched: 'H-1B Transfer' }], visas: ['H-1B', 'O-1', 'Green card'], fit: FIT(3.4) }),
 ] };
 
 beforeEach(() => {
@@ -203,12 +210,13 @@ describe('Events', () => {
 describe('Jobs', () => {
   it('loads the real job file and filters by visa facts', async () => {
     pathName = '/jobs/'; window.history.replaceState(null, '', '/jobs/');
-    route = url => url.includes('jobs-f1.json') ? JOBS : [];
+    route = url => url.includes('jobs-sponsored.json') ? JOBS : [];
     const { JobsBoard } = await import('../components/social/jobs/JobsBoard');
     await mount(async () => <JobsBoard />);
-    expect(calls.some(c => c.url.endsWith('/data/jobs-f1.json'))).toBe(true);
+    expect(calls.some(c => c.url.endsWith('/data/jobs-sponsored.json'))).toBe(true);
     expect(screen.getByText((_, el) => el?.tagName === 'P' && /^4 of 4 jobs/.test(el.textContent ?? ''))).toBeTruthy();
     expect(screen.getAllByText('214 H-1B filings · 67 entry-level').length).toBeGreaterThan(0);
+    expect(screen.getByText('Fit 4.2/5 ·')).toBeTruthy();
     expect(screen.queryByText(/approval/i)).toBeNull();
     // Dec 16, 2026: no pill rows; Ask Caravan sets the same filters, which the board applies from the address.
     expect(screen.queryByRole('group', { name: 'Visa and work authorization' })).toBeNull();
@@ -220,7 +228,7 @@ describe('Jobs', () => {
 
   it('reads filters from the address: universities only', async () => {
     window.history.replaceState(null, '', '/jobs/?visa=university');
-    route = url => url.includes('jobs-f1.json') ? JOBS : [];
+    route = url => url.includes('jobs-sponsored.json') ? JOBS : [];
     const { JobsBoard } = await import('../components/social/jobs/JobsBoard');
     await mount(async () => <JobsBoard />);
     const list = screen.getByRole('list', { name: 'Jobs' });
@@ -229,7 +237,7 @@ describe('Jobs', () => {
   });
 
   it('opens a job on phones and saves it on this device', async () => {
-    route = url => url.includes('jobs-f1.json') ? JOBS : [];
+    route = url => url.includes('jobs-sponsored.json') ? JOBS : [];
     const { JobsBoard } = await import('../components/social/jobs/JobsBoard');
     await mount(async () => <JobsBoard />);
     fireEvent.click(screen.getByText('Research Intern').closest('button')!);
@@ -248,7 +256,7 @@ describe('Jobs', () => {
 
   it('On an H-1B: full-time employers that file or sponsor, transfers first', async () => {
     window.history.replaceState(null, '', '/jobs/?for=h1b');
-    route = url => url.includes('jobs-f1.json') ? JOBS : [];
+    route = url => url.includes('jobs-sponsored.json') ? JOBS : [];
     const { JobsBoard } = await import('../components/social/jobs/JobsBoard');
     await mount(async () => <JobsBoard />);
     const rows = within(screen.getByRole('list', { name: 'Jobs' })).getAllByRole('listitem');
@@ -262,7 +270,7 @@ describe('Jobs', () => {
 
   it('O-1: only postings that name O-1, with the posting’s own words', async () => {
     pathName = '/jobs/'; window.history.replaceState(null, '', '/jobs/?for=o1');
-    route = url => url.includes('jobs-f1.json') ? JOBS : [];
+    route = url => url.includes('jobs-sponsored.json') ? JOBS : [];
     const { JobsBoard } = await import('../components/social/jobs/JobsBoard');
     await mount(async () => <JobsBoard />);
     const list = screen.getByRole('list', { name: 'Jobs' });
@@ -271,7 +279,7 @@ describe('Jobs', () => {
   });
 
   it('tracks where you are with a job in the store, ready for D1', async () => {
-    route = url => url.includes('jobs-f1.json') ? JOBS : [];
+    route = url => url.includes('jobs-sponsored.json') ? JOBS : [];
     const { JobsBoard } = await import('../components/social/jobs/JobsBoard');
     await mount(async () => <JobsBoard />);
     fireEvent.click(screen.getByText('Product Associate').closest('button')!);
@@ -431,5 +439,63 @@ describe('Questions', () => {
     const { default: Q } = await import('../app/(social)/questions/page');
     render(<Q />); await flush();
     expect(replaced).toEqual(['/ask/']);
+  });
+});
+
+describe('Jobs: sponsored-only filters and evidence (Dec 17, 2026)', () => {
+  it('filter pills: visa type, work mode and minimum fit, kept in the address', async () => {
+    pathName = '/jobs/'; window.history.replaceState(null, '', '/jobs/');
+    route = url => url.includes('jobs-sponsored.json') ? JOBS : [];
+    const { JobsBoard } = await import('../components/social/jobs/JobsBoard');
+    await mount(async () => <JobsBoard />);
+    const group = screen.getByRole('group', { name: 'Filter jobs' });
+    for (const n of ['All Sponsored', 'H-1B', 'OPT / STEM OPT', 'O-1 / TN', 'Remote', 'Hybrid', 'On-site', 'Any fit', 'Fit 3+', 'Fit 4+'])
+      expect(within(group).getByRole('button', { name: new RegExp(`^(✓)?${n.replace(/[+/]/g, m => `\\${m}`)}$`) })).toBeTruthy();
+    fireEvent.click(within(group).getByRole('button', { name: /^OPT \/ STEM OPT$/ }));
+    await flush();
+    expect(replaced.at(-1)).toContain('vt=opt');
+  });
+
+  it('applies pills from the address: O-1 / TN + Remote + Fit 3+', async () => {
+    window.history.replaceState(null, '', '/jobs/?vt=o1tn&wm=remote&fit=3');
+    route = url => url.includes('jobs-sponsored.json') ? JOBS : [];
+    const { JobsBoard } = await import('../components/social/jobs/JobsBoard');
+    await mount(async () => <JobsBoard />);
+    const rows = within(screen.getByRole('list', { name: 'Jobs' })).getAllByRole('listitem');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.textContent).toContain('Product Associate');
+  });
+
+  it('Fit 4+ keeps only scored jobs at 4 or more; unscored jobs never pass a fit filter', async () => {
+    window.history.replaceState(null, '', '/jobs/?fit=4');
+    route = url => url.includes('jobs-sponsored.json') ? JOBS : [];
+    const { JobsBoard } = await import('../components/social/jobs/JobsBoard');
+    await mount(async () => <JobsBoard />);
+    const rows = within(screen.getByRole('list', { name: 'Jobs' })).getAllByRole('listitem');
+    expect(rows.map(r => r.textContent)).toEqual([expect.stringContaining('Software Engineer Intern')]);
+  });
+
+  it('the detail shows the matched phrase with its visa type and the fit breakdown', async () => {
+    window.history.replaceState(null, '', '/jobs/');
+    route = url => url.includes('jobs-sponsored.json') ? JOBS : [];
+    const { JobsBoard } = await import('../components/social/jobs/JobsBoard');
+    await mount(async () => <JobsBoard />);
+    fireEvent.click(screen.getByText('Research Intern').closest('button')!);
+    await flush();
+    const sheet = screen.getByRole('dialog', { name: 'Research Intern' });
+    expect(within(sheet).getByText(/Visa type: OPT · matched phrase in the posting/)).toBeTruthy();
+    const fit = within(sheet).getByRole('region', { name: 'Fit' });
+    expect(fit.textContent).toContain('1.9 / 5');
+    expect(fit.textContent).toContain('not your own resume');
+    expect(within(sheet).getByRole('link', { name: /^Apply/ }).getAttribute('target')).toBe('_blank');
+  });
+
+  it('no fallback to unchecked jobs: a missing file shows the error, not a list', async () => {
+    window.history.replaceState(null, '', '/jobs/');
+    route = () => new Response('nope', { status: 404 });
+    const { JobsBoard } = await import('../components/social/jobs/JobsBoard');
+    await mount(async () => <JobsBoard />);
+    expect(screen.queryByRole('list', { name: 'Jobs' })).toBeNull();
+    expect(calls.some(c => c.url.includes('jobs-f1.json'))).toBe(false);
   });
 });

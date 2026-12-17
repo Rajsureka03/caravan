@@ -11,11 +11,11 @@ import { Empty, LinkBtn, PageHeader, SearchField, useAskSearch, useDebounced } f
 import { useAsync } from '@/lib/hooks';
 import { JOB_STAGES, caravanStore, useCaravan, type JobStage } from '@/lib/caravanStore';
 import { publishResults } from '@/lib/askResults';
-import { AUDIENCES, JOB_FILTERS, audienceScore, fmtWage, forAudience, isUniversity, loadJobs, matchJob, type Audience, type Job, type JobFilter } from '@/lib/jobs';
+import { AUDIENCES, FIT_PICKS, JOB_FILTERS, VISA_PICKS, WORK_PICKS, audienceScore, fmtWage, forAudience, isUniversity, loadJobs, matchJob, matchPicks, type Audience, type FitPick, type Job, type JobFilter, type SponsorshipEvidence, type VisaPick, type WorkMode } from '@/lib/jobs';
 import { useListMotion } from '@/components/motion/useListMotion';
 
 const BADGE = 'inline-flex h-6 items-center rounded-md px-2 text-[12px] font-semibold';
-const fmtPosted = (d: string | null) => d ? new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Date not listed';
+const fmtPosted = (d: string | null) => d ? 'posted ' + new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'date not listed';
 
 /** What Caravan knows about the employer's sponsorship: DOL filings, or the posting's own words. Never an approval rate. */
 function VisaFacts({ j }: { j: Job }) {
@@ -48,8 +48,17 @@ function JobRow({ j, on, onOpen }: { j: Job; on: boolean; onOpen: () => void }) 
         </span>
       </span>
       <VisaFacts j={j} />
-      <span className="text-[12px] tabular-nums text-ink-faint">{j.type} · {j.cat}{fmtWage(j.wage) ? ` · ${fmtWage(j.wage)}` : ''} · posted {fmtPosted(j.posted)}</span>
+      <span className="text-[12px] tabular-nums text-ink-faint">{j.fit && <span className="font-semibold text-ink-soft">Fit {j.fit.score.toFixed(1)}/5 · </span>}{j.type} · {j.cat}{fmtWage(j.wage) ? ` · ${fmtWage(j.wage)}` : ''} · {fmtPosted(j.posted)}</span>
     </button>
+  );
+}
+
+/** One piece of proof, worded so a member can check it: the visa types and where the words came from. */
+function Evidence({ e }: { e: SponsorshipEvidence }) {
+  return (
+    <blockquote className="border-l-2 border-white/20 pl-3 text-[14px] text-ink-soft">“{e.snippet}”
+      <span className="block text-[12px] text-ink-faint">Visa type: {e.visas.length ? e.visas.join(' / ') : 'Visa sponsorship'} · matched phrase in the posting</span>
+    </blockquote>
   );
 }
 
@@ -68,13 +77,15 @@ function JobDetail({ j }: { j: Job }) {
       <header className="grid gap-1">
         <h2 className="text-[22px] font-semibold leading-tight tracking-display text-ink">{j.title}</h2>
         <p className="text-[15px] text-ink-soft">{j.company} · {j.loc}{j.workplace ? ` · ${j.workplace}` : ''}</p>
-        <p className="text-[13px] tabular-nums text-ink-faint">{j.type} · {j.cat} · posted {fmtPosted(j.posted)} · from {j.source}{j.live === 'unverified' ? ' · link not checked yet' : ''}</p>
+        <p className="text-[13px] tabular-nums text-ink-faint">{j.type} · {j.cat} · {fmtPosted(j.posted)} · from {j.source}{j.live === 'unverified' ? ' · link not checked yet' : ''}</p>
       </header>
       <section aria-label="Visa sponsorship" className="glass-card grid gap-2 rounded-xl2 p-4">
         <h3 className="text-[15px] font-semibold text-ink">Visa sponsorship</h3>
         <VisaFacts j={j} />
-        {quotes.map(([t, q]) => <blockquote key={t} className="border-l-2 border-white/20 pl-3 text-[14px] text-ink-soft">“{q}”<span className="block text-[12px] text-ink-faint">From the job posting · {t}</span></blockquote>)}
-        {j.ev === 'says' && j.quote && <blockquote className="border-l-2 border-white/20 pl-3 text-[14px] text-ink-soft">“{j.quote}”<span className="block text-[12px] text-ink-faint">From the job posting</span></blockquote>}
+        {j.evidence ? j.evidence.filter(e => e.kind === 'jd-phrase').map(e => <Evidence key={e.snippet} e={e} />) : <>
+          {quotes.map(([t, q]) => <blockquote key={t} className="border-l-2 border-white/20 pl-3 text-[14px] text-ink-soft">“{q}”<span className="block text-[12px] text-ink-faint">From the job posting · {t}</span></blockquote>)}
+          {j.ev === 'says' && j.quote && <blockquote className="border-l-2 border-white/20 pl-3 text-[14px] text-ink-soft">“{j.quote}”<span className="block text-[12px] text-ink-faint">From the job posting</span></blockquote>}
+        </>}
         {j.filings > 0 && (
           <p className="text-[14px] text-ink-soft">
             {j.company} has <span className="tabular-nums text-ink">{j.filings.toLocaleString()}</span> certified H-1B labor condition applications in the last 2 years
@@ -83,6 +94,13 @@ function JobDetail({ j }: { j: Job }) {
         )}
         {isUniversity(j.company) && <p className="text-[14px] text-ink-soft">Universities are usually exempt from the H-1B lottery cap. Confirm with the employer.</p>}
       </section>
+      {j.fit && (
+        <section aria-label="Fit" className="glass-card grid gap-2 rounded-xl2 p-4">
+          <h3 className="flex items-baseline justify-between gap-3 text-[15px] font-semibold text-ink">Fit<span className="tabular-nums">{j.fit.score.toFixed(1)} / 5</span></h3>
+          <p className="text-[13px] text-ink-faint">For {j.fit.profile.toLowerCase()}, not your own resume. Scored by {j.fit.by === 'career-ops' ? 'career-ops' : 'ApplyPilot'}.</p>
+          {j.fit.highlights.length > 0 && <ul className="grid gap-1 text-[14px] text-ink-soft">{j.fit.highlights.map(h => <li key={h}>{h}</li>)}</ul>}
+        </section>
+      )}
       <div className="grid gap-2 sm:grid-cols-2">
         <a href={j.apply_url} target="_blank" rel="noopener noreferrer" className="btn-primary h-11 justify-center sm:col-span-2">Apply<ExternalLink size={16} aria-hidden /></a>
         <button type="button" className="btn-secondary h-11 justify-center font-medium" aria-pressed={saved}
@@ -122,6 +140,9 @@ export function JobsBoard() {
   const on = useMemo(() => (sp.get('visa') ?? '').split(',').filter((k): k is JobFilter => JOB_FILTERS.some(f => f.k === k)), [sp]);
   const savedOnly = sp.get('saved') === '1', trackOnly = sp.get('mine') === '1';
   const aud: Audience = AUDIENCES.some(a => a.k === sp.get('for')) ? sp.get('for') as Audience : 'students';
+  const visa: VisaPick = VISA_PICKS.find(v => v.k === sp.get('vt'))?.k ?? 'all';
+  const work = useMemo(() => (sp.get('wm') ?? '').split(',').filter((k): k is WorkMode => WORK_PICKS.some(w => w.k === k)), [sp]);
+  const minFit: FitPick = FIT_PICKS.find(f => String(f) === sp.get('fit')) ?? 0;
   const q = useDebounced(typed.trim());
   useAskSearch('jobs', setTyped);
   const setParams = useCallback((patch: Record<string, string>) => {
@@ -137,16 +158,18 @@ export function JobsBoard() {
     const all = (res.data?.jobs ?? []).filter(j => forAudience(j, aud));
     return aud === 'students' ? all : all.map((j, i) => [j, audienceScore(j, aud), i] as const).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(x => x[0]);
   }, [res.data, aud]);
-  const list = useMemo(() => pool.filter(j => matchJob(j, on, q) && (!savedOnly || state.savedJobs.includes(j.apply_url)) && (!trackOnly || !!state.jobTrack[j.apply_url])),
-    [pool, on, q, savedOnly, trackOnly, state.savedJobs, state.jobTrack]);
+  const list = useMemo(() => pool.filter(j => matchJob(j, on, q) && matchPicks(j, visa, work, minFit) && (!savedOnly || state.savedJobs.includes(j.apply_url)) && (!trackOnly || !!state.jobTrack[j.apply_url])),
+    [pool, on, q, visa, work, minFit, savedOnly, trackOnly, state.savedJobs, state.jobTrack]);
   const tracked = Object.keys(state.jobTrack).length;
   const [limit, setLimit] = useState(30);
   const [sel, setSel] = useState<Job | null>(null);
   const onKey = on.join(',');
-  useEffect(() => { setLimit(30); setSel(null); }, [onKey, q, savedOnly, trackOnly, aud]);
+  const pickKey = `${visa}|${work.join(',')}|${minFit}`;
+  useEffect(() => { setLimit(30); setSel(null); }, [onKey, pickKey, q, savedOnly, trackOnly, aud]);
   const shown = lg ? (sel && list.includes(sel) ? sel : list[0] ?? null) : sel;
-  const filtered = !!(q || on.length || savedOnly || trackOnly);
-  const clear = () => { setTyped(''); setParams({ q: '', visa: '', saved: '', mine: '' }); };
+  const filtered = !!(q || on.length || savedOnly || trackOnly || visa !== 'all' || work.length || minFit);
+  const clear = () => { setTyped(''); setParams({ q: '', visa: '', saved: '', mine: '', vt: '', wm: '', fit: '' }); };
+  const toggleWork = (k: WorkMode) => setParams({ wm: (work.includes(k) ? work.filter(x => x !== k) : [...work, k]).join(',') });
   const intro = AUDIENCES.find(a => a.k === aud)!;
   useEffect(() => {
     publishResults({ section: 'jobs', loading: res.loading, count: list.length, total: pool.length,
@@ -158,12 +181,24 @@ export function JobsBoard() {
       <PageHeader title="Jobs" intro={intro.intro} />
       <div className="grid gap-3">
         <SearchField value={typed} onChange={setTyped} label="Search jobs" placeholder="Search a role, company or city" />
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="group" aria-label="Filter jobs">
+          <span className="sr-only">Visa type</span>
+          {VISA_PICKS.map(v => <Chip key={v.k} on={visa === v.k} onClick={() => setParams({ vt: v.k === 'all' ? '' : v.k })}>{v.label}</Chip>)}
+          <span aria-hidden className="mx-1 w-px shrink-0 self-stretch bg-white/10" />
+          <span className="sr-only">Work mode</span>
+          {WORK_PICKS.map(w => <Chip key={w.k} on={work.includes(w.k)} onClick={() => toggleWork(w.k)}>{w.label}</Chip>)}
+          <span aria-hidden className="mx-1 w-px shrink-0 self-stretch bg-white/10" />
+          <span className="sr-only">Minimum fit score</span>
+          {FIT_PICKS.map(f => <Chip key={f} on={minFit === f} title={f ? `Fit score ${f} or higher, for new-grad and intern international students in STEM` : 'Any fit score'}
+            onClick={() => setParams({ fit: f ? String(f) : '' })}>{f ? `Fit ${f}+` : 'Any fit'}</Chip>)}
+        </div>
       </div>
       {res.loading && !res.data ? <Skeleton /> : res.error ? <ErrorBox error={res.error} retry={res.reload} /> : (
         <>
           <p className="text-sm text-ink-soft" aria-live="polite">
             <span className="tabular-nums">{list.length}</span> of <span className="tabular-nums">{pool.length}</span> jobs{aud !== 'students' && ` for ${intro.label}`}
-            {on.length > 0 && ` · ${on.map(k => JOB_FILTERS.find(f => f.k === k)!.label).join(', ')}`}{savedOnly && ` · Saved (${state.savedJobs.length})`}{trackOnly && ` · Tracking (${tracked})`}
+            {on.length > 0 && ` · ${on.map(k => JOB_FILTERS.find(f => f.k === k)!.label).join(', ')}`}
+            {visa !== 'all' && ` · ${VISA_PICKS.find(v => v.k === visa)!.label}`}{work.length > 0 && ` · ${work.map(k => WORK_PICKS.find(w => w.k === k)!.label).join(', ')}`}{minFit > 0 && ` · Fit ${minFit}+`}{savedOnly && ` · Saved (${state.savedJobs.length})`}{trackOnly && ` · Tracking (${tracked})`}
             {res.data!.updated ? ` · updated ${new Date(res.data!.updated + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : ''}
             {filtered && <> · <button type="button" onClick={clear} className="min-h-11 font-medium text-ink underline decoration-white/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear filters</button></>}
           </p>

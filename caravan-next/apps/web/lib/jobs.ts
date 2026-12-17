@@ -1,9 +1,11 @@
 'use client';
 /**
- * Real F-1/H-1B jobs for /next/jobs (Dec 16, 2026): the same list as prototype-v2 (jobs-pipeline, link-checked), copied to
- * public/data/jobs-f1.json by scripts-jobs-data.py. A job is listed only if the posting says it sponsors / accepts OPT-CPT,
- * or the employer's exact legal name has 10+ entry-level DOL H-1B filings in the last 2 years and the posting doesn't rule
- * sponsorship out. Filing counts are DOL LCA certifications, not approval rates (Caravan has no approval-rate data).
+ * Sponsored jobs for /next/jobs (Dec 17, 2026): public/data/jobs-sponsored.json, built by
+ * caravan-next/scripts/jobs-pipeline/sync-sponsored-jobs.ts from career-ops (employer boards, posting text, fit score),
+ * ApplyPilot (discover / enrich / score only) and Caravan's earlier list. A job is listed only if its full posting was read,
+ * says nothing disqualifying, and either offers sponsorship in its own words or the employer's exact legal name has 10+
+ * entry-level DOL H-1B filings in 2 years. Every job carries the evidence. Filing counts are DOL LCA certifications, not
+ * approval rates. There is no fallback file: if the list can't load, the page says so instead of showing unchecked jobs.
  */
 export interface Job {
   company: string; title: string; cat: string; type: 'Internship' | 'Full-time'; loc: string; workplace: string;
@@ -16,8 +18,63 @@ export interface Job {
   live?: 'open' | 'unverified';
   /** The posting's own sentence offering O-1 sponsorship, H-1B transfers, or green card sponsorship (negations excluded). */
   o1?: string; transfer?: string; gc?: string;
+  /** From the sponsored-jobs pipeline. */
+  id?: string; visas?: VisaType[]; workMode?: WorkMode; fit?: FitScore | null; evidence?: SponsorshipEvidence[];
 }
-export interface JobsFile { updated: string | null; rule: string | null; jobs: Job[] }
+export interface JobsFile { updated: string | null; rule: string | null; fitProfile?: string | null; jobs: Job[] }
+
+/* Same field names as scripts/jobs-pipeline/types.ts (the web app doesn't import from scripts/). */
+export type VisaType = 'H-1B' | 'OPT' | 'STEM OPT' | 'CPT' | 'O-1' | 'TN' | 'E-3' | 'Green card';
+export type WorkMode = 'remote' | 'hybrid' | 'onsite' | 'not-listed';
+export interface SponsorshipEvidence { kind: 'jd-phrase' | 'dol-record'; visas: VisaType[]; snippet: string; matched: string }
+export interface FitScore { score: number; by: 'career-ops' | 'applypilot'; profile: string; highlights: string[] }
+export interface SponsoredJob {
+  id: string; canonicalUrl: string; applyUrl: string; company: string; title: string; location: string; workMode: WorkMode;
+  type: 'Internship' | 'Full-time'; category: string; ats: string; postedAt: string | null;
+  sources: ('career-ops' | 'applypilot' | 'caravan')[]; evidence: SponsorshipEvidence[]; visas: VisaType[]; fit: FitScore | null;
+  dol: { employer: string; filings: number; entryLevel: number; medianWage: number | null } | null; salary: string | null; checkedAt: string;
+}
+export interface SponsoredJobsFile { updated: string; rule: string; fitProfile: string; jobs: SponsoredJob[] }
+
+export const WORK_MODE_LABEL: Record<WorkMode, string> = { remote: 'Remote', hybrid: 'Hybrid', onsite: 'On-site', 'not-listed': '' };
+const ATS_LABEL: Record<string, string> = { greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby', workday: 'Workday', oracle: 'Oracle', eightfold: 'Eightfold' };
+
+/** Maps a pipeline record onto the board's Job shape; quotes for O-1 / transfers / green cards come only from the posting's own sentences. */
+export function fromSponsored(s: SponsoredJob): Job {
+  const said = s.evidence.filter(e => e.kind === 'jd-phrase');
+  const quoteFor = (ok: (e: SponsorshipEvidence) => boolean) => said.find(ok)?.snippet;
+  const visasSaid = new Set(said.flatMap(e => e.visas));
+  return {
+    company: s.company, title: s.title, cat: s.category, type: s.type, loc: s.location, workplace: WORK_MODE_LABEL[s.workMode],
+    filings: s.dol?.filings ?? 0, ef: s.dol?.entryLevel ?? 0, wage: s.dol?.medianWage ?? null, apply_url: s.applyUrl, states: [],
+    ev: said.length ? 'says' : 'record', quote: said[0]?.snippet ?? '', f1: ['OPT', 'STEM OPT', 'CPT'].some(v => visasSaid.has(v as VisaType)),
+    source: ATS_LABEL[s.ats.toLowerCase()] ?? (s.ats || 'the employer’s site'), posted: s.postedAt, live: 'open',
+    o1: quoteFor(e => e.visas.includes('O-1')), transfer: quoteFor(e => /\btransfers?\b/i.test(e.snippet)), gc: quoteFor(e => e.visas.includes('Green card')),
+    id: s.id, visas: s.visas, workMode: s.workMode, fit: s.fit, evidence: s.evidence,
+  };
+}
+
+/** Filter pills from the brief: visa type (single), work mode (any of), minimum fit score. */
+export type VisaPick = 'all' | 'h1b' | 'opt' | 'o1tn';
+export const VISA_PICKS: { k: VisaPick; label: string; visas: VisaType[] }[] = [
+  { k: 'all', label: 'All Sponsored', visas: [] },
+  { k: 'h1b', label: 'H-1B', visas: ['H-1B'] },
+  { k: 'opt', label: 'OPT / STEM OPT', visas: ['OPT', 'STEM OPT', 'CPT'] },
+  { k: 'o1tn', label: 'O-1 / TN', visas: ['O-1', 'TN'] },
+];
+export const WORK_PICKS: { k: Exclude<WorkMode, 'not-listed'>; label: string }[] = [
+  { k: 'remote', label: 'Remote' }, { k: 'hybrid', label: 'Hybrid' }, { k: 'onsite', label: 'On-site' },
+];
+export const FIT_PICKS = [0, 3, 4] as const;
+export type FitPick = (typeof FIT_PICKS)[number];
+
+export function matchPicks(j: Job, visa: VisaPick, work: WorkMode[], minFit: FitPick): boolean {
+  const want = VISA_PICKS.find(v => v.k === visa)?.visas ?? [];
+  if (want.length && !want.some(v => j.visas?.includes(v))) return false;
+  if (work.length && !(j.workMode && work.includes(j.workMode))) return false;
+  if (minFit && !(j.fit && j.fit.score >= minFit)) return false;
+  return true;
+}
 
 export type JobFilter = 'h1b' | 'remote' | 'sponsor-record' | 'says-sponsors' | 'opt-cpt' | 'o1' | 'h1b-transfer' | 'green-card' | 'internship' | 'full-time' | 'university';
 export const JOB_FILTERS: { k: JobFilter; label: string; title: string }[] = [
@@ -79,8 +136,9 @@ export function audienceScore(j: Job, a: Audience): number {
 let cache: Promise<JobsFile> | null = null;
 /** Loads the job file once per visit. The address is relative to the page, so it works under /next and in development. */
 export function loadJobs(): Promise<JobsFile> {
-  return (cache ??= fetch(new URL('../data/jobs-f1.json', window.location.href).toString())
-    .then(r => { if (!r.ok) throw new Error('jobs_missing'); return r.json() as Promise<JobsFile>; })
+  return (cache ??= fetch(new URL('../data/jobs-sponsored.json', window.location.href).toString())
+    .then(r => { if (!r.ok) throw new Error('jobs_missing'); return r.json() as Promise<SponsoredJobsFile>; })
+    .then((f): JobsFile => ({ updated: f.updated ? f.updated.slice(0, 10) : null, rule: f.rule, fitProfile: f.fitProfile, jobs: f.jobs.map(fromSponsored) }))
     .catch(e => { cache = null; throw e; }));
 }
 

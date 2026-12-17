@@ -1,0 +1,31 @@
+# Reference profile for Caravan's fit scores (not a real person).
+# Every job on /next/jobs is scored against this one profile: a new-grad or intern-level international student in STEM.
+# Members' own resumes are never used here.
+candidate:
+  full_name: "Caravan reference profile"
+target_roles:
+  primary:
+    - "Software Engineer"
+    - "Data Scientist"
+    - "Data Analyst"
+    - "Machine Learning Engineer"
+    - "Data Engineer"
+    - "Hardware Engineer"
+    - "Software Engineer Intern"
+    - "New Grad Software Engineer"
+  archetypes:
+    - name: "Software Engineer"
+      level: "Entry/Intern"
+      fit: "primary"
+    - name: "Data Scientist"
+      level: "Entry/Intern"
+      fit: "primary"
+    - name: "Machine Learning Engineer"
+      level: "Entry"
+      fit: "secondary"
+    - name: "Electrical Engineer"
+      level: "Entry"
+      fit: "adjacent"
+    - name: "Product Analyst"
+      level: "Entry"
+      fit: "adjacent"

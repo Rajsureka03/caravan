@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext", "moduleResolution": "NodeNext", "target": "ES2023", "lib": ["ES2023"],
+    "noEmit": true, "allowImportingTsExtensions": true, "verbatimModuleSyntax": true, "erasableSyntaxOnly": true,
+    "types": ["node"], "noImplicitAny": true, "noUnusedLocals": true, "noUnusedParameters": true
+  },
+  "include": ["*.ts", "test/*.ts"]
+}
