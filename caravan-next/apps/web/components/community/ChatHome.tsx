@@ -20,7 +20,9 @@ export async function findSources(text: string) {
  * #yours → Account, #options → Account › Compare options, #discover (no query) → Discover › Events.
  * Every other hash or query (/chat#market, /chat?q=…, /chat?kind=…#discover, the guides' links) is an Ask Caravan link.
  */
-const MOVED: Record<string, string> = { '#yours': '/profile/', '#options': '/profile/', '#discover': '/events/' };
+// Dec 17, 2026 (Raj): the Ask-only addresses (#ask, #places, #checklist) open Welcome back · Ask me anything at / instead of
+// the old "Find items, people, events, or ask…" bar. Items, people, events, saved and #reopen still open the workspace.
+const MOVED: Record<string, string> = { '#yours': '/profile/', '#options': '/profile/', '#discover': '/events/', '#ask': '/', '#places': '/', '#checklist': '/' };
 
 export function ChatHome() {
   const router = useRouter();

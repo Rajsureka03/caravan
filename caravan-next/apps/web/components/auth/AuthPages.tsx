@@ -165,6 +165,14 @@ function useFinishLink(next: string) {
   return msg;
 }
 
+/** A sign-in that finishes while this page is open (another tab, a provider's return, a session picked up from the main app
+ *  after load) goes straight on to Welcome back (Dec 17, 2026). Opening the page already signed in still shows the card. */
+function useArrive(session: unknown, next: string): React.MutableRefObject<boolean> {
+  const router = useRouter(), had = useRef(!!session);
+  useEffect(() => { if (session && !had.current) { had.current = true; router.replace(next); } if (!session) had.current = false; }, [session, next, router]);
+  return had; // set by the page's own sign-in so it moves on once, not twice
+}
+
 function SignedIn({ next }: { next: string }) {
   const s = useSession();
   return (
@@ -185,7 +193,8 @@ export function SignInPage() {
   const [errs, setErrs] = useState<{ email?: string; pw?: string }>({}), [fail, setFail] = useState(''), [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<'in' | 'reset' | 'sent'>('in');
   useEffect(() => { draftEmail = email; }, [email]);
-  const done = useMemo(() => () => router.replace(next), [router, next]);
+  const arrived = useArrive(session, next);
+  const done = useMemo(() => () => { arrived.current = true; router.replace(next); }, [router, next, arrived]);
 
   if (session && mode === 'in') return <SignedIn next={next} />;
 
@@ -257,7 +266,8 @@ export function SignUpPage() {
   const [f, setF] = useState({ first: '', last: '', email: draftEmail, pw: '', city: '' });
   const [errs, setErrs] = useState<Record<string, string | undefined>>({}), [fail, setFail] = useState(''), [busy, setBusy] = useState(false), [sent, setSent] = useState(false);
   useEffect(() => { draftEmail = f.email; }, [f.email]);
-  const done = useMemo(() => () => router.replace(next), [router, next]);
+  const arrived = useArrive(session, next);
+  const done = useMemo(() => () => { arrived.current = true; router.replace(next); }, [router, next, arrived]);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF(v => ({ ...v, [k]: e.target.value }));
   const missing = PW_RULES.filter(([r]) => !r.test(f.pw)).map(([, n]) => n);
 

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { CalendarDays, GraduationCap, House, MapPin } from 'lucide-react';
 import { AskConversation, type AskConversationHandle, type Starter } from '@/components/chat/ask/AskConversation';
@@ -10,6 +11,9 @@ import { takeHandoff } from '@/lib/askHandoff';
 
 /** One key for the Community conversation, so it survives moving between tabs (and a reload in the same browser tab). */
 export const COMMUNITY_CONVO = 'caravan_community_chat_v1';
+
+/** Welcome back's one-tap ways into browsing (Dec 17, 2026); the Ask box above is the way to ask. */
+const BROWSE = [{ label: 'Market', href: '/market/' }, { label: 'People', href: '/people/' }, { label: 'Events', href: '/events/' }];
 
 const STARTERS: Starter[] = [
   { label: 'Things to do nearby', q: 'What are some good things to do near me this week?', icon: <MapPin size={16} /> },
@@ -44,7 +48,9 @@ export function CommunityChat() {
     // (and so removed) before sending, so it goes out exactly once and a refresh doesn't repeat it.
     const handed = takeHandoff();
     const q = handed?.q ?? new URLSearchParams(location.search).get('q');
-    if (!q) return;
+    // Arriving (Dec 17, 2026): the Ask box is ready to type in. Mouse/trackpad only: on a phone a focused box opens the
+    // keyboard over the welcome, so there the box waits for a tap.
+    if (!q) { if (window.matchMedia?.('(pointer: fine)').matches) requestAnimationFrame(() => convo.current?.focus()); return; }
     asked.current = true;
     if (location.search) router.replace(path, { scroll: false });
     convo.current?.send(q); // the conversation below is already mounted when this runs
@@ -54,6 +60,17 @@ export function CommunityChat() {
       className="flex min-h-[420px] flex-col h-[calc(100dvh-4rem-env(safe-area-inset-top)-5.75rem-env(safe-area-inset-bottom)-var(--kb,0px))] lg:h-[calc(100dvh-5.5rem)]">
       <h1 id="community-h" className="sr-only">Community</h1>
       <AskConversation ref={convo} storeKey={COMMUNITY_CONVO} variant="page" starters={STARTERS}
+        after={
+          <nav aria-label="Browse Caravan" className="-mt-3 flex items-center gap-1 text-[15px] text-ink-soft">
+            <span className="px-1">Or browse</span>
+            {BROWSE.map((b, i) => (
+              <span key={b.href} className="flex items-center">
+                {i > 0 && <span aria-hidden className="text-ink-faint">·</span>}
+                <Link href={b.href} className="inline-flex min-h-11 items-center rounded-lg px-2 font-medium text-ink underline decoration-white/25 underline-offset-4 transition-colors duration-150 hover:decoration-white/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">{b.label}</Link>
+              </span>
+            ))}
+          </nav>
+        }
         hero={
           <div className="grid max-w-xl gap-2 text-center">
             <p className="text-balance text-[clamp(28px,5vw,40px)] font-semibold leading-tight tracking-display text-ink">{greet}</p>

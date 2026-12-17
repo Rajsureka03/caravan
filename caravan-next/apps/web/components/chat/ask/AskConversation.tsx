@@ -184,9 +184,11 @@ export const AskConversation = forwardRef<AskConversationHandle, {
   storeKey?: string;
   /** 'page': a centred welcome (hero, input, starter pills) until the first message, then a thread with the input pinned below. */
   variant?: 'drawer' | 'page'; hero?: ReactNode; starters?: Starter[];
+  /** 'page' only: shown under the starters on the welcome, gone once the conversation starts (Dec 17, 2026). */
+  after?: ReactNode;
   /** Return true to take the question elsewhere instead of answering it here (the Feed rail hands it to Welcome Back). */
   intercept?: (q: string) => boolean;
-}>(function AskConversation({ onNavigate, storeKey, variant = 'drawer', hero, starters, intercept }, ref) {
+}>(function AskConversation({ onNavigate, storeKey, variant = 'drawer', hero, starters, after, intercept }, ref) {
   const path = usePathname() || '/', router = useRouter();
   const section = sectionOf(path);
   const store = useMemo(() => storeKey ? keptConvo(storeKey) : makeConvoStore(null), [storeKey]);
@@ -321,6 +323,7 @@ export const AskConversation = forwardRef<AskConversationHandle, {
           ))}
         </ul>
       )}
+      {after}
     </div>
   );
 
