@@ -1,11 +1,14 @@
 'use client';
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { apple } from '../motion/primitives';
 
 interface ToastMsg { id: number; text: string; action?: { label: string; run: () => void } }
 const Ctx = createContext<(text: string, action?: ToastMsg['action']) => void>(() => {});
 export const useToast = () => useContext(Ctx);
+/** Clears whatever message is showing, e.g. when a dialog opens over it. */
+export const TOAST_CLEAR_EVENT = 'caravan:toast-clear';
+export const clearToast = () => { if (typeof window !== 'undefined') window.dispatchEvent(new Event(TOAST_CLEAR_EVENT)); };
 
 /** Short confirmations above the dock. Announced politely; one at a time; 3.5 s, or 6 s when there's an Undo. */
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -15,6 +18,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     clearTimeout(timer.current);
     setMsg({ id: Date.now(), text, action });
     timer.current = setTimeout(() => setMsg(null), action ? 6000 : 3500);
+  }, []);
+  useEffect(() => {
+    const clear = () => { clearTimeout(timer.current); setMsg(null); };
+    window.addEventListener(TOAST_CLEAR_EVENT, clear);
+    return () => window.removeEventListener(TOAST_CLEAR_EVENT, clear);
   }, []);
   return (
     <Ctx.Provider value={show}>

@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useId, useState, useSyncExternalStore } from 'react';
 import { GlassSheet } from '@/components/glass/GlassSheet';
-import { useToast } from '@/components/shell/Toast';
+import { clearToast, useToast } from '@/components/shell/Toast';
 import { getSession } from '@/lib/auth';
 import { PLAN_SCOPES, getPlanShare, loadPlanShare, promptDue, savePlanShare, scopeLabel, type PlanScope } from '@/lib/activityPrivacy';
 
@@ -58,7 +58,8 @@ export function PlanSharePrompt() {
   useEffect(() => {
     if (ph !== 'waiting') return;
     let t = 0;
-    const tryOpen = () => { if (otherSheetOpen()) t = window.setTimeout(tryOpen, 300); else setPhase('open'); };
+    // Clear any confirmation still showing (e.g. "Marked applied") so it never sits on top of the pop-up.
+    const tryOpen = () => { if (otherSheetOpen()) t = window.setTimeout(tryOpen, 300); else { clearToast(); setPhase('open'); } };
     t = window.setTimeout(tryOpen, 350);
     return () => clearTimeout(t);
   }, [ph]);
