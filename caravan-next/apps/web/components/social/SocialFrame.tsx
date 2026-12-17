@@ -30,7 +30,7 @@ export function SocialFrame({ children }: { children: React.ReactNode }) {
           <p className="inline-flex min-h-11 items-center text-lg font-semibold tracking-display text-ink lg:invisible">{`Caravan · ${pageTitleOf(path)}`}</p>
           <HeaderActions />
         </header>
-        <main id="content" tabIndex={-1} className={`flex-1 px-4 focus:outline-none ${primary === 'community' ? 'pb-[calc(5.75rem+env(safe-area-inset-bottom)+var(--kb,0px))] lg:pb-4' : shell.isAskCaravanOpen ? ASK_DRAWER_ROOM : 'pb-[calc(9rem+env(safe-area-inset-bottom))] lg:pb-24'}`}>
+        <main id="content" tabIndex={-1} className={`flex-1 px-4 focus:outline-none ${primary === 'community' ? 'pb-[calc(5.75rem+env(safe-area-inset-bottom)+var(--kb,0px))] lg:pb-4' : shell.isAskCaravanOpen ? ASK_DRAWER_ROOM : 'pb-[calc(7.5rem+env(safe-area-inset-bottom))] lg:pb-24'}`}>
           {primary === 'discover' && <SubHeaderTabs label="Discover" group="discover" tabs={DISCOVER_TABS} current={discoverSubTabOf(path)} />}
           {children}
         </main>

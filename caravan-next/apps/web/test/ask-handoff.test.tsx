@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// The typing bar is the computer layout (1024px and up); phones get the swipe handle (test/ask-swipe.test.tsx).
 // Dec 16, 2026 (Raj): a question asked from the community stream (Feed) is handed to Welcome Back (/), sent there once
 // (never again on refresh), and survives Sign in when asked signed out.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -18,7 +19,7 @@ beforeEach(() => {
   vi.resetModules(); pushed.length = 0; asked.length = 0; session = null; pathName = '/feed/';
   window.sessionStorage.clear(); window.history.replaceState(null, '', '/');
   vi.stubGlobal('fetch', vi.fn(async (_u: string, init?: RequestInit) => { asked.push(JSON.parse(String(init?.body ?? '{}')).q); return sse(done); }));
-  window.matchMedia = vi.fn().mockImplementation((q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as never;
+  window.matchMedia = vi.fn().mockImplementation((q: string) => ({ matches: q.includes('reduce') || q.includes('1024px'), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as never;
   Element.prototype.scrollTo = function () {} as never;
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });

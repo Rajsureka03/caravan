@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// The typing bar is the computer layout (1024px and up); phones get the swipe handle (test/ask-swipe.test.tsx).
 // Dec 17, 2026 (Raj): the right-hand Ask Caravan rail on Feed / Discover / Messages / Account (20vw minus the screen padding,
 // 1280px and wider), the real identity on Account, and "Ask me anything" on the landing page.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -17,7 +18,7 @@ beforeEach(() => {
   vi.resetModules(); pushed.length = 0; asked.length = 0; session = { user: { id: 'u1', email: 'ana@school.edu' } }; pathName = '/feed/'; wide = true;
   window.sessionStorage.clear();
   vi.stubGlobal('fetch', vi.fn(async (_u: string, init?: RequestInit) => { asked.push(JSON.parse(String(init?.body ?? '{}')).q); return sse(); }));
-  window.matchMedia = vi.fn().mockImplementation((q: string) => ({ matches: q.includes('reduce') || (wide && q.includes('1280px')), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as never;
+  window.matchMedia = vi.fn().mockImplementation((q: string) => ({ matches: q.includes('reduce') || q.includes('1024px') || (wide && q.includes('1280px')), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as never;
   Element.prototype.scrollTo = function () {} as never;
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });

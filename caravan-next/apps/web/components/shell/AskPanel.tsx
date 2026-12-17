@@ -1,10 +1,12 @@
 'use client';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { Maximize2, Minimize2, Sparkles, X } from 'lucide-react';
 import { apple } from '../motion/primitives';
 import { AskBar } from '@/components/nav/AskBar';
+import { ABOVE_DOCK, AskHandle, SWIPE_PX, SWIPE_VELOCITY } from '@/components/nav/AskHandle';
+import { useKeyboardInset } from '@/lib/useKeyboardInset';
 import { AskConversation, type AskConversationHandle } from '@/components/chat/ask/AskConversation';
 import { ChatHeader, ContextPill } from '@/components/chat/kit/ChatHeader';
 import { SECTION_LABEL, sectionOf } from '@/lib/askFilter';
@@ -25,8 +27,15 @@ export const useLg = () => useSyncExternalStore(subscribeLg, () => matchMedia('(
 /** Ask AI belongs to every page except Community (/, where the page is the conversation), /chat, Sign in and Sign up. */
 export const askPage = (path: string) => path === '/' || path.startsWith('/chat') || path.startsWith('/askcaravan') || path.startsWith('/signin') || path.startsWith('/signup');
 
-/** Room the page leaves at the bottom while the drawer is open, so its last lines can scroll up above it. */
-export const ASK_DRAWER_ROOM = 'pb-[calc(clamp(280px,34vh,45vh)+1rem)] lg:pb-[calc(clamp(280px,34vh,45vh)+1rem)]';
+/** Room the page leaves at the bottom while the drawer is open, so its last lines can scroll up above it (on phones the
+ *  drawer sits above the tab bar, so that room is added too). */
+export const ASK_DRAWER_ROOM = 'pb-[calc(clamp(280px,34vh,45vh)+5.75rem+env(safe-area-inset-bottom))] lg:pb-[calc(clamp(280px,34vh,45vh)+1rem)]';
+
+/** The keyboard opens by itself only where there's a mouse or trackpad; on touch screens the box waits for a tap. */
+const finePointer = () => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)').matches;
+
+/** Keeps --kb (keyboard height) current while the drawer is open, so it rides above the phone keyboard. */
+function KeyboardInset() { useKeyboardInset(); return null; }
 
 /**
  * Ask Caravan drawer (Dec 16, 2026, Raj): the persistent Ask bar opens it over the bottom third of the screen (34vh,
@@ -41,6 +50,7 @@ export function AskPanel({ open, initial, onOpen, onClose }: { open: boolean; /*
   const panel = useRef<HTMLElement>(null), opener = useRef<HTMLElement | null>(null), fab = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false), convo = useRef<AskConversationHandle>(null), sentInitial = useRef<string | undefined>(undefined);
   const [big, setBig] = useState(false);
+  const lg = useLg(), drag = useDragControls();
   const hidden = askPage(path), section = sectionOf(path);
   const router = useRouter(), session = useSession(), handing = useRef(false);
   const xl = useXl(), rail = xl && railPage(path) && !hidden, railConvo = useRef<AskConversationHandle>(null);
@@ -78,7 +88,10 @@ export function AskPanel({ open, initial, onOpen, onClose }: { open: boolean; /*
     wasOpen.current = true;
     const t = requestAnimationFrame(() => {
       if (initial && sentInitial.current !== initial) { sentInitial.current = initial; convo.current?.send(initial); }
-      panel.current?.querySelector<HTMLElement>('textarea')?.focus({ preventScroll: true });
+      // Typed in the bar, or a mouse/trackpad: straight into the box. A tap or swipe on a phone focuses the drawer itself,
+      // so the keyboard doesn't cover it until the member taps the box.
+      if (initial || finePointer()) panel.current?.querySelector<HTMLElement>('textarea')?.focus({ preventScroll: true });
+      else panel.current?.focus({ preventScroll: true });
     });
     // Escape closes the drawer from inside it or from the page behind it (not from another dialog's field).
     const key = (e: KeyboardEvent) => {
@@ -118,21 +131,35 @@ export function AskPanel({ open, initial, onOpen, onClose }: { open: boolean; /*
   return (
     <>
       <AnimatePresence>
-        {!open && <AskBar key="bar" ref={fab} onOpen={openFromBar} />}
+        {!open && (lg ? <AskBar key="bar" ref={fab} onOpen={openFromBar} /> : <AskHandle key="handle" ref={fab} onOpen={() => openFromBar()} />)}
       </AnimatePresence>
       <AnimatePresence>
         {open && (
-          <motion.aside key="ask" ref={panel} role="dialog" aria-labelledby="ask-drawer-title"
+          <motion.aside key="ask" ref={panel} role="dialog" aria-labelledby="ask-drawer-title" tabIndex={-1}
             initial={{ opacity: 0, y: 48 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 48 }} transition={apple}
-            style={big ? { height: 'calc(100dvh - max(3.5rem, env(safe-area-inset-top)))' } : { height: '34vh', minHeight: 280, maxHeight: '45vh' }}
-            className="glass-float fixed inset-x-0 bottom-0 z-[1000] flex flex-col overflow-hidden rounded-b-none rounded-t-[24px] border-t border-white/15 pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_40px_-16px_rgba(0,0,0,0.6)] transition-[height] duration-200 ease-snap motion-reduce:transition-none">
+            // Swipe (Dec 17, 2026): only the top strip (grabber + header) starts a drag, so the conversation scrolls as
+            // usual. Down past SWIPE_PX or fast closes; up expands; anything shorter springs back.
+            drag="y" dragControls={drag} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0.08, bottom: 0.7 }} dragSnapToOrigin
+            onDragEnd={(_, i) => {
+              if (i.offset.y > SWIPE_PX || i.velocity.y > SWIPE_VELOCITY) onClose();
+              else if (i.offset.y < -SWIPE_PX || i.velocity.y < -SWIPE_VELOCITY) setBig(true);
+            }}
+            style={lg
+              ? (big ? { height: 'calc(100dvh - max(3.5rem, env(safe-area-inset-top)))' } : { height: '34vh', minHeight: 280, maxHeight: '45vh' })
+              // Phones: above the tab bar (never over it), or above the keyboard while it's up.
+              : { bottom: `max(${ABOVE_DOCK}, var(--kb, 0px))`, ...(big ? { height: `calc(100dvh - max(3.5rem, env(safe-area-inset-top)) - max(${ABOVE_DOCK}, var(--kb, 0px)))` } : { height: '34vh', minHeight: 280, maxHeight: `calc(100dvh - max(3.5rem, env(safe-area-inset-top)) - max(${ABOVE_DOCK}, var(--kb, 0px)))` }) }}
+            className="glass-float fixed inset-x-2 z-[1000] flex flex-col overflow-hidden rounded-[24px] border border-white/15 shadow-[0_-12px_40px_-16px_rgba(0,0,0,0.6)] transition-[height] duration-200 ease-snap focus:outline-none motion-reduce:transition-none lg:inset-x-0 lg:bottom-0 lg:rounded-b-none lg:border-x-0 lg:border-b-0 lg:pb-[env(safe-area-inset-bottom)]">
+            {!lg && <KeyboardInset />}
             <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
+              <div onPointerDown={e => drag.start(e)} data-swipe-zone className="cursor-grab touch-none active:cursor-grabbing">
+              <span aria-hidden className="mx-auto mt-2 block h-1 w-9 rounded-full bg-white/25" />
               <ChatHeader title="Ask Caravan" titleId="ask-drawer-title" icon={<Sparkles size={18} aria-hidden className="shrink-0 text-brand" />}
                 pill={section !== 'other' ? <ContextPill label={`Filtering ${SECTION_LABEL[section]}`}>Filtering {SECTION_LABEL[section]}</ContextPill> : undefined}
                 actions={<>
                   <button type="button" onClick={() => setBig(b => !b)} aria-pressed={big} aria-label={big ? 'Make Ask Caravan smaller' : 'Expand Ask Caravan'} className="btn-icon">{big ? <Minimize2 size={18} aria-hidden /> : <Maximize2 size={18} aria-hidden />}</button>
                   <button type="button" onClick={onClose} aria-label="Close Ask Caravan" className="btn-icon"><X size={20} aria-hidden /></button>
                 </>} />
+              </div>
               <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 pt-1">
                 <AskConversation ref={convo} onNavigate={() => setBig(false)} />
               </div>
