@@ -40,7 +40,10 @@ export function Markdown({ text }: { text: string }) {
       const ordered = /^\s*\d+\./.test(l), items: string[] = [];
       while (i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i]!)) items.push(lines[i++]!.replace(/^\s*([-*]|\d+\.)\s+/, ''));
       const Tag = ordered ? 'ol' : 'ul';
-      blocks.push(<Tag key={b++} className={`grid gap-1 pl-5 ${ordered ? 'list-decimal' : 'list-disc'} marker:text-ink-faint`}>{items.map((it, j) => <li key={j}>{inline(it, `${b}-${j}`)}</li>)}</Tag>);
+      // Dec 17, 2026: each bullet sits in its own soft, almost-clear bubble, left-aligned; numbered lists keep their numbers.
+      blocks.push(ordered
+        ? <Tag key={b++} className="grid gap-1 pl-5 list-decimal marker:text-ink-faint">{items.map((it, j) => <li key={j}>{inline(it, `${b}-${j}`)}</li>)}</Tag>
+        : <Tag key={b++} className="cv-bullets grid justify-items-start gap-1.5">{items.map((it, j) => <li key={j} className="cv-bubble">{inline(it, `${b}-${j}`)}</li>)}</Tag>);
       continue;
     }
     if (!l.trim()) { i++; continue; }

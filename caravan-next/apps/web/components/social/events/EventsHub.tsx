@@ -15,6 +15,7 @@ import { listEvents, type EventHit } from '@/lib/search';
 import { caravanStore, useCaravan } from '@/lib/caravanStore';
 import { downloadIcs } from '@/lib/ics';
 import { ActivityFeed } from './ActivityFeed';
+import { FriendsGoing, WhoIsGoing, useAttendance } from './Attendance';
 import { publishResults } from '@/lib/askResults';
 import { type Anchor, distanceOf, fmtDistance, getAnchor } from '@/lib/anchor';
 import { useListMotion } from '@/components/motion/useListMotion';
@@ -95,6 +96,9 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
   const week = useAsync(() => listEvents('this week'), []);
   const going = useGoing(), saved = useSaved(), toast = useToast();
   const [pass, setPass] = useState<EventHit | null>(null);
+  const session = useSession();
+  const [who, setWho] = useState<EventHit | null>(null);
+  const [goingVer, setGoingVer] = useState(0);
   const [limit, setLimit] = useState(12);
   useEffect(() => setLimit(12), [full, free]);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
@@ -111,6 +115,7 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
       items: items.slice(0, 5).map(e => ({ id: e.id, title: e.title, sub: [new Date(e.start).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), e.venue].filter(Boolean).join(' · '), ll: e.ll ?? null, llp: e.llp, start: e.start })) });
   }, [items, res.loading, near, anchor]);
   const goingHere = items.filter(going.isGoing);
+  const attendance = useAttendance(items.slice(0, limit), !!session, goingVer);
   const weekItems = week.data?.exact ?? [];
   const weekFree = weekItems.filter(e => /free|\$0\b/i.test(e.cost)).length;
   const filtered = !!(q || filter !== 'foryou' || free || near);
@@ -159,8 +164,10 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
                       <li key={e.id}>
                         {near && anchor && distanceOf(anchor, e.ll) !== null && <p className="mb-1 text-[12px] font-medium tabular-nums text-ink-soft">{fmtDistance(distanceOf(anchor, e.ll)!, e.llp)} away</p>}
                         <EventHitCard e={e} actions={
-                          <div className="-mb-1 flex flex-wrap items-center gap-1 border-t border-white/[0.06] pt-2">
-                            <button type="button" aria-pressed={on} onClick={async () => { const was = on; await going.toggle(e); if (!was) setPass(e); }}
+                          <div className="-mb-1 grid gap-1 border-t border-white/[0.06] pt-2">
+                          <FriendsGoing a={attendance.get(e.id)} onOpen={() => setWho(e)} />
+                          <div className="flex flex-wrap items-center gap-1">
+                            <button type="button" aria-pressed={on} onClick={async () => { const was = on; await going.toggle(e); setGoingVer(v => v + 1); if (!was) setPass(e); }}
                               className={on ? 'btn-secondary h-11 px-4 font-semibold' : 'btn-primary h-11 px-4'}>
                               {on ? <><Check size={16} aria-hidden />Going</> : 'I’m going'}
                             </button>
@@ -169,6 +176,7 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
                               {isSaved ? <BookmarkCheck size={16} aria-hidden /> : <Bookmark size={16} aria-hidden />}{isSaved ? 'Saved' : 'Save'}
                             </LinkBtn>
                             <LinkBtn onClick={() => share(e)}><Share2 size={16} aria-hidden />Share</LinkBtn>
+                          </div>
                           </div>
                         } />
                       </li>
@@ -183,6 +191,7 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
         <ActivityFeed going={goingHere} />
       </div>
       <EventPass e={pass} onClose={() => setPass(null)} />
+      <WhoIsGoing e={who} a={who ? attendance.get(who.id) : undefined} youGoing={!!who && going.isGoing(who)} onClose={() => setWho(null)} />
     </div>
   );
 }

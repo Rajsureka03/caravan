@@ -298,3 +298,18 @@ gmp-place-autocomplete { color-scheme: dark; width: 100%; }
    the bottom dock + Ask Caravan button on phones (main pads 9rem there too), the Ask Caravan button on desktop. */
 html { scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom)); scroll-padding-top: 4rem; }
 @media (min-width: 1024px) { html { scroll-padding-bottom: 5.5rem; } }
+
+/* Dec 17, 2026: answer bullets each sit in a soft, almost-clear bubble (left-aligned, one per line). Dark surfaces get a
+   white tint of 8-14%; a light or frosted surface (data-theme="light", if one is added) gets a 60% white fill with a soft edge. */
+.cv-bullets { list-style: none; padding: 0; margin: 0; }
+.cv-bubble {
+  max-width: 100%; border-radius: 14px; padding: 0.5rem 0.85rem; color: #F4F4F5;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+@media (hover: hover) and (pointer: fine) { .cv-bubble:hover { background: rgba(255, 255, 255, 0.12); } }
+.cv-bubble { transition: background-color 150ms ease; }
+[data-theme="light"] .cv-bubble {
+  color: inherit; background: rgba(255, 255, 255, 0.6); border-color: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
