@@ -92,7 +92,7 @@ describe('Marketplace', () => {
     expect(screen.getByText('Midtown')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Message Raj' }));
     await flush();
-    expect(pushed.at(-1)).toBe('/signin/?next=%2Fmarket%2F');   // to the Sign in page, and back here afterwards
+    expect(pushed.at(-1)).toBe('/signin/');   // to the Sign in page; afterwards Welcome Back
   });
   it('messages the seller as the member, through send_message', async () => {
     signIn();

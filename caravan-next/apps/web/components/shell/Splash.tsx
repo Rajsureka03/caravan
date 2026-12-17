@@ -7,8 +7,9 @@ import { apple } from '@/components/motion/primitives';
 
 export const SPLASH_MS = 2000;
 const KEY = 'caravan_splash_v1';
-/** No splash on Community (/: its welcome greets you, and the chat must be usable at once), the chat page, or sign in / sign up. */
-export const splashSkips = (path: string) => path === '/' || ['/chat', '/askcaravan', '/signin', '/signup'].some(p => path === p || path.startsWith(`${p}/`));
+/** No splash on the chat workspace or on sign in / sign up. Community (/) gets it (Dec 16, 2026, Raj): it is the page Caravan
+ *  opens on, so it is where a fresh session lands. */
+export const splashSkips = (path: string) => ['/chat', '/askcaravan', '/signin', '/signup'].some(p => path === p || path.startsWith(`${p}/`));
 /** "Welcome back, Maya" for a signed-in member with a name, else "Welcome back". */
 export const splashText = (name: string | null) => name ? `Welcome back, ${name}` : 'Welcome back';
 

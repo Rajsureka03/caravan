@@ -6,6 +6,7 @@ import { AskConversation, type AskConversationHandle, type Starter } from '@/com
 import { firstName, getUserMeta, refreshProfile, useSession } from '@/lib/auth';
 import { splashText } from '@/components/shell/Splash';
 import { useKeyboardInset } from '@/lib/useKeyboardInset';
+import { takeHandoff } from '@/lib/askHandoff';
 
 /** One key for the Community conversation, so it survives moving between tabs (and a reload in the same browser tab). */
 export const COMMUNITY_CONVO = 'caravan_community_chat_v1';
@@ -38,10 +39,14 @@ export function CommunityChat() {
     if (session.profile === undefined) void refreshProfile();
   }, [session?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    const q = new URLSearchParams(location.search).get('q');
-    if (!q || asked.current) return;
+    if (asked.current) return;
+    // A question handed over from the community stream (Feed), possibly from before signing in (lib/askHandoff): taken
+    // (and so removed) before sending, so it goes out exactly once and a refresh doesn't repeat it.
+    const handed = takeHandoff();
+    const q = handed?.q ?? new URLSearchParams(location.search).get('q');
+    if (!q) return;
     asked.current = true;
-    router.replace(path, { scroll: false });
+    if (location.search) router.replace(path, { scroll: false });
     convo.current?.send(q); // the conversation below is already mounted when this runs
   }, [router, path]);
   return (

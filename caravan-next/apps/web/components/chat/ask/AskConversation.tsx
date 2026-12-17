@@ -139,7 +139,7 @@ export function AnchorControl({ anchor, onChange }: { anchor: Anchor; onChange: 
     <div className="grid gap-2">
       <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}
         className="inline-flex min-h-9 items-center gap-1.5 self-start rounded-full px-2.5 text-[13px] text-ink-soft hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
-        <MapPin size={14} aria-hidden />Near <span className="font-medium text-ink">{label}</span>{anchor.source === 'default' ? ' (default)' : ''}<span className="text-ink-faint"> · Change</span>
+        <MapPin size={14} aria-hidden className="shrink-0" /><span className="min-w-0 text-left">Near <span className="font-medium text-ink">{label}</span>{anchor.source === 'default' ? ' (default)' : ''}<span className="text-ink-faint"> · Change</span></span>
       </button>
       {open && (
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-2">
@@ -175,6 +175,7 @@ export interface Starter { label: string; q: string; icon: ReactNode }
  * location → saved campus → Georgia Tech) or newest; real questions go to Caravan's answer search. Stop cancels the
  * request; Regenerate runs it again; Copy copies the answer. /chat keeps its own conversation.
  */
+const NO_TURNS: Turn[] = [];
 export const AskConversation = forwardRef<AskConversationHandle, {
   onNavigate?: () => void;
   /** Keep the conversation under this key across pages (the Community page). Without it, it lasts as long as the drawer. */
@@ -185,7 +186,9 @@ export const AskConversation = forwardRef<AskConversationHandle, {
   const path = usePathname() || '/', router = useRouter();
   const section = sectionOf(path);
   const store = useMemo(() => storeKey ? keptConvo(storeKey) : makeConvoStore(null), [storeKey]);
-  const turns = useSyncExternalStore(store.subscribe, () => store.get().turns, () => store.get().turns);
+  // The page is built without the kept conversation (it lives in this tab's sessionStorage), so hydration starts from
+  // none and the saved turns appear right after: no server/client mismatch on a reload (React #418).
+  const turns = useSyncExternalStore(store.subscribe, () => store.get().turns, () => NO_TURNS);
   const setTurns = useCallback((f: (ts: Turn[]) => Turn[]) => store.set(c => ({ ...c, turns: f(c.turns) })), [store]);
   const [draft, setDraft] = useState('');
   const [anchor, setAnchor] = useState<Anchor>(() => fallbackAnchor());

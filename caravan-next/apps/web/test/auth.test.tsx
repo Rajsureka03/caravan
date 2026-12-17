@@ -45,14 +45,14 @@ describe('Sign in', () => {
     expect(calls.some(c => c.url.includes('/auth/'))).toBe(false);
   });
 
-  it('signs in with the same Supabase password grant and goes back to ?next', async () => {
+  it('signs in with the same Supabase password grant and lands on Welcome Back, whatever ?next says', async () => {
     route = url => url.includes('grant_type=password') ? TOKEN : url.includes('/rest/v1/profiles') ? [{ first_name: 'Ana' }] : {};
     await signInPage();
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@school.edu' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'pw' } });
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' })); await flush();
     expect(calls.find(c => c.url.includes('grant_type=password'))!.body).toEqual({ email: 'ana@school.edu', password: 'pw' });
-    expect(replaced).toContain('/events/');
+    expect(replaced).toEqual(['/']);   // Welcome Back (/), not the ?next=/events/ page
   });
 
   it('shows the wrong-password message and never leaves the page', async () => {
@@ -87,7 +87,8 @@ describe('Sign in', () => {
     route = url => url.endsWith('/auth/v1/user') ? TOKEN.user : url.includes('/rest/v1/profiles') ? [{ first_name: 'Ana' }] : {};
     await signInPage();
     expect(location.hash).toBe('');
-    expect(replaced).toContain('/feed/');
+    expect(replaced).toContain('/');   // Welcome Back, not ?next=/feed/
+    expect(replaced).not.toContain('/feed/');
     expect(JSON.parse(localStorage.getItem('caravan-next.session')!).user.id).toBe('u1');
   });
 

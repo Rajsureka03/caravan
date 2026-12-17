@@ -18,9 +18,13 @@ const SYNC: Record<SyncState, string> = {
   error: 'Saved on this device. Your account copy will update when Caravan can reach it.',
 };
 
+/** The parts of a saved search answer the preview reads. */
+type Hits = { exact?: unknown[]; related?: unknown[] } | null;
+type SavedRes = { immigration?: { shortAnswer?: string; sources?: { host: string }[] } | null; general?: { answer?: string } | null; events?: Hits; people?: Hits };
+
 /** A short line of what the answer said, from the saved turns (questions and answers only, no raw data). */
 export function chatPreview(turns: unknown[]): string {
-  for (const t of [...turns].reverse() as { kind?: string; reply?: { intro?: string }; res?: Record<string, any>; text?: string }[]) {
+  for (const t of [...turns].reverse() as { kind?: string; reply?: { intro?: string }; res?: SavedRes; text?: string }[]) {
     if (t.kind === 'ai' && t.reply?.intro) return t.reply.intro;
     if (t.kind === 'search' && t.res) {
       const r = t.res;

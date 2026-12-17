@@ -79,6 +79,7 @@ describe('splash', () => {
     expect(s.splashSkips('/chat/')).toBe(true);
     expect(s.splashSkips('/signin/')).toBe(true);
     expect(s.splashSkips('/events/')).toBe(false);
+    expect(s.splashSkips('/')).toBe(false); // Community, where a fresh session lands
     expect(s.SPLASH_MS).toBe(2000);
   });
 });

@@ -34,7 +34,7 @@ export function ShellProvider({ children }: { children: ReactNode }) {
       if (getSession()) { setPanel({ kind: 'signin' }); return; }
       setPanel(null);
       if (path.startsWith('/signin') || path.startsWith('/signup')) return;
-      router.push(`/signin/?next=${encodeURIComponent(path + (typeof location === 'undefined' ? '' : location.search))}`);
+      router.push('/signin/'); // afterwards: Welcome Back (components/auth/AuthPages useNext)
     },
   }), [panel, close, path, router]);
   return (

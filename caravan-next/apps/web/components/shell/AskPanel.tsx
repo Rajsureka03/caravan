@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Maximize2, Minimize2, Sparkles, X } from 'lucide-react';
 import { apple } from '../motion/primitives';
@@ -8,6 +8,8 @@ import { AskBar } from '@/components/nav/AskBar';
 import { AskConversation, type AskConversationHandle } from '@/components/chat/ask/AskConversation';
 import { ChatHeader, ContextPill } from '@/components/chat/kit/ChatHeader';
 import { SECTION_LABEL, sectionOf } from '@/lib/askFilter';
+import { useSession } from '@/lib/auth';
+import { isCommunityStream, saveHandoff } from '@/lib/askHandoff';
 
 function subscribeLg(cb: () => void) { const m = matchMedia('(min-width: 1024px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); }
 export const useLg = () => useSyncExternalStore(subscribeLg, () => matchMedia('(min-width: 1024px)').matches, () => false);
@@ -32,6 +34,18 @@ export function AskPanel({ open, initial, onOpen, onClose }: { open: boolean; /*
   const wasOpen = useRef(false), convo = useRef<AskConversationHandle>(null), sentInitial = useRef<string | undefined>(undefined);
   const [big, setBig] = useState(false);
   const hidden = askPage(path), section = sectionOf(path);
+  const router = useRouter(), session = useSession(), handing = useRef(false);
+  useEffect(() => { handing.current = false; }, [path]);
+  /** On the community stream (Feed) the bar hands the question to Welcome Back (/), which sends it at once and keeps the
+   *  whole conversation (lib/askHandoff). Signed out, the question waits through Sign in / Sign up. One tap only: a second
+   *  tap while the page changes does nothing. Every other page keeps the drawer that filters the page you're on. */
+  const openFromBar = (q?: string) => {
+    if (!isCommunityStream(path)) { onOpen(q); return; }
+    if (handing.current) return;
+    handing.current = true;
+    const saved = !!q && saveHandoff(q);
+    router.push(saved && !session ? '/signin/' : '/');
+  };
   useEffect(() => { if (hidden && open) onClose(); }, [hidden, open, onClose]);
   useEffect(() => {
     if (!open) return;
@@ -69,7 +83,7 @@ export function AskPanel({ open, initial, onOpen, onClose }: { open: boolean; /*
   return (
     <>
       <AnimatePresence>
-        {!open && <AskBar key="bar" ref={fab} onOpen={onOpen} />}
+        {!open && <AskBar key="bar" ref={fab} onOpen={openFromBar} />}
       </AnimatePresence>
       <AnimatePresence>
         {open && (

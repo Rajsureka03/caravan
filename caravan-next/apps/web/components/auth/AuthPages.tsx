@@ -9,6 +9,12 @@ import {
   AuthError, MAIN_APP, finishFromUrl, providerUrl, sendReset, signIn, signInWithGoogle, signOut, signUp, useSession,
 } from '@/lib/auth';
 
+/** The slice of Google Identity Services (accounts.google.com/gsi/client) the Google button uses. */
+interface GsiGlobal { accounts?: { id?: {
+  initialize(o: { client_id: string; nonce: string; callback: (r: { credential: string }) => void; [k: string]: unknown }): void;
+  renderButton(el: HTMLElement, o: Record<string, unknown>): void;
+} } }
+
 /*
  * Sign in and Sign up for /next (Dec 14, 2026). Same Caravan accounts as the main app (Supabase Auth). Built only from the
  * /chat design system: the obsidian grid canvas from the layout, one glass card (glass-card, rounded-xl2), glass inputs
@@ -35,12 +41,10 @@ const GOOGLE_ORIGIN = new URL(MAIN_APP).origin;   // Google only accepts the acc
 /** The email typed on one page is still there after switching to the other. */
 let draftEmail = '';
 
-/** Where to go after signing in: a path inside this app only (never another site). */
-function useNext() {
-  const sp = useSearchParams();
-  const raw = sp?.get('next') ?? '';
-  return raw.startsWith('/') && !raw.startsWith('//') ? raw : '/';
-}
+/** Where to go after signing in or signing up (Dec 16, 2026, Raj): always Welcome Back (/), Caravan's home and AI hub,
+ *  whatever page sent the member here. A question asked before signing in waits there (lib/askHandoff). */
+const AFTER_AUTH = '/';
+function useNext() { return AFTER_AUTH; }
 /** The same ?next= for the link to the other page, so switching keeps the way back. */
 function useQs() { const s = useSearchParams()?.toString(); return s ? `?${s}` : ''; }
 /** This page's address, for links that come back here (confirmation emails, Facebook). */
@@ -115,16 +119,16 @@ function Providers({ onDone, onError, mode, row = false }: { onDone: () => void;
     if (location.origin !== GOOGLE_ORIGIN) { setGoogle('elsewhere'); return; }
     let gone = false;
     const run = async () => {
-      const w = window as unknown as { google?: any };
+      const w = window as unknown as { google?: GsiGlobal };
       if (!w.google?.accounts?.id) await new Promise<void>((ok, no) => {
         const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => ok(); s.onerror = () => no(new Error('gsi')); document.head.appendChild(s);
       });
       const raw = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
       const hashed = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))), b => b.toString(16).padStart(2, '0')).join('');
       if (gone || !box.current) return;
-      w.google.accounts.id.initialize({ client_id: GSI_CLIENT, nonce: hashed, ux_mode: 'popup', itp_support: true, use_fedcm_for_prompt: true,
+      w.google!.accounts!.id!.initialize({ client_id: GSI_CLIENT, nonce: hashed, ux_mode: 'popup', itp_support: true, use_fedcm_for_prompt: true,
         callback: async (r: { credential: string }) => { try { await signInWithGoogle(r.credential, raw); onDone(); } catch (e) { onError('Google sign-in didn’t finish. ' + say(e)); } } });
-      w.google.accounts.id.renderButton(box.current, { type: 'standard', theme: 'filled_black', size: 'large', shape: 'pill', text: mode === 'up' ? 'signup_with' : 'continue_with', logo_alignment: 'center', width: Math.min(box.current.clientWidth || 360, 400) });
+      w.google!.accounts!.id!.renderButton(box.current, { type: 'standard', theme: 'filled_black', size: 'large', shape: 'pill', text: mode === 'up' ? 'signup_with' : 'continue_with', logo_alignment: 'center', width: Math.min(box.current.clientWidth || 360, 400) });
       setGoogle('ready');
     };
     run().catch(() => !gone && setGoogle('blocked'));

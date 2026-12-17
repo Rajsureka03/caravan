@@ -78,9 +78,16 @@ export function useSession(): Session | null {
 
 export class AuthError extends Error { constructor(public code: string) { super(code); } }
 
+/** What Supabase Auth (GoTrue) sends back, as far as Caravan reads it: a token grant, a sign-up, an error, or a user. */
+interface AuthUser { id: string; email?: string; identities?: unknown[]; user_metadata?: UserMeta }
+interface AuthJson extends Partial<AuthUser> {
+  access_token?: string; refresh_token?: string; expires_at?: number; expires_in?: number; user?: AuthUser;
+  error_code?: string; error?: string; msg?: string; code?: string | number; error_description?: string; message?: string;
+}
+
 async function tokenCall(grant: 'password' | 'refresh_token', body: Record<string, string>) {
   const r = await fetch(`${URL_}/auth/v1/token?grant_type=${grant}`, { method: 'POST', headers: { apikey: ANON, 'content-type': 'application/json' }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({})) as Record<string, any>;
+  const j = await r.json().catch(() => ({})) as AuthJson;
   if (!r.ok) {
     const m = String(j.error_code || j.error || j.msg || '');
     throw new AuthError(/invalid_credentials|invalid_grant|Invalid login|refresh_token_(already_used|not_found)|Invalid Refresh Token/i.test(m + j.msg) ? 'invalid' : /not_confirmed|Email not confirmed/i.test(m + j.msg) ? 'unconfirmed' : r.status === 429 ? 'busy' : 'failed');
@@ -117,7 +124,7 @@ export interface SignUpInput {
   school: { unitid: number; name: string } | null; city: string;
 }
 const authHeaders = { apikey: ANON, 'content-type': 'application/json' };
-const sayCode = (j: Record<string, any>, status: number) => {
+const sayCode = (j: AuthJson, status: number) => {
   const m = `${j.error_code || ''} ${j.code || ''} ${j.msg || ''} ${j.error_description || ''} ${j.message || ''}`;
   return /already|exists|registered/i.test(m) ? 'exists' : /weak_password|password/i.test(m) ? 'weak' : /invalid.*email|email_address_invalid/i.test(m) ? 'bad_email'
     : /signup_disabled/i.test(m) ? 'closed' : status === 429 || /rate/i.test(m) ? 'busy' : 'failed';
@@ -134,7 +141,7 @@ export async function signUp(i: SignUpInput, back: string): Promise<'signed_in' 
       school: i.school?.name ?? null, school_unitid: i.school ? String(i.school.unitid) : null, current_city: i.city.trim().slice(0, 100) || null, caravan_new: true,
     } }),
   });
-  const j = await r.json().catch(() => ({})) as Record<string, any>;
+  const j = await r.json().catch(() => ({})) as AuthJson;
   if (!r.ok) throw new AuthError(sayCode(j, r.status));
   const user = j.user ?? j;
   if (Array.isArray(user?.identities) && user.identities.length === 0) throw new AuthError('exists');   // Supabase hides existing emails this way
@@ -154,7 +161,7 @@ export async function sendReset(email: string) {
 export async function signInWithGoogle(idToken: string, nonce: string) {
   if (!authReady) throw new AuthError('off');
   const r = await fetch(`${URL_}/auth/v1/token?grant_type=id_token`, { method: 'POST', headers: authHeaders, body: JSON.stringify({ provider: 'google', id_token: idToken, nonce }) });
-  const j = await r.json().catch(() => ({})) as Record<string, any>;
+  const j = await r.json().catch(() => ({})) as AuthJson;
   if (!r.ok) throw new AuthError(sayCode(j, r.status));
   return adopt(j);
 }
@@ -184,8 +191,8 @@ export async function finishFromUrl(): Promise<{ ok: true; type: string } | { ok
   } catch { return { ok: false, message: 'That link has expired or was already used.' }; }
 }
 
-async function adopt(j: Record<string, any>) {
-  const s: Session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at ?? Math.floor(Date.now() / 1000) + (j.expires_in ?? 3600), user: { id: j.user?.id, email: j.user?.email } };
+async function adopt(j: AuthJson) {
+  const s: Session = { access_token: j.access_token as string, refresh_token: j.refresh_token as string, expires_at: j.expires_at ?? Math.floor(Date.now() / 1000) + (j.expires_in ?? 3600), user: { id: j.user?.id as string, email: j.user?.email } };
   s.profile = await loadProfile(s).catch(() => null);
   save(s);
   void fillCityFromSignUp(s, j.user?.user_metadata);
@@ -193,7 +200,7 @@ async function adopt(j: Record<string, any>) {
 }
 
 /** The sign-up trigger doesn't copy the US city, so the first sign-in puts it on the member's own profile (own-row update). */
-async function fillCityFromSignUp(s: Session, meta?: Record<string, any>) {
+async function fillCityFromSignUp(s: Session, meta?: UserMeta) {
   try {
     const city = meta?.current_city ?? (await (await fetch(`${URL_}/auth/v1/user`, { headers: { apikey: ANON, authorization: 'Bearer ' + s.access_token } })).json())?.user_metadata?.current_city;
     if (!city || !s.profile || s.profile.current_city) return;
@@ -266,7 +273,7 @@ export async function getUserMeta(): Promise<UserMeta | null> {
 export async function updateUserMeta(data: Partial<UserMeta>): Promise<UserMeta> {
   const t = await accessToken(), s = getSession(); if (!t || !s) throw new AuthError('signed_out');
   const r = await fetch(`${URL_}/auth/v1/user`, { method: 'PUT', headers: { apikey: ANON, authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ data }) });
-  const j = await r.json().catch(() => ({})) as Record<string, any>;
+  const j = await r.json().catch(() => ({})) as AuthJson;
   if (!r.ok) throw new AuthError(r.status === 401 ? 'signed_out' : r.status === 429 ? 'busy' : 'failed');
   const meta = (j.user_metadata ?? j.user?.user_metadata ?? { ...(getSession()?.meta ?? {}), ...data }) as UserMeta;
   if (getSession()?.user.id === s.user.id) save({ ...getSession()!, meta });
