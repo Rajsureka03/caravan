@@ -75,7 +75,7 @@ describe('Friends going strip and Who’s going sheet', () => {
     render(<WhoIsGoing e={ev('a', 'https://x.org/e')} a={{ total: 6, friends: [P('Priya', 'f1')], others: [P('Sam'), P('Lee')] }} youGoing onClose={() => {}} />);
     expect(document.body.textContent).toContain('6 going on Caravan, including you.');
     expect(screen.getByRole('list', { name: 'Friends going' }).textContent).toContain('Priya P.');
-    expect(screen.getByRole('list', { name: 'Other attendees' }).textContent).toContain('Sam S.');
+    expect(screen.getByRole('list', { name: 'In your wider network' }).textContent).toContain('Sam S.');
     expect(document.body.textContent).toContain('2 more people keep their plans private.');
   });
 
@@ -84,9 +84,9 @@ describe('Friends going strip and Who’s going sheet', () => {
     const { rerender } = render(<WhoIsGoing e={ev('a', 'https://x.org/e')} a={{ total: 0, friends: [], others: [] }} youGoing={false} onClose={() => {}} />);
     expect(screen.getByText('No one on Caravan has said they’re going yet.')).toBeTruthy();
     expect(screen.getByText('None of your connections are going yet.')).toBeTruthy();
-    expect(screen.getByText('No one else has said they’re going yet.')).toBeTruthy();
+    expect(screen.getByText('No one else in your network has shared that they’re going.')).toBeTruthy();
     rerender(<WhoIsGoing e={ev('a', 'https://x.org/e')} a={{ total: null, friends: [], others: [] }} youGoing={false} onClose={() => {}} />);
-    expect(screen.getByText('Other attendees aren’t available yet.')).toBeTruthy();
+    expect(screen.getByText('Your wider network isn’t available yet.')).toBeTruthy();
   });
 });
 

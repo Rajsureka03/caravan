@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { refreshProfile, setDiscoverable, useSession } from '@/lib/auth';
-import { chooseActivityPrivacy, useActivityPrivacy } from '@/lib/activityPrivacy';
+import { savePlanShare, scopeLabel, usePlanShare, type PlanScope } from '@/lib/activityPrivacy';
+import { PlanScopeChoices } from '@/components/social/ActivityPrivacy';
 import { useShell } from '@/components/shell/Shell';
 import { LocationShare } from '@/components/map/LocationShare';
 
@@ -19,13 +20,15 @@ export function PrivacySettings() {
   const s = useSession(), shell = useShell();
   const [saved, setSaved] = useState(''), [busy, setBusy] = useState(false);
   useEffect(() => { if (s) void refreshProfile(); }, [s?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Activity sharing (Dec 17, 2026): both off until the member chooses; any change here counts as their choice.
-  const act = useActivityPrivacy(!!s);
-  const ready = act.status === 'ready' ? act : null;
-  async function share(patch: { events?: boolean; jobs?: boolean }) {
-    if (!ready) return;
+  // Who sees my plans (Dec 17, 2026): the only place to change the scope after the one-time pop-up.
+  const plan = usePlanShare(!!s);
+  const ready = plan.status === 'ready' ? plan : null;
+  const [pick, setPick] = useState<PlanScope | null>(null);
+  useEffect(() => { setPick(null); }, [ready?.scope]);
+  const chosen = pick ?? ready?.scope ?? 'friends_only';
+  async function savePlan() {
     setBusy(true);
-    try { await chooseActivityPrivacy({ events: ready.events, jobs: ready.jobs, ...patch }); setSaved('Saved'); } catch { setSaved('Couldn’t save. Try again.'); }
+    try { await savePlanShare(chosen); setPick(null); setSaved('Saved'); } catch { setSaved('Couldn’t save. Try again.'); }
     setBusy(false); setTimeout(() => setSaved(''), 2000);
   }
 
@@ -58,25 +61,23 @@ export function PrivacySettings() {
           </label>
         </section>
 
-        <section className={`mt-4 ${CARD}`} aria-labelledby="act-h">
-          <h2 id="act-h" className="text-[17px] font-semibold">Your plans</h2>
-          {ready && !ready.chosen && (
-            <p className="mt-1 text-[14px] text-ink-soft">You haven’t chosen yet, so nothing is shared. Pick what your connections can see.</p>
-          )}
-          <label className="mt-2 flex min-h-12 items-center justify-between gap-3 text-[15px]">
-            <span>Let my connections see events I’ve registered for</span>
-            <input type="checkbox" checked={!!ready?.events} disabled={busy || !ready} onChange={e => void share({ events: e.target.checked })} className="check" />
-          </label>
-          <label className="flex min-h-12 items-center justify-between gap-3 text-[15px]">
-            <span>Let my connections see jobs I’ve applied to</span>
-            <input type="checkbox" checked={!!ready?.jobs} disabled={busy || !ready} onChange={e => void share({ jobs: e.target.checked })} className="check" />
-          </label>
-          {ready && !ready.chosen && (
-            <button type="button" className="btn-tonal mt-2" disabled={busy} onClick={() => void share({})}>Keep both private</button>
-          )}
-          <p className="mt-2 text-[13px] text-ink-faint">
-            {act.status === 'unavailable' ? 'This setting isn’t available yet.' : 'Only your connections, by first name and photo. Withdrawn and closed applications never show.'}
+        <section className={`mt-4 ${CARD}`} aria-labelledby="plan-h">
+          <h2 id="plan-h" className="text-[17px] font-semibold">Who sees your plans</h2>
+          <p className="mt-1 text-[14px] text-ink-soft">
+            {plan.status === 'unavailable' ? 'This setting isn’t available yet.'
+              : !ready ? 'Loading…'
+              : ready.seen ? <>Events you sign up for and jobs you apply to are shown to: <span className="font-semibold text-ink">{scopeLabel(ready.scope)}</span>.</>
+              : 'Nothing is shared yet. You’ll be asked after your first event sign-up or job application, or choose now.'}
           </p>
+          {ready && (
+            <div className="mt-3 grid gap-3">
+              <PlanScopeChoices value={chosen} onChange={setPick} name="settings-plan-scope" />
+              <button type="button" className="btn-tonal justify-self-start" disabled={busy || (ready.seen && chosen === ready.scope)} onClick={() => void savePlan()}>
+                {busy ? 'Saving…' : 'Save'}
+              </button>
+            </div>
+          )}
+          <p className="mt-2 text-[13px] text-ink-faint">First name and photo only. Blocked people never see your plans. Withdrawn and closed applications never show.</p>
         </section>
 
         <LocationShare className={`mt-4 ${CARD}`} />

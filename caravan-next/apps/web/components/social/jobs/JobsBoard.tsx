@@ -14,9 +14,9 @@ import { publishResults } from '@/lib/askResults';
 import { AUDIENCES, FIT_PICKS, JOB_FILTERS, VISA_PICKS, WORK_PICKS, audienceScore, fmtWage, forAudience, isUniversity, loadJobs, matchJob, matchPicks, type Audience, type FitPick, type Job, type JobFilter, type SponsorshipEvidence, type VisaPick, type WorkMode } from '@/lib/jobs';
 import { useListMotion } from '@/components/motion/useListMotion';
 import { Avatar, Faces } from '@/components/social/events/Attendance';
-import { ActivityPrivacyPrompt, useNudgeActivityPrivacy } from '@/components/social/ActivityPrivacy';
+import { askPlanShareIfDue } from '@/components/social/ActivityPrivacy';
 import { useSession } from '@/lib/auth';
-import { appliedLine, syncJobStage, useJobConnections, type JobFriend } from '@/lib/jobNetwork';
+import { appliedLine, syncJobStage, useJobConnections, type JobFriend, type JobMatch } from '@/lib/jobNetwork';
 
 const BADGE = 'inline-flex h-6 items-center rounded-md px-2 text-[12px] font-semibold';
 const fmtPosted = (d: string | null) => d ? 'posted ' + new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'date not listed';
@@ -36,18 +36,20 @@ function VisaFacts({ j }: { j: Job }) {
   );
 }
 
-/** "Priya and Sam applied", with their faces. Nothing at all when no connection applied (no empty badge). */
-function ConnectionsApplied({ fr }: { fr: JobFriend[] }) {
+/** "Priya and Sam applied" (your connections), else "2 people in your network applied". Nothing when nobody matched. */
+function ConnectionsApplied({ m }: { m: JobMatch }) {
+  const fr = m.friends.length ? m.friends : m.others;
   if (!fr.length) return null;
+  const line = m.friends.length ? appliedLine(m.friends) : `${m.others.length} ${m.others.length === 1 ? 'person' : 'people'} in your network applied`;
   return (
-    <span className="flex min-w-0 items-center gap-2 text-[14px] text-ink" aria-label={`Your connections: ${appliedLine(fr)}`}>
+    <span className="flex min-w-0 items-center gap-2 text-[14px] text-ink" aria-label={`${m.friends.length ? 'Your connections' : 'Your network'}: ${line}`}>
       <Faces list={fr} size={22} />
-      <span className="min-w-0 font-medium">{appliedLine(fr)}</span>
+      <span className="min-w-0 font-medium">{line}</span>
     </span>
   );
 }
 
-function JobRow({ j, on, onOpen, fr }: { j: Job; on: boolean; onOpen: () => void; fr: JobFriend[] }) {
+function JobRow({ j, on, onOpen, fr }: { j: Job; on: boolean; onOpen: () => void; fr: JobMatch }) {
   const state = useCaravan(), saved = state.savedJobs.includes(j.apply_url), track = state.jobTrack[j.apply_url];
   return (
     <button type="button" onClick={onOpen} aria-current={on ? 'true' : undefined}
@@ -63,7 +65,7 @@ function JobRow({ j, on, onOpen, fr }: { j: Job; on: boolean; onOpen: () => void
         </span>
       </span>
       <VisaFacts j={j} />
-      <ConnectionsApplied fr={fr} />
+      <ConnectionsApplied m={fr} />
       <span className="text-[12px] tabular-nums text-ink-faint">{j.fit && <span className="font-semibold text-ink-soft">Fit {j.fit.score.toFixed(1)}/5 · </span>}{j.type} · {j.cat}{fmtWage(j.wage) ? ` · ${fmtWage(j.wage)}` : ''} · {fmtPosted(j.posted)}</span>
     </button>
   );
@@ -78,8 +80,23 @@ function Evidence({ e }: { e: SponsorshipEvidence }) {
   );
 }
 
-function JobDetail({ j, fr }: { j: Job; fr: JobFriend[] }) {
-  const state = useCaravan(), toast = useToast(), session = useSession(), nudge = useNudgeActivityPrivacy();
+function PeopleList({ title, list }: { title: string; list: JobFriend[] }) {
+  return (
+    <div className="grid gap-2">
+      <h4 className="text-[13px] font-semibold text-ink-soft">{title}<span className="tabular-nums text-ink-faint"> · {list.length}</span></h4>
+      <ul className="grid gap-2" aria-label={title}>
+        {list.map((f, i) => (
+          <li key={f.id ?? `${f.first_name}-${i}`} className="flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.06] px-3 py-2">
+            <Avatar a={f} size={32} /><span className="text-[15px] text-ink">{f.first_name}{f.last_initial ? ` ${f.last_initial}.` : ''}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function JobDetail({ j, fr }: { j: Job; fr: JobMatch }) {
+  const state = useCaravan(), toast = useToast(), session = useSession();
   const saved = state.savedJobs.includes(j.apply_url), track = state.jobTrack[j.apply_url], intro = !!state.peerIntros[j.apply_url];
   const quotes = ([['o1', 'On O-1 sponsorship'], ['transfer', 'On H-1B transfers'], ['gc', 'On green cards']] as const)
     .map(([k, t]) => [t, j[k]] as const).filter(([, q]) => q && q !== j.quote);
@@ -88,7 +105,7 @@ function JobDetail({ j, fr }: { j: Job; fr: JobFriend[] }) {
     // Signed in: kept in the member's account too (the main app's job_track_stage), so connections they share with can see it.
     const kept = session ? await syncJobStage(j, now) : false;
     const where = session ? (kept ? 'in your account' : 'on this device. Caravan couldn’t reach your account, so try again later') : 'on this device';
-    if (now && kept && nudge('job')) return;
+    if (now && now !== 'closed' && kept) void askPlanShareIfDue(); // first application: who may see your plans (once)
     toast(now ? `Marked ${JOB_STAGES.find(x => x.k === now)!.label.toLowerCase()} ${where}.` : 'Stopped tracking this job.');
   };
   const wage = fmtWage(j.wage);
@@ -135,17 +152,12 @@ function JobDetail({ j, fr }: { j: Job; fr: JobFriend[] }) {
         </button>
       </div>
       <p className="-mt-2 text-[12px] text-ink-faint">Apply opens the posting on {j.source}.</p>
-      {fr.length > 0 && (
-        <section aria-labelledby="jd-conn" className="grid gap-2">
-          <h3 id="jd-conn" className="text-[15px] font-semibold text-ink">Your connections who applied<span className="tabular-nums text-ink-faint"> · {fr.length}</span></h3>
-          <ul className="grid gap-2" aria-label="Connections who applied">
-            {fr.map((f, i) => (
-              <li key={f.id ?? `${f.first_name}-${i}`} className="flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.06] px-3 py-2">
-                <Avatar a={f} size={32} /><span className="text-[15px] text-ink">{f.first_name}{f.last_initial ? ` ${f.last_initial}.` : ''}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-[12px] text-ink-faint">Only connections who chose to share their job activity are shown.</p>
+      {(fr.friends.length > 0 || fr.others.length > 0) && (
+        <section aria-labelledby="jd-conn" className="grid gap-3">
+          <h3 id="jd-conn" className="text-[15px] font-semibold text-ink">Who applied from your network</h3>
+          {fr.friends.length > 0 && <PeopleList title="Your connections" list={fr.friends} />}
+          {fr.others.length > 0 && <PeopleList title="In your wider network" list={fr.others} />}
+          <p className="text-[12px] text-ink-faint">Only people who chose to share their plans with you are shown.</p>
         </section>
       )}
       <section aria-label="Where you are with this job" className="grid gap-2">
@@ -215,7 +227,6 @@ export function JobsBoard() {
   return (
     <div className="grid gap-5">
       <PageHeader title="Jobs" intro={intro.intro} />
-      <ActivityPrivacyPrompt />
       <div className="grid gap-3">
         <SearchField value={typed} onChange={setTyped} label="Search jobs" placeholder="Search a role, company or city" />
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="group" aria-label="Filter jobs">

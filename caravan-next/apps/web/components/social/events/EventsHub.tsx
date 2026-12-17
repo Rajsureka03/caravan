@@ -16,7 +16,6 @@ import { caravanStore, useCaravan } from '@/lib/caravanStore';
 import { downloadIcs } from '@/lib/ics';
 import { ActivityFeed } from './ActivityFeed';
 import { FriendsGoing, WhoIsGoing, useAttendance } from './Attendance';
-import { ActivityPrivacyPrompt, useNudgeActivityPrivacy } from '@/components/social/ActivityPrivacy';
 import { publishResults } from '@/lib/askResults';
 import { type Anchor, distanceOf, fmtDistance, getAnchor } from '@/lib/anchor';
 import { useListMotion } from '@/components/motion/useListMotion';
@@ -95,7 +94,7 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
   const full = useMemo(() => [q, fq].filter(Boolean).join(' '), [q, fq]);
   const res = useAsync(() => listEvents(full, free), [full, free]);
   const week = useAsync(() => listEvents('this week'), []);
-  const going = useGoing(), saved = useSaved(), toast = useToast(), nudge = useNudgeActivityPrivacy();
+  const going = useGoing(), saved = useSaved(), toast = useToast();
   const [pass, setPass] = useState<EventHit | null>(null);
   const session = useSession();
   const [who, setWho] = useState<EventHit | null>(null);
@@ -130,7 +129,6 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
   return (
     <div className="grid gap-5">
       <PageHeader title="Events" intro="Upcoming campus and city events from campus calendars, Eventbrite, Meetup and Luma." />
-      <ActivityPrivacyPrompt />
 
       <section aria-label="This week" className="glass-card grid grid-cols-3 divide-x divide-white/[0.08] rounded-xl2 py-3">
         {[
@@ -169,7 +167,7 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
                           <div className="-mb-1 grid gap-1 border-t border-white/[0.06] pt-2">
                           <FriendsGoing a={attendance.get(e.id)} onOpen={() => setWho(e)} />
                           <div className="flex flex-wrap items-center gap-1">
-                            <button type="button" aria-pressed={on} onClick={async () => { const was = on; await going.toggle(e); setGoingVer(v => v + 1); if (!was) { setPass(e); if (session) nudge('event'); } }}
+                            <button type="button" aria-pressed={on} onClick={async () => { const was = on; await going.toggle(e); setGoingVer(v => v + 1); if (!was) setPass(e); }}
                               className={on ? 'btn-secondary h-11 px-4 font-semibold' : 'btn-primary h-11 px-4'}>
                               {on ? <><Check size={16} aria-hidden />Going</> : 'I’m going'}
                             </button>

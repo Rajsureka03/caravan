@@ -15,6 +15,9 @@ import type { JobStage } from './caravanStore';
 import { missingFn, rpc } from './sb';
 
 export interface JobFriend { id?: string; first_name: string; last_initial: string; avatar_url: string | null }
+/** friends = your connections; others = their connections who chose Broader connections (names only). */
+export interface JobMatch { friends: JobFriend[]; others: JobFriend[] }
+const NONE: JobMatch = { friends: [], others: [] };
 
 /** Same as the main app's hashN + jobKey, so applications tracked in either app line up. */
 export function jobKey(j: Pick<Job, 'company' | 'title' | 'loc'>) {
@@ -39,21 +42,21 @@ export async function syncJobStage(j: Job, stage: JobStage | null): Promise<bool
 }
 
 /** Connections who applied, by job key, for up to 300 jobs. Missing function → empty (nothing to show yet). */
-export async function loadJobConnections(jobs: Job[]): Promise<Map<string, JobFriend[]>> {
-  const keys = [...new Set(jobs.slice(0, 300).map(jobKey))], out = new Map<string, JobFriend[]>();
+export async function loadJobConnections(jobs: Job[]): Promise<Map<string, JobMatch>> {
+  const keys = [...new Set(jobs.slice(0, 300).map(jobKey))], out = new Map<string, JobMatch>();
   if (!keys.length) return out;
   try {
-    const rows = await rpc<{ job_key: string; friends: JobFriend[] | null }[] | null>('jobs_connections_applied', { p_keys: keys });
-    for (const r of rows ?? []) if (r.friends?.length) out.set(r.job_key, r.friends);
+    const rows = await rpc<{ job_key: string; friends: JobFriend[] | null; others?: JobFriend[] | null }[] | null>('jobs_connections_applied', { p_keys: keys });
+    for (const r of rows ?? []) { const m = { friends: r.friends ?? [], others: r.others ?? [] }; if (m.friends.length || m.others.length) out.set(r.job_key, m); }
   } catch (e) { if (!missingFn(e)) throw e; }
   return out;
 }
 
-export type JobConnections = { ready: boolean; error: boolean; get: (j: Job) => JobFriend[] };
+export type JobConnections = { ready: boolean; error: boolean; get: (j: Job) => JobMatch };
 
 /** The overlap for the jobs on screen. Signed out → nothing, and no request is made. Errors stay quiet on the cards. */
 export function useJobConnections(jobs: Job[], signedIn: boolean): JobConnections {
-  const [state, setState] = useState<{ map: Map<string, JobFriend[]>; ready: boolean; error: boolean }>({ map: new Map(), ready: false, error: false });
+  const [state, setState] = useState<{ map: Map<string, JobMatch>; ready: boolean; error: boolean }>({ map: new Map(), ready: false, error: false });
   const sig = jobs.map(jobKey).join('|');
   useEffect(() => {
     if (!signedIn || !jobs.length) { setState({ map: new Map(), ready: true, error: false }); return; }
@@ -63,7 +66,7 @@ export function useJobConnections(jobs: Job[], signedIn: boolean): JobConnection
       () => { if (live) setState({ map: new Map(), ready: true, error: true }); });
     return () => { live = false; };
   }, [sig, signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
-  return { ready: state.ready, error: state.error, get: (j: Job) => state.map.get(jobKey(j)) ?? [] };
+  return { ready: state.ready, error: state.error, get: (j: Job) => state.map.get(jobKey(j)) ?? NONE };
 }
 
 /** "Priya applied" / "Priya and Sam applied" / "Priya, Sam and 3 other connections applied". */

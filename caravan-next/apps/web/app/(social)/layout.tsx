@@ -1,6 +1,7 @@
 import { AmbientMesh } from '@/components/glass/AmbientMesh';
 import { ToastProvider } from '@/components/shell/Toast';
 import { ShellProvider } from '@/components/shell/Shell';
+import { PlanSharePrompt } from '@/components/social/ActivityPrivacy';
 import { SocialFrame } from '@/components/social/SocialFrame';
 import './social.css';
 
@@ -15,6 +16,7 @@ export default function SocialLayout({ children }: { children: React.ReactNode }
         <ShellProvider>
           <AmbientMesh />
           <SocialFrame>{children}</SocialFrame>
+          <PlanSharePrompt />
         </ShellProvider>
       </ToastProvider>
     </div>

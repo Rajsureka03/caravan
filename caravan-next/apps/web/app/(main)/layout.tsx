@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { AmbientMesh } from '@/components/glass/AmbientMesh';
 import { ToastProvider } from '@/components/shell/Toast';
 import { ShellProvider } from '@/components/shell/Shell';
+import { PlanSharePrompt } from '@/components/social/ActivityPrivacy';
 import { HeaderActions } from '@/components/shell/HeaderActions';
 import { Frame } from './Frame';
 
@@ -18,6 +19,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           </header>
           <main className="flex-1 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))]">{children}</main>
         </Frame>
+        <PlanSharePrompt />
       </ShellProvider>
     </ToastProvider>
   );

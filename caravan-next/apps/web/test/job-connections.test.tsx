@@ -49,7 +49,8 @@ async function mount() {
   const { ToastProvider } = await import('../components/shell/Toast');
   const { ShellProvider } = await import('../components/shell/Shell');
   const { JobsBoard } = await import('../components/social/jobs/JobsBoard');
-  render(<ToastProvider><ShellProvider><JobsBoard /></ShellProvider></ToastProvider>);
+  const { PlanSharePrompt } = await import('../components/social/ActivityPrivacy');
+  render(<ToastProvider><ShellProvider><JobsBoard /><PlanSharePrompt /></ShellProvider></ToastProvider>);
   await flush();
 }
 const signIn = () => window.localStorage.setItem('caravan-next.session', JSON.stringify(SESSION));
@@ -95,7 +96,7 @@ describe('Jobs board: connections who applied', () => {
     expect(rows[2]!.textContent).not.toMatch(/applied/); // zero: no empty badge
     // The detail lists everyone, by first name and last initial.
     fireEvent.click(within(rows[1]!).getByRole('button')); await flush();
-    const who = screen.getByRole('list', { name: 'Connections who applied' });
+    const who = screen.getByRole('list', { name: 'Your connections' });
     expect(within(who).getAllByRole('listitem')).toHaveLength(5);
     expect(within(who).getByText('Eli K.')).toBeTruthy();
   });
@@ -135,61 +136,85 @@ describe('Jobs board: connections who applied', () => {
   });
 });
 
-describe('required sharing choice', () => {
-  const privacy = (row: Any | null) => (url: string) => url.includes('jobs-sponsored.json') ? JOBS
-    : url.includes('/rest/v1/profiles?') && url.includes('activity_privacy_set_at') ? (row ? [row] : []) : [];
-  const patches = () => calls.filter(c => c.url.includes('/rest/v1/profiles?id=eq.me') && c.body && 'share_event_activity' in c.body);
-
-  it('not chosen yet: Jobs asks once, both start off, "Keep both private" records the choice', async () => {
-    signIn();
-    route = privacy({ share_event_activity: false, share_job_activity: false, activity_privacy_set_at: null });
-    await mount();
-    const card = screen.getByRole('region', { name: 'Share your plans with your connections?' });
-    const boxes = within(card).getAllByRole('checkbox') as HTMLInputElement[];
-    expect(boxes.map(b => b.checked)).toEqual([false, false]);
-    fireEvent.click(within(card).getByRole('button', { name: 'Keep both private' })); await flush();
-    expect(patches()[0]!.body).toMatchObject({ share_event_activity: false, share_job_activity: false });
-    expect(typeof patches()[0]!.body!.activity_privacy_set_at).toBe('string');
-    expect(screen.queryByRole('region', { name: 'Share your plans with your connections?' })).toBeNull();
-  });
-
-  it('opting in to jobs only saves exactly that', async () => {
-    signIn();
-    route = privacy({ share_event_activity: false, share_job_activity: false, activity_privacy_set_at: null });
-    await mount();
-    const card = screen.getByRole('region', { name: 'Share your plans with your connections?' });
-    fireEvent.click(within(card).getByRole('checkbox', { name: 'Jobs I’ve applied to' }));
-    fireEvent.click(within(card).getByRole('button', { name: 'Save my choice' })); await flush();
-    expect(patches()[0]!.body).toMatchObject({ share_event_activity: false, share_job_activity: true });
-  });
-
-  it('already chosen, signed out, or setting not installed: no prompt', async () => {
-    signIn();
-    route = privacy({ share_event_activity: true, share_job_activity: false, activity_privacy_set_at: '2026-12-17T00:00:00Z' });
-    await mount();
-    expect(screen.queryByRole('region', { name: 'Share your plans with your connections?' })).toBeNull();
-    cleanup(); vi.resetModules(); window.localStorage.removeItem('caravan-next.session'); calls.length = 0;
-    route = privacy({ share_event_activity: false, share_job_activity: false, activity_privacy_set_at: null });
-    await mount();
-    expect(screen.queryByRole('region', { name: 'Share your plans with your connections?' })).toBeNull();
-    expect(calls.some(c => c.url.includes('activity_privacy_set_at'))).toBe(false);
-    cleanup(); vi.resetModules(); signIn();
-    route = url => url.includes('jobs-sponsored.json') ? JOBS : url.includes('activity_privacy_set_at') ? new Response('{"message":"column does not exist"}', { status: 400 }) : [];
-    await mount();
-    expect(screen.queryByRole('region', { name: 'Share your plans with your connections?' })).toBeNull();
-  });
-
-  it('marking Applied before choosing: the toast says it is private and offers the choice', async () => {
-    signIn();
-    const base = privacy({ share_event_activity: false, share_job_activity: false, activity_privacy_set_at: null });
-    route = (url, body) => url.endsWith('/rpc/job_track_stage') ? { ok: true } : base(url);
-    await mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Not now' })); await flush();
+describe('one-time sharing pop-up and wider network', () => {
+  const prefsUrl = (u: string) => u.includes('/rest/v1/user_prefs?user_id=eq.me');
+  const withPrefs = (row: Any | null, extra: (u: string) => unknown = () => []) => (url: string) => url.includes('jobs-sponsored.json') ? JOBS
+    : prefsUrl(url) ? (row ? [row] : []) : url.endsWith('/rpc/job_track_stage') ? { ok: true } : extra(url);
+  const upserts = () => calls.filter(c => c.url.includes('/rest/v1/user_prefs?on_conflict=user_id'));
+  const markApplied = async () => {
     fireEvent.click(within(screen.getByRole('list', { name: 'Jobs' })).getAllByRole('button')[0]!); await flush();
     fireEvent.click(screen.getByRole('button', { name: 'Applied' })); await flush();
-    expect(screen.getByText('Saved. Only you can see this job until you choose who sees your plans.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Choose' })); await flush();
-    expect(screen.getByRole('dialog', { name: 'Share your plans?' })).toBeTruthy();
+    // On phones the job is a sheet; the pop-up waits until it's closed so two dialogs never compete.
+    expect(screen.queryByRole('dialog', { name: 'Share your plans?' })).toBeNull();
+    fireEvent.keyDown(document, { key: 'Escape' }); await flush();
+    await act(async () => { await new Promise(r => setTimeout(r, 1500)); }); await flush();
+  };
+  const reset = async () => { const m = await import('../lib/activityPrivacy'); m._resetPlanShare(); };
+
+  it('no sharing card or banner on the Jobs screen, even before choosing', async () => {
+    signIn(); route = withPrefs(null);
+    await mount();
+    expect(screen.queryByText(/Share your plans/)).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('first application, not seen yet: the pop-up opens with Friends only selected; Broader saves and marks seen', async () => {
+    signIn(); route = withPrefs(null); await reset();
+    await mount();
+    await markApplied();
+    const dlg = screen.getByRole('dialog', { name: 'Share your plans?' });
+    const radios = within(dlg).getAllByRole('radio') as HTMLInputElement[];
+    expect(radios.map(r => r.checked)).toEqual([true, false]);
+    fireEvent.click(within(dlg).getByRole('radio', { name: /Broader connections/ }));
+    fireEvent.click(within(dlg).getByRole('button', { name: 'Save' })); await flush();
+    expect(upserts()[0]!.body).toMatchObject({ user_id: 'me', connection_plan_share_scope: 'broader_connections', has_seen_plan_share_prompt: true });
+    expect(screen.getByText('Broader connections can see your plans. Change it any time in Settings.')).toBeTruthy();
+    expect(document.documentElement.style.overflow).not.toBe('hidden'); // closed
+  });
+
+  it('closing the pop-up saves Friends only and marks it seen', async () => {
+    signIn(); route = withPrefs(null); await reset();
+    await mount();
+    await markApplied();
+    fireEvent.keyDown(document, { key: 'Escape' }); await flush();
+    expect(upserts()[0]!.body).toMatchObject({ connection_plan_share_scope: 'friends_only', has_seen_plan_share_prompt: true });
+  });
+
+  it('already seen (e.g. after a refresh), or signed out: never opens', async () => {
+    signIn(); route = withPrefs({ connection_plan_share_scope: 'friends_only', has_seen_plan_share_prompt: true }); await reset();
+    await mount();
+    await markApplied();
+    expect(screen.queryByRole('dialog', { name: 'Share your plans?' })).toBeNull();
+    cleanup(); vi.resetModules(); window.localStorage.removeItem('caravan-next.session'); calls.length = 0;
+    route = withPrefs(null);
+    await mount();
+    await markApplied();
+    expect(screen.queryByRole('dialog', { name: 'Share your plans?' })).toBeNull();
+    expect(calls.some(c => c.url.includes('user_prefs'))).toBe(false);
+  });
+
+  it('setting not installed yet: never opens, the job is still saved', async () => {
+    signIn(); await reset();
+    route = url => url.includes('jobs-sponsored.json') ? JOBS : url.includes('user_prefs') ? new Response('{"message":"column does not exist"}', { status: 400 })
+      : url.endsWith('/rpc/job_track_stage') ? { ok: true } : [];
+    await mount();
+    await markApplied();
+    expect(screen.queryByRole('dialog', { name: 'Share your plans?' })).toBeNull();
+    expect(screen.getByText('Marked applied in your account.')).toBeTruthy();
+  });
+
+  it('wider network only: "2 people in your network applied", listed under In your wider network', async () => {
+    signIn();
+    const { jobKey } = await import('../lib/jobNetwork');
+    const k1 = jobKey({ company: 'Datadog', title: 'Software Engineer Intern', loc: 'Boston, MA' });
+    route = withPrefs({ connection_plan_share_scope: 'friends_only', has_seen_plan_share_prompt: true },
+      url => url.endsWith('/rpc/jobs_connections_applied') ? [{ job_key: k1, friends: [], others: [P('Lin', ''), P('Mo', '')].map(({ id, ...o }) => o) }] : []);
+    await mount();
+    const rows = within(screen.getByRole('list', { name: 'Jobs' })).getAllByRole('listitem');
+    expect(within(rows[0]!).getByText('2 people in your network applied')).toBeTruthy();
+    fireEvent.click(within(rows[0]!).getByRole('button')); await flush();
+    expect(within(screen.getByRole('list', { name: 'In your wider network' })).getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.queryByRole('list', { name: 'Your connections' })).toBeNull();
   });
 
   it('shows up to three faces, then +N', async () => {
@@ -199,18 +224,28 @@ describe('required sharing choice', () => {
     expect(screen.getAllByText(/^[ABC]$/)).toHaveLength(3);
   });
 
-  it('Settings › Privacy: both switches, off until chosen; changing one records the choice', async () => {
-    signIn();
-    route = privacy({ share_event_activity: false, share_job_activity: false, activity_privacy_set_at: null });
+  it('Settings › Privacy: shows the current scope and saves a change', async () => {
+    signIn(); route = withPrefs({ connection_plan_share_scope: 'friends_only', has_seen_plan_share_prompt: true }); await reset();
     const { ToastProvider } = await import('../components/shell/Toast');
     const { ShellProvider } = await import('../components/shell/Shell');
     const { PrivacySettings } = await import('../components/settings/PrivacySettings');
     render(<ToastProvider><ShellProvider><PrivacySettings /></ShellProvider></ToastProvider>); await flush();
-    expect(screen.getByText('You haven’t chosen yet, so nothing is shared. Pick what your connections can see.')).toBeTruthy();
-    const ev = screen.getByRole('checkbox', { name: 'Let my connections see events I’ve registered for' }) as HTMLInputElement;
-    expect(ev.checked).toBe(false);
-    fireEvent.click(ev); await flush();
-    expect(patches()[0]!.body).toMatchObject({ share_event_activity: true, share_job_activity: false });
-    expect(screen.queryByText(/You haven’t chosen yet/)).toBeNull();
+    const sec = screen.getByRole('region', { name: 'Who sees your plans' });
+    expect(sec.textContent).toContain('are shown to: Friends only.');
+    expect((within(sec).getByRole('radio', { name: /Friends only/ }) as HTMLInputElement).checked).toBe(true);
+    const save = within(sec).getByRole('button', { name: 'Save' }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.click(within(sec).getByRole('radio', { name: /Broader connections/ }));
+    fireEvent.click(save); await flush();
+    expect(upserts()[0]!.body).toMatchObject({ connection_plan_share_scope: 'broader_connections', has_seen_plan_share_prompt: true });
+  });
+
+  it('Settings before the pop-up: says nothing is shared yet', async () => {
+    signIn(); route = withPrefs(null); await reset();
+    const { ToastProvider } = await import('../components/shell/Toast');
+    const { ShellProvider } = await import('../components/shell/Shell');
+    const { PrivacySettings } = await import('../components/settings/PrivacySettings');
+    render(<ToastProvider><ShellProvider><PrivacySettings /></ShellProvider></ToastProvider>); await flush();
+    expect(screen.getByText(/Nothing is shared yet/)).toBeTruthy();
   });
 });

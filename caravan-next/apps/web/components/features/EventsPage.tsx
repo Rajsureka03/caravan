@@ -1,4 +1,5 @@
 'use client';
+import { askPlanShareIfDue } from '@/components/social/ActivityPrivacy';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Bookmark, BookmarkCheck, Check, Share2 } from 'lucide-react';
@@ -64,6 +65,7 @@ export function useRegistrations() {
       await insert('event_registrations', { user_id: session.user.id, event_key: key, source: erSource(e.url ?? ''), origin: 'manual',
         url: /^https:\/\//.test(e.url ?? '') ? e.url!.slice(0, 1000) : null, title: e.title.slice(0, 300), starts_at: e.start }, 'user_id,event_key');
       toast('Marked as going. It shows on all your devices.');
+      void askPlanShareIfDue(); // first sign-up: who may see your plans (once)
     } catch (err) { setRows(r => r.filter(x => x !== row)); toast(sayError(err)); }
   }, [session, find, toast, shell]);
   return { find, toggle };

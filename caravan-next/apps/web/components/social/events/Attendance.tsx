@@ -100,7 +100,11 @@ export function FriendsGoing({ a, onOpen }: { a: Attendance | undefined; onOpen:
           <span className="min-w-0 font-medium">{friendsLine(a.friends)}</span>
         </p>
       ) : (
-        <p className="flex items-center gap-1.5 text-[14px] text-ink-soft"><Users size={16} aria-hidden /><span className="tabular-nums">{a.total}</span> going on Caravan</p>
+        a.others.length > 0 ? (
+          <p className="flex min-w-0 items-center gap-2 text-[14px] text-ink" aria-label={`Your network: ${a.others.length} going`}>
+            <Faces list={a.others} /><span className="min-w-0 font-medium">{a.others.length} {a.others.length === 1 ? 'person' : 'people'} in your network {a.others.length === 1 ? 'is' : 'are'} going</span>
+          </p>
+        ) : <p className="flex items-center gap-1.5 text-[14px] text-ink-soft"><Users size={16} aria-hidden /><span className="tabular-nums">{a.total}</span> going on Caravan</p>
       )}
       <button type="button" onClick={onOpen}
         className="min-h-11 text-[14px] font-medium text-ink underline decoration-white/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
@@ -140,13 +144,13 @@ export function WhoIsGoing({ e, a, youGoing, onClose }: { e: EventHit | null; a:
               : <p className="text-[14px] text-ink-faint">None of your connections are going yet.</p>}
           </section>
           <section aria-labelledby="wg-others" className="grid gap-2">
-            <h3 id="wg-others" className="text-[15px] font-semibold text-ink">Who else is attending{others.length ? <span className="tabular-nums text-ink-faint"> · {others.length}</span> : null}</h3>
-            {total === null ? <p className="text-[14px] text-ink-faint">Other attendees aren’t available yet.</p>
-              : others.length ? <People list={others} label="Other attendees" />
-              : hidden ? null : <p className="text-[14px] text-ink-faint">No one else has said they’re going yet.</p>}
+            <h3 id="wg-others" className="text-[15px] font-semibold text-ink">In your wider network{others.length ? <span className="tabular-nums text-ink-faint"> · {others.length}</span> : null}</h3>
+            {total === null ? <p className="text-[14px] text-ink-faint">Your wider network isn’t available yet.</p>
+              : others.length ? <People list={others} label="In your wider network" />
+              : hidden ? null : <p className="text-[14px] text-ink-faint">No one else in your network has shared that they’re going.</p>}
             {hidden > 0 && <p className="text-[13px] text-ink-faint"><span className="tabular-nums">{hidden}</span> more {hidden === 1 ? 'person keeps their' : 'people keep their'} plans private.</p>}
           </section>
-          <p className="text-[12px] text-ink-faint">Names appear only for people who chose to share their event plans. Blocked and hidden people never appear.</p>
+          <p className="text-[12px] text-ink-faint">Names appear only for people who chose to share their plans with you. Blocked and hidden people never appear.</p>
         </div>
       )}
     </GlassSheet>
