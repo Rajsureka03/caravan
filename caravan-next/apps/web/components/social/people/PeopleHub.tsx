@@ -11,6 +11,7 @@ import { useAsync } from '@/lib/hooks';
 import { useSession } from '@/lib/auth';
 import { rpc, sayError } from '@/lib/sb';
 import { InviteBanner, InviteButton } from './InviteSheet';
+import { useListMotion } from '@/components/motion/useListMotion';
 
 type Cohort = 'all' | 'current' | 'alumni' | 'requests';
 const uniq = (xs: (string | null | undefined)[]) => [...new Set(xs.filter((x): x is string => !!x))].sort((a, b) => a.localeCompare(b));
@@ -33,6 +34,7 @@ function Route({ m }: { m: Member }) {
  * No sample profiles: signed out, the page asks the member to sign in.
  */
 export function PeopleHub() {
+  const peopleRef = useListMotion(), requestsRef = useListMotion();
   const session = useSession(), toast = useToast();
   const res = useAsync(() => session ? rpc<Member[]>('student_directory') : Promise.resolve([] as Member[]), [session?.user.id]);
   const [rows, setRows] = useState<Member[]>([]);
@@ -119,7 +121,7 @@ export function PeopleHub() {
             {incoming.length > 0 && tab === 'all' && !filtered && (
               <section aria-labelledby="pp-req" className="grid gap-2">
                 <h2 id="pp-req" className="text-[17px] font-semibold text-ink">Requests for you <span className="tabular-nums text-ink-faint">{incoming.length}</span></h2>
-                <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{incoming.map(m => <li key={m.id}><Card m={m} /></li>)}</ul>
+                <ul ref={requestsRef} className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{incoming.map(m => <li key={m.id}><Card m={m} /></li>)}</ul>
               </section>
             )}
             <p className="text-sm text-ink-soft" aria-live="polite">
@@ -127,7 +129,7 @@ export function PeopleHub() {
               {filtered && <> · <button type="button" onClick={reset} className="min-h-11 font-medium text-ink underline decoration-white/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Reset filters</button></>}
             </p>
             {list.length ? (
-              <ul aria-label="Caravan members" className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{list.slice(0, 90).map(m => <li key={m.id} className="min-w-0"><Card m={m} /></li>)}</ul>
+              <ul ref={peopleRef} aria-label="Caravan members" className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{list.slice(0, 90).map(m => <li key={m.id} className="min-w-0"><Card m={m} /></li>)}</ul>
             ) : <Empty action={filtered ? <LinkBtn onClick={reset}>Reset filters</LinkBtn> : undefined}>{rows.length ? 'No members match these filters.' : 'No other members are shown yet. Invite a classmate below.'}</Empty>}
           </>}
         </section>

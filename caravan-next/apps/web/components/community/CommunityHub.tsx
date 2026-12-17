@@ -15,11 +15,14 @@
  * Seed posts and replies are invented examples and carry a "Sample" tag (Caravan rule: sample data is always labelled).
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { dropIn, scrimIn, sheetIn } from '@/components/motion/primitives';
 import {
   ArrowBigDown, ArrowBigUp, Bookmark, Check, ChevronLeft, ChevronRight, Clock, Compass, CornerDownRight, Flame, Hash, Home, Layers,
   Link2, MapPin, MessageSquare, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Pencil, Plus, Repeat2, Scale, Search, Sparkles, Trash2,
   TrendingUp, User, Wand2, X,
 } from 'lucide-react';
+import { useListMotion } from '@/components/motion/useListMotion';
 
 /* ------------------------------------------------------------------ model */
 
@@ -230,14 +233,14 @@ function Menu({ label, items }: { label: string; items: { label: string; icon: t
   return (
     <div ref={ref} className="relative">
       <button type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} className={ICONBTN}><MoreHorizontal size={18} aria-hidden /></button>
-      {open && (
-        <div role="menu" className="absolute right-0 top-12 z-30 min-w-[150px] rounded-xl border border-white/10 bg-zinc-950/95 p-1 shadow-2xl backdrop-blur-xl">
+      <AnimatePresence>{open && (
+        <motion.div {...dropIn} style={{ transformOrigin: 'top right' }} role="menu" className="absolute right-0 top-12 z-30 min-w-[150px] rounded-xl border border-white/10 bg-zinc-950/95 p-1 shadow-2xl backdrop-blur-xl">
           {items.map(i => (
             <button key={i.label} role="menuitem" type="button" onClick={() => { setOpen(false); i.run(); }}
               className={`flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-[14px] hover:bg-white/[0.07] ${i.danger ? 'text-red-400' : 'text-zinc-100'} ${FOCUS}`}><i.icon size={16} aria-hidden />{i.label}</button>
           ))}
-        </div>
-      )}
+        </motion.div>
+      )}</AnimatePresence>
     </div>
   );
 }
@@ -431,12 +434,12 @@ function Sheet({ label, onClose, children, wide }: { label: string; onClose: () 
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-stretch sm:justify-end">
-      <button type="button" aria-label="Close" tabIndex={-1} onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label}
+      <motion.button {...scrimIn} type="button" aria-label="Close" tabIndex={-1} onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+      <motion.div {...sheetIn} ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label}
         className={`relative grid max-h-[92dvh] w-full content-start gap-4 overflow-y-auto rounded-t-[26px] border border-white/10 bg-zinc-950/95 p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-zinc-100 shadow-2xl backdrop-blur-xl outline-none sm:max-h-none sm:rounded-none sm:rounded-l-[26px] ${wide ? 'sm:w-[620px]' : 'sm:w-[520px]'}`}>
         <div className="mx-auto h-1 w-10 rounded-full bg-white/20 sm:hidden" aria-hidden />
         {children}
-      </div>
+      </motion.div>
     </div>
   );
 }
@@ -644,7 +647,7 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
    *  Discover gets personalized modules above the community swipe. Feed is never hosted. */
   options?: () => ReactNode; discover?: (ctx: DiscoverCtx) => ReactNode;
 }) {
-  const s = useCommunity();
+  const s = useCommunity(), postsRef = useListMotion();
   const [view, setView] = useState<View>(initialView), [channel, setChannel] = useState<ChannelId | 'all'>('all'), [sort, setSort] = useState<Sort>('hot'), [q, setQ] = useState('');
   const [open, setOpen] = useState<Post | null>(null), [compose, setCompose] = useState<{ start: Draft; editing: Post | null } | null>(null), [msg, setMsg] = useState('');
   const [ready, setReady] = useState(false);
@@ -743,7 +746,7 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
           {ready && (view === 'discover'
             ? <Discover list={list} act={act} />
             : list.length
-              ? <ul aria-label="Posts" className="grid grid-cols-[minmax(0,1fr)] gap-3">{list.map(p => <li key={p.id}><PostCard p={p} act={act} /></li>)}</ul>
+              ? <ul ref={postsRef} aria-label="Posts" className="grid grid-cols-[minmax(0,1fr)] gap-3">{list.map(p => <li key={p.id}><PostCard p={p} act={act} /></li>)}</ul>
               : <div className="grid justify-items-center gap-3 rounded-[22px] border border-dashed border-white/15 p-10 text-center">
                   <p className="font-bold">{view === 'saved' ? (s.saved.length ? 'No saved posts match' : 'Nothing saved yet') : view === 'mine' ? (q || channel !== 'all' ? 'None of your posts match' : 'You haven’t posted yet') : 'Nothing matches'}</p>
                   {view === 'saved' && !s.saved.length ? <p className="text-[14px] text-zinc-400">Tap the bookmark on any post to keep it here.</p>
@@ -775,8 +778,8 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
           : <button key={k} type="button" onClick={() => go(k)} aria-current={view === k ? 'page' : undefined} className={`relative grid h-14 place-items-center content-center gap-0.5 rounded-[18px] text-[11px] font-semibold transition-[color,transform] active:scale-[0.97] ${view === k ? 'text-white' : 'text-zinc-400'} ${FOCUS}`}><I size={20} aria-hidden />{l}</button>)}
       </nav>}
 
-      {open && <Thread p={open} onClose={closeThread} act={act} />}
-      {compose && <Composer start={compose.start} editing={compose.editing} onClose={closeCompose} toast={toast} findSources={findSources} />}
+      <AnimatePresence>{open && <Thread key="thread" p={open} onClose={closeThread} act={act} />}</AnimatePresence>
+      <AnimatePresence>{compose && <Composer key="compose" start={compose.start} editing={compose.editing} onClose={closeCompose} toast={toast} findSources={findSources} />}</AnimatePresence>
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-28 z-[60] flex justify-center lg:bottom-8">
         {msg && <p className="rounded-full border border-white/10 bg-zinc-950/95 px-4 py-2.5 text-[14px] shadow-xl backdrop-blur-xl">{msg}</p>}
       </div>

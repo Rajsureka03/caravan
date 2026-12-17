@@ -14,6 +14,7 @@ import { useSession } from '@/lib/auth';
 import { universalSearch, type SearchResponse } from '@/lib/search';
 import { caravanStore, useCaravan, type ThreadReply } from '@/lib/caravanStore';
 import { PREVIEW_PERSONA } from '@/lib/samples/social';
+import { useListMotion } from '@/components/motion/useListMotion';
 
 /** Topics, each with the hashtag shown on posts. Older posts tagged 'o1' file under H-1B & O-1. */
 export const TOPICS = [
@@ -166,6 +167,7 @@ type Sort = 'new' | 'top';
  * on this device until the shared board moves to Workers / D1.
  */
 export function QuestionsHub() {
+  const questionsRef = useListMotion();
   const toast = useToast(), state = useCaravan(), session = useSession();
   const me = session ? (session.profile?.first_name ?? 'You') : PREVIEW_PERSONA.handle;
   const [topic, setTopic] = useState<Topic>('f1'), [context, setContext] = useState(''), [question, setQuestion] = useState(''), [anon, setAnon] = useState(false);
@@ -273,7 +275,7 @@ export function QuestionsHub() {
         </>}
         <p className="text-[13px] text-ink-faint">The shared board isn’t live yet, so questions and replies stay on this device.</p>
         {shown.length ? (
-          <ul className="grid gap-3" aria-label="Questions">
+          <ul ref={questionsRef} className="grid gap-3" aria-label="Questions">
             {shown.map(t => (
               <li key={t.id} className="relative">
                 <ThreadCard t={t} onOpen={ai => setOpen({ id: t.id, ai })} />

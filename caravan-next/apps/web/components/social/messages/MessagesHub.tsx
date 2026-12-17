@@ -15,6 +15,7 @@ import { LinkBtn, PageHeader, SearchField, SignInCard } from '@/components/featu
 import { ErrorBox, Skeleton } from '@/components/States';
 import { useSession } from '@/lib/auth';
 import { missingFn, rpc, sayError, shrinkPhoto, signedUrl, uploadPrivate } from '@/lib/sb';
+import { useListMotion } from '@/components/motion/useListMotion';
 
 export interface Convo { friend_id: string; first_name: string | null; last_name: string | null; school: string | null; last_body: string | null; last_at: string | null; last_from_me: boolean; unread: number }
 export interface Group { group_id: string; name: string; members: number; last_body: string | null; last_at: string | null; last_from_me: boolean | null; last_sender: string | null; unread: number }
@@ -312,6 +313,7 @@ function PersonRow({ name, sub, right }: { name: string; sub?: string | null; ri
 }
 
 function NewGroupSheet({ open, onClose, onMade }: { open: boolean; onClose: () => void; onMade: (id: string) => void }) {
+  const friendsRef = useListMotion();
   const [friends, setFriends] = useState<Friend[] | null>(null), [err, setErr] = useState<string | null>(null);
   const [name, setName] = useState(''), [sel, setSel] = useState<string[]>([]), [busy, setBusy] = useState(false), [q, setQ] = useState('');
   useEffect(() => {
@@ -342,7 +344,7 @@ function NewGroupSheet({ open, onClose, onMade }: { open: boolean; onClose: () =
         {!friends ? <Skeleton rows={3} /> : friends.length < 2 ? (
           <p className="text-[14px] text-ink-soft">You need at least two connections to start a group. <Link href="/people/" className="underline underline-offset-2">Find people</Link></p>
         ) : (
-          <ul role="list" className="grid">
+          <ul ref={friendsRef} role="list" className="grid">
             {shown.map(f => {
               const on = sel.includes(f.id), n = nameOf(f);
               return (
@@ -400,6 +402,7 @@ type Row = { key: string; kind: 'dm'; c: Convo; at: string | null } | { key: str
  * Until the Dec 16 migration is applied, the page works as before: 1:1 text only, no groups.
  */
 export function MessagesHub() {
+  const convosRef = useListMotion();
   const session = useSession(), router = useRouter(), path = usePathname() || '/messages/', sp = useSearchParams();
   const [list, setList] = useState<Convo[] | null>(null), [groups, setGroups] = useState<Group[]>([]), [groupsOn, setGroupsOn] = useState(has.groups);
   const [err, setErr] = useState<Error | null>(null), [q, setQ] = useState('');
@@ -448,7 +451,7 @@ export function MessagesHub() {
                 text={rows.length ? undefined : 'Connect with someone on People, then message them here.'}
                 action={rows.length ? <LinkBtn onClick={() => setQ('')}>Clear search</LinkBtn> : <Link href="/people/" className="btn-secondary h-11 w-fit px-4">Find people</Link>} /></div>
             ) : (
-              <ul role="list">
+              <ul ref={convosRef} role="list">
                 {shown.map(r => {
                   const name = r.kind === 'dm' ? nameOf(r.c) : r.g.name, n = r.kind === 'dm' ? r.c.unread : r.g.unread;
                   const last = r.kind === 'dm'

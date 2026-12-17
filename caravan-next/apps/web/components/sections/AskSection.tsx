@@ -307,7 +307,7 @@ export function AskSection({ variant = 'page', withMap = false, bar = true }: { 
                 className="max-h-36 min-h-11 flex-1 resize-none rounded-3xl bg-transparent px-4 py-2.5 text-base text-ink placeholder:text-zinc-500 focus:outline-none [field-sizing:content]" />
               {voice && (
                 <motion.button type="button" whileTap={tap} onClick={listen} aria-pressed={orb === 'listening'} aria-label={orb === 'listening' ? 'Stop listening' : 'Speak your question'}
-                  className={`btn-icon ${orb === 'listening' ? 'bg-brand-soft text-brand-ink' : ''}`}>
+                  className={`press-own btn-icon ${orb === 'listening' ? 'bg-brand-soft text-brand-ink' : ''}`}>
                   {orb === 'listening' ? <ThinkingOrb state="listening" size={28} /> : <Mic size={20} aria-hidden />}
                 </motion.button>
               )}

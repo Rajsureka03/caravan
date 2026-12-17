@@ -48,7 +48,7 @@ describe('chat page', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     window.matchMedia = vi.fn().mockImplementation((q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as never;
-    (globalThis as { ResizeObserver?: unknown }).ResizeObserver = class { observe() {} disconnect() {} };
+    (globalThis as { ResizeObserver?: unknown }).ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
     Element.prototype.scrollIntoView = vi.fn();
     HTMLCanvasElement.prototype.getContext = vi.fn(() => null) as never;
     calls.length = 0; reply = () => base({});

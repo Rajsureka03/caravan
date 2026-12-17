@@ -19,7 +19,7 @@ beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON', 'anon');
   vi.useFakeTimers();
   window.matchMedia = vi.fn().mockImplementation((q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as never;
-  (globalThis as { ResizeObserver?: unknown }).ResizeObserver = class { observe() {} disconnect() {} };
+  (globalThis as { ResizeObserver?: unknown }).ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
   (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver = class { observe() {} disconnect() {} unobserve() {} };
   Element.prototype.scrollIntoView = vi.fn(); window.scrollTo = vi.fn() as never;
   calls.length = 0; reply = (url, b) => (url.endsWith('/api/search') ? searchRes(b?.q ?? 'q') : url.includes('/api/events') ? { exact: [], total: 0, checkedAt: '', filters: [] } : []);

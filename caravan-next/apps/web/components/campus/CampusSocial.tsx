@@ -12,6 +12,8 @@
  * Seed posts are invented examples and carry a "Sample" tag (Caravan rule: sample data is always labelled).
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { dropIn, modalIn, scrimIn, sheetIn } from '@/components/motion/primitives';
 import {
   ArrowLeft, Bookmark, Calendar, Check, EyeOff, Heart, Home, MapPin, Moon, MoreHorizontal, Pencil, Plus, Search, Sun, Trash2, Users, X,
 } from 'lucide-react';
@@ -209,16 +211,16 @@ function Menu({ t, items, label }: { t: T; label: string; items: { label: string
     <div ref={ref} className="relative">
       <button type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}
         className={`grid h-10 w-10 place-items-center rounded-full ${t.hover} ${FOCUS} ${t.ring}`}><MoreHorizontal size={18} aria-hidden /></button>
-      {open && (
-        <div role="menu" className={`absolute right-0 top-11 z-20 min-w-[160px] overflow-hidden rounded-xl border p-1 shadow-xl ${t.glassStrong}`}>
+      <AnimatePresence>{open && (
+        <motion.div {...dropIn} style={{ transformOrigin: 'top right' }} role="menu" className={`absolute right-0 top-11 z-20 min-w-[160px] overflow-hidden rounded-xl border p-1 shadow-xl ${t.glassStrong}`}>
           {items.map(i => (
             <button key={i.label} role="menuitem" type="button" onClick={() => { setOpen(false); i.run(); }}
               className={`flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-[14px] ${t.hover} ${i.danger ? 'text-red-500' : ''} ${FOCUS} ${t.ring}`}>
               <i.icon size={16} aria-hidden />{i.label}
             </button>
           ))}
-        </div>
-      )}
+        </motion.div>
+      )}</AnimatePresence>
     </div>
   );
 }
@@ -313,7 +315,6 @@ function Composer({ t, open, editing, onClose, toast }: { t: T; open: boolean; e
     document.addEventListener('keydown', esc);
     return () => { window.clearTimeout(id); document.removeEventListener('keydown', esc); };
   }, [open, editing, onClose]);
-  if (!open) return null;
   const up = (patch: Partial<Draft>) => setD(x => ({ ...x, ...patch }));
   const ok = d.body.trim().length >= 3 || d.title.trim().length >= 3;
   const submit = async () => {
@@ -330,9 +331,10 @@ function Composer({ t, open, editing, onClose, toast }: { t: T; open: boolean; e
   const field = `w-full rounded-xl border px-3 text-[15px] ${t.field} ${FOCUS} ${t.ring}`;
   const preview: Post = { id: 'preview', author: ME, ...d, circle: d.circle || undefined, when: d.when ? new Date(d.when).toISOString() : undefined, likes: 0, reacts: { '🔥': 0, '🙌': 0, '🫶': 0 }, at: new Date().toISOString(), mine: true };
   return (
+    <AnimatePresence>{open && (
     <div className="fixed inset-0 z-50 grid items-end sm:place-items-center sm:p-6">
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
-      <div role="dialog" aria-modal="true" aria-label={editing ? 'Edit post' : 'New post'}
+      <motion.button {...scrimIn} type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
+      <motion.div {...sheetIn} role="dialog" aria-modal="true" aria-label={editing ? 'Edit post' : 'New post'}
         className={`relative grid max-h-[92dvh] w-full gap-4 overflow-y-auto rounded-t-[28px] border p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:max-w-[560px] sm:rounded-[28px] ${t.glassStrong} ${t.canvas.split(' ').filter(c => c.startsWith('text-')).join(' ')}`}>
         <div className={`mx-auto h-1 w-10 rounded-full sm:hidden ${t.dark ? 'bg-white/20' : 'bg-black/15'}`} aria-hidden />
         <header className="flex items-center justify-between">
@@ -379,27 +381,29 @@ function Composer({ t, open, editing, onClose, toast }: { t: T; open: boolean; e
           </div>
         </section>
         <button type="button" disabled={!ok} onClick={submit} className={`h-12 rounded-full text-[15px] font-semibold transition-colors disabled:opacity-40 ${t.primary} ${FOCUS} ${t.ring}`}>{editing ? 'Save changes' : 'Post'}</button>
-      </div>
+      </motion.div>
     </div>
+    )}</AnimatePresence>
   );
 }
 
 function Confirm({ t, post, onClose, toast }: { t: T; post: Post | null; onClose: () => void; toast: (m: string) => void }) {
   const cancel = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (!post) return; cancel.current?.focus(); const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); }; document.addEventListener('keydown', esc); return () => document.removeEventListener('keydown', esc); }, [post, onClose]);
-  if (!post) return null;
   return (
+    <AnimatePresence>{post && (
     <div className="fixed inset-0 z-50 grid place-items-center p-6">
-      <button type="button" aria-label="Cancel" onClick={onClose} className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
-      <div role="alertdialog" aria-modal="true" aria-labelledby="del-h" className={`relative grid w-full max-w-[360px] gap-4 rounded-[24px] border p-5 ${t.glassStrong}`}>
+      <motion.button {...scrimIn} type="button" aria-label="Cancel" onClick={onClose} className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
+      <motion.div {...modalIn} role="alertdialog" aria-modal="true" aria-labelledby="del-h" className={`relative grid w-full max-w-[360px] gap-4 rounded-[24px] border p-5 ${t.glassStrong}`}>
         <h2 id="del-h" className="text-[17px] font-semibold">Delete this post?</h2>
         <p className={`text-[14px] ${t.soft}`}>“{post.title || post.body.slice(0, 60)}” will be removed. This can’t be undone.</p>
         <div className="grid grid-cols-2 gap-2">
           <button ref={cancel} type="button" onClick={onClose} className={`h-11 rounded-full border text-[14px] font-medium ${t.line} ${t.hover} ${FOCUS} ${t.ring}`}>Cancel</button>
           <button type="button" onClick={async () => { await campusRepo.deletePost(post.id); onClose(); toast('Post deleted.'); }} className={`h-11 rounded-full bg-red-600 text-[14px] font-semibold text-white hover:bg-red-500 ${FOCUS} ${t.ring}`}>Delete</button>
         </div>
-      </div>
+      </motion.div>
     </div>
+    )}</AnimatePresence>
   );
 }
 

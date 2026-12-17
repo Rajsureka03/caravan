@@ -17,6 +17,7 @@ import { downloadIcs } from '@/lib/ics';
 import { ActivityFeed } from './ActivityFeed';
 import { publishResults } from '@/lib/askResults';
 import { type Anchor, distanceOf, fmtDistance, getAnchor } from '@/lib/anchor';
+import { useListMotion } from '@/components/motion/useListMotion';
 
 /** Filter chips: each adds words the search Worker already understands (criteria.ts) or its online/free switches. */
 export const EVENT_FILTERS = [
@@ -74,6 +75,7 @@ function EventPass({ e, onClose }: { e: EventHit | null; onClose: () => void }) 
  */
 /** `picks` (Dec 16, 2026 audit): the folded "Picked for you" row, shown under the search box while nothing is searched. */
 export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
+  const eventsRef = useListMotion();
   const sp = useSearchParams(), router = useRouter(), path = usePathname();
   const [typed, setTyped] = useState(sp.get('q') ?? '');
   const filter = (EVENT_FILTERS.find(f => f.k === sp.get('f'))?.k ?? 'foryou') as FilterKey;
@@ -150,7 +152,7 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
                 {filtered && <> · <button type="button" onClick={clear} className="min-h-11 font-medium text-ink underline decoration-white/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear filters</button></>}
               </p>
               {items.length ? (
-                <ul className="grid gap-3" aria-label="Events">
+                <ul ref={eventsRef} className="grid gap-3" aria-label="Events">
                   {items.slice(0, limit).map(e => {
                     const on = going.isGoing(e), isSaved = saved.has('event', e.id);
                     return (

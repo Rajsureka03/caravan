@@ -73,7 +73,7 @@ function MoreButton({ more, noun }: { more: ReturnType<typeof useMore>; noun: st
   if (!more.extra) return null;
   return (
     <motion.button type="button" whileTap={tap} onClick={more.toggle} aria-expanded={more.all}
-      className="btn-secondary h-11 w-full justify-center font-medium">
+      className="press-own btn-secondary h-11 w-full justify-center font-medium">
       {more.all ? 'Show fewer' : `Show all ${more.extra + more.first} ${noun}`}
     </motion.button>
   );

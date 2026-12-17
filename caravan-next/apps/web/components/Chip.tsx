@@ -7,7 +7,7 @@ export function Chip({ on, onClick, children, tone = 'brand', title }: { on: boo
   const onCls = tone === 'warm' ? 'border-warm/60 bg-warm-soft text-warm' : 'border-brand bg-brand text-zinc-950';
   return (
     <motion.button type="button" aria-pressed={on} title={title} onClick={onClick} whileTap={tap}
-      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-[background-color,border-color,color] duration-150 ease-snap
+      className={`press-own inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-[background-color,border-color,color] duration-150 ease-snap
         focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand
         ${on ? onCls : 'glass-pill text-ink-soft shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] hover:border-white/[0.22] hover:bg-zinc-800/70 hover:text-ink'}`}>
       <AnimatePresence initial={false}>

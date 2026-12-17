@@ -300,7 +300,7 @@ export const AskConversation = forwardRef<AskConversationHandle, {
           {starters.map(st => (
             <li key={st.label}>
               <button type="button" onClick={() => send(st.q)}
-                className="glass-pill flex min-h-11 w-full items-center gap-2 rounded-full px-4 text-left text-[14px] font-medium text-ink transition-[background-color,border-color] duration-150 hover:[background-color:var(--gp-fill-hover)] hover:[border-color:var(--gp-edge-hover)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-auto">
+                className="glass-pill flex min-h-11 w-full items-center gap-2 rounded-full px-4 text-left text-[14px] font-medium text-ink transition-[background-color,border-color] duration-150 hover:[background-color:var(--gp-fill-hover)] hover:[border-color:var(--gp-edge-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-auto">
                 <span aria-hidden className="shrink-0 text-ink-soft">{st.icon}</span><span className="min-w-0">{st.label}</span>
               </button>
             </li>

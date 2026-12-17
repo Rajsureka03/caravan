@@ -8,6 +8,7 @@ import { InViewToggle, MapRow } from '@/components/map/MapList';
 import { ConnectSheet, type Member } from '@/components/features/PeoplePage';
 import { EventActions, useRegistrations } from '@/components/features/EventsPage';
 import type { EventHit, GeneralAnswer, ImmigrationAnswer, PeopleResult, PersonHit, PublicProfile, SearchResponse, Source } from '@/lib/search';
+import { useListMotion } from '@/components/motion/useListMotion';
 
 /**
  * Universal search results (Dec 14, 2026). One block per category the query asked for, in the order the search returned
@@ -130,6 +131,7 @@ const placeable = (x: EventHit) => x.online !== 'Online' && x.venue !== NS && !/
 const SPARSE = 8;
 
 function Events({ e, id, onMoreWeb }: { e: NonNullable<SearchResponse['events']>; id: string; onMoreWeb?: () => void }) {
+  const eventsRef = useListMotion();
   const reg = useRegistrations(), m = useMap();
   const [nearby, setNearby] = useState(false), [only, setOnly] = useState(false), [asked, setAsked] = useState(false);
   const [at, setAt] = useState<Record<string, { lat: number; lng: number }>>(() =>
@@ -191,7 +193,7 @@ function Events({ e, id, onMoreWeb }: { e: NonNullable<SearchResponse['events']>
       )}
       <InViewToggle pins={pins.filter(p => e.exact.some(x => `ev-${x.id}` === p.id))} only={only} setOnly={setOnly} />
       {exact.length
-        ? <ul className="grid gap-3" aria-label="Events">{exact.map(x => card(x, <EventActions e={x} reg={reg} />))}</ul>
+        ? <ul ref={eventsRef} className="grid gap-3" aria-label="Events">{exact.map(x => card(x, <EventActions e={x} reg={reg} />))}</ul>
         : <p className="text-[15px] text-ink-soft">{only ? 'None of these events are in the part of the map you’re looking at.' : 'No events match all your filters.'}</p>}
       {e.web.length > 0 && <>
         <h4 className={SUB}>From the web</h4>

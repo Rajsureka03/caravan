@@ -12,6 +12,7 @@ import { useAsync } from '@/lib/hooks';
 import { JOB_STAGES, caravanStore, useCaravan, type JobStage } from '@/lib/caravanStore';
 import { publishResults } from '@/lib/askResults';
 import { AUDIENCES, JOB_FILTERS, audienceScore, fmtWage, forAudience, isUniversity, loadJobs, matchJob, type Audience, type Job, type JobFilter } from '@/lib/jobs';
+import { useListMotion } from '@/components/motion/useListMotion';
 
 const BADGE = 'inline-flex h-6 items-center rounded-md px-2 text-[12px] font-semibold';
 const fmtPosted = (d: string | null) => d ? new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Date not listed';
@@ -115,6 +116,7 @@ function JobDetail({ j }: { j: Job }) {
  * caravanStore, ready to move to Workers / D1.
  */
 export function JobsBoard() {
+  const jobsRef = useListMotion();
   const sp = useSearchParams(), router = useRouter(), path = usePathname(), lg = useLg();
   const [typed, setTyped] = useState(sp.get('q') ?? '');
   const on = useMemo(() => (sp.get('visa') ?? '').split(',').filter((k): k is JobFilter => JOB_FILTERS.some(f => f.k === k)), [sp]);
@@ -168,7 +170,7 @@ export function JobsBoard() {
           {list.length ? (
             <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
               <div className="grid content-start gap-3">
-                <ul className="grid gap-3" aria-label="Jobs">
+                <ul ref={jobsRef} className="grid gap-3" aria-label="Jobs">
                   {list.slice(0, limit).map(j => <li key={j.apply_url}><JobRow j={j} on={lg && shown === j} onOpen={() => setSel(j)} /></li>)}
                 </ul>
                 {list.length > limit && <button type="button" onClick={() => setLimit(l => l + 30)} className="btn-secondary h-11 w-full justify-center font-medium">Show more jobs</button>}

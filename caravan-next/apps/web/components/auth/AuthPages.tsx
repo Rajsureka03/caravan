@@ -1,5 +1,7 @@
 'use client';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { dropIn } from '@/components/motion/primitives';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AlertCircle, ArrowLeft, Check, Eye, EyeOff, Loader2, MailCheck } from 'lucide-react';
@@ -281,8 +283,8 @@ function SchoolPicker({ value, onPick, error }: { value: School | null; onPick: 
             else if (e.key === 'Escape') setOpen(false);
           }}
           aria-invalid={a.invalid || undefined} aria-describedby={a.describedBy} className={INPUT} />
-        {open && q.trim().length >= 2 && !value && (
-          <ul id="su-school-list" role="listbox" aria-label="Schools" className="glass-float absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-72 overflow-y-auto rounded-xl p-1">
+        <AnimatePresence>{open && q.trim().length >= 2 && !value && (
+          <motion.ul {...dropIn} style={{ transformOrigin: 'top center' }} id="su-school-list" role="listbox" aria-label="Schools" className="glass-float absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-72 overflow-y-auto rounded-xl p-1">
             {hits.length ? hits.map((s, i) => (
               <li key={s.unitid} id={`su-s-${s.unitid}`} role="option" aria-selected={i === at}
                 onMouseDown={e => { e.preventDefault(); pick(s); }}
@@ -291,8 +293,8 @@ function SchoolPicker({ value, onPick, error }: { value: School | null; onPick: 
                 {s.city && <span className="text-[13px] text-ink-faint">{s.city}, {s.state}</span>}
               </li>
             )) : <li className="px-3 py-2.5 text-[14px] text-ink-soft">No US school by that name.</li>}
-          </ul>
-        )}
+          </motion.ul>
+        )}</AnimatePresence>
       </div>
     )}</Field>
   );
