@@ -25,7 +25,7 @@ export const DISCOVER_TABS: readonly SubTabDef<DiscoverSubTab>[] = [
 
 /** Community comes first: it is the page Caravan opens on. */
 export const PRIMARY_TABS: readonly PrimaryTabDef[] = [
-  { id: 'community', label: 'Community', href: '/', match: ['/', '/chat', '/askcaravan', '/options'] },
+  { id: 'community', label: 'Community', href: '/', match: ['/', '/community', '/chat', '/askcaravan', '/options'] },
   { id: 'feed', label: 'Feed', href: '/feed/', match: ['/feed'] },
   { id: 'discover', label: 'Discover', href: DISCOVER_DEFAULT.href, match: ['/discover', ...DISCOVER_TABS.flatMap(t => t.match)] },
   { id: 'messages', label: 'Messages', href: '/messages/', match: ['/messages'] },

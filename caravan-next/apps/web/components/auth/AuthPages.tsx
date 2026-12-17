@@ -3,10 +3,11 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import { AnimatePresence, motion } from 'framer-motion';
 import { dropIn } from '@/components/motion/primitives';
 import Link from 'next/link';
+import { useSignOut } from './useSignOut';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AlertCircle, ArrowLeft, Check, Eye, EyeOff, Loader2, MailCheck } from 'lucide-react';
 import {
-  AuthError, MAIN_APP, finishFromUrl, providerUrl, sendReset, signIn, signInWithGoogle, signOut, signUp, useSession,
+  AuthError, MAIN_APP, finishFromUrl, providerUrl, sendReset, signIn, signInWithGoogle, signUp, useSession,
 } from '@/lib/auth';
 
 /** The slice of Google Identity Services (accounts.google.com/gsi/client) the Google button uses. */
@@ -174,12 +175,12 @@ function useArrive(session: unknown, next: string): React.MutableRefObject<boole
 }
 
 function SignedIn({ next }: { next: string }) {
-  const s = useSession();
+  const s = useSession(), out = useSignOut();
   return (
     <Frame title="You’re signed in" intro={`Signed in as ${s?.user.email ?? 'a Caravan member'}.`}>
       <div className="grid gap-2.5">
         <Link href={next} className="btn-primary h-12 w-full text-[15px]">Continue</Link>
-        <button type="button" onClick={() => void signOut()} className="btn-secondary h-12 w-full text-[15px]">Sign out</button>
+        <button type="button" onClick={() => void out.run()} disabled={out.busy} aria-busy={out.busy} className="btn-secondary h-12 w-full text-[15px]">{out.busy ? 'Signing out…' : 'Sign out'}</button>
       </div>
     </Frame>
   );

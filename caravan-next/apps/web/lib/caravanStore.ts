@@ -51,6 +51,8 @@ export interface CaravanState {
 export const EMPTY: CaravanState = { rsvps: [], savedJobs: [], appliedJobs: [], jobTrack: {}, connections: {}, waves: [], connectedAt: {}, hellos: {}, invites: [], reactions: {}, questions: [], upvotes: [], threadReplies: {}, peerIntros: {} };
 
 const store = createLocalStore<CaravanState>('caravan_v3_state', EMPTY);
+// Dec 17, 2026: a member's on-device activity goes with them when they sign out (lib/auth SIGNED_OUT_EVENT).
+if (typeof window !== 'undefined') window.addEventListener('caravan:signed-out', () => store.reset());
 /** Older saved states may miss newer fields; jobs marked applied before jobTrack existed count as 'applied'. */
 const cur = (): CaravanState => {
   const s = { ...EMPTY, ...store.get() };

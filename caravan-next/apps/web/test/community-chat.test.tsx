@@ -30,10 +30,10 @@ describe('Community chat', () => {
   it('starts as a centred welcome; a starter turns it into a thread on the same page', async () => {
     const { CommunityChat } = await import('../components/community/CommunityChat');
     render(<CommunityChat />); await flush();
-    expect(screen.getByText('Welcome to Caravan')).toBeTruthy();
+    expect(screen.getByText('Welcome to Caravan — Ask Me Anything')).toBeTruthy();
     fireEvent.click(within(screen.getByRole('list', { name: 'Try asking' })).getByRole('button', { name: 'Housing & subleases' })); await flush();
     expect(asked).toEqual(['How do I find a room or sublease near campus?']);
-    expect(screen.queryByText('Welcome to Caravan')).toBeNull();
+    expect(screen.queryByText('Welcome to Caravan — Ask Me Anything')).toBeNull();
     expect(screen.queryByRole('list', { name: 'Try asking' })).toBeNull();
     expect(screen.getByText('How do I find a room or sublease near campus?')).toBeTruthy();
     expect(screen.getByText('Start with your school’s housing board.')).toBeTruthy();
@@ -53,7 +53,7 @@ describe('Community chat', () => {
     render(<CommunityChat />); await flush();
     expect(screen.getByText('How do I open a bank account?')).toBeTruthy();
     expect(screen.getByText('Most banks need your passport and I-20.')).toBeTruthy();
-    expect(screen.queryByText('Welcome to Caravan')).toBeNull();
+    expect(screen.queryByText('Welcome to Caravan — Ask Me Anything')).toBeNull();
   });
 
   it('a reload in the same tab keeps the thread; anything still being written shows as stopped', async () => {

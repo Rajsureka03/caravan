@@ -2,14 +2,15 @@
 import Link from 'next/link';
 import { GlassSheet } from '@/components/glass/GlassSheet';
 import { profileUniversity } from '@/lib/campusScope';
-import { signOut, useSession } from '@/lib/auth';
+import { useSession } from '@/lib/auth';
+import { useSignOut } from '@/components/auth/useSignOut';
 
 /**
  * Your account: who you're signed in as, Edit profile (Settings › Profile, inside /next since Dec 15, 2026), Sign out. Signing in and signing up have their own pages
  * (/signin, /signup, Dec 14, 2026); the header's "Sign in" goes there when nobody is signed in.
  */
 export function SignInSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const s = useSession();
+  const s = useSession(), out = useSignOut(onClose);
   return (
     <GlassSheet open={open && !!s} onClose={onClose} variant="dialog" title="Your account">
       {s && (
@@ -18,7 +19,7 @@ export function SignInSheet({ open, onClose }: { open: boolean; onClose: () => v
           <div className="flex flex-wrap gap-2">
             <Link href="/settings?tab=profile" onClick={onClose} className="btn-tonal">Edit my profile</Link>
             <Link href="/settings/privacy" onClick={onClose} className="btn-tonal sm:hidden">Privacy</Link>
-            <button type="button" className="btn-tonal" onClick={() => { void signOut(); onClose(); }}>Sign out</button>
+            <button type="button" className="btn-tonal" disabled={out.busy} aria-busy={out.busy} onClick={() => void out.run()}>{out.busy ? 'Signing out…' : 'Sign out'}</button>
           </div>
         </div>
       )}

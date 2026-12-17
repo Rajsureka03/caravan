@@ -29,5 +29,7 @@ export function createLocalStore<T>(key: string, initial: T) {
   // A hook in all but name: store.use() is only ever called from components and other hooks.
   // eslint-disable-next-line react-hooks/rules-of-hooks
   const use = () => useSyncExternalStore(subscribe, get, () => initial);
-  return { get, set, use };
+  /** Back to `initial` and nothing stored (used when a member signs out). */
+  const reset = () => { loaded = true; value = initial; try { localStorage.removeItem(key); } catch { /* blocked */ } subs.forEach(f => f()); };
+  return { get, set, use, reset };
 }

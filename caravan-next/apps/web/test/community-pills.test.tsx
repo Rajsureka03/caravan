@@ -53,10 +53,11 @@ describe('Community greeting', () => {
     expect(screen.getByText('Welcome back')).toBeTruthy();
     expect(loads.sort()).toEqual(['meta', 'profile']);
   });
-  it('signed out: "Welcome to Caravan"', async () => {
+  it('signed out: only the heading "Welcome to Caravan — Ask Me Anything", no name line', async () => {
     const { CommunityChat } = await import('../components/community/CommunityChat');
     render(<CommunityChat />); await flush();
-    expect(screen.getByText('Welcome to Caravan')).toBeTruthy();
+    expect(screen.getByText('Welcome to Caravan — Ask Me Anything')).toBeTruthy();
+    expect(screen.queryByText(/^Welcome back/)).toBeNull();
   });
 });
 

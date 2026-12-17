@@ -69,7 +69,7 @@ describe('landing after sign-in', () => {
     const { CommunityChat } = await import('../components/community/CommunityChat');
     render(<CommunityChat />); await flush();
     expect(screen.getByText('Welcome back, Maya')).toBeTruthy();
-    expect(screen.getByText('Ask me anything')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Welcome to Caravan — Ask Me Anything' })).toBeTruthy();
     const nav = screen.getByRole('navigation', { name: 'Browse Caravan' });
     expect([...nav.querySelectorAll('a')].map(a => [a.textContent, a.getAttribute('href')?.replace(/\/$/, '')])).toEqual([['Market', '/market'], ['People', '/people'], ['Events', '/events']]);
     const box = screen.getByRole('textbox', { name: 'Ask Caravan' });

@@ -67,7 +67,7 @@ describe('routing and shell', () => {
     const { default: Home } = await import('../app/(social)/page');
     await mount(async () => <Home />);
     expect(screen.getByRole('heading', { name: 'Community' })).toBeTruthy();
-    expect(screen.getByText('Welcome to Caravan')).toBeTruthy();
+    expect(screen.getByText('Welcome to Caravan — Ask Me Anything')).toBeTruthy();
     expect(within(screen.getByRole('list', { name: 'Try asking' })).getAllByRole('button').map(b => b.textContent)).toEqual(['Things to do nearby', 'Housing & subleases', 'Events this weekend', 'Campus & visa questions']);
     expect(screen.getByRole('textbox', { name: 'Ask Caravan' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Ask Caravan/ })).toBeNull(); // no floating Ask button on the page that is the chat

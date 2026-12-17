@@ -58,17 +58,34 @@ function load() {
     if (e.key !== MAIN_KEY || (cur && !cur.shared)) return;
     const m = readMain();
     if (m?.refresh_token === cur?.refresh_token) return;
-    cur = m ? { ...m, profile: m.user.id === cur?.user.id ? cur?.profile : undefined } : null; subs.forEach(f => f());
+    const prev = cur;
+    cur = m ? { ...m, profile: m.user.id === cur?.user.id ? cur?.profile : undefined } : null; left(prev, cur); subs.forEach(f => f());
   });
 }
+
+/** Fired on window when a member's session ends (signed out, expired, or another member signs in on this browser). */
+export const SIGNED_OUT_EVENT = 'caravan:signed-out';
+/**
+ * Dec 17, 2026: what belongs to the member who was signed in and must not be left for the next person on this browser:
+ * the Ask Caravan conversations, a question waiting to be handed over, the "where I am now" city, and the member's
+ * on-device activity (caravan_v3_state). Device preferences (splash, theme, campus scope, rail) stay. Modules holding
+ * copies in memory listen for SIGNED_OUT_EVENT and empty them.
+ */
+const MEMBER_KEYS = { local: ['caravan_v3_state'], session: ['caravan_community_chat_v1', 'caravan_ask_handoff_v1', 'caravan-next.where-now'] };
+function left(prev: Session | null, next: Session | null) {
+  if (!prev || (next && next.user.id === prev.user.id) || typeof window === 'undefined') return;
+  try { MEMBER_KEYS.local.forEach(k => localStorage.removeItem(k)); MEMBER_KEYS.session.forEach(k => { sessionStorage.removeItem(k); localStorage.removeItem(k); }); } catch { /* blocked */ }
+  window.dispatchEvent(new CustomEvent(SIGNED_OUT_EVENT));
+}
 function save(s: Session | null) {
-  const wasShared = cur?.shared;
+  const wasShared = cur?.shared, prev = cur;
   cur = s;
   try {
     if (s?.shared) { const { profile: _p, ...rest } = s; void _p; writeMain(rest as Session); }
     else if (s) localStorage.setItem(KEY, JSON.stringify(s));
     else { localStorage.removeItem(KEY); if (wasShared) localStorage.removeItem(MAIN_KEY); }
   } catch { /* private mode */ }
+  left(prev, s);
   subs.forEach(f => f());
 }
 export function getSession() { load(); return cur; }
@@ -212,9 +229,17 @@ async function fillCityFromSignUp(s: Session, meta?: UserMeta) {
   } catch { /* the member can add it later */ }
 }
 
-export async function signOut() {
+/**
+ * Signs out on this device at once (the UI updates immediately), then ends the session on Supabase.
+ * Resolves `{ server: false }` when Supabase couldn't be reached or refused, so the page can say so.
+ */
+export async function signOut(): Promise<{ server: boolean }> {
   const s = getSession(); save(null);
-  if (s) await fetch(`${URL_}/auth/v1/logout`, { method: 'POST', headers: { apikey: ANON, authorization: 'Bearer ' + s.access_token } }).catch(() => {});
+  if (!s) return { server: true };
+  try {
+    const r = await fetch(`${URL_}/auth/v1/logout`, { method: 'POST', headers: { apikey: ANON, authorization: 'Bearer ' + s.access_token } });
+    return { server: r.ok || r.status === 401 || r.status === 403 }; // an already-ended session is still signed out
+  } catch { return { server: false }; }
 }
 
 let refreshing: Promise<Session | null> | null = null;

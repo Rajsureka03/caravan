@@ -95,12 +95,12 @@ describe('Account identity', () => {
 });
 
 describe('Landing', () => {
-  it('says Welcome back, {name} and Ask me anything, with the four topic pills', async () => {
+  it('says Welcome back, {name} above "Welcome to Caravan — Ask Me Anything", with the four topic pills', async () => {
     pathName = '/';
     const { CommunityChat } = await import('../components/community/CommunityChat');
     render(<CommunityChat />); await flush();
     expect(screen.getByText('Welcome back, Ana')).toBeTruthy();
-    expect(screen.getByText('Ask me anything')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Welcome to Caravan — Ask Me Anything' })).toBeTruthy();
     for (const n of ['Things to do nearby', 'Housing & subleases', 'Events this weekend', 'Campus & visa questions']) expect(screen.getByRole('button', { name: new RegExp(n) })).toBeTruthy();
   });
 });

@@ -89,6 +89,12 @@ export function makeConvoStore(key: string | null): ConvoStore {
   };
 }
 const kept = new Map<string, ConvoStore>();
+// Dec 17, 2026: signing out empties every kept conversation (lib/auth SIGNED_OUT_EVENT), stopping any answer still being
+// written, so the next person on this browser starts on the welcome.
+if (typeof window !== 'undefined') window.addEventListener('caravan:signed-out', () => {
+  kept.forEach(s => { s.get().ctrl?.abort(); s.set(() => ({ turns: [], history: [], ctrl: null })); });
+  kept.forEach((_s, k) => { try { sessionStorage.removeItem(k); } catch { /* blocked */ } });
+});
 /** The kept conversation for a key (one per browser tab). */
 export const keptConvo = (key: string) => { let s = kept.get(key); if (!s) { s = makeConvoStore(key); kept.set(key, s); } return s; };
 
@@ -307,9 +313,9 @@ export const AskConversation = forwardRef<AskConversationHandle, {
     <ChatComposer ref={composer} value={draft} onChange={setDraft} onSend={() => send(draft)} onStop={() => ctrl.current?.abort()} busy={busy}
       label="Ask Caravan" placeholder={section === 'other' ? 'Ask Caravan anything…' : `Filter ${SECTION_LABEL[section]}, like “${STARTERS[section][0]?.toLowerCase()}”`} />
   );
-  // Community splash (Dec 16, 2026): nothing asked yet, so the hero, the input and the starters sit centred on the page.
+  // Community splash (Dec 16, 2026): nothing asked yet, so the hero, the input and the starters sit centred on the page; Dec 17: when they don't fit (phones) the welcome scrolls from the top instead of hiding under the header.
   if (page && turns.length === 0) return (
-    <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 px-1 pb-[8vh]">
+    <div className="flex min-h-0 flex-1 flex-col items-center gap-6 overflow-y-auto px-1 pb-[8vh] pt-2 [&>*:first-child]:mt-auto [&>*:last-child]:mb-auto">
       {hero}
       <motion.div layoutId="community-composer" transition={apple} className="w-full max-w-2xl">{input}</motion.div>
       {starters && starters.length > 0 && (

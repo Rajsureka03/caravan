@@ -8,6 +8,41 @@ import { firstName, getUserMeta, refreshProfile, useSession } from '@/lib/auth';
 import { splashText } from '@/components/shell/Splash';
 import { useKeyboardInset } from '@/lib/useKeyboardInset';
 import { takeHandoff } from '@/lib/askHandoff';
+import { useLatestPosts } from './CommunityHub';
+
+/** Dec 17, 2026: the heading the brief asks for, word for word. */
+export const COMMUNITY_HEADING = 'Welcome to Caravan — Ask Me Anything';
+
+/**
+ * "From the community" (Dec 17, 2026): the three newest Feed posts under the welcome, so the discussion is one tap away.
+ * Shown after mounting: the posts live on this device, so the server-built page can't know them.
+ */
+function FromCommunity() {
+  const posts = useLatestPosts(3), [on, setOn] = useState(false);
+  useEffect(() => setOn(true), []);
+  if (!on || !posts.length) return null;
+  return (
+    <section aria-labelledby="from-community-h" className="w-full max-w-xl text-left">
+      <div className="mb-1.5 flex items-baseline justify-between px-1">
+        <h2 id="from-community-h" className="text-[15px] font-semibold text-ink">From the community</h2>
+        <Link href="/feed/" className="inline-flex min-h-11 items-center px-1 text-[15px] font-medium text-ink underline decoration-white/25 underline-offset-4 hover:decoration-white/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">See all</Link>
+      </div>
+      <ul className="grid gap-1.5">
+        {posts.map(p => (
+          <li key={p.id}>
+            <Link href="/feed/" className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 transition-colors duration-150 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-1 text-[15px] text-ink">{p.title}</span>
+                <span className="text-[13px] text-ink-soft">{p.channel}</span>
+              </span>
+              {p.sample && <span className="shrink-0 rounded-full border border-white/15 px-2 py-0.5 text-[12px] text-ink-soft">Sample</span>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 /** One key for the Community conversation, so it survives moving between tabs (and a reload in the same browser tab). */
 export const COMMUNITY_CONVO = 'caravan_community_chat_v1';
@@ -32,11 +67,12 @@ export function CommunityChat() {
   useKeyboardInset();
   const session = useSession(), router = useRouter(), path = usePathname() || '/';
   const convo = useRef<AskConversationHandle>(null), asked = useRef(false);
-  const [greet, setGreet] = useState('Welcome to Caravan');
+  const [greet, setGreet] = useState<string | null>(null);
   // Greeting (Dec 16, 2026, Raj): "Welcome back, {first name}" from Supabase (auth user_metadata, else the profiles row).
   // A session picked up from the main site may have neither loaded yet: fetch each once; the line updates in place when they
-  // arrive. Signed in without a name: "Welcome back". Signed out: "Welcome to Caravan".
-  useEffect(() => { setGreet(session ? splashText(firstName(session)) : 'Welcome to Caravan'); }, [session]);
+  // arrive. Signed in without a name: "Welcome back". Dec 17, 2026: that line sits above the heading COMMUNITY_HEADING,
+  // which everyone sees; signed out there's no line above it.
+  useEffect(() => { setGreet(session ? splashText(firstName(session)) : null); }, [session]);
   useEffect(() => {
     if (!session || firstName(session)) return;
     if (!session.meta) void getUserMeta().catch(() => null);
@@ -61,6 +97,7 @@ export function CommunityChat() {
       <h1 id="community-h" className="sr-only">Community</h1>
       <AskConversation ref={convo} storeKey={COMMUNITY_CONVO} variant="page" starters={STARTERS}
         after={
+          <div className="grid w-full justify-items-center gap-5">
           <nav aria-label="Browse Caravan" className="-mt-3 flex items-center gap-1 text-[15px] text-ink-soft">
             <span className="px-1">Or browse</span>
             {BROWSE.map((b, i) => (
@@ -70,11 +107,13 @@ export function CommunityChat() {
               </span>
             ))}
           </nav>
+          <FromCommunity />
+          </div>
         }
         hero={
           <div className="grid max-w-xl gap-2 text-center">
-            <p className="text-balance text-[clamp(28px,5vw,40px)] font-semibold leading-tight tracking-display text-ink">{greet}</p>
-            <p className="text-balance text-[clamp(20px,3vw,24px)] font-medium tracking-display text-ink-soft">Ask me anything</p>
+            {greet && <p className="text-balance text-[clamp(18px,2.6vw,22px)] font-medium tracking-display text-ink-soft">{greet}</p>}
+            <h2 className="text-balance text-[clamp(28px,5vw,40px)] font-semibold leading-tight tracking-display text-ink">{COMMUNITY_HEADING}</h2>
           </div>
         } />
     </section>

@@ -147,6 +147,13 @@ const toggle = <T,>(xs: T[], v: T) => xs.includes(v) ? xs.filter(x => x !== v) :
 const useCommunity = () => useSyncExternalStore(cb => { listeners.add(cb); return () => listeners.delete(cb); }, read, read);
 const uid = (p: string) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
+/** The n newest Feed posts, for the "From the community" list on Community's welcome (Dec 17, 2026). */
+export function useLatestPosts(n: number) {
+  const st = useCommunity();
+  return useMemo(() => [...st.posts].sort((a, b) => b.at.localeCompare(a.at)).slice(0, n)
+    .map(p => ({ id: p.id, title: p.title, channel: CHANNELS.find(c => c.id === p.channel)?.name ?? '', sample: !!p.sample })), [st.posts, n]);
+}
+
 export type Draft = Omit<Post, 'id' | 'at' | 'votes' | 'reacts' | 'author' | 'mine' | 'sample' | 'edited'>;
 /** Async on purpose: the page won't change when this moves to a Workers / D1 API. Only your own items can be edited or deleted. */
 export const communityRepo = {
