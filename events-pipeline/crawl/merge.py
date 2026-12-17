@@ -12,6 +12,7 @@ from crawl import canonical as C
 from crawl.store import Store
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CRAWL_WINDOW_DAYS = 90   # Dec 17, 2026: crawled events are kept up to 90 days ahead (calendars: N.WINDOW_DAYS)
 DB = os.path.join(HERE, 'out', 'crawl-events.db')
 LABEL = {'luma': 'Luma', 'meetup': 'Meetup', 'eventbrite': 'Eventbrite', 'ics': 'iCal', 'web': 'Web'}
 
@@ -19,7 +20,7 @@ LABEL = {'luma': 'Luma', 'meetup': 'Meetup', 'eventbrite': 'Eventbrite', 'ics': 
 def to_pipeline(r):
     sd = C.parse_time(r['start_time'])
     ed = C.parse_time(r['end_time']) if r['end_time'] else None
-    if sd is None or sd > N.now_utc() + timedelta(days=N.WINDOW_DAYS):
+    if sd is None or sd > N.now_utc() + timedelta(days=CRAWL_WINDOW_DAYS):
         return None
     desc = r['description'] or ''
     regions, tags, cgroup = N.culture(r['title'], '', desc, [])

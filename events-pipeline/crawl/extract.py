@@ -222,3 +222,37 @@ def upcoming(events, now=None):
         if last and last >= now:
             out.append(e)
     return out
+
+
+def luma_links(html, base='https://luma.com/'):
+    """Luma pages (a city, a calendar) list events only in the page's __NEXT_DATA__ app state; each event page has JSON-LD.
+    -> (event page URLs in Georgia, calendar page URLs). Events whose place is outside Georgia are skipped, so a
+    calendar that also hosts events in other cities doesn't add them to Atlanta."""
+    m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html or '', re.S)
+    if not m:
+        return [], []
+    try:
+        data = json.loads(m.group(1))
+    except ValueError:
+        return [], []
+    events, cals = [], []
+
+    def walk(o):
+        if isinstance(o, dict):
+            ev = o.get('event') if isinstance(o.get('event'), dict) else None
+            if ev and str(ev.get('api_id', '')).startswith('evt-') and ev.get('url'):
+                geo = ev.get('geo_address_info') or {}
+                where = ' '.join(str(geo.get(k) or '') for k in ('region', 'full_address', 'city_state'))
+                if re.search(r'\bGeorgia\b|, GA\b', where) and not re.search(r'\b(Tbilisi|Batumi)\b', where):
+                    events.append(base + str(ev['url']).strip('/'))
+            cal = o.get('calendar') if isinstance(o.get('calendar'), dict) else None
+            if cal and cal.get('slug'):
+                cals.append(base + str(cal['slug']).strip('/'))
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(data)
+    uniq = lambda L: list(dict.fromkeys(L))
+    return uniq(events), uniq(cals)

@@ -200,7 +200,7 @@ SPAM = _re.compile(r"\b(vip|bottle service|threesome|club'?g|hookah|twerk|18\+ p
 def _community_clean(evs):
     seen, out = Counter(), []
     for e in evs:
-        if e['source'] in COMMUNITY:
+        if e['source'] in COMMUNITY or e.get('cid'):
             if SPAM.search(e.get('title') or ''):
                 continue
             k = _re.sub(r'[^a-z0-9]+', ' ', (e.get('title') or '').lower()).strip()
@@ -211,12 +211,21 @@ def _community_clean(evs):
     return out
 
 
+CRAWL_RESERVE = 150  # Dec 17, 2026: events found by the Crawl4AI worker (they carry a 'cid') get their own places
+
+
 def _pick(L, cap, reserve, per_day=None):
     # Dec 11, 2026 (Raj): spread the picks over the coming weeks instead of keeping only the first `cap` by start time
     # (a busy city filled 60 slots with one or two days, which then expired). Community events keep their reserve.
-    com = [e for e in L if e['source'] in COMMUNITY][:reserve]
-    others = [e for e in L if e['source'] not in COMMUNITY]
-    room = cap - len(com)
+    # Dec 17, 2026: crawled local events are kept on top of the cap (up to CRAWL_RESERVE), so campus calendars with
+    # hundreds of entries no longer crowd them out; cities without crawled events are unchanged.
+    crawl = [e for e in L if e.get('cid')][:CRAWL_RESERVE]
+    taken = {id(e) for e in crawl}
+    com = [e for e in L if e['source'] in COMMUNITY and id(e) not in taken][:reserve]
+    taken |= {id(e) for e in com}
+    others = [e for e in L if id(e) not in taken and e['source'] not in COMMUNITY]
+    com = crawl + com
+    room = cap - (len(com) - len(crawl))
     if not per_day:
         rest = others[:room]
     else:

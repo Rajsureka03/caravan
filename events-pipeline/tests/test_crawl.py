@@ -167,3 +167,56 @@ class FullStreetAddress(unittest.TestCase):
         self.assertEqual(X._place(loc)[1], '247 4th Street Northwest, Atlanta, GA 30332')
         loc['address'] = {'streetAddress': '5 Main St', 'addressLocality': 'Norcross', 'addressRegion': 'GA', 'postalCode': '30071'}
         self.assertEqual(X._place(loc)[1], '5 Main St, Norcross, GA 30071')
+
+
+class Dec17Fixes(unittest.TestCase):
+    def setUp(self):
+        self.s = Store(os.path.join(tempfile.mkdtemp(), 'e.db'))
+
+    def ev(self, title, start=ISO):
+        return C.build(title=title, start=start, location_type='in_person', venue_name='Somewhere', source_platform='eventbrite',
+                       registration_url='https://eventbrite.com/e/' + str(abs(hash(title))), description='x')
+
+    def test_promo_rows_removed(self):
+        import collect
+        self.s.upsert(self.ev('Naughty Holiday Lingerie Party'), 'a', 'Atlanta, GA')
+        self.s.upsert(self.ev('Atlanta AI Builders Night'), 'b', 'Atlanta, GA')
+        self.assertEqual(self.s.drop_matching(collect.SPAM), 1)
+        self.assertEqual([r['title'] for r in self.s.active()], ['Atlanta AI Builders Night'])
+
+    def test_past_events_archived(self):
+        self.s.upsert(self.ev('Tonight', ISO), 'a', 'Atlanta, GA')
+        self.assertEqual(self.s.archive(now=SOON - timedelta(days=1)), 0)
+        self.assertEqual(self.s.archive(now=SOON + timedelta(days=1)), 1)
+        self.assertEqual(self.s.active(), [])
+
+    def test_crawled_events_get_room_beyond_the_cap(self):
+        import collect
+        cal = [{'source': 'Campus', 'start': (SOON + timedelta(hours=i)).isoformat(), 'title': 'c%d' % i} for i in range(200)]
+        crawl = [{'source': 'Luma', 'cid': 'x%d' % i, 'start': (SOON + timedelta(days=30, hours=i)).isoformat(), 'title': 'l%d' % i} for i in range(40)]
+        out = collect._pick(cal + crawl, 90, 12, per_day=5)
+        self.assertEqual(sum(1 for e in out if e.get('cid')), 40)
+        self.assertEqual(sum(1 for e in out if not e.get('cid')), 90)
+        self.assertEqual(len(collect._pick(cal, 90, 12, per_day=5)), 90)        # cities without crawled events: unchanged
+
+
+class LumaLinks(unittest.TestCase):
+    def test_georgia_events_and_calendars(self):
+        state = {'props': {'pageProps': {'initialData': {'data': {'events': [
+            {'event': {'api_id': 'evt-1', 'url': 'abc12345', 'geo_address_info': {'region': 'Georgia', 'city_state': 'Atlanta, Georgia'}}, 'calendar': {'slug': 'atlcraftclub'}},
+            {'event': {'api_id': 'evt-2', 'url': 'nyc-party', 'geo_address_info': {'region': 'New York'}}, 'calendar': {'slug': 'nycfun'}},
+            {'event': {'api_id': 'evt-3', 'url': 'tbilisi', 'geo_address_info': {'region': 'Georgia', 'city_state': 'Tbilisi, Georgia'}}}]}}}}}
+        import json
+        html = '<script id="__NEXT_DATA__" type="application/json">%s</script>' % json.dumps(state)
+        ev, cals = X.luma_links(html)
+        self.assertEqual(ev, ['https://luma.com/abc12345'])
+        self.assertEqual(cals, ['https://luma.com/atlcraftclub', 'https://luma.com/nycfun'])
+
+
+class TitleAddress(unittest.TestCase):
+    def test_glued_address_cut(self):
+        self.assertEqual(C.clean_title('Christkindl Market210 Luckie St Lawrenceville, GA 30046 United States'), 'Christkindl Market')
+        self.assertEqual(C.clean_title('Holiday Market at 5 Points, GA 30303'), 'Holiday Market at 5 Points, GA 30303')
+        self.assertEqual(C.clean_title('Meetup at 123 Main St, Atlanta, GA 30303'), 'Meetup at 123 Main St, Atlanta, GA 30303')
+        self.assertEqual(C.clean_title('Founders Breakfast 2026'), 'Founders Breakfast 2026')
+        self.assertEqual(C.clean_title('Top 10 AI Tools for 2027'), 'Top 10 AI Tools for 2027')

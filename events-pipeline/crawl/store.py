@@ -117,6 +117,15 @@ class Store:
                 n += 1
         return n
 
+    def drop_matching(self, rx):
+        """Delete events (and their sightings) whose title matches rx. Returns how many."""
+        ids = [r['canonical_id'] for r in self.db.execute('select canonical_id, title from events').fetchall() if rx.search(r['title'] or '')]
+        for cid in ids:
+            self.db.execute('delete from sightings where canonical_id=?', (cid,))
+            self.db.execute('delete from events where canonical_id=?', (cid,))
+        self.db.commit()
+        return len(ids)
+
     def active(self, metro=None):
         q = 'select * from events where archived=0' + (' and metro=?' if metro else '') + ' order by start_utc'
         rows = self.db.execute(q, (metro,) if metro else ()).fetchall()

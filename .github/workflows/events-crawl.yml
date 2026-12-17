@@ -1,8 +1,8 @@
 # Crawl4AI events every 12 hours (Dec 17, 2026). Runs events-pipeline/scrape_events.py on GitHub's runner, then commits
-# the refreshed store and events.json. It does not deploy: publishing the site stays a separate, approved step.
-# GitHub runs scheduled workflows from the default branch only, so this starts once the file is on that branch.
+# the refreshed store and events.json, then deploys the events API if CLOUDFLARE_API_TOKEN is set (see below).
+# GitHub runs scheduled workflows from the default branch (main). Manual run: gh workflow run events-crawl.yml
 # The local model (Ollama) isn't on the runner: --no-llm here; pages that need the model are read on the Mac
-# (events-pipeline/run-crawl.sh).
+# (events-pipeline/mac-refresh.sh, every 12 hours via launchd).
 # Eventbrite returns nothing to GitHub's servers (Dec 17, 2026 run), so its events are refreshed only by the Mac run;
 # the store keeps them until they pass.
 name: events-crawl
@@ -10,9 +10,6 @@ on:
   schedule:
     - cron: '17 11,23 * * *'      # 06:17 and 18:17 New York (EST)
   workflow_dispatch: {}
-  push:                           # runs once when this file changes on the branch (manual runs need it on main first)
-    branches: [feat/caravan-social-tabs]
-    paths: ['.github/workflows/events-crawl.yml']
 permissions:
   contents: write
 concurrency:
@@ -21,9 +18,13 @@ concurrency:
 jobs:
   crawl:
     runs-on: ubuntu-latest
+    env:
+      HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0             # deploy-events.sh checks the live version's commit against this history
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -45,3 +46,15 @@ jobs:
           git config user.email 'caravan-events-bot@users.noreply.github.com'
           git add events-pipeline/out/crawl-events.db events-pipeline/out/crawl-report.json prototype-v2/events.json
           git diff --cached --quiet || { git commit -m 'events: Crawl4AI refresh' && git pull --rebase && git push; }
+      # Deploys the events API only when the repo has a CLOUDFLARE_API_TOKEN secret (Workers edit permission). Without
+      # it the Mac's run (events-pipeline/mac-refresh.sh) deploys. Same safety check as on the Mac.
+      - uses: actions/setup-node@v4
+        if: env.HAS_CF == 'true'
+        with:
+          node-version: '22'
+      - name: Deploy events API
+        if: env.HAS_CF == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash events-pipeline/deploy-events.sh

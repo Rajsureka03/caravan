@@ -162,7 +162,7 @@ python3 -m venv ~/caravan-job-tools/crawl-venv && ~/caravan-job-tools/crawl-venv
 ollama pull qwen2.5:3b                      # optional: only for boards without structured data
 
 cd events-pipeline
-./run-crawl.sh                              # crawl + store + update ../prototype-v2/events.json, log in out/crawl.log
+./mac-refresh.sh                            # what the 12-hour job runs (from the ~/caravan-events clone)
 ~/caravan-job-tools/crawl-venv/bin/python scrape_events.py --only norcross-city --no-llm
 python3 verify_scrape.py                    # >= 5 real upcoming events scraped, deduped, stored, returned by /api/events
 python3 -m unittest discover -s tests       # schema, ids, upsert, model-row checks
@@ -192,9 +192,22 @@ or venue from the same source updates the same row; a copy from another platform
 minute) joins the existing event. Past events are archived, never exported. `collect.py` and `scrape_events.py` both
 merge the store into `events.json` (ids `cx-...`, extra fields cid/topics/price/loc/addr/via), whichever runs last.
 
-**Schedule, every 12 hours.** `.github/workflows/events-crawl.yml` runs the crawl at 06:17 and 18:17 New York time on
-GitHub's runner (without the local model), verifies it and commits the refreshed files. GitHub only runs scheduled
-workflows from the default branch. On this Mac, `com.caravan.events-crawl.plist` is a launchd template (not installed):
-macOS blocks background jobs from the Downloads folder (the existing daily refresh fails with "Operation not
-permitted"), so it only works once the project moves out of Downloads or bash is given Full Disk Access. Neither
-schedule deploys the site.
+**Schedule, every 12 hours, and deploy (Dec 17, 2026).** Two runners keep the events fresh:
+- **This Mac** (the full run): `install-mac-schedule.sh` clones the repo to `~/caravan-events` (outside Downloads, which
+  macOS blocks for background jobs) and installs launchd `com.caravan.events-crawl` at 7:47 and 19:47 (a run missed
+  while the Mac sleeps happens on wake). `mac-refresh.sh` crawls every source with the local model, checks the result
+  (`verify_scrape.py`), saves it to `main` and deploys the events API. Log: `~/Library/Logs/caravan-events.log`.
+- **GitHub Actions** (backup when the Mac is off): `.github/workflows/events-crawl.yml` at 6:17 and 18:17, without the
+  model; Eventbrite returns nothing to GitHub's servers, so those events come from the Mac run. It deploys only if the
+  repo has a `CLOUDFLARE_API_TOKEN` secret.
+
+`deploy-events.sh` deploys the events API (Worker caravan-search-preview, read by /next/events) from the checkout's
+commit, tagged `git-<commit>`. It replaces the live version only when that version's tag names a commit already in
+the checkout, so a hand deploy of unmerged code is never overwritten. Hand deploys of the Worker should add
+`--tag "git-$(git rev-parse --short=12 HEAD)"`.
+
+**What reaches the app:** crawled events are kept up to 90 days ahead and get their own places in `events.json` (up to
+150 per city, on top of the 90 calendar events), so campus calendars no longer crowd them out. Adult and promo nights
+(`collect.SPAM`) are dropped at crawl time. The local model's raw rows are cached per page text in
+`out/model-cache.json`, so unchanged pages cost no model time. Luma: the Atlanta page lists 9 featured events; the
+crawler also opens the Atlanta community calendars those events belong to (Georgia events only).

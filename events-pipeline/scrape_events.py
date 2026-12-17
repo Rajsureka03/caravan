@@ -23,6 +23,7 @@ sys.path.insert(0, HERE)
 from crawl import canonical as C  # noqa: E402
 from crawl.store import Store  # noqa: E402
 from crawl.merge import DB  # noqa: E402
+from collect import SPAM as PROMO  # noqa: E402
 
 OUT = os.path.join(HERE, 'out')
 
@@ -80,9 +81,15 @@ def main(argv):
     tally, per_source = {'new': 0, 'updated': 0, 'unchanged': 0, 'merged': 0}, {}
     for src, evs, note in results:
         for e in evs:
+            if PROMO.search(e.get('title') or ''):        # adult / promo nights never enter the store (same list as collect.py)
+                tally['skipped_promo'] = tally.get('skipped_promo', 0) + 1
+                continue
             tally[store.upsert(e, source_key(e, src), src['metro'], src['name'])] += 1
         per_source[src['id']] = {'events': len(evs), 'how': note}
     archived = store.archive()
+    promo = store.drop_matching(PROMO)                    # rows stored before Dec 17, 2026 filter
+    if promo:
+        tally['removed_promo'] = promo
     counts = store.counts()
     store.close()
     exported = None if '--no-export' in argv else export(print)

@@ -5,6 +5,7 @@ the bot names itself (CaravanEventsBot), and requests to the same host are space
 1.5 s Luma, 1 s elsewhere). A host that answers 429 is skipped for the rest of the run.
 """
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -63,7 +64,7 @@ class Worker:
         self.log, self.use_llm = log, llm
         self.pacer = Pacer()
         self.crawler = None
-        self.stats = {'pages': 0, 'robots_blocked': 0, 'failed': 0, 'json_ld': 0, 'ics': 0, 'css': 0, 'llm_kept': 0, 'llm_dropped': 0}
+        self.stats = {'pages': 0, 'robots_blocked': 0, 'failed': 0, 'json_ld': 0, 'ics': 0, 'css': 0, 'llm_kept': 0, 'llm_dropped': 0, 'llm_cached': 0}
 
     async def __aenter__(self):
         from crawl4ai import AsyncWebCrawler, BrowserConfig
@@ -165,6 +166,18 @@ class Worker:
             self.stats['css'] += len(css)
             how.append('css %d' % len(css))
 
+        # Luma (Dec 17, 2026): the city page names only its featured events; their community calendars list more.
+        # Event pages found in the app state (Georgia only) are opened like any followed page.
+        known = []
+        if platform == 'luma':
+            known, cals = X.luma_links(r.html or '')
+            for cal in cals[:src.get('calendars', 12)]:
+                cr = await self.page(cal)
+                if cr is not None:
+                    known += X.luma_links(cr.html or '')[0]
+            known = list(dict.fromkeys(known))
+            how.append('luma calendars %d' % min(len(cals), src.get('calendars', 12)))
+
         # Listing pages whose items carry no event data: open each event page (JSON-LD there), up to `follow.max`.
         fl = src.get('follow')
         if timeless:                                       # open only the event pages the listing named
@@ -174,10 +187,10 @@ class Worker:
             rx = re.compile(fl['pattern'])
             seen_urls = {C.canonical_url(e['registration_url']) for e in events}
             cand = []
-            for h in follow + self._links(r):
+            for h in known + follow + self._links(r):
                 h = urljoin(url, h)
                 k = C.canonical_url(h)
-                if rx.search(h) and k not in seen_urls and k not in {C.canonical_url(c) for c in cand}:
+                if (h in known or rx.search(h)) and k not in seen_urls and k not in {C.canonical_url(c) for c in cand}:
                     cand.append(h)
             got = 0
             for h in cand[:fl.get('max', 15)]:
@@ -226,17 +239,52 @@ class Worker:
         chunks = [text[i:i + 6000] for i in range(0, len(text), 6000)][:2]        # about 3 min a page on this Mac
         rows = []
         for c in chunks:
+            key = hashlib.sha256((LLM_MODEL + '\n' + LLM_INSTRUCTION + '\n' + c).encode()).hexdigest()
+            if key in _MODEL_CACHE:                        # same page text as a previous run: reuse, no model call
+                self.stats['llm_cached'] += 1
+                rows += _MODEL_CACHE[key]['rows']
+                continue
             try:
                 got = await asyncio.to_thread(strat.run, url, [c])
             except Exception as e:   # noqa: BLE001
                 self.log('  ! local model failed on %s: %s' % (url, str(e)[:160]))
                 continue
-            rows += [x for x in got or [] if isinstance(x, dict) and not x.get('error')]
+            got = [x for x in got or [] if isinstance(x, dict) and not x.get('error')]
+            _MODEL_CACHE[key] = {'rows': got, 'at': time.strftime('%Y-%m-%d')}
+            _save_model_cache()
+            rows += got
         page_text = self._text(r) + '\n' + text
         kept = [e for e in (X.from_row(x, url, page_text, self._links(r), platform, tz, strict=True) for x in rows) if e]
         self.stats['llm_kept'] += len(kept)
         self.stats['llm_dropped'] += len(rows) - len(kept)
         return kept, len(rows) - len(kept)
+
+
+# Dec 17, 2026: the local model takes minutes per page, so its raw rows are kept per exact chunk of page text. A page
+# that hasn't changed costs nothing on the next run; the rows are still checked against the page every time
+# (extract.from_row strict). Entries unused for 30 days are dropped.
+MODEL_CACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'out', 'model-cache.json')
+
+
+def _load_model_cache():
+    try:
+        with open(MODEL_CACHE, encoding='utf-8') as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    cut = time.strftime('%Y-%m-%d', time.localtime(time.time() - 30 * 86400))
+    return {k: v for k, v in d.items() if v.get('at', '') >= cut}
+
+
+def _save_model_cache():
+    os.makedirs(os.path.dirname(MODEL_CACHE), exist_ok=True)
+    tmp = MODEL_CACHE + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(_MODEL_CACHE, f)
+    os.replace(tmp, MODEL_CACHE)
+
+
+_MODEL_CACHE = _load_model_cache()
 
 
 async def run(sources, log=print, llm=True, only=None):

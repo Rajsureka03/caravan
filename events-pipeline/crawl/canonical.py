@@ -46,6 +46,11 @@ def clean_title(s):
         if s2 == s:
             break
         s = s2
+    # Dec 17, 2026: some JSON-LD names run the street address into the title ("Christkindl Market210 Luckie St
+    # Lawrenceville, GA 30046 United States"): cut a trailing "<number> <street> ..., ST 12345" glued onto a name.
+    m = re.match(r'^(.*?[a-z)\]])(\d{1,5}\s+[A-Za-z].*?,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?(?:,?\s+(?:United States|USA))?)$', s)
+    if m and len(m.group(1)) >= 4:
+        s = m.group(1)
     s = re.sub(r'\s{2,}', ' ', s).strip(' -–—|:')
     if s.isupper() and len(s) > 12:         # ALL CAPS shouting
         s = s.title()

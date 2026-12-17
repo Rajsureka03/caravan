@@ -47,7 +47,7 @@ def main(argv):
     with open(os.path.join(os.path.dirname(HERE), 'prototype-v2', 'events.json'), encoding='utf-8') as f:
         ev = json.load(f)
     shipped = {e['id'] for lst in ev['cities'].get(METRO, {}).get('ev', {}).values() for e in lst
-               if str(e.get('id', '')).startswith('cx-') and e.get('start', '') >= datetime.now().astimezone().isoformat()[:16]}
+               if (str(e.get('id', '')).startswith('cx-') or e.get('cid')) and e.get('start', '') >= datetime.now().astimezone().isoformat()[:16]}
     print('3. in events.json (%s): %d crawled upcoming events for %s' % (ev.get('generated'), len(shipped), METRO))
     ok &= len(shipped) >= 5
     if '--no-api' not in argv:
