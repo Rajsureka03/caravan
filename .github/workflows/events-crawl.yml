@@ -1,0 +1,42 @@
+# Crawl4AI events every 12 hours (Dec 17, 2026). Runs events-pipeline/scrape_events.py on GitHub's runner, then commits
+# the refreshed store and events.json. It does not deploy: publishing the site stays a separate, approved step.
+# GitHub runs scheduled workflows from the default branch only, so this starts once the file is on that branch.
+# The local model (Ollama) isn't on the runner: --no-llm here; pages that need the model are read on the Mac
+# (events-pipeline/run-crawl.sh).
+name: events-crawl
+on:
+  schedule:
+    - cron: '17 11,23 * * *'      # 06:17 and 18:17 New York (EST)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: events-crawl
+  cancel-in-progress: false
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Crawl4AI and Chromium
+        run: |
+          pip install crawl4ai
+          python -m playwright install --with-deps chromium
+      - name: Crawl, store, export
+        working-directory: events-pipeline
+        env:
+          CRAWL4AI_NO_CLOUD_NOTICE: '1'
+        run: python scrape_events.py --no-llm
+      - name: Check at least 5 real upcoming events
+        working-directory: events-pipeline
+        run: python verify_scrape.py --no-api
+      - name: Commit refreshed events
+        run: |
+          git config user.name 'caravan-events-bot'
+          git config user.email 'caravan-events-bot@users.noreply.github.com'
+          git add events-pipeline/out/crawl-events.db events-pipeline/out/crawl-report.json prototype-v2/events.json
+          git diff --cached --quiet || git commit -m 'events: Crawl4AI refresh' && git push
