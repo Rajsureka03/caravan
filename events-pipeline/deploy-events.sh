@@ -33,7 +33,13 @@ if [ -z "${NEXT_PUBLIC_GOOGLE_MAPS_KEY:-}" ]; then
   NEXT_PUBLIC_GOOGLE_MAPS_KEY=$(python3 -c "import re;print(re.search(r\"['\\\"](AIza[^'\\\"]+)\",open('$ROOT/map-discovery/js/config.js').read()).group(1))")
   export NEXT_PUBLIC_GOOGLE_MAPS_KEY
 fi
-# The build downloads Google Fonts; a network hiccup fails it, so try twice.
-bash ../web/scripts-build-search.sh >/dev/null 2>&1 || { sleep 30; bash ../web/scripts-build-search.sh >/dev/null; }
+# The build downloads Google Fonts and sometimes fails on a network hiccup: up to 3 tries, log kept for a real error.
+BLOG="${TMPDIR:-/tmp}/caravan-events-build.log"
+built=0
+for i in 1 2 3; do
+  if bash ../web/scripts-build-search.sh >"$BLOG" 2>&1; then built=1; break; fi
+  echo "build try $i failed ($(grep -m1 -iE 'error|failed' "$BLOG" | cut -c1-160))"; sleep $((i * 45))
+done
+[ $built = 1 ] || { echo "build failed 3 times, nothing deployed; log: $BLOG"; exit 1; }
 $W deploy --config "$PWD/wrangler.toml" --tag "git-$SHA" --message "events refresh $SHA" 2>&1 | grep -E "Current Version ID|rror" || true
 echo "deployed events API from $SHA"
