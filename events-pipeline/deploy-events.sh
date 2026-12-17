@@ -33,6 +33,7 @@ if [ -z "${NEXT_PUBLIC_GOOGLE_MAPS_KEY:-}" ]; then
   NEXT_PUBLIC_GOOGLE_MAPS_KEY=$(python3 -c "import re;print(re.search(r\"['\\\"](AIza[^'\\\"]+)\",open('$ROOT/map-discovery/js/config.js').read()).group(1))")
   export NEXT_PUBLIC_GOOGLE_MAPS_KEY
 fi
-bash ../web/scripts-build-search.sh >/dev/null
+# The build downloads Google Fonts; a network hiccup fails it, so try twice.
+bash ../web/scripts-build-search.sh >/dev/null 2>&1 || { sleep 30; bash ../web/scripts-build-search.sh >/dev/null; }
 $W deploy --config "$PWD/wrangler.toml" --tag "git-$SHA" --message "events refresh $SHA" 2>&1 | grep -E "Current Version ID|rror" || true
 echo "deployed events API from $SHA"
