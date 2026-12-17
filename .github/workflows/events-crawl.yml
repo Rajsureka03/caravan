@@ -3,6 +3,8 @@
 # GitHub runs scheduled workflows from the default branch only, so this starts once the file is on that branch.
 # The local model (Ollama) isn't on the runner: --no-llm here; pages that need the model are read on the Mac
 # (events-pipeline/run-crawl.sh).
+# Eventbrite returns nothing to GitHub's servers (Dec 17, 2026 run), so its events are refreshed only by the Mac run;
+# the store keeps them until they pass.
 name: events-crawl
 on:
   schedule:

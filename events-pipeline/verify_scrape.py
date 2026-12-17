@@ -24,7 +24,7 @@ def main(argv):
     ok = True
     now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
     db = sqlite3.connect(os.path.join(HERE, 'out', 'crawl-events.db'))
-    rows = db.execute('select canonical_id, title, start_time, start_utc, title_start, registration_url, source_platform from events '
+    rows = db.execute('select canonical_id, title, start_time, start_utc, title_start, registration_url, source_platform, venue_name from events '
                       'where archived=0 and metro=? and start_utc>=?', (METRO, now)).fetchall()
     real = [r for r in rows if (r[5] or '').startswith('https://')]
     print('1. scraped: %d upcoming %s events with an https link (%s)' % (len(real), METRO, dict(Counter(r[6] for r in real))))
@@ -32,8 +32,17 @@ def main(argv):
         print('     %s  %s' % (r[2], r[1]))
     ok &= len(real) >= 5
     dup_ids = len(rows) - len({r[0] for r in rows})
-    dup_ts = sum(n - 1 for n in Counter(r[4] for r in rows).values() if n > 1)
-    print('2. deduplicated: %d repeated ids, %d repeated title+minute' % (dup_ids, dup_ts))
+    # Same title at the same minute is a repeat only at the same place (or with no place): the library runs the same
+    # session at several branches at once, and those are separate events.
+    by_ts = {}
+    for r in rows:
+        by_ts.setdefault(r[4], []).append(' '.join((r[7] or '').lower().split()))
+    dup_ts = 0
+    for ts, venues in by_ts.items():
+        if len(venues) > 1 and (len(set(venues)) < len(venues) or '' in venues):
+            dup_ts += 1
+            print('     repeated: %s at %s' % (ts, venues))
+    print('2. deduplicated: %d repeated ids, %d repeated title+minute at the same place' % (dup_ids, dup_ts))
     ok &= dup_ids == 0 and dup_ts == 0
     with open(os.path.join(os.path.dirname(HERE), 'prototype-v2', 'events.json'), encoding='utf-8') as f:
         ev = json.load(f)
