@@ -13,6 +13,10 @@ import { JOB_STAGES, caravanStore, useCaravan, type JobStage } from '@/lib/carav
 import { publishResults } from '@/lib/askResults';
 import { AUDIENCES, FIT_PICKS, JOB_FILTERS, VISA_PICKS, WORK_PICKS, audienceScore, fmtWage, forAudience, isUniversity, loadJobs, matchJob, matchPicks, type Audience, type FitPick, type Job, type JobFilter, type SponsorshipEvidence, type VisaPick, type WorkMode } from '@/lib/jobs';
 import { useListMotion } from '@/components/motion/useListMotion';
+import { Avatar, Faces } from '@/components/social/events/Attendance';
+import { ActivityPrivacyPrompt, useNudgeActivityPrivacy } from '@/components/social/ActivityPrivacy';
+import { useSession } from '@/lib/auth';
+import { appliedLine, syncJobStage, useJobConnections, type JobFriend } from '@/lib/jobNetwork';
 
 const BADGE = 'inline-flex h-6 items-center rounded-md px-2 text-[12px] font-semibold';
 const fmtPosted = (d: string | null) => d ? 'posted ' + new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'date not listed';
@@ -32,7 +36,18 @@ function VisaFacts({ j }: { j: Job }) {
   );
 }
 
-function JobRow({ j, on, onOpen }: { j: Job; on: boolean; onOpen: () => void }) {
+/** "Priya and Sam applied", with their faces. Nothing at all when no connection applied (no empty badge). */
+function ConnectionsApplied({ fr }: { fr: JobFriend[] }) {
+  if (!fr.length) return null;
+  return (
+    <span className="flex min-w-0 items-center gap-2 text-[14px] text-ink" aria-label={`Your connections: ${appliedLine(fr)}`}>
+      <Faces list={fr} size={22} />
+      <span className="min-w-0 font-medium">{appliedLine(fr)}</span>
+    </span>
+  );
+}
+
+function JobRow({ j, on, onOpen, fr }: { j: Job; on: boolean; onOpen: () => void; fr: JobFriend[] }) {
   const state = useCaravan(), saved = state.savedJobs.includes(j.apply_url), track = state.jobTrack[j.apply_url];
   return (
     <button type="button" onClick={onOpen} aria-current={on ? 'true' : undefined}
@@ -48,6 +63,7 @@ function JobRow({ j, on, onOpen }: { j: Job; on: boolean; onOpen: () => void }) 
         </span>
       </span>
       <VisaFacts j={j} />
+      <ConnectionsApplied fr={fr} />
       <span className="text-[12px] tabular-nums text-ink-faint">{j.fit && <span className="font-semibold text-ink-soft">Fit {j.fit.score.toFixed(1)}/5 · </span>}{j.type} · {j.cat}{fmtWage(j.wage) ? ` · ${fmtWage(j.wage)}` : ''} · {fmtPosted(j.posted)}</span>
     </button>
   );
@@ -62,14 +78,18 @@ function Evidence({ e }: { e: SponsorshipEvidence }) {
   );
 }
 
-function JobDetail({ j }: { j: Job }) {
-  const state = useCaravan(), toast = useToast();
+function JobDetail({ j, fr }: { j: Job; fr: JobFriend[] }) {
+  const state = useCaravan(), toast = useToast(), session = useSession(), nudge = useNudgeActivityPrivacy();
   const saved = state.savedJobs.includes(j.apply_url), track = state.jobTrack[j.apply_url], intro = !!state.peerIntros[j.apply_url];
   const quotes = ([['o1', 'On O-1 sponsorship'], ['transfer', 'On H-1B transfers'], ['gc', 'On green cards']] as const)
     .map(([k, t]) => [t, j[k]] as const).filter(([, q]) => q && q !== j.quote);
   const stage = async (k: JobStage) => {
     const now = await caravanStore.setJobStage(j.apply_url, track?.stage === k ? null : k);
-    toast(now ? `Marked ${JOB_STAGES.find(x => x.k === now)!.label.toLowerCase()} on this device.` : 'Stopped tracking this job.');
+    // Signed in: kept in the member's account too (the main app's job_track_stage), so connections they share with can see it.
+    const kept = session ? await syncJobStage(j, now) : false;
+    const where = session ? (kept ? 'in your account' : 'on this device. Caravan couldn’t reach your account, so try again later') : 'on this device';
+    if (now && kept && nudge('job')) return;
+    toast(now ? `Marked ${JOB_STAGES.find(x => x.k === now)!.label.toLowerCase()} ${where}.` : 'Stopped tracking this job.');
   };
   const wage = fmtWage(j.wage);
   return (
@@ -115,12 +135,25 @@ function JobDetail({ j }: { j: Job }) {
         </button>
       </div>
       <p className="-mt-2 text-[12px] text-ink-faint">Apply opens the posting on {j.source}.</p>
+      {fr.length > 0 && (
+        <section aria-labelledby="jd-conn" className="grid gap-2">
+          <h3 id="jd-conn" className="text-[15px] font-semibold text-ink">Your connections who applied<span className="tabular-nums text-ink-faint"> · {fr.length}</span></h3>
+          <ul className="grid gap-2" aria-label="Connections who applied">
+            {fr.map((f, i) => (
+              <li key={f.id ?? `${f.first_name}-${i}`} className="flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.06] px-3 py-2">
+                <Avatar a={f} size={32} /><span className="text-[15px] text-ink">{f.first_name}{f.last_initial ? ` ${f.last_initial}.` : ''}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-[12px] text-ink-faint">Only connections who chose to share their job activity are shown.</p>
+        </section>
+      )}
       <section aria-label="Where you are with this job" className="grid gap-2">
         <h3 className="text-[15px] font-semibold text-ink">Where you are</h3>
         <div className="flex flex-wrap gap-2">
           {JOB_STAGES.map(x => <Chip key={x.k} on={track?.stage === x.k} onClick={() => stage(x.k)}>{x.label}</Chip>)}
         </div>
-        {track?.at && <p className="text-[12px] tabular-nums text-ink-faint">Updated {new Date(track.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · kept on this device</p>}
+        {track?.at && <p className="text-[12px] tabular-nums text-ink-faint">Updated {new Date(track.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · {session ? 'kept in your account' : 'kept on this device'}</p>}
       </section>
       <p className="text-[12px] text-ink-faint">Not legal advice. Ask your school’s international student office before you accept an offer.</p>
     </article>
@@ -153,7 +186,7 @@ export function JobsBoard() {
   useEffect(() => { if ((sp.get('q') ?? '') !== q) setParams({ q }); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const res = useAsync(() => loadJobs(), []);
-  const state = useCaravan();
+  const state = useCaravan(), session = useSession();
   const pool = useMemo(() => {
     const all = (res.data?.jobs ?? []).filter(j => forAudience(j, aud));
     return aud === 'students' ? all : all.map((j, i) => [j, audienceScore(j, aud), i] as const).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(x => x[0]);
@@ -167,6 +200,9 @@ export function JobsBoard() {
   const pickKey = `${visa}|${work.join(',')}|${minFit}`;
   useEffect(() => { setLimit(30); setSel(null); }, [onKey, pickKey, q, savedOnly, trackOnly, aud]);
   const shown = lg ? (sel && list.includes(sel) ? sel : list[0] ?? null) : sel;
+  // Connections who applied, for the jobs on screen only (signed in; nothing is asked for when signed out).
+  const onScreen = useMemo(() => list.slice(0, limit), [list, limit]);
+  const conn = useJobConnections(onScreen, !!session);
   const filtered = !!(q || on.length || savedOnly || trackOnly || visa !== 'all' || work.length || minFit);
   const clear = () => { setTyped(''); setParams({ q: '', visa: '', saved: '', mine: '', vt: '', wm: '', fit: '' }); };
   const toggleWork = (k: WorkMode) => setParams({ wm: (work.includes(k) ? work.filter(x => x !== k) : [...work, k]).join(',') });
@@ -179,6 +215,7 @@ export function JobsBoard() {
   return (
     <div className="grid gap-5">
       <PageHeader title="Jobs" intro={intro.intro} />
+      <ActivityPrivacyPrompt />
       <div className="grid gap-3">
         <SearchField value={typed} onChange={setTyped} label="Search jobs" placeholder="Search a role, company or city" />
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="group" aria-label="Filter jobs">
@@ -206,15 +243,15 @@ export function JobsBoard() {
             <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
               <div className="grid content-start gap-3">
                 <ul ref={jobsRef} className="grid gap-3" aria-label="Jobs">
-                  {list.slice(0, limit).map(j => <li key={j.apply_url}><JobRow j={j} on={lg && shown === j} onOpen={() => setSel(j)} /></li>)}
+                  {list.slice(0, limit).map(j => <li key={j.apply_url}><JobRow j={j} on={lg && shown === j} onOpen={() => setSel(j)} fr={conn.get(j)} /></li>)}
                 </ul>
                 {list.length > limit && <button type="button" onClick={() => setLimit(l => l + 30)} className="btn-secondary h-11 w-full justify-center font-medium">Show more jobs</button>}
               </div>
               {/* pb-20: the detail's last lines ("Not legal advice") stay clear of the Ask Caravan button (Dec 16, 2026 audit). */}
-              {lg && shown && <div className="sticky top-4 max-h-[calc(100dvh-2rem)] self-start overflow-y-auto pb-20"><JobDetail j={shown} /></div>}
+              {lg && shown && <div className="sticky top-4 max-h-[calc(100dvh-2rem)] self-start overflow-y-auto pb-20"><JobDetail j={shown} fr={conn.get(shown)} /></div>}
             </div>
           ) : <Empty action={filtered ? <LinkBtn onClick={clear}>Clear filters</LinkBtn> : undefined}>{filtered ? 'No jobs match these filters.' : 'No postings in this view right now.'}</Empty>}
-          {!lg && <GlassSheet open={!!sel} onClose={() => setSel(null)} title={sel?.title ?? 'Job'}>{sel && <JobDetail j={sel} />}</GlassSheet>}
+          {!lg && <GlassSheet open={!!sel} onClose={() => setSel(null)} title={sel?.title ?? 'Job'}>{sel && <JobDetail j={sel} fr={conn.get(sel)} />}</GlassSheet>}
         </>
       )}
     </div>

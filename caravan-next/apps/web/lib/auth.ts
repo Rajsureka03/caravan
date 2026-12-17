@@ -282,6 +282,16 @@ export async function setDiscoverable(on: boolean) {
   save({ ...getSession()!, profile: { ...(getSession()!.profile ?? ({} as Profile)), show_in_community: on } });
 }
 
+/** Activity sharing on the member's own profiles row (Dec 17, 2026): both switches plus when the required choice was made. */
+export async function saveActivityPrivacy(p: { events: boolean; jobs: boolean }) {
+  const t = await accessToken(), s = getSession(); if (!t || !s) throw new AuthError('signed_out');
+  const r = await fetch(`${URL_}/rest/v1/profiles?id=eq.${encodeURIComponent(s.user.id)}`, {
+    method: 'PATCH', headers: { apikey: ANON, authorization: 'Bearer ' + t, 'content-type': 'application/json', prefer: 'return=minimal' },
+    body: JSON.stringify({ share_event_activity: p.events, share_job_activity: p.jobs, activity_privacy_set_at: new Date().toISOString() }),
+  });
+  if (!r.ok) throw new AuthError('failed');
+}
+
 /** Name, School and Country of origin on the member's own profiles row (Dec 17, 2026, Raj): Settings › Profile writes
  *  them here as well as to user_metadata, so the real record (what other members and the main app read) is the source.
  *  A changed school clears school_unitid, which named the old one. Returns false when the member has no profiles row. */

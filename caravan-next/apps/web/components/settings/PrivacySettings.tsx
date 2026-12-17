@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { refreshProfile, setDiscoverable, useSession } from '@/lib/auth';
+import { chooseActivityPrivacy, useActivityPrivacy } from '@/lib/activityPrivacy';
 import { useShell } from '@/components/shell/Shell';
 import { LocationShare } from '@/components/map/LocationShare';
 
@@ -18,6 +19,15 @@ export function PrivacySettings() {
   const s = useSession(), shell = useShell();
   const [saved, setSaved] = useState(''), [busy, setBusy] = useState(false);
   useEffect(() => { if (s) void refreshProfile(); }, [s?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Activity sharing (Dec 17, 2026): both off until the member chooses; any change here counts as their choice.
+  const act = useActivityPrivacy(!!s);
+  const ready = act.status === 'ready' ? act : null;
+  async function share(patch: { events?: boolean; jobs?: boolean }) {
+    if (!ready) return;
+    setBusy(true);
+    try { await chooseActivityPrivacy({ events: ready.events, jobs: ready.jobs, ...patch }); setSaved('Saved'); } catch { setSaved('Couldn’t save. Try again.'); }
+    setBusy(false); setTimeout(() => setSaved(''), 2000);
+  }
 
   const p = s?.profile;
   const shown = p?.show_in_community !== false;
@@ -46,6 +56,27 @@ export function PrivacySettings() {
             <span>Show me to other members</span>
             <input type="checkbox" checked={shown} disabled={busy || !p} onChange={e => void toggle(e.target.checked)} className="check" />
           </label>
+        </section>
+
+        <section className={`mt-4 ${CARD}`} aria-labelledby="act-h">
+          <h2 id="act-h" className="text-[17px] font-semibold">Your plans</h2>
+          {ready && !ready.chosen && (
+            <p className="mt-1 text-[14px] text-ink-soft">You haven’t chosen yet, so nothing is shared. Pick what your connections can see.</p>
+          )}
+          <label className="mt-2 flex min-h-12 items-center justify-between gap-3 text-[15px]">
+            <span>Let my connections see events I’ve registered for</span>
+            <input type="checkbox" checked={!!ready?.events} disabled={busy || !ready} onChange={e => void share({ events: e.target.checked })} className="check" />
+          </label>
+          <label className="flex min-h-12 items-center justify-between gap-3 text-[15px]">
+            <span>Let my connections see jobs I’ve applied to</span>
+            <input type="checkbox" checked={!!ready?.jobs} disabled={busy || !ready} onChange={e => void share({ jobs: e.target.checked })} className="check" />
+          </label>
+          {ready && !ready.chosen && (
+            <button type="button" className="btn-tonal mt-2" disabled={busy} onClick={() => void share({})}>Keep both private</button>
+          )}
+          <p className="mt-2 text-[13px] text-ink-faint">
+            {act.status === 'unavailable' ? 'This setting isn’t available yet.' : 'Only your connections, by first name and photo. Withdrawn and closed applications never show.'}
+          </p>
         </section>
 
         <LocationShare className={`mt-4 ${CARD}`} />
