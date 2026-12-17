@@ -140,9 +140,9 @@ describe('Settings › Profile', () => {
     };
     await settings();
     expect(screen.getByRole('tab', { name: 'Profile' }).getAttribute('aria-selected')).toBe('true');
-    const name = screen.getByLabelText('Full name') as HTMLInputElement, uni = screen.getByLabelText('School / university') as HTMLInputElement;
+    const name = screen.getByLabelText('Full name') as HTMLInputElement, uni = screen.getByLabelText('School') as HTMLInputElement;
     expect(name.value).toBe('Ana Rao'); expect(uni.value).toBe('Georgia Institute of Technology');
-    expect((screen.getByLabelText('Home country') as HTMLInputElement).value).toBe('India');
+    expect((screen.getByLabelText('Country of origin') as HTMLInputElement).value).toBe('India');
     const save = screen.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
     fireEvent.change(name, { target: { value: '  ' } });
@@ -159,6 +159,10 @@ describe('Settings › Profile', () => {
     fireEvent.click(save); await flush();
     expect(saved).toEqual({ data: { full_name: 'Ana R. Rao', university: 'Emory University', academic_year: 'Junior', graduation_year: '2028', home_country: 'India' } });
     expect(calls.find(c => c.method === 'PUT')!.url).toBe('https://db.example/auth/v1/user');
+    // Dec 17, 2026 (Raj): name, school and country of origin also go to the member's own profiles row (the real record);
+    // the changed school clears the old school_unitid.
+    const row = calls.find(c => c.method === 'PATCH' && c.url.includes('/rest/v1/profiles?id=eq.'))!;
+    expect(row.body).toEqual({ first_name: 'Ana', last_name: 'R. Rao', school: 'Emory University', country: 'India', school_unitid: null });
     expect(screen.getAllByText('Profile updated').length).toBeGreaterThan(0);
     expect(save.disabled).toBe(true);
     const { getSession, firstName } = await import('../lib/auth');
@@ -170,7 +174,7 @@ describe('Settings › Profile', () => {
     signIn();
     route = (url, body) => url.endsWith('/auth/v1/user') ? (body ? new Response('{}', { status: 500 }) : { user_metadata: META }) : [];
     await settings();
-    const uni = screen.getByLabelText('School / university') as HTMLInputElement;
+    const uni = screen.getByLabelText('School') as HTMLInputElement;
     fireEvent.change(uni, { target: { value: 'Clayton State University' } }); await flush();
     expect(screen.getByRole('option', { name: 'Use “Clayton State University”' })).toBeTruthy();
     expect(screen.getByText('Not one of the listed campuses yet, so Feed and Marketplace show every campus.')).toBeTruthy();

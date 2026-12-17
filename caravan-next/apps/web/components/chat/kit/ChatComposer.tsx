@@ -25,7 +25,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
   }, [value]);
   const can = !disabled && !busy && (value.trim().length > 0 || ready);
   return (
-    <form className="grid gap-1" onSubmit={e => { e.preventDefault(); if (can) onSend(); }}>
+    <form className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1" onSubmit={e => { e.preventDefault(); if (can) onSend(); }}>
       {top}
       <div className="flex items-end gap-2 rounded-[20px] border border-white/[0.12] bg-white/[0.04] p-1.5 transition-[border-color] duration-150 focus-within:border-white/[0.28]">
         {leading}
@@ -34,7 +34,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
           onKeyDown={e => {
             if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (can) onSend(); }
           }}
-          className="max-h-[152px] min-h-[40px] flex-1 resize-none bg-transparent px-2 py-[9px] text-[16px] leading-[22px] text-ink placeholder:text-ink-faint focus:outline-none disabled:opacity-60 sm:text-[15px]" />
+          className="max-h-[152px] min-h-[40px] min-w-0 flex-1 resize-none bg-transparent px-2 py-[9px] text-[16px] leading-[22px] text-ink placeholder:text-ink-faint focus:outline-none disabled:opacity-60 sm:text-[15px]" />
         {busy && onStop
           ? <button type="button" onClick={onStop} aria-label="Stop" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><Square size={14} aria-hidden fill="currentColor" /></button>
           : <button type="submit" disabled={!can} aria-label="Send" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-black transition-opacity duration-150 disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><ArrowUp size={18} aria-hidden /></button>}

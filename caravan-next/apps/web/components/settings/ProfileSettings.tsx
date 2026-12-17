@@ -3,13 +3,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { useShell } from '@/components/shell/Shell';
 import { useCountries } from '@/components/auth/AuthPages';
-import { AuthError, getUserMeta, updateUserMeta, useSession, type Session, type UserMeta } from '@/lib/auth';
+import { AuthError, getSession, getUserMeta, saveProfileIdentity, updateUserMeta, useSession, type Session, type UserMeta } from '@/lib/auth';
 import { CAMPUS_LIST, campusLabel, resolveCampusByName } from '@/lib/campuses';
 import { Combo } from './Combo';
 
 /**
- * Settings › Profile (Dec 15, 2026): name, university, year, graduation year and home country, kept in the member's own
- * Supabase Auth user_metadata (auth.users), the same place sign-up writes them. No tables or policies involved.
+ * Settings › Profile (Dec 15, 2026): name, school, year, graduation year and country of origin, kept in the member's own
+ * Supabase Auth user_metadata (auth.users). Since Dec 17, 2026 name, school and country of origin are also saved to the
+ * member's own public.profiles row (saveProfileIdentity), the real record; sign-up no longer asks for school or country.
  * Saving updates the session at once, so the header name and the Feed / Marketplace campus change without a reload.
  */
 const CARD = 'glass rounded-xl2 p-4 sm:p-5 [--sg-r:1.25rem] [--sg-pad:1rem] sm:[--sg-pad:1.25rem]';
@@ -21,13 +22,14 @@ interface Form { full_name: string; university: string; academic_year: string; g
 const EMPTY: Form = { full_name: '', university: '', academic_year: '', graduation_year: '', home_country: '' };
 const str = (v: unknown) => (typeof v === 'string' || typeof v === 'number' ? String(v).trim() : '');
 
-/** What the form starts from: the Profile keys, else what sign-up saved (first/last name, school, country). */
+/** What the form starts from. School and Country of origin: the profiles row first (the real record, Dec 17, 2026), then
+ *  user_metadata. Name: user_metadata (it keeps the last name), then the row. */
 function fromMeta(m: UserMeta, s: Session | null): Form {
   return {
     full_name: str(m.full_name) || [str(m.first_name), str(m.last_name)].filter(Boolean).join(' ') || str(s?.profile?.first_name),
-    university: str(m.university) || str(m.school) || str(s?.profile?.school),
+    university: str(s?.profile?.school) || str(m.university) || str(m.school),
     academic_year: str(m.academic_year), graduation_year: str(m.graduation_year),
-    home_country: str(m.home_country) || str(m.country) || str(s?.profile?.country),
+    home_country: str(s?.profile?.country) || str(m.home_country) || str(m.country),
   };
 }
 
@@ -46,7 +48,8 @@ export function ProfileSettings() {
   }, [s?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const dirty = !!base && (Object.keys(EMPTY) as (keyof Form)[]).some(k => f[k].trim() !== base[k]);
-  const errs = { full_name: !f.full_name.trim() ? 'Add your name.' : '', university: !f.university.trim() ? 'Add your school or university.' : '' };
+  // School and Country of origin are optional: they aren't asked at sign-up, so members fill them in here when they like.
+  const errs = { full_name: !f.full_name.trim() ? 'Add your name.' : '', university: '' };
   const campus = resolveCampusByName(f.university);
   const campusOpts = useMemo(() => CAMPUS_LIST.map(c => ({ value: c.name, label: c.name, hint: `${campusLabel(c)} · ${c.city}, ${c.state}`, keys: [c.name, ...c.aliases, c.city] })), []);
   const countryOpts = useMemo(() => countries.map(c => ({ value: c, label: c, keys: [c] })), [countries]);
@@ -61,7 +64,9 @@ export function ProfileSettings() {
     const data = { full_name: f.full_name.trim(), university: f.university.trim(), academic_year: f.academic_year, graduation_year: f.graduation_year, home_country: f.home_country.trim() };
     try {
       const m = await updateUserMeta(data);
-      const v = fromMeta(m, s); setBase(v); setF(v); setTried(false);
+      const [first, ...rest] = data.full_name.split(/\s+/);
+      await saveProfileIdentity({ first_name: first ?? '', last_name: rest.join(' ') || null, school: data.university || null, country: data.home_country || null, schoolChanged: data.university !== base?.university });
+      const v = fromMeta(m, getSession()); setBase(v); setF(v); setTried(false);
       setBanner({ ok: true, text: 'Profile updated' });
     } catch (err) {
       setBanner({ ok: false, text: err instanceof AuthError && err.code === 'signed_out' ? 'You’ve been signed out. Sign in again to save.' : err instanceof AuthError && err.code === 'busy' ? 'Too many saves in a row. Wait a minute and try again.' : 'Couldn’t save your profile. Check your connection and try again.' });
@@ -95,11 +100,11 @@ export function ProfileSettings() {
           <Err id="pf-name-e" text={errs.full_name} />
         </div>
         <div className="grid content-start gap-1.5">
-          <Label htmlFor="pf-country">Home country</Label>
+          <Label htmlFor="pf-country">Country of origin</Label>
           <Combo id="pf-country" value={f.home_country} onChange={set('home_country')} options={countryOpts} disabled={!base} placeholder="Search countries" listLabel="Countries" className={INPUT} />
         </div>
         <div className="grid content-start gap-1.5 sm:col-span-2">
-          <Label htmlFor="pf-uni">School / university</Label>
+          <Label htmlFor="pf-uni">School</Label>
           <Combo id="pf-uni" value={f.university} onChange={set('university')} options={campusOpts} allowCustom disabled={!base} placeholder="Georgia Tech, NYU, UCLA…" listLabel="Universities"
             invalid={tried && !!errs.university} describedBy={tried && errs.university ? 'pf-uni-e' : 'pf-uni-h'} className={INPUT} />
           <Err id="pf-uni-e" text={errs.university} />

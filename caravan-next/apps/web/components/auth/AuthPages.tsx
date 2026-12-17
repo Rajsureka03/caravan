@@ -236,10 +236,6 @@ export function SignInPage() {
 
 /* --------------------------------------------------------------------------------------------- sign up */
 
-interface School { unitid: number; name: string; city: string | null; state: string | null }
-const SB_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/$/, ''), SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON || '';
-
-/** Countries by name in the visitor's language, from the browser's own list of regions (no data file to ship). */
 export function useCountries() {
   return useMemo(() => {
     const dn = typeof Intl !== 'undefined' && 'DisplayNames' in Intl ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
@@ -253,63 +249,12 @@ export function useCountries() {
   }, []);
 }
 
-/** School search over Caravan's US school list (public.schools, readable by anyone). */
-function SchoolPicker({ value, onPick, error }: { value: School | null; onPick: (s: School | null) => void; error?: string }) {
-  const [q, setQ] = useState(value?.name ?? ''), [hits, setHits] = useState<School[]>([]), [open, setOpen] = useState(false), [at, setAt] = useState(0);
-  useEffect(() => {
-    const t = q.trim();
-    if (t.length < 2 || (value && value.name === q)) { setHits([]); return; }
-    const ctl = new AbortController();
-    const timer = window.setTimeout(async () => {
-      try {
-        const v = t.replace(/[*,()]/g, ' ');
-        const r = await fetch(`${SB_URL}/rest/v1/schools?select=unitid,name,city,state&or=(name.ilike.*${encodeURIComponent(v)}*,short_name.ilike.*${encodeURIComponent(v)}*)&limit=20`, { headers: { apikey: SB_KEY }, signal: ctl.signal });
-        const rows = r.ok ? await r.json() as School[] : [];
-        const low = t.toLowerCase();
-        rows.sort((a, b) => Number(b.name.toLowerCase().startsWith(low)) - Number(a.name.toLowerCase().startsWith(low)) || a.name.length - b.name.length);
-        setHits(rows.slice(0, 8)); setOpen(true); setAt(0);
-      } catch { /* typing on */ }
-    }, 200);
-    return () => { clearTimeout(timer); ctl.abort(); };
-  }, [q, value]);
-  const pick = (s: School) => { onPick(s); setQ(s.name); setOpen(false); };
-  return (
-    <Field label="School or alma mater" id="su-school" error={error}>{a => (
-      <div className="relative">
-        <input id={a.id} role="combobox" aria-expanded={open && hits.length > 0} aria-controls="su-school-list" aria-autocomplete="list"
-          aria-activedescendant={open && hits[at] ? `su-s-${hits[at]!.unitid}` : undefined} autoComplete="off" placeholder="Georgia Tech, NYU, UCLA…"
-          value={q} onChange={e => { setQ(e.target.value); if (value) onPick(null); }} onBlur={() => window.setTimeout(() => setOpen(false), 120)}
-          onKeyDown={e => {
-            if (!open || !hits.length) return;
-            if (e.key === 'ArrowDown') { e.preventDefault(); setAt(i => (i + 1) % hits.length); }
-            else if (e.key === 'ArrowUp') { e.preventDefault(); setAt(i => (i + hits.length - 1) % hits.length); }
-            else if (e.key === 'Enter') { e.preventDefault(); pick(hits[at]!); }
-            else if (e.key === 'Escape') setOpen(false);
-          }}
-          aria-invalid={a.invalid || undefined} aria-describedby={a.describedBy} className={INPUT} />
-        <AnimatePresence>{open && q.trim().length >= 2 && !value && (
-          <motion.ul {...dropIn} style={{ transformOrigin: 'top center' }} id="su-school-list" role="listbox" aria-label="Schools" className="glass-float absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-72 overflow-y-auto rounded-xl p-1">
-            {hits.length ? hits.map((s, i) => (
-              <li key={s.unitid} id={`su-s-${s.unitid}`} role="option" aria-selected={i === at}
-                onMouseDown={e => { e.preventDefault(); pick(s); }}
-                className={`flex min-h-11 cursor-pointer flex-col justify-center rounded-lg px-3 py-1.5 ${i === at ? 'bg-white/[0.08]' : ''}`}>
-                <span className="text-[15px] text-ink">{s.name}</span>
-                {s.city && <span className="text-[13px] text-ink-faint">{s.city}, {s.state}</span>}
-              </li>
-            )) : <li className="px-3 py-2.5 text-[14px] text-ink-soft">No US school by that name.</li>}
-          </motion.ul>
-        )}</AnimatePresence>
-      </div>
-    )}</Field>
-  );
-}
-
 const PW_RULES: [RegExp, string][] = [[/.{10,}/, '10+ characters'], [/[A-Z]/, 'a capital'], [/[a-z]/, 'a small letter'], [/\d/, 'a number'], [/[^A-Za-z0-9]/, 'a symbol']];
 
 export function SignUpPage() {
-  const qs = useQs(), router = useRouter(), next = useNext(), session = useSession(), linkMsg = useFinishLink(next), countries = useCountries();
-  const [f, setF] = useState({ first: '', last: '', email: draftEmail, pw: '', country: '', city: '' });
-  const [school, setSchool] = useState<School | null>(null);
+  const qs = useQs(), router = useRouter(), next = useNext(), session = useSession(), linkMsg = useFinishLink(next);
+  // School and Country of origin are not asked here (Dec 17, 2026, Raj): members add them in Settings › Profile.
+  const [f, setF] = useState({ first: '', last: '', email: draftEmail, pw: '', city: '' });
   const [errs, setErrs] = useState<Record<string, string | undefined>>({}), [fail, setFail] = useState(''), [busy, setBusy] = useState(false), [sent, setSent] = useState(false);
   useEffect(() => { draftEmail = f.email; }, [f.email]);
   const done = useMemo(() => () => router.replace(next), [router, next]);
@@ -330,16 +275,14 @@ export function SignUpPage() {
       first: f.first.trim() ? undefined : 'Enter your first name.',
       email: !f.email.trim() ? 'Enter your email.' : !EMAIL.test(f.email.trim()) ? 'That email address doesn’t look right.' : undefined,
       pw: !f.pw ? 'Choose a password.' : missing.length ? `Add ${missing.join(', ')}.` : undefined,
-      school: school ? undefined : 'Pick your school from the list.',
-      country: f.country ? undefined : 'Choose your home country.',
       city: f.city.trim() ? undefined : 'Add your US city.',
     };
     setErrs(v); setFail('');
-    const first = ['first', 'email', 'pw', 'school', 'country', 'city'].find(k => v[k]);
-    if (first) { document.getElementById({ first: 'su-first', email: 'su-email', pw: 'su-pw', school: 'su-school', country: 'su-country', city: 'su-city' }[first]!)?.focus(); return; }
+    const first = ['first', 'email', 'pw', 'city'].find(k => v[k]);
+    if (first) { document.getElementById({ first: 'su-first', email: 'su-email', pw: 'su-pw', city: 'su-city' }[first]!)?.focus(); return; }
     setBusy(true);
     try {
-      const r = await signUp({ email: f.email, password: f.pw, firstName: f.first, lastName: f.last, country: f.country, school: school && { unitid: school.unitid, name: school.name }, city: f.city }, here());
+      const r = await signUp({ email: f.email, password: f.pw, firstName: f.first, lastName: f.last, city: f.city }, here());
       if (r === 'confirm') setSent(true); else done();
     } catch (x) { setFail(say(x)); }
     finally { setBusy(false); }
@@ -364,12 +307,7 @@ export function SignUpPage() {
           <Field label="Password" id="su-pw" error={errs.pw} hint={f.pw && missing.length ? `Still needs ${missing.join(', ')}.` : f.pw ? 'Strong enough.' : '10+ characters, Aa, 1 and a symbol.'}>{a =>
           <Password id={a.id} value={f.pw} onChange={v => setF(x => ({ ...x, pw: v }))} describedBy={a.describedBy} invalid={a.invalid} autoComplete="new-password" />}</Field>
         </div>
-        <SchoolPicker value={school} onPick={s => { setSchool(s); if (s?.city && !f.city) setF(x => ({ ...x, city: `${s.city}, ${s.state}` })); }} error={errs.school} />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Home country" id="su-country" error={errs.country}>{a =>
-            <select id={a.id} value={f.country} onChange={set('country')} autoComplete="country-name" aria-invalid={a.invalid || undefined} aria-describedby={a.describedBy} className={`${INPUT} pr-8`}>
-              <option value="">Choose…</option>{countries.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>}</Field>
+        <div className="grid gap-4">
           <Field label="US city, now or soon" id="su-city" error={errs.city}>{a =>
             <input id={a.id} autoComplete="address-level2" value={f.city} onChange={set('city')} maxLength={100} placeholder="Atlanta, GA" aria-invalid={a.invalid || undefined} aria-describedby={a.describedBy} className={INPUT} />}</Field>
         </div>

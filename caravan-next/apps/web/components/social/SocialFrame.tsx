@@ -3,7 +3,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { HeaderActions } from '@/components/shell/HeaderActions';
 import { useShell } from '@/components/shell/Shell';
-import { ASK_DRAWER_ROOM } from '@/components/shell/AskPanel';
+import { ASK_DRAWER_ROOM, ASK_RAIL_ROOM, railPage } from '@/components/shell/AskPanel';
 import { PrimaryNav, useRailCollapsed } from '@/components/nav/PrimaryNav';
 import { SubHeaderTabs } from '@/components/nav/SubHeaderTabs';
 import { DISCOVER_TABS, discoverSubTabOf, pageTitleOf, primaryTabOf } from '@/components/nav/navModel';
@@ -21,7 +21,7 @@ export function SocialFrame({ children }: { children: React.ReactNode }) {
   const primary = primaryTabOf(path);
   const rail = !mounted ? 'lg:pl-[240px]' : collapsed ? 'lg:pl-[72px]' : 'lg:pl-[240px]';
   return (
-    <div className={`transition-[padding-left] duration-200 ease-snap motion-reduce:transition-none ${rail}`}>
+    <div className={`transition-[padding-left] duration-200 ease-snap motion-reduce:transition-none ${rail} ${railPage(path) ? ASK_RAIL_ROOM : ''}`}>
       {/* First tab stop on every page: jump past the rail and header straight to the page (Dec 16, 2026 audit). */}
       <a href="#content" className="sr-only z-[60] rounded-full bg-white px-4 py-2 text-[15px] font-semibold text-black focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-white">Skip to content</a>
       <PrimaryNav />

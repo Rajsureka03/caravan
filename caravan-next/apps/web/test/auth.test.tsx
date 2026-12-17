@@ -108,38 +108,36 @@ describe('Sign up', () => {
     fireEvent.change(screen.getByLabelText('First name'), { target: { value: 'Ana' } });
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@school.edu' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Caravan#2026x' } });
-    fireEvent.change(screen.getByLabelText('School or alma mater'), { target: { value: 'georgia tech' } });
-    await act(async () => { await new Promise(r => setTimeout(r, 260)); }); await flush();
-    fireEvent.mouseDown(screen.getByRole('option', { name: /Georgia Institute of Technology/ })); await flush();
-    fireEvent.change(screen.getByLabelText('Home country'), { target: { value: 'India' } });
+    fireEvent.change(screen.getByLabelText('US city, now or soon'), { target: { value: 'Atlanta, GA' } });
   };
-  const SCHOOLS = [{ unitid: 139755, name: 'Georgia Institute of Technology-Main Campus', city: 'Atlanta', state: 'GA' }];
 
   it('lists every missing field and the password rules before sending anything', async () => {
     await signUpPage();
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'short' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create account' })); await flush();
     expect(document.activeElement).toBe(screen.getByLabelText('First name'));
-    for (const t of ['Enter your first name.', 'Enter your email.', 'Pick your school from the list.', 'Choose your home country.']) expect(screen.getByText(t)).toBeTruthy();
+    for (const t of ['Enter your first name.', 'Enter your email.', 'Add your US city.']) expect(screen.getByText(t)).toBeTruthy();
+    // Dec 17, 2026 (Raj): School and Country of origin are not asked at sign-up; members add them in Settings › Profile.
+    expect(screen.queryByLabelText('School or alma mater')).toBeNull();
+    expect(screen.queryByLabelText('Home country')).toBeNull();
     expect(screen.getByText(/Add 10\+ characters, a capital, a number, a symbol\./)).toBeTruthy();
     expect(calls.some(c => c.url.includes('/auth/v1/signup'))).toBe(false);
   });
 
-  it('sends the same sign-up details as the main app, fills the city from the school, and shows Check your email', async () => {
-    route = url => url.includes('/rest/v1/schools') ? SCHOOLS : url.includes('/auth/v1/signup') ? { id: 'u1', identities: [{ id: 'x' }] } : {};
+  it('sends the sign-up details without school or country, and shows Check your email', async () => {
+    route = url => url.includes('/auth/v1/signup') ? { id: 'u1', identities: [{ id: 'x' }] } : {};
     await signUpPage();
     await fill();
-    expect((screen.getByLabelText('US city, now or soon') as HTMLInputElement).value).toBe('Atlanta, GA');
     fireEvent.click(screen.getByRole('button', { name: 'Create account' })); await flush();
     const su = calls.find(c => c.url.includes('/auth/v1/signup'))!;
     expect(su.body).toMatchObject({ email: 'ana@school.edu', password: 'Caravan#2026x',
-      data: { first_name: 'Ana', full_name: 'Ana', country: 'India', school: SCHOOLS[0]!.name, school_unitid: '139755', current_city: 'Atlanta, GA', caravan_new: true } });
+      data: { first_name: 'Ana', full_name: 'Ana', country: null, school: null, school_unitid: null, current_city: 'Atlanta, GA', caravan_new: true } });
     expect(decodeURIComponent(su.url)).toContain('/signin/?next=%2Fevents%2F');   // the confirmation link comes back here
     expect(screen.getByRole('heading', { name: 'Check your email' })).toBeTruthy();
   });
 
   it('says when the email already has an account', async () => {
-    route = url => url.includes('/rest/v1/schools') ? SCHOOLS : url.includes('/auth/v1/signup') ? { id: 'u1', identities: [] } : {};
+    route = url => url.includes('/auth/v1/signup') ? { id: 'u1', identities: [] } : {};
     await signUpPage();
     await fill();
     fireEvent.click(screen.getByRole('button', { name: 'Create account' })); await flush();

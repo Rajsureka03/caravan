@@ -120,8 +120,9 @@ export async function signIn(email: string, password: string) {
 export const MAIN_APP = 'https://caravan.rajsureka03.workers.dev';
 
 export interface SignUpInput {
-  email: string; password: string; firstName: string; lastName: string; country: string;
-  school: { unitid: number; name: string } | null; city: string;
+  email: string; password: string; firstName: string; lastName: string; city: string;
+  /** Not asked at sign-up since Dec 17, 2026 (Settings › Profile); kept optional for older callers. */
+  country?: string; school?: { unitid: number; name: string } | null;
 }
 const authHeaders = { apikey: ANON, 'content-type': 'application/json' };
 const sayCode = (j: AuthJson, status: number) => {
@@ -137,7 +138,7 @@ export async function signUp(i: SignUpInput, back: string): Promise<'signed_in' 
   const r = await fetch(`${URL_}/auth/v1/signup?redirect_to=${encodeURIComponent(back)}`, {
     method: 'POST', headers: authHeaders,
     body: JSON.stringify({ email: i.email.trim(), password: i.password, data: {
-      first_name: first, last_name: last || null, full_name: [first, last].filter(Boolean).join(' '), country: i.country,
+      first_name: first, last_name: last || null, full_name: [first, last].filter(Boolean).join(' '), country: i.country || null,
       school: i.school?.name ?? null, school_unitid: i.school ? String(i.school.unitid) : null, current_city: i.city.trim().slice(0, 100) || null, caravan_new: true,
     } }),
   });
@@ -254,6 +255,23 @@ export async function setDiscoverable(on: boolean) {
   });
   if (!r.ok) throw new AuthError('failed');
   save({ ...getSession()!, profile: { ...(getSession()!.profile ?? ({} as Profile)), show_in_community: on } });
+}
+
+/** Name, School and Country of origin on the member's own profiles row (Dec 17, 2026, Raj): Settings › Profile writes
+ *  them here as well as to user_metadata, so the real record (what other members and the main app read) is the source.
+ *  A changed school clears school_unitid, which named the old one. Returns false when the member has no profiles row. */
+export async function saveProfileIdentity(i: { first_name: string; last_name: string | null; school: string | null; country: string | null; schoolChanged: boolean }) {
+  const t = await accessToken(), s = getSession(); if (!t || !s) throw new AuthError('signed_out');
+  const body: Record<string, string | null> = { first_name: i.first_name.slice(0, 100), last_name: i.last_name?.slice(0, 100) || null, school: i.school?.slice(0, 200) || null, country: i.country?.slice(0, 100) || null };
+  if (i.schoolChanged) body.school_unitid = null;
+  const r = await fetch(`${URL_}/rest/v1/profiles?id=eq.${encodeURIComponent(s.user.id)}`, {
+    method: 'PATCH', headers: { apikey: ANON, authorization: 'Bearer ' + t, 'content-type': 'application/json', prefer: 'return=representation' }, body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new AuthError(r.status === 401 ? 'signed_out' : r.status === 429 ? 'busy' : 'failed');
+  const rows = await r.json().catch(() => []) as unknown[];
+  const cur = getSession();
+  if (cur?.user.id === s.user.id && cur.profile) save({ ...cur, profile: { ...cur.profile, first_name: body.first_name ?? null, school: body.school ?? null, country: body.country ?? null, ...(i.schoolChanged ? { school_unitid: null } : {}) } });
+  return Array.isArray(rows) && rows.length > 0;
 }
 
 /* ---- Profile settings (Dec 15, 2026): the member's own auth user_metadata. Same calls as supabase.auth.getUser() /

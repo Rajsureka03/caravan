@@ -1,11 +1,12 @@
 'use client';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BadgeCheck, MessageCircle, Share, ShieldCheck } from 'lucide-react';
 import type { StudentProfile } from '@/lib/profile/types';
 import { detent } from './ProfileSheet';
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase()).join('');
-const yy = (year: string) => `'${year.slice(-2)}`;
+const yy = (year: string) => year ? `'${year.slice(-2)}` : '';
 
 function Avatar({ p }: { p: StudentProfile }) {
   return (
@@ -35,14 +36,20 @@ const Capsule = ({ children }: { children: React.ReactNode }) => (
 );
 
 /** Avatar + status, name with .edu check, handle, school line, stats, roots + languages, and the owner or visitor actions. */
-export function ProfileHeroCard({ profile: p, mode, waved, onWave, onEdit, onPrivacy, onMessage, onShare, headingLevel = 1 }: {
+export function ProfileHeroCard({ profile: p, mode, waved, onWave, onEdit, onPrivacy, onMessage, onShare, headingLevel = 1, askIdentity = false }: {
   profile: StudentProfile; mode: 'owner' | 'visitor'; waved: boolean;
+  /** The signed-in member's own card (Dec 17, 2026): an unset School or Country of origin links to Settings › Profile. */
+  askIdentity?: boolean;
   /** 2 when the page already has its own H1 (Yours), so the page keeps one H1 (Dec 16, 2026 audit). */
   headingLevel?: 1 | 2;
   onWave: () => void; onEdit: () => void; onPrivacy: () => void; onMessage: () => void; onShare: () => void;
 }) {
   const H = headingLevel === 2 ? 'h2' : 'h1';
-  const home = p.privacy.show_home_city ? `${p.roots.home_city}, ${p.roots.home_country}` : p.roots.home_country;
+  const home = p.privacy.show_home_city && p.roots.home_city ? `${p.roots.home_city}, ${p.roots.home_country}` : p.roots.home_country;
+  const study = [p.university.name, [p.academics.major, yy(p.academics.grad_year)].filter(Boolean).join(' ')].filter(Boolean).join(' • ');
+  const Add = ({ children }: { children: string }) => (
+    <Link href="/settings?tab=profile" className="pf-focus inline-flex min-h-11 items-center justify-center rounded-full px-2 text-[15px] font-semibold underline decoration-current/40 underline-offset-4">{children}</Link>
+  );
   return (
     <section aria-label={`${p.full_name}'s profile`} className="pf-glass grid gap-4 rounded-[28px] px-4 pb-4 pt-6">
       <Avatar p={p} />
@@ -52,7 +59,7 @@ export function ProfileHeroCard({ profile: p, mode, waved, onWave, onEdit, onPri
           {p.university.verified_edu && <BadgeCheck size={20} className="shrink-0" role="img" aria-label=".edu verified" />}
         </H>
         <p className="pf-ink2 text-[15px]">@{p.handle}</p>
-        <p className="pf-ink2 text-[15px]">{p.university.name} • {p.academics.major} {yy(p.academics.grad_year)}</p>
+        {study ? <p className="pf-ink2 text-[15px]">{study}</p> : askIdentity ? <p className="pf-ink2 text-[15px]"><Add>Add your school</Add></p> : null}
       </div>
 
       <div className="pf-group grid grid-cols-3 divide-x rounded-2xl [&>*]:border-[color:var(--pf-edge)]">
@@ -62,7 +69,8 @@ export function ProfileHeroCard({ profile: p, mode, waved, onWave, onEdit, onPri
       </div>
 
       <ul aria-label="Roots and languages" className="pf-noscroll -mx-4 flex gap-2 overflow-x-auto px-4">
-        <Capsule><span aria-hidden>{p.roots.flag_emoji}</span>{home}</Capsule>
+        {home ? <Capsule><span aria-hidden>{p.roots.flag_emoji}</span>{home}</Capsule>
+          : askIdentity ? <li className="shrink-0"><Add>Add your country of origin</Add></li> : null}
         {p.languages.map(l => <Capsule key={l}>{l}</Capsule>)}
       </ul>
 

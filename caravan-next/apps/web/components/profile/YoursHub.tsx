@@ -7,6 +7,7 @@ import { SampleTag } from '@/components/social/SampleTag';
 import { useToast } from '@/components/shell/Toast';
 import { useCaravan } from '@/lib/caravanStore';
 import { SEED_PROFILES } from '@/lib/profile/seed';
+import { useAccountProfile } from '@/lib/profile/account';
 import { profileRepo, useOwnerProfile, useProfileMode, useProfileTheme, useWaves } from '@/lib/profile/store';
 import { useSaved, type SavedItem } from '@/lib/saved';
 import { EditProfileSheet } from './EditProfileSheet';
@@ -44,12 +45,15 @@ const savedRow = (s: SavedItem) => { const I = ICON[s.kind]; return <LinkRow key
  * everything they saved (posts, jobs, places, listings). The Owner | Visitor switch previews how other students see it.
  */
 export function YoursHub({ posts, postCount, saved, savedCount, newPost }: { posts: ReactNode; postCount: number; saved: ReactNode; savedCount: number; newPost: () => void }) {
-  const owner = useOwnerProfile(), mode = useProfileMode(), theme = useProfileTheme(), waves = useWaves(), toast = useToast();
+  const stored = useOwnerProfile(), mine = useAccountProfile(stored), mode = useProfileMode(), theme = useProfileTheme(), waves = useWaves(), toast = useToast();
   const state = useCaravan(), bookmarks = useSaved();
   const [sheet, setSheet] = useState<'edit' | 'privacy' | null>(null);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
+  // Signed in (Dec 17, 2026, Raj): your real name, school and country of origin (lib/profile/account). Signed out: the
+  // labelled Sample preview, as before.
+  const owner = mine ?? stored, signedIn = !!mine;
   const m = mounted ? mode : 'owner', dark = !mounted || theme === 'dark';
   const p = m === 'owner' ? (mounted ? owner : SEED_PROFILES[0]!) : profileRepo.others()[0]!;
 
@@ -83,7 +87,7 @@ export function YoursHub({ posts, postCount, saved, savedCount, newPost }: { pos
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <h1 className="pf-ink text-[26px] font-semibold tracking-[-0.02em]">Yours</h1>
-          <SampleTag />
+          {(!signedIn || m === 'visitor') && <SampleTag />}
         </div>
         <div className="flex items-center gap-1">
           <ThemeToggle dark={dark} />
@@ -91,7 +95,7 @@ export function YoursHub({ posts, postCount, saved, savedCount, newPost }: { pos
         </div>
       </div>
 
-      <ProfileHeroCard headingLevel={2} profile={p} mode={m} waved={!!waves[p.id]}
+      <ProfileHeroCard headingLevel={2} profile={p} mode={m} askIdentity={signedIn && m === 'owner'} waved={!!waves[p.id]}
         onWave={() => profileRepo.toggleWave(p.id)} onEdit={() => setSheet('edit')} onPrivacy={() => setSheet('privacy')}
         onMessage={() => toast('Sample profile: messages aren’t sent')} onShare={() => void shareProfile(p.handle, p.full_name, toast)} />
       <ProfileHighlights key={p.id} profile={p} mode={m} onEdit={() => setSheet('edit')} />

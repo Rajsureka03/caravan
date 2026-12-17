@@ -182,7 +182,9 @@ export const AskConversation = forwardRef<AskConversationHandle, {
   storeKey?: string;
   /** 'page': a centred welcome (hero, input, starter pills) until the first message, then a thread with the input pinned below. */
   variant?: 'drawer' | 'page'; hero?: ReactNode; starters?: Starter[];
-}>(function AskConversation({ onNavigate, storeKey, variant = 'drawer', hero, starters }, ref) {
+  /** Return true to take the question elsewhere instead of answering it here (the Feed rail hands it to Welcome Back). */
+  intercept?: (q: string) => boolean;
+}>(function AskConversation({ onNavigate, storeKey, variant = 'drawer', hero, starters, intercept }, ref) {
   const path = usePathname() || '/', router = useRouter();
   const section = sectionOf(path);
   const store = useMemo(() => storeKey ? keptConvo(storeKey) : makeConvoStore(null), [storeKey]);
@@ -280,7 +282,7 @@ export const AskConversation = forwardRef<AskConversationHandle, {
     } finally { if (ctrl.current === c) ctrl.current = null; }
   }, [section, path, router, patch, setTurns, ctrl, history]);
 
-  const send = useCallback((q: string) => { const t = q.trim(); if (!t) return; setDraft(''); void run(t); }, [run]);
+  const send = useCallback((q: string) => { const t = q.trim(); if (!t) return; setDraft(''); if (intercept?.(t)) return; void run(t); }, [run, intercept]);
   useImperativeHandle(ref, () => ({ send, focus: () => composer.current?.focus() }), [send]);
   // The drawer's conversation ends with it; a kept one (Community) carries on while you look at another page.
   useEffect(() => () => { if (!storeKey) ctrl.current?.abort(); }, [storeKey, ctrl]);

@@ -1,1 +1,4 @@
+/* The outer screen padding (main's px-4); the Ask Caravan rail is 20vw minus this (Dec 17, 2026). */
+.cv-social { --screen-padding-x: 1rem; }
+
 /* Caravan shell (Dec 16, 2026). The Ask Caravan button places itself above the bottom dock (components/nav/AskCaravanFAB). */

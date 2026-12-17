@@ -10,6 +10,14 @@ import { ChatHeader, ContextPill } from '@/components/chat/kit/ChatHeader';
 import { SECTION_LABEL, sectionOf } from '@/lib/askFilter';
 import { useSession } from '@/lib/auth';
 import { isCommunityStream, saveHandoff } from '@/lib/askHandoff';
+import { primaryTabOf } from '@/components/nav/navModel';
+
+/** Right-hand Ask Caravan rail (Dec 17, 2026, Raj): Feed, Discover, Messages and Account, on screens 1280px and wider. */
+export const railPage = (path: string) => { const t = primaryTabOf(path); return t === 'feed' || t === 'discover' || t === 'messages' || t === 'account'; };
+function subscribeXl(cb: () => void) { const m = matchMedia('(min-width: 1280px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); }
+export const useXl = () => useSyncExternalStore(subscribeXl, () => matchMedia('(min-width: 1280px)').matches, () => false);
+/** The page leaves the rail's column free: 20vw, which is the rail (20vw minus the screen padding) plus that padding. */
+export const ASK_RAIL_ROOM = 'xl:pr-[20vw]';
 
 function subscribeLg(cb: () => void) { const m = matchMedia('(min-width: 1024px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); }
 export const useLg = () => useSyncExternalStore(subscribeLg, () => matchMedia('(min-width: 1024px)').matches, () => false);
@@ -35,6 +43,23 @@ export function AskPanel({ open, initial, onOpen, onClose }: { open: boolean; /*
   const [big, setBig] = useState(false);
   const hidden = askPage(path), section = sectionOf(path);
   const router = useRouter(), session = useSession(), handing = useRef(false);
+  const xl = useXl(), rail = xl && railPage(path) && !hidden, railConvo = useRef<AskConversationHandle>(null);
+  // With the rail on screen, "Ask Caravan" buttons elsewhere on the page ask in the rail instead of opening the drawer.
+  useEffect(() => {
+    if (!rail || !open) return;
+    const q = initial;
+    onClose();
+    requestAnimationFrame(() => { if (q) railConvo.current?.send(q); else railConvo.current?.focus(); });
+  }, [rail, open, initial, onClose]);
+  /** On Feed, a question asked in the rail goes to Welcome Back (lib/askHandoff), like the bar does on smaller screens. */
+  const handToWelcome = (q: string) => {
+    if (!isCommunityStream(path)) return false;
+    if (handing.current) return true;
+    handing.current = true;
+    const saved = saveHandoff(q);
+    router.push(saved && !session ? '/signin/' : '/');
+    return true;
+  };
   useEffect(() => { handing.current = false; }, [path]);
   /** On the community stream (Feed) the bar hands the question to Welcome Back (/), which sends it at once and keeps the
    *  whole conversation (lib/askHandoff). Signed out, the question waits through Sign in / Sign up. One tap only: a second
@@ -80,6 +105,16 @@ export function AskPanel({ open, initial, onOpen, onClose }: { open: boolean; /*
     return () => cancelAnimationFrame(t);
   }, [open]);
   if (hidden) return null;
+  if (rail) return (
+    <aside aria-labelledby="ask-rail-title"
+      className="glass-float fixed bottom-4 right-[var(--screen-padding-x)] top-4 z-30 flex w-[calc(20vw-var(--screen-padding-x))] flex-col overflow-hidden rounded-[24px] border border-white/15">
+      <ChatHeader title="Ask Caravan" titleId="ask-rail-title" icon={<Sparkles size={18} aria-hidden className="shrink-0 text-brand" />} />
+      {section !== 'other' && <p className="px-4 text-[13px] text-ink-faint">Filters {SECTION_LABEL[section]} as you ask.</p>}
+      <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 pt-1">
+        <AskConversation ref={railConvo} intercept={handToWelcome} />
+      </div>
+    </aside>
+  );
   return (
     <>
       <AnimatePresence>

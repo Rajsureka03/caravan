@@ -57,7 +57,7 @@ export function CommunityChat() {
         hero={
           <div className="grid max-w-xl gap-2 text-center">
             <p className="text-balance text-[clamp(28px,5vw,40px)] font-semibold leading-tight tracking-display text-ink">{greet}</p>
-            <p className="text-balance text-[16px] text-ink-soft">Ask about places, housing, events or campus life, and get answers from Caravan and official sources.</p>
+            <p className="text-balance text-[clamp(20px,3vw,24px)] font-medium tracking-display text-ink-soft">Ask me anything</p>
           </div>
         } />
     </section>
