@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { CalendarDays, GraduationCap, House, MapPin } from 'lucide-react';
 import { AskConversation, type AskConversationHandle, type Starter } from '@/components/chat/ask/AskConversation';
-import { firstName, useSession } from '@/lib/auth';
+import { firstName, getUserMeta, refreshProfile, useSession } from '@/lib/auth';
 import { splashText } from '@/components/shell/Splash';
 import { useKeyboardInset } from '@/lib/useKeyboardInset';
 
@@ -28,7 +28,15 @@ export function CommunityChat() {
   const session = useSession(), router = useRouter(), path = usePathname() || '/';
   const convo = useRef<AskConversationHandle>(null), asked = useRef(false);
   const [greet, setGreet] = useState('Welcome to Caravan');
+  // Greeting (Dec 16, 2026, Raj): "Welcome back, {first name}" from Supabase (auth user_metadata, else the profiles row).
+  // A session picked up from the main site may have neither loaded yet: fetch each once; the line updates in place when they
+  // arrive. Signed in without a name: "Welcome back". Signed out: "Welcome to Caravan".
   useEffect(() => { setGreet(session ? splashText(firstName(session)) : 'Welcome to Caravan'); }, [session]);
+  useEffect(() => {
+    if (!session || firstName(session)) return;
+    if (!session.meta) void getUserMeta().catch(() => null);
+    if (session.profile === undefined) void refreshProfile();
+  }, [session?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const q = new URLSearchParams(location.search).get('q');
     if (!q || asked.current) return;

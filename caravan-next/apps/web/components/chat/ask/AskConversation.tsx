@@ -1,7 +1,7 @@
 'use client';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Copy, MapPin, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { apple } from '@/components/motion/primitives';
 import { ChatComposer, type ChatComposerHandle } from '@/components/chat/kit/ChatComposer';
@@ -10,6 +10,7 @@ import { JumpToLatest } from '@/components/chat/kit/JumpToLatest';
 import { Markdown } from '@/components/chat/kit/Markdown';
 import { useStickToBottom } from '@/components/chat/kit/useStickToBottom';
 import { getSession } from '@/lib/auth';
+import { isFollowUpOrFeedbackPrompt } from '@/lib/followUp';
 import { SECTION_LABEL, SECTION_PATH, applyParams, broadcastFilter, parseAsk, sectionOf, type AskSection, type ClarifyOption } from '@/lib/askFilter';
 import { type Anchor, campusOptions, clearSavedCampus, distanceOf, fallbackAnchor, fmtDistance, PRECISION_NOTE, getAnchor, resetAnchor, saveCampus } from '@/lib/anchor';
 import { waitForResults, type ResultItem } from '@/lib/askResults';
@@ -192,6 +193,11 @@ export const AskConversation = forwardRef<AskConversationHandle, {
   const ctrl = useMemo(() => ({ get current() { return store.get().ctrl; }, set current(v: AbortController | null) { store.set(c => ({ ...c, ctrl: v })); } }), [store]);
   const history = useMemo(() => ({ get current() { return store.get().history; }, set current(v: string[]) { store.set(c => ({ ...c, history: v })); } }), [store]);
   const busy = turns.some(t => t.role === 'assistant' && (t.status === 'working' || t.status === 'streaming'));
+  /** Community topic pills between turns (Dec 16, 2026, Raj): hidden from the moment a question is sent, through thinking
+   *  and streaming, and while the reply asks the member something (a choice, a confirmation, feedback). They come back
+   *  only once the latest reply is finished and stands on its own. */
+  const lastReply = [...turns].reverse().find((t): t is AssistantTurn => t.role === 'assistant');
+  const settled = !busy && lastReply?.status === 'done' && !lastReply.clarify && !isFollowUpOrFeedbackPrompt(lastReply.text);
   const scroll = useStickToBottom<HTMLDivElement>(turns.length);
 
   const patch = useCallback((id: string, p: Partial<AssistantTurn>) => setTurns(ts => ts.map(t => t.id === id && t.role === 'assistant' ? { ...t, ...p } : t)), [setTurns]);
@@ -275,7 +281,7 @@ export const AskConversation = forwardRef<AskConversationHandle, {
   useImperativeHandle(ref, () => ({ send, focus: () => composer.current?.focus() }), [send]);
   // The drawer's conversation ends with it; a kept one (Community) carries on while you look at another page.
   useEffect(() => () => { if (!storeKey) ctrl.current?.abort(); }, [storeKey, ctrl]);
-  useEffect(() => { scroll.keepPinned(); }, [turns]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { scroll.keepPinned(); }, [turns, settled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const open = (cd: ResultCard) => {
     if (!cd.href) return;
@@ -286,6 +292,7 @@ export const AskConversation = forwardRef<AskConversationHandle, {
   };
 
   const page = variant === 'page';
+  const PILL = 'glass-pill flex min-h-11 w-full items-center gap-2 rounded-full px-4 text-left text-[14px] font-medium text-ink transition-[background-color,border-color] duration-150 hover:[background-color:var(--gp-fill-hover)] hover:[border-color:var(--gp-edge-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-auto';
   const input = (
     <ChatComposer ref={composer} value={draft} onChange={setDraft} onSend={() => send(draft)} onStop={() => ctrl.current?.abort()} busy={busy}
       label="Ask Caravan" placeholder={section === 'other' ? 'Ask Caravan anything…' : `Filter ${SECTION_LABEL[section]}, like “${STARTERS[section][0]?.toLowerCase()}”`} />
@@ -299,8 +306,7 @@ export const AskConversation = forwardRef<AskConversationHandle, {
         <ul className="mt-2 mb-4 grid w-full max-w-2xl grid-cols-2 gap-x-2 gap-y-7 sm:mt-3 sm:mb-6 sm:gap-y-3 sm:flex sm:flex-wrap sm:justify-center" aria-label="Try asking">
           {starters.map(st => (
             <li key={st.label}>
-              <button type="button" onClick={() => send(st.q)}
-                className="glass-pill flex min-h-11 w-full items-center gap-2 rounded-full px-4 text-left text-[14px] font-medium text-ink transition-[background-color,border-color] duration-150 hover:[background-color:var(--gp-fill-hover)] hover:[border-color:var(--gp-edge-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-auto">
+              <button type="button" onClick={() => send(st.q)} className={`${PILL} w-full`}>
                 <span aria-hidden className="shrink-0 text-ink-soft">{st.icon}</span><span className="min-w-0">{st.label}</span>
               </button>
             </li>
@@ -362,6 +368,22 @@ export const AskConversation = forwardRef<AskConversationHandle, {
         <JumpToLatest show={scroll.away} unseen={scroll.unseen} onJump={() => scroll.jump()} />
       </div>
       <div className="grid shrink-0 gap-1 pt-1">
+        <AnimatePresence initial={false}>
+          {page && settled && starters && starters.length > 0 && (
+            <motion.ul key="community-pills" aria-label="Community topics"
+              initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.22, ease: [0.23, 1, 0.32, 1] } }}
+              exit={{ opacity: 0, transition: { duration: 0.12 } }}
+              className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:flex-wrap sm:justify-center sm:overflow-visible">
+              {starters.map(st => (
+                <li key={st.label} className="shrink-0">
+                  <button type="button" onClick={() => send(st.q)} className={`${PILL} whitespace-nowrap`}>
+                    <span aria-hidden className="shrink-0 text-ink-soft">{st.icon}</span><span>{st.label}</span>
+                  </button>
+                </li>
+              ))}
+            </motion.ul>
+          )}
+        </AnimatePresence>
         {(section === 'events' || section === 'other') && <AnchorControl anchor={anchor} onChange={setAnchor} />}
         {page ? <motion.div layoutId="community-composer" transition={apple}>{input}</motion.div> : input}
       </div>

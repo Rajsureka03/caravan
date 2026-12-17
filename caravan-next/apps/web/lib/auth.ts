@@ -275,6 +275,8 @@ export async function updateUserMeta(data: Partial<UserMeta>): Promise<UserMeta>
 
 /** The name to greet the member by: the first word of their saved full name, else their profile's first name. */
 export function firstName(s: Session | null): string | null {
-  const full = typeof s?.meta?.full_name === 'string' ? s.meta.full_name.trim() : '';
-  return (full ? full.split(/\s+/)[0] : null) || s?.profile?.first_name?.trim() || null;
+  // Supabase user_metadata first (first_name, else the first word of full_name or name), then the profiles row.
+  const str = (v: unknown) => typeof v === 'string' ? v.trim() : '';
+  const word = (v: unknown) => str(v).split(/\s+/)[0] || '';
+  return str(s?.meta?.first_name) || word(s?.meta?.full_name) || word(s?.meta?.name) || str(s?.profile?.first_name) || null;
 }
