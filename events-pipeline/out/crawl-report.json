@@ -1,10 +1,10 @@
 {
- "finished": "2026-12-17T09:14:57",
- "seconds": 5,
+ "finished": "2026-12-17T14:19:14",
+ "seconds": 50,
  "upserts": {
   "new": 0,
-  "updated": 0,
-  "unchanged": 14,
+  "updated": 2,
+  "unchanged": 85,
   "merged": 0
  },
  "archived": 0,
@@ -15,18 +15,58 @@
  },
  "exported_to_events_json": 120,
  "per_source": {
+  "eventbrite-norcross": {
+   "events": 0,
+   "how": "nothing found"
+  },
+  "meetup-norcross": {
+   "events": 18,
+   "how": "json-ld 21"
+  },
+  "eventbrite-atl-tech": {
+   "events": 0,
+   "how": "nothing found"
+  },
+  "meetup-atl-tech": {
+   "events": 11,
+   "how": "json-ld 11"
+  },
   "norcross-city": {
    "events": 14,
    "how": "ics"
+  },
+  "eventbrite-atl-free": {
+   "events": 0,
+   "how": "nothing found"
+  },
+  "gwinnett-library-week": {
+   "events": 15,
+   "how": "css 15"
+  },
+  "gwinnett-library-next": {
+   "events": 15,
+   "how": "css 15"
+  },
+  "explore-gwinnett": {
+   "events": 0,
+   "how": "nothing found"
+  },
+  "atv-events": {
+   "events": 0,
+   "how": "nothing found"
+  },
+  "luma-atlanta": {
+   "events": 14,
+   "how": "json-ld 9, luma calendars 3, followed 5/6"
   }
  },
  "crawl": {
-  "pages": 0,
+  "pages": 19,
   "robots_blocked": 0,
   "failed": 0,
-  "json_ld": 0,
+  "json_ld": 46,
   "ics": 14,
-  "css": 0,
+  "css": 30,
   "llm_kept": 0,
   "llm_dropped": 0,
   "llm_cached": 0
