@@ -262,7 +262,7 @@ export function EventHitCard({ e, actions }: { e: EventHit; actions?: React.Reac
       {e.summary && <p className="line-clamp-2 text-[14px] text-ink-soft">{e.summary}</p>}
       <p className="flex flex-wrap items-center gap-x-3 text-[13px] text-ink-faint">
         {web && <span>Found on the web, checked {fmtDate(e.checkedAt)}</span>}
-        {e.url && <a href={e.url} target="_blank" rel="noopener noreferrer" className={`${LINK} text-[14px]`}>Event page<ExternalLink size={14} aria-hidden /></a>}
+        {e.url && <a href={e.url} target="_blank" rel="noopener noreferrer" className={`${LINK} text-[14px]`}>Register / RSVP<ExternalLink size={14} aria-hidden /></a>}
       </p>
       {actions}
     </article>
@@ -407,7 +407,9 @@ function General({ a, id }: { a: GeneralAnswer; id: string }) {
       <h3 id={id} className={H}>Answer</h3>
       <article className="glass-card grid gap-3 rounded-xl2 p-4">
         {a.status === 'answered' ? <>
-          {paragraphs(a.answer).map((x, i) => <p key={i} className="text-[15px] leading-relaxed text-ink">{x}</p>)}
+          {/^- /.test(a.answer)
+            ? <ul className="grid list-disc gap-1.5 pl-5 text-[15px] leading-relaxed text-ink marker:text-ink-faint">{a.answer.split('\n').map(l => l.replace(/^- /, '').trim()).filter(Boolean).map((x, i) => <li key={i}>{x}</li>)}</ul>
+            : paragraphs(a.answer).map((x, i) => <p key={i} className="text-[15px] leading-relaxed text-ink">{x}</p>)}
           <SourcesMenu list={a.sources} note={`Checked ${new Date(a.checkedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}.`} />
           <Disclaimer />
         </> : <p className="text-[15px] text-ink-soft">{a.status === 'limited' ? 'You’ve reached today’s limit for written answers from this connection; it resets tomorrow. You can still search events, people and the Hub.' : a.status === 'off' ? 'Written answers aren’t available right now. You can still search events, people and the Hub.' : 'I couldn’t find a reliable answer to that. Try asking it another way, or name the school or office it’s about.'}</p>}

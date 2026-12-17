@@ -262,13 +262,17 @@ def build(source, source_name, city, title, start, end=None, all_day=False, venu
     }
 
 
-SOURCE_PRIORITY = ['Campus Engage', 'Localist', 'iCal', 'Luma', 'Eventbrite', 'Meetup']
+SOURCE_PRIORITY = ['Campus Engage', 'Localist', 'iCal', 'Luma', 'Eventbrite', 'Meetup', 'Web']   # Web = Crawl4AI local boards (Dec 17, 2026)
+
+
+def norm_title(t):
+    return re.sub(r'[^a-z0-9]+', '', (t or '').lower())
 
 
 def dedupe(events):
     seen = {}
-    for e in sorted(events, key=lambda e: SOURCE_PRIORITY.index(e['source'])):
-        key = (re.sub(r'[^a-z0-9]+', '', e['title'].lower()), e['start'][:10], e['city'])
+    for e in sorted(events, key=lambda e: SOURCE_PRIORITY.index(e['source']) if e['source'] in SOURCE_PRIORITY else len(SOURCE_PRIORITY)):
+        key = (norm_title(e['title']), e['start'][:10], e['city'])
         if key in seen:
             k = seen[key]
             # fill gaps from the duplicate
@@ -277,6 +281,9 @@ def dedupe(events):
                     k[f] = e[f]
             if k['free'] is None and e['free'] is not None:
                 k['free'] = e['free']
+            for f in ('cid', 'topics', 'price', 'loc', 'addr', 'via'):   # canonical fields from a crawled copy
+                if f in e and f not in k:
+                    k[f] = e[f]
             continue
         seen[key] = e
     return sorted(seen.values(), key=lambda e: (e['start'], e['title']))

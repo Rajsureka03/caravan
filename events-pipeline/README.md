@@ -38,7 +38,7 @@ Outputs:
 | Eventbrite | `sources/eventbrite.py` | Official API v3 only. Token in `eventbrite_token.txt` (git-ignored) or `EVENTBRITE_TOKEN`. Lists events of the organizers in `config.EVENTBRITE_ORGANIZERS`, only in cities Caravan covers. |
 | Meetup (API) | `sources/meetup.py` | Official GraphQL search, needs Meetup Pro + `MEETUP_TOKEN`. Optional; the group feeds above need neither. |
 
-The pipeline never scrapes Eventbrite or Meetup HTML, because both sites' Terms forbid it.
+Since Nov 29, 2026 (founder's decision) the pipeline also reads Eventbrite and Meetup pages: politely paced, robots.txt checked, honest bot name. The Crawl4AI worker below follows the same rules.
 
 ### Getting API keys
 
@@ -149,3 +149,52 @@ or the prototype file skips them.
 - Meetup places (Nov 24): Meetup's free calendar feed has no venue, so `config.MEETUP_PLACE_RULES` (keyword in the event
   title/description -> place) and `config.MEETUP_PLACES` (group slug -> usual meeting place) give approximate positions
   (`ll` + `approx` in events.json). The app labels these "About N mi". Edit those lists when a group moves or a new one is added.
+
+
+## Crawl4AI worker (Dec 17, 2026)
+
+Free and self-hosted: [Crawl4AI](https://github.com/unclecode/crawl4ai) (Apache-2.0) with local Playwright Chromium,
+and an optional local model through Ollama (`qwen2.5:3b`). No paid APIs, proxies or hosted crawlers.
+
+```
+python3 -m venv ~/caravan-job-tools/crawl-venv && ~/caravan-job-tools/crawl-venv/bin/pip install crawl4ai
+~/caravan-job-tools/crawl-venv/bin/python -m playwright install chromium
+ollama pull qwen2.5:3b                      # optional: only for boards without structured data
+
+cd events-pipeline
+./run-crawl.sh                              # crawl + store + update ../prototype-v2/events.json, log in out/crawl.log
+~/caravan-job-tools/crawl-venv/bin/python scrape_events.py --only norcross-city --no-llm
+python3 verify_scrape.py                    # >= 5 real upcoming events scraped, deduped, stored, returned by /api/events
+python3 -m unittest discover -s tests       # schema, ids, upsert, model-row checks
+```
+From caravan-next: `npm run scrape:events`, `npm run scrape:verify`.
+
+**Sources** live in `sources.json` (default: Norcross, GA and Metro Atlanta): Eventbrite and Meetup city pages, Luma's
+Atlanta page, the City of Norcross iCal feed, Gwinnett County Public Library, Explore Gwinnett, Atlanta Tech Village.
+Each entry names the Caravan city its events count under (`metro`); Norcross is in the Atlanta metro.
+
+**Extraction**, cheapest first, so the model never reads raw HTML: (1) the page's JSON-LD `Event` data (listing pages
+that give only a date open each event page for its time; nothing is placed at midnight), (2) `.ics` feeds, (3)
+Crawl4AI `JsonCssExtractionStrategy` schemas in `crawl/schemas/` (`communico.json` for library calendars), (4)
+`LLMExtractionStrategy` on the page's cleaned text (menus pruned). Every model row is checked against the page: its
+title and date must be on the page, a price or venue only when the page shows it, the link only when the page links it.
+
+**Canonical schema** (`crawl/canonical.py`): `canonical_id` = sha256 of the normalized title, the start in UTC to the
+minute and the venue (or the link for events without one; "online" for virtual), so cross-posted copies collapse.
+Also title (spam prefixes and excess emoji removed), description (<= 500 chars) + details_md, start/end in ISO-8601
+(America/New_York by default), location_type, venue/address/city/state, price_type + price_amount (only when the
+source says; never guessed), source_platform, registration_url, tags (AI, Tech, Startup, Networking, ...).
+The idea of one canonical id with every source kept follows crafter-station/event-aggregator's README; that repository
+has no licence, so none of its code is used.
+
+**Store** (`out/crawl-events.db`, SQLite): one row per canonical event, one sighting per source record. A changed time
+or venue from the same source updates the same row; a copy from another platform (same id, or same title at the same
+minute) joins the existing event. Past events are archived, never exported. `collect.py` and `scrape_events.py` both
+merge the store into `events.json` (ids `cx-...`, extra fields cid/topics/price/loc/addr/via), whichever runs last.
+
+**Schedule, every 12 hours.** `.github/workflows/events-crawl.yml` runs the crawl at 06:17 and 18:17 New York time on
+GitHub's runner (without the local model), verifies it and commits the refreshed files. GitHub only runs scheduled
+workflows from the default branch. On this Mac, `com.caravan.events-crawl.plist` is a launchd template (not installed):
+macOS blocks background jobs from the Downloads folder (the existing daily refresh fails with "Operation not
+permitted"), so it only works once the project moves out of Downloads or bash is given Full Disk Access. Neither
+schedule deploys the site.

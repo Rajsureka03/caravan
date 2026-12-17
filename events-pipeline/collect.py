@@ -141,6 +141,8 @@ def main(argv):
     with open(os.path.join(OUT, 'report.json'), 'w', encoding='utf-8') as f:
         json.dump(report, f, ensure_ascii=False, indent=1)
 
+    from crawl.merge import merged   # Crawl4AI events (scrape_events.py) stay in events.json after a daily collect
+    events = merged(events)
     write_prototype(events, report)
     log('done: %d events (%d raw) in %d cities, %ds' % (len(events), len(raw), len(by_city), time.time() - t0))
 
@@ -149,6 +151,9 @@ def slim(e):
     x = {k: e.get(k) for k in ('id', 'title', 'start', 'end', 'venue', 'host', 'school', 'url', 'free', 'online', 'tags', 'source')}
     d = ' '.join(str(e.get('description') or '').split())   # shown in the app's event detail view
     x['desc'] = (d[:420].rsplit(' ', 1)[0] + '…') if len(d) > 420 else d
+    for k in ('cid', 'topics', 'price', 'loc', 'addr', 'via'):   # canonical fields from the Crawl4AI worker (Dec 17, 2026)
+        if e.get(k) not in (None, '', []):
+            x[k] = e[k]
     if e.get('ll'):
         x['ll'] = e['ll']   # [lat, lon] of the venue, when the source gives one (Eventbrite)
         if e.get('ll_approx'):

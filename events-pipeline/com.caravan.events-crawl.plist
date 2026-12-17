@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template, NOT installed. Every 12 hours (06:17, 18:17). macOS blocks background jobs from the Downloads folder
+     ("Operation not permitted"), so this only works if the project moves out of Downloads or bash gets Full Disk
+     Access (your choice, in System Settings). Install: cp to ~/Library/LaunchAgents/ and launchctl load it. -->
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.caravan.events-crawl</string>
+  <key>ProgramArguments</key><array><string>/bin/bash</string><string>/Users/ashomefolder/Downloads/Caravan Prototype/events-pipeline/run-crawl.sh</string></array>
+  <key>StartCalendarInterval</key><array>
+    <dict><key>Hour</key><integer>6</integer><key>Minute</key><integer>17</integer></dict>
+    <dict><key>Hour</key><integer>18</integer><key>Minute</key><integer>17</integer></dict>
+  </array>
+  <key>StandardOutPath</key><string>/tmp/caravan-events-crawl.out</string>
+  <key>StandardErrorPath</key><string>/tmp/caravan-events-crawl.err</string>
+</dict></plist>

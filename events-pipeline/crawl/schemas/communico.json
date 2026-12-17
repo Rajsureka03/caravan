@@ -1,0 +1,11 @@
+{
+  "name": "Communico library events (Gwinnett County Public Library and other libnet.info calendars)",
+  "baseSelector": "div.eelistevent-data:not(.eelistevent-canceled)",
+  "fields": [
+    {"name": "title", "selector": "div.eelisttitle a", "type": "text"},
+    {"name": "url", "selector": "div.eelisttitle a", "type": "attribute", "attribute": "href"},
+    {"name": "start_time", "selector": "div.eelisttime", "type": "text"},
+    {"name": "venue_name", "selector": "div.eelocation", "type": "text"},
+    {"name": "description", "selector": "div.eelistdesc", "type": "text"}
+  ]
+}

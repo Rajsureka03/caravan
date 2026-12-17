@@ -15,6 +15,9 @@ export interface RawEvent {
   url?: string | null; free?: boolean | null; online?: boolean | null; tags?: string[]; source?: string | null; desc?: string | null;
   /** Venue [lat, lon], when the source gives it (live providers). */
   ll?: [number, number] | null;
+  /** Canonical fields from the Crawl4AI worker (Dec 17, 2026; events-pipeline/crawl): canonical id, topic tags, price in
+   *  USD (0 = free), in_person | virtual | hybrid, street address, and every platform that lists the event. */
+  cid?: string; topics?: string[]; price?: number | null; loc?: 'in_person' | 'virtual' | 'hybrid' | null; addr?: string; via?: string[];
 }
 export interface EventsFile { generated: string; cities: Record<string, { ll: [number, number]; ev: Record<string, RawEvent[]> }> }
 
@@ -99,20 +102,28 @@ function termMatches(term: string, hay: string): boolean {
 }
 
 function cost(e: RawEvent): string {
-  if (e.free === true) return 'Free';
+  if (e.free === true || e.price === 0) return 'Free';
+  if (typeof e.price === 'number' && e.price > 0) return `$${Number.isInteger(e.price) ? e.price : e.price.toFixed(2)}`;
   const m = (e.desc || '').match(/\$\s?\d+(?:\.\d{2})?(?:\s?[-–]\s?\$?\d+(?:\.\d{2})?)?/);
   if (m) return m[0].replace(/\s+/g, '');
   if (e.free === false) return 'Paid (price not listed)';
   return NS;
 }
 
+/** Venue, then the street address when the source gave one ("Cultural Arts Center · 10 College St, Norcross, GA"). */
+function where(e: RawEvent): string {
+  const v = (e.venue || '').trim(), a = (e.addr || '').trim();
+  const both = v && a && !a.toLowerCase().includes(v.toLowerCase()) ? `${v} · ${a}` : v || a;
+  return both || (e.online || e.loc === 'virtual' ? 'Online' : NS);
+}
+
 function toHit(e: FlatEvent, checkedAt: string, why?: string): EventHit {
   return {
-    id: e.id, title: e.title.trim(), start: e.start, end: e.end || NS, venue: (e.venue || '').trim() || (e.online ? 'Online' : NS),
-    cost: cost(e), online: e.online === true ? 'Online' : e.online === false ? 'In person' : NS,
+    id: e.id, title: e.title.trim(), start: e.start, end: e.end || NS, venue: where(e),
+    cost: cost(e), online: e.loc === 'hybrid' ? 'Hybrid' : e.online === true || e.loc === 'virtual' ? 'Online' : e.online === false ? 'In person' : NS,
     host: (e.host || '').trim() || NS, school: e.school || null, city: e.city, url: e.url || null,
-    summary: e.desc ? e.desc.replace(/\s+/g, ' ').trim().slice(0, 240) : null, tags: (e.tags || []).slice(0, 4),
-    sources: [{ name: e.source || 'Caravan events pipeline', url: e.url || null }], checkedAt, cancelled: CANCELLED.test(e.title + ' ' + (e.desc || '')), ...(why ? { why } : {}), ...(e.ll ? { ll: e.ll, llp: e.llp ?? 'venue' } : {}),
+    summary: e.desc ? e.desc.replace(/\s+/g, ' ').trim().slice(0, 240) : null, tags: [...new Set([...(e.tags || []), ...(e.topics || [])])].slice(0, 4),
+    sources: e.via?.length ? e.via.map(name => ({ name, url: e.url || null })) : [{ name: e.source || 'Caravan events pipeline', url: e.url || null }], checkedAt, cancelled: CANCELLED.test(e.title + ' ' + (e.desc || '')), ...(why ? { why } : {}), ...(e.ll ? { ll: e.ll, llp: e.llp ?? 'venue' } : {}),
   };
 }
 

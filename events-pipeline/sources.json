@@ -1,0 +1,110 @@
+{
+ "_about": "Crawl4AI event sources (Dec 17, 2026). Default region: Norcross, GA and Metro Atlanta. Each entry: id, name, url, metro (the Caravan city the events count under), kind (listing | ics | event), platform (luma | meetup | eventbrite | ics | web; guessed from the url when left out), active, optional follow {pattern, max} to open event pages from a listing, css_schema (file in crawl/schemas), wait_for (CSS selector a JS page must show), scroll, delay (seconds to wait for a JS page), llm (false = never use the local model on this page). Add a city: copy an entry, change url + metro. python3 scrape_events.py --list shows them.",
+ "defaults": {
+  "metro": "Atlanta, GA",
+  "tz": "America/New_York"
+ },
+ "sources": [
+  {
+   "id": "eventbrite-norcross",
+   "name": "Eventbrite · Norcross",
+   "url": "https://www.eventbrite.com/d/ga--norcross/events/",
+   "kind": "listing",
+   "active": true
+  },
+  {
+   "id": "eventbrite-atl-tech",
+   "name": "Eventbrite · Atlanta science & tech",
+   "url": "https://www.eventbrite.com/d/ga--atlanta/science-and-tech--events/",
+   "kind": "listing",
+   "active": true
+  },
+  {
+   "id": "eventbrite-atl-free",
+   "name": "Eventbrite · Atlanta free events",
+   "url": "https://www.eventbrite.com/d/ga--atlanta/free--events/",
+   "kind": "listing",
+   "active": true
+  },
+  {
+   "id": "meetup-norcross",
+   "name": "Meetup · near Norcross",
+   "url": "https://www.meetup.com/cities/us/ga/norcross/",
+   "kind": "listing",
+   "active": true
+  },
+  {
+   "id": "meetup-atl-tech",
+   "name": "Meetup · Atlanta technology",
+   "url": "https://www.meetup.com/cities/us/ga/atlanta/tech/",
+   "kind": "listing",
+   "active": true
+  },
+  {
+   "id": "luma-atlanta",
+   "name": "Luma · Atlanta",
+   "url": "https://luma.com/atlanta",
+   "kind": "listing",
+   "active": true,
+   "follow": {
+    "pattern": "^https://(?:luma\\.com|lu\\.ma)/[a-z0-9]{8}$",
+    "max": 25
+   },
+   "llm": false
+  },
+  {
+   "id": "norcross-city",
+   "name": "City of Norcross · events calendar",
+   "url": "https://www.norcrossga.net/common/modules/iCalendar/iCalendar.aspx?catID=22&feed=calendar",
+   "kind": "ics",
+   "active": true
+  },
+  {
+   "id": "arc-events",
+   "name": "Atlanta Regional Commission · events (off: committee meetings only)",
+   "url": "https://www.atlantaregional.org/events/",
+   "kind": "listing",
+   "active": false
+  },
+  {
+   "id": "gwinnett-library-week",
+   "name": "Gwinnett County Public Library · this week",
+   "url": "https://gwinnettpl.libnet.info/events?r=thisweek",
+   "kind": "listing",
+   "active": true,
+   "css_schema": "communico.json",
+   "delay": 6,
+   "scroll": true,
+   "llm": false
+  },
+  {
+   "id": "gwinnett-library-next",
+   "name": "Gwinnett County Public Library · next week",
+   "url": "https://gwinnettpl.libnet.info/events?r=nextweek",
+   "kind": "listing",
+   "active": true,
+   "css_schema": "communico.json",
+   "delay": 6,
+   "scroll": true,
+   "llm": false
+  },
+  {
+   "id": "explore-gwinnett",
+   "name": "Explore Gwinnett · events",
+   "url": "https://www.exploregwinnett.org/events/",
+   "kind": "listing",
+   "active": true,
+   "scroll": true,
+   "delay": 6
+  },
+  {
+   "id": "atv-events",
+   "name": "Atlanta Tech Village · events",
+   "url": "https://atlantatechvillage.com/events",
+   "kind": "listing",
+   "active": true,
+   "scroll": true,
+   "delay": 6
+  }
+ ]
+}

@@ -10,6 +10,11 @@
     "typecheck": "npm run typecheck -w @caravan/shared && npm run typecheck -w @caravan/worker && npm run typecheck -w @caravan/search && npm run typecheck -w @caravan/web",
     "db:test": "bash supabase/tests/run_local.sh",
     "dev:web": "npm run dev -w @caravan/web",
-    "dev:worker": "npm run dev -w @caravan/worker"
+    "dev:worker": "npm run dev -w @caravan/worker",
+    "jobs:sync": "node scripts/jobs-pipeline/sync-sponsored-jobs.ts",
+    "jobs:test": "vitest run --root scripts/jobs-pipeline",
+    "jobs:typecheck": "tsc -p scripts/jobs-pipeline/tsconfig.json",
+    "scrape:events": "cd ../events-pipeline && ${CRAWL_PYTHON:-$HOME/caravan-job-tools/crawl-venv/bin/python} scrape_events.py",
+    "scrape:verify": "cd ../events-pipeline && python3 verify_scrape.py"
   }
 }

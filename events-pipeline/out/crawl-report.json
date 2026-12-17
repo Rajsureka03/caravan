@@ -1,0 +1,33 @@
+{
+ "finished": "2026-12-17T04:48:01",
+ "seconds": 5,
+ "upserts": {
+  "new": 0,
+  "updated": 0,
+  "unchanged": 14,
+  "merged": 0
+ },
+ "archived": 0,
+ "store": {
+  "events": 125,
+  "active": 125,
+  "sightings": 126
+ },
+ "exported_to_events_json": 108,
+ "per_source": {
+  "norcross-city": {
+   "events": 14,
+   "how": "ics"
+  }
+ },
+ "crawl": {
+  "pages": 0,
+  "robots_blocked": 0,
+  "failed": 0,
+  "json_ld": 0,
+  "ics": 14,
+  "css": 0,
+  "llm_kept": 0,
+  "llm_dropped": 0
+ }
+}
