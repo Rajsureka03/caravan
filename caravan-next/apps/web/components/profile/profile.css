@@ -72,6 +72,20 @@ html:has(.cv-profile[data-theme='light']) body :is(.focus-visible\:outline-brand
 .pf-ink { color: var(--pf-ink); } .pf-ink2 { color: var(--pf-ink2); } .pf-ink3 { color: var(--pf-ink3); }
 .pf-hair { border-color: var(--pf-edge); }
 .pf-focus:focus-visible { outline: 2px solid var(--pf-ring); outline-offset: 2px; }
+
+/* Sign Out (Dec 17, 2026, Raj): the one red control on Account. Same red in light and dark: #DC2626 under white text is
+   4.8:1, #B91C1C (hover) 6.5:1, #991B1B (pressed) 8.3:1. Colour moves on a 150ms ease; the press scale is Framer's `tap`.
+   Focus: a ring in the page's ink, offset off the red so it reads on both canvases. */
+.pf-danger {
+  background-color: #DC2626; color: #FFFFFF;
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+@media (hover: hover) and (pointer: fine) { .pf-danger:hover:not(:disabled) { background-color: #B91C1C; } }
+.pf-danger:active:not(:disabled) { background-color: #991B1B; }
+.pf-danger:focus-visible { outline: 2px solid var(--pf-ring); outline-offset: 3px; }
+.pf-danger:disabled { cursor: progress; background-color: #B91C1C; }
+@media (forced-colors: active) { .pf-danger { background-color: ButtonFace; color: ButtonText; border: 2px solid ButtonText; } }
 .pf-focus-within:focus-within { outline: 2px solid var(--pf-ring); outline-offset: 2px; }
 .pf-sheet { background-color: var(--pf-sheet); border: 1px solid var(--pf-edge); box-shadow: var(--pf-spec), 0 -12px 48px rgb(0 0 0 / 0.35);
   -webkit-backdrop-filter: blur(40px) saturate(160%); backdrop-filter: blur(40px) saturate(160%); }

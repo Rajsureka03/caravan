@@ -2,7 +2,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Bookmark, BriefcaseBusiness, CalendarCheck, CalendarDays, MapPin, Plus, ShoppingBag } from 'lucide-react';
+import { Bookmark, BriefcaseBusiness, CalendarCheck, CalendarDays, Loader2, MapPin, Plus, ShoppingBag } from 'lucide-react';
+import { useSignOut } from '@/components/auth/useSignOut';
+import { tap } from '@/components/motion/primitives';
+import { useSession } from '@/lib/auth';
 import { SampleTag } from '@/components/social/SampleTag';
 import { useToast } from '@/components/shell/Toast';
 import { useCaravan } from '@/lib/caravanStore';
@@ -44,10 +47,33 @@ const savedRow = (s: SavedItem) => { const I = ICON[s.kind]; return <LinkRow key
  * one Posts | Events | Saved switcher holding the member's own community posts, events they're going to or saved, and
  * everything they saved (posts, jobs, places, listings). The Owner | Visitor switch previews how other students see it.
  */
+/**
+ * Sign Out (Dec 17, 2026, Raj): the last thing on your own Account, below everything else, after a hairline, so it never
+ * competes with the profile above. One full-width red button (centred at 360px on wider screens), "Signing out…" and
+ * disabled while it works. useSignOut ends the session at once, clears the member's data and toasts the result (or an
+ * offline note). The session ends on the device at once, so YoursHub keeps this section up while `busy` and the button
+ * reads "Signing out…" until Supabase answers; then the page shows its signed-out view.
+ */
+function AccountExit({ out }: { out: ReturnType<typeof useSignOut> }) {
+  const s = useSession();
+  return (
+    <section aria-labelledby="pf-exit-h" className="mt-6 grid justify-items-center gap-3 border-t border-[color:var(--pf-edge)] pt-6">
+      <h2 id="pf-exit-h" className="sr-only">Session</h2>
+      {s?.user.email && <p className="pf-ink2 max-w-full truncate text-[14px]">Signed in as <span className="pf-ink">{s.user.email}</span></p>}
+      <motion.button type="button" whileTap={out.busy ? undefined : tap} onClick={() => void out.run()} disabled={out.busy} aria-busy={out.busy}
+        className="pf-danger inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-6 text-[16px] font-semibold sm:max-w-[360px]">
+        {out.busy && <Loader2 size={18} aria-hidden className="animate-spin motion-reduce:animate-none" />}
+        {out.busy ? 'Signing out…' : 'Sign Out'}
+      </motion.button>
+    </section>
+  );
+}
+
 export function YoursHub({ posts, postCount, saved, savedCount, newPost }: { posts: ReactNode; postCount: number; saved: ReactNode; savedCount: number; newPost: () => void }) {
   const stored = useOwnerProfile(), mine = useAccountProfile(stored), mode = useProfileMode(), theme = useProfileTheme(), waves = useWaves(), toast = useToast();
   const state = useCaravan(), bookmarks = useSaved();
   const [sheet, setSheet] = useState<'edit' | 'privacy' | null>(null);
+  const out = useSignOut();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -102,6 +128,7 @@ export function YoursHub({ posts, postCount, saved, savedCount, newPost }: { pos
       {m === 'owner'
         ? <ProfileActivityTabs key="owner" profile={p} mode="owner" panels={panels} />
         : <ProfileActivityTabs key={`v-${p.id}`} profile={p} mode="visitor" />}
+      {((signedIn && m === 'owner') || out.busy) && <AccountExit out={out} />}
 
       <EditProfileSheet open={sheet === 'edit'} profile={owner} onClose={() => setSheet(null)} onSaved={() => toast('Profile saved')} />
       <PrivacySheet open={sheet === 'privacy'} profile={owner} onClose={() => setSheet(null)} />
