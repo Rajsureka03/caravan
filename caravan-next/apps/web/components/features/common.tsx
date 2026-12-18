@@ -9,7 +9,17 @@ import { useToast } from '@/components/shell/Toast';
 import { rpc, sayError } from '@/lib/sb';
 
 /** Page title + one line of context + optional actions, the same on every feature page. */
-export function PageHeader({ title, intro, children }: { title: string; intro: string; children?: ReactNode }) {
+export function PageHeader({ title, intro, children, switcher, switcherPhoneHidden = false }: { title: string; intro: string; children?: ReactNode; switcher?: ReactNode; switcherPhoneHidden?: boolean }) {
+  // With a view switch (Messages ↔ Marketplace): phones stack title, switch (right-aligned), description; from `sm` the switch
+  // sits at the right end of the title's own line. Other actions go on their own row under the description.
+  if (switcher) return (
+    <header className="grid grid-cols-1 pb-1 pt-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4">
+      <h1 className="self-center text-[28px] font-semibold leading-tight tracking-display text-ink">{title}</h1>
+      <div className={`mt-2 justify-self-end sm:col-start-2 sm:row-start-1 sm:mt-0 sm:self-center ${switcherPhoneHidden ? 'max-sm:hidden' : ''}`}>{switcher}</div>
+      <p className="mt-2 max-w-[42rem] text-[15px] text-ink-soft sm:mt-1">{intro}</p>
+      {children && <div className="mt-3 flex flex-wrap gap-2 sm:col-span-2">{children}</div>}
+    </header>
+  );
   return (
     <header className="flex flex-wrap items-end justify-between gap-3 pb-1 pt-3">
       <div className="min-w-0">

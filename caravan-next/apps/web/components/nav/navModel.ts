@@ -8,7 +8,9 @@
  */
 export type PrimaryNavTab = 'community' | 'feed' | 'discover' | 'messages' | 'account';
 export type DiscoverSubTab = 'events' | 'jobs' | 'people' | 'questions';
-export type SubTab = DiscoverSubTab;
+/** Messages tab (Dec 17, 2026, Raj): two pills, Messages and Marketplace, flip between the two pages. */
+export type MessagesSubTab = 'messages' | 'market';
+export type SubTab = DiscoverSubTab | MessagesSubTab;
 
 export interface SubTabDef<T extends SubTab> { id: T; label: string; href: string; match: readonly string[] }
 export interface PrimaryTabDef { id: PrimaryNavTab; label: string; href: string; match: readonly string[] }
@@ -23,12 +25,17 @@ export const DISCOVER_TABS: readonly SubTabDef<DiscoverSubTab>[] = [
   { id: 'questions', label: 'Q&A', href: '/ask/', match: ['/ask', '/questions'] },
 ];
 
+export const MESSAGES_TABS: readonly SubTabDef<MessagesSubTab>[] = [
+  { id: 'messages', label: 'Messages', href: '/messages/', match: ['/messages'] },
+  { id: 'market', label: 'Marketplace', href: '/market/', match: ['/market'] },
+];
+
 /** Community comes first: it is the page Caravan opens on. */
 export const PRIMARY_TABS: readonly PrimaryTabDef[] = [
   { id: 'community', label: 'Community', href: '/', match: ['/', '/community', '/chat', '/askcaravan', '/options'] },
   { id: 'feed', label: 'Feed', href: '/feed/', match: ['/feed'] },
   { id: 'discover', label: 'Discover', href: DISCOVER_DEFAULT.href, match: ['/discover', ...DISCOVER_TABS.flatMap(t => t.match)] },
-  { id: 'messages', label: 'Messages', href: '/messages/', match: ['/messages'] },
+  { id: 'messages', label: 'Messages', href: '/messages/', match: MESSAGES_TABS.flatMap(t => t.match) },
   { id: 'account', label: 'Account', href: '/profile/', match: ['/profile', '/settings'] },
 ];
 
@@ -40,11 +47,14 @@ export function primaryTabOf(path: string): PrimaryNavTab | null {
 export function discoverSubTabOf(path: string): DiscoverSubTab | null {
   return DISCOVER_TABS.find(t => hit(path, t.match))?.id ?? null;
 }
+export function messagesSubTabOf(path: string): MessagesSubTab | null {
+  return MESSAGES_TABS.find(t => hit(path, t.match))?.id ?? null;
+}
 /** The Community page's address, with or without a trailing slash or query. */
 export const isCommunityPath = (path: string) => primaryTabOf(path) === 'community';
 /** The visible page name: the sub-tab when there is one, else the primary tab. */
 export function pageTitleOf(path: string): string {
-  const sub = DISCOVER_TABS.find(t => hit(path, t.match));
+  const sub = DISCOVER_TABS.find(t => hit(path, t.match)) ?? MESSAGES_TABS.find(t => hit(path, t.match));
   if (sub) return sub.label;
   return PRIMARY_TABS.find(t => hit(path, t.match))?.label ?? 'Caravan';
 }

@@ -36,10 +36,11 @@ const ask = async (text: string) => {
 };
 
 describe('Ask Caravan rail', () => {
-  it('is on Feed, Discover, Messages and Account only', async () => {
+  it('is on Feed, Discover, Messages (incl. its Marketplace pill) and Account only', async () => {
     const { railPage } = await import('../components/shell/AskPanel');
-    for (const p of ['/feed/', '/events/', '/jobs/', '/people/', '/ask/', '/messages/', '/profile/', '/settings/']) expect(railPage(p)).toBe(true);
-    for (const p of ['/', '/chat/', '/market/', '/signin/']) expect(railPage(p)).toBe(false);
+    // Dec 17, 2026: Marketplace is a pill under Messages, so it keeps the rail too (no layout jump when flipping pills).
+    for (const p of ['/feed/', '/events/', '/jobs/', '/people/', '/ask/', '/messages/', '/market/', '/profile/', '/settings/']) expect(railPage(p)).toBe(true);
+    for (const p of ['/', '/chat/', '/signin/']) expect(railPage(p)).toBe(false);
   });
 
   it('wide screens: a right-hand rail sized 20vw minus the screen padding, instead of the floating bar', async () => {

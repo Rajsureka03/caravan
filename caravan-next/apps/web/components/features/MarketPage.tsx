@@ -11,6 +11,7 @@ import { useSession } from '@/lib/auth';
 import { useSaved } from '@/lib/saved';
 import { ago, rpc, sayError, select, shrinkPhoto, upload } from '@/lib/sb';
 import { Empty, LinkBtn, MessageSheet, PageHeader, SearchField } from './common';
+import { MessagesSwitch } from '@/components/nav/MessagesSwitch';
 import { CampusScopePill } from './CampusScopePill';
 import { atCampus, showAllCampuses, useCampusScope } from '@/lib/campusScope';
 import { campusLabel } from '@/lib/campuses';
@@ -83,7 +84,7 @@ export function MarketPage({ compact = false, initialQuery = '', bare = false }:
   return (
     <div className={compact ? 'grid min-w-0 gap-3' : 'mx-auto grid w-full max-w-5xl gap-4'}>
       {!compact && !bare && (
-        <PageHeader title="Marketplace" intro="Furniture, kitchen basics, bikes and rooms from Caravan members. New listings appear once the Caravan team has reviewed them.">
+        <PageHeader title="Marketplace" intro="Furniture, kitchen basics, bikes and rooms from Caravan members. New listings appear once the Caravan team has reviewed them." switcher={<MessagesSwitch current="market" />}>
           <button type="button" onClick={startSell} className="btn-primary h-11 px-5"><Plus size={18} aria-hidden />Sell something</button>
         </PageHeader>
       )}

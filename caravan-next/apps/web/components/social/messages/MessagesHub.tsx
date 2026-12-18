@@ -12,6 +12,7 @@ import { JumpToLatest } from '@/components/chat/kit/JumpToLatest';
 import { useStickToBottom } from '@/components/chat/kit/useStickToBottom';
 import { GlassSheet } from '@/components/glass/GlassSheet';
 import { LinkBtn, PageHeader, SearchField, SignInCard } from '@/components/features/common';
+import { MessagesSwitch } from '@/components/nav/MessagesSwitch';
 import { ErrorBox, Skeleton } from '@/components/States';
 import { useSession } from '@/lib/auth';
 import { missingFn, rpc, sayError, shrinkPhoto, signedUrl, uploadPrivate } from '@/lib/sb';
@@ -433,13 +434,16 @@ export function MessagesHub() {
   const unread = rows.reduce((n, r) => n + (r.kind === 'dm' ? r.c.unread : r.g.unread), 0);
 
   if (!session) return (
-    <div className="grid gap-5"><PageHeader title="Messages" intro="Private conversations with the people you’ve connected with on Caravan." /><SignInCard text="Sign in to read and send messages." /></div>
+    <div className="grid gap-5"><PageHeader title="Messages" intro="Private conversations with the people you’ve connected with on Caravan." switcher={<MessagesSwitch current="messages" />} /><SignInCard text="Sign in to read and send messages." /></div>
   );
 
   return (
     <div className="grid gap-4">
-      <PageHeader title="Messages" intro={unread ? `${unread} unread` : 'Private conversations with your Caravan connections.'} />
-      <div className="glass-card grid h-[calc(100dvh-15rem)] min-h-[420px] overflow-hidden rounded-xl2 lg:grid-cols-[320px_1fr]">
+      {/* On phones the switch takes its own line (~3.75rem) above the card, except while a conversation is open: then it's
+          hidden so the thread keeps the screen; the thread's Back arrow returns to the list, where the switch shows again. */}
+      <PageHeader title="Messages" intro={unread ? `${unread} unread` : 'Private conversations with your Caravan connections.'}
+        switcher={<MessagesSwitch current="messages" />} switcherPhoneHidden={!!cur} />
+      <div className={`glass-card grid min-h-[420px] overflow-hidden rounded-xl2 sm:h-[calc(100dvh-15rem)] lg:grid-cols-[320px_1fr] ${cur ? 'h-[calc(100dvh-15rem)]' : 'h-[calc(100dvh-18.75rem)]'}`}>
         <section aria-label="Conversations" className={`min-h-0 flex-col border-white/[0.08] lg:flex lg:border-r ${cur ? 'hidden' : 'flex'}`}>
           <div className="flex shrink-0 items-center gap-2 p-3">
             <div className="min-w-0 flex-1"><SearchField value={q} onChange={setQ} label="Search conversations" placeholder="Search conversations" /></div>
