@@ -1,75 +1,74 @@
 {
- "finished": "2026-12-17T19:55:52",
- "seconds": 508,
+ "finished": "2026-12-18T02:18:06",
+ "seconds": 56,
  "upserts": {
   "new": 1,
   "updated": 2,
-  "unchanged": 125,
-  "merged": 0,
-  "skipped_promo": 1
+  "unchanged": 76,
+  "merged": 0
  },
- "archived": 7,
+ "archived": 4,
  "store": {
-  "events": 134,
-  "active": 127,
-  "sightings": 134
+  "events": 135,
+  "active": 124,
+  "sightings": 135
  },
- "exported_to_events_json": 113,
+ "exported_to_events_json": 110,
  "per_source": {
   "eventbrite-norcross": {
-   "events": 22,
-   "how": "json-ld 0, followed 22/30"
+   "events": 0,
+   "how": "nothing found"
   },
   "meetup-norcross": {
    "events": 18,
    "how": "json-ld 21"
   },
-  "meetup-atl-tech": {
-   "events": 8,
-   "how": "json-ld 11"
-  },
   "eventbrite-atl-tech": {
-   "events": 4,
-   "how": "json-ld 0, followed 5/30"
+   "events": 0,
+   "how": "nothing found"
+  },
+  "meetup-atl-tech": {
+   "events": 7,
+   "how": "json-ld 7"
   },
   "norcross-city": {
-   "events": 13,
+   "events": 11,
    "how": "ics"
   },
-  "luma-atlanta": {
-   "events": 14,
-   "how": "json-ld 9, luma calendars 3, followed 5/6"
+  "eventbrite-atl-free": {
+   "events": 0,
+   "how": "nothing found"
   },
   "gwinnett-library-week": {
    "events": 13,
-   "how": "css 15"
-  },
-  "explore-gwinnett": {
-   "events": 4,
-   "how": "llm 4 kept, 11 dropped"
+   "how": "css 13"
   },
   "gwinnett-library-next": {
    "events": 15,
    "how": "css 15"
   },
-  "atv-events": {
-   "events": 1,
-   "how": "llm 1 kept, 20 dropped"
+  "explore-gwinnett": {
+   "events": 0,
+   "how": "nothing found"
   },
-  "eventbrite-atl-free": {
-   "events": 17,
-   "how": "json-ld 0, followed 17/30"
+  "atv-events": {
+   "events": 0,
+   "how": "nothing found"
+  },
+  "luma-atlanta": {
+   "events": 15,
+   "how": "json-ld 10, luma calendars 4, followed 5/6"
   }
  },
  "crawl": {
-  "pages": 109,
-  "robots_blocked": 5,
+  "pages": 20,
+  "robots_blocked": 0,
   "failed": 0,
-  "json_ld": 90,
-  "ics": 14,
-  "css": 30,
-  "llm_kept": 5,
-  "llm_dropped": 31,
-  "llm_cached": 4
+  "json_ld": 43,
+  "ics": 11,
+  "css": 28,
+  "llm_kept": 0,
+  "llm_dropped": 0,
+  "llm_cached": 0
  }
 }
