@@ -9,17 +9,15 @@ import { useToast } from '@/components/shell/Toast';
 import { rpc, sayError } from '@/lib/sb';
 
 /** Page title + one line of context + optional actions, the same on every feature page. */
-export function PageHeader({ title, intro, children, switcher, compactOnPhone = false }: { title: string; intro: string; children?: ReactNode; switcher?: ReactNode; compactOnPhone?: boolean }) {
-  // With a view switch (Messages ↔ Marketplace): phones stack title, switch (right-aligned), description; from `sm` the switch
-  // sits at the right end of the title's own line. Other actions go on their own row under the description.
-  // `compactOnPhone` (an open conversation): phones keep only the title, so the content below gets the room.
-  if (switcher) return (
-    <header className="grid grid-cols-1 pb-1 pt-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4">
-      <h1 className="self-center text-[28px] font-semibold leading-tight tracking-display text-ink">{title}</h1>
-      <div className={`mt-2 justify-self-end sm:col-start-2 sm:row-start-1 sm:mt-0 sm:self-center ${compactOnPhone ? 'max-sm:hidden' : ''}`}>{switcher}</div>
+export function PageHeader({ title, intro, children, framed = false, compactOnPhone = false }: { title: string; intro: string; children?: ReactNode; framed?: boolean; compactOnPhone?: boolean }) {
+  // `framed` (Messages, Marketplace): the frame already shows the title and the Messages/Marketplace pill in one row that
+  // stays put between the two pages; the page adds only its description and actions. `compactOnPhone` (an open
+  // conversation): phones drop the description so the thread gets the room.
+  if (framed) return (
+    <div className="pb-1">
       <p className={`mt-2 max-w-[42rem] text-[15px] text-ink-soft sm:mt-1 ${compactOnPhone ? 'max-sm:hidden' : ''}`}>{intro}</p>
-      {children && <div className="mt-3 flex flex-wrap gap-2 sm:col-span-2">{children}</div>}
-    </header>
+      {children && <div className="mt-3 flex flex-wrap gap-2">{children}</div>}
+    </div>
   );
   return (
     <header className="flex flex-wrap items-end justify-between gap-3 pb-1 pt-3">

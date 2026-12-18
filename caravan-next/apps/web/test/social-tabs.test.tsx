@@ -109,38 +109,65 @@ describe('routing and shell', () => {
     expect(screen.queryByRole('navigation', { name: 'Community' })).toBeNull();
   });
 
-  it('Messages tab: one Messages | Marketplace pill in the title row, links to both pages, the dock stays on Messages', async () => {
+  it('Messages tab: one persistent Messages | Marketplace pill in the frame; it survives the page switch and moves at once', async () => {
     const m = await import('../components/nav/navModel');
     expect(m.MESSAGES_TABS.map(t => [t.label, t.href])).toEqual([['Messages', '/messages/'], ['Marketplace', '/market/']]);
     expect(m.primaryTabOf('/market/')).toBe('messages');
     expect(m.primaryTabOf('/market/?q=desk')).toBe('messages');
     expect(m.pageTitleOf('/market/')).toBe('Marketplace');
-    expect(m.pageTitleOf('/messages/')).toBe('Messages');
     expect(m.primaryTabOf('/marketx/')).toBeNull();
 
     const pill = () => screen.getByRole('navigation', { name: 'Messages and Marketplace' });
+    const link = (n: string) => within(pill()).getByRole('link', { name: n });
     pathName = '/messages/'; window.history.replaceState(null, '', '/messages/');
-    const { MessagesHub } = await import('../components/social/messages/MessagesHub');
-    await mount(async () => <MessagesHub />);   // signed out: title, pill, sign-in card
+    const { SocialFrame } = await import('../components/social/SocialFrame');
+    const { ToastProvider } = await import('../components/shell/Toast');
+    const { ShellProvider } = await import('../components/shell/Shell');
+    const ui = (page: string) => <ToastProvider><ShellProvider><SocialFrame><p>{page}</p></SocialFrame></ShellProvider></ToastProvider>;
+    const r = render(ui('messages page')); await flush();
     expect(screen.getAllByRole('navigation', { name: 'Messages and Marketplace' })).toHaveLength(1);
     expect(within(pill()).getAllByRole('link').map(a => [a.textContent, a.getAttribute('href')])).toEqual([['Messages', '/messages/'], ['Marketplace', '/market/']]);
-    expect(within(pill()).getByRole('link', { name: 'Messages' }).getAttribute('aria-current')).toBe('page');
-    expect(within(pill()).getByRole('link', { name: 'Marketplace' }).getAttribute('aria-current')).toBeNull();
-    expect(pill().closest('header')!.querySelector('h1')!.textContent).toBe('Messages');
-    cleanup();
+    expect(link('Messages').getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Messages');
+    const before = pill();
 
+    // Optimistic: the selection moves on the press, before the next page arrives.
+    fireEvent.pointerDown(link('Marketplace'), { button: 0 });
+    expect(link('Marketplace').getAttribute('aria-current')).toBe('page');
+    expect(link('Messages').getAttribute('aria-current')).toBeNull();
+
+    // The page arrives: same pill element (never re-mounted), new title.
+    pathName = '/market/'; window.history.replaceState(null, '', '/market/');
+    r.rerender(ui('market page')); await flush();
+    expect(pill()).toBe(before);
+    expect(link('Marketplace').getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Marketplace');
+
+    // Keyboard: arrows move focus between the two; Space opens like Enter.
+    link('Marketplace').focus();
+    fireEvent.keyDown(link('Marketplace'), { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(link('Messages'));
+    fireEvent.keyDown(link('Messages'), { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(link('Marketplace'));
+    const clicked = vi.fn(); link('Messages').addEventListener('click', e => { e.preventDefault(); clicked(); });
+    fireEvent.keyDown(link('Messages'), { key: ' ' });
+    expect(clicked).toHaveBeenCalledTimes(1);
+
+    // Other tabs have no pill.
+    pathName = '/events/'; window.history.replaceState(null, '', '/events/');
+    r.rerender(ui('events page')); await flush();
+    expect(screen.queryByRole('navigation', { name: 'Messages and Marketplace' })).toBeNull();
+  });
+
+  it('Marketplace page: description, then Sell something on its own row; no title or pill of its own', async () => {
     pathName = '/market/'; window.history.replaceState(null, '', '/market/');
     const { MarketPage } = await import('../components/features/MarketPage');
-    const { PrimaryNav } = await import('../components/nav/PrimaryNav');
-    await mount(async () => <><PrimaryNav /><MarketPage /></>);
-    expect(within(pill()).getByRole('link', { name: 'Marketplace' }).getAttribute('aria-current')).toBe('page');
-    const head = pill().closest('header')!;
-    expect(head.querySelector('h1')!.textContent).toBe('Marketplace');
-    // Sell something sits on its own row under the description, not beside the pill.
-    const sell = within(head).getByRole('button', { name: /Sell something/ });
-    expect(head.querySelector('p')!.compareDocumentPosition(sell) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    for (const nav of screen.getAllByRole('navigation', { name: 'Caravan' }))
-      expect(within(nav).getByRole('link', { name: 'Messages' }).getAttribute('aria-current')).toBe('page');
+    await mount(async () => <MarketPage />);
+    expect(screen.queryByRole('navigation', { name: 'Messages and Marketplace' })).toBeNull();
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+    const desc = screen.getByText(/Furniture, kitchen basics/);
+    const sell = screen.getAllByRole('button', { name: /Sell something/ })[0]!;
+    expect(desc.compareDocumentPosition(sell) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('old addresses: bare /discover opens Events; /options, /askcaravan and plain /chat open Community; /chat?q= asks there', async () => {

@@ -12,7 +12,6 @@ import { JumpToLatest } from '@/components/chat/kit/JumpToLatest';
 import { useStickToBottom } from '@/components/chat/kit/useStickToBottom';
 import { GlassSheet } from '@/components/glass/GlassSheet';
 import { LinkBtn, PageHeader, SearchField, SignInCard } from '@/components/features/common';
-import { MessagesSwitch } from '@/components/nav/MessagesSwitch';
 import { ErrorBox, Skeleton } from '@/components/States';
 import { useSession } from '@/lib/auth';
 import { missingFn, rpc, sayError, shrinkPhoto, signedUrl, uploadPrivate } from '@/lib/sb';
@@ -463,19 +462,23 @@ export function MessagesHub() {
   const curKey = cur ? (cur.kind === 'dm' ? `d-${cur.c.friend_id}` : `g-${cur.g.group_id}`) : null;
   const cardRef = useRef<HTMLDivElement>(null), shell = useShell();
   useFitHeight(cardRef, [curKey, shell.isAskCaravanOpen, !!session]);
+  useEffect(() => {                         // tells SocialFrame's pill slot a conversation is open (phones hide it)
+    const html = document.documentElement;
+    if (curKey) html.dataset.msgThread = ''; else delete html.dataset.msgThread;
+    return () => { delete html.dataset.msgThread; };
+  }, [curKey]);
   const unread = rows.reduce((n, r) => n + (r.kind === 'dm' ? r.c.unread : r.g.unread), 0);
 
   if (!session) return (
-    <div className="grid gap-5"><PageHeader title="Messages" intro="Private conversations with the people you’ve connected with on Caravan." switcher={<MessagesSwitch current="messages" />} /><SignInCard text="Sign in to read and send messages." /></div>
+    <div className="grid gap-5"><PageHeader framed title="Messages" intro="Private conversations with the people you’ve connected with on Caravan." /><SignInCard text="Sign in to read and send messages." /></div>
   );
 
   return (
     <div className="grid gap-4">
-      {/* On phones, while a conversation is open, the header keeps only the title (no switch, no description) so the thread
-          gets the room; its Back arrow returns to the list, where both show again. The card's height is measured (useFitHeight);
-          the class height is only the first-paint estimate. */}
-      <PageHeader title="Messages" intro={unread ? `${unread} unread` : 'Private conversations with your Caravan connections.'}
-        switcher={<MessagesSwitch current="messages" />} compactOnPhone={!!cur} />
+      {/* The title and the Messages/Marketplace pill are SocialFrame's (one row for both pages). On phones, while a conversation
+          is open, the description and the pill step aside so the thread gets the room; its Back arrow brings both back.
+          The card's height is measured (useFitHeight); the class height is only the first-paint estimate. */}
+      <PageHeader framed title="Messages" intro={unread ? `${unread} unread` : 'Private conversations with your Caravan connections.'} compactOnPhone={!!cur} />
       <div ref={cardRef} className="glass-card grid h-[calc(100dvh-17rem)] overflow-hidden rounded-xl2 lg:grid-cols-[320px_1fr]">
         <section aria-label="Conversations" className={`min-h-0 flex-col border-white/[0.08] lg:flex lg:border-r ${cur ? 'hidden' : 'flex'}`}>
           <div className="flex shrink-0 items-center gap-2 p-3">
