@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -17,6 +17,7 @@ import { ErrorBox, Skeleton } from '@/components/States';
 import { useSession } from '@/lib/auth';
 import { missingFn, rpc, sayError, shrinkPhoto, signedUrl, uploadPrivate } from '@/lib/sb';
 import { useListMotion } from '@/components/motion/useListMotion';
+import { useShell } from '@/components/shell/Shell';
 
 export interface Convo { friend_id: string; first_name: string | null; last_name: string | null; school: string | null; last_body: string | null; last_at: string | null; last_from_me: boolean; unread: number }
 export interface Group { group_id: string; name: string; members: number; last_body: string | null; last_at: string | null; last_from_me: boolean | null; last_sender: string | null; unread: number }
@@ -112,6 +113,35 @@ async function preparePhoto(file: File) {
   if (blob.size > 2_000_000) throw new Error('too_big');
   const bmp = await createImageBitmap(blob).catch(() => null);
   return { blob, w: bmp?.width ?? 0, h: bmp?.height ?? 0 };
+}
+
+/* ------------------------------------------------------------------ sizing */
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+const FIT_MIN = 280;   // below this (a phone on its side) the page scrolls instead of squeezing the thread
+
+/**
+ * Sizes the conversations card to the space that is really left: from where the card starts down to the room <main> keeps
+ * at the bottom (phones: tab bar + Ask Caravan button + safe area; the Ask drawer's height while it's open). A fixed
+ * "100dvh minus N rem" guess broke on short phones, where the title wraps and the composer ended up under the tab bar.
+ * Re-measured on resize, on keyboard/zoom changes (visualViewport), and whenever anything above the card changes height.
+ */
+function useFitHeight(ref: React.RefObject<HTMLElement | null>, deps: unknown[]) {
+  useIsoLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const main = el.closest('main');
+    const fit = () => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const room = main ? parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0;
+      el.style.height = `${Math.max(FIT_MIN, Math.floor(window.innerHeight - top - room))}px`;
+    };
+    fit();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
+    if (ro && el.parentElement) for (const c of Array.from(el.parentElement.children)) if (c !== el) ro.observe(c);
+    window.addEventListener('resize', fit);
+    window.visualViewport?.addEventListener('resize', fit);
+    return () => { ro?.disconnect(); window.removeEventListener('resize', fit); window.visualViewport?.removeEventListener('resize', fit); };
+  }, deps); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 /* ------------------------------------------------------------------ thread */
@@ -431,6 +461,8 @@ export function MessagesHub() {
   const cur: Chan | null = openGroup ? (() => { const g = groups.find(x => x.group_id === openGroup); return g ? { kind: 'group' as const, g } : null; })()
     : (() => { const c = (list ?? []).find(x => x.friend_id === openId); return c ? { kind: 'dm' as const, c } : null; })();
   const curKey = cur ? (cur.kind === 'dm' ? `d-${cur.c.friend_id}` : `g-${cur.g.group_id}`) : null;
+  const cardRef = useRef<HTMLDivElement>(null), shell = useShell();
+  useFitHeight(cardRef, [curKey, shell.isAskCaravanOpen, !!session]);
   const unread = rows.reduce((n, r) => n + (r.kind === 'dm' ? r.c.unread : r.g.unread), 0);
 
   if (!session) return (
@@ -439,11 +471,12 @@ export function MessagesHub() {
 
   return (
     <div className="grid gap-4">
-      {/* On phones the switch takes its own line (~3.75rem) above the card, except while a conversation is open: then it's
-          hidden so the thread keeps the screen; the thread's Back arrow returns to the list, where the switch shows again. */}
+      {/* On phones, while a conversation is open, the header keeps only the title (no switch, no description) so the thread
+          gets the room; its Back arrow returns to the list, where both show again. The card's height is measured (useFitHeight);
+          the class height is only the first-paint estimate. */}
       <PageHeader title="Messages" intro={unread ? `${unread} unread` : 'Private conversations with your Caravan connections.'}
-        switcher={<MessagesSwitch current="messages" />} switcherPhoneHidden={!!cur} />
-      <div className={`glass-card grid min-h-[420px] overflow-hidden rounded-xl2 sm:h-[calc(100dvh-15rem)] lg:grid-cols-[320px_1fr] ${cur ? 'h-[calc(100dvh-15rem)]' : 'h-[calc(100dvh-18.75rem)]'}`}>
+        switcher={<MessagesSwitch current="messages" />} compactOnPhone={!!cur} />
+      <div ref={cardRef} className="glass-card grid h-[calc(100dvh-17rem)] overflow-hidden rounded-xl2 lg:grid-cols-[320px_1fr]">
         <section aria-label="Conversations" className={`min-h-0 flex-col border-white/[0.08] lg:flex lg:border-r ${cur ? 'hidden' : 'flex'}`}>
           <div className="flex shrink-0 items-center gap-2 p-3">
             <div className="min-w-0 flex-1"><SearchField value={q} onChange={setQ} label="Search conversations" placeholder="Search conversations" /></div>

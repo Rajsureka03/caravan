@@ -46,6 +46,32 @@ const convo = { friend_id: 'f1', first_name: 'Priya', last_name: 'Kumar', school
 const group = { group_id: 'g1', name: 'Move-in crew', members: 3, last_body: 'See you', last_at: '2026-12-16T10:00:00Z', last_from_me: false, last_sender: 'Ben', unread: 1 };
 
 describe('Messages: replies, photos, groups', () => {
+  it('the conversations card fills the space down to the room kept for the tab bar, on any screen; phones drop the description in a thread', async () => {
+    route = u => {
+      const f = fn(u);
+      if (f === 'my_conversations') return [convo];
+      if (f === 'my_groups' || f === 'conversation_v2') return missing();
+      if (f === 'conversation') return [{ id: 'm1', from_me: false, body: 'Hi', created_at: '2026-12-16T09:00:00Z', read_at: '2026-12-16T09:01:00Z' }];
+      return 'id';
+    };
+    const top = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return { top: this.classList.contains('glass-card') ? 190 : 0, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0, toJSON() {} } as DOMRect;
+    });
+    const size = (h: number) => { Object.defineProperty(window, 'innerHeight', { configurable: true, value: h }); window.dispatchEvent(new Event('resize')); };
+    window.history.replaceState(null, '', '/messages/?with=f1');
+    size(844);
+    const W = await Wrap(); render(<main style={{ paddingBottom: '120px' }}><W /></main>); await flush();
+    const card = document.querySelector<HTMLElement>('.glass-card')!;
+    expect(card.style.height).toBe('534px');                 // 844 - 190 from the top - 120 kept for the tab bar and Ask Caravan
+    await act(async () => size(568));
+    expect(card.style.height).toBe('280px');                 // a short phone never squeezes below 280px; the page scrolls instead
+    await act(async () => size(1024));
+    expect(card.style.height).toBe('714px');
+    const head = card.previousElementSibling as HTMLElement;
+    expect(head.querySelector('p')!.className).toContain('max-sm:hidden');   // thread open: phones keep only the title
+    top.mockRestore();
+  });
+
   it('before the migration: no group button, no reply or photo controls, plain sends unchanged', async () => {
     route = u => {
       const f = fn(u);
