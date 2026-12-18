@@ -1,75 +1,74 @@
 {
- "finished": "2026-12-18T08:12:38",
- "seconds": 1386,
+ "finished": "2026-12-18T16:47:47",
+ "seconds": 54,
  "upserts": {
-  "new": 0,
-  "updated": 4,
-  "unchanged": 120,
-  "merged": 0,
-  "skipped_promo": 1
+  "new": 4,
+  "updated": 2,
+  "unchanged": 70,
+  "merged": 0
  },
- "archived": 3,
+ "archived": 2,
  "store": {
-  "events": 135,
-  "active": 123,
-  "sightings": 135
+  "events": 139,
+  "active": 125,
+  "sightings": 139
  },
- "exported_to_events_json": 108,
+ "exported_to_events_json": 110,
  "per_source": {
   "eventbrite-norcross": {
-   "events": 21,
-   "how": "json-ld 0, followed 22/30"
+   "events": 0,
+   "how": "nothing found"
   },
   "meetup-norcross": {
-   "events": 18,
-   "how": "json-ld 21"
-  },
-  "meetup-atl-tech": {
-   "events": 8,
-   "how": "json-ld 11"
+   "events": 23,
+   "how": "json-ld 23"
   },
   "eventbrite-atl-tech": {
-   "events": 4,
-   "how": "json-ld 0, followed 5/30"
+   "events": 0,
+   "how": "nothing found"
+  },
+  "meetup-atl-tech": {
+   "events": 0,
+   "how": "nothing found"
   },
   "norcross-city": {
    "events": 11,
    "how": "ics"
   },
-  "luma-atlanta": {
-   "events": 14,
-   "how": "json-ld 9, luma calendars 3, followed 5/6"
+  "eventbrite-atl-free": {
+   "events": 0,
+   "how": "nothing found"
   },
   "gwinnett-library-week": {
-   "events": 15,
-   "how": "css 15"
-  },
-  "explore-gwinnett": {
-   "events": 3,
-   "how": "llm 4 kept, 11 dropped"
+   "events": 11,
+   "how": "css 13"
   },
   "gwinnett-library-next": {
    "events": 15,
    "how": "css 15"
   },
-  "atv-events": {
-   "events": 1,
-   "how": "llm 1 kept, 20 dropped"
+  "explore-gwinnett": {
+   "events": 0,
+   "how": "nothing found"
   },
-  "eventbrite-atl-free": {
-   "events": 15,
-   "how": "json-ld 0, followed 17/30"
+  "atv-events": {
+   "events": 0,
+   "how": "nothing found"
+  },
+  "luma-atlanta": {
+   "events": 16,
+   "how": "json-ld 11, luma calendars 4, followed 5/6"
   }
  },
  "crawl": {
-  "pages": 109,
-  "robots_blocked": 5,
+  "pages": 20,
+  "robots_blocked": 0,
   "failed": 0,
-  "json_ld": 90,
+  "json_ld": 39,
   "ics": 11,
-  "css": 30,
-  "llm_kept": 5,
-  "llm_dropped": 31,
-  "llm_cached": 4
+  "css": 28,
+  "llm_kept": 0,
+  "llm_dropped": 0,
+  "llm_cached": 0
  }
 }
