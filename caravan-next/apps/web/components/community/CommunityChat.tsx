@@ -140,8 +140,8 @@ export function CommunityChat() {
   }, [router, path]);
   return (
     <section aria-labelledby="community-h"
-      className="flex min-h-[420px] flex-col h-[calc(100dvh-4rem-env(safe-area-inset-top)-5.75rem-env(safe-area-inset-bottom)-var(--kb,0px))] lg:h-[calc(100dvh-5.5rem)]">
-      <h1 id="community-h" className="sr-only">Community</h1>
+      className="flex min-h-[420px] flex-col h-[calc(100dvh-4rem-env(safe-area-inset-top)-6.5rem-env(safe-area-inset-bottom)-var(--kb,0px))]">
+      <h1 id="community-h" className="sr-only">Ask Caravan</h1>
       <AskConversation ref={convo} storeKey={COMMUNITY_CONVO} variant="page" starters={STARTERS}
         after={
           <div className="grid w-full justify-items-center gap-5">

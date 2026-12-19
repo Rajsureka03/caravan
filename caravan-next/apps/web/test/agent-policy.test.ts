@@ -16,7 +16,9 @@ const job: TsentaJob = { id: 'j1', title: 'Data Analyst Intern', company: 'Acme'
 
 describe('flags', () => {
   // indigoGlass is a look, not an agent feature: on for everyone since Dec 18, 2026 (founder).
-  it('every agent feature ships off', () => expect(Object.entries(FLAGS).filter(([k]) => k !== 'indigoGlass').every(([, v]) => v === false)).toBe(true));
+  // violetGlass is a look too: on for everyone since Dec 19, 2026 (founder brief).
+  it('every agent feature ships off', () => expect(Object.entries(FLAGS).filter(([k]) => k !== 'indigoGlass' && k !== 'violetGlass').every(([, v]) => v === false)).toBe(true));
+  it('the violet glass look ships on', () => expect(FLAGS.violetGlass).toBe(true));
   it('the indigo glass look ships on', () => expect(FLAGS.indigoGlass).toBe(true));
 });
 

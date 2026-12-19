@@ -429,3 +429,83 @@ html[data-look="indigo"] .cat-pill[data-tone] .cat-pill-on { background-color: c
 html[data-look="indigo"] :is(.glass, .glass-card, .glass-float, .glass-drawer, .lg-overlay, .lg-feature, .sg-content) :is(.glass, .glass-card) {
   background-color: rgb(36 36 44 / 0.55); border-color: rgb(255 255 255 / 0.11);
 }
+
+/* ======================================================================================================================
+   Violet glass (Dec 19, 2026 founder brief), html[data-skin="violet"] on top of the black look (switch `violetGlass`).
+   Canvas: royal violet at the top → royal purple → obsidian indigo (#0F0720), with a fine grain so the gradient doesn't band.
+   Glass: white-frosted cards (7% white, 20px blur, 1px 15% white rim), a darker translucent footer strip, a floating
+   frosted dock whose active tab is a solid violet pill (#7C3AED). Text: #FFFFFF primary, #D6D0E4 (≈ 70% white on the
+   violet) secondary, 4.8:1 or better on the brightest canvas behind text (#6D28D9). Display type: Barlow Condensed.
+   ====================================================================================================================== */
+/* Shared pieces (used by both looks) */
+@layer components {
+  .glass-card-footer { background-color: rgb(0 0 0 / 0.28); border-top: 1px solid rgb(255 255 255 / 0.08); }
+  .glass-dock { background-color: var(--nav-fill, var(--gd-fill)); border: 1px solid rgb(255 255 255 / 0.15);
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.10), 0 16px 40px -12px rgb(0 0 0 / 0.6);
+    -webkit-backdrop-filter: var(--blur-nav, var(--blur-drawer)); backdrop-filter: var(--blur-nav, var(--blur-drawer)); }
+  .dock-on { background-color: var(--dock-on, var(--gp-fill-on)); border: 1px solid var(--dock-on-edge, var(--gp-edge-on)); }
+  .dock-ai { background: var(--dock-ai, rgb(255 255 255 / 0.16)); border: 1px solid rgb(255 255 255 / 0.28);
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.3), 0 10px 24px -8px rgb(0 0 0 / 0.7); }
+  .dock-ai-on { box-shadow: 0 0 0 2px #FFFFFF, 0 10px 24px -8px rgb(0 0 0 / 0.7); }
+  .ai-trigger > span { background: var(--dock-ai, rgb(255 255 255 / 0.16)); border: 1px solid rgb(255 255 255 / 0.28);
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.3); }
+  .community-hero img { -webkit-mask-image: linear-gradient(#000 55%, transparent 100%); mask-image: linear-gradient(#000 55%, transparent 100%); }
+  .hero-fade { background: linear-gradient(180deg, rgb(15 7 32 / 0.35) 0%, transparent 30%, rgb(20 8 45 / 0.55) 62%, transparent 100%); }
+}
+@media (min-width: 640px) {
+  /* A computer shows the same phone-width app: a faint edge so the column reads as one surface. */
+  .app-frame { box-shadow: -1px 0 0 rgb(255 255 255 / 0.06), 1px 0 0 rgb(255 255 255 / 0.06); }
+}
+
+html[data-look][data-skin="violet"] {
+  --spatial-canvas: #0F0720; --lg-canvas: #0F0720;
+  --ink-rgb: 255 255 255; --ink-soft-rgb: 214 208 228; --ink-faint-rgb: 190 182 212;
+  --indigo-glow: rgb(196 181 253 / 0.6); /* focus ring */
+  --tone-indigo: #C4B5FD;
+  --gc-fill: rgb(255 255 255 / 0.07); --gc-fill-hover: rgb(255 255 255 / 0.11);
+  --gc-edge: rgb(255 255 255 / 0.15); --gc-edge-hover: rgb(255 255 255 / 0.26);
+  --gc-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.10), 0 14px 36px -10px rgb(8 2 24 / 0.55);
+  --blur-card: blur(20px) saturate(140%);
+  --gd-fill: rgb(32 12 70 / 0.84); --gd-edge: rgb(255 255 255 / 0.15);
+  --gd-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.10), 0 24px 64px rgb(8 2 24 / 0.7);
+  --blur-drawer: blur(24px) saturate(140%);
+  --gp-fill: rgb(255 255 255 / 0.08); --gp-fill-hover: rgb(255 255 255 / 0.14); --gp-fill-on: rgb(124 58 237 / 0.92);
+  --gp-edge: rgb(255 255 255 / 0.15); --gp-edge-hover: rgb(255 255 255 / 0.28); --gp-edge-on: #A78BFA;
+  --gi-fill: rgb(255 255 255 / 0.06); --gi-fill-focus: rgb(255 255 255 / 0.10);
+  --gi-edge: rgb(255 255 255 / 0.18); --gi-edge-focus: #C4B5FD;
+  --gi-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.08), 0 8px 28px -8px rgb(8 2 24 / 0.5);
+  --nav-fill: rgb(30 10 62 / 0.58); --blur-nav: blur(24px) saturate(140%);
+  --dock-on: #7C3AED; --dock-on-edge: #A78BFA;
+  --dock-ai: linear-gradient(135deg, #8B5CF6, #6D28D9);
+  --lg-ink: #FFFFFF; --lg-ink2: #D6D0E4; --lg-accent: #C4B5FD; --lg-focus: #C4B5FD;
+}
+html[data-skin="violet"] body { font-family: var(--font-jakarta), -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif; }
+html[data-skin="violet"] ::selection { background: rgb(124 58 237 / 0.55); }
+html[data-skin="violet"] .sg-mesh {
+  background-color: #0F0720;
+  background-image:
+    radial-gradient(80% 45% at 85% 0%, rgb(124 58 237 / 0.55), transparent 70%),
+    linear-gradient(180deg, #6D28D9 0%, #4C1D95 24%, #2E1065 46%, #1E0A3C 70%, #0F0720 100%);
+  background-size: 100% 100%; background-position: 0 0; background-repeat: no-repeat; /* the black look's grid tiles its layers */
+}
+/* The Feed's sticky filter row: the frosted violet bar instead of near-black. */
+html[data-skin="violet"] .cv-chipbar { background-color: var(--nav-fill); }
+html[data-skin="violet"] .sg-mesh-plane { display: none; } /* no grid on the violet canvas */
+html[data-skin="violet"] .sg-mesh::after { content: ''; position: absolute; inset: 0; opacity: 0.07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* Sliding indicators inside bars (sub-tabs, segmented controls): solid violet, white label. */
+html[data-skin="violet"] nav [class*="glass-pill"][aria-hidden="true"] {
+  background-color: rgb(124 58 237 / 0.92) !important; border-color: #A78BFA !important;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  html[data-look][data-skin="violet"] { --gc-fill: #24104F; --gd-fill: #1E0A3C; --gp-fill: #24104F; --gi-fill: #1E0A3C; --nav-fill: #1E0A3C;
+    --gc-edge: rgb(255 255 255 / 0.32); --gp-edge: rgb(255 255 255 / 0.42); --gi-edge: rgb(255 255 255 / 0.42); }
+  html[data-skin="violet"] .sg-mesh { background-image: none; background-color: #1E0A3C; }
+  html[data-skin="violet"] .sg-mesh::after { display: none; }
+}
+/* Card inside a card: no second blur; a slightly deeper tint so the inner card still separates. */
+html[data-look][data-skin="violet"] :is(.glass, .glass-card, .glass-float, .glass-drawer, .lg-overlay, .lg-feature, .sg-content) :is(.glass, .glass-card) {
+  background-color: rgb(255 255 255 / 0.06); border-color: rgb(255 255 255 / 0.13);
+}
+/* Selected filter pills (Hot / New / Top, channels, hubs): the violet pill with a white label, like the dock's active tab. */
+html[data-skin="violet"] :is(button, a)[aria-pressed="true"].bg-white { background-color: #7C3AED; border-color: #A78BFA; color: #FFFFFF; }

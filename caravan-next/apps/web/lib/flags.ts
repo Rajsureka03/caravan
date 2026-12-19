@@ -25,6 +25,10 @@ export const FLAGS = {
    *  Who sees it is decided by lib/rollout.ts (public/rollout.json stage + kill switch); this flag is the per-device test switch. */
   socialFeedV2: false,
   indigoGlass: true, // on for everyone since Dec 18, 2026 (founder); a device can still save it off for comparison
+  /** Violet glass (Dec 19, 2026, founder brief): electric violet → royal purple → obsidian canvas with grain, white-frosted
+   *  cards, violet active tab, condensed display headings. Layered on the black glass look as html[data-skin="violet"];
+   *  a device that saves it off gets the black look back. Styles in globals.css. */
+  violetGlass: true,
 } as const;
 export type Flag = keyof typeof FLAGS;
 const KEY = 'caravan-next.flags';

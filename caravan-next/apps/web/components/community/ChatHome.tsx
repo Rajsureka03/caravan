@@ -29,7 +29,7 @@ export function ChatHome() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const sp = new URLSearchParams(location.search), onlyQ = [...sp.keys()].every(k => k === 'q');
-    if (!location.hash && onlyQ) { router.replace(sp.get('q') ? `/?q=${encodeURIComponent(sp.get('q')!)}` : '/'); return; }
+    if (!location.hash && onlyQ) { router.replace(sp.get('q') ? `/askcaravan/?q=${encodeURIComponent(sp.get('q')!)}` : '/askcaravan/'); return; }
     const to = location.search ? undefined : MOVED[location.hash];
     if (to) router.replace(to); else setReady(true);
   }, [router]);

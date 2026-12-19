@@ -139,8 +139,8 @@ describe('Community hub', () => {
 
 describe('one navigation (Dec 16, 2026): Feed is its own tab, Community (/) is the chat, /chat keeps its deep links', () => {
   const mountChat = async () => { cleanup(); vi.resetModules(); const { ChatHome } = await import('@/components/community/ChatHome'); render(<ChatHome />); await act(async () => {}); };
-  it('plain /chat and /chat?q= open Community (the conversation at /)', async () => {
-    for (const [u, to] of [['/chat/', '/'], ['/chat/?q=halal', '/?q=halal']] as const) {
+  it('plain /chat and /chat?q= open Ask Caravan (the conversation at /askcaravan since Dec 19, 2026)', async () => {
+    for (const [u, to] of [['/chat/', '/askcaravan/'], ['/chat/?q=halal', '/askcaravan/?q=halal']] as const) {
       replaced.length = 0; history.replaceState(null, '', u);
       await mountChat();
       expect(replaced).toEqual([to]);

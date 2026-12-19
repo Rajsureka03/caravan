@@ -491,7 +491,7 @@ export function MessagesHub() {
                 text={rows.length ? undefined : 'Connect with someone on People, then message them here.'}
                 action={rows.length ? <LinkBtn onClick={() => setQ('')}>Clear search</LinkBtn> : <Link href="/people/" className="btn-secondary h-11 w-fit px-4">Find people</Link>} /></div>
             ) : (
-              <ul ref={convosRef} role="list">
+              <ul ref={convosRef} role="list" className="grid gap-2">
                 {shown.map(r => {
                   const name = r.kind === 'dm' ? nameOf(r.c) : r.g.name, n = r.kind === 'dm' ? r.c.unread : r.g.unread;
                   const last = r.kind === 'dm'
@@ -501,7 +501,7 @@ export function MessagesHub() {
                     <li key={r.key}>
                       <button type="button" onClick={() => open(r.kind === 'dm' ? { kind: 'dm', id: r.c.friend_id } : { kind: 'group', id: r.g.group_id })} aria-current={r.key === curKey ? 'true' : undefined}
                         aria-label={`${r.kind === 'group' ? 'Group ' : ''}${name}${n ? `, ${n} unread` : ''}`}
-                        className="flex min-h-16 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors duration-150 hover:bg-white/[0.05] focus-visible:bg-white/[0.06] focus-visible:outline-none aria-[current=true]:bg-white/[0.08]">
+                        className="glass-card flex min-h-16 w-full items-center gap-3 rounded-[18px] px-3 py-2.5 text-left transition-colors duration-150 hover:bg-white/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-[current=true]:border-[#A78BFA]">
                         <Avatar name={name} group={r.kind === 'group'} />
                         <span className="grid min-w-0 flex-1 gap-0.5">
                           <span className="flex items-baseline gap-2">

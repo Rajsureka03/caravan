@@ -10,6 +10,10 @@ import type { Config } from 'tailwindcss';
 export default {
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}'],
   theme: {
+    /* Dec 19, 2026 (violet glass shell): the app is one centred column no wider than 430px on every screen, so the
+       viewport-width breakpoints would switch on desktop layouts inside a phone-width column. They are set out of reach:
+       every screen uses the phone layout (and max-sm: etc. always apply). The column's own width never reaches 640px. */
+    screens: { sm: '100000px', md: '100001px', lg: '100002px', xl: '100003px', '2xl': '100004px' },
     extend: {
       colors: {
         // Monochrome charcoal (Dec 14, 2026). Text: zinc-100 primary, zinc-400 secondary; "faint" is #9F9FA8, one step
@@ -26,7 +30,7 @@ export default {
         glass: { DEFAULT: 'rgb(24 24 27 / 0.50)', strong: 'rgb(9 9 11 / 0.78)', edge: 'rgb(255 255 255 / 0.10)' },
       },
       // SF-style system stack (apple-spatial-glass skill). No webfont download: SF on Apple devices, the platform UI font elsewhere.
-      fontFamily: { sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'system-ui', 'Segoe UI', 'Roboto', 'sans-serif'] },
+      fontFamily: { display: ['var(--font-display)', '"Barlow Condensed"', '"Arial Narrow"', 'sans-serif'], sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'system-ui', 'Segoe UI', 'Roboto', 'sans-serif'] },
       letterSpacing: { display: '-0.02em' },
       transitionTimingFunction: { snap: 'cubic-bezier(.22,1,.36,1)' }, // same curve as `snap` in motion/primitives.tsx
       // Concentric radii: a nested surface uses (outer radius - inset), floored at 12px (rows/tiles 12-16px).

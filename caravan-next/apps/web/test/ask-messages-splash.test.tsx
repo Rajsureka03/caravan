@@ -37,6 +37,8 @@ describe('Ask filter parser', () => {
     const { parseAsk, sectionOf } = await import('../lib/askFilter');
     expect(sectionOf('/events/')).toBe('events');
     expect(sectionOf('/chat/')).toBe('other');
+    expect(sectionOf('/askcaravan/')).toBe('other'); // the Ask Caravan page (Dec 19, 2026) asks anything, it doesn't filter Q&A
+    expect(sectionOf('/ask/?q=opt')).toBe('questions');
     const f = parseAsk('events', 'free events this weekend near me');
     expect(f).toMatchObject({ kind: 'filter', params: { free: '1', f: 'weekend', near: '1' }, near: true });
     expect(parseAsk('events', 'something fun').kind).toBe('clarify');

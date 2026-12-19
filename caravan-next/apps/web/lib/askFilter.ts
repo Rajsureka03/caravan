@@ -26,7 +26,8 @@ export function sectionOf(path: string): AskSection {
   if (path.startsWith('/jobs')) return 'jobs';
   if (path.startsWith('/market')) return 'market';
   if (path.startsWith('/people')) return 'people';
-  if (path.startsWith('/ask') || path.startsWith('/questions')) return 'questions';
+  // /ask is Q&A; /askcaravan (the Ask Caravan page since Dec 19, 2026) is not.
+  if (/^\/ask(?:[/?#]|$)/.test(path) || path.startsWith('/questions')) return 'questions';
   return 'other';
 }
 export const SECTION_PATH: Record<Exclude<AskSection, 'other'>, string> = { events: '/events/', jobs: '/jobs/', market: '/market/', people: '/people/', questions: '/ask/' };

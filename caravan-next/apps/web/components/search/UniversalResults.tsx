@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { BadgeCheck, Check, ChevronDown, ExternalLink, Globe2, Landmark, LoaderCircle, MapPin, Search, ShieldCheck, UserPlus } from 'lucide-react';
+import { BadgeCheck, CalendarClock, Check, ChevronDown, ExternalLink, Globe2, Landmark, LoaderCircle, MapPin, Search, Share2, ShieldCheck, UserPlus } from 'lucide-react';
 import { findVenue } from '@/lib/maps/find';
 import { inView, reopenMapDrawer } from '@/lib/maps/drawer';
 import { mapStore, useMap, type Pin } from '@/lib/maps/store';
@@ -221,14 +221,6 @@ function ShowOnMap({ onShow }: { onShow: () => Promise<boolean> }) {
   );
 }
 
-function Field({ k, v }: { k: string; v: string }) {
-  return (
-    <div className="grid grid-cols-[5.5rem_1fr] gap-2 text-[14px]">
-      <dt className="text-ink-faint">{k}</dt>
-      <dd className={v === NS ? 'text-ink-faint' : 'text-ink-soft'}>{v}</dd>
-    </div>
-  );
-}
 
 /** The site an event is listed on, as members know it. School calendars (Localist, Campus Engage, iCal) read "Campus". */
 export const sourceName = (n: string) => /eventbrite/i.test(n) ? 'Eventbrite' : /luma|lu\.ma/i.test(n) ? 'Luma' : /meetup/i.test(n) ? 'Meetup'
@@ -237,34 +229,78 @@ const isFree = (cost: string) => /^free\b|\bfree\b/i.test(cost) && !/\$\s*[1-9]/
 const BADGE = 'inline-flex h-6 items-center rounded-md px-2 text-[12px] font-semibold';
 
 /** `actions`: the Events page adds I'm going / Save / Share under the details. */
+/** Round date disc (Dec 19, 2026): month over day. Decorative: the When pill carries the full date for screen readers. */
+function DateDisc({ iso }: { iso: string }) {
+  const d = new Date(iso), ok = !Number.isNaN(d.getTime());
+  return (
+    <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/15 bg-white/[0.08] text-center leading-none text-ink">
+      {ok ? <span><span className="block text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-soft">{d.toLocaleString(undefined, { month: 'short' })}</span><span className="font-display block text-[20px] font-bold tabular-nums">{d.getDate()}</span></span> : <span className="text-[12px]">?</span>}
+    </span>
+  );
+}
+
+/** Share an event: the phone's share menu, else copy the link (the button says Copied for 2 seconds). */
+function ShareEvent({ title, url }: { title: string; url: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => { if (!copied) return; const t = setTimeout(() => setCopied(false), 2000); return () => clearTimeout(t); }, [copied]);
+  const share = async () => {
+    try {
+      if (typeof navigator.share === 'function') { await navigator.share({ title, url }); return; }
+      await navigator.clipboard.writeText(url); setCopied(true);
+    } catch { /* closed the share menu, or no clipboard: nothing to do */ }
+  };
+  return (
+    <button type="button" onClick={share} aria-label={copied ? 'Link copied' : `Share ${title}`} title={copied ? 'Link copied' : 'Share'}
+      className="glass-pill grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+      {copied ? <Check size={18} aria-hidden /> : <Share2 size={18} aria-hidden />}
+    </button>
+  );
+}
+
+const PILL_DETAIL = 'inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.06] px-3 py-1 text-[13px] leading-snug text-ink-soft';
+
+/**
+ * Event card (Dec 19, 2026, violet glass): date disc left; title (and why it was picked) in the middle; round glass
+ * Register and Share buttons right; the date, place, cost, format and host as pills; the sources and Free in the darker
+ * strip underneath. Where and Cost say "Not specified" when the host didn't say; Format and Host show only when given.
+ */
 export function EventHitCard({ e, actions }: { e: EventHit; actions?: React.ReactNode }) {
   const when = e.end === NS ? `${fmtDay(e.start)} · end time not specified` : `${fmtDay(e.start)} – ${sameDay(e.start, e.end) ? fmtTime(e.end) : fmtDay(e.end)}`;
   const web = e.id.startsWith('web:');
+  const details: [string, string, React.ReactNode][] = [['When', when, <CalendarClock key="i" size={14} aria-hidden className="shrink-0" />]];
+  // Where and Cost always show, "Not specified" when the host didn't say; Format and Host only when given.
+  for (const [k, v, icon] of [['Where', e.venue, <MapPin key="i" size={14} aria-hidden className="shrink-0" />], ['Cost', e.cost, null], ['Format', e.online, null], ['Host', e.host, null]] as const)
+    if (v && (v !== NS || k === 'Where' || k === 'Cost')) details.push([k, v, icon]);
   return (
-    <article className="glass-card grid gap-2 rounded-xl2 p-4">
-      <p className="flex flex-wrap gap-1.5">
-        {web ? <span className={`${BADGE} bg-white/[0.07] text-ink-soft`}>Web</span>
+    <article className="glass-card grid overflow-hidden rounded-[22px]">
+      <div className="grid gap-2.5 p-3.5">
+        <div className="flex items-start gap-3">
+          <DateDisc iso={e.start} />
+          <div className="min-w-0 flex-1 self-center">
+            <h4 className="text-[16px] font-semibold leading-snug text-ink">{e.title}</h4>
+            {e.cancelled && <p className="text-[13px] font-semibold text-ink">Cancelled</p>}
+            {e.why && <p className="text-[13px] text-ink-faint">{e.why}</p>}
+          </div>
+          {e.url && <div className="flex shrink-0 gap-1.5">
+            <a href={e.url} target="_blank" rel="noopener noreferrer" aria-label={`Register / RSVP for ${e.title} (opens the host’s page)`} title="Register / RSVP"
+              className="grid h-11 w-11 place-items-center rounded-full border border-[#A78BFA] bg-[#7C3AED] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              <ExternalLink size={18} aria-hidden />
+            </a>
+            <ShareEvent title={e.title} url={e.url} />
+          </div>}
+        </div>
+        <ul aria-label="Details" className="flex flex-wrap gap-1.5">
+          {details.map(([k, v, icon]) => <li key={k} className={PILL_DETAIL}>{icon}<span className="sr-only">{k}: </span><span className={k === 'When' ? 'tabular-nums' : `min-w-0 [overflow-wrap:anywhere] ${v === NS ? 'text-ink-faint' : ''}`}>{v}</span></li>)}
+        </ul>
+        {e.summary && <p className="line-clamp-2 text-[14px] text-ink-soft">{e.summary}</p>}
+        {actions}
+      </div>
+      <p className="glass-card-footer flex flex-wrap items-center gap-1.5 px-3.5 py-2 text-[12px] text-ink-soft">
+        {web ? <span className={`${BADGE} bg-white/[0.07]`}>Web</span>
           : [...new Set(e.sources.map(s => sourceName(s.name)))].map(s => <span key={s} className={`${BADGE} bg-white/[0.1] text-ink`}>{s}</span>)}
         {isFree(e.cost) && <span className={`${BADGE} border border-white/20 text-ink`}>Free</span>}
-      </p>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h4 className="min-w-0 text-[16px] font-semibold text-ink">{e.title}</h4>
-        {e.cancelled && <span className="text-[13px] font-semibold text-ink">Cancelled</span>}
-      </div>
-      {e.why && <p className="text-[13px] text-ink-faint">{e.why}</p>}
-      <dl className="grid gap-1">
-        <Field k="When" v={when} />
-        <Field k="Where" v={e.venue} />
-        <Field k="Cost" v={e.cost} />
-        <Field k="Format" v={e.online} />
-        <Field k="Host" v={e.host} />
-      </dl>
-      {e.summary && <p className="line-clamp-2 text-[14px] text-ink-soft">{e.summary}</p>}
-      <p className="flex flex-wrap items-center gap-x-3 text-[13px] text-ink-faint">
         {web && <span>Found on the web, checked {fmtDate(e.checkedAt)}</span>}
-        {e.url && <a href={e.url} target="_blank" rel="noopener noreferrer" className={`${LINK} text-[14px]`}>Register / RSVP<ExternalLink size={14} aria-hidden /></a>}
       </p>
-      {actions}
     </article>
   );
 }

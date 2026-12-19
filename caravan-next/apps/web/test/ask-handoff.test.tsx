@@ -1,15 +1,14 @@
 // @vitest-environment jsdom
 // The typing bar is the computer layout (1024px and up); phones get the swipe handle (test/ask-swipe.test.tsx).
-// Dec 16, 2026 (Raj): a question asked from the community stream (Feed) is handed to Welcome Back (/), sent there once
-// (never again on refresh), and survives Sign in when asked signed out.
+// Dec 16, 2026 (Raj): a handed-over question is sent once on Ask Caravan (never again on refresh) and survives Sign in.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 let pathName = '/feed/';
-const pushed: string[] = [];
+const pushed: string[] = [], replaced: string[] = [];
 // The hub rollout reads /rollout.json in the background; these tests count fetch calls, so keep it out of the way.
 vi.mock('@/lib/rollout', () => ({ useSocialFeedV2: () => false }));
-vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ push: (u: string) => pushed.push(u), replace() {} }), usePathname: () => pathName }));
+vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ push: (u: string) => pushed.push(u), replace: (u: string) => replaced.push(u) }), usePathname: () => pathName }));
 let session: unknown = null;
 vi.mock('@/lib/auth', () => ({ accessToken: async () => null, getSession: () => session, useSession: () => session, firstName: () => null, getUserMeta: async () => null, refreshProfile: async () => null }));
 
@@ -18,7 +17,7 @@ const sse = (s: string) => new Response(new ReadableStream<Uint8Array>({ start(c
 const done = `event: done\ndata: ${JSON.stringify({ query: 'q', categories: ['general'], general: { status: 'answered', answer: 'Here is the answer.', sources: [], checkedAt: '' } })}\n\n`;
 
 beforeEach(() => {
-  vi.resetModules(); pushed.length = 0; asked.length = 0; session = null; pathName = '/feed/';
+  vi.resetModules(); pushed.length = 0; replaced.length = 0; asked.length = 0; session = null; pathName = '/feed/';
   window.sessionStorage.clear(); window.history.replaceState(null, '', '/');
   vi.stubGlobal('fetch', vi.fn(async (_u: string, init?: RequestInit) => { asked.push(JSON.parse(String(init?.body ?? '{}')).q); return sse(done); }));
   window.matchMedia = vi.fn().mockImplementation((q: string) => ({ matches: q.includes('reduce') || q.includes('1024px'), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as never;
@@ -28,38 +27,30 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 vi.setConfig({ testTimeout: 30000 });
 const flush = async () => { for (let i = 0; i < 8; i++) await act(async () => { await new Promise(r => setTimeout(r, 0)); }); };
 
-async function askOnFeed(text: string) {
-  const { AskPanel } = await import('../components/shell/AskPanel');
-  const onOpen = vi.fn();
-  render(<AskPanel open={false} onOpen={onOpen} onClose={() => {}} />); await flush();
-  const box = screen.getByRole('search', { name: 'Ask Caravan' }).querySelector('input')!;
-  fireEvent.change(box, { target: { value: text } });
-  const form = screen.getByRole('search', { name: 'Ask Caravan' });
-  fireEvent.submit(form); fireEvent.submit(form); // a double tap
-  await flush();
-  return onOpen;
-}
-
 describe('Community → Caravan AI handoff', () => {
-  it('signed in: the Feed bar saves the trimmed question and goes to Welcome Back once; no drawer', async () => {
-    session = { user: { id: 'u1' } };
-    const onOpen = await askOnFeed('  Where can I get a SIM card, cheaply?  ');
-    expect(pushed).toEqual(['/']);
-    expect(onOpen).not.toHaveBeenCalled();
-    expect(JSON.parse(sessionStorage.getItem('caravan_ask_handoff_v1')!)).toMatchObject({ q: 'Where can I get a SIM card, cheaply?', source: 'community' });
+  // Dec 19, 2026: Community (/) is its own page now; a question waiting for Welcome Back (e.g. through Sign in, which lands
+  // on /) or an old /?q= link is forwarded to Ask Caravan at /askcaravan, which sends it.
+  it('Community forwards a waiting question to Ask Caravan, once', async () => {
+    const { saveHandoff } = await import('../lib/askHandoff');
+    expect(saveHandoff('  How do I open a bank account?  ')).toBe(true);
+    const { CommunityHome } = await import('../components/community/CommunityHome');
+    render(<CommunityHome />); await flush();
+    expect(replaced).toEqual(['/askcaravan/']);
+    expect(JSON.parse(sessionStorage.getItem('caravan_ask_handoff_v1')!).q).toBe('How do I open a bank account?'); // still there for Ask Caravan
   });
 
-  it('signed out: the question waits through Sign in', async () => {
-    await askOnFeed('How do I open a bank account?');
-    expect(pushed).toEqual(['/signin/']);
-    expect(JSON.parse(sessionStorage.getItem('caravan_ask_handoff_v1')!).q).toBe('How do I open a bank account?');
+  it('Community forwards an old /?q= link with its question', async () => {
+    window.history.replaceState(null, '', '/?q=opt%20rules');
+    const { CommunityHome } = await import('../components/community/CommunityHome');
+    render(<CommunityHome />); await flush();
+    expect(replaced).toEqual(['/askcaravan/?q=opt%20rules']);
   });
 
-  it('other pages keep the drawer that filters the page', async () => {
-    pathName = '/events/';
-    const onOpen = await askOnFeed('free events');
-    expect(onOpen).toHaveBeenCalledWith('free events');
-    expect(pushed).toEqual([]);
+  it('Community without a waiting question stays put', async () => {
+    const { CommunityHome } = await import('../components/community/CommunityHome');
+    render(<CommunityHome />); await flush();
+    expect(replaced).toEqual([]);
+    expect(screen.getByRole('heading', { level: 1, name: 'Your community' })).toBeTruthy();
   });
 
   it('Welcome Back sends the handed-over question exactly once; a refresh does not repeat it', async () => {

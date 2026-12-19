@@ -39,5 +39,14 @@ export function takeHandoff(now = Date.now()): AskHandoff | null {
   } catch { return null; }
 }
 
+/** True when a fresh question is waiting (without taking it): Community at / forwards it to Ask Caravan. */
+export function hasHandoff(now = Date.now()): boolean {
+  try {
+    const raw = sessionStorage.getItem(HANDOFF_KEY); if (!raw) return false;
+    const h = JSON.parse(raw) as Partial<AskHandoff>;
+    return typeof h.q === 'string' && !!h.q.trim() && typeof h.at === 'number' && now - h.at <= HANDOFF_TTL_MS;
+  } catch { return false; }
+}
+
 /** The community stream: questions asked here are handed to Welcome Back. */
 export const isCommunityStream = (path: string) => path === '/feed' || path.startsWith('/feed/') || path.startsWith('/feed?');

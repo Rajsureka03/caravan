@@ -1,37 +1,50 @@
 'use client';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { Info, Sparkles } from 'lucide-react';
 import { HeaderActions } from '@/components/shell/HeaderActions';
 import { useShell } from '@/components/shell/Shell';
-import { ASK_DRAWER_ROOM, ASK_RAIL_ROOM, railPage } from '@/components/shell/AskPanel';
-import { PrimaryNav, useRailCollapsed } from '@/components/nav/PrimaryNav';
+import { ASK_DRAWER_ROOM, askPage } from '@/components/shell/AskPanel';
+import { PrimaryNav } from '@/components/nav/PrimaryNav';
 import { SubHeaderTabs } from '@/components/nav/SubHeaderTabs';
 import { DISCOVER_TABS, discoverSubTabOf, messagesSubTabOf, pageTitleOf, primaryTabOf } from '@/components/nav/navModel';
 import { MessagesSwitch } from '@/components/nav/MessagesSwitch';
 
 /**
+ * Dec 19, 2026 (violet glass shell): one centred phone-width column (max 430px) on every screen, so a computer shows the
+ * same app as a phone. Header: About (left, a small glass pill), the page title in the condensed display face, and on the
+ * right the 40px Ask Caravan button (opens the drawer over the page you're on) before History, Saved and the account.
+ * The floating dock (PrimaryNav) is the only navigation; content keeps 7rem + safe area below it.
+ *
  * Page frame (Dec 16, 2026): the one primary navigation (rail on desktop, 5-item dock on phones), a title header and the
  * Discover sub-tabs (Events · Jobs · People · Q&A). Content keeps 9rem + safe area of bottom padding on phones so the dock and
  * the Ask Caravan button never cover it, and more while the Ask Caravan drawer is open. Community (the conversation at /) has
  * no Ask button, sizes itself to the screen and only leaves room for the dock.
  */
 export function SocialFrame({ children }: { children: React.ReactNode }) {
-  const path = usePathname() || '/', shell = useShell(), collapsed = useRailCollapsed();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const primary = primaryTabOf(path);
-  const rail = !mounted ? 'lg:pl-[240px]' : collapsed ? 'lg:pl-[72px]' : 'lg:pl-[240px]';
+  const path = usePathname() || '/', shell = useShell();
+  const primary = primaryTabOf(path), onAi = primary === 'ai';
   return (
-    <div className={`transition-[padding-left] duration-200 ease-snap motion-reduce:transition-none ${rail} ${railPage(path) ? ASK_RAIL_ROOM : ''}`}>
+    <div className="app-frame relative mx-auto min-h-dvh w-full max-w-[430px]">
       {/* First tab stop on every page: jump past the rail and header straight to the page (Dec 16, 2026 audit). */}
       <a href="#content" className="sr-only z-[60] rounded-full bg-white px-4 py-2 text-[15px] font-semibold text-black focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-white">Skip to content</a>
       <PrimaryNav />
-      <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col overflow-x-clip">
-        <header className="flex items-center justify-between gap-2 px-4 pb-1 pt-[max(0.75rem,env(safe-area-inset-top))]">
-          <p className="inline-flex min-h-11 items-center text-lg font-semibold tracking-display text-ink lg:invisible">{`Caravan · ${pageTitleOf(path)}`}</p>
+      <div className="flex min-h-dvh w-full flex-col overflow-x-clip">
+        <header className="flex items-center gap-2 px-3 pb-1 pt-[max(0.75rem,env(safe-area-inset-top))]">
+          <Link href="/about/" aria-current={primary === 'about' ? 'page' : undefined} aria-label="About Caravan"
+            className="glass-pill inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-soft hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            <Info size={20} aria-hidden />
+          </Link>
+          <p className="font-display min-w-0 flex-1 truncate text-[24px] font-bold uppercase leading-none tracking-[0.04em] text-ink">{pageTitleOf(path)}</p>
+          {!onAi && !askPage(path) && (
+            <button type="button" onClick={() => shell.openAsk()} aria-haspopup="dialog" aria-label="Ask Caravan" title="Ask Caravan"
+              className="ai-trigger grid h-11 w-11 shrink-0 place-items-center rounded-full text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              <span className="grid h-10 w-10 place-items-center rounded-full"><Sparkles size={18} aria-hidden /></span>
+            </button>
+          )}
           <HeaderActions />
         </header>
-        <main id="content" tabIndex={-1} className={`flex-1 px-4 focus:outline-none ${primary === 'community' ? 'pb-[calc(5.75rem+env(safe-area-inset-bottom)+var(--kb,0px))] lg:pb-4' : shell.isAskCaravanOpen ? ASK_DRAWER_ROOM : 'pb-[calc(7.5rem+env(safe-area-inset-bottom))] lg:pb-24'}`}>
+        <main id="content" tabIndex={-1} className={`flex-1 px-4 focus:outline-none ${onAi ? 'pb-[calc(6.5rem+env(safe-area-inset-bottom)+var(--kb,0px))]' : shell.isAskCaravanOpen ? ASK_DRAWER_ROOM : 'pb-[calc(7rem+env(safe-area-inset-bottom))]'}`}>
           {primary === 'discover' && <SubHeaderTabs label="Discover" group="discover" tabs={DISCOVER_TABS} current={discoverSubTabOf(path)} />}
           {messagesSubTabOf(path) && <MessagesHead path={path} />}
           {children}
@@ -50,7 +63,7 @@ export function SocialFrame({ children }: { children: React.ReactNode }) {
 function MessagesHead({ path }: { path: string }) {
   return (
     <div className="grid grid-cols-1 pt-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4">
-      <h1 className="self-center text-[28px] font-semibold leading-tight tracking-display text-ink">{pageTitleOf(path)}</h1>
+      <h1 className="sr-only">{pageTitleOf(path)}</h1>{/* shown in the header since Dec 19, 2026 */}
       <div data-msg-tabs-slot="" className="mt-2 justify-self-end sm:col-start-2 sm:row-start-1 sm:mt-0 sm:self-center">
         <MessagesSwitch current={messagesSubTabOf(path) ?? 'messages'} />
       </div>

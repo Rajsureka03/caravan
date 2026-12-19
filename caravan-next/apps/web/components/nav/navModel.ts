@@ -6,7 +6,11 @@
  * separate Chat tab. The old Community sub-tabs moved: People and Q&A to Discover, Messages to its own tab. Old
  * addresses still work: /chat and /askcaravan open Community, /options too, /connect is People, /questions is Q&A.
  */
-export type PrimaryNavTab = 'community' | 'feed' | 'discover' | 'messages' | 'account';
+/** Dec 19, 2026 (violet glass shell): the dock is Community · Feed · [AI] · Events · Messages. Community is the members and
+ *  circles page at /; Ask Caravan (the conversation) moved to /askcaravan, the raised centre button. Account and About are
+ *  reached from the header, so they are tabs for matching and titles but not in the dock. `discover` keeps its id and is
+ *  labelled Events (its sub-tabs Events · Jobs · People · Q&A are unchanged). */
+export type PrimaryNavTab = 'community' | 'feed' | 'ai' | 'discover' | 'messages' | 'account' | 'about';
 export type DiscoverSubTab = 'events' | 'jobs' | 'people' | 'questions';
 /** Messages tab (Dec 17, 2026, Raj): two pills, Messages and Marketplace, flip between the two pages. */
 export type MessagesSubTab = 'messages' | 'market';
@@ -30,19 +34,25 @@ export const MESSAGES_TABS: readonly SubTabDef<MessagesSubTab>[] = [
   { id: 'market', label: 'Marketplace', href: '/market/', match: ['/market'] },
 ];
 
-/** Community comes first: it is the page Caravan opens on. */
+/** The dock, in order. Community comes first: it is the page Caravan opens on. */
 export const PRIMARY_TABS: readonly PrimaryTabDef[] = [
-  { id: 'community', label: 'Community', href: '/', match: ['/', '/community', '/chat', '/askcaravan', '/options'] },
+  { id: 'community', label: 'Community', href: '/', match: ['/', '/community', '/options'] },
   { id: 'feed', label: 'Feed', href: '/feed/', match: ['/feed'] },
-  { id: 'discover', label: 'Discover', href: DISCOVER_DEFAULT.href, match: ['/discover', ...DISCOVER_TABS.flatMap(t => t.match)] },
+  { id: 'ai', label: 'Ask Caravan', href: '/askcaravan/', match: ['/askcaravan', '/chat'] },
+  { id: 'discover', label: 'Events', href: DISCOVER_DEFAULT.href, match: ['/discover', ...DISCOVER_TABS.flatMap(t => t.match)] },
   { id: 'messages', label: 'Messages', href: '/messages/', match: MESSAGES_TABS.flatMap(t => t.match) },
-  { id: 'account', label: 'Account', href: '/profile/', match: ['/profile', '/settings'] },
 ];
+/** Header destinations: not in the dock, but they still name the page and light nothing in the dock. */
+export const HEADER_TABS: readonly PrimaryTabDef[] = [
+  { id: 'account', label: 'Account', href: '/profile/', match: ['/profile', '/settings'] },
+  { id: 'about', label: 'About', href: '/about/', match: ['/about'] },
+];
+const ALL_TABS = [...PRIMARY_TABS, ...HEADER_TABS];
 
 const hit = (path: string, match: readonly string[]) => match.some(m => path === m || (m !== '/' && (path.startsWith(`${m}/`) || path.startsWith(`${m}?`) || path.startsWith(`${m}#`))));
 
 export function primaryTabOf(path: string): PrimaryNavTab | null {
-  return PRIMARY_TABS.find(t => hit(path, t.match))?.id ?? null;
+  return ALL_TABS.find(t => hit(path, t.match))?.id ?? null;
 }
 export function discoverSubTabOf(path: string): DiscoverSubTab | null {
   return DISCOVER_TABS.find(t => hit(path, t.match))?.id ?? null;
@@ -56,5 +66,5 @@ export const isCommunityPath = (path: string) => primaryTabOf(path) === 'communi
 export function pageTitleOf(path: string): string {
   const sub = DISCOVER_TABS.find(t => hit(path, t.match)) ?? MESSAGES_TABS.find(t => hit(path, t.match));
   if (sub) return sub.label;
-  return PRIMARY_TABS.find(t => hit(path, t.match))?.label ?? 'Caravan';
+  return ALL_TABS.find(t => hit(path, t.match))?.label ?? 'Caravan';
 }

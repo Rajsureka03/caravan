@@ -22,7 +22,8 @@ export function PageHeader({ title, intro, children, framed = false, compactOnPh
   return (
     <header className="flex flex-wrap items-end justify-between gap-3 pb-1 pt-3">
       <div className="min-w-0">
-        <h1 className="text-[28px] font-semibold leading-tight tracking-display text-ink">{title}</h1>
+        {/* Dec 19, 2026: the frame's header already shows the page title; the page keeps its h1 for screen readers. */}
+        <h1 className="sr-only">{title}</h1>
         <p className="mt-1 max-w-[42rem] text-[15px] text-ink-soft">{intro}</p>
       </div>
       {children && <div className="flex shrink-0 flex-wrap gap-2">{children}</div>}

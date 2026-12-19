@@ -49,7 +49,7 @@ export function HistorySheet({ open, onClose }: { open: boolean; onClose: () => 
   // a past search is asked again on Community, the conversation at / (Dec 16, 2026).
   const toChat = () => { onClose(); if (!path.startsWith('/chat')) router.push('/chat/#reopen'); };
   const reopen = (c: ArchivedChat) => { restoreChat(c); toChat(); };
-  const again = (q: string) => { onClose(); router.push(`/?q=${encodeURIComponent(q)}`); };
+  const again = (q: string) => { onClose(); router.push(`/askcaravan/?q=${encodeURIComponent(q)}`); };
   const drop = (c: ArchivedChat) => { archive.remove('chat', c.id); toast('Conversation removed', { label: 'Undo', run: () => archive.restore(c) }); };
 
   return (

@@ -851,8 +851,8 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
         {hosted ? <div className="min-w-0">{hostView}</div> : (
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="mr-auto text-[26px] font-extrabold tracking-[-0.03em] text-white">{title}</h1>
-            {hideNav && <button type="button" onClick={newPost} className={`inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-bold text-zinc-950 hover:bg-zinc-200 active:scale-[0.97] ${FOCUS}`}><Plus size={16} aria-hidden />Create</button>}
+            <h1 className={hideNav ? 'sr-only' : 'mr-auto text-[26px] font-extrabold tracking-[-0.03em] text-white'}>{title}</h1>{/* Feed: the header shows the title (Dec 19, 2026) */}
+            {hideNav && <button type="button" onClick={newPost} className={`ml-auto inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-bold text-zinc-950 hover:bg-zinc-200 active:scale-[0.97] ${FOCUS}`}><Plus size={16} aria-hidden />Create</button>}
             {onAsk && <button type="button" onClick={onAsk} className={`inline-flex h-11 items-center gap-2 rounded-full border border-white/15 px-4 text-[14px] font-bold text-zinc-100 hover:border-white/35 ${FOCUS}`}><Sparkles size={16} aria-hidden />Ask Caravan</button>}
           </div>
           {v2 && <div role="group" aria-label="Hub" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
@@ -866,10 +866,10 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
             <input type="search" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape' && q) { e.preventDefault(); setQ(''); } }} placeholder="Search posts, schools, languages" className={`h-12 w-full rounded-full pl-11 pr-12 text-base text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] placeholder:text-zinc-500 sm:text-[15px] [&::-webkit-search-cancel-button]:appearance-none ${GLASS} ${FOCUS}`} />
             {q && <button type="button" aria-label="Clear search" onClick={() => setQ('')} className={`absolute right-0 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-zinc-300 hover:text-white ${FOCUS}`}><span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-white/15"><X size={13} strokeWidth={2.5} /></span></button>}
           </label>
-          {chips && <div className="sticky top-0 z-20 -mx-4 flex items-center gap-2 overflow-x-auto bg-[#08080A]/80 px-4 py-2 backdrop-blur-xl [scrollbar-width:none] lg:mx-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none [&::-webkit-scrollbar]:hidden">
+          {chips && <div className="cv-chipbar sticky top-0 z-20 -mx-4 flex items-center gap-2 overflow-x-auto bg-[#08080A]/80 px-4 py-2 backdrop-blur-xl [scrollbar-width:none] lg:mx-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none [&::-webkit-scrollbar]:hidden">
             <div role="group" aria-label="Sort" className="flex shrink-0 gap-1 rounded-full border border-white/10 p-1">
               {([['hot', 'Hot', Flame], ['new', 'New', Clock], ['top', 'Top', TrendingUp]] as const).map(([k, l, I]) => (
-                <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)} className={`inline-flex h-10 items-center sm:h-8 gap-1 rounded-full px-3 text-[13px] font-bold ${sort === k ? 'bg-white text-zinc-950' : 'text-zinc-300 hover:text-white'} ${FOCUS}`}><I size={14} aria-hidden />{l}</button>
+                <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)} className={`inline-flex h-11 items-center sm:h-8 gap-1 rounded-full px-3 text-[13px] font-bold ${sort === k ? 'bg-white text-zinc-950' : 'text-zinc-300 hover:text-white'} ${FOCUS}`}><I size={14} aria-hidden />{l}</button>
               ))}
             </div>
             <span aria-hidden className="h-6 w-px shrink-0 bg-white/10" />

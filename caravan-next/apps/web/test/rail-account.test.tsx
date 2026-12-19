@@ -25,49 +25,25 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 vi.setConfig({ testTimeout: 30000 });
 const flush = async () => { for (let i = 0; i < 8; i++) await act(async () => { await new Promise(r => setTimeout(r, 0)); }); };
 
-async function panel() {
-  const { AskPanel } = await import('../components/shell/AskPanel');
-  render(<AskPanel open={false} onOpen={() => {}} onClose={() => {}} />); await flush();
-}
 const ask = async (text: string) => {
   const box = screen.getByRole('textbox', { name: 'Ask Caravan' });
   fireEvent.change(box, { target: { value: text } });
   fireEvent.keyDown(box, { key: 'Enter' }); await flush();
 };
 
-describe('Ask Caravan rail', () => {
-  it('is on Feed, Discover, Messages (incl. its Marketplace pill) and Account only', async () => {
-    const { railPage } = await import('../components/shell/AskPanel');
-    // Dec 17, 2026: Marketplace is a pill under Messages, so it keeps the rail too (no layout jump when flipping pills).
-    for (const p of ['/feed/', '/events/', '/jobs/', '/people/', '/ask/', '/messages/', '/market/', '/profile/', '/settings/']) expect(railPage(p)).toBe(true);
-    for (const p of ['/', '/chat/', '/signin/']) expect(railPage(p)).toBe(false);
-  });
-
-  it('wide screens: a right-hand rail sized 20vw minus the screen padding, instead of the floating bar', async () => {
+// Dec 19, 2026: the right-hand rail and the floating bar are gone (the app is a centred phone-width column); wide screens
+// get the same drawer as phones.
+describe('Ask Caravan on wide screens', () => {
+  it('is the drawer, not a rail, and asks in place on the page it filters', async () => {
     pathName = '/events/';
-    await panel();
-    const rail = screen.getByRole('complementary', { name: 'Ask Caravan' });
-    expect(rail.className).toContain('w-[calc(20vw-var(--screen-padding-x))]');
-    expect(rail.className).toContain('right-[var(--screen-padding-x)]');
-    expect(screen.queryByRole('search', { name: 'Ask Caravan' })).toBeNull();
-    await ask('free events');
-    expect(rail.textContent).toContain('free events');   // asked in the rail itself, which filters Events
-    expect(pushed).toEqual([]);
-  });
-
-  it('on Feed the rail hands the question to Welcome Back, as the bar does', async () => {
-    await panel();
-    await ask('  Where do I get a SIM card?  ');
-    expect(pushed).toEqual(['/']);
-    expect(asked).toEqual([]);
-    expect(JSON.parse(sessionStorage.getItem('caravan_ask_handoff_v1')!).q).toBe('Where do I get a SIM card?');
-  });
-
-  it('narrower screens keep the floating bar', async () => {
-    wide = false; pathName = '/events/';
-    await panel();
+    const { AskPanel } = await import('../components/shell/AskPanel');
+    render(<AskPanel open onOpen={() => {}} onClose={() => {}} />); await flush();
     expect(screen.queryByRole('complementary', { name: 'Ask Caravan' })).toBeNull();
-    expect(screen.getByRole('search', { name: 'Ask Caravan' })).toBeTruthy();
+    expect(screen.queryByRole('search', { name: 'Ask Caravan' })).toBeNull();
+    const drawer = screen.getByRole('dialog', { name: 'Ask Caravan' });
+    await ask('free events');
+    expect(drawer.textContent).toContain('free events');
+    expect(pushed).toEqual([]);
   });
 });
 

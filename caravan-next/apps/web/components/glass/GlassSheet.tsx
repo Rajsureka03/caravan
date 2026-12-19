@@ -8,7 +8,8 @@ import { apple } from '../motion/primitives';
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 function subscribeWide(cb: () => void) { const m = matchMedia('(min-width: 768px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); }
-const useWide = () => useSyncExternalStore(subscribeWide, () => matchMedia('(min-width: 768px)').matches, () => false);
+// Dec 19, 2026: always the phone bottom sheet; the app is a phone-width column on every screen.
+const useWide = () => useSyncExternalStore(subscribeWide, () => false, () => false);
 
 /**
  * Glass sheet: a bottom sheet on phones, a floating side drawer (or centred dialog) from 768px.
@@ -59,7 +60,7 @@ export function GlassSheet({ open, onClose, title, description, children, footer
   const place = wide
     ? variant === 'drawer' ? 'right-3 top-3 bottom-3 w-[min(440px,calc(100vw-1.5rem))] rounded-[28px]'
       : 'left-1/2 top-1/2 w-[min(520px,calc(100vw-2rem))] max-h-[min(720px,calc(100dvh-4rem))] -translate-x-1/2 -translate-y-1/2 rounded-[28px]'
-    : 'inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[28px] pb-[env(safe-area-inset-bottom)]';
+    : 'inset-x-0 bottom-0 mx-auto max-h-[88dvh] w-full max-w-[430px] rounded-t-[28px] pb-[env(safe-area-inset-bottom)]';
 
   return createPortal(
     <AnimatePresence>

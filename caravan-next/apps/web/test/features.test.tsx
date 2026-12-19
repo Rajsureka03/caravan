@@ -57,11 +57,13 @@ describe('event registration keys', () => {
 });
 
 describe('navigation', () => {
-  it('the persistent Ask bar opens the conversation in a bottom drawer (Escape closes it), and is not shown on Chat itself', async () => {
+  it('the header’s Ask button opens the conversation in a bottom drawer (Escape closes it); no floating bar (Dec 19, 2026)', async () => {
     path = '/events/';
-    await mount(async () => <div />);
-    expect(screen.getByRole('search', { name: 'Ask Caravan' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Open Ask Caravan' }));
+    const { useShell } = await import('../components/shell/Shell');
+    function Opener() { const shell = useShell(); return <button type="button" onClick={() => shell.openAsk()}>Ask Caravan</button>; }
+    await mount(async () => <Opener />);
+    expect(screen.queryByRole('search', { name: 'Ask Caravan' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Ask Caravan' }));
     await flush();
     const panel = screen.getByRole('dialog', { name: 'Ask Caravan' });
     expect(within(panel).getByLabelText('Ask Caravan')).toBeTruthy();
@@ -72,10 +74,6 @@ describe('navigation', () => {
     expect(within(panel).queryByRole('link', { name: 'Open Ask Caravan in Chat' })).toBeNull();
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Ask Caravan' })).toBeNull());
-    expect(screen.getByRole('button', { name: 'Open Ask Caravan' })).toBeTruthy();
-    cleanup(); path = '/chat/';
-    await mount(async () => <div />);
-    expect(screen.queryByRole('search', { name: 'Ask Caravan' })).toBeNull();
   });
 });
 

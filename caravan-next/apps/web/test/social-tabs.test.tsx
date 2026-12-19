@@ -62,11 +62,22 @@ async function mount(ui: () => Promise<React.ReactElement>) {
 }
 
 describe('routing and shell', () => {
-  it('/next opens on Community: the Ask Caravan conversation, centred welcome first', async () => {
+  it('/next opens on Community: the hub photo, circles and ways to meet people (Dec 19, 2026)', async () => {
     pathName = '/';
     const { default: Home } = await import('../app/(social)/page');
     await mount(async () => <Home />);
-    expect(screen.getByRole('heading', { name: 'Community' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Your community' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Circles' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Find students/ }).getAttribute('href')).toBe('/people/');
+    expect(screen.getByRole('link', { name: /Photo:/ }).getAttribute('href')).toMatch(/^https:\/\/commons\.wikimedia\.org\//); // credited
+    expect(replaced).toEqual([]);
+  });
+
+  it('/askcaravan is the Ask Caravan conversation, centred welcome first', async () => {
+    pathName = '/askcaravan/';
+    const { default: Ask } = await import('../app/(social)/askcaravan/page');
+    await mount(async () => <Ask />);
+    expect(screen.getByRole('heading', { name: 'Ask Caravan' })).toBeTruthy();
     expect(screen.getByText('Welcome to Caravan — Ask Me Anything')).toBeTruthy();
     expect(within(screen.getByRole('list', { name: 'Try asking' })).getAllByRole('button').map(b => b.textContent)).toEqual(['Things to do nearby', 'Housing & subleases', 'Events this weekend', 'Campus & visa questions']);
     expect(screen.getByRole('textbox', { name: 'Ask Caravan' })).toBeTruthy();
@@ -74,24 +85,28 @@ describe('routing and shell', () => {
     expect(replaced).toEqual([]);
   });
 
-  it('one primary navigation: Community, Feed, Discover, Messages, Account; Community is current at /', async () => {
+  it('one floating dock: Community, Feed, [Ask Caravan], Events, Messages; the active tab shows its label (Dec 19, 2026)', async () => {
     pathName = '/';
     const { PrimaryNav } = await import('../components/nav/PrimaryNav');
     await mount(async () => <PrimaryNav />);
-    for (const nav of screen.getAllByRole('navigation', { name: 'Caravan' })) {
-      const links = within(nav).getAllByRole('link').filter(a => a.textContent !== 'Caravan' && a.textContent !== 'C').map(a => [a.textContent, a.getAttribute('href')]);
-      expect(links.slice(0, 5)).toEqual([['Community', '/'], ['Feed', '/feed/'], ['Discover', '/events/'], ['Messages', '/messages/'], ['Account', '/profile/']]);
-      expect(within(nav).getByRole('link', { name: 'Community' }).getAttribute('aria-current')).toBe('page');
-      expect(within(nav).queryByRole('link', { name: /^(Chat|Ask Caravan)$/ })).toBeNull();
-    }
+    const nav = screen.getByRole('navigation', { name: 'Caravan' });
+    const links = within(nav).getAllByRole('link');
+    expect(links.map(a => [a.getAttribute('aria-label') ?? a.textContent, a.getAttribute('href')])).toEqual([['Community', '/'], ['Feed', '/feed/'], ['Ask Caravan', '/askcaravan/'], ['Events', '/events/'], ['Messages', '/messages/']]);
+    const on = within(nav).getByRole('link', { name: 'Community' });
+    expect(on.getAttribute('aria-current')).toBe('page');
+    expect(on.textContent).toBe('Community');           // the active pill carries the visible label
+    expect(within(nav).getByRole('link', { name: 'Feed' }).textContent).toBe(''); // the others are named icons
+    expect(within(nav).queryByRole('link', { name: 'Account' })).toBeNull(); // Account and About live in the header
   });
 
   it('Discover = Events | Jobs | People | Q&A; there is no Chat sub-tab anywhere', async () => {
     const m = await import('../components/nav/navModel');
     expect(m.DISCOVER_TABS.map(t => [t.label, t.href])).toEqual([['Events', '/events/'], ['Jobs', '/jobs/'], ['People', '/people/'], ['Q&A', '/ask/']]);
     expect(m.primaryTabOf('/')).toBe('community');
-    expect(m.primaryTabOf('/chat/')).toBe('community');
-    expect(m.primaryTabOf('/askcaravan/')).toBe('community');
+    expect(m.primaryTabOf('/chat/')).toBe('ai');
+    expect(m.primaryTabOf('/askcaravan/')).toBe('ai');
+    expect(m.primaryTabOf('/about/')).toBe('about');
+    expect(m.PRIMARY_TABS.map(t => t.id)).toEqual(['community', 'feed', 'ai', 'discover', 'messages']);
     expect(m.primaryTabOf('/events/')).toBe('discover');
     expect(m.primaryTabOf('/jobs/?visa=1')).toBe('discover');
     expect(m.primaryTabOf('/connect/')).toBe('discover');
@@ -170,19 +185,17 @@ describe('routing and shell', () => {
     expect(desc.compareDocumentPosition(sell) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('old addresses: bare /discover opens Events; /options, /askcaravan and plain /chat open Community; /chat?q= asks there', async () => {
+  it('old addresses: bare /discover opens Events; /options opens Community; plain /chat opens Ask Caravan; /chat?q= asks there', async () => {
     const { default: D } = await import('../app/(social)/discover/page');
     render(<D />); await flush();
     const { default: O } = await import('../app/(social)/options/page');
     render(<O />); await flush();
-    const { default: A } = await import('../app/askcaravan/page');
-    render(<A />); await flush();
     const { ChatHome } = await import('../components/community/ChatHome');
     window.history.replaceState(null, '', '/chat/');
     render(<ChatHome />); await flush();
     window.history.replaceState(null, '', '/chat/?q=opt%20rules');
     render(<ChatHome />); await flush();
-    expect(replaced).toEqual(['/events/', '/', '/', '/', '/?q=opt%20rules']);
+    expect(replaced).toEqual(['/events/', '/', '/askcaravan/', '/askcaravan/?q=opt%20rules']);
   });
 
   it('signed out, the persona is the labelled preview profile', async () => {
