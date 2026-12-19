@@ -109,8 +109,8 @@ const CURATED_CHANNEL: Record<string, ChannelId> = { visa_work: 'visa', arrival:
 export const curatedPost = (r: CuratedRow): Post => {
   const hubs = rowHubs(r);
   return {
-    id: 'cur-' + r.id, channel: CURATED_CHANNEL[r.category] ?? 'firstyear', kind: 'post', title: r.title, body: r.body, flair: [CATEGORY_LABEL[r.category] ?? 'Update'],
-    stage: 'Alumni', lang: 'English', sources: [{ title: r.source_name || sourceHost(r.source_url), url: r.source_url }], author: TEAM,
+    id: 'cur-' + r.id, channel: CURATED_CHANNEL[r.category] ?? 'firstyear', kind: 'post', title: r.title, body: r.body, flair: [CATEGORY_LABEL[r.category] ?? 'Update', ...(r.post_type === 'evergreen' ? ['Tip'] : [])],
+    stage: 'Alumni', lang: 'English', sources: r.source_url ? [{ title: r.source_name || sourceHost(r.source_url), url: r.source_url }] : [], author: TEAM,
     at: r.reviewed_at || r.created_at || new Date().toISOString(), votes: 0, reacts: { '🔥': 0, '🫶': 0, '😂': 0 }, team: true,
     hub: hubs !== 'all' && hubs.length === 1 ? hubs[0] : undefined, hubs, note: r.disclaimer || undefined,
     image: r.image_url ? { src: r.image_url, alt: cleanAlt(r.image_alt), credit: (r.image_credit || '').replace(/^Photo:\s*/, ''), license: '', href: r.image_credit_url || r.image_url, w: 1280, h: 720 } : undefined,
@@ -506,7 +506,7 @@ function CuratedReview({ drafts, toast }: { drafts: CuratedRow[]; toast: (m: str
             <h3 className="text-[17px] font-semibold leading-snug tracking-tight text-white">{r.title}</h3>
             <p className="text-[14px] leading-relaxed text-zinc-300">{r.body}</p>
             {r.disclaimer && <p className="rounded-xl border border-white/10 px-3 py-2 text-[13px] text-zinc-300">{r.disclaimer}</p>}
-            <p className="flex flex-wrap items-center gap-x-3 text-[13px]"><a href={r.source_url} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4 ${FOCUS}`}>Read on {sourceHost(r.source_url)}</a><span className="text-zinc-400">From {r.source_name || sourceHost(r.source_url)}</span></p>
+            {r.source_url ? <p className="flex flex-wrap items-center gap-x-3 text-[13px]"><a href={r.source_url} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4 ${FOCUS}`}>Read on {sourceHost(r.source_url)}</a><span className="text-zinc-400">From {r.source_name || sourceHost(r.source_url)}</span></p> : <p className="text-[13px] text-zinc-400">Caravan team tip · no source link</p>}
             <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-2.5">
               <span className="w-full text-[13px] text-zinc-400">Shows in: {where(r)}</span>
               <button type="button" disabled={busy === r.id} onClick={() => void go(r.id, 'rejected')} className={`ml-auto h-11 rounded-full border border-white/15 px-4 text-[14px] font-semibold text-white disabled:opacity-40 ${FOCUS}`}>Reject</button>
@@ -614,8 +614,8 @@ function Thread({ p, onClose, act }: { p: Post; onClose: () => void; act: CardAc
       {/* overflow-clip, not hidden: a clipped (non-scrolling) box keeps its height inside the height-limited sheet grid. */}
       {live.image && <div className="relative aspect-[16/9] overflow-clip rounded-2xl bg-zinc-900"><Photo image={live.image} label={hub?.label} /><span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/70 to-transparent" /><Credit image={live.image} /></div>}
       {live.body && <p className="whitespace-pre-line text-[15px] leading-relaxed text-zinc-200">{live.body}</p>}
-      {cta && <div className="grid gap-2">
-        <a href={cta.url} target="_blank" rel="noopener noreferrer" className={`btn-primary inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-[14px] font-bold ${FOCUS}`}><Link2 size={16} aria-hidden />Read on {sourceHost(cta.url)}</a>
+      {live.team && <div className="grid gap-2">
+        {cta && <a href={cta.url} target="_blank" rel="noopener noreferrer" className={`btn-primary inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-[14px] font-bold ${FOCUS}`}><Link2 size={16} aria-hidden />Read on {sourceHost(cta.url)}</a>}
         <div className="flex items-center gap-1">
           <Votes id={live.id} base={live.votes} row />
           <span className="ml-auto flex">
@@ -624,7 +624,7 @@ function Thread({ p, onClose, act }: { p: Post; onClose: () => void; act: CardAc
           </span>
         </div>
         {live.note && <p className="rounded-xl border border-white/10 px-3 py-2 text-[13px] text-zinc-300">{live.note}</p>}
-        <p className="text-[12px] text-zinc-400">Written by the Caravan team from {cta.title}. Check the page for current details.</p>
+        {cta && <p className="text-[12px] text-zinc-400">Written by the Caravan team from {cta.title}. Check the page for current details.</p>}
       </div>}
       {live.slides?.length ? <Slides slides={live.slides} /> : null}
       <MeetupBox p={live} />

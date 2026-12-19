@@ -46569,10 +46569,10 @@ function ctCard(r, review) {
   const cat = CT_CAT[r.category] || 'Update', host = ctHost(r.source_url);
   const pic = r.image_url ? `<figure class="ct-th"><img src="${esc(r.image_url)}" alt="${esc(ctAlt(r.image_alt))}" loading="lazy" referrerpolicy="no-referrer"><figcaption><a class="ct-credit" style="color:#fff !important;-webkit-text-fill-color:#fff !important" href="${esc(r.image_credit_url || '#')}" target="_blank" rel="noopener noreferrer">${esc(r.image_credit || '')}</a></figcaption></figure>` : '';
   return `<article class="ak-card ct-card${review ? ' ct-rev' : ''}" data-ctid="${esc(r.id)}">
-    <p class="ct-k"><span class="ct-mark" style="color:#fff !important;-webkit-text-fill-color:#fff !important" aria-hidden="true">C</span>Caravan team · ${esc(cat)}${review ? '<span class="ct-draft" style="color:#92400E !important;-webkit-text-fill-color:#92400E !important">Draft</span>' : ''}</p>
+    <p class="ct-k"><span class="ct-mark" style="color:#fff !important;-webkit-text-fill-color:#fff !important" aria-hidden="true">C</span>Caravan team · ${esc(cat)}${r.post_type === 'evergreen' ? ' · Tip' : ''}${review ? '<span class="ct-draft" style="color:#92400E !important;-webkit-text-fill-color:#92400E !important">Draft</span>' : ''}</p>
     ${pic}<h3>${esc(r.title)}</h3><p class="ct-body" dir="auto">${esc(r.body)}</p>
     ${r.disclaimer ? `<p class="ct-note">${esc(r.disclaimer)}</p>` : ''}
-    <p class="ct-foot"><a class="ct-src" href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">Read on ${esc(host)}</a><span class="ct-from">From ${esc(r.source_name || host)}</span></p>
+    ${r.source_url ? `<p class="ct-foot"><a class="ct-src" href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">Read on ${esc(host)}</a><span class="ct-from">From ${esc(r.source_name || host)}</span></p>` : `<p class="ct-foot"><span class="ct-from">Caravan team tip</span></p>`}
     ${review ? `<div class="ct-acts"><span class="ct-scope">Shows in: ${esc((r.city_scope || ['all']).map(h => h === 'all' ? 'all hubs' : ({ atl: 'Atlanta', nyc: 'New York', bos: 'Boston', bay: 'Bay Area', aus: 'Austin' })[h] || h).join(', '))}</span><button type="button" class="ct-btn ct-rej" data-ctrev="rejected" data-id="${esc(r.id)}">Reject</button><button type="button" class="ct-btn ct-pub" style="color:#fff !important;-webkit-text-fill-color:#fff !important" data-ctrev="published" data-id="${esc(r.id)}">Publish</button></div>` : ''}
   </article>`;
 }

@@ -15,7 +15,7 @@
 // Deploy with JWT verification OFF (it checks the key itself).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@^1.8.0";
-import { type Batch, type Item, CATEGORIES, kickoff, readAnswer, readKickoff, HUBS, SPAM, finishDraft, commonsPick, commonsUrl, pageLinks, parseFeed, pexelsPick, scrubPII, stripTags, tooOld } from "./lib.ts";
+import { type Batch, type Item, CATEGORIES, kickoff, readAnswer, readKickoff, HUBS, SPAM, finishDraft, MAX_CARDS_PER_SOURCE, MAX_TIPS, commonsPick, commonsUrl, pageLinks, parseFeed, pexelsPick, scrubPII, stripTags, tooOld } from "./lib.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "Content-Type": "application/json" } });
@@ -128,16 +128,21 @@ async function gather(src: Any, s: Any): Promise<Batch> {
 /** Checked drafts → rows with photos, saved unless dry. */
 async function save(drafts: Any[], allowed: Map<string, Item>, scopeOf: (url: string) => string[], nameOf: (url: string) => string, model: string, s: Any, dry: boolean) {
   const rows: Any[] = [];
-  for (const d of drafts.slice(0, 60)) {
+  const key = (r: Any) => r.post_type + "|" + (r.source_url || "") + "|" + String(r.title).toLowerCase().replace(/\s+/g, " ");
+  for (const d of drafts.slice(0, 150)) {
     const f = finishDraft(d, allowed, scopeOf(String(d?.source_url || "")));
     if ("skip" in f) { s.skipped[f.skip] = (s.skipped[f.skip] || 0) + 1; continue; }
-    if (rows.some((x) => x.source_url === f.row.source_url)) continue;
-    const pic = timeLeft() > 25e3 ? await photo(f.row.image_search_query) : null;
+    const r = f.row as Any;
+    if (rows.some((x) => key(x) === key(r))) { s.skipped.duplicate = (s.skipped.duplicate || 0) + 1; continue; }
+    if (r.post_type === "evergreen" && rows.filter((x) => x.post_type === "evergreen").length >= MAX_TIPS) { s.skipped.too_many_tips = (s.skipped.too_many_tips || 0) + 1; continue; }
+    if (r.post_type === "source" && rows.filter((x) => x.source_url === r.source_url).length >= MAX_CARDS_PER_SOURCE) { s.skipped.too_many_cards = (s.skipped.too_many_cards || 0) + 1; continue; }
+    const pic = timeLeft() > 25e3 ? await photo(r.image_search_query) : null;
     if (pic) s.photos++;
-    rows.push({ ...f.row, ...(pic || {}), source_name: nameOf(f.row.source_url), model });
+    rows.push({ ...r, ...(pic || {}), source_name: r.source_url ? nameOf(r.source_url) : null, model });
+    if (r.post_type === "evergreen") s.tips = (s.tips || 0) + 1;
   }
   if (rows.length && !dry) {
-    const { error } = await admin.from("curated_posts").upsert(rows, { onConflict: "source_url", ignoreDuplicates: true });
+    const { error } = await admin.from("curated_posts").upsert(rows, { onConflict: "dedupe_key", ignoreDuplicates: true });
     if (error) throw new Error("save: " + error.message.slice(0, 140));
   }
   s.drafted += rows.length; if (dry) s.rows.push(...rows);

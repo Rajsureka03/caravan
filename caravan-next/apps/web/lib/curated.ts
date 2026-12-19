@@ -15,7 +15,7 @@ import { isHub, type HubId } from './hubs';
 export interface CuratedRow {
   id: string; category: string; city_scope: string[]; title: string; body: string;
   image_url: string | null; image_alt: string | null; image_credit: string | null; image_credit_url: string | null;
-  source_url: string; source_name: string | null; disclaimer: string | null; status?: string; reviewed_at?: string | null; created_at?: string;
+  source_url: string | null; source_name: string | null; post_type?: 'source' | 'evergreen'; disclaimer: string | null; status?: string; reviewed_at?: string | null; created_at?: string;
 }
 interface Snap { published: CuratedRow[]; drafts: CuratedRow[]; owner: boolean; loaded: boolean }
 
