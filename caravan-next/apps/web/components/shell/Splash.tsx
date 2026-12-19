@@ -2,15 +2,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { firstName, getSession } from '@/lib/auth';
+import { accountCreatedAt, firstName, getSession } from '@/lib/auth';
 import { apple } from '@/components/motion/primitives';
-import { isOn, useFlag } from '@/lib/flags';
+import { isOn } from '@/lib/flags';
 import { WelcomeFlagOrb } from './WelcomeFlagOrb';
 
 export const SPLASH_MS = 2000;
 /** With the flag orb (flag `welcomeOrb`) the welcome stays long enough to see a couple of flags; Pause holds it open. */
 export const ORB_SPLASH_MS = 9000;
 const KEY = 'caravan_splash_v1';
+/** The flag orb greets members whose account is at most this many days old (Dec 18, 2026, Raj: new members only). */
+export const NEW_MEMBER_DAYS = 14;
+/** How long the welcome waits for the account's age before showing the plain splash instead. */
+const AGE_WAIT_MS = 1500;
+export const isNewMember = (createdAt: string | null | undefined, now = Date.now()) => {
+  const t = createdAt ? Date.parse(createdAt) : NaN;
+  return Number.isFinite(t) && now - t >= -60_000 && now - t <= NEW_MEMBER_DAYS * 86_400_000;
+};
+/** Once per person per browser session: the visitor signed out, then each member who signs in (so signing up right after a
+ *  signed-out visit still gets its welcome). Older sessions stored '1', which counts as signed out. */
+export const splashSeen = (stored: string | null, who: string) => stored !== null && (stored === who || (who === 'anon' && stored === '1'));
 /** No splash on the chat workspace or on sign in / sign up. Community (/) gets it (Dec 16, 2026, Raj): it is the page Caravan
  *  opens on, so it is where a fresh session lands. */
 export const splashSkips = (path: string) => ['/chat', '/askcaravan', '/signin', '/signup'].some(p => path === p || path.startsWith(`${p}/`));
@@ -18,23 +29,35 @@ export const splashSkips = (path: string) => ['/chat', '/askcaravan', '/signin',
 export const splashText = (name: string | null) => name ? `Welcome back, ${name}` : 'Welcome back';
 
 /**
- * Splash (Dec 16, 2026, Raj): once per browser session, a two-second "Welcome back" over the app while it settles.
+ * Splash (Dec 16, 2026, Raj): once per person per browser session, a two-second "Welcome back" over the app while it settles.
+ * Dec 18, 2026: members who joined in the last NEW_MEMBER_DAYS days get the frosted welcome with the flag orb instead.
  * Skip ends it at once (and Escape). Reduced motion: a plain fade, no rise.
  */
 export function Splash() {
   const path = usePathname() || '/';
   const reduce = useReducedMotion();
   const [show, setShow] = useState(false), [text, setText] = useState('Welcome back');
-  const orb = useFlag('welcomeOrb'), heldRef = useRef(false);
+  const [orb, setOrb] = useState(false), heldRef = useRef(false);
   useEffect(() => {
     if (splashSkips(path)) return;
-    try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch { return; }
-    setText(splashText(firstName(getSession())));
-    setShow(true);
-    const t = setTimeout(() => setShow(v => (heldRef.current ? v : false)), isOn('welcomeOrb') ? ORB_SPLASH_MS : SPLASH_MS);
+    const s = getSession(), who = s?.user.id ?? 'anon';
+    try { if (splashSeen(sessionStorage.getItem(KEY), who)) return; sessionStorage.setItem(KEY, who); } catch { return; }
+    let t = 0, done = false;
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setShow(false); };
-    document.addEventListener('keydown', key);
-    return () => { clearTimeout(t); document.removeEventListener('keydown', key); };
+    const open = (withOrb: boolean) => {
+      if (done) return; done = true;
+      setOrb(withOrb); setText(splashText(firstName(getSession()))); setShow(true);
+      t = window.setTimeout(() => setShow(v => (heldRef.current ? v : false)), withOrb ? ORB_SPLASH_MS : SPLASH_MS);
+      document.addEventListener('keydown', key);
+    };
+    // The orb: members who joined in the last NEW_MEMBER_DAYS days, or this device's ?flags=welcomeOrb test switch.
+    if (isOn('welcomeOrb')) open(true);
+    else if (!s) open(false);
+    else {
+      const wait = window.setTimeout(() => open(false), AGE_WAIT_MS);
+      void accountCreatedAt().then(at => { clearTimeout(wait); open(isNewMember(at)); });
+    }
+    return () => { done = true; clearTimeout(t); document.removeEventListener('keydown', key); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once per mount
   return (
     <AnimatePresence>

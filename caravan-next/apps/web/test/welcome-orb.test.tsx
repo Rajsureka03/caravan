@@ -129,6 +129,49 @@ describe('Welcome back splash', () => {
   });
 });
 
+describe('orb for new members only', () => {
+  it('counts accounts up to 14 days old as new', async () => {
+    const { isNewMember, NEW_MEMBER_DAYS } = await import('../components/shell/Splash');
+    const now = Date.parse('2026-12-18T12:00:00Z'), day = 86_400_000;
+    expect(NEW_MEMBER_DAYS).toBe(14);
+    expect(isNewMember(new Date(now - 2 * day).toISOString(), now)).toBe(true);
+    expect(isNewMember(new Date(now - 14 * day).toISOString(), now)).toBe(true);
+    expect(isNewMember(new Date(now - 15 * day).toISOString(), now)).toBe(false);
+    expect(isNewMember(null, now)).toBe(false);
+    expect(isNewMember('not a date', now)).toBe(false);
+  });
+
+  it('greets once per person per session, so joining after a signed-out visit still gets a welcome', async () => {
+    const { splashSeen } = await import('../components/shell/Splash');
+    expect(splashSeen(null, 'anon')).toBe(false);
+    expect(splashSeen('anon', 'anon')).toBe(true);
+    expect(splashSeen('1', 'anon')).toBe(true);       // older sessions
+    expect(splashSeen('anon', 'u-new')).toBe(false);  // signed out, then signed up
+    expect(splashSeen('u-new', 'u-new')).toBe(true);
+  });
+
+  const withMember = async (createdAt: string | null) => {
+    vi.resetModules();
+    vi.doMock('@/lib/auth', () => ({ getSession: () => ({ user: { id: 'u1' } }), firstName: () => 'Maya', accountCreatedAt: async () => createdAt }));
+    const { Splash } = await import('../components/shell/Splash');
+    render(<Splash />);
+    await act(async () => { await new Promise(r => setTimeout(r, 30)); });
+    vi.doUnmock('@/lib/auth');
+  };
+
+  it('a member who joined this week gets the orb', async () => {
+    await withMember(new Date(Date.now() - 3 * 86_400_000).toISOString());
+    expect(screen.getByRole('dialog', { name: 'Welcome back, Maya' })).toBeTruthy();
+    expect(document.querySelector('.wfo-css')).not.toBeNull();
+  });
+
+  it('an older member gets the plain welcome', async () => {
+    await withMember(new Date(Date.now() - 90 * 86_400_000).toISOString());
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('status').textContent).toContain('Welcome back, Maya');
+  });
+});
+
 describe('missing flag file', () => {
   it('skips a country whose flag fails to load, and hides a broken caption flag', async () => {
     reduce = true;

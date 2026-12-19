@@ -16,7 +16,8 @@ export const FLAGS = {
   introTiers: false,
   /** Account › Activity: the Action Receipt feed. */
   actionReceipts: false,
-  /** Welcome back flag orb + the frosted backdrop on sign in / sign up (Dec 18, 2026). */
+  /** Welcome back flag orb + the frosted backdrop on sign in / sign up (Dec 18, 2026). Since Dec 18 the orb is ON for members
+   *  who joined in the last 14 days (Splash.NEW_MEMBER_DAYS); this flag turns it on for everyone on one device, for testing. */
   welcomeOrb: false,
 } as const;
 export type Flag = keyof typeof FLAGS;

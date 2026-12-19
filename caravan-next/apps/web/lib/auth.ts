@@ -313,6 +313,23 @@ export async function getUserMeta(): Promise<UserMeta | null> {
 }
 
 /** Merges `data` into the member's user_metadata (Supabase keeps the other keys) and updates the session at once. */
+/** When the signed-in member's account was created (ISO time from Supabase Auth), or null if it can't be read. Kept per
+ *  member on this device after the first read, since it never changes (Dec 18, 2026: the Welcome back orb for new members). */
+export async function accountCreatedAt(): Promise<string | null> {
+  const s = getSession(); if (!s) return null;
+  const KEY_J = 'caravan-next.joined';
+  try { const m = JSON.parse(localStorage.getItem(KEY_J) || '{}') as Record<string, string>; if (m[s.user.id]) return m[s.user.id]!; } catch { /* blocked */ }
+  try {
+    const t = await accessToken(); if (!t) return null;
+    const r = await fetch(`${URL_}/auth/v1/user`, { headers: { apikey: ANON, authorization: 'Bearer ' + t } });
+    if (!r.ok) return null;
+    const at = ((await r.json()) as { id?: string; created_at?: string }).created_at;
+    if (!at || getSession()?.user.id !== s.user.id) return at ?? null;
+    try { const m = JSON.parse(localStorage.getItem(KEY_J) || '{}') as Record<string, string>; m[s.user.id] = at; localStorage.setItem(KEY_J, JSON.stringify(m)); } catch { /* blocked */ }
+    return at;
+  } catch { return null; }
+}
+
 export async function updateUserMeta(data: Partial<UserMeta>): Promise<UserMeta> {
   const t = await accessToken(), s = getSession(); if (!t || !s) throw new AuthError('signed_out');
   const r = await fetch(`${URL_}/auth/v1/user`, { method: 'PUT', headers: { apikey: ANON, authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ data }) });
