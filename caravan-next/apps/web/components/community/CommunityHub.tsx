@@ -405,7 +405,7 @@ function PostCard({ p, act }: { p: Post; act: CardActions }) {
 /** A credited photo. Never a broken frame: if the file fails to load, a quiet tile with the hub's name takes its place. */
 function Photo({ image, label }: { image: HubImage; label?: string }) {
   const [bad, setBad] = useState(false);
-  if (bad) return <div role="img" aria-label={image.alt} className="grid h-full w-full place-items-center bg-[radial-gradient(120%_90%_at_20%_10%,rgb(99_102_241/0.22),transparent_60%),linear-gradient(160deg,#18181b,#09090b)] text-[13px] font-semibold text-zinc-300"><span className="flex items-center gap-1.5"><MapPin size={15} aria-hidden />{label ?? 'Caravan'}</span></div>;
+  if (bad) return <div role="img" aria-label={image.alt} className="grid h-full w-full place-items-center bg-[radial-gradient(120%_90%_at_20%_10%,rgb(255_255_255/0.08),transparent_60%),linear-gradient(160deg,#18181b,#09090b)] text-[13px] font-semibold text-zinc-300"><span className="flex items-center gap-1.5"><MapPin size={15} aria-hidden />{label ?? 'Caravan'}</span></div>;
   // eslint-disable-next-line @next/next/no-img-element -- static export: images are pre-sized files in public/hubs
   return <img src={`${basePath()}${image.src}`} alt={image.alt} width={image.w} height={image.h} loading="lazy" decoding="async" onError={() => setBad(true)} className="h-full w-full object-cover" />;
 }

@@ -357,16 +357,16 @@ html:has([data-msg-tabs]) { scrollbar-gutter: stable; }
    "Indigo glass" look (Dec 18, 2026 founder brief), only under html[data-look="indigo"] (switch `indigoGlass`).
    60% canvas: true black. 30% glass: cards rgba(22,22,26,.65) + 12px blur + 1px rgba(255,255,255,.11) rim + top highlight;
    sheets rgba(30,30,36,.80) + 24px blur; bars rgba(0,0,0,.72) + 16px blur. Text #F5F5F7 / #98989F.
-   Accent: Electric Indigo #6366F1 for fills and glows. Contrast (checked Dec 18): white on #6366F1 is 4.47:1, so solid
-   buttons fill #5B5BF0 (5.0:1); indigo TEXT is #818CF8 (6.5:1 on glass). Category tones at 15% fill, text 6-8:1.
+   Accent: NEUTRAL since Dec 18, 2026 (founder: "remove the purple ui color feel"). The indigo accent is gone: primary
+   buttons are the white button, active tabs and focus are white, no coloured glow. Category tones at 15% fill, text 6-8:1.
    Rims at 11% white are decorative (1.3:1); fields and pills get a stronger edge so their boundary reads.
    ====================================================================================================================== */
 html[data-look="indigo"] {
   --spatial-canvas: #000000;
   --ink-rgb: 245 245 247; --ink-soft-rgb: 152 152 159; --ink-faint-rgb: 152 152 159;
-  --brand-rgb: 129 140 248; --brand-ink-rgb: 199 210 254; --brand-hover-rgb: 165 180 252; --brand-soft: rgb(99 102 241 / 0.22);
-  --indigo: #6366F1; --indigo-solid: #5B5BF0; --indigo-solid-hover: #5254E8; --indigo-glow: rgb(99 102 241 / 0.25);
-  --tone-coral: #FF6B6B; --tone-emerald: #10B981; --tone-amber: #F59E0B; --tone-indigo: #818CF8;
+  --brand-rgb: 244 244 245; --brand-ink-rgb: 228 228 231; --brand-hover-rgb: 255 255 255; --brand-soft: rgb(255 255 255 / 0.12);
+  --indigo-glow: rgb(255 255 255 / 0.18); /* name kept: focus ring, now neutral */
+  --tone-coral: #FF6B6B; --tone-emerald: #10B981; --tone-amber: #F59E0B; --tone-indigo: #A1A1AA;
   /* card */
   --gc-fill: rgb(22 22 26 / 0.65); --gc-fill-hover: rgb(30 30 36 / 0.72);
   --gc-edge: rgb(255 255 255 / 0.11); --gc-edge-hover: rgb(255 255 255 / 0.20);
@@ -377,17 +377,17 @@ html[data-look="indigo"] {
   --gd-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.08), 0 24px 64px rgb(0 0 0 / 0.7);
   --blur-drawer: blur(24px) saturate(140%);
   /* pills and fields: tint only blur, stronger edge (boundary of a control) */
-  --gp-fill: rgb(22 22 26 / 0.65); --gp-fill-hover: rgb(36 36 44 / 0.8); --gp-fill-on: rgb(99 102 241 / 0.22);
-  --gp-edge: rgb(255 255 255 / 0.16); --gp-edge-hover: rgb(255 255 255 / 0.28); --gp-edge-on: rgb(129 140 248 / 0.65);
+  --gp-fill: rgb(22 22 26 / 0.65); --gp-fill-hover: rgb(36 36 44 / 0.8); --gp-fill-on: rgb(255 255 255 / 0.14);
+  --gp-edge: rgb(255 255 255 / 0.16); --gp-edge-hover: rgb(255 255 255 / 0.28); --gp-edge-on: rgb(255 255 255 / 0.45);
   --gi-fill: rgb(22 22 26 / 0.65); --gi-fill-focus: rgb(22 22 26 / 0.8);
-  --gi-edge: rgb(255 255 255 / 0.18); --gi-edge-focus: rgb(129 140 248 / 0.7);
+  --gi-edge: rgb(255 255 255 / 0.18); --gi-edge-focus: rgb(255 255 255 / 0.55);
   --gi-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.08), 0 8px 32px rgb(0 0 0 / 0.5);
   /* the frosted bars content scrolls under */
   --nav-fill: rgb(0 0 0 / 0.72); --blur-nav: blur(16px) saturate(140%);
   /* generated liquid tokens */
-  --lg-canvas: #000000; --lg-ink: #F5F5F7; --lg-ink2: #98989F; --lg-accent: #818CF8; --lg-focus: #818CF8;
+  --lg-canvas: #000000; --lg-ink: #F5F5F7; --lg-ink2: #98989F; --lg-accent: #F5F5F7; --lg-focus: #F5F5F7;
 }
-html[data-look="indigo"] ::selection { background: rgb(99 102 241 / 0.35); }
+html[data-look="indigo"] ::selection { background: rgb(255 255 255 / 0.28); }
 @layer components {
   /* Named materials from the brief; the existing classes already follow the variables above. */
   .glass-modal { background-color: var(--gd-fill); border: 1px solid var(--gd-edge); box-shadow: var(--gd-shadow);
@@ -400,18 +400,14 @@ html[data-look="indigo"] :is(nav.glass-float, nav.glass-drawer, header.glass-bar
   background-color: var(--nav-fill); border-color: rgb(255 255 255 / 0.08); box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.06);
   -webkit-backdrop-filter: var(--blur-nav); backdrop-filter: var(--blur-nav);
 }
-/* Active tab: the shared sliding indicator turns indigo. */
+/* Active tab: the shared sliding indicator is a brighter neutral glass. */
 html[data-look="indigo"] nav [class*="glass-pill"][aria-hidden="true"] {
-  background-color: rgb(99 102 241 / 0.24) !important; border-color: rgb(129 140 248 / 0.55) !important;
-  box-shadow: 0 0 0 1px rgb(99 102 241 / 0.10), 0 4px 18px var(--indigo-glow);
+  background-color: rgb(255 255 255 / 0.12) !important; border-color: rgb(255 255 255 / 0.28) !important;
+  box-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none; /* already inside the frosted bar: no glass in glass */
 }
-/* Active bottom-bar / rail icon and label: indigo (#A5B4FC, 8:1 on the bar). */
-html[data-look="indigo"] nav a[aria-current="page"] { color: #A5B4FC; }
-/* Primary action. */
-html[data-look="indigo"] .btn-primary { background-color: var(--indigo-solid); border-color: rgb(165 180 252 / 0.45); color: #FFFFFF; }
-html[data-look="indigo"] .btn-primary:hover { background-color: var(--indigo-solid-hover); }
-html[data-look="indigo"] .btn-primary:focus-visible { outline-color: #A5B4FC; box-shadow: 0 0 0 4px var(--indigo-glow); }
+/* Active bottom-bar / rail icon and label: white. Primary action: the base white button (no override). */
+html[data-look="indigo"] nav a[aria-current="page"] { color: #FFFFFF; }
 html[data-look="indigo"] :is(a, button, input, textarea, select, [tabindex]):focus-visible { box-shadow: 0 0 0 4px var(--indigo-glow); }
 /* Category pills: tone at 15%, tone-coloured text, the label is always there (never colour alone). */
 html[data-look="indigo"] [data-tone] { --tone: var(--tone-indigo); }
@@ -424,18 +420,11 @@ html[data-look="indigo"] .cat-pill[data-tone] {
 }
 html[data-look="indigo"] .cat-pill[data-tone][aria-selected="true"] { border-color: var(--tone); }
 html[data-look="indigo"] .cat-pill[data-tone] .cat-pill-on { background-color: color-mix(in srgb, var(--tone) 22%, transparent) !important; }
-/* One soft indigo glow behind empty states and the profile header, for the glass to catch. Static. */
-html[data-look="indigo"] .indigo-glow { position: relative; isolation: isolate; }
-html[data-look="indigo"] .indigo-glow::before {
-  content: ''; position: absolute; inset: -20% -10%; z-index: -1; pointer-events: none;
-  background: radial-gradient(closest-side, rgb(99 102 241 / 0.12), transparent 70%); filter: blur(48px);
-}
+/* The indigo glow behind empty states and profile headers was removed with the purple accent (Dec 18, 2026). */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   html[data-look="indigo"] { --gc-fill: #16161A; --gd-fill: #1E1E24; --gp-fill: #16161A; --gi-fill: #16161A; --nav-fill: #000000;
     --gc-edge: rgb(255 255 255 / 0.28); --gp-edge: rgb(255 255 255 / 0.4); --gi-edge: rgb(255 255 255 / 0.4); }
-  html[data-look="indigo"] .indigo-glow::before { display: none; }
 }
-@media (forced-colors: active) { html[data-look="indigo"] .indigo-glow::before { display: none; } }
 /* Card inside a card: no second blur (rule above); under the indigo look its tint is the same neutral glass, not zinc. */
 html[data-look="indigo"] :is(.glass, .glass-card, .glass-float, .glass-drawer, .lg-overlay, .lg-feature, .sg-content) :is(.glass, .glass-card) {
   background-color: rgb(36 36 44 / 0.55); border-color: rgb(255 255 255 / 0.11);

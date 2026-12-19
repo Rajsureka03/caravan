@@ -3,7 +3,8 @@
  * (/next/rollout.json), so changing it is a one-line edit and a redeploy, with no code change:
  *
  *   "qa"   on only on devices that switched it on (?flags=socialFeedV2, saved in localStorage) — the starting stage
- *   "hub"  also on for everyone whose chosen hub is Atlanta — Georgia Tech
+ *   "hub"  also on for everyone who has chosen Atlanta — Georgia Tech (?hub=atl or the chip); it stays on for that
+ *          device after that, so tapping "All hubs" never takes the hub chips away
  *   "on"   on for everyone; a device can still save it off with {"socialFeedV2": false} in caravan-next.flags
  *   "off"  kill switch: off everywhere, even on devices that switched it on
  *
@@ -17,7 +18,7 @@ import { useHub } from './hubs';
 
 export type Stage = 'off' | 'qa' | 'hub' | 'on';
 const STAGES: Stage[] = ['off', 'qa', 'hub', 'on'];
-const CACHE = 'caravan-next.rollout', FLAGS_KEY = 'caravan-next.flags';
+const CACHE = 'caravan-next.rollout', FLAGS_KEY = 'caravan-next.flags', COHORT = 'caravan-next.hubCohort';
 const isStage = (v: unknown): v is Stage => typeof v === 'string' && (STAGES as string[]).includes(v);
 
 /** This device's own choice: true (switched on), false (saved off) or undefined. ?flags= is applied by lib/flags. */
@@ -35,11 +36,11 @@ function cachedStage(): Stage {
 }
 
 /** Pure decision, exported for tests. */
-export function decide(stage: Stage, device: boolean | undefined, hub: string): boolean {
+export function decide(stage: Stage, device: boolean | undefined, hub: string, joined = false): boolean {
   if (stage === 'off') return false;
   if (device !== undefined) return device;
   if (stage === 'on') return true;
-  if (stage === 'hub') return hub === 'atl';
+  if (stage === 'hub') return hub === 'atl' || joined;
   return FLAGS.socialFeedV2;
 }
 
@@ -56,6 +57,10 @@ export function useSocialFeedV2(): boolean {
       .catch(() => { /* offline or blocked: keep the last known stage */ });
     return () => { live = false; };
   }, []);
+  // Remember that this device chose Atlanta, so the hub stage keeps it in after a switch to "All hubs".
+  useEffect(() => { if (hub === 'atl') try { window.localStorage.setItem(COHORT, 'atl'); } catch { /* ignore */ } }, [hub]);
   if (stage === null) return false;
-  return decide(stage, deviceChoice(), hub);
+  let joined = hub === 'atl';
+  try { joined = joined || window.localStorage.getItem(COHORT) === 'atl'; } catch { /* ignore */ }
+  return decide(stage, deviceChoice(), hub, joined);
 }

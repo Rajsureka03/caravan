@@ -63,11 +63,13 @@ describe('rollout', () => {
     expect(decide('hub', undefined, 'nyc')).toBe(false);
     expect(decide('on', undefined, 'all')).toBe(true);
     expect(decide('on', false, 'atl')).toBe(false);
+    expect(decide('hub', undefined, 'all', true)).toBe(true); // chose Atlanta before, then "All hubs"
+    expect(decide('off', undefined, 'atl', true)).toBe(false);
   });
 
-  it('ships in the qa stage, and the flag ships off', async () => {
+  it('ships in the Atlanta hub stage, and the flag ships off', async () => {
     const j = JSON.parse(readFileSync(join(__dirname, '..', 'public', 'rollout.json'), 'utf8'));
-    expect(j.socialFeedV2).toBe('qa');
+    expect(j.socialFeedV2).toBe('hub');
     const { FLAGS } = await import('@/lib/flags');
     expect(FLAGS.socialFeedV2).toBe(false);
   });
