@@ -67,9 +67,9 @@ describe('rollout', () => {
     expect(decide('off', undefined, 'atl', true)).toBe(false);
   });
 
-  it('ships in the Atlanta hub stage, and the flag ships off', async () => {
+  it('ships on for everyone (Dec 19, 2026), and the flag ships off', async () => {
     const j = JSON.parse(readFileSync(join(__dirname, '..', 'public', 'rollout.json'), 'utf8'));
-    expect(j.socialFeedV2).toBe('hub');
+    expect(j.socialFeedV2).toBe('on');
     const { FLAGS } = await import('@/lib/flags');
     expect(FLAGS.socialFeedV2).toBe(false);
   });
@@ -79,7 +79,7 @@ describe('Feed v2', () => {
   it('shows image-first team guides, Atlanta first, and none of the invented Sample posts', async () => {
     await mountFeed();
     const list = cards();
-    expect(list.length).toBe(13);
+    expect(list.length).toBe(25);
     expect(list[0]!.hasAttribute('data-media-card')).toBe(true);
     expect(within(list[0]!).getByRole('img').getAttribute('src')).toMatch(/\/hubs\/atl-/);
     expect(within(list[0]!).getByRole('link', { name: /Photo: .* · CC/ })).toBeTruthy();
@@ -90,10 +90,10 @@ describe('Feed v2', () => {
   it('the hub filter scopes the list and "All hubs" brings everything back', async () => {
     await mountFeed();
     fireEvent.click(screen.getByRole('button', { name: 'New York' }));
-    expect(cards().length).toBe(2);
+    expect(cards().length).toBe(5);   // Dec 19, 2026: every hub has the same five guides as Atlanta
     expect(JSON.parse(JSON.stringify(store['caravan-next.hub']))).toBe('nyc');
     fireEvent.click(screen.getByRole('button', { name: 'All hubs' }));
-    expect(cards().length).toBe(13);
+    expect(cards().length).toBe(25);
   });
 
   it('save and share act on the card without opening the drawer; the title opens it with one source button', async () => {
@@ -148,8 +148,8 @@ describe('Q&A v2', () => {
     expect(within(list).getAllByRole('article')).toHaveLength(3);
     expect(within(list).getAllByText('Answered')).toHaveLength(3);
     fireEvent.click(screen.getByRole('button', { name: 'All hubs' }));
-    expect(within(screen.getByRole('list', { name: 'Answered questions' })).getAllByRole('article')).toHaveLength(7);
-    fireEvent.click(screen.getByRole('button', { name: 'When can I apply for OPT after my degree?' }));
+    expect(within(screen.getByRole('list', { name: 'Answered questions' })).getAllByRole('article')).toHaveLength(15);
+    fireEvent.click(screen.getAllByRole('button', { name: 'When can I apply for OPT after my degree?' })[0]!);
     await act(async () => {});
     const dlg = screen.getByRole('dialog');
     expect(within(dlg).getAllByRole('link').map(a => a.textContent)).toEqual(['Read on uscis.gov']);
