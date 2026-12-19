@@ -37,7 +37,7 @@ export function SocialFrame({ children }: { children: React.ReactNode }) {
             className="glass-pill inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-soft hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
             <Info size={20} aria-hidden />
           </Link>
-          <p className="font-display min-w-0 flex-1 truncate text-[22px] font-bold uppercase leading-none tracking-[0.04em] text-ink">{pageTitleOf(path)}</p>
+          <p className="font-display min-w-0 flex-1 truncate text-[clamp(18px,5.2vw,22px)] font-bold uppercase leading-none tracking-[0.03em] text-ink">{pageTitleOf(path)}</p>
           {!onAi && !askPage(path) && (
             <button type="button" onClick={() => shell.openAsk()} aria-haspopup="dialog" aria-label="Ask Caravan" title="Ask Caravan"
               className="ai-trigger grid h-11 w-11 shrink-0 place-items-center rounded-full text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">

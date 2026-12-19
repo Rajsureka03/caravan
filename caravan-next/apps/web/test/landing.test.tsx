@@ -49,18 +49,29 @@ describe('landing after sign-in', () => {
     expect(replaced).toEqual(['/']);
   });
 
-  it('a sign-in that finishes on the page goes on to Welcome back; arriving already signed in shows the card', async () => {
+  it('a sign-in that finishes on the page goes on to Welcome to Caravan; arriving already signed in shows the card', async () => {
     const { SignInPage } = await import('../components/auth/AuthPages');
     history.replaceState(null, '', '/signin/');
     const { rerender } = render(<SignInPage />); await flush();
     expect(replaced).toEqual([]);
     session = { user: { id: 'u1', email: 'm@example.edu' } };
     rerender(<SignInPage />); await flush();
-    expect(replaced).toEqual(['/']);
+    expect(replaced).toEqual(['/askcaravan/']); // Welcome to Caravan (Dec 19, 2026)
     cleanup(); replaced.length = 0;
     render(<SignInPage />); await flush();
     expect(replaced).toEqual([]);
     expect(screen.getByText('You’re signed in')).toBeTruthy();
+  });
+
+  it('signing out and back in on the same page lands on Welcome to Caravan again (Dec 19, 2026)', async () => {
+    const { SignInPage } = await import('../components/auth/AuthPages');
+    history.replaceState(null, '', '/signin/');
+    session = null;
+    const { rerender } = render(<SignInPage />); await flush();
+    session = { user: { id: 'u1', email: 'm@example.edu' } }; rerender(<SignInPage />); await flush();
+    session = null; rerender(<SignInPage />); await flush();
+    session = { user: { id: 'u1', email: 'm@example.edu' } }; rerender(<SignInPage />); await flush();
+    expect(replaced).toEqual(['/askcaravan/', '/askcaravan/']);
   });
 
   it('Welcome back offers Market, People and Events until the conversation starts', async () => {

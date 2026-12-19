@@ -17,7 +17,7 @@ export type MessagesSubTab = 'messages' | 'market';
 export type SubTab = DiscoverSubTab | MessagesSubTab;
 
 export interface SubTabDef<T extends SubTab> { id: T; label: string; href: string; match: readonly string[] }
-export interface PrimaryTabDef { id: PrimaryNavTab; label: string; href: string; match: readonly string[] }
+export interface PrimaryTabDef { id: PrimaryNavTab; label: string; /** Shorter label under the icon in the bottom bar. */ short?: string; href: string; match: readonly string[] }
 
 /** Discover opens Events. */
 export const DISCOVER_DEFAULT: SubTabDef<DiscoverSubTab> = { id: 'events', label: 'Events', href: '/events/', match: ['/events'] };
@@ -38,7 +38,7 @@ export const MESSAGES_TABS: readonly SubTabDef<MessagesSubTab>[] = [
 export const PRIMARY_TABS: readonly PrimaryTabDef[] = [
   { id: 'community', label: 'Community', href: '/', match: ['/', '/community', '/options'] },
   { id: 'feed', label: 'Feed', href: '/feed/', match: ['/feed'] },
-  { id: 'ai', label: 'Ask Caravan', href: '/askcaravan/', match: ['/askcaravan', '/chat'] },
+  { id: 'ai', label: 'Ask Caravan', short: 'Ask', href: '/askcaravan/', match: ['/askcaravan', '/chat'] },
   { id: 'discover', label: 'Events', href: DISCOVER_DEFAULT.href, match: ['/discover', ...DISCOVER_TABS.flatMap(t => t.match)] },
   { id: 'messages', label: 'Messages', href: '/messages/', match: MESSAGES_TABS.flatMap(t => t.match) },
 ];

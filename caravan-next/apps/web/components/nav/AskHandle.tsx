@@ -7,7 +7,7 @@ import { apple } from '@/components/motion/primitives';
 /** How far (px) or how fast (px/s) a swipe must go before it opens or closes Ask Caravan; shorter drags spring back. */
 export const SWIPE_PX = 48, SWIPE_VELOCITY = 500;
 /** Where Ask Caravan sits on phones: just above the bottom tab bar (bottom 0.75rem + 3.5rem tall), never over it. */
-export const ABOVE_DOCK = 'calc(5.5rem + env(safe-area-inset-bottom))'; // the floating dock (16px up, 60px tall) and the raised Ask button
+export const ABOVE_DOCK = 'calc(5.5rem + env(safe-area-inset-bottom))'; // the bottom tab bar (about 4.5rem) and the raised Ask button
 
 /**
  * Ask Caravan, collapsed, on phones (Dec 17, 2026, Raj): a slim pill just above the tab bar, so pages keep their room.

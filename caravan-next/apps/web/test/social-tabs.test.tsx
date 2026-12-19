@@ -85,7 +85,7 @@ describe('routing and shell', () => {
     expect(replaced).toEqual([]);
   });
 
-  it('one floating dock: Community, Feed, [Ask Caravan], Events, Messages; the active tab shows its label (Dec 19, 2026)', async () => {
+  it('one bottom tab bar: Community, Feed, [Ask Caravan], Events, Messages; five equal labelled tabs (Dec 19, 2026)', async () => {
     pathName = '/';
     const { PrimaryNav } = await import('../components/nav/PrimaryNav');
     await mount(async () => <PrimaryNav />);
@@ -94,8 +94,10 @@ describe('routing and shell', () => {
     expect(links.map(a => [a.getAttribute('aria-label') ?? a.textContent, a.getAttribute('href')])).toEqual([['Community', '/'], ['Feed', '/feed/'], ['Ask Caravan', '/askcaravan/'], ['Events', '/events/'], ['Messages', '/messages/']]);
     const on = within(nav).getByRole('link', { name: 'Community' });
     expect(on.getAttribute('aria-current')).toBe('page');
-    expect(on.textContent).toBe('Community');           // the active pill carries the visible label
-    expect(within(nav).getByRole('link', { name: 'Feed' }).textContent).toBe(''); // the others are named icons
+    // Equal full-width tabs (Dec 19, 2026): every tab shows its label; Ask Caravan shows "Ask" and keeps its full name.
+    expect(links.map(a => a.textContent)).toEqual(['Community', 'Feed', 'Ask', 'Events', 'Messages']);
+    expect(nav.querySelector('ul')!.className).toMatch(/\bgrid-cols-5\b/);
+    expect(nav.className).toMatch(/\bw-full\b/);
     expect(within(nav).queryByRole('link', { name: 'Account' })).toBeNull(); // Account and About live in the header
   });
 

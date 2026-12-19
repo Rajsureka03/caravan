@@ -52,7 +52,7 @@ describe('Sign in', () => {
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'pw' } });
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' })); await flush();
     expect(calls.find(c => c.url.includes('grant_type=password'))!.body).toEqual({ email: 'ana@school.edu', password: 'pw' });
-    expect(replaced).toEqual(['/']);   // Welcome Back (/), not the ?next=/events/ page
+    expect(replaced).toEqual(['/askcaravan/']);   // Welcome to Caravan (Dec 19, 2026), not the ?next=/events/ page
   });
 
   it('shows the wrong-password message and never leaves the page', async () => {
@@ -87,7 +87,7 @@ describe('Sign in', () => {
     route = url => url.endsWith('/auth/v1/user') ? TOKEN.user : url.includes('/rest/v1/profiles') ? [{ first_name: 'Ana' }] : {};
     await signInPage();
     expect(location.hash).toBe('');
-    expect(replaced).toContain('/');   // Welcome Back, not ?next=/feed/
+    expect(replaced).toContain('/askcaravan/');   // Welcome to Caravan, not ?next=/feed/
     expect(replaced).not.toContain('/feed/');
     expect(JSON.parse(localStorage.getItem('caravan-next.session')!).user.id).toBe('u1');
   });
@@ -99,7 +99,7 @@ describe('Sign in', () => {
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@school.edu' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'pw' } });
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' })); await flush();
-    expect(replaced).toEqual(['/']); // never the other site: Community, Caravan's home page
+    expect(replaced).toEqual(['/askcaravan/']); // never the other site: the Welcome to Caravan page
   });
 });
 

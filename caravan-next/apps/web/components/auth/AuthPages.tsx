@@ -42,9 +42,11 @@ const GOOGLE_ORIGIN = new URL(MAIN_APP).origin;   // Google only accepts the acc
 /** The email typed on one page is still there after switching to the other. */
 let draftEmail = '';
 
-/** Where to go after signing in or signing up (Dec 16, 2026, Raj): always Welcome Back (/), Caravan's home and AI hub,
- *  whatever page sent the member here. A question asked before signing in waits there (lib/askHandoff). */
-const AFTER_AUTH = '/';
+/** Where to go after signing in or signing up: always the Welcome to Caravan page (/askcaravan/, Dec 19, 2026, Raj),
+ *  whatever page sent the member here (email, Google, Facebook, confirmation links all pass through here). Only the
+ *  signed-out → signed-in moment redirects: reloading or opening a deep link while already signed in stays put.
+ *  A question asked before signing in waits there (lib/askHandoff). */
+const AFTER_AUTH = '/askcaravan/';
 function useNext() { return AFTER_AUTH; }
 /** The same ?next= for the link to the other page, so switching keeps the way back. */
 function useQs() { const s = useSearchParams()?.toString(); return s ? `?${s}` : ''; }
