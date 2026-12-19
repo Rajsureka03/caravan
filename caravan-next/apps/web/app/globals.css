@@ -478,7 +478,43 @@ html[data-look][data-skin="violet"] {
   --dock-on: #7C3AED; --dock-on-edge: #A78BFA;
   --dock-ai: linear-gradient(135deg, #8B5CF6, #6D28D9);
   --lg-ink: #FFFFFF; --lg-ink2: #D6D0E4; --lg-accent: #C4B5FD; --lg-focus: #C4B5FD;
+  /* Dec 19, 2026 (later): frosted WHITE top bar and dock on the violet canvas, a muted lavender second accent, and a
+     lavender wash on Ask Caravan. Lavender #C9BDE3 is 3.5:1 or better against every violet card and canvas (badges and
+     borders only, never on the white bars, where it would be about 1.6:1). */
+  --bar-fill: rgb(255 255 255 / 0.84); --bar-edge: rgb(255 255 255 / 0.9);
+  --bar-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.9), 0 12px 32px -12px rgb(15 7 32 / 0.55);
+  --blur-bar: blur(24px) saturate(160%);
+  --bar-ink-rgb: 30 10 60; --bar-ink-soft-rgb: 76 56 120; /* #1E0A3C 15:1, #4C3878 8.6:1 on the white bar */
+  --lav: #C9BDE3; --lav-soft: rgb(201 189 227 / 0.45); --lav-wash: rgb(201 189 227 / 0.09);
 }
+/* A frosted white bar (the header and the dock). Everything inside reads dark ink: the bar re-points the ink and pill
+   tokens, so text-ink, text-ink-soft, .btn-icon and .glass-pill need no changes of their own. */
+html[data-skin="violet"] .bar-light {
+  --ink-rgb: var(--bar-ink-rgb); --ink-soft-rgb: var(--bar-ink-soft-rgb); --ink-faint-rgb: var(--bar-ink-soft-rgb);
+  --gp-fill: rgb(124 58 237 / 0.10); --gp-fill-hover: rgb(124 58 237 / 0.16); --gp-edge: rgb(124 58 237 / 0.22); --gp-edge-hover: rgb(124 58 237 / 0.36);
+  background-color: var(--bar-fill); border: 1px solid var(--bar-edge); box-shadow: var(--bar-shadow);
+  -webkit-backdrop-filter: var(--blur-bar); backdrop-filter: var(--blur-bar); color: rgb(var(--bar-ink-rgb));
+}
+/* The header bar is sticky; a page's own sticky rows (Feed filters, Events sub-tabs, map) pin just below it. */
+html[data-skin="violet"] .app-frame { --hdr-h: calc(max(0.75rem, env(safe-area-inset-top)) + 3.625rem + 0.25rem); }
+html[data-skin="violet"] .app-frame main .sticky.top-0 { top: calc(var(--hdr-h) - 0.25rem); } /* flush with the bar's bottom edge */
+html[data-skin="violet"] .bar-light :focus-visible { outline-color: #4C1D95 !important; }
+html[data-skin="violet"] .bar-light .dock-ai-on { box-shadow: 0 0 0 2px #4C1D95, 0 10px 24px -8px rgb(76 29 149 / 0.55); }
+html[data-skin="violet"] .bar-light .dock-ai, html[data-skin="violet"] .bar-light .ai-trigger > span { border-color: rgb(76 29 149 / 0.35); box-shadow: 0 8px 20px -8px rgb(76 29 149 / 0.6); }
+html[data-skin="violet"] .bar-light .ai-trigger { color: #FFFFFF; }
+/* Lavender accent, on violet surfaces only. */
+html[data-skin="violet"] .cv-sample { border-color: var(--lav) !important; color: #FFFFFF !important; background-color: transparent !important; }
+html[data-skin="violet"] .cv-go { border: 1px solid var(--lav); }
+html[data-skin="violet"] .glass-card-footer { border-top-color: rgb(201 189 227 / 0.22); }
+html[data-skin="violet"] :is(.cv-chipbar, [role="group"]) :is(button, a)[aria-pressed="false"] { border-color: var(--lav-soft); }
+/* Ask Caravan: a lavender wash over the column and a lavender rim on the composer and answer cards. */
+html[data-skin="violet"] .ask-tint { background-image: linear-gradient(180deg, rgb(201 189 227 / 0.12), var(--lav-wash) 40%, rgb(201 189 227 / 0.05)); }
+html[data-skin="violet"] .ask-tint main :is(.glass-card, .cv-composer) { border-color: var(--lav-soft); }
+html[data-skin="violet"] .ask-tint .cv-composer:focus-within { border-color: var(--lav); }
+/* The composer's border shows focus; no second ring on the text box inside it. */
+html[data-look] .cv-composer textarea:focus-visible { box-shadow: none; }
+/* Behind the floating header: the top of the (fixed) violet canvas fading out, so scrolled content doesn't peek around the bar. */
+html[data-skin="violet"] .hdr-wrap { background: linear-gradient(180deg, rgb(109 40 217 / 0.96) 0%, rgb(109 40 217 / 0.85) 75%, rgb(109 40 217 / 0)); }
 html[data-skin="violet"] body { font-family: var(--font-jakarta), -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif; }
 html[data-skin="violet"] ::selection { background: rgb(124 58 237 / 0.55); }
 html[data-skin="violet"] .sg-mesh {
@@ -502,6 +538,8 @@ html[data-skin="violet"] nav [class*="glass-pill"][aria-hidden="true"] {
     --gc-edge: rgb(255 255 255 / 0.32); --gp-edge: rgb(255 255 255 / 0.42); --gi-edge: rgb(255 255 255 / 0.42); }
   html[data-skin="violet"] .sg-mesh { background-image: none; background-color: #1E0A3C; }
   html[data-skin="violet"] .sg-mesh::after { display: none; }
+  html[data-look][data-skin="violet"] { --bar-fill: #FFFFFF; --lav-wash: transparent; }
+  html[data-skin="violet"] .ask-tint { background-image: none; }
 }
 /* Card inside a card: no second blur; a slightly deeper tint so the inner card still separates. */
 html[data-look][data-skin="violet"] :is(.glass, .glass-card, .glass-float, .glass-drawer, .lg-overlay, .lg-feature, .sg-content) :is(.glass, .glass-card) {

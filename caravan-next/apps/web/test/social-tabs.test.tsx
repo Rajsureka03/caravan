@@ -124,6 +124,25 @@ describe('routing and shell', () => {
     expect(screen.queryByRole('navigation', { name: 'Community' })).toBeNull();
   });
 
+  it('white bars (Dec 19, 2026): header and dock are frosted white bars; Ask Caravan gets the lavender wash', async () => {
+    pathName = '/feed/';
+    const { SocialFrame } = await import('../components/social/SocialFrame');
+    const { ToastProvider } = await import('../components/shell/Toast');
+    const { ShellProvider } = await import('../components/shell/Shell');
+    const ui = () => <ToastProvider><ShellProvider><SocialFrame><p>page</p></SocialFrame></ShellProvider></ToastProvider>;
+    const r = render(ui()); await flush();
+    expect(screen.getByRole('navigation', { name: 'Caravan' }).className).toMatch(/\bbar-light\b/);
+    const header = document.querySelector('header')!;
+    expect(header.className).toMatch(/\bbar-light\b/);
+    expect(within(header).getByRole('link', { name: 'About Caravan' })).toBeTruthy();
+    expect(within(header).getByRole('button', { name: 'Ask Caravan' })).toBeTruthy();
+    expect(document.querySelector('.app-frame')!.className).not.toMatch(/ask-tint/);
+    r.unmount();
+    pathName = '/askcaravan/';
+    render(ui()); await flush();
+    expect(document.querySelector('.app-frame')!.className).toMatch(/\bask-tint\b/);
+  });
+
   it('Messages tab: one persistent Messages | Marketplace pill in the frame; it survives the page switch and moves at once', async () => {
     const m = await import('../components/nav/navModel');
     expect(m.MESSAGES_TABS.map(t => [t.label, t.href])).toEqual([['Messages', '/messages/'], ['Marketplace', '/market/']]);

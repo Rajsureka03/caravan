@@ -25,17 +25,19 @@ export function SocialFrame({ children }: { children: React.ReactNode }) {
   const path = usePathname() || '/', shell = useShell();
   const primary = primaryTabOf(path), onAi = primary === 'ai';
   return (
-    <div className="app-frame relative mx-auto min-h-dvh w-full max-w-[430px]">
+    <div className={`app-frame relative mx-auto min-h-dvh w-full max-w-[430px] ${onAi ? 'ask-tint' : ''}`}>
       {/* First tab stop on every page: jump past the rail and header straight to the page (Dec 16, 2026 audit). */}
       <a href="#content" className="sr-only z-[60] rounded-full bg-white px-4 py-2 text-[15px] font-semibold text-black focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-white">Skip to content</a>
       <PrimaryNav />
       <div className="flex min-h-dvh w-full flex-col overflow-x-clip">
-        <header className="flex items-center gap-2 px-3 pb-1 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        {/* Dec 19, 2026: the header is a frosted white bar floating at the top, matching the dock. */}
+        <div className="hdr-wrap sticky top-0 z-40 px-3 pb-1 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <header className="bar-light mx-auto flex max-w-[406px] items-center gap-1 rounded-full p-1.5">
           <Link href="/about/" aria-current={primary === 'about' ? 'page' : undefined} aria-label="About Caravan"
             className="glass-pill inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-soft hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
             <Info size={20} aria-hidden />
           </Link>
-          <p className="font-display min-w-0 flex-1 truncate text-[24px] font-bold uppercase leading-none tracking-[0.04em] text-ink">{pageTitleOf(path)}</p>
+          <p className="font-display min-w-0 flex-1 truncate text-[22px] font-bold uppercase leading-none tracking-[0.04em] text-ink">{pageTitleOf(path)}</p>
           {!onAi && !askPage(path) && (
             <button type="button" onClick={() => shell.openAsk()} aria-haspopup="dialog" aria-label="Ask Caravan" title="Ask Caravan"
               className="ai-trigger grid h-11 w-11 shrink-0 place-items-center rounded-full text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
@@ -44,6 +46,7 @@ export function SocialFrame({ children }: { children: React.ReactNode }) {
           )}
           <HeaderActions />
         </header>
+        </div>
         <main id="content" tabIndex={-1} className={`flex-1 px-4 focus:outline-none ${onAi ? 'pb-[calc(6.5rem+env(safe-area-inset-bottom)+var(--kb,0px))]' : shell.isAskCaravanOpen ? ASK_DRAWER_ROOM : 'pb-[calc(7rem+env(safe-area-inset-bottom))]'}`}>
           {primary === 'discover' && <SubHeaderTabs label="Discover" group="discover" tabs={DISCOVER_TABS} current={discoverSubTabOf(path)} />}
           {messagesSubTabOf(path) && <MessagesHead path={path} />}

@@ -40,7 +40,7 @@ function FromCommunity() {
                 <span className="line-clamp-1 text-[15px] text-ink">{p.title}</span>
                 <span className="text-[13px] text-ink-soft">{p.channel}</span>
               </span>
-              {p.sample && <span className="shrink-0 rounded-full border border-white/15 px-2 py-0.5 text-[12px] text-ink-soft">Sample</span>}
+              {p.sample && <span className="cv-sample shrink-0 rounded-full border border-white/15 px-2 py-0.5 text-[12px] text-ink-soft">Sample</span>}
             </Link>
           </li>
         ))}

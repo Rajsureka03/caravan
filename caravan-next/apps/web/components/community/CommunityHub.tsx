@@ -255,7 +255,7 @@ function Avatar({ a, size = 36 }: { a: Author; size?: number }) {
     </span>
   );
 }
-const SampleTag = () => <span className="inline-flex h-5 items-center rounded border border-dashed border-white/25 px-1.5 text-[11px] font-medium text-zinc-400">Sample</span>;
+const SampleTag = () => <span className="cv-sample inline-flex h-5 items-center rounded border border-dashed border-white/25 px-1.5 text-[11px] font-medium text-zinc-400">Sample</span>;
 
 function Menu({ label, items }: { label: string; items: { label: string; icon: typeof Pencil; danger?: boolean; run: () => void }[] }) {
   const [open, setOpen] = useState(false), ref = useRef<HTMLDivElement>(null);

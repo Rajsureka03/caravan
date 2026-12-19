@@ -27,7 +27,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
   return (
     <form className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1" onSubmit={e => { e.preventDefault(); if (can) onSend(); }}>
       {top}
-      <div className="flex items-end gap-2 rounded-[20px] border border-white/[0.12] bg-white/[0.04] p-1.5 transition-[border-color] duration-150 focus-within:border-white/[0.28]">
+      <div className="cv-composer flex items-end gap-2 rounded-[20px] border border-white/[0.12] bg-white/[0.04] p-1.5 transition-[border-color] duration-150 focus-within:border-white/[0.28]">
         {leading}
         <textarea ref={ta} rows={1} value={value} maxLength={maxLength} aria-label={label} placeholder={placeholder} disabled={disabled}
           onChange={e => onChange(e.target.value)}

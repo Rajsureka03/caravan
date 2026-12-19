@@ -27,7 +27,7 @@ export const PlaceCard = forwardRef<HTMLLIElement, {
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-ink-faint">
             {PLACE_KIND_ONE[p.kind]} · {p.area}
-            {p.sample && <span className="rounded-full border border-dashed border-ink/25 bg-zinc-900/50 px-2 text-[11px] font-semibold text-ink-soft">Sample</span>}
+            {p.sample && <span className="cv-sample rounded-full border border-dashed border-ink/25 bg-zinc-900/50 px-2 text-[11px] font-semibold text-ink-soft">Sample</span>}
           </p>
           <h3 className="mt-0.5 text-[17px] font-semibold leading-snug text-ink [overflow-wrap:anywhere]">{p.name}</h3>
           <p className="sg-scrim -mx-2 mt-1 px-2 py-0.5 text-[15px] leading-relaxed text-ink-soft">{p.blurb}</p>

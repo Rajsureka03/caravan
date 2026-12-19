@@ -28,7 +28,7 @@ export function PrimaryNav() {
   useEffect(() => setMounted(true), []);
   const cur = primaryTabOf(path);
   return (
-    <nav aria-label="Caravan" className="glass-dock fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 mx-auto w-[calc(100%-1.5rem)] max-w-[406px] rounded-full p-1.5">
+    <nav aria-label="Caravan" className="glass-dock bar-light fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 mx-auto w-[calc(100%-1.5rem)] max-w-[406px] rounded-full p-1.5">
       <ul className="flex items-center gap-1">
         {PRIMARY_TABS.map(t => {
           const on = cur === t.id, Icon = ICONS[t.id] ?? Sparkles;

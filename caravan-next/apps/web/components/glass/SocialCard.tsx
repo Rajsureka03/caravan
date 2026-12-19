@@ -19,7 +19,7 @@ export function SocialCard({ href, avatar, title, subtitle, meta, external = fal
           <span className="block truncate text-[16px] font-semibold leading-snug text-ink">{title}</span>
           {subtitle && <span className="line-clamp-1 text-[14px] leading-snug text-ink-soft">{subtitle}</span>}
         </span>
-        <span aria-hidden className="glass-pill grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink"><ChevronRight size={18} /></span>
+        <span aria-hidden className="cv-go glass-pill grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink"><ChevronRight size={18} /></span>
         {actionLabel && <span className="sr-only">, {actionLabel}</span>}
       </span>
       {meta && <span className="glass-card-footer block px-3.5 py-2 text-[13px] text-ink-soft">{meta}</span>}
