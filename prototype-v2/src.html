@@ -17076,7 +17076,7 @@ function akFeedHtml() {
       return akCard(esc(x.n), [`${esc(cs ? x.cat : (typeof npLabel === 'function' ? npLabel(x.cu) : '') || 'Spot')} · ${esc(cs ? x.area : x.mi != null ? spMi(x.mi) + ' away' : '')}${cs && x.price ? ' · ' + esc(x.price) : ''}`, fit(x, 'food') ? 'Why: ' + esc(fit(x, 'food')) : ''],
         cs && R.foodKey === cOwn ? `<button type="button" class="sp-sec" data-spopen="cs:${x.i}">Details</button>` : ri >= 0 ? `<button type="button" class="sp-sec" data-spopen="spot:${ri}">Details</button>` : ''); })
     + (R.foodNat ? FDX_SRC : '')
-    + (R.ftq ? ftHtml(R.ftq) : '') + (R.ftq && !(R.feed || []).length ? '' : sec('feed', 'Feed', R.feed, x => fxCard(x)))   // Pass 383 + Pass 406 videos on the topic
+    + (R.ftq ? ftHtml(R.ftq) : '') + (R.feed ? ctHtml(true) : '')+ (R.ftq && !(R.feed || []).length ? '' : sec('feed', 'Feed', R.feed, x => fxCard(x)))   // Pass 383 + Pass 406 videos on the topic
     + sec('people', 'People', R.people, r => cwCardC(r))
     + akConnHtml(R, nm, sub, TAG) + sec('community', 'Connection', R.community, g => akCard(esc(g.name), [`${g.n} upcoming event${g.n === 1 ? '' : 's'} · next: ${esc(g.next.title)}, ${esc(spWhen(g.next.start).day)}`, `${esc(ev3Where(g.next))}${g._city && g._city !== cOwn ? ' · ' + esc(g._city) : ''}${fit(g, 'community') ? ' · Why: ' + esc(fit(g, 'community')) : ''}`], ext(g.next.url, 'Next event')));
 }
@@ -25733,8 +25733,65 @@ function fxView() {
 <div class="fx-list" id="fx-list">${fxListHtml()}</div></div>
     <aside class="fx-rail" id="fx-rail" aria-label="Faces of Caravan">${fxRail()}</aside></div></div>`;
 }
+// ===== Dec 19, 2026 (Raj): Caravan team posts from the feed curator (Supabase curated_posts) =====
+// Members see published posts for their hub (or "all") at the top of For You. The Caravan owner (server check market_is_owner)
+// also sees the drafts waiting for review, with Publish / Reject (curated_drafts / curated_review). Nothing is invented: each
+// card is the team's short summary of one official page, links that page, credits its photo and carries the DSO note on visa posts.
+var CT = { pub: null, drafts: null, owner: false, at: 0, busy: false, open: false, fix: (typeof window !== 'undefined' && window.CARAVAN_CURATED_FIXTURE) || null };
+const CT_HUBS = { atl: [33.749, -84.388], nyc: [40.713, -74.006], bos: [42.360, -71.059], bay: [37.80, -122.30], aus: [30.267, -97.743] };
+const CT_CAT = { visa_work: 'Visa & work', arrival: 'Arrival', housing: 'Housing', money: 'Money', campus_life: 'Campus life', events: 'Events', safety: 'Safety' };
+function ctHub() { const w = fxWhere(); if (!w) return null; let best = null, bm = 1e9;
+  Object.keys(CT_HUBS).forEach(k => { const m = fxMi(w, { lat: CT_HUBS[k][0], lng: CT_HUBS[k][1] }); if (m != null && m < bm) { bm = m; best = k; } }); return bm <= 60 ? best : null; }
+const ctFor = (r, hub) => { const s = r.city_scope || ['all']; return s.indexOf('all') >= 0 || (hub && s.indexOf(hub) >= 0); };
+const ctHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (x) { return 'the source'; } };
+const ctAlt = a => String(a || '').replace(/^Description:\s*/i, '').split(/\s+Source:\s/)[0].replace(/\ben:/g, '').slice(0, 160);
+async function ctLoad(force) {
+  if (CT.busy || (!force && CT.pub && Date.now() - CT.at < 10 * 60e3)) return; CT.busy = true;
+  try {
+    if (CT.fix) { const R = CT.fix.rows || []; CT.owner = !!CT.fix.owner; CT.pub = R.filter(r => r.status === 'published'); CT.drafts = CT.owner ? R.filter(r => r.status === 'draft') : []; }
+    else {
+      CT.pub = (await rsvRpc('curated_published', { p_city: null })) || [];
+      const sb = SITE(); CT.owner = false; CT.drafts = [];
+      if (sb && memberUid()) { const o = await sb.rpc('market_is_owner'); CT.owner = !o.error && o.data === true;
+        if (CT.owner) { const d = await sb.rpc('curated_drafts'); CT.drafts = d.error ? [] : (d.data || []).filter(r => r.status === 'draft'); } }
+    }
+    CT.at = Date.now();
+  } catch (x) { CT.pub = CT.pub || []; } finally { CT.busy = false; ctPaint(); }
+}
+function ctPaint() { try { if (document.getElementById('fx-list')) fxPaint(); else spRefresh(); } catch (x) {} }
+function ctCard(r, review) {
+  const cat = CT_CAT[r.category] || 'Update', host = ctHost(r.source_url);
+  const pic = r.image_url ? `<figure class="ct-th"><img src="${esc(r.image_url)}" alt="${esc(ctAlt(r.image_alt))}" loading="lazy" referrerpolicy="no-referrer"><figcaption><a class="ct-credit" style="color:#fff !important;-webkit-text-fill-color:#fff !important" href="${esc(r.image_credit_url || '#')}" target="_blank" rel="noopener noreferrer">${esc(r.image_credit || '')}</a></figcaption></figure>` : '';
+  return `<article class="ak-card ct-card${review ? ' ct-rev' : ''}" data-ctid="${esc(r.id)}">
+    <p class="ct-k"><span class="ct-mark" style="color:#fff !important;-webkit-text-fill-color:#fff !important" aria-hidden="true">C</span>Caravan team · ${esc(cat)}${review ? '<span class="ct-draft" style="color:#92400E !important;-webkit-text-fill-color:#92400E !important">Draft</span>' : ''}</p>
+    ${pic}<h3>${esc(r.title)}</h3><p class="ct-body" dir="auto">${esc(r.body)}</p>
+    ${r.disclaimer ? `<p class="ct-note">${esc(r.disclaimer)}</p>` : ''}
+    <p class="ct-foot"><a class="ct-src" href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">Read on ${esc(host)}</a><span class="ct-from">From ${esc(r.source_name || host)}</span></p>
+    ${review ? `<div class="ct-acts"><span class="ct-scope">Shows in: ${esc((r.city_scope || ['all']).map(h => h === 'all' ? 'all hubs' : ({ atl: 'Atlanta', nyc: 'New York', bos: 'Boston', bay: 'Bay Area', aus: 'Austin' })[h] || h).join(', '))}</span><button type="button" class="ct-btn ct-rej" data-ctrev="rejected" data-id="${esc(r.id)}">Reject</button><button type="button" class="ct-btn ct-pub" style="color:#fff !important;-webkit-text-fill-color:#fff !important" data-ctrev="published" data-id="${esc(r.id)}">Publish</button></div>` : ''}
+  </article>`;
+}
+function ctHtml(chat) {
+  if (!chat && FX.tab !== 'foryou') return ''; if (!CT.pub) { setTimeout(() => ctLoad(), 0); return ''; }
+  const hub = ctHub(), P = CT.pub.filter(r => ctFor(r, hub)).slice(0, 3), D = CT.owner ? CT.drafts || [] : [];
+  let h = '';
+  if (D.length) h += `<section class="ct-review" aria-label="Feed drafts to review"><button type="button" class="ct-rbar" data-cttoggle aria-expanded="${CT.open}"><b>${D.length} Feed draft${D.length === 1 ? '' : 's'} waiting for your review</b><span>Only you see this</span></button>${CT.open ? `<div class="ct-rlist">${D.map(r => ctCard(r, true)).join('')}</div>` : ''}</section>`;
+  if (P.length) h += `<section class="ak-sec ct-sec" aria-labelledby="ct-h"><h2 id="ct-h">From the Caravan team</h2><div class="ct-list">${P.map(r => ctCard(r)).join('')}</div></section>`;
+  return h;
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest && e.target.closest('[data-cttoggle],[data-ctrev]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+  if (t.hasAttribute('data-cttoggle')) { CT.open = !CT.open; ctPaint(); return; }
+  const id = t.dataset.id, st = t.dataset.ctrev, row = (CT.drafts || []).find(r => r.id === id); if (!row) return;
+  t.disabled = true;
+  try {
+    if (CT.fix) { row.status = st; }
+    else { const r = await SITE().rpc('curated_review', { p_id: id, p_status: st }); if (r.error || r.data !== true) throw r.error || new Error('not saved'); row.status = st; }
+    CT.drafts = CT.drafts.filter(r => r.id !== id); if (st === 'published') { row.reviewed_at = new Date().toISOString(); CT.pub = [row].concat(CT.pub || []); }
+    toast(st === 'published' ? 'Published to the Feed.' : 'Draft rejected.'); ctPaint();
+  } catch (x) { t.disabled = false; toast('Couldn’t save that. Try again.'); }
+}, true);
 function fxListHtml() {
-  let L = fxList(); const fxeb = FX.tab === 'foryou' ? fxeBar() : '';   // Pass 327
+  let L = fxList(); const fxeb = ctHtml() + (FX.tab === 'foryou' ? fxeBar() : '');   // Pass 327
   setTimeout(() => { try { fxeMark(); if (FXE.session) fxeApply(); } catch (x) {} }, 0);
   const ffLink = FX.interest === 'food' ? `<button type="button" class="ff-golink" data-ffgo>${spSvg('play', 16)}<span><b>Food videos for you</b><small>New drops, budget deals and cultural spots on Food › Videos</small></span>${spSvg('arrow-right', 16)}</button>` : '';   // Pass 316
   if (ffLink) { const rest = fxListHtml0(L); return fxeb + ffLink + rest; }

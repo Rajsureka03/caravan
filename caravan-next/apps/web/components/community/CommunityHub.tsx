@@ -23,6 +23,7 @@ import {
   Share2, TrendingUp, User, Wand2, X,
 } from 'lucide-react';
 import { useListMotion } from '@/components/motion/useListMotion';
+import { CATEGORY_LABEL, cleanAlt, reviewCurated, rowHubs, useCurated, type CuratedRow } from '@/lib/curated';
 import { basePath } from '@/lib/countries';
 import { HUB_GUIDES, HUB_RANK, HUBS, hubOf, sourceHost, useHub, type HubChoice, type HubGuide, type HubId, type HubImage } from '@/lib/hubs';
 
@@ -49,6 +50,8 @@ interface Post {
   author: Author; at: string; votes: number; reacts: Record<Reaction, number>; sample?: boolean; mine?: boolean; edited?: boolean;
   /** Dec 18, 2026 (socialFeedV2): the hub a post belongs to, its credited photo, and whether the Caravan team wrote it. */
   hub?: HubId; image?: HubImage; team?: boolean;
+  /** Dec 19, 2026: feed-curator posts can belong to several hubs or to all of them, and carry the DSO note on visa posts. */
+  hubs?: HubId[] | 'all'; note?: string;
 }
 interface Reply { id: string; postId: string; parentId: string | null; author: Author; text: string; at: string; votes: number; sample?: boolean; mine?: boolean; edited?: boolean }
 interface State { posts: Post[]; replies: Reply[]; myVotes: Record<string, 1 | -1>; myReacts: Record<string, Reaction[]>; saved: string[]; railOpen: boolean }
@@ -101,6 +104,18 @@ const guidePost = (g: HubGuide): Post => ({
   id: g.id, channel: g.channel, kind: 'post', title: g.title, body: g.body, flair: [g.flair], stage: 'Alumni', lang: 'English',
   sources: [g.source], author: TEAM, at: g.at, votes: 0, reacts: { '🔥': 0, '🫶': 0, '😂': 0 }, hub: g.hub, image: g.image, team: true,
 });
+/** Dec 19, 2026: a feed-curator row (Supabase curated_posts) as a Caravan team post. Real counts only: zero votes and reactions. */
+const CURATED_CHANNEL: Record<string, ChannelId> = { visa_work: 'visa', arrival: 'firstyear', housing: 'housing', money: 'finds', campus_life: 'firstyear', events: 'meetups', safety: 'firstyear' };
+export const curatedPost = (r: CuratedRow): Post => {
+  const hubs = rowHubs(r);
+  return {
+    id: 'cur-' + r.id, channel: CURATED_CHANNEL[r.category] ?? 'firstyear', kind: 'post', title: r.title, body: r.body, flair: [CATEGORY_LABEL[r.category] ?? 'Update'],
+    stage: 'Alumni', lang: 'English', sources: [{ title: r.source_name || sourceHost(r.source_url), url: r.source_url }], author: TEAM,
+    at: r.reviewed_at || r.created_at || new Date().toISOString(), votes: 0, reacts: { '🔥': 0, '🫶': 0, '😂': 0 }, team: true,
+    hub: hubs !== 'all' && hubs.length === 1 ? hubs[0] : undefined, hubs, note: r.disclaimer || undefined,
+    image: r.image_url ? { src: r.image_url, alt: cleanAlt(r.image_alt), credit: (r.image_credit || '').replace(/^Photo:\s*/, ''), license: '', href: r.image_credit_url || r.image_url, w: 1280, h: 720 } : undefined,
+  };
+};
 /** Guides as posts, Atlanta first. Real counts only: they start at zero votes and reactions. */
 export const GUIDE_POSTS: Post[] = HUB_GUIDES.map(guidePost);
 /** Dec 18, 2026 (socialFeedV2): what the Feed shows: the team's guides plus members' own posts. The invented Sample posts stay
@@ -407,12 +422,12 @@ function Photo({ image, label }: { image: HubImage; label?: string }) {
   const [bad, setBad] = useState(false);
   if (bad) return <div role="img" aria-label={image.alt} className="grid h-full w-full place-items-center bg-[radial-gradient(120%_90%_at_20%_10%,rgb(255_255_255/0.08),transparent_60%),linear-gradient(160deg,#18181b,#09090b)] text-[13px] font-semibold text-zinc-300"><span className="flex items-center gap-1.5"><MapPin size={15} aria-hidden />{label ?? 'Caravan'}</span></div>;
   // eslint-disable-next-line @next/next/no-img-element -- static export: images are pre-sized files in public/hubs
-  return <img src={`${basePath()}${image.src}`} alt={image.alt} width={image.w} height={image.h} loading="lazy" decoding="async" onError={() => setBad(true)} className="h-full w-full object-cover" />;
+  return <img src={/^https?:\/\//.test(image.src) ? image.src : `${basePath()}${image.src}`} referrerPolicy="no-referrer" alt={image.alt} width={image.w} height={image.h} loading="lazy" decoding="async" onError={() => setBad(true)} className="h-full w-full object-cover" />;
 }
 const Credit = ({ image }: { image: HubImage }) => (
   <a href={image.href} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
     className={`absolute bottom-1 left-2 z-10 inline-flex min-h-6 items-center rounded px-1 text-[11px] text-white/85 [text-shadow:0_1px_2px_rgb(0_0_0/0.8)] hover:text-white hover:underline ${FOCUS}`}>
-    Photo: {image.credit} · {image.license}</a>
+    Photo: {image.credit}{image.license ? ` · ${image.license}` : ''}</a>
 );
 const TeamMark = () => <span aria-hidden className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-fill text-[11px] font-bold text-white">C</span>;
 
@@ -460,6 +475,46 @@ function MediaCard({ p, act }: { p: Post; act: CardActions }) {
         </span>
       </footer>
     </article>
+  );
+}
+
+/* ------------------------------------------------------------------ curated drafts (owner only) */
+
+/** Dec 19, 2026: the Caravan owner's review list for feed-curator drafts. The database decides who is the owner
+ *  (market_is_owner); everyone else never receives drafts, so this never renders for them. */
+function CuratedReview({ drafts, toast }: { drafts: CuratedRow[]; toast: (m: string) => void }) {
+  const [open, setOpen] = useState(false), [busy, setBusy] = useState('');
+  const go = async (id: string, st: 'published' | 'rejected') => {
+    setBusy(id);
+    try { await reviewCurated(id, st); toast(st === 'published' ? 'Published to the Feed.' : 'Draft rejected.'); }
+    catch { toast('Couldn’t save that. Try again.'); } finally { setBusy(''); }
+  };
+  const where = (r: CuratedRow) => { const h = rowHubs(r); return h === 'all' ? 'All hubs' : h.map(x => hubOf(x)?.label ?? x).join(', '); };
+  return (
+    <section aria-label="Feed drafts to review" className="grid gap-3">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
+        className={`flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[18px] border border-dashed border-white/25 px-4 py-2.5 text-left ${FOCUS}`}>
+        <span className="text-[15px] font-semibold text-white">{drafts.length} Feed draft{drafts.length === 1 ? '' : 's'} waiting for your review</span>
+        <span className="text-[13px] text-zinc-400">Only you see this</span>
+      </button>
+      {open && <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">{drafts.map(r => (
+        <li key={r.id}>
+          <article aria-label={`Draft: ${r.title}`} className={`grid gap-2 overflow-hidden rounded-[22px] p-3.5 ${GLASS}`}>
+            <p className="flex items-center gap-1.5 text-[12px] text-zinc-400"><TeamMark /><span className="font-semibold text-zinc-200">Caravan team</span><span aria-hidden>·</span><span>{CATEGORY_LABEL[r.category] ?? 'Update'}</span>
+              <span className="ml-auto rounded-full border border-amber-300/40 px-2 text-[12px] font-semibold text-amber-200">Draft</span></p>
+            {r.image_url && <div className="relative aspect-[16/9] overflow-clip rounded-2xl bg-zinc-900"><Photo image={curatedPost(r).image!} /><span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/70 to-transparent" /><Credit image={curatedPost(r).image!} /></div>}
+            <h3 className="text-[17px] font-semibold leading-snug tracking-tight text-white">{r.title}</h3>
+            <p className="text-[14px] leading-relaxed text-zinc-300">{r.body}</p>
+            {r.disclaimer && <p className="rounded-xl border border-white/10 px-3 py-2 text-[13px] text-zinc-300">{r.disclaimer}</p>}
+            <p className="flex flex-wrap items-center gap-x-3 text-[13px]"><a href={r.source_url} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4 ${FOCUS}`}>Read on {sourceHost(r.source_url)}</a><span className="text-zinc-400">From {r.source_name || sourceHost(r.source_url)}</span></p>
+            <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-2.5">
+              <span className="w-full text-[13px] text-zinc-400">Shows in: {where(r)}</span>
+              <button type="button" disabled={busy === r.id} onClick={() => void go(r.id, 'rejected')} className={`ml-auto h-11 rounded-full border border-white/15 px-4 text-[14px] font-semibold text-white disabled:opacity-40 ${FOCUS}`}>Reject</button>
+              <button type="button" disabled={busy === r.id} onClick={() => void go(r.id, 'published')} className={`btn-primary h-11 rounded-full px-5 text-[14px] font-bold disabled:opacity-40 ${FOCUS}`}>Publish</button>
+            </div>
+          </article>
+        </li>))}</ul>}
+    </section>
   );
 }
 
@@ -568,6 +623,7 @@ function Thread({ p, onClose, act }: { p: Post; onClose: () => void; act: CardAc
             <button type="button" aria-label="Share or copy link" onClick={() => void sharePost(live, act.toast)} className={ICONBTN}><Share2 size={18} aria-hidden /></button>
           </span>
         </div>
+        {live.note && <p className="rounded-xl border border-white/10 px-3 py-2 text-[13px] text-zinc-300">{live.note}</p>}
         <p className="text-[12px] text-zinc-400">Written by the Caravan team from {cta.title}. Check the page for current details.</p>
       </div>}
       {live.slides?.length ? <Slides slides={live.slides} /> : null}
@@ -770,7 +826,8 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const [hub, setHub] = useHub();
-  const posts = useMemo(() => (v2 ? v2Posts(s) : s.posts), [v2, s]);
+  const cur = useCurated();
+  const posts = useMemo(() => (v2 ? [...cur.published.map(curatedPost), ...v2Posts(s)] : s.posts), [v2, s, cur.published]);
   // ?channel= and ?post= (shared links, Community's circles) once the hub-first Feed is on.
   useEffect(() => {
     if (!v2) return;
@@ -788,7 +845,7 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
     remix: p => { setOpen(null); setCompose({ start: { ...blank(p.channel), title: p.kind === 'prompt' ? `Re: ${p.title}`.slice(0, 120) : '', body: '', remixOf: p.id, flair: p.flair.slice(0, 1) }, editing: null }); },
   };
 
-  const inHub = useCallback((p: Post) => !v2 || hub === 'all' || p.hub === hub, [v2, hub]);
+  const inHub = useCallback((p: Post) => !v2 || hub === 'all' || p.hub === hub || p.hubs === 'all' || (Array.isArray(p.hubs) && p.hubs.includes(hub)), [v2, hub]);
   const counts = useMemo(() => Object.fromEntries(CHANNELS.map(c => [c.id, posts.filter(p => p.channel === c.id && inHub(p)).length])) as Record<ChannelId, number>, [posts, inHub]);
   const list = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -797,7 +854,8 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
       `${p.title} ${p.body} ${(p.slides ?? []).map(x => x.text).join(' ')} ${p.flair.join(' ')} ${chName(p.channel)} ${p.author.name} ${p.author.handle} ${p.author.school} ${p.lang} ${p.stage}`.toLowerCase().includes(w)));
     const by = sort === 'new' ? (a: Post, b: Post) => +new Date(b.at) - +new Date(a.at) : sort === 'top' ? (a: Post, b: Post) => score(s, b) - score(s, a) : (a: Post, b: Post) => hot(s, b, rc(b.id)) - hot(s, a, rc(a.id));
     // Hub-first: your own posts, then Atlanta — Georgia Tech, then the other hubs in order (Hot only; New and Top stay as they are).
-    const rank = (p: Post) => (p.mine ? -1 : p.hub ? HUB_RANK[p.hub] : HUBS.length);
+    // Newly published team posts for every hub sit with the member's own, above the hub guides.
+    const rank = (p: Post) => (p.mine ? -1 : p.hubs === 'all' ? -0.5 : p.hub ? HUB_RANK[p.hub] : HUBS.length);
     return base.sort(v2 && sort === 'hot' ? (a, b) => rank(a) - rank(b) || by(a, b) : by);
   }, [s, posts, inHub, v2, view, channel, sort, q]);
   const trending = useMemo(() => [...posts].filter(inHub).sort((a, b) => hot(s, b, 0) - hot(s, a, 0)).slice(0, 3), [s, posts, inHub]);
@@ -879,6 +937,7 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
             </div>
           </div>}
 
+          {ready && v2 && view === 'feed' && cur.owner && cur.drafts.length > 0 && <CuratedReview drafts={cur.drafts} toast={toast} />}
           {ready && (view === 'discover'
             ? <Discover list={list} act={act} />
             : list.length

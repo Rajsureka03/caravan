@@ -1,0 +1,38 @@
+/* Dec 19, 2026: Caravan team posts (feed curator) + the owner's drafts list, in the Ask Caravan results look. Self-contained colours. */
+.ct-sec,.ct-review{display:grid;gap:12px;margin:0 0 20px}
+.ct-list,.ct-rlist{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.ct-card.ak-card{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid #E4E4E7;border-radius:16px;background:#fff;color:#18181B}
+.ct-card h3{margin:0;font-size:16px;line-height:1.3;font-weight:600;color:#18181B;letter-spacing:-.01em}
+.ct-k{display:flex;align-items:center;gap:6px;margin:0;font-size:12px;font-weight:600;color:#52525B}
+.ct-mark{display:grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#18181B;color:#fff;font-size:10px;font-weight:700}
+.ct-draft{margin-left:auto;padding:1px 8px;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px}
+.ct-th{position:relative;margin:0;border-radius:12px;overflow:hidden;background:#F4F4F5;aspect-ratio:16/9}
+.ct-th img{display:block;width:100%;height:100%;object-fit:cover}
+.ct-th figcaption{position:absolute;inset:auto 0 0 0;padding:16px 8px 5px;background:linear-gradient(to top,rgba(0,0,0,.7),transparent)}
+.ct-card a.ct-credit{display:block;padding:0;background:none;border:0;color:#fff;font-size:11px;line-height:1.3;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-card a.ct-credit:hover{text-decoration:underline}
+.ct-body{margin:0;font-size:14px;line-height:1.45;color:#3F3F46}
+.ct-note{margin:0;padding:8px 10px;border-radius:10px;background:#F4F4F5;font-size:12px;line-height:1.4;color:#52525B}
+.ct-foot{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;margin:auto 0 0}
+.ct-card a.ct-src{display:inline-flex;align-items:center;min-height:44px;padding:0;background:none;border:0;font-size:14px;font-weight:600;color:#18181B;text-decoration:underline;text-underline-offset:3px}
+.ct-from{font-size:12px;color:#71717A}
+.ct-rbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;width:100%;min-height:48px;padding:10px 16px;border-radius:14px;border:1px dashed #A1A1AA;background:#FAFAFA;color:#18181B;font:inherit;text-align:left;cursor:pointer}
+.ct-rbar b{font-weight:600}
+.ct-rbar span{font-size:13px;color:#71717A}
+.ct-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:8px;border-top:1px solid #F4F4F5}
+.ct-scope{margin-right:auto;font-size:12px;color:#71717A}
+.ct-btn{min-height:44px;padding:0 16px;border-radius:999px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.ct-rej{border:1px solid #D4D4D8;background:#fff;color:#18181B}
+.ct-pub{border:1px solid #18181B;background:#18181B;color:#fff}
+.ct-btn:disabled{opacity:.5;cursor:default}
+.ct-rbar:focus-visible,.ct-card a:focus-visible,.ct-btn:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+html[data-theme="dark"] .ct-card.ak-card{background:#141417;border-color:#2E2E34;color:#F4F4F5}
+html[data-theme="dark"] .ct-card h3,html[data-theme="dark"] .ct-card a.ct-src{color:#F4F4F5}
+html[data-theme="dark"] .ct-body{color:#D4D4D8}
+html[data-theme="dark"] .ct-note,html[data-theme="dark"] .ct-th{background:#1C1C21;color:#A1A1AA}
+html[data-theme="dark"] .ct-rbar{background:#141417;color:#F4F4F5;border-color:#52525B}
+/* The light look forces ink colour and white link boxes with !important; these few spots need light text on dark. */
+html body .ct-card a.ct-credit:not(#_a):not(#_b):not(#_c):not(#_d){color:#fff !important;-webkit-text-fill-color:#fff !important;background:transparent !important}
+html body .ct-card a.ct-src:not(#_a):not(#_b):not(#_c):not(#_d){background:transparent !important}
+html body .ct-card .ct-mark:not(#_a):not(#_b):not(#_c):not(#_d),html body .ct-card .ct-pub:not(#_a):not(#_b):not(#_c):not(#_d){color:#fff !important;-webkit-text-fill-color:#fff !important}
+html body .ct-card .ct-draft{color:#92400E !important;-webkit-text-fill-color:#92400E !important}
