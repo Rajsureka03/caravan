@@ -21,7 +21,7 @@ export const FLAGS = {
   welcomeOrb: false,
   /** "Indigo glass" look (Dec 18, 2026): true black canvas, glass tokens, Electric Indigo accent, coloured category pills.
    *  Applied before first paint by LOOK_SCRIPT in app/layout.tsx (html[data-look="indigo"]); styles in globals.css. */
-  indigoGlass: false,
+  indigoGlass: true, // on for everyone since Dec 18, 2026 (founder); a device can still save it off for comparison
 } as const;
 export type Flag = keyof typeof FLAGS;
 const KEY = 'caravan-next.flags';

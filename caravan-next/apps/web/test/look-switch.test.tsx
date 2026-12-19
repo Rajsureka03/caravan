@@ -15,43 +15,41 @@ afterEach(() => { cleanup(); vi.resetModules(); });
 
 const runScript = async () => { const { LOOK_SCRIPT } = await import('../lib/look'); new Function(LOOK_SCRIPT)(); };
 
-describe('indigoGlass switch', () => {
-  it('is off by default: no data-look, the old look stays', async () => {
+describe('indigoGlass switch (on for everyone since Dec 18)', () => {
+  const on = () => { document.documentElement.dataset.look = 'indigo'; }; // what app/layout.tsx renders
+
+  it('is on by default and the page keeps it', async () => {
     const { FLAGS } = await import('../lib/flags');
-    expect(FLAGS.indigoGlass).toBe(false);
-    await runScript();
-    expect(document.documentElement.dataset.look).toBeUndefined();
-  });
-
-  it('?flags=indigoGlass turns it on before paint', async () => {
-    window.history.replaceState(null, '', '/?flags=welcomeOrb,indigoGlass');
-    await runScript();
+    expect(FLAGS.indigoGlass).toBe(true);
+    on(); await runScript();
     expect(document.documentElement.dataset.look).toBe('indigo');
   });
 
-  it('a saved switch turns it on; another saved flag does not', async () => {
+  it('other saved flags leave it on', async () => {
     window.localStorage.setItem('caravan-next.flags', JSON.stringify({ welcomeOrb: true }));
-    await runScript();
-    expect(document.documentElement.dataset.look).toBeUndefined();
-    window.localStorage.setItem('caravan-next.flags', JSON.stringify({ indigoGlass: true }));
-    await runScript();
+    on(); await runScript();
     expect(document.documentElement.dataset.look).toBe('indigo');
+  });
+
+  it('a device that saved it off gets the old look before paint', async () => {
+    window.localStorage.setItem('caravan-next.flags', JSON.stringify({ indigoGlass: false }));
+    on(); await runScript();
+    expect(document.documentElement.dataset.look).toBeUndefined();
   });
 
   it('bad saved data never breaks the page', async () => {
     window.localStorage.setItem('caravan-next.flags', '{not json');
-    await expect(runScript()).resolves.toBeUndefined();
-    expect(document.documentElement.dataset.look).toBeUndefined();
+    on(); await expect(runScript()).resolves.toBeUndefined();
+    expect(document.documentElement.dataset.look).toBe('indigo');
   });
 
-  it('LookSync follows the switch after load and removes the look when it is off', async () => {
-    window.localStorage.setItem('caravan-next.flags', JSON.stringify({ indigoGlass: true }));
+  it('LookSync applies the look by default and removes it when saved off', async () => {
     const { LookSync } = await import('../components/shell/LookSync');
     const a = render(<LookSync />);
     await act(async () => { await new Promise(r => setTimeout(r, 0)); });
     expect(document.documentElement.dataset.look).toBe('indigo');
     a.unmount();
-    window.localStorage.setItem('caravan-next.flags', JSON.stringify({}));
+    window.localStorage.setItem('caravan-next.flags', JSON.stringify({ indigoGlass: false }));
     render(<LookSync />);
     await act(async () => { await new Promise(r => setTimeout(r, 0)); });
     expect(document.documentElement.dataset.look).toBeUndefined();
