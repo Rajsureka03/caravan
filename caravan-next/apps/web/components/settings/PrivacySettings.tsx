@@ -7,6 +7,7 @@ import { savePlanShare, scopeLabel, usePlanShare, type PlanScope } from '@/lib/a
 import { PlanScopeChoices } from '@/components/social/ActivityPrivacy';
 import { useShell } from '@/components/shell/Shell';
 import { LocationShare } from '@/components/map/LocationShare';
+import { AgentSettings } from './AgentSettings';
 
 /**
  * Privacy & context (Dec 14, 2026; a tab of Settings since Dec 15, 2026): the member's real settings on their Caravan account. "Show me to other members" is the
@@ -96,6 +97,7 @@ export function PrivacySettings() {
             <a href={`${MAIN_APP}/#profile`} target="_blank" rel="noopener" className="btn-tonal">Major & languages in Caravan</a>
           </div>
         </section>
+        <AgentSettings />
       </>}
     </>
   );

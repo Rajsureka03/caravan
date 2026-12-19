@@ -15,6 +15,7 @@ import { listEvents, type EventHit } from '@/lib/search';
 import { caravanStore, useCaravan } from '@/lib/caravanStore';
 import { downloadIcs } from '@/lib/ics';
 import { ActivityFeed } from './ActivityFeed';
+import { useAutoRsvp } from './useAutoRsvp';
 import { FriendsGoing, WhoIsGoing, useAttendance } from './Attendance';
 import { publishResults } from '@/lib/askResults';
 import { type Anchor, distanceOf, fmtDistance, getAnchor } from '@/lib/anchor';
@@ -93,6 +94,7 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
   const fq = EVENT_FILTERS.find(f => f.k === filter)!.q;
   const full = useMemo(() => [q, fq].filter(Boolean).join(' '), [q, fq]);
   const res = useAsync(() => listEvents(full, free), [full, free]);
+  useAutoRsvp(res.data?.exact);                    // opt-in only; gated events are never touched (Dec 18, 2026)
   const week = useAsync(() => listEvents('this week'), []);
   const going = useGoing(), saved = useSaved(), toast = useToast();
   const [pass, setPass] = useState<EventHit | null>(null);

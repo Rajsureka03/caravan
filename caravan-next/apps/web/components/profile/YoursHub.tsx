@@ -16,6 +16,7 @@ import { useSaved, type SavedItem } from '@/lib/saved';
 import { EditProfileSheet } from './EditProfileSheet';
 import { PrivacySheet } from './PrivacySheet';
 import { ProfileActivityTabs, Row } from './ProfileActivityTabs';
+import { ActionReceipts } from './ActionReceipts';
 import { ModeSwitch, shareProfile, ThemeToggle } from './ProfileControls';
 import { ProfileHeroCard } from './ProfileHeroCard';
 import { ProfileHighlights } from './ProfileHighlights';
@@ -128,6 +129,7 @@ export function YoursHub({ posts, postCount, saved, savedCount, newPost }: { pos
       {m === 'owner'
         ? <ProfileActivityTabs key="owner" profile={p} mode="owner" panels={panels} />
         : <ProfileActivityTabs key={`v-${p.id}`} profile={p} mode="visitor" />}
+      {m === 'owner' && signedIn && <ActionReceipts />}
       {((signedIn && m === 'owner') || out.busy) && <AccountExit out={out} />}
 
       <EditProfileSheet open={sheet === 'edit'} profile={owner} onClose={() => setSheet(null)} onSaved={() => toast('Profile saved')} />

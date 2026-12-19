@@ -18,6 +18,8 @@ import { HubView } from './HubView';
 import { HistoryView } from './HistoryView';
 import { DiscoverView } from './DiscoverView';
 import { Welcome } from './Welcome';
+import { AgentCards } from '@/components/search/AgentCards';
+import { useFlag } from '@/lib/flags';
 
 /** Old /chat#section links (Dec 14 migration) open the matching view. Ask-only sections are answered by Ask itself. */
 const HASH_INTENT: Record<string, PrimaryIntent> = { events: 'events', market: 'market', people: 'people', connect: 'people', feed: 'discover', discover: 'ask', places: 'ask', ask: 'ask', checklist: 'ask', saved: 'history' };
@@ -42,6 +44,7 @@ export function Workspace() {
   useEffect(() => { if (first.current) { first.current = false; return; } if (location.search) router.replace(path || '/chat/', { scroll: false }); }, [ws.intent]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { query, route, intent } = ws, words = searchWords(query).join(' ');
+  const cards = useFlag('actionCards') && !!query;   // Search action cards (Dec 18, 2026): beside the results, never blocking them
   const viewKey = intent === 'ask' ? 'ask' : `${intent}-${ws.seq}`;
   // Home (Dec 15, 2026, Raj): the prompt bar and a welcome line, nothing else. The Hub's items show only when searched for.
   if (!query && intent === 'physical_hub') return (
@@ -54,6 +57,8 @@ export function Workspace() {
     <div className="mx-auto grid w-full max-w-5xl gap-4 pt-2">
       <PromptBar />
       {query && <ResultsFor />}
+      <div className={cards ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start' : 'contents'}>
+      {cards && <div className="min-w-0 lg:order-2"><AgentCards query={query} /></div>}
       <div key={viewKey} className="min-w-0">
         {intent === 'physical_hub' && <HubView query={query} />}
         {intent === 'people' && <section aria-label="People" className="grid gap-3"><h1 className="text-[26px] font-semibold tracking-display text-ink">People</h1><PeopleFeed query={query} /></section>}
@@ -65,6 +70,7 @@ export function Workspace() {
           {/* Each written answer ends with the disclaimer (UniversalResults DISCLAIMER); Caravan's own guides carry theirs. */}
           <MapLayout><AskSection withMap bar={false} /></MapLayout>
         </>}
+      </div>
       </div>
     </div>
   );

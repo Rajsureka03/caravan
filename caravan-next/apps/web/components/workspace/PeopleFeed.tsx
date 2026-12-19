@@ -5,7 +5,7 @@
  * LinkedIn providers (lib/linkedin/providers.ts) join only when the member has turned one on, scored by the same rules
  * (lib/matching.ts) and shown with where they came from. Every card says why it matched.
  */
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BadgeCheck, Check, ExternalLink, MapPin, MessageCircle, UserPlus } from 'lucide-react';
 import { ErrorBox, Skeleton } from '@/components/States';
 import { useToast } from '@/components/shell/Toast';
@@ -18,6 +18,8 @@ import {
   SOURCE_LABEL, desiredBackground, fromDirectory, rankCandidates, resolveLocation,
   type CandidateMatchProfile, type DirectoryRow, type Seeker,
 } from '@/lib/matching';
+import { useFlag } from '@/lib/flags';
+import { blocksAndMutes, setBlocked, setMuted } from '@/lib/agentApi';
 import { gatherExternal, linkedinImport, parseConnectionsCsv } from '@/lib/linkedin/providers';
 
 const HERE_KEY = 'caravan-next.where-now';
@@ -43,6 +45,15 @@ export function PeopleFeed({ query }: { query: string }) {
   const ext = useAsync(async () => uid ? gatherExternal({ userId: uid, query, city: loc.city, remote: loc.mode === 'remote' }) : { candidates: [], used: [] }, [uid, query, loc.city, v]);
   const [state, setState] = useState<Record<string, Member['state']>>({});
   const [connect, setConnect] = useState<Member | null>(null), [msg, setMsg] = useState<Member | null>(null), [all, setAll] = useState(false);
+  // Block / mute (Dec 18, 2026, behind `introTiers`): hidden from this list at once; Settings › Privacy undoes it.
+  const safety = useFlag('introTiers');
+  const [gone, setGone] = useState<string[]>([]);
+  useEffect(() => { if (safety && session) blocksAndMutes().then(b => setGone([...b.blocked, ...b.muted]), () => {}); }, [safety, session?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hide = async (id: string, how: 'block' | 'mute', who: string) => {
+    setGone(g => [...g, id]);
+    try { await (how === 'block' ? setBlocked(id, true) : setMuted(id, true)); toast(how === 'block' ? `Blocked ${who}.` : `Muted ${who}.`, { label: 'Undo', run: () => { void (how === 'block' ? setBlocked(id, false) : setMuted(id, false)).then(() => setGone(g => g.filter(x => x !== id))); } }); }
+    catch (e) { setGone(g => g.filter(x => x !== id)); toast(sayError(e)); }
+  };
   const file = useRef<HTMLInputElement>(null);
   const [city, setCity] = useState(''), [saving, setSaving] = useState(false);
 
@@ -129,7 +140,7 @@ export function PeopleFeed({ query }: { query: string }) {
 
       {!list.length ? <p className="text-[15px] text-ink-soft">{want.name ? `No member named ${want.name} is on Caravan yet.` : 'No one matches that yet. Try fewer details, or “people online”.'}</p> : (
         <ul aria-label="People" className="grid gap-3 sm:grid-cols-2">
-          {list.slice(0, all ? 60 : 6).map(({ c, reasons }) => {
+          {list.filter(({ c }) => !c.memberId || !gone.includes(c.memberId)).slice(0, all ? 60 : 6).map(({ c, reasons }) => {
             const s = st(c), m = c.memberId ? asMember(c) : null;
             return (
               <li key={c.key} className="glass-card grid min-w-0 content-start gap-2.5 rounded-xl2 p-4">
@@ -155,6 +166,10 @@ export function PeopleFeed({ query }: { query: string }) {
                     : s === 'pending' ? <span className="inline-flex min-h-11 items-center gap-1 text-[14px] text-ink-faint"><Check size={16} aria-hidden />Request sent</span>
                     : <button type="button" className="btn-primary h-11 px-4" onClick={() => setConnect(m)}><UserPlus size={16} aria-hidden />Connect</button>}
                   {m && c.url && <a href={c.url} target="_blank" rel="noopener noreferrer" className="btn-secondary h-11 px-4" aria-label={`${c.name} on LinkedIn (opens LinkedIn)`}><ExternalLink size={16} aria-hidden />LinkedIn</a>}
+                  {safety && m && session && <span className="ml-auto flex gap-1">
+                    <button type="button" className="btn-secondary h-11 px-3" onClick={() => hide(m.id, 'mute', c.name)} aria-label={`Mute ${c.name}`}>Mute</button>
+                    <button type="button" className="btn-secondary h-11 px-3" onClick={() => hide(m.id, 'block', c.name)} aria-label={`Block ${c.name}`}>Block</button>
+                  </span>}
                 </div>
               </li>
             );
