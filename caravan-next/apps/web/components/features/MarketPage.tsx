@@ -100,7 +100,7 @@ export function MarketPage({ compact = false, initialQuery = '', bare = false }:
       {page && (cat || sort !== 'new') && (
         <p className="text-sm text-ink-soft" aria-live="polite">
           {cat ? catLabel(cat) : 'All categories'} · {sort === 'low' ? 'Price: low to high' : sort === 'high' ? 'Price: high to low' : 'Newest'} ·{' '}
-          <button type="button" onClick={() => { setCat(''); setSort('new'); }} className="min-h-11 font-medium text-ink underline decoration-white/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear filters</button>
+          <button type="button" onClick={() => { setCat(''); setSort('new'); }} className="min-h-11 font-medium text-ink underline decoration-tint/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear filters</button>
         </p>
       )}
       {cats.length > 1 && compact && !bare && (
@@ -116,7 +116,7 @@ export function MarketPage({ compact = false, initialQuery = '', bare = false }:
               {shown.slice(0, compact ? 3 : 60).map(l => (
                 <li key={l.id}>
                   <button type="button" onClick={() => setOpen(l)} className="glass-card glass-card-lift grid w-full grid-cols-[88px_1fr] gap-3 rounded-xl2 p-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
-                    <span className="aspect-square overflow-hidden rounded-xl bg-white/[0.04]">{photo(l) ? <img src={photo(l)} alt="" loading="lazy" className="h-full w-full object-cover" /> : null}</span>
+                    <span className="aspect-square overflow-hidden rounded-xl bg-tint/[0.04]">{photo(l) ? <img src={photo(l)} alt="" loading="lazy" className="h-full w-full object-cover" /> : null}</span>
                     <span className="grid min-w-0 content-start gap-0.5">
                       <span className="text-[17px] font-semibold tabular-nums text-ink">{price(l)}</span>
                       <span className="line-clamp-2 text-[15px] text-ink">{l.title}</span>
@@ -137,7 +137,7 @@ export function MarketPage({ compact = false, initialQuery = '', bare = false }:
                   <li key={l.id} className="glass-card flex items-center gap-3 rounded-xl2 px-4 py-3">
                     <span className="min-w-0 flex-1 truncate text-[15px] text-ink">{l.title}</span>
                     <span className="text-sm tabular-nums text-ink-soft">{price(l)}</span>
-                    <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-[13px] text-ink-soft">{STATUS[l.status] ?? l.status}</span>
+                    <span className="rounded-full border border-tint/10 px-2.5 py-0.5 text-[13px] text-ink-soft">{STATUS[l.status] ?? l.status}</span>
                   </li>
                 ))}
               </ul>

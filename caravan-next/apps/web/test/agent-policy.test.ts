@@ -15,9 +15,9 @@ const none = { going: [], autoToday: 0, undone: [] };
 const job: TsentaJob = { id: 'j1', title: 'Data Analyst Intern', company: 'Acme', url: 'https://boards.greenhouse.io/acme/jobs/1', visas: ['OPT'], workMode: 'hybrid', location: 'Atlanta, GA', interest: 'Data' };
 
 describe('flags', () => {
-  // indigoGlass is a look, not an agent feature: on for everyone since Dec 18, 2026 (founder).
-  it('every agent feature ships off', () => expect(Object.entries(FLAGS).filter(([k]) => k !== 'indigoGlass').every(([, v]) => v === false)).toBe(true));
-  it('the indigo glass look ships on', () => expect(FLAGS.indigoGlass).toBe(true));
+  // lightTheme is a look, not an agent feature: on for everyone since Dec 19, 2026 (founder).
+  it('every agent feature ships off', () => expect(Object.entries(FLAGS).filter(([k]) => k !== 'lightTheme').every(([, v]) => v === false)).toBe(true));
+  it('the light look ships on', () => expect(FLAGS.lightTheme).toBe(true));
 });
 
 describe('routeSearchIntent: a search shows and ranks, never acts', () => {

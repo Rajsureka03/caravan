@@ -26,8 +26,8 @@ export const AskBar = forwardRef<HTMLButtonElement, { onOpen: (q?: string) => vo
       <input value={q} onChange={e => setQ(e.target.value)} aria-label={ph} placeholder={ph} enterKeyHint="send"
         className="h-full min-w-0 flex-1 bg-transparent px-2 text-[16px] text-ink placeholder:text-ink-faint focus:outline-none sm:text-[15px]" />
       {q.trim()
-        ? <button type="submit" aria-label="Ask" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><ArrowUp size={18} aria-hidden /></button>
-        : <button ref={ref} type="button" onClick={() => onOpen()} aria-haspopup="dialog" aria-label="Open Ask Caravan" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><Maximize2 size={17} aria-hidden /></button>}
+        ? <button type="submit" aria-label="Ask" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"><ArrowUp size={18} aria-hidden /></button>
+        : <button ref={ref} type="button" onClick={() => onOpen()} aria-haspopup="dialog" aria-label="Open Ask Caravan" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-tint/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><Maximize2 size={17} aria-hidden /></button>}
     </motion.form>
     </div>
   );

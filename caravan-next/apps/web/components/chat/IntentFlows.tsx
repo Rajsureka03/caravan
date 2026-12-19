@@ -175,7 +175,7 @@ export function BuyFlow({ item: first }: { item: string }) {
           <ul aria-label="Listings" className="grid gap-3">
             {fit.slice(0, all ? 60 : 3).map(l => (
               <li key={l.id} className="glass-card grid grid-cols-[72px_1fr] items-center gap-3 rounded-xl2 p-3">
-                <span className="aspect-square overflow-hidden rounded-xl bg-white/[0.04]">{photo(l) ? <img src={photo(l)} alt="" loading="lazy" className="h-full w-full object-cover" /> : null}</span>
+                <span className="aspect-square overflow-hidden rounded-xl bg-tint/[0.04]">{photo(l) ? <img src={photo(l)} alt="" loading="lazy" className="h-full w-full object-cover" /> : null}</span>
                 <div className="grid min-w-0 gap-1">
                   <p className="flex min-w-0 items-baseline gap-2"><span className="text-[17px] font-semibold tabular-nums text-ink">{price(l)}</span><span className="truncate text-[15px] text-ink">{l.title}</span></p>
                   <p className="truncate text-[13px] text-ink-faint">{[l.details?.cond, l.details?.area, l.seller_first].filter(Boolean).join(' · ')}</p>
@@ -346,7 +346,7 @@ export function PeopleMatches({ want }: { want: PeopleWant }) {
             <li key={m.id} className="glass-card grid min-w-0 content-start gap-2.5 rounded-xl2 p-4">
               <div className="flex min-w-0 items-start gap-3">
                 {m.avatar_url ? <img src={m.avatar_url} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
-                  : <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 text-[15px] font-semibold text-ink">{memberName(m).slice(0, 1)}</span>}
+                  : <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-tint/10 text-[15px] font-semibold text-ink">{memberName(m).slice(0, 1)}</span>}
                 <div className="min-w-0">
                   <p className="flex items-center gap-1 font-semibold text-ink"><span className="truncate">{memberName(m)}</span>{m.verified && <BadgeCheck size={16} className="shrink-0 text-ink-soft" aria-label="School email verified" />}</p>
                   <p className="truncate text-[14px] text-ink-soft">{[m.major, m.school].filter(Boolean).join(' · ') || 'Caravan member'}</p>
@@ -354,7 +354,7 @@ export function PeopleMatches({ want }: { want: PeopleWant }) {
               </div>
               {common.length > 0 && (
                 <ul aria-label="In common" className="flex flex-wrap gap-1.5">
-                  {common.slice(0, 5).map(c => <li key={c} className="rounded-lg bg-white/[0.07] px-2 py-1 text-[13px] font-medium text-ink">{c}</li>)}
+                  {common.slice(0, 5).map(c => <li key={c} className="rounded-lg bg-tint/[0.07] px-2 py-1 text-[13px] font-medium text-ink">{c}</li>)}
                 </ul>
               )}
               <div className="pt-0.5">

@@ -78,7 +78,7 @@ export function SignInCard({ text }: { text: string }) {
 
 export function Empty({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="glass-card indigo-glow grid justify-items-center gap-3 rounded-xl2 px-4 py-8 text-center">
+    <div className="glass-card grid justify-items-center gap-3 rounded-xl2 px-4 py-8 text-center">
       <p className="text-[15px] text-ink-soft">{children}</p>
       {action}
     </div>

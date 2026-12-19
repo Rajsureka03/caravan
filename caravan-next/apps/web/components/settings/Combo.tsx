@@ -47,17 +47,17 @@ export function Combo({ id, value, onChange, options, allowCustom = false, disab
           else if (e.key === 'Escape') setOpen(false);
         }} />
       <AnimatePresence>{open && n > 0 && (
-        <motion.ul {...dropIn} style={{ transformOrigin: 'top center' }} id={listId} role="listbox" aria-label={listLabel} className="absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-72 overflow-y-auto rounded-xl border border-white/10 p-1 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.7)] [background:rgb(24_24_27/0.98)]">
+        <motion.ul {...dropIn} style={{ transformOrigin: 'top center' }} id={listId} role="listbox" aria-label={listLabel} className="absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-72 overflow-y-auto rounded-xl border border-tint/10 p-1 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.7)] [background:rgb(24_24_27/0.98)]">
           {hits.map((o, i) => (
             <li key={o.value} id={optId(i)} role="option" aria-selected={i === at} onMouseDown={e => { e.preventDefault(); pick(o.value); }} onMouseMove={() => setAt(i)}
-              className={`flex min-h-11 cursor-pointer flex-col justify-center rounded-lg px-3 py-1.5 ${i === at ? 'bg-white/[0.08]' : ''}`}>
+              className={`flex min-h-11 cursor-pointer flex-col justify-center rounded-lg px-3 py-1.5 ${i === at ? 'bg-tint/[0.08]' : ''}`}>
               <span className="text-[15px] text-ink">{o.label}</span>
               {o.hint && <span className="text-[13px] text-ink-faint">{o.hint}</span>}
             </li>
           ))}
           {custom && (
             <li id={optId(hits.length)} role="option" aria-selected={at === hits.length} onMouseDown={e => { e.preventDefault(); pick(value.trim()); }} onMouseMove={() => setAt(hits.length)}
-              className={`flex min-h-11 cursor-pointer items-center rounded-lg px-3 py-1.5 text-[15px] text-ink-soft ${at === hits.length ? 'bg-white/[0.08]' : ''}`}>
+              className={`flex min-h-11 cursor-pointer items-center rounded-lg px-3 py-1.5 text-[15px] text-ink-soft ${at === hits.length ? 'bg-tint/[0.08]' : ''}`}>
               Use “{value.trim()}”
             </li>
           )}

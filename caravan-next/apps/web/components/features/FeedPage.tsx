@@ -56,7 +56,7 @@ export function FeedPage({ compact = false, scope: firstScope = 'all', author, s
           <li key={p.id}>
             <article className="glass-card grid gap-2.5 rounded-xl2 p-4">
               <header className="flex items-center gap-3">
-                <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-white/[0.08] text-sm font-semibold text-ink">
+                <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-tint/[0.08] text-sm font-semibold text-ink">
                   {p.avatar_url ? <img src={p.avatar_url} alt="" className="h-full w-full object-cover" /> : p.author.slice(0, 1)}
                 </span>
                 <div className="min-w-0">
@@ -72,7 +72,7 @@ export function FeedPage({ compact = false, scope: firstScope = 'all', author, s
                 </div>
               )}
               {p.tags?.length ? <p className="text-[13px] text-ink-faint">{p.tags.join(' · ')}</p> : null}
-              <div className="-mb-1 flex gap-1 border-t border-white/[0.06] pt-1.5">
+              <div className="-mb-1 flex gap-1 border-t border-tint/[0.06] pt-1.5">
                 <LinkBtn onClick={() => like(p)} pressed={p.liked}><Heart size={16} aria-hidden fill={p.liked ? 'currentColor' : 'none'} /><span className="tabular-nums">{p.likes || ''}</span> {p.liked ? 'Liked' : 'Like'}</LinkBtn>
                 <LinkBtn onClick={() => setComments(p)}><MessageCircle size={16} aria-hidden /><span className="tabular-nums">{p.comments || ''}</span> Comment{p.comments === 1 ? '' : 's'}</LinkBtn>
               </div>

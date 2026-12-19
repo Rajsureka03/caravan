@@ -125,7 +125,7 @@ export function ProfileSettings() {
           </select>
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-white/[0.06] pt-4">
+      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-tint/[0.06] pt-4">
         <p role="status" aria-live="polite" className={`mr-auto inline-flex items-center gap-1.5 text-sm font-medium ${banner?.ok ? 'text-brand' : 'text-warm'}`}>
           {banner?.ok && <Check size={16} aria-hidden />}{banner?.text}
         </p>

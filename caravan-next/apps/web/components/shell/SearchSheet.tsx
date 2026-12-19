@@ -48,7 +48,7 @@ export function SearchSheet({ open, initial, onClose }: { open: boolean; initial
 
   return (
     <GlassSheet open={open} onClose={onClose} title="Search Caravan" initialFocus="#search-q">
-      <div role="search" className="sticky top-0 z-10 -mx-5 bg-zinc-950/70 px-5 pb-3 pt-1 backdrop-blur-xl">
+      <div role="search" className="sticky top-0 z-10 -mx-5 bg-canvas/70 px-5 pb-3 pt-1 backdrop-blur-xl">
         <label htmlFor="search-q" className="sr-only">Search places and events</label>
         <div className="relative">
           <Search size={18} aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-faint" />

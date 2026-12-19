@@ -120,7 +120,7 @@ export function AskPanel({ open, initial, onOpen, onClose }: { open: boolean; /*
   if (hidden) return null;
   if (rail) return (
     <aside aria-labelledby="ask-rail-title"
-      className="glass-float fixed bottom-4 right-[var(--screen-padding-x)] top-4 z-30 flex w-[calc(20vw-var(--screen-padding-x))] flex-col overflow-hidden rounded-[24px] border border-white/15">
+      className="glass-float fixed bottom-4 right-[var(--screen-padding-x)] top-4 z-30 flex w-[calc(20vw-var(--screen-padding-x))] flex-col overflow-hidden rounded-[24px] border border-tint/15">
       <ChatHeader title="Ask Caravan" titleId="ask-rail-title" icon={<Sparkles size={18} aria-hidden className="shrink-0 text-brand" />} />
       {section !== 'other' && <p className="px-4 text-[13px] text-ink-faint">Filters {SECTION_LABEL[section]} as you ask.</p>}
       <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 pt-1">
@@ -148,11 +148,11 @@ export function AskPanel({ open, initial, onOpen, onClose }: { open: boolean; /*
               ? (big ? { height: 'calc(100dvh - max(3.5rem, env(safe-area-inset-top)))' } : { height: '34vh', minHeight: 280, maxHeight: '45vh' })
               // Phones: above the tab bar (never over it), or above the keyboard while it's up.
               : { bottom: `max(${ABOVE_DOCK}, var(--kb, 0px))`, ...(big ? { height: `calc(100dvh - max(3.5rem, env(safe-area-inset-top)) - max(${ABOVE_DOCK}, var(--kb, 0px)))` } : { height: '34vh', minHeight: 280, maxHeight: `calc(100dvh - max(3.5rem, env(safe-area-inset-top)) - max(${ABOVE_DOCK}, var(--kb, 0px)))` }) }}
-            className="glass-float fixed inset-x-2 z-[1000] flex flex-col overflow-hidden rounded-[24px] border border-white/15 shadow-[0_-12px_40px_-16px_rgba(0,0,0,0.6)] transition-[height] duration-200 ease-snap focus:outline-none motion-reduce:transition-none lg:inset-x-0 lg:bottom-0 lg:rounded-b-none lg:border-x-0 lg:border-b-0 lg:pb-[env(safe-area-inset-bottom)]">
+            className="glass-float fixed inset-x-2 z-[1000] flex flex-col overflow-hidden rounded-[24px] border border-tint/15 shadow-[0_-12px_40px_-16px_rgba(0,0,0,0.6)] transition-[height] duration-200 ease-snap focus:outline-none motion-reduce:transition-none lg:inset-x-0 lg:bottom-0 lg:rounded-b-none lg:border-x-0 lg:border-b-0 lg:pb-[env(safe-area-inset-bottom)]">
             {!lg && <KeyboardInset />}
             <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
               <div onPointerDown={e => drag.start(e)} data-swipe-zone className="cursor-grab touch-none active:cursor-grabbing">
-              <span aria-hidden className="mx-auto mt-2 block h-1 w-9 rounded-full bg-white/25" />
+              <span aria-hidden className="mx-auto mt-2 block h-1 w-9 rounded-full bg-tint/25" />
               <ChatHeader title="Ask Caravan" titleId="ask-drawer-title" icon={<Sparkles size={18} aria-hidden className="shrink-0 text-brand" />}
                 pill={section !== 'other' ? <ContextPill label={`Filtering ${SECTION_LABEL[section]}`}>Filtering {SECTION_LABEL[section]}</ContextPill> : undefined}
                 actions={<>

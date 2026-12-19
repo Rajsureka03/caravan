@@ -90,10 +90,10 @@ export function HubView({ query }: { query: string }) {
             <ul aria-label="Items" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {shown.map(l => (
                 <li key={l.id} className="glass-card grid grid-cols-[96px_1fr] gap-3 rounded-xl2 p-3">
-                  <span className="aspect-square overflow-hidden rounded-xl bg-white/[0.04]">{photo(l) ? <img src={photo(l)} alt="" loading="lazy" className="h-full w-full object-cover" /> : null}</span>
+                  <span className="aspect-square overflow-hidden rounded-xl bg-tint/[0.04]">{photo(l) ? <img src={photo(l)} alt="" loading="lazy" className="h-full w-full object-cover" /> : null}</span>
                   <div className="grid min-w-0 content-start gap-1">
                     <span className="flex items-center gap-2">
-                      <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold tabular-nums ${isFree(l) ? 'border border-white/25 text-ink' : 'text-ink'}`}>{price(l)}</span>
+                      <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold tabular-nums ${isFree(l) ? 'border border-tint/25 text-ink' : 'text-ink'}`}>{price(l)}</span>
                       <span className="text-[13px] text-ink-faint">{catName(hubCat(l))}</span>
                     </span>
                     <span className="line-clamp-2 text-[15px] text-ink [overflow-wrap:anywhere]">{l.title}</span>

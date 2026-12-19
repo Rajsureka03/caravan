@@ -136,10 +136,11 @@ describe('Yours: the student profile hub', () => {
     expect(newPost).toHaveBeenCalled();
   });
 
-  it('light/dark toggle persists and sets data-theme', async () => {
+  it('follows the app look until picked (light by default); the toggle persists and sets data-theme', async () => {
     await mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Light appearance' }));
     expect(document.querySelector('.cv-profile')!.getAttribute('data-theme')).toBe('light');
-    expect(store.caravan_profile_theme_v1).toBe('"light"');
+    fireEvent.click(screen.getByRole('button', { name: 'Dark appearance' }));
+    expect(document.querySelector('.cv-profile')!.getAttribute('data-theme')).toBe('dark');
+    expect(store.caravan_profile_theme_v1).toBe('"dark"');
   });
 });

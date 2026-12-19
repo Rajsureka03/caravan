@@ -23,7 +23,7 @@ export function ProfileScreen() {
   const p = profileRepo.others().find(o => o.handle === params?.get('u'));
   useEffect(() => { if (!p) location.replace(new URL(`${YOURS_PATH}${location.hash}`, location.href).href); }, [p]);
   if (!p) return null;
-  const dark = !mounted || theme === 'dark';
+  const dark = mounted && theme === 'dark';
 
   return (
     <div className="cv-profile mx-auto grid w-full max-w-[560px] gap-5 pb-4" data-theme={dark ? 'dark' : 'light'}>

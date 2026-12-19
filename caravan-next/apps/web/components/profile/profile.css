@@ -28,9 +28,19 @@ html:has(.cv-profile[data-theme='light']) .pf-sheet-root {
   --pf-primary: #0A0A0B; --pf-on-primary: #FFFFFF;
   --pf-ring: #0A0A0B;
 }
+/* Under the app's light theme: the profile's light palette matches the app (white cards, slate text, one blue action). */
+html[data-look="light"]:has(.cv-profile[data-theme='light']) .cv-profile,
+html[data-look="light"]:has(.cv-profile[data-theme='light']) .pf-sheet-root {
+  --pf-ink: #111827; --pf-ink2: #4B5563; --pf-ink3: #667085;
+  --pf-card: #FFFFFF; --pf-raise: #FFFFFF; --pf-spec: none;
+  --pf-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 6px 20px -12px rgb(15 23 42 / 0.12);
+  --pf-sheet: #FFFFFF; --pf-scrim: rgb(15 23 42 / 0.32);
+  --pf-primary: #2563EB; --pf-on-primary: #FFFFFF; --pf-ring: #2563EB;
+}
 
-/* Light: the page canvas, the grid and the shared glass materials. */
-html:has(.cv-profile[data-theme='light']) {
+/* Light profile inside the black app look only: the page canvas, the grid and the shared glass materials. Under the app's
+   light theme (Dec 18, 2026) the app's own tokens already paint the page, so none of this applies there. */
+html[data-look="dark"]:has(.cv-profile[data-theme='light']) {
   color-scheme: light; background: #F2F2F7;
   --gp-fill: rgb(255 255 255 / 0.70); --gp-fill-hover: rgb(255 255 255 / 0.90); --gp-fill-on: #FFFFFF;
   --gp-edge: rgba(0, 0, 0, 0.08); --gp-edge-hover: rgba(0, 0, 0, 0.14); --gp-edge-on: rgba(0, 0, 0, 0.16);
@@ -41,23 +51,23 @@ html:has(.cv-profile[data-theme='light']) {
   --gd-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.9), 0 12px 40px rgb(0 0 0 / 0.12);
   --gi-fill: rgb(255 255 255 / 0.75); --gi-fill-focus: #FFFFFF; --gi-edge: rgba(0, 0, 0, 0.10); --gi-edge-focus: rgba(0, 0, 0, 0.24);
 }
-html:has(.cv-profile[data-theme='light']) .sg-mesh {
+html[data-look="dark"]:has(.cv-profile[data-theme='light']) .sg-mesh {
   background-color: #F2F2F7;
   background-image:
     linear-gradient(rgb(0 0 0 / 0.05) 1px, transparent 1px), linear-gradient(90deg, rgb(0 0 0 / 0.05) 1px, transparent 1px),
     linear-gradient(rgb(0 0 0 / 0.03) 1px, transparent 1px), linear-gradient(90deg, rgb(0 0 0 / 0.03) 1px, transparent 1px);
 }
-html:has(.cv-profile[data-theme='light']) body :is(.text-ink) { color: #0A0A0B; }
-html:has(.cv-profile[data-theme='light']) body :is(.text-ink-soft) { color: #52525B; }
-html:has(.cv-profile[data-theme='light']) body :is(.text-ink-faint) { color: #5F5F66; }
-html:has(.cv-profile[data-theme='light']) body :is(.glass-pill) { color: #27272A; }
-html:has(.cv-profile[data-theme='light']) body :is(a, button).glass-pill:hover { color: #0A0A0B; }
-html:has(.cv-profile[data-theme='light']) body .btn-icon:hover { background-color: rgb(0 0 0 / 0.06); color: #0A0A0B; }
-html:has(.cv-profile[data-theme='light']) body :is(.btn-secondary, .glass-float) { color: #0A0A0B; }
-html:has(.cv-profile[data-theme='light']) body :is(.btn-secondary, .glass-float) .text-brand { color: #0A0A0B; }
-html:has(.cv-profile[data-theme='light']) body :is(.glass, .glass-card, .glass-float, .glass-drawer) :is(.glass, .glass-card) { background-color: rgb(255 255 255 / 0.7); }
-html:has(.cv-profile[data-theme='light']) body .border-white\/25 { border-color: rgb(0 0 0 / 0.3); }
-html:has(.cv-profile[data-theme='light']) body :is(.focus-visible\:outline-brand:focus-visible) { outline-color: #0A0A0B; }
+html[data-look="dark"]:has(.cv-profile[data-theme='light']) body :is(.text-ink) { color: #0A0A0B; }
+html[data-look="dark"]:has(.cv-profile[data-theme='light']) body :is(.text-ink-soft) { color: #52525B; }
+html[data-look="dark"]:has(.cv-profile[data-theme='light']) body :is(.text-ink-faint) { color: #5F5F66; }
+html[data-look="dark"]:has(.cv-profile[data-theme='light']) body :is(.glass-pill) { color: #27272A; }
+html[data-look="dark"]:has(.cv-profile[data-theme='light']) body :is(a, button).glass-pill:hover { color: #0A0A0B; }
+html[data-look="dark"]:has(.cv-profile[data-theme='light']) body .btn-icon:hover { background-color: rgb(0 0 0 / 0.06); color: #0A0A0B; }
+html[data-look="dark"]:has(.cv-profile[data-theme='light']) body :is(.btn-secondary, .glass-float) { color: #0A0A0B; }
+html[data-look="dark"]:has(.cv-profile[data-theme='light']) body :is(.btn-secondary, .glass-float) .text-brand { color: #0A0A0B; }
+html[data-look="dark"]:has(.cv-profile[data-theme='light']) body :is(.glass, .glass-card, .glass-float, .glass-drawer) :is(.glass, .glass-card) { background-color: rgb(255 255 255 / 0.7); }
+html[data-look="dark"]:has(.cv-profile[data-theme='light']) body .border-white\/25 { border-color: rgb(0 0 0 / 0.3); }
+html[data-look="dark"]:has(.cv-profile[data-theme='light']) body :is(.focus-visible\:outline-brand:focus-visible) { outline-color: #0A0A0B; }
 
 /* Materials used by the profile components. */
 .pf-glass {

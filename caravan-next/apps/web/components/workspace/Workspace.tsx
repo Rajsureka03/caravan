@@ -140,10 +140,10 @@ function PromptBar() {
           placeholder="Find items, people, events, or ask…"
           onChange={e => { setDraft(e.target.value); if (warn) setWarn(null); }}
           onKeyDown={e => { if (e.key === 'Escape' && draft) { e.preventDefault(); setDraft(''); workspace.home(); } }}
-          className="h-11 min-w-0 flex-1 rounded-3xl bg-transparent px-4 text-base text-ink placeholder:text-zinc-500 focus:outline-none" />
+          className="h-11 min-w-0 flex-1 rounded-3xl bg-transparent px-4 text-base text-ink placeholder:text-ink-faint focus:outline-none" />
         {draft && <button type="button" aria-label="Clear and go home" onClick={() => { setDraft(''); workspace.home(); }} className="btn-icon"><X size={18} aria-hidden /></button>}
         <motion.button type="submit" whileTap={tap} aria-label="Search" disabled={!draft.trim()}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-zinc-950 shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-colors duration-150 hover:bg-brand-hover disabled:bg-paper-line disabled:text-ink-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-colors duration-150 hover:bg-brand-hover disabled:bg-paper-line disabled:text-ink-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
           <ArrowUp size={20} aria-hidden />
         </motion.button>
       </div>

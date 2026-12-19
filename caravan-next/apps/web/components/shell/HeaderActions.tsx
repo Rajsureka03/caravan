@@ -27,7 +27,7 @@ export function HeaderActions() {
         <AnimatePresence initial={false}>
           {items.length > 0 && (
             <motion.span key="n" aria-hidden initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
-              className="absolute right-1 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[11px] font-semibold leading-none tabular-nums text-zinc-950">
+              className="absolute right-1 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[11px] font-semibold leading-none tabular-nums text-on-accent">
               {items.length > 99 ? '99+' : items.length}
             </motion.span>
           )}

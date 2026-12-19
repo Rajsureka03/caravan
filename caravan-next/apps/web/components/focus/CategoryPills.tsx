@@ -3,10 +3,10 @@ import { FOCUS_LABEL, type FocusCategory, type RankedCategory } from '@caravan/s
 import { motion } from 'framer-motion';
 import { apple } from '../motion/primitives';
 
-/** Tone per category for the `indigoGlass` look (coloured at 15%, label always shown). Ignored in the default look. */
-export const CATEGORY_TONE: Record<FocusCategory, 'indigo' | 'coral' | 'emerald' | 'amber'> = {
-  // Brief (Dec 18): Coral = Events / hot, Emerald = groups / people / active, Amber = Marketplace / highlights, Indigo = the rest.
-  feed: 'indigo', events: 'coral', jobs: 'indigo', restaurants: 'amber', market: 'amber', people: 'emerald',
+/** Tone per category (tinted fill, dark tone text, label always shown). */
+export const CATEGORY_TONE: Record<FocusCategory, 'blue' | 'coral' | 'emerald' | 'amber'> = {
+  // Brief (Dec 18): Coral = Events / hot, Emerald = groups / people / active, Amber = Marketplace / highlights, Blue = the rest.
+  feed: 'blue', events: 'coral', jobs: 'blue', restaurants: 'amber', market: 'amber', people: 'emerald',
 };
 
 /**
@@ -33,7 +33,7 @@ export function CategoryPills({ ranked, selected, onSelect, panelId, idBase }: {
         return (
           <motion.button key={r.category} whileTap={{ scale: 0.98 }} id={idBase ? `${idBase}-${r.category}` : undefined} type="button" role="tab" aria-selected={on} aria-controls={panelId}
             tabIndex={on ? 0 : -1} onClick={() => onSelect(r.category)} data-tone={CATEGORY_TONE[r.category]}
-            className={`cat-pill inline-flex min-h-12 shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-semibold text-ink transition-[background-color,transform] duration-150 active:scale-[.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none motion-reduce:active:scale-100 ${on ? 'border-brand text-brand-ink' : 'glass-pill hover:bg-zinc-800/70'} relative`}>
+            className={`cat-pill inline-flex min-h-12 shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-semibold text-ink transition-[background-color,transform] duration-150 active:scale-[.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none motion-reduce:active:scale-100 ${on ? 'border-brand text-brand-ink' : 'glass-pill hover:bg-surface-2/70'} relative`}>
             {on && <motion.span layoutId={`${idBase ?? 'focus'}-pill`} aria-hidden className="cat-pill-on absolute inset-0 -z-0 rounded-full bg-brand-soft" transition={apple} />}
             <span className="relative">{FOCUS_LABEL[r.category]}</span>
             {i === 0 && <span className="relative rounded-full glass-chip px-2 py-0.5 text-xs font-semibold">Best match</span>}

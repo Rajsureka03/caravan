@@ -88,7 +88,7 @@ export function CampusMap({ places, selected, hovered, onSelect, onShowCard, not
               initial={false} animate={{ x: p.x - 24, y: p.y - 24 }} transition={apple}
               className="pointer-events-auto absolute left-0 top-0 grid h-12 w-12 place-items-center rounded-full" style={{ zIndex: on ? 3 : hi ? 2 : 1 }}>
               <motion.span animate={{ scale: on ? 1.35 : hi ? 1.2 : 1 }} transition={apple}
-                className={`block h-4 w-4 rounded-full border-2 shadow-[0_1px_3px_rgb(0_0_0/0.45)] ${on ? 'border-zinc-950 bg-brand' : pl.sample ? 'border-dashed border-brand bg-zinc-800/70' : 'border-brand bg-zinc-800/70'}`} />
+                className={`block h-4 w-4 rounded-full border-2 shadow-[0_1px_3px_rgb(0_0_0/0.45)] ${on ? 'border-on-accent bg-brand' : pl.sample ? 'border-dashed border-brand bg-surface-2/70' : 'border-brand bg-surface-2/70'}`} />
               {isFar && <span className="absolute -bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center whitespace-nowrap rounded-full glass-chip px-1 text-[11px] font-semibold tabular-nums text-ink-soft"><ArrowUpRight size={12} aria-hidden />{Math.round(km(pl, HOME))} km</span>}
             </motion.button>
           );
@@ -99,7 +99,7 @@ export function CampusMap({ places, selected, hovered, onSelect, onShowCard, not
             return (
               <span key={sel.id} className="pointer-events-none absolute z-10 -translate-x-1/2" style={{ left: p.x, top: p.y - 40 }}>
                 <motion.span initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={apple}
-                  className="block whitespace-nowrap rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-zinc-950 shadow-md">{sel.name}</motion.span>
+                  className="block whitespace-nowrap rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-on-accent shadow-md">{sel.name}</motion.span>
               </span>
             );
           })()}

@@ -188,7 +188,7 @@ export function WelcomeFlagOrb({ size = 240, first, onPausedChange, ambient = fa
     };
   }, [mode, size]);
 
-  const ctrl = 'inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-ink transition-colors duration-150 hover:bg-white/[0.12] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
+  const ctrl = 'inline-flex h-11 w-11 items-center justify-center rounded-full border border-tint/15 bg-tint/[0.06] text-ink transition-colors duration-150 hover:bg-tint/[0.12] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
   const sphere = (
       <div aria-hidden className="pointer-events-none relative rounded-full shadow-[0_30px_80px_-30px_rgb(120_150_255/0.45)]" style={{ width: size, height: size }}>
         {mode === 'gl' && <canvas ref={cv} className="block h-full w-full rounded-full" />}
@@ -206,7 +206,7 @@ export function WelcomeFlagOrb({ size = 240, first, onPausedChange, ambient = fa
   return (
     <div className="grid justify-items-center gap-4">
       {sphere}
-      <p aria-live="polite" className={`inline-flex min-h-9 items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] px-3.5 text-[14px] font-medium text-ink backdrop-blur-md transition-opacity duration-300 motion-reduce:transition-none ${shown && (captionOn || mode === 'css') ? 'opacity-100' : 'opacity-0'}`}>
+      <p aria-live="polite" className={`inline-flex min-h-9 items-center gap-2 rounded-full border border-tint/12 bg-tint/[0.06] px-3.5 text-[14px] font-medium text-ink backdrop-blur-md transition-opacity duration-300 motion-reduce:transition-none ${shown && (captionOn || mode === 'css') ? 'opacity-100' : 'opacity-0'}`}>
         {shown && <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img key={shown.code} src={flagSrc(shown.code)} alt="" width={20} height={15} onError={e => { e.currentTarget.hidden = true; }} className="h-[15px] w-5 rounded-[3px] object-cover" />

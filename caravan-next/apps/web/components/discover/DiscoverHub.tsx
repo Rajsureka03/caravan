@@ -80,8 +80,10 @@ export function DiscoverHub({ swipe, openYours, embedded = false }: { swipe: Rea
   const owner = useOwnerProfile(), theme = useProfileTheme(), chosen = picks.use(), toast = useToast();
   const [mounted, setMounted] = useState(false), [edit, setEdit] = useState(false);
   useEffect(() => setMounted(true), []);
-  // Embedded on the dark Events page it stays dark: the page around it doesn't change theme (Dec 16, 2026 audit).
-  const p = mounted ? owner : SEED_PROFILES[0]!, dark = embedded || !mounted || theme === 'dark';
+  // Embedded on the Events page it follows the app's look, not the profile toggle: the page around it doesn't change theme
+  // (Dec 16, 2026 audit). The app is the light look unless this device saved the black look (lightTheme off).
+  const appDark = mounted && typeof document !== 'undefined' && document.documentElement.dataset.look === 'dark';
+  const p = mounted ? owner : SEED_PROFILES[0]!, dark = embedded ? appDark : mounted && theme === 'dark';
   const { row } = useAccountRow(), data = useDiscoverData();
   const s = useMemo(() => mergeSignals(signalsFrom(p), row), [p, row]);
 
@@ -105,7 +107,7 @@ export function DiscoverHub({ swipe, openYours, embedded = false }: { swipe: Rea
   if (embedded) {
     const row = [...stage, ...events];
     return (
-      <div className="cv-profile grid w-full gap-3" data-theme="dark">
+      <div className="cv-profile grid w-full gap-3" data-theme={dark ? 'dark' : 'light'}>
         {s.missing.length > 0 && (
           <p className="pf-ink2 flex flex-wrap items-center gap-x-2 text-[14px]">Add your {s.missing.join(', ')} for better picks.
             <button type="button" onClick={() => setEdit(true)} className="pf-ink pf-focus min-h-11 rounded-full px-1 font-semibold underline underline-offset-4">Complete profile</button>

@@ -61,7 +61,7 @@ export function useAttendance(events: EventHit[], signedIn: boolean, version: un
 export function Avatar({ a, size = 24 }: { a: Attendee; size?: number }) {
   const photo = a.avatar_url && /^https:\/\//.test(a.avatar_url) ? a.avatar_url : null;
   return (
-    <span aria-hidden className="inline-grid shrink-0 place-items-center overflow-hidden rounded-full border border-white/[0.18] bg-white/[0.12] font-semibold text-ink"
+    <span aria-hidden className="inline-grid shrink-0 place-items-center overflow-hidden rounded-full border border-tint/[0.18] bg-tint/[0.12] font-semibold text-ink"
       style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }}>
       {photo ? <img src={photo} alt="" className="h-full w-full object-cover" loading="lazy" /> : (a.first_name[0] ?? '?').toUpperCase()}
     </span>
@@ -74,7 +74,7 @@ export function Faces({ list, size = 24 }: { list: Attendee[]; size?: number }) 
   return (
     <span aria-hidden className="flex shrink-0 -space-x-1.5">
       {list.slice(0, 3).map((f, i) => <Avatar key={f.id ?? i} a={f} size={size} />)}
-      {more > 0 && <span className="inline-grid shrink-0 place-items-center rounded-full border border-white/[0.18] bg-zinc-800 px-1 font-semibold tabular-nums text-ink"
+      {more > 0 && <span className="inline-grid shrink-0 place-items-center rounded-full border border-tint/[0.18] bg-surface-2 px-1 font-semibold tabular-nums text-ink"
         style={{ minWidth: size, height: size, fontSize: Math.round(size * 0.42) }}>+{more}</span>}
     </span>
   );
@@ -107,7 +107,7 @@ export function FriendsGoing({ a, onOpen }: { a: Attendance | undefined; onOpen:
         ) : <p className="flex items-center gap-1.5 text-[14px] text-ink-soft"><Users size={16} aria-hidden /><span className="tabular-nums">{a.total}</span> going on Caravan</p>
       )}
       <button type="button" onClick={onOpen}
-        className="min-h-11 text-[14px] font-medium text-ink underline decoration-white/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+        className="min-h-11 text-[14px] font-medium text-ink underline decoration-tint/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
         Who’s going
       </button>
     </div>
@@ -118,7 +118,7 @@ function People({ list, label }: { list: Attendee[]; label: string }) {
   return (
     <ul className="grid gap-2" aria-label={label}>
       {list.map((p, i) => (
-        <li key={p.id ?? `${p.first_name}-${i}`} className="flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.06] px-3 py-2">
+        <li key={p.id ?? `${p.first_name}-${i}`} className="flex items-center gap-3 rounded-2xl border border-tint/[0.08] bg-tint/[0.06] px-3 py-2">
           <Avatar a={p} size={32} /><span className="text-[15px] text-ink">{nameOf(p)}</span>
         </li>
       ))}

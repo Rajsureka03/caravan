@@ -76,7 +76,7 @@ export function groupMessages(ms: Msg[]) {
 
 function Avatar({ name, size = 40, group = false }: { name: string | null | undefined; size?: number; group?: boolean }) {
   return (
-    <span aria-hidden style={{ width: size, height: size }} className="grid shrink-0 place-items-center rounded-full border border-white/[0.12] bg-white/[0.08] text-[15px] font-semibold text-ink">
+    <span aria-hidden style={{ width: size, height: size }} className="grid shrink-0 place-items-center rounded-full border border-tint/[0.12] bg-tint/[0.08] text-[15px] font-semibold text-ink">
       {group ? <Users size={Math.round(size * 0.45)} /> : initial(name)}
     </span>
   );
@@ -92,11 +92,11 @@ function Photo({ att, local, alt }: { att?: Attachment | null; local?: string; a
     return () => { live = false; };
   }, [att?.path, local]);
   const ratio = att?.w && att?.h ? `${att.w} / ${att.h}` : '4 / 3';
-  if (bad) return <p className="rounded-xl bg-white/[0.06] px-3 py-2 text-[13px] text-ink-faint">Photo unavailable</p>;
+  if (bad) return <p className="rounded-xl bg-tint/[0.06] px-3 py-2 text-[13px] text-ink-faint">Photo unavailable</p>;
   return (
-    <span className="block w-[min(260px,60vw)] overflow-hidden rounded-xl bg-white/[0.06]" style={{ aspectRatio: ratio }}>
+    <span className="block w-[min(260px,60vw)] overflow-hidden rounded-xl bg-tint/[0.06]" style={{ aspectRatio: ratio }}>
       {url && (
-        <a href={url} target="_blank" rel="noreferrer" className="block h-full w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+        <a href={url} target="_blank" rel="noreferrer" className="block h-full w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={url} alt={alt} className="h-full w-full object-cover" />
         </a>
@@ -264,9 +264,9 @@ function Thread({ chan, me, onBack, onChanged, onMembers }: { chan: Chan; me: st
                   {g.items.map((m, i) => (
                     <motion.div key={m.id} layout="position" initial={m.state ? { opacity: 0, y: 6 } : false} animate={{ opacity: 1, y: 0 }} transition={apple}
                       className={`group/msg flex max-w-[86%] items-center gap-1 ${g.mine ? 'flex-row-reverse' : ''}`}>
-                      <div className={`min-w-0 whitespace-pre-wrap rounded-2xl text-[15px] leading-6 [overflow-wrap:anywhere] ${m.attachment && !m.body ? 'p-1' : 'px-3.5 py-2'} ${g.mine ? 'bg-white text-black' : 'bg-white/[0.08] text-ink'} ${g.mine && i === g.items.length - 1 ? 'rounded-br-md' : ''} ${!g.mine && i === g.items.length - 1 ? 'rounded-bl-md' : ''} ${m.state === 'sending' ? 'opacity-60' : ''}`}>
+                      <div className={`min-w-0 whitespace-pre-wrap rounded-2xl text-[15px] leading-6 [overflow-wrap:anywhere] ${m.attachment && !m.body ? 'p-1' : 'px-3.5 py-2'} ${g.mine ? 'bg-accent text-on-accent' : 'bg-tint/[0.08] text-ink'} ${g.mine && i === g.items.length - 1 ? 'rounded-br-md' : ''} ${!g.mine && i === g.items.length - 1 ? 'rounded-bl-md' : ''} ${m.state === 'sending' ? 'opacity-60' : ''}`}>
                         {m.reply_to && (
-                          <span className={`mb-1.5 block border-l-2 pl-2 text-[13px] leading-5 ${g.mine ? 'border-black/30 text-black/65' : 'border-white/30 text-ink-soft'} ${m.attachment && !m.body ? 'mx-2.5 mt-1.5' : ''}`}>
+                          <span className={`mb-1.5 block border-l-2 pl-2 text-[13px] leading-5 ${g.mine ? 'border-on-accent/30 text-on-accent/65' : 'border-tint/30 text-ink-soft'} ${m.attachment && !m.body ? 'mx-2.5 mt-1.5' : ''}`}>
                             <span className="block font-medium">{m.reply_from_me ? 'You' : m.reply_sender ?? firstName ?? 'Them'}</span>
                             <span className="line-clamp-2">{m.reply_body ?? 'Message no longer available'}</span>
                           </span>
@@ -276,7 +276,7 @@ function Thread({ chan, me, onBack, onChanged, onMembers }: { chan: Chan; me: st
                       </div>
                       {rich && !m.state && (
                         <button type="button" onClick={() => { setReply(m); composer.current?.focus(); }} aria-label={`Reply to ${quoteWho(m)}: ${(m.body || 'Photo').slice(0, 40)}`}
-                          className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-faint opacity-0 transition-opacity duration-150 hover:bg-white/[0.08] hover:text-ink focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white group-hover/msg:opacity-100 [@media(hover:none)]:opacity-60">
+                          className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-faint opacity-0 transition-opacity duration-150 hover:bg-tint/[0.08] hover:text-ink focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink group-hover/msg:opacity-100 [@media(hover:none)]:opacity-60">
                           <CornerUpLeft size={16} aria-hidden />
                         </button>
                       )}
@@ -286,7 +286,7 @@ function Thread({ chan, me, onBack, onChanged, onMembers }: { chan: Chan; me: st
                     <time dateTime={g.items[g.items.length - 1]!.created_at}>{clock(g.items[g.items.length - 1]!.created_at)}</time>
                     {g.items.some(m => m.state === 'failed') && (
                       <button type="button" onClick={() => retry(g.items.find(m => m.state === 'failed')!)}
-                        className="inline-flex min-h-8 items-center gap-1 font-medium text-[#FF8A80] underline underline-offset-2"><RotateCcw size={12} aria-hidden />Not sent · Retry</button>
+                        className="inline-flex min-h-8 items-center gap-1 font-medium text-danger underline underline-offset-2"><RotateCcw size={12} aria-hidden />Not sent · Retry</button>
                     )}
                     {g.items.some(m => m.state === 'sending') && <span>Sending…</span>}
                     {!isGroup && lastMine && g.items.includes(lastMine) && lastMine.read_at && <span>Seen</span>}
@@ -298,26 +298,26 @@ function Thread({ chan, me, onBack, onChanged, onMembers }: { chan: Chan; me: st
         </div>
         <JumpToLatest show={scroll.away} unseen={scroll.unseen} onJump={() => scroll.jump()} />
       </div>
-      <div className="shrink-0 border-t border-white/[0.08] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="shrink-0 border-t border-tint/[0.08] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {rich && <input ref={fileIn} type="file" accept="image/*" hidden onChange={e => { void pick(e.target.files?.[0]); e.target.value = ''; }} />}
         <ChatComposer ref={composer} value={draft} onChange={setDraft} onSend={send} ready={!!photo}
           label={isGroup ? `Message ${title}` : `Message ${title}`} placeholder={isGroup ? `Message ${title}` : `Message ${firstName ?? ''}`.trim()}
-          leading={rich ? <button type="button" onClick={() => fileIn.current?.click()} aria-label="Add a photo" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-soft transition-colors duration-150 hover:bg-white/[0.08] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"><ImagePlus size={19} aria-hidden /></button> : undefined}
-          hint={note ? <span role="alert" className="text-[#FF8A80]">{note}</span> : undefined}
+          leading={rich ? <button type="button" onClick={() => fileIn.current?.click()} aria-label="Add a photo" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-soft transition-colors duration-150 hover:bg-tint/[0.08] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"><ImagePlus size={19} aria-hidden /></button> : undefined}
+          hint={note ? <span role="alert" className="text-danger">{note}</span> : undefined}
           top={(reply || photo) ? (
             <div className="grid gap-2 px-1">
               {reply && (
-                <div className="flex items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2 text-[13px]">
+                <div className="flex items-center gap-2 rounded-xl bg-tint/[0.06] px-3 py-2 text-[13px]">
                   <CornerUpLeft size={14} aria-hidden className="shrink-0 text-ink-faint" />
                   <span className="min-w-0 flex-1 truncate text-ink-soft">Replying to <span className="font-medium text-ink">{reply.from_me ? 'yourself' : reply.sender_name ?? firstName ?? 'them'}</span>: {reply.body || 'Photo'}</span>
-                  <button type="button" onClick={() => setReply(null)} aria-label="Cancel reply" className="grid h-8 w-8 shrink-0 place-items-center rounded-full hover:bg-white/[0.08]"><X size={14} aria-hidden /></button>
+                  <button type="button" onClick={() => setReply(null)} aria-label="Cancel reply" className="grid h-8 w-8 shrink-0 place-items-center rounded-full hover:bg-tint/[0.08]"><X size={14} aria-hidden /></button>
                 </div>
               )}
               {photo && (
                 <div className="flex items-center gap-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={photo.url} alt="Photo to send" className="h-16 w-16 rounded-lg object-cover" />
-                  <button type="button" onClick={() => setPhoto(null)} className="inline-flex min-h-9 items-center gap-1 rounded-full px-2 text-[13px] text-ink-soft hover:bg-white/[0.08]"><X size={14} aria-hidden />Remove photo</button>
+                  <button type="button" onClick={() => setPhoto(null)} className="inline-flex min-h-9 items-center gap-1 rounded-full px-2 text-[13px] text-ink-soft hover:bg-tint/[0.08]"><X size={14} aria-hidden />Remove photo</button>
                 </div>
               )}
             </div>
@@ -363,7 +363,7 @@ function NewGroupSheet({ open, onClose, onMade }: { open: boolean; onClose: () =
   return (
     <GlassSheet open={open} onClose={onClose} variant="dialog" title="New group" description="Pick at least two of your connections. Only people in the group can read it."
       footer={<div className="grid gap-2">
-        {err && <p role="alert" className="text-[13px] text-[#FF8A80]">{err}</p>}
+        {err && <p role="alert" className="text-[13px] text-danger">{err}</p>}
         <button type="button" disabled={!ready || busy} onClick={() => void make()} className="btn-primary h-11 w-full disabled:opacity-40">{busy ? 'Creating…' : sel.length >= 2 ? `Create group with ${sel.length} people` : 'Create group'}</button>
       </div>}>
       <div className="grid gap-3">
@@ -380,8 +380,8 @@ function NewGroupSheet({ open, onClose, onMade }: { open: boolean; onClose: () =
               return (
                 <li key={f.id}>
                   <button type="button" role="checkbox" aria-checked={on} onClick={() => setSel(s => on ? s.filter(x => x !== f.id) : [...s, f.id])}
-                    className="w-full rounded-xl px-2 text-left transition-colors duration-150 hover:bg-white/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
-                    <PersonRow name={n} sub={f.school} right={<span aria-hidden className={`grid h-6 w-6 place-items-center rounded-full border ${on ? 'border-white bg-white text-black' : 'border-white/30'}`}>{on && <Check size={14} />}</span>} />
+                    className="w-full rounded-xl px-2 text-left transition-colors duration-150 hover:bg-tint/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink">
+                    <PersonRow name={n} sub={f.school} right={<span aria-hidden className={`grid h-6 w-6 place-items-center rounded-full border ${on ? 'border-accent bg-accent text-on-accent' : 'border-tint/30'}`}>{on && <Check size={14} />}</span>} />
                   </button>
                 </li>
               );
@@ -408,8 +408,8 @@ function MembersSheet({ g, open, onClose, onLeft }: { g: Group | null; open: boo
   return (
     <GlassSheet open={open} onClose={onClose} variant="dialog" title={g?.name ?? 'Group'} description={list ? `${list.length} people` : undefined}
       footer={<div className="grid gap-2">
-        {err && <p role="alert" className="text-[13px] text-[#FF8A80]">{err}</p>}
-        <button type="button" onClick={() => void leave()} className="btn-secondary h-11 w-full text-[#FF8A80]">{sure ? 'Tap again to leave the group' : 'Leave group'}</button>
+        {err && <p role="alert" className="text-[13px] text-danger">{err}</p>}
+        <button type="button" onClick={() => void leave()} className="btn-secondary h-11 w-full text-danger">{sure ? 'Tap again to leave the group' : 'Leave group'}</button>
       </div>}>
       {!list ? <Skeleton rows={3} /> : (
         <ul role="list" className="grid">
@@ -480,7 +480,7 @@ export function MessagesHub() {
           The card's height is measured (useFitHeight); the class height is only the first-paint estimate. */}
       <PageHeader framed title="Messages" intro={unread ? `${unread} unread` : 'Private conversations with your Caravan connections.'} compactOnPhone={!!cur} />
       <div ref={cardRef} className="glass-card grid h-[calc(100dvh-17rem)] overflow-hidden rounded-xl2 lg:grid-cols-[320px_1fr]">
-        <section aria-label="Conversations" className={`min-h-0 flex-col border-white/[0.08] lg:flex lg:border-r ${cur ? 'hidden' : 'flex'}`}>
+        <section aria-label="Conversations" className={`min-h-0 flex-col border-tint/[0.08] lg:flex lg:border-r ${cur ? 'hidden' : 'flex'}`}>
           <div className="flex shrink-0 items-center gap-2 p-3">
             <div className="min-w-0 flex-1"><SearchField value={q} onChange={setQ} label="Search conversations" placeholder="Search conversations" /></div>
             {groupsOn && <button type="button" onClick={() => setMaking(true)} aria-label="New group" title="New group" className="btn-icon shrink-0"><Users size={18} aria-hidden /></button>}
@@ -501,7 +501,7 @@ export function MessagesHub() {
                     <li key={r.key}>
                       <button type="button" onClick={() => open(r.kind === 'dm' ? { kind: 'dm', id: r.c.friend_id } : { kind: 'group', id: r.g.group_id })} aria-current={r.key === curKey ? 'true' : undefined}
                         aria-label={`${r.kind === 'group' ? 'Group ' : ''}${name}${n ? `, ${n} unread` : ''}`}
-                        className="flex min-h-16 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors duration-150 hover:bg-white/[0.05] focus-visible:bg-white/[0.06] focus-visible:outline-none aria-[current=true]:bg-white/[0.08]">
+                        className="flex min-h-16 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors duration-150 hover:bg-tint/[0.05] focus-visible:bg-tint/[0.06] focus-visible:outline-none aria-[current=true]:bg-tint/[0.08]">
                         <Avatar name={name} group={r.kind === 'group'} />
                         <span className="grid min-w-0 flex-1 gap-0.5">
                           <span className="flex items-baseline gap-2">
@@ -510,7 +510,7 @@ export function MessagesHub() {
                           </span>
                           <span className="flex items-center gap-2">
                             <span className={`truncate text-[13px] ${n ? 'text-ink' : 'text-ink-faint'}`}>{last}</span>
-                            {n > 0 && <span className="ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-white px-1.5 text-[11px] font-semibold tabular-nums text-black">{n}</span>}
+                            {n > 0 && <span className="ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-semibold tabular-nums text-on-accent">{n}</span>}
                           </span>
                         </span>
                       </button>

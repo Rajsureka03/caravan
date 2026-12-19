@@ -104,7 +104,7 @@ function CopyBtn({ text }: { text: string }) {
   const [ok, setOk] = useState(false);
   return (
     <button type="button" aria-label={ok ? 'Copied' : 'Copy answer'} onClick={async () => { try { await navigator.clipboard.writeText(text); setOk(true); setTimeout(() => setOk(false), 1600); } catch { /* blocked */ } }}
-      className="inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 text-[13px] text-ink-faint transition-colors duration-150 hover:bg-white/[0.06] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+      className="inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 text-[13px] text-ink-faint transition-colors duration-150 hover:bg-tint/[0.06] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
       {ok ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}{ok ? 'Copied' : 'Copy'}
     </button>
   );
@@ -113,7 +113,7 @@ function CopyBtn({ text }: { text: string }) {
 function Working({ text }: { text: string }) {
   return (
     <p role="status" className="flex items-center gap-2 text-[14px] text-ink-soft">
-      <span aria-hidden className="relative inline-flex h-2 w-2"><span className="absolute inset-0 rounded-full bg-white/70" /></span>
+      <span aria-hidden className="relative inline-flex h-2 w-2"><span className="absolute inset-0 rounded-full bg-tint/70" /></span>
       {text}
     </p>
   );
@@ -126,12 +126,12 @@ function Cards({ cards, onOpen }: { cards: ResultCard[]; onOpen: (c: ResultCard)
       {cards.map(c => (
         <li key={c.id}>
           <button type="button" onClick={() => onOpen(c)}
-            className="grid w-full grid-cols-[1fr_auto] items-start gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-left transition-[background-color,border-color] duration-150 hover:border-white/[0.18] hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+            className="grid w-full grid-cols-[1fr_auto] items-start gap-3 rounded-2xl border border-tint/[0.08] bg-tint/[0.03] px-3 py-2.5 text-left transition-[background-color,border-color] duration-150 hover:border-tint/[0.18] hover:bg-tint/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
             <span className="grid min-w-0 gap-0.5">
               <span className="line-clamp-2 text-[15px] font-medium text-ink [overflow-wrap:anywhere]">{c.title}</span>
               {c.sub && <span className="truncate text-[13px] text-ink-faint">{c.sub}</span>}
             </span>
-            {c.distance && <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-white/[0.08] px-2 text-[12px] font-medium tabular-nums text-ink-soft"><MapPin size={12} aria-hidden />{c.distance}</span>}
+            {c.distance && <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-tint/[0.08] px-2 text-[12px] font-medium tabular-nums text-ink-soft"><MapPin size={12} aria-hidden />{c.distance}</span>}
           </button>
         </li>
       ))}
@@ -146,11 +146,11 @@ export function AnchorControl({ anchor, onChange }: { anchor: Anchor; onChange: 
   return (
     <div className="grid gap-2">
       <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}
-        className="inline-flex min-h-9 items-center gap-1.5 self-start rounded-full px-2.5 text-[13px] text-ink-soft hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+        className="inline-flex min-h-9 items-center gap-1.5 self-start rounded-full px-2.5 text-[13px] text-ink-soft hover:bg-tint/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
         <MapPin size={14} aria-hidden className="shrink-0" /><span className="min-w-0 text-left">Near <span className="font-medium text-ink">{label}</span>{anchor.source === 'default' ? ' (default)' : ''}<span className="text-ink-faint"> · Change</span></span>
       </button>
       {open && (
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-2">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-tint/[0.08] bg-tint/[0.03] p-2">
           <button type="button" className="btn-secondary h-10 px-3 text-[14px]" onClick={async () => { resetAnchor(); const a = await getAnchor(); onChange(a); setOpen(false); }}>Use my location</button>
           <label className="flex min-w-0 flex-1 items-center gap-2 text-[13px] text-ink-faint">
             <span className="shrink-0">or campus</span>
@@ -345,34 +345,34 @@ export const AskConversation = forwardRef<AskConversationHandle, {
             <ol className="grid gap-5 py-2">
               {turns.map(t => t.role === 'user' ? (
                 <li key={t.id} className="flex justify-end">
-                  <p className="max-w-[85%] rounded-2xl rounded-br-md bg-white/[0.1] px-3.5 py-2 text-[15px] text-ink [overflow-wrap:anywhere]">{t.text}</p>
+                  <p className="max-w-[85%] rounded-2xl rounded-br-md bg-tint/[0.1] px-3.5 py-2 text-[15px] text-ink [overflow-wrap:anywhere]">{t.text}</p>
                 </li>
               ) : (
-                <motion.li key={t.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={apple} className="grid gap-3 border-l-2 border-white/[0.14] pl-3">
+                <motion.li key={t.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={apple} className="grid gap-3 border-l-2 border-tint/[0.14] pl-3">
                   {t.status === 'working' ? <Working text={t.progress} /> : <Markdown text={t.text} />}
                   {t.chips.length > 0 && (
                     <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-ink-faint">
                       <SlidersHorizontal size={14} aria-hidden /><span className="sr-only">Filters applied:</span>
-                      {t.chips.map(ch => <span key={ch} className="inline-flex h-7 items-center rounded-full border border-white/[0.14] px-2.5 font-medium text-ink">{ch}</span>)}
+                      {t.chips.map(ch => <span key={ch} className="inline-flex h-7 items-center rounded-full border border-tint/[0.14] px-2.5 font-medium text-ink">{ch}</span>)}
                     </p>
                   )}
                   <Cards cards={t.cards} onOpen={open} />
                   {t.anchor && <p className="text-[12px] text-ink-faint">Distance from {t.anchor.source === 'geolocation' ? 'your location (used on this device only)' : t.anchor.label}. Items without a map location show no distance.{t.cards.some(c => c.distance?.startsWith('About')) ? ` ${PRECISION_NOTE}` : ''}</p>}
                   {t.sources.length > 0 && (
                     <ul className="grid gap-1 text-[13px]" aria-label="Sources">
-                      {t.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer" className="text-ink-soft underline decoration-white/25 underline-offset-4 [overflow-wrap:anywhere]">{s.title || s.host}</a> <span className="text-ink-faint">· {s.host}</span></li>)}
+                      {t.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer" className="text-ink-soft underline decoration-tint/25 underline-offset-4 [overflow-wrap:anywhere]">{s.title || s.host}</a> <span className="text-ink-faint">· {s.host}</span></li>)}
                     </ul>
                   )}
                   {t.followups.length > 0 && t.status === 'done' && (
                     <ul className="flex flex-wrap gap-2" aria-label={t.clarify ? 'Choose one' : 'Follow-ups'}>
-                      {t.followups.map(f => <li key={f.label}><button type="button" disabled={busy} onClick={() => send(f.q)} className="min-h-11 rounded-full border border-white/[0.14] bg-white/[0.04] px-4 text-[14px] text-ink transition-[background-color,border-color] duration-150 hover:border-white/[0.26] hover:bg-white/[0.08] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">{f.label}</button></li>)}
+                      {t.followups.map(f => <li key={f.label}><button type="button" disabled={busy} onClick={() => send(f.q)} className="min-h-11 rounded-full border border-tint/[0.14] bg-tint/[0.04] px-4 text-[14px] text-ink transition-[background-color,border-color] duration-150 hover:border-tint/[0.26] hover:bg-tint/[0.08] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">{f.label}</button></li>)}
                     </ul>
                   )}
                   {t.status !== 'working' && t.status !== 'streaming' && (
                     <div className="-ml-2 flex flex-wrap items-center gap-0.5">
                       {t.status === 'done' && !t.clarify && <CopyBtn text={t.text} />}
                       <button type="button" disabled={busy} onClick={() => void run(t.q, t.id)} aria-label="Regenerate response"
-                        className="inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 text-[13px] text-ink-faint transition-colors duration-150 hover:bg-white/[0.06] hover:text-ink disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+                        className="inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 text-[13px] text-ink-faint transition-colors duration-150 hover:bg-tint/[0.06] hover:text-ink disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
                         <RotateCcw size={14} aria-hidden />{t.status === 'error' ? 'Try again' : 'Regenerate'}
                       </button>
                     </div>

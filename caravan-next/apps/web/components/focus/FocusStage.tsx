@@ -10,7 +10,7 @@ import { FocusResults, FocusSkeleton } from './FocusResults';
 
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
 const press = 'transition-[background-color,transform,opacity] duration-150 active:scale-[.97] motion-reduce:transition-none motion-reduce:active:scale-100';
-const secBtn = `inline-flex min-h-12 shrink-0 items-center justify-center rounded-full glass-pill px-4 text-sm font-semibold text-ink hover:bg-zinc-800/70 ${ring} ${press}`;
+const secBtn = `inline-flex min-h-12 shrink-0 items-center justify-center rounded-full glass-pill px-4 text-sm font-semibold text-ink hover:bg-surface-2/70 ${ring} ${press}`;
 
 /**
  * The single-focus stage used on every page with a prompt or search box.
@@ -70,14 +70,14 @@ export function FocusStage({ sources, load, lock, placeholder = 'Ask anything', 
         <div className="relative min-w-0 flex-1">
           <input ref={box} id={inputId} value={f.draft} onChange={e => f.setDraft(e.target.value)} onKeyDown={f.onKeyDown} placeholder={placeholder}
             autoComplete="off" enterKeyHint="search" maxLength={300}
-            className="min-h-12 w-full min-w-0 glass-input rounded-full py-0 pl-4 pr-12 text-base text-ink placeholder:text-zinc-500 focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/50 md:text-[15px]" />
+            className="min-h-12 w-full min-w-0 glass-input rounded-full py-0 pl-4 pr-12 text-base text-ink placeholder:text-ink-faint focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/50 md:text-[15px]" />
           {!empty && (
             <button type="button" aria-label="Clear what you typed" onClick={() => { f.setDraft(''); box.current?.focus(); }}
               className={`absolute right-0 top-0 grid h-12 w-12 place-items-center rounded-full text-lg text-ink-soft hover:text-ink ${ring}`}>×</button>
           )}
         </div>
         <button type="submit" disabled={empty} aria-disabled={empty} aria-label="Send"
-          className={`grid h-12 min-w-12 shrink-0 place-items-center rounded-full border border-brand bg-brand px-3 text-sm font-semibold text-zinc-950 hover:bg-brand-hover disabled:cursor-default disabled:border-paper-line disabled:bg-paper-line disabled:text-ink-soft md:px-4 ${ring} ${press}`}>
+          className={`grid h-12 min-w-12 shrink-0 place-items-center rounded-full border border-brand bg-brand px-3 text-sm font-semibold text-on-accent hover:bg-brand-hover disabled:cursor-default disabled:border-paper-line disabled:bg-paper-line disabled:text-ink-soft md:px-4 ${ring} ${press}`}>
           <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="md:hidden"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           <span className="hidden md:inline">Enter</span>
         </button>

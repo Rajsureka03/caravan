@@ -56,7 +56,7 @@ function UpBtn({ id, label }: { id: string; label: string }) {
   const up = useCaravan().upvotes.includes(id);
   return (
     <button type="button" aria-pressed={up} aria-label={`${up ? 'Remove upvote from' : 'Upvote'} ${label}`} onClick={() => caravanStore.upvoteAnswer(id)}
-      className={`inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-full border px-3 text-[13px] font-semibold tabular-nums transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand ${up ? 'border-white/40 bg-white/[0.12] text-ink' : 'border-white/10 text-ink-soft hover:text-ink'}`}>
+      className={`inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-full border px-3 text-[13px] font-semibold tabular-nums transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand ${up ? 'border-tint/40 bg-tint/[0.12] text-ink' : 'border-tint/10 text-ink-soft hover:text-ink'}`}>
       <ArrowUp size={15} aria-hidden />{up ? 1 : 0}
     </button>
   );
@@ -71,10 +71,10 @@ function ThreadCard({ t, onOpen }: { t: Thread; onOpen: (ai: boolean) => void })
       </p>
       <button type="button" onClick={() => onOpen(false)} className="block text-left text-[16px] font-semibold leading-snug text-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">{t.question}</button>
       <p className="flex flex-wrap gap-1.5">
-        <span className={`${TAG} bg-white/[0.1] font-semibold text-ink`}>{tp.tag}</span>
-        {t.visa && <span className={`${TAG} border border-white/15 text-ink-soft`}>{t.visa}</span>}
-        {t.degree && <span className={`${TAG} border border-white/15 text-ink-soft`}>{t.degree}</span>}
-        {t.context && <span className={`${TAG} border border-white/15 text-ink-soft`}>{t.context}</span>}
+        <span className={`${TAG} bg-tint/[0.1] font-semibold text-ink`}>{tp.tag}</span>
+        {t.visa && <span className={`${TAG} border border-tint/15 text-ink-soft`}>{t.visa}</span>}
+        {t.degree && <span className={`${TAG} border border-tint/15 text-ink-soft`}>{t.degree}</span>}
+        {t.context && <span className={`${TAG} border border-tint/15 text-ink-soft`}>{t.context}</span>}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => onOpen(true)} aria-haspopup="dialog" className="btn-primary h-11 px-4">
@@ -176,7 +176,7 @@ function TeamThreadCard({ a, replies, onOpen }: { a: HubAnswer; replies: number;
       </h3>
       <p className="line-clamp-2 text-[14px] text-ink-soft">{a.answer}</p>
       <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-faint">
-        <span className={`${TAG} bg-white/[0.1] font-semibold text-ink`}>{tp.tag}</span>
+        <span className={`${TAG} bg-tint/[0.1] font-semibold text-ink`}>{tp.tag}</span>
         <span className="inline-flex items-center gap-1 tabular-nums"><MessageCircle size={14} aria-hidden />{replies} {replies === 1 ? 'reply' : 'replies'}</span>
         <span>· from {sourceHost(a.source.url)}</span>
       </p>
@@ -347,7 +347,7 @@ export function QuestionsHub() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="board-h" className="text-[17px] font-semibold tracking-display text-ink">Your questions</h2>
           {filtered && <p className="text-[13px] text-ink-soft">{[feedTopic && topicOf(feedTopic).label, sort === 'top' && 'Most replies first'].filter(Boolean).join(' · ')}{' '}
-            <button type="button" onClick={reset} className="min-h-11 font-medium text-ink underline decoration-white/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear</button></p>}
+            <button type="button" onClick={reset} className="min-h-11 font-medium text-ink underline decoration-tint/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear</button></p>}
         </div>
         {threads.length > 0 && <>
           <SearchField value={q} onChange={setQ} label="Search questions" placeholder="Search your questions" />

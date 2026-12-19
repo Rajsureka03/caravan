@@ -17,9 +17,9 @@ export function PlanScopeChoices({ value, onChange, name }: { value: PlanScope; 
   return (
     <div role="radiogroup" aria-label="Who sees your plans" className="grid gap-2">
       {PLAN_SCOPES.map(o => (
-        <label key={o.k} className={`flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border px-3 py-3 transition-colors duration-150 ${value === o.k ? 'border-white/40 bg-white/[0.08]' : 'border-white/[0.08] bg-white/[0.03] hover:border-white/20'}`}>
+        <label key={o.k} className={`flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border px-3 py-3 transition-colors duration-150 ${value === o.k ? 'border-tint/40 bg-tint/[0.08]' : 'border-tint/[0.08] bg-tint/[0.03] hover:border-tint/20'}`}>
           <input type="radio" name={group} value={o.k} checked={value === o.k} onChange={() => onChange(o.k)}
-            className="mt-0.5 h-5 w-5 shrink-0 accent-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" />
+            className="mt-0.5 h-5 w-5 shrink-0 accent-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" />
           <span className="grid gap-0.5">
             <span className="text-[15px] font-semibold text-ink">{o.label}</span>
             <span className="text-[13px] text-ink-soft">{o.desc}</span>

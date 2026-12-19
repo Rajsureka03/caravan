@@ -37,7 +37,7 @@ function pinEl(p: Pin, on: boolean, hov = false) {
   hit.className = 'cv-pin-hit flex min-h-11 min-w-11 items-center justify-center px-1';
   const el = document.createElement('div');
   el.className = `cv-pin flex max-w-[11rem] items-center gap-1 whitespace-nowrap rounded-full border px-2 py-1 text-[12px] font-semibold shadow-[0_2px_8px_rgb(0_0_0/0.5)] transition-transform duration-150 ${
-    on ? 'scale-110 border-white bg-zinc-100 text-zinc-950' : hov ? 'scale-105 border-white bg-zinc-800 text-zinc-50' : p.sample ? 'border-dashed border-zinc-400 bg-zinc-900/95 text-zinc-100' : 'border-white/20 bg-zinc-900/95 text-zinc-100'}`;
+    on ? 'scale-110 border-accent bg-accent text-on-accent' : hov ? 'scale-105 border-accent bg-surface-2 text-ink' : p.sample ? 'border-dashed border-zinc-400 bg-surface/95 text-ink' : 'border-tint/20 bg-surface/95 text-ink'}`;
   const g = document.createElement('span'); g.textContent = KIND_GLYPH[p.kind]; g.setAttribute('aria-hidden', 'true'); g.className = 'text-[10px] opacity-70';
   const t = document.createElement('span'); t.className = 'truncate'; t.textContent = p.sample ? `${p.label} (Sample)` : p.label;
   el.append(g, t); hit.append(el);
@@ -47,7 +47,7 @@ function youEl(estimated: boolean) {
   // The dot stays small; the 44 px box around it is what a finger grabs to drag it.
   const el = document.createElement('div');
   el.className = 'relative grid h-11 w-11 place-items-center';
-  el.innerHTML = `<span class="absolute inset-[10px] rounded-full ${estimated ? 'bg-zinc-400/25' : 'bg-sky-400/25'}"></span><span class="relative h-3.5 w-3.5 rounded-full border-2 border-white ${estimated ? 'bg-zinc-500' : 'bg-sky-500'} shadow"></span>`;
+  el.innerHTML = `<span class="absolute inset-[10px] rounded-full ${estimated ? 'bg-zinc-400/25' : 'bg-sky-400/25'}"></span><span class="relative h-3.5 w-3.5 rounded-full border-2 border-accent ${estimated ? 'bg-zinc-500' : 'bg-sky-500'} shadow"></span>`;
   el.title = estimated ? 'Default starting spot: drag to where you are' : 'You';
   return el;
 }
@@ -75,7 +75,7 @@ export function LiveMap({ className = '' }: { className?: string }) {
         if (dead || !box.current) return;
         const u = mapStore.get().user;
         const map = new maps.Map(box.current, {
-          mapId: MAP_ID, center: u, zoom: 14, colorScheme: 'DARK', disableDefaultUI: true, zoomControl: true, clickableIcons: false,
+          mapId: MAP_ID, center: u, zoom: 14, colorScheme: document.documentElement.dataset.look === 'dark' ? 'DARK' : 'LIGHT', disableDefaultUI: true, zoomControl: true, clickableIcons: false,
           isFractionalZoomEnabled: true, gestureHandling: matchMedia('(max-width: 1023px)').matches ? 'cooperative' : 'greedy',
         });
         g.current = { map, Marker: marker.AdvancedMarkerElement, markers: new Map(), you: null, line: null, mapsLib: maps };
@@ -135,9 +135,10 @@ export function LiveMap({ className = '' }: { className?: string }) {
     G.line?.setMap(null); G.line = null;
     const r = s.trip?.result; if (!r || r.path.length < 2) return;
     const est = r.source === 'estimate';
+    const stroke = document.documentElement.dataset.look === 'dark' ? '#F4F4F5' : '#2563EB'; // route reads on the map's own scheme
     G.line = new G.mapsLib.Polyline({
-      map: G.map, path: r.path, strokeColor: '#F4F4F5', strokeOpacity: est ? 0 : 0.9, strokeWeight: 4,
-      icons: est ? [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 0.9, strokeColor: '#F4F4F5', scale: 3 }, offset: '0', repeat: '14px' }] : undefined,
+      map: G.map, path: r.path, strokeColor: stroke, strokeOpacity: est ? 0 : 0.9, strokeWeight: 4,
+      icons: est ? [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 0.9, strokeColor: stroke, scale: 3 }, offset: '0', repeat: '14px' }] : undefined,
     });
     // A plain bounds literal: LatLngBounds lives in the 'core' library, which this map doesn't load.
     const lats = r.path.map((p: LL) => p.lat), lngs = r.path.map((p: LL) => p.lng);
@@ -187,7 +188,7 @@ export function LiveMap({ className = '' }: { className?: string }) {
           {locating ? <LoaderCircle size={18} aria-hidden className="animate-spin motion-reduce:animate-none" /> : <Crosshair size={18} aria-hidden />}
         </button>
         <button type="button" onClick={toggleCircle} aria-pressed={s.circle} aria-label="Show my circle" title="Show my circle"
-          className={`btn-icon lg-overlay ${s.circle ? '!bg-zinc-100 !text-zinc-950' : ''}`}>
+          className={`btn-icon lg-overlay ${s.circle ? '!bg-accent !text-on-accent' : ''}`}>
           <Users size={18} aria-hidden />
         </button>
         {phone && (

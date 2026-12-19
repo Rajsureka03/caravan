@@ -23,7 +23,7 @@ export function MapLayout({ children }: { children: ReactNode }) {
     <div className={split ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_1px_minmax(0,1.1fr)] lg:items-start lg:gap-5' : ''}>
       {drawer.everOpened && (
         <motion.aside aria-label="Map" key={String(open)} initial={open ? { opacity: 0, x: 16 } : false} animate={{ opacity: 1, x: 0 }} transition={apple}
-          className={`${open ? '' : 'hidden'} sticky top-0 z-30 -mx-4 px-4 pb-2 pt-1 [background:rgb(9_9_11/0.94)] [backdrop-filter:blur(16px)] ${folded ? 'mb-3 lg:mx-auto lg:max-w-3xl lg:rounded-2xl lg:border lg:border-white/10 lg:px-3 lg:py-0.5' : 'lg:order-3 lg:top-3 lg:mx-0 lg:px-0 lg:pb-0 lg:pt-2 lg:[background:none] lg:[backdrop-filter:none]'}`}>
+          className={`${open ? '' : 'hidden'} sticky top-0 z-30 -mx-4 px-4 pb-2 pt-1 [background:rgb(9_9_11/0.94)] [backdrop-filter:blur(16px)] ${folded ? 'mb-3 lg:mx-auto lg:max-w-3xl lg:rounded-2xl lg:border lg:border-tint/10 lg:px-3 lg:py-0.5' : 'lg:order-3 lg:top-3 lg:mx-0 lg:px-0 lg:pb-0 lg:pt-2 lg:[background:none] lg:[backdrop-filter:none]'}`}>
           <header className={`grid gap-1.5 ${folded ? '' : 'mb-1.5'}`}>
             <div className="flex min-h-11 items-center gap-2">
               <MapIcon size={16} aria-hidden className="shrink-0 text-ink-faint" />
@@ -37,7 +37,7 @@ export function MapLayout({ children }: { children: ReactNode }) {
           <LiveMap className={`${folded ? 'hidden' : ''} ${tall ? 'h-[52dvh]' : 'h-[26dvh] min-h-[180px]'} transition-[height] duration-300 ease-out motion-reduce:transition-none lg:h-[calc(100dvh-13rem)]`} />
         </motion.aside>
       )}
-      {split && <div aria-hidden className="hidden self-stretch bg-white/10 lg:order-2 lg:block" />}
+      {split && <div aria-hidden className="hidden self-stretch bg-tint/10 lg:order-2 lg:block" />}
       <div className="min-w-0 lg:order-1">{children}</div>
       {!open && (hasPins || drawer.manuallyClosed) && (
         <button type="button" onClick={() => reopenMapDrawer()}

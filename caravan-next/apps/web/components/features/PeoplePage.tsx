@@ -70,7 +70,7 @@ export function PeoplePage({ compact = false }: { compact?: boolean }) {
       <article className="glass-card grid h-full gap-2 rounded-xl2 p-4">
         <button type="button" onClick={() => setView(m)} className="flex min-w-0 items-start gap-3 rounded-xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
           {m.avatar_url ? <img src={m.avatar_url} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
-            : <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 text-[15px] font-semibold text-ink">{name(m).slice(0, 1)}</span>}
+            : <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-tint/10 text-[15px] font-semibold text-ink">{name(m).slice(0, 1)}</span>}
           <span className="min-w-0">
             <span className="flex items-center gap-1 font-semibold text-ink"><span className="truncate">{name(m)}</span>{m.verified && <BadgeCheck size={16} className="shrink-0 text-ink-soft" aria-label="School email verified" />}</span>
             <span className="block text-[14px] text-ink-soft">{line || 'Caravan member'}</span>
@@ -78,7 +78,7 @@ export function PeoplePage({ compact = false }: { compact?: boolean }) {
         </button>
         {m.country && <p className="text-[13px] text-ink-faint">From {m.country} (on their profile){m.current_city ? ` · lives in ${m.current_city}` : ''}</p>}
         {(m.open_to ?? []).length > 0 && <p className="text-[13px] text-ink-soft">Open to: {(m.open_to ?? []).map(openTo).join(', ')}</p>}
-        {m.state === 'incoming' && m.request_note && <p className="rounded-xl bg-white/[0.05] px-3 py-2 text-[14px] text-ink">“{m.request_note}”</p>}
+        {m.state === 'incoming' && m.request_note && <p className="rounded-xl bg-tint/[0.05] px-3 py-2 text-[14px] text-ink">“{m.request_note}”</p>}
         <div className="mt-auto pt-1"><Action m={m} /></div>
       </article>
     );
