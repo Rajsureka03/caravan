@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useSignOut } from './useSignOut';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AlertCircle, ArrowLeft, Check, Eye, EyeOff, Loader2, MailCheck } from 'lucide-react';
+import { useFlag } from '@/lib/flags';
 import {
   AuthError, MAIN_APP, finishFromUrl, providerUrl, sendReset, signIn, signInWithGoogle, signUp, useSession,
 } from '@/lib/auth';
@@ -54,8 +55,10 @@ const here = () => typeof window === 'undefined' ? '' : location.origin + locati
 /* --------------------------------------------------------------------------------------------- shared pieces */
 
 function Frame({ title, intro, children, foot, wide = false }: { title: string; intro: string; children: ReactNode; foot?: ReactNode; wide?: boolean }) {
+  const frost = useFlag('welcomeOrb'); // Dec 18, 2026: a frosted spatial glow behind the card instead of flat black
   return (
     <div className={`mx-auto grid w-full gap-4 py-4 sm:py-6 ${wide ? 'max-w-[600px]' : 'max-w-[440px]'}`}>
+      {frost && <div aria-hidden className="auth-backdrop" />}
       <section aria-labelledby="auth-h" className="glass-card grid gap-5 rounded-xl2 p-5 sm:p-7">
         <header className="grid gap-1">
           <h1 id="auth-h" className="text-[26px] font-semibold leading-tight tracking-display text-ink">{title}</h1>

@@ -16,6 +16,8 @@ export const FLAGS = {
   introTiers: false,
   /** Account › Activity: the Action Receipt feed. */
   actionReceipts: false,
+  /** Welcome back flag orb + the frosted backdrop on sign in / sign up (Dec 18, 2026). */
+  welcomeOrb: false,
 } as const;
 export type Flag = keyof typeof FLAGS;
 const KEY = 'caravan-next.flags';

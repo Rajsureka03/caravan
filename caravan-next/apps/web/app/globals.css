@@ -319,3 +319,30 @@ html { scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom)); scroll-p
    the pill steps aside while a conversation is open (set by MessagesHub). */
 html:has([data-msg-tabs]) { scrollbar-gutter: stable; }
 @media (max-width: 639.98px) { html[data-msg-thread] [data-msg-tabs-slot] { display: none; } }
+
+/* Welcome back flag orb + frosted auth backdrop (Dec 18, 2026, flag `welcomeOrb`). */
+.spatial-frost {
+  background:
+    radial-gradient(60vmax 45vmax at 50% 38%, rgb(110 140 255 / 0.16), transparent 70%),
+    radial-gradient(50vmax 40vmax at 15% 90%, rgb(170 120 255 / 0.08), transparent 70%),
+    rgb(8 9 12 / 0.72);
+  -webkit-backdrop-filter: blur(28px) saturate(140%); backdrop-filter: blur(28px) saturate(140%);
+}
+.auth-backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(55vmax 40vmax at 50% 18%, rgb(110 140 255 / 0.14), transparent 70%),
+    radial-gradient(45vmax 35vmax at 85% 85%, rgb(170 120 255 / 0.07), transparent 70%),
+    radial-gradient(40vmax 30vmax at 10% 70%, rgb(90 200 255 / 0.05), transparent 70%); }
+/* CSS glass orb (no WebGL, or Reduce motion): frosted shell, rim light and a top-left highlight over the flag. */
+.wfo-css { background: radial-gradient(circle at 50% 60%, rgb(30 36 50), rgb(10 12 16) 72%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), inset 0 -18px 40px rgb(150 175 255 / 0.18), inset 0 10px 30px rgb(255 255 255 / 0.06); }
+.wfo-css::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.5), transparent 22%), radial-gradient(circle at 50% 50%, transparent 58%, rgb(185 205 255 / 0.35) 100%); }
+.wfo-flag { animation: wfo-in 0.5s cubic-bezier(.2,.8,.2,1) both; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1); }
+@keyframes wfo-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .wfo-flag { animation: wfo-fade 0.3s linear both; } }
+@keyframes wfo-fade { from { opacity: 0; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .spatial-frost { -webkit-backdrop-filter: none; backdrop-filter: none; background: #08090C; }
+  .auth-backdrop { display: none; }
+}
