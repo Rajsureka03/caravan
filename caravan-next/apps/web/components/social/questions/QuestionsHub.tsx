@@ -2,7 +2,10 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { ASK_FILTER_EVENT, readAskParams, type AskFilterDetail } from '@/lib/askFilter';
 import { publishResults } from '@/lib/askResults';
-import { ArrowUp, MessageCircle, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowUp, CheckCircle2, Link2, MessageCircle, Sparkles, Trash2 } from 'lucide-react';
+import { HUB_ANSWERS, HUB_RANK, hubOf, sourceHost, useHub, type HubAnswer } from '@/lib/hubs';
+import { HubChips } from '@/components/community/HubChips';
+import { useSocialFeedV2 } from '@/lib/rollout';
 import { Chip } from '@/components/Chip';
 import { ErrorBox, Skeleton } from '@/components/States';
 import { GlassSheet } from '@/components/glass/GlassSheet';
@@ -158,6 +161,70 @@ function ThreadSheet({ t, ai, me, onClose }: { t: Thread | null; ai: boolean; me
   );
 }
 
+/** Dec 18, 2026 (socialFeedV2): one question answered by the Caravan team from an official page. Compact: status, topic,
+ *  hub and reply count on one line; tapping anywhere on it opens the answer. */
+function TeamThreadCard({ a, replies, onOpen }: { a: HubAnswer; replies: number; onOpen: () => void }) {
+  const tp = topicOf(a.topic), hub = hubOf(a.hub);
+  return (
+    <article aria-label={a.question} className="glass-card relative grid gap-2 rounded-xl2 p-4">
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-faint">
+        <span data-tone="emerald" className={`${TAG} cat-pill gap-1 font-semibold`}><CheckCircle2 size={13} aria-hidden />Answered</span>
+        <span className="font-semibold text-ink">Caravan team</span>{hub && <span>· {hub.label}</span>}
+      </p>
+      <h3 className="text-[16px] font-semibold leading-snug text-ink">
+        <button type="button" onClick={onOpen} aria-haspopup="dialog" className="rounded text-left after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">{a.question}</button>
+      </h3>
+      <p className="line-clamp-2 text-[14px] text-ink-soft">{a.answer}</p>
+      <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-faint">
+        <span className={`${TAG} bg-white/[0.1] font-semibold text-ink`}>{tp.tag}</span>
+        <span className="inline-flex items-center gap-1 tabular-nums"><MessageCircle size={14} aria-hidden />{replies} {replies === 1 ? 'reply' : 'replies'}</span>
+        <span>· from {sourceHost(a.source.url)}</span>
+      </p>
+    </article>
+  );
+}
+
+function TeamThreadSheet({ a, me, onClose }: { a: HubAnswer | null; me: string; onClose: () => void }) {
+  const toast = useToast(), state = useCaravan();
+  const [text, setText] = useState(''), [anon, setAnon] = useState(false);
+  const replies = a ? state.threadReplies[a.id] ?? [] : [];
+  return (
+    <GlassSheet open={!!a} onClose={() => { setText(''); onClose(); }} title={a?.question ?? 'Question'} description={a ? `${topicOf(a.topic).tag} · ${hubOf(a.hub)?.label ?? ''} · answered by the Caravan team` : undefined}>
+      {a && (
+        <div className="grid gap-5">
+          <section aria-label="Caravan team’s answer" className="grid gap-3">
+            <p className="text-[15px] leading-relaxed text-ink">{a.answer}</p>
+            <a href={a.source.url} target="_blank" rel="noopener noreferrer" className="btn-primary h-11 justify-center px-5"><Link2 size={16} aria-hidden />Read on {sourceHost(a.source.url)}</a>
+            <p className="text-[12px] text-ink-faint">From {a.source.title}. Not legal advice: check with your school’s international student office (DSO).</p>
+          </section>
+          <section aria-label="Replies" className="grid gap-2">
+            <h3 className="text-[15px] font-semibold text-ink">Replies <span className="font-normal tabular-nums text-ink-faint">{replies.length}</span></h3>
+            {replies.length ? (
+              <ul className="grid gap-2">{replies.map(r => (
+                <li key={r.id} className="glass-card rounded-xl2 p-3"><p className="text-[13px] font-semibold text-ink">{r.anon ? 'Anonymous' : me}<span className="font-normal text-ink-faint"> · you</span></p><p className="text-[14px] text-ink">{r.text}</p></li>
+              ))}</ul>
+            ) : <p className="text-[14px] text-ink-soft">No replies yet. Add what worked for you.</p>}
+          </section>
+          <form className="grid gap-2" onSubmit={async e => {
+            e.preventDefault(); if (text.trim().length < 2) return;
+            await caravanStore.replyToThread(a.id, text, anon); setText(''); toast('Reply saved on this device.');
+          }}>
+            <label className="grid gap-1 text-[13px] text-ink-faint">Your reply
+              <textarea value={text} onChange={e => setText(e.target.value)} rows={2} maxLength={1000} placeholder="Share what worked for you"
+                onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
+                className="field min-h-11 rounded-xl px-3 py-2.5 text-base text-ink" />
+            </label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="inline-flex min-h-11 items-center gap-2 text-[14px] text-ink-soft"><input type="checkbox" checked={anon} onChange={e => setAnon(e.target.checked)} className="h-4 w-4" />Reply without my name</label>
+              <button type="submit" disabled={text.trim().length < 2} className="btn-secondary h-11 px-5">Reply as {anon ? 'Anonymous' : me}</button>
+            </div>
+          </form>
+        </div>
+      )}
+    </GlassSheet>
+  );
+}
+
 type Sort = 'new' | 'top';
 
 /**
@@ -175,6 +242,10 @@ export function QuestionsHub() {
   const [feedTopic, setFeedTopic] = useState<'' | Topic>(''), [sort, setSort] = useState<Sort>('new'), [q, setQ] = useState('');
   const [open, setOpen] = useState<{ id: string; ai: boolean } | null>(null);
   const [focused, setFocused] = useState(false);
+  const v2 = useSocialFeedV2(), [hub, setHub] = useHub(), [teamOpen, setTeamOpen] = useState<string | null>(null);
+  const team = useMemo(() => HUB_ANSWERS.filter(a => hub === 'all' || a.hub === hub)
+    .filter(a => !feedTopic || a.topic === feedTopic)
+    .sort((a, b) => HUB_RANK[a.hub] - HUB_RANK[b.hub]), [hub, feedTopic]);
   /** The composer opens on first use (focus, a starter, or typing) and stays open. */
   const expanded = focused || !!question.trim() || !!context || !!visa || !!degree;
 
@@ -229,6 +300,7 @@ export function QuestionsHub() {
   return (
     <div className="grid max-w-3xl gap-5">
       <PageHeader title="Q&A" intro="Ask about F-1, OPT, H-1B, O-1 and US admissions. Caravan answers from official pages, with sources, and students can reply." />
+      {v2 && <HubChips hub={hub} setHub={setHub} />}
 
       <form className="glass-card grid gap-3 rounded-xl2 p-4" onSubmit={e => { e.preventDefault(); void post(); }} aria-label="Ask a question">
         <label className="grid gap-1 text-[13px] text-ink-faint">Your question
@@ -264,6 +336,13 @@ export function QuestionsHub() {
         </ul>
       </section>
 
+      {v2 && <section aria-labelledby="team-h" className="grid gap-3">
+        <h2 id="team-h" className="text-[17px] font-semibold tracking-display text-ink">Answered by the Caravan team</h2>
+        {team.length ? <ul className="grid gap-3" aria-label="Answered questions">{team.map(a => (
+          <li key={a.id}><TeamThreadCard a={a} replies={(state.threadReplies[a.id] ?? []).length} onOpen={() => setTeamOpen(a.id)} /></li>
+        ))}</ul> : <Empty action={<LinkBtn onClick={() => { setHub('all'); setFeedTopic(''); }}>Show all hubs</LinkBtn>}>No answered questions here yet.</Empty>}
+      </section>}
+
       <section aria-labelledby="board-h" className="grid gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="board-h" className="text-[17px] font-semibold tracking-display text-ink">Your questions</h2>
@@ -290,6 +369,7 @@ export function QuestionsHub() {
       </section>
 
       <ThreadSheet t={openThread} ai={!!open?.ai} me={me} onClose={() => setOpen(null)} />
+      <TeamThreadSheet a={HUB_ANSWERS.find(a => a.id === teamOpen) ?? null} me={me} onClose={() => setTeamOpen(null)} />
     </div>
   );
 }

@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 let pathName = '/feed/';
 const pushed: string[] = [];
+// The hub rollout reads /rollout.json in the background; these tests count fetch calls, so keep it out of the way.
+vi.mock('@/lib/rollout', () => ({ useSocialFeedV2: () => false }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ push: (u: string) => pushed.push(u), replace() {} }), usePathname: () => pathName }));
 let session: unknown = null;
 vi.mock('@/lib/auth', () => ({ accessToken: async () => null, getSession: () => session, useSession: () => session, firstName: () => null, getUserMeta: async () => null, refreshProfile: async () => null }));

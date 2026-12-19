@@ -20,9 +20,11 @@ import { dropIn, scrimIn, sheetIn } from '@/components/motion/primitives';
 import {
   ArrowBigDown, ArrowBigUp, Bookmark, Check, ChevronLeft, ChevronRight, Clock, Compass, CornerDownRight, Flame, Hash, Home, Layers,
   Link2, MapPin, MessageSquare, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Pencil, Plus, Repeat2, Scale, Search, Sparkles, Trash2,
-  TrendingUp, User, Wand2, X,
+  Share2, TrendingUp, User, Wand2, X,
 } from 'lucide-react';
 import { useListMotion } from '@/components/motion/useListMotion';
+import { basePath } from '@/lib/countries';
+import { HUB_GUIDES, HUB_RANK, HUBS, hubOf, sourceHost, useHub, type HubChoice, type HubGuide, type HubId, type HubImage } from '@/lib/hubs';
 
 /* ------------------------------------------------------------------ model */
 
@@ -45,6 +47,8 @@ interface Post {
   id: string; channel: ChannelId; kind: Kind; title: string; body: string; slides?: Slide[]; flair: string[]; stage: Stage; lang: string;
   when?: string; where?: string; sources?: SourceLink[]; remixOf?: string;
   author: Author; at: string; votes: number; reacts: Record<Reaction, number>; sample?: boolean; mine?: boolean; edited?: boolean;
+  /** Dec 18, 2026 (socialFeedV2): the hub a post belongs to, its credited photo, and whether the Caravan team wrote it. */
+  hub?: HubId; image?: HubImage; team?: boolean;
 }
 interface Reply { id: string; postId: string; parentId: string | null; author: Author; text: string; at: string; votes: number; sample?: boolean; mine?: boolean; edited?: boolean }
 interface State { posts: Post[]; replies: Reply[]; myVotes: Record<string, 1 | -1>; myReacts: Record<string, Reaction[]>; saved: string[]; railOpen: boolean }
@@ -90,6 +94,18 @@ const P = {
   aylin: A('Aylin Kaya', '@aylin_k', '🇹🇷', 'CMU', 'Grad', 'America/New_York'),
   tunde: A('Tunde Bello', '@tunde_b', '🇳🇬', 'ASU', 'Undergrad', 'America/Phoenix'),
 };
+
+/** The Caravan team: writes the hub guides from official pages (lib/hubs). Not a student, so no school or stage is shown. */
+const TEAM: Author = { name: 'Caravan team', handle: '@caravan', flag: '', school: 'Caravan', stage: 'Alumni', tz: 'America/New_York' };
+const guidePost = (g: HubGuide): Post => ({
+  id: g.id, channel: g.channel, kind: 'post', title: g.title, body: g.body, flair: [g.flair], stage: 'Alumni', lang: 'English',
+  sources: [g.source], author: TEAM, at: g.at, votes: 0, reacts: { '🔥': 0, '🫶': 0, '😂': 0 }, hub: g.hub, image: g.image, team: true,
+});
+/** Guides as posts, Atlanta first. Real counts only: they start at zero votes and reactions. */
+export const GUIDE_POSTS: Post[] = HUB_GUIDES.map(guidePost);
+/** Dec 18, 2026 (socialFeedV2): what the Feed shows: the team's guides plus members' own posts. The invented Sample posts stay
+ *  in the store for the old view but are never shown here. */
+const v2Posts = (st: State) => [...GUIDE_POSTS, ...st.posts.filter(p => !p.sample && !GUIDE_POSTS.some(g => g.id === p.id))];
 
 /** Invented examples, labelled Sample. Times are relative to first launch; meetup dates are in the coming days. */
 function seed(now: number): { posts: Post[]; replies: Reply[] } {
@@ -152,6 +168,18 @@ export function useLatestPosts(n: number) {
   const st = useCommunity();
   return useMemo(() => [...st.posts].sort((a, b) => b.at.localeCompare(a.at)).slice(0, n)
     .map(p => ({ id: p.id, title: p.title, channel: CHANNELS.find(c => c.id === p.channel)?.name ?? '', sample: !!p.sample })), [st.posts, n]);
+}
+
+/** Community home (socialFeedV2): the hub's circles (channels with real post counts) and its newest guides. */
+export function useHubCircles(hub: HubChoice) {
+  const st = useCommunity();
+  return useMemo(() => {
+    const ps = v2Posts(st).filter(p => hub === 'all' || p.hub === hub);
+    return {
+      circles: CHANNELS.map(c => ({ id: c.id, name: c.name, blurb: c.blurb, count: ps.filter(p => p.channel === c.id).length })).filter(c => c.count > 0),
+      guides: ps.filter(p => p.team).sort((a, b) => HUB_RANK[a.hub!] - HUB_RANK[b.hub!]).slice(0, 3),
+    };
+  }, [st, hub]);
 }
 
 export type Draft = Omit<Post, 'id' | 'at' | 'votes' | 'reacts' | 'author' | 'mine' | 'sample' | 'edited'>;
@@ -372,6 +400,69 @@ function PostCard({ p, act }: { p: Post; act: CardActions }) {
   );
 }
 
+/* ------------------------------------------------------------------ media card (socialFeedV2) */
+
+/** A credited photo. Never a broken frame: if the file fails to load, a quiet tile with the hub's name takes its place. */
+function Photo({ image, label }: { image: HubImage; label?: string }) {
+  const [bad, setBad] = useState(false);
+  if (bad) return <div role="img" aria-label={image.alt} className="grid h-full w-full place-items-center bg-[radial-gradient(120%_90%_at_20%_10%,rgb(99_102_241/0.22),transparent_60%),linear-gradient(160deg,#18181b,#09090b)] text-[13px] font-semibold text-zinc-300"><span className="flex items-center gap-1.5"><MapPin size={15} aria-hidden />{label ?? 'Caravan'}</span></div>;
+  // eslint-disable-next-line @next/next/no-img-element -- static export: images are pre-sized files in public/hubs
+  return <img src={`${basePath()}${image.src}`} alt={image.alt} width={image.w} height={image.h} loading="lazy" decoding="async" onError={() => setBad(true)} className="h-full w-full object-cover" />;
+}
+const Credit = ({ image }: { image: HubImage }) => (
+  <a href={image.href} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
+    className={`absolute bottom-1 left-2 z-10 inline-flex min-h-6 items-center rounded px-1 text-[11px] text-white/85 [text-shadow:0_1px_2px_rgb(0_0_0/0.8)] hover:text-white hover:underline ${FOCUS}`}>
+    Photo: {image.credit} · {image.license}</a>
+);
+const TeamMark = () => <span aria-hidden className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-fill text-[11px] font-bold text-white">C</span>;
+
+/** Copy (or, on phones, share) a link that opens this post in the Feed. */
+async function sharePost(p: Post, toast: (m: string) => void) {
+  const url = `${window.location.origin}${basePath()}/feed/?post=${encodeURIComponent(p.id)}`;
+  try {
+    if (typeof navigator.share === 'function' && window.matchMedia?.('(pointer: coarse)').matches) { await navigator.share({ title: p.title, url }); return; }
+  } catch (e) { if ((e as Error)?.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast('Link copied.'); } catch { toast('Couldn’t copy the link.'); }
+}
+
+/** Dec 18, 2026 (socialFeedV2): image-first card. The photo takes most of the card; one tap anywhere opens the detail
+ *  drawer, while vote, reply count, save and share act in place (they sit above the card's tap area). */
+function MediaCard({ p, act }: { p: Post; act: CardActions }) {
+  const s = useCommunity(), saved = s.saved.includes(p.id), hub = hubOf(p.hub);
+  const replies = s.replies.filter(r => r.postId === p.id).length;
+  return (
+    <article aria-label={p.title} data-media-card className={`relative overflow-hidden rounded-[22px] transition-colors duration-150 hover:border-white/20 ${GLASS}`}>
+      <div className="relative aspect-[4/3] overflow-hidden bg-zinc-900 sm:aspect-[16/9]">
+        <Photo image={p.image!} label={hub?.label} />
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/70 to-transparent" />
+        <Credit image={p.image!} />
+      </div>
+      <div className="grid gap-1 px-3.5 pt-2.5">
+        <p className="flex min-w-0 items-center gap-1.5 text-[12px] text-zinc-400">
+          {p.team ? <><TeamMark /><span className="font-semibold text-zinc-200">Caravan team</span></> : <span className="font-semibold text-zinc-200">{p.mine ? 'You' : p.author.name}</span>}
+          {hub && <><span aria-hidden>·</span><span className="truncate">{hub.label}</span></>}
+          <span aria-hidden>·</span><span className="shrink-0">{chName(p.channel)}</span>
+        </p>
+        <h2 className="text-[17px] font-semibold leading-snug tracking-tight text-white">
+          <button type="button" onClick={() => act.open(p)} aria-haspopup="dialog"
+            className={`line-clamp-2 rounded text-left after:absolute after:inset-0 after:content-[''] ${FOCUS}`}>{p.title}</button>
+        </h2>
+        <p className="line-clamp-1 text-[14px] text-zinc-400">{p.body}</p>
+      </div>
+      <footer className="relative z-10 flex items-center gap-1 px-2 pb-2 pt-1" onClick={e => e.stopPropagation()}>
+        <Votes id={p.id} base={p.votes} row />
+        <button type="button" onClick={() => act.open(p)} aria-haspopup="dialog" className={`inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-zinc-300 hover:bg-white/[0.07] hover:text-white active:scale-[0.96] ${FOCUS}`}>
+          <MessageSquare size={17} aria-hidden /><span className="tabular-nums">{replies}</span><span className="sr-only">replies</span></button>
+        <span className="ml-auto flex">
+          <button type="button" aria-pressed={saved} aria-label={saved ? 'Remove from saved' : 'Save'} onClick={async () => act.toast((await communityRepo.toggleSave(p.id)) ? 'Saved.' : 'Removed from saved.')} className={`${ICONBTN} active:scale-[0.94]`}>
+            <Bookmark size={18} aria-hidden className={saved ? 'fill-current text-white' : ''} /></button>
+          <button type="button" aria-label="Share or copy link" onClick={() => void sharePost(p, act.toast)} className={`${ICONBTN} active:scale-[0.94]`}><Share2 size={18} aria-hidden /></button>
+        </span>
+      </footer>
+    </article>
+  );
+}
+
 /* ------------------------------------------------------------------ thread */
 
 function ReplyItem({ r, all, depth, postId, toast }: { r: Reply; all: Reply[]; depth: number; postId: string; toast: (m: string) => void }) {
@@ -455,13 +546,30 @@ function Thread({ p, onClose, act }: { p: Post; onClose: () => void; act: CardAc
   const s = useCommunity(), all = s.replies.filter(r => r.postId === p.id);
   const top = all.filter(r => !r.parentId).sort((a, b) => (b.votes + (s.myVotes[b.id] ?? 0)) - (a.votes + (s.myVotes[a.id] ?? 0)));
   const live = s.posts.find(x => x.id === p.id) ?? p;
+  const hub = hubOf(live.hub), saved = s.saved.includes(live.id), cta = live.team ? live.sources?.[0] : undefined;
   return (
     <Sheet label={live.title} onClose={onClose} wide>
       <header className="flex items-start justify-between gap-3">
-        <div className="grid gap-1"><p className="text-[12px] font-bold text-zinc-400">#{chName(live.channel)}</p><h2 className="text-[20px] font-bold leading-snug tracking-[-0.02em]">{live.title}</h2></div>
+        <div className="grid gap-1">
+          <p className="flex flex-wrap items-center gap-1.5 text-[12px] font-bold text-zinc-400">{live.team && <><TeamMark /><span className="text-zinc-200">Caravan team</span><span aria-hidden>·</span></>}{hub && <><span>{hub.label}</span><span aria-hidden>·</span></>}<span>#{chName(live.channel)}</span></p>
+          <h2 className="text-[20px] font-bold leading-snug tracking-[-0.02em]">{live.title}</h2>
+        </div>
         <button type="button" onClick={onClose} aria-label="Close" className={ICONBTN}><X size={18} aria-hidden /></button>
       </header>
+      {/* overflow-clip, not hidden: a clipped (non-scrolling) box keeps its height inside the height-limited sheet grid. */}
+      {live.image && <div className="relative aspect-[16/9] overflow-clip rounded-2xl bg-zinc-900"><Photo image={live.image} label={hub?.label} /><span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/70 to-transparent" /><Credit image={live.image} /></div>}
       {live.body && <p className="whitespace-pre-line text-[15px] leading-relaxed text-zinc-200">{live.body}</p>}
+      {cta && <div className="grid gap-2">
+        <a href={cta.url} target="_blank" rel="noopener noreferrer" className={`btn-primary inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-[14px] font-bold ${FOCUS}`}><Link2 size={16} aria-hidden />Read on {sourceHost(cta.url)}</a>
+        <div className="flex items-center gap-1">
+          <Votes id={live.id} base={live.votes} row />
+          <span className="ml-auto flex">
+            <button type="button" aria-pressed={saved} aria-label={saved ? 'Remove from saved' : 'Save'} onClick={async () => act.toast((await communityRepo.toggleSave(live.id)) ? 'Saved.' : 'Removed from saved.')} className={ICONBTN}><Bookmark size={18} aria-hidden className={saved ? 'fill-current text-white' : ''} /></button>
+            <button type="button" aria-label="Share or copy link" onClick={() => void sharePost(live, act.toast)} className={ICONBTN}><Share2 size={18} aria-hidden /></button>
+          </span>
+        </div>
+        <p className="text-[12px] text-zinc-400">Written by the Caravan team from {cta.title}. Check the page for current details.</p>
+      </div>}
       {live.slides?.length ? <Slides slides={live.slides} /> : null}
       <MeetupBox p={live} />
       {live.kind === 'prompt' && <button type="button" onClick={() => act.remix(live)} className={`inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/15 text-[14px] font-bold ${FOCUS}`}><Repeat2 size={16} aria-hidden />Answer with your own post</button>}
@@ -641,8 +749,10 @@ function Discover({ list, act }: { list: Post[]; act: CardActions }) {
 
 /** showFilterPills: the sort + channel pill row under the search bar (Dec 16, 2026: hidden by default; sorting and channel
  *  filtering still work, and channels stay in the desktop rail). */
-export function CommunityHub({ onAsk, findSources, showFilterPills = false, yours, options, discover, initialView = 'feed', onView, hideNav = false, title: pageTitle }: {
+export function CommunityHub({ onAsk, findSources, showFilterPills = false, yours, options, discover, initialView = 'feed', onView, hideNav = false, title: pageTitle, v2 = false }: {
   onAsk?: () => void; findSources?: FindSources; showFilterPills?: boolean;
+  /** Dec 18, 2026: hub-first Feed (team guides with photos, hub filter, image cards). Decided by lib/rollout. */
+  v2?: boolean;
   /** Page heading for the main stream (Dec 16, 2026: "Feed" inside the app). Channel and personal views keep their own names. */
   title?: string;
   /** Dec 16, 2026: inside the app's one navigation the hub draws no tab bar of its own (Create and channels stay). */
@@ -659,31 +769,45 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
   const [open, setOpen] = useState<Post | null>(null), [compose, setCompose] = useState<{ start: Draft; editing: Post | null } | null>(null), [msg, setMsg] = useState('');
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
+  const [hub, setHub] = useHub();
+  const posts = useMemo(() => (v2 ? v2Posts(s) : s.posts), [v2, s]);
+  // ?channel= and ?post= (shared links, Community's circles) once the hub-first Feed is on.
+  useEffect(() => {
+    if (!v2) return;
+    const q = new URLSearchParams(window.location.search), ch = q.get('channel'), id = q.get('post');
+    if (ch && CHANNELS.some(c => c.id === ch)) setChannel(ch as ChannelId);
+    const hit = id ? v2Posts(read()).find(p => p.id === id) : undefined;
+    if (hit) setOpen(hit);
+  }, [v2]);
   const toast = useCallback((m: string) => { setMsg(m); window.setTimeout(() => setMsg(x => (x === m ? '' : x)), 2200); }, []);
   const closeCompose = useCallback(() => setCompose(null), []), closeThread = useCallback(() => setOpen(null), []);
-  const newPost = useCallback(() => setCompose({ start: blank(channel === 'all' ? 'firstyear' : channel), editing: null }), [channel]);
+  const newPost = useCallback(() => setCompose({ start: { ...blank(channel === 'all' ? 'firstyear' : channel), ...(v2 && hub !== 'all' ? { hub } : {}) }, editing: null }), [channel, v2, hub]);
   const act: CardActions = {
     open: setOpen, toast, channel: c => { setChannel(c); setView('feed'); },
     edit: p => setCompose({ start: { channel: p.channel, kind: p.kind, title: p.title, body: p.body, slides: p.slides?.length ? p.slides : [{ text: '', tone: 'sky' }], flair: p.flair, stage: p.stage, lang: p.lang, when: p.when, where: p.where ?? '', sources: p.sources ?? [], remixOf: p.remixOf }, editing: p }),
     remix: p => { setOpen(null); setCompose({ start: { ...blank(p.channel), title: p.kind === 'prompt' ? `Re: ${p.title}`.slice(0, 120) : '', body: '', remixOf: p.id, flair: p.flair.slice(0, 1) }, editing: null }); },
   };
 
-  const counts = useMemo(() => Object.fromEntries(CHANNELS.map(c => [c.id, s.posts.filter(p => p.channel === c.id).length])) as Record<ChannelId, number>, [s.posts]);
+  const inHub = useCallback((p: Post) => !v2 || hub === 'all' || p.hub === hub, [v2, hub]);
+  const counts = useMemo(() => Object.fromEntries(CHANNELS.map(c => [c.id, posts.filter(p => p.channel === c.id && inHub(p)).length])) as Record<ChannelId, number>, [posts, inHub]);
   const list = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     const rc = (id: string) => s.replies.filter(r => r.postId === id).length;
-    const base = s.posts.filter(p => (view !== 'saved' || s.saved.includes(p.id)) && (view !== 'mine' || p.mine) && (channel === 'all' || p.channel === channel) && words.every(w =>
+    const base = posts.filter(p => inHub(p) && (view !== 'saved' || s.saved.includes(p.id)) && (view !== 'mine' || p.mine) && (channel === 'all' || p.channel === channel) && words.every(w =>
       `${p.title} ${p.body} ${(p.slides ?? []).map(x => x.text).join(' ')} ${p.flair.join(' ')} ${chName(p.channel)} ${p.author.name} ${p.author.handle} ${p.author.school} ${p.lang} ${p.stage}`.toLowerCase().includes(w)));
     const by = sort === 'new' ? (a: Post, b: Post) => +new Date(b.at) - +new Date(a.at) : sort === 'top' ? (a: Post, b: Post) => score(s, b) - score(s, a) : (a: Post, b: Post) => hot(s, b, rc(b.id)) - hot(s, a, rc(a.id));
-    return base.sort(by);
-  }, [s, view, channel, sort, q]);
-  const trending = useMemo(() => [...s.posts].sort((a, b) => hot(s, b, 0) - hot(s, a, 0)).slice(0, 3), [s]);
-  const upcoming = useMemo(() => s.posts.filter(p => p.when && +new Date(p.when) > Date.now()).sort((a, b) => +new Date(a.when!) - +new Date(b.when!)).slice(0, 3), [s.posts]);
+    // Hub-first: your own posts, then Atlanta — Georgia Tech, then the other hubs in order (Hot only; New and Top stay as they are).
+    const rank = (p: Post) => (p.mine ? -1 : p.hub ? HUB_RANK[p.hub] : HUBS.length);
+    return base.sort(v2 && sort === 'hot' ? (a, b) => rank(a) - rank(b) || by(a, b) : by);
+  }, [s, posts, inHub, v2, view, channel, sort, q]);
+  const trending = useMemo(() => [...posts].filter(inHub).sort((a, b) => hot(s, b, 0) - hot(s, a, 0)).slice(0, 3), [s, posts, inHub]);
+  const upcoming = useMemo(() => posts.filter(p => p.when && +new Date(p.when) > Date.now()).sort((a, b) => +new Date(a.when!) - +new Date(b.when!)).slice(0, 3), [posts]);
 
   const go = (v: View) => { setView(v); onView?.(v); if (v !== 'feed' && v !== 'discover') setChannel('all'); };
   const mineList = useMemo(() => s.posts.filter(p => p.mine).sort((a, b) => +new Date(b.at) - +new Date(a.at)), [s.posts]);
-  const savedList = useMemo(() => s.posts.filter(p => s.saved.includes(p.id)), [s.posts, s.saved]);
-  const cards = (ps: Post[], label: string) => ps.length ? <ul aria-label={label} className="grid grid-cols-[minmax(0,1fr)] gap-3">{ps.map(p => <li key={p.id}><PostCard p={p} act={act} /></li>)}</ul> : null;
+  const savedList = useMemo(() => posts.filter(p => s.saved.includes(p.id)), [posts, s.saved]);
+  const card = (p: Post) => (v2 && p.image ? <MediaCard p={p} act={act} /> : <PostCard p={p} act={act} />);
+  const cards = (ps: Post[], label: string) => ps.length ? <ul aria-label={label} className="grid grid-cols-[minmax(0,1fr)] gap-3">{ps.map(p => <li key={p.id}>{card(p)}</li>)}</ul> : null;
   const hostView = view === 'mine' && yours ? yours({ posts: cards(mineList, 'Your posts'), postCount: mineList.length, saved: cards(savedList, 'Saved posts'), savedCount: savedList.length, newPost })
     : view === 'options' && options ? options()
     : view === 'discover' && discover ? discover({ swipe: ready ? <Discover list={list} act={act} /> : null, openYours: () => go('mine') })
@@ -731,6 +855,11 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
             {hideNav && <button type="button" onClick={newPost} className={`inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-bold text-zinc-950 hover:bg-zinc-200 active:scale-[0.97] ${FOCUS}`}><Plus size={16} aria-hidden />Create</button>}
             {onAsk && <button type="button" onClick={onAsk} className={`inline-flex h-11 items-center gap-2 rounded-full border border-white/15 px-4 text-[14px] font-bold text-zinc-100 hover:border-white/35 ${FOCUS}`}><Sparkles size={16} aria-hidden />Ask Caravan</button>}
           </div>
+          {v2 && <div role="group" aria-label="Hub" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
+            {(['all', ...HUBS.map(h => h.id)] as HubChoice[]).map(h => (
+              <button key={h} type="button" aria-pressed={hub === h} onClick={() => setHub(h)} className={`${pillCls(hub === h)} max-sm:h-11`}>{h === 'all' ? 'All hubs' : hubOf(h)!.label}</button>
+            ))}
+          </div>}
           <label className="relative block">
             <span className="sr-only">Search the community</span>
             <Search size={17} aria-hidden className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-zinc-400" />
@@ -753,12 +882,12 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
           {ready && (view === 'discover'
             ? <Discover list={list} act={act} />
             : list.length
-              ? <ul ref={postsRef} aria-label="Posts" className="grid grid-cols-[minmax(0,1fr)] gap-3">{list.map(p => <li key={p.id}><PostCard p={p} act={act} /></li>)}</ul>
+              ? <ul ref={postsRef} aria-label="Posts" className="grid grid-cols-[minmax(0,1fr)] gap-3">{list.map(p => <li key={p.id}>{card(p)}</li>)}</ul>
               : <div className="grid justify-items-center gap-3 rounded-[22px] border border-dashed border-white/15 p-10 text-center">
                   <p className="font-bold">{view === 'saved' ? (s.saved.length ? 'No saved posts match' : 'Nothing saved yet') : view === 'mine' ? (q || channel !== 'all' ? 'None of your posts match' : 'You haven’t posted yet') : 'Nothing matches'}</p>
                   {view === 'saved' && !s.saved.length ? <p className="text-[14px] text-zinc-400">Tap the bookmark on any post to keep it here.</p>
                     : view === 'mine' && !q && channel === 'all' ? <button type="button" onClick={newPost} className={`h-10 rounded-full bg-white px-4 text-[14px] font-bold text-zinc-950 ${FOCUS}`}>Create a post</button>
-                    : <button type="button" onClick={() => { setQ(''); setChannel('all'); }} className={`h-10 rounded-full border border-white/15 px-4 text-[14px] font-semibold ${FOCUS}`}>Clear filters</button>}
+                    : <button type="button" onClick={() => { setQ(''); setChannel('all'); if (v2) setHub('all'); }} className={`h-10 rounded-full border border-white/15 px-4 text-[14px] font-semibold ${FOCUS}`}>{v2 && hub !== 'all' ? 'Show all hubs' : 'Clear filters'}</button>}
                 </div>)}
         </div>)}
 

@@ -8,7 +8,11 @@ import { firstName, getUserMeta, refreshProfile, useSession } from '@/lib/auth';
 import { splashText } from '@/components/shell/Splash';
 import { useKeyboardInset } from '@/lib/useKeyboardInset';
 import { takeHandoff } from '@/lib/askHandoff';
-import { useLatestPosts } from './CommunityHub';
+import { useHubCircles, useLatestPosts } from './CommunityHub';
+import { HubChips } from './HubChips';
+import { basePath } from '@/lib/countries';
+import { hubOf, useHub } from '@/lib/hubs';
+import { useSocialFeedV2 } from '@/lib/rollout';
 
 /** Dec 17, 2026: the heading the brief asks for, word for word. */
 export const COMMUNITY_HEADING = 'Welcome to Caravan — Ask Me Anything';
@@ -18,8 +22,9 @@ export const COMMUNITY_HEADING = 'Welcome to Caravan — Ask Me Anything';
  * Shown after mounting: the posts live on this device, so the server-built page can't know them.
  */
 function FromCommunity() {
-  const posts = useLatestPosts(3), [on, setOn] = useState(false);
+  const posts = useLatestPosts(3), [on, setOn] = useState(false), v2 = useSocialFeedV2();
   useEffect(() => setOn(true), []);
+  if (v2) return <HubCommunity />;
   if (!on || !posts.length) return null;
   return (
     <section aria-labelledby="from-community-h" className="w-full max-w-xl text-left">
@@ -40,6 +45,48 @@ function FromCommunity() {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** Dec 18, 2026 (socialFeedV2): Community under the welcome: the hub filter, the newest Caravan team guides with small
+ *  photos, and the hub's circles (Feed channels with real post counts). Every link opens the Feed scoped to the same hub. */
+function HubCommunity() {
+  const [hub, setHub] = useHub(), { circles, guides } = useHubCircles(hub), base = basePath();
+  const feed = (extra = '') => `/feed/?hub=${hub}${extra}`;
+  const row = 'flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 transition-colors duration-150 hover:bg-white/[0.08] active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand';
+  return (
+    <section aria-labelledby="hub-community-h" className="grid w-full max-w-xl gap-3 text-left">
+      <div className="flex items-baseline justify-between px-1">
+        <h2 id="hub-community-h" className="text-[15px] font-semibold text-ink">From the community</h2>
+        <Link href={feed()} className="inline-flex min-h-11 items-center px-1 text-[15px] font-medium text-ink underline decoration-white/25 underline-offset-4 hover:decoration-white/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">See all</Link>
+      </div>
+      <HubChips hub={hub} setHub={setHub} />
+      <ul className="grid gap-1.5" aria-label="Guides">
+        {guides.map(p => (
+          <li key={p.id}>
+            <Link href={`/feed/?post=${p.id}`} className={row}>
+              {p.image && (
+                // eslint-disable-next-line @next/next/no-img-element -- static export: pre-sized files in public/hubs
+                <img src={`${base}${p.image.src}`} alt="" width={56} height={42} loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} className="h-[42px] w-14 shrink-0 rounded-lg bg-white/[0.06] object-cover" />
+              )}
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-1 text-[15px] text-ink">{p.title}</span>
+                <span className="line-clamp-1 text-[13px] text-ink-soft">Caravan team · {hubOf(p.hub)?.label}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {circles.length > 0 && <div className="grid gap-1.5">
+        <h3 className="px-1 text-[13px] font-semibold text-ink-soft">Circles{hub !== 'all' ? ` in ${hubOf(hub)?.label}` : ''}</h3>
+        <ul className="flex flex-wrap gap-1.5" aria-label="Circles">
+          {circles.map(c => (
+            <li key={c.id}><Link href={feed(`&channel=${c.id}`)} aria-label={`${c.name}, ${c.count} ${c.count === 1 ? 'post' : 'posts'}`} className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-[14px] text-ink-soft hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+              {c.name}<span className="tabular-nums text-ink-faint">{c.count}</span></Link></li>
+          ))}
+        </ul>
+      </div>}
     </section>
   );
 }

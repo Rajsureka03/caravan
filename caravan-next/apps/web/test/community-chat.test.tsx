@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const replaced: string[] = [];
 let pathName = '/';
+// The hub rollout reads /rollout.json in the background; these tests count fetch calls, so keep it out of the way.
+vi.mock('@/lib/rollout', () => ({ useSocialFeedV2: () => false }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ replace: (u: string) => { replaced.push(u); window.history.replaceState(null, '', u); }, push: () => {} }), usePathname: () => pathName }));
 vi.mock('@/lib/auth', () => ({ accessToken: async () => null, getSession: () => null, useSession: () => null, firstName: () => null }));
 
