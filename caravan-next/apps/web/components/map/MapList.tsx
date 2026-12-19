@@ -18,7 +18,7 @@ export function MapRow({ id, children, className = '' }: { id: string | null; ch
   return (
     <li ref={el} data-pin={id} onMouseEnter={() => mapStore.hover(id)} onMouseLeave={() => mapStore.hover(null)}
       onFocusCapture={() => mapStore.hover(id)} onBlurCapture={() => mapStore.hover(null)}
-      className={`rounded-2xl transition-shadow duration-150 ${on ? 'shadow-[0_0_0_2px_rgb(var(--accent-rgb))]' : ''} ${className}`}>
+      className={`rounded-2xl transition-shadow duration-150 ${on ? 'shadow-[0_0_0_2px_#F4F4F5]' : ''} ${className}`}>
       {children}
     </li>
   );

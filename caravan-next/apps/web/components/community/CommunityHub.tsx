@@ -75,7 +75,7 @@ const STAGES: Stage[] = ['Incoming', 'First-year', 'Undergrad', 'Grad', 'Alumni'
 const LANGS = ['English', 'Hindi', 'Mandarin', 'Spanish', 'Portuguese', 'Arabic', 'Korean', 'Vietnamese', 'Yoruba', 'French', 'Turkish'];
 const REACTIONS: Reaction[] = ['🔥', '🫶', '😂'];
 const TONES: Record<Tone, string> = {
-  ink: 'bg-surface text-ink border-tint/15', sand: 'bg-[#E9DFC9] text-[#2A2116] border-black/10', sky: 'bg-[#CFE3F7] text-[#0F2338] border-black/10',
+  ink: 'bg-zinc-900 text-zinc-100 border-white/15', sand: 'bg-[#E9DFC9] text-[#2A2116] border-black/10', sky: 'bg-[#CFE3F7] text-[#0F2338] border-black/10',
   moss: 'bg-[#D4E5C8] text-[#16240E] border-black/10', rose: 'bg-[#F4D3D3] text-[#3A1414] border-black/10',
 };
 const chName = (id: ChannelId) => CHANNELS.find(c => c.id === id)?.name ?? id;
@@ -242,20 +242,20 @@ const viewerTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().ti
 const fmtIn = (iso: string, tz: string) => { try { return new Date(iso).toLocaleString(undefined, { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }); } catch { return new Date(iso).toLocaleString(); } };
 const score = (s: State, p: Post) => p.votes + (s.myVotes[p.id] ?? 0);
 const hot = (s: State, p: Post, replies: number) => (score(s, p) + replies * 3 + Object.values(p.reacts).reduce((a, b) => a + b, 0) / 2) / Math.pow((Date.now() - +new Date(p.at)) / 3.6e6 + 2, 1.4);
-const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
-const GLASS = 'border border-tint/10 bg-surface/60 backdrop-blur-xl';
+const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+const GLASS = 'border border-white/10 bg-zinc-900/60 backdrop-blur-xl';
 const PILL = 'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition-colors';
-const pillCls = (on: boolean) => `${PILL} ${on ? 'border-accent bg-accent text-on-accent' : 'border-tint/12 text-ink-soft hover:border-tint/30 hover:text-ink'} ${FOCUS}`;
-const ICONBTN = `grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-soft transition-colors hover:bg-tint/[0.07] hover:text-ink ${FOCUS}`;
+const pillCls = (on: boolean) => `${PILL} ${on ? 'border-white bg-white text-zinc-950' : 'border-white/12 text-zinc-300 hover:border-white/30 hover:text-white'} ${FOCUS}`;
+const ICONBTN = `grid h-11 w-11 shrink-0 place-items-center rounded-full text-zinc-300 transition-colors hover:bg-white/[0.07] hover:text-white ${FOCUS}`;
 
 function Avatar({ a, size = 36 }: { a: Author; size?: number }) {
   return (
-    <span aria-hidden className="relative grid shrink-0 place-items-center rounded-full bg-surface-2 font-bold text-ink" style={{ width: size, height: size, fontSize: size * 0.34 }}>
+    <span aria-hidden className="relative grid shrink-0 place-items-center rounded-full bg-zinc-800 font-bold text-zinc-100" style={{ width: size, height: size, fontSize: size * 0.34 }}>
       {initials(a.name)}<span className="absolute -bottom-0.5 -right-1 text-[12px] leading-none">{a.flag}</span>
     </span>
   );
 }
-const SampleTag = () => <span className="inline-flex h-5 items-center rounded border border-dashed border-tint/25 px-1.5 text-[11px] font-medium text-ink-soft">Sample</span>;
+const SampleTag = () => <span className="inline-flex h-5 items-center rounded border border-dashed border-white/25 px-1.5 text-[11px] font-medium text-zinc-400">Sample</span>;
 
 function Menu({ label, items }: { label: string; items: { label: string; icon: typeof Pencil; danger?: boolean; run: () => void }[] }) {
   const [open, setOpen] = useState(false), ref = useRef<HTMLDivElement>(null);
@@ -269,10 +269,10 @@ function Menu({ label, items }: { label: string; items: { label: string; icon: t
     <div ref={ref} className="relative">
       <button type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} className={ICONBTN}><MoreHorizontal size={18} aria-hidden /></button>
       <AnimatePresence>{open && (
-        <motion.div {...dropIn} style={{ transformOrigin: 'top right' }} role="menu" className="absolute right-0 top-12 z-30 min-w-[150px] rounded-xl border border-tint/10 bg-canvas/95 p-1 shadow-2xl backdrop-blur-xl">
+        <motion.div {...dropIn} style={{ transformOrigin: 'top right' }} role="menu" className="absolute right-0 top-12 z-30 min-w-[150px] rounded-xl border border-white/10 bg-zinc-950/95 p-1 shadow-2xl backdrop-blur-xl">
           {items.map(i => (
             <button key={i.label} role="menuitem" type="button" onClick={() => { setOpen(false); i.run(); }}
-              className={`flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-[14px] hover:bg-tint/[0.07] ${i.danger ? 'text-danger' : 'text-ink'} ${FOCUS}`}><i.icon size={16} aria-hidden />{i.label}</button>
+              className={`flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-[14px] hover:bg-white/[0.07] ${i.danger ? 'text-red-400' : 'text-zinc-100'} ${FOCUS}`}><i.icon size={16} aria-hidden />{i.label}</button>
           ))}
         </motion.div>
       )}</AnimatePresence>
@@ -290,11 +290,11 @@ function useConfirm() {
 function Votes({ id, base, row }: { id: string; base: number; row?: boolean }) {
   const s = useCommunity(), mine = s.myVotes[id];
   return (
-    <div className={`flex items-center ${row ? 'gap-0.5 rounded-full border border-tint/10' : 'flex-col'}`}>
-      <button type="button" aria-label="Upvote" aria-pressed={mine === 1} onClick={() => communityRepo.vote(id, 1)} className={`grid h-11 w-11 place-items-center rounded-full ${mine === 1 ? 'text-orange-400 [html[data-look=light]_&]:text-orange-700' : 'text-ink-soft hover:text-ink'} hover:bg-tint/[0.07] ${FOCUS}`}>
+    <div className={`flex items-center ${row ? 'gap-0.5 rounded-full border border-white/10' : 'flex-col'}`}>
+      <button type="button" aria-label="Upvote" aria-pressed={mine === 1} onClick={() => communityRepo.vote(id, 1)} className={`grid h-11 w-11 place-items-center rounded-full ${mine === 1 ? 'text-orange-400' : 'text-zinc-400 hover:text-white'} hover:bg-white/[0.07] ${FOCUS}`}>
         <ArrowBigUp size={22} aria-hidden className={mine === 1 ? 'fill-current' : ''} /></button>
       <span className="min-w-[2ch] text-center text-[13px] font-bold tabular-nums">{base + (mine ?? 0)}</span>
-      <button type="button" aria-label="Downvote" aria-pressed={mine === -1} onClick={() => communityRepo.vote(id, -1)} className={`grid h-11 w-11 place-items-center rounded-full ${mine === -1 ? 'text-brand' : 'text-ink-soft hover:text-ink'} hover:bg-tint/[0.07] ${FOCUS}`}>
+      <button type="button" aria-label="Downvote" aria-pressed={mine === -1} onClick={() => communityRepo.vote(id, -1)} className={`grid h-11 w-11 place-items-center rounded-full ${mine === -1 ? 'text-sky-400' : 'text-zinc-400 hover:text-white'} hover:bg-white/[0.07] ${FOCUS}`}>
         <ArrowBigDown size={22} aria-hidden className={mine === -1 ? 'fill-current' : ''} /></button>
     </div>
   );
@@ -318,7 +318,7 @@ function Slides({ slides, big }: { slides: Slide[]; big?: boolean }) {
       {slides.length > 1 && <>
         <button type="button" aria-label="Previous card" disabled={i === 0} onClick={() => go(i - 1)} className={`absolute left-2 top-1/2 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/55 text-white backdrop-blur disabled:opacity-0 sm:grid ${FOCUS}`}><ChevronLeft size={18} aria-hidden /></button>
         <button type="button" aria-label="Next card" disabled={i === slides.length - 1} onClick={() => go(i + 1)} className={`absolute right-2 top-1/2 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/55 text-white backdrop-blur disabled:opacity-0 sm:grid ${FOCUS}`}><ChevronRight size={18} aria-hidden /></button>
-        <div className="mt-2 flex justify-center gap-1.5" aria-hidden>{slides.map((_, k) => <span key={k} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-4 bg-accent' : 'w-1.5 bg-tint/30'}`} />)}</div>
+        <div className="mt-2 flex justify-center gap-1.5" aria-hidden>{slides.map((_, k) => <span key={k} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-4 bg-white' : 'w-1.5 bg-white/30'}`} />)}</div>
       </>}
     </div>
   );
@@ -328,9 +328,9 @@ function MeetupBox({ p }: { p: Post }) {
   if (!p.when && !p.where) return null;
   const here = viewerTz(), same = here === p.author.tz;
   return (
-    <div className="grid gap-1 rounded-xl border border-tint/10 p-3 text-[13px] text-ink">
-      {p.when && <span className="flex items-start gap-2"><Clock size={15} aria-hidden className="mt-0.5 shrink-0" /><span><span className="tabular-nums">{fmtIn(p.when, here)}</span> <span className="text-ink-soft">your time</span>
-        {!same && <span className="block text-ink-soft tabular-nums">{fmtIn(p.when, p.author.tz)} where it happens</span>}</span></span>}
+    <div className="grid gap-1 rounded-xl border border-white/10 p-3 text-[13px] text-zinc-200">
+      {p.when && <span className="flex items-start gap-2"><Clock size={15} aria-hidden className="mt-0.5 shrink-0" /><span><span className="tabular-nums">{fmtIn(p.when, here)}</span> <span className="text-zinc-400">your time</span>
+        {!same && <span className="block text-zinc-400 tabular-nums">{fmtIn(p.when, p.author.tz)} where it happens</span>}</span></span>}
       {p.where && <span className="flex items-center gap-2"><MapPin size={15} aria-hidden className="shrink-0" />{p.where}</span>}
     </div>
   );
@@ -353,46 +353,46 @@ function PostCard({ p, act }: { p: Post; act: CardActions }) {
           <Avatar a={p.author} />
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px]">
-              <span className="font-bold text-ink">{p.mine ? 'You' : p.author.name}</span>
-              <span className="text-ink-soft">{p.author.handle}</span>{p.sample && <SampleTag />}
+              <span className="font-bold text-white">{p.mine ? 'You' : p.author.name}</span>
+              <span className="text-zinc-400">{p.author.handle}</span>{p.sample && <SampleTag />}
             </p>
-            <p className="text-[12px] text-ink-soft">{p.author.school} · {p.author.stage} · <span className="tabular-nums">{rel(p.at)}</span>{p.edited ? ' · edited' : ''}</p>
+            <p className="text-[12px] text-zinc-400">{p.author.school} · {p.author.stage} · <span className="tabular-nums">{rel(p.at)}</span>{p.edited ? ' · edited' : ''}</p>
           </div>
           {p.mine && (armed === p.id
             ? <button type="button" onClick={() => { void communityRepo.deletePost(p.id); act.toast('Post deleted.'); }} className={`h-10 rounded-full bg-red-600 px-3.5 text-[13px] font-bold text-white ${FOCUS}`}>Delete post?</button>
             : <Menu label="Post actions" items={[{ label: 'Edit', icon: Pencil, run: () => act.edit(p) }, { label: 'Delete', icon: Trash2, danger: true, run: () => arm(p.id) }]} />)}
         </header>
         <div className="flex flex-wrap items-center gap-1.5">
-          <button type="button" onClick={() => act.channel(p.channel)} className={`relative inline-flex h-7 items-center gap-1 rounded-full before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[''] before:rounded-full bg-tint/[0.08] px-2.5 text-[12px] font-bold text-ink hover:bg-tint/[0.14] ${FOCUS}`}><Hash size={12} aria-hidden />{chName(p.channel)}</button>
-          {p.kind !== 'post' && <span className="inline-flex h-7 items-center gap-1 rounded-full border border-tint/12 px-2.5 text-[12px] font-semibold text-ink-soft">{p.kind === 'cards' ? <><Layers size={12} aria-hidden />Cards</> : <><MessageSquare size={12} aria-hidden />Prompt</>}</span>}
-          {p.flair.map(f => <span key={f} className="inline-flex h-7 items-center rounded-full border border-[rgb(var(--flair-rgb)/0.4)] px-2.5 text-[12px] font-semibold text-[rgb(var(--flair-rgb))]">{f}</span>)}
-          {p.lang !== 'English' && <span className="inline-flex h-7 items-center rounded-full border border-tint/12 px-2.5 text-[12px] text-ink-soft">{p.lang}</span>}
+          <button type="button" onClick={() => act.channel(p.channel)} className={`relative inline-flex h-7 items-center gap-1 rounded-full before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[''] before:rounded-full bg-white/[0.08] px-2.5 text-[12px] font-bold text-zinc-100 hover:bg-white/[0.14] ${FOCUS}`}><Hash size={12} aria-hidden />{chName(p.channel)}</button>
+          {p.kind !== 'post' && <span className="inline-flex h-7 items-center gap-1 rounded-full border border-white/12 px-2.5 text-[12px] font-semibold text-zinc-300">{p.kind === 'cards' ? <><Layers size={12} aria-hidden />Cards</> : <><MessageSquare size={12} aria-hidden />Prompt</>}</span>}
+          {p.flair.map(f => <span key={f} className="inline-flex h-7 items-center rounded-full border border-orange-400/40 px-2.5 text-[12px] font-semibold text-orange-200">{f}</span>)}
+          {p.lang !== 'English' && <span className="inline-flex h-7 items-center rounded-full border border-white/12 px-2.5 text-[12px] text-zinc-300">{p.lang}</span>}
         </div>
-        <h2 className="text-[17px] font-bold leading-snug tracking-[-0.01em] text-ink">
+        <h2 className="text-[17px] font-bold leading-snug tracking-[-0.01em] text-white">
           <button type="button" onClick={() => act.open(p)} className={`text-left hover:underline ${FOCUS} rounded`}>{p.title}</button>
         </h2>
-        {remixed && <p className="flex items-center gap-1.5 text-[12px] text-ink-soft"><Repeat2 size={13} aria-hidden />Remix of “{remixed.title}”</p>}
-        {p.body && <p className={`whitespace-pre-line text-[15px] leading-relaxed text-ink ${long && !more ? 'line-clamp-4' : ''}`}>{p.body}</p>}
-        {long && <button type="button" onClick={() => setMore(!more)} className={`justify-self-start text-[13px] font-semibold text-ink-soft underline underline-offset-4 ${FOCUS}`}>{more ? 'Less' : 'More'}</button>}
+        {remixed && <p className="flex items-center gap-1.5 text-[12px] text-zinc-400"><Repeat2 size={13} aria-hidden />Remix of “{remixed.title}”</p>}
+        {p.body && <p className={`whitespace-pre-line text-[15px] leading-relaxed text-zinc-200 ${long && !more ? 'line-clamp-4' : ''}`}>{p.body}</p>}
+        {long && <button type="button" onClick={() => setMore(!more)} className={`justify-self-start text-[13px] font-semibold text-zinc-300 underline underline-offset-4 ${FOCUS}`}>{more ? 'Less' : 'More'}</button>}
         {p.slides?.length ? <Slides slides={p.slides} /> : null}
         <MeetupBox p={p} />
         {p.sources?.length ? (
-          <ul className="grid gap-1 rounded-xl border border-tint/10 p-3 text-[13px]" aria-label="Sources the writer attached">
-            {p.sources.map(src => <li key={src.url} className="flex items-center gap-2"><Link2 size={14} aria-hidden className="shrink-0 text-ink-soft" /><a href={src.url} target="_blank" rel="noopener noreferrer" className="truncate text-ink underline underline-offset-4">{src.title}</a></li>)}
+          <ul className="grid gap-1 rounded-xl border border-white/10 p-3 text-[13px]" aria-label="Sources the writer attached">
+            {p.sources.map(src => <li key={src.url} className="flex items-center gap-2"><Link2 size={14} aria-hidden className="shrink-0 text-zinc-400" /><a href={src.url} target="_blank" rel="noopener noreferrer" className="truncate text-zinc-100 underline underline-offset-4">{src.title}</a></li>)}
           </ul>
         ) : null}
         <footer className="-ml-1 flex flex-wrap items-center gap-1">
           <div className="sm:hidden"><Votes id={p.id} base={p.votes} row /></div>
-          <button type="button" onClick={() => act.open(p)} className={`inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-ink-soft hover:bg-tint/[0.07] hover:text-ink ${FOCUS}`}>
+          <button type="button" onClick={() => act.open(p)} className={`inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-zinc-300 hover:bg-white/[0.07] hover:text-white ${FOCUS}`}>
             <MessageSquare size={17} aria-hidden /><span className="tabular-nums">{replies}</span><span className="sr-only">replies</span></button>
           {REACTIONS.map(r => { const on = mineR.includes(r); return (
             <button key={r} type="button" aria-pressed={on} aria-label={`React ${r}`} onClick={() => communityRepo.react(p.id, r)}
-              className={`inline-flex h-11 items-center gap-1 rounded-full border px-2.5 text-[13px] tabular-nums transition-transform active:scale-95 ${on ? 'border-tint/40 bg-tint/[0.1]' : 'border-transparent hover:bg-tint/[0.07]'} ${FOCUS}`}>
-              <span aria-hidden>{r}</span><span className="text-ink-soft">{p.reacts[r] + (on ? 1 : 0)}</span></button>); })}
+              className={`inline-flex h-11 items-center gap-1 rounded-full border px-2.5 text-[13px] tabular-nums transition-transform active:scale-95 ${on ? 'border-white/40 bg-white/[0.1]' : 'border-transparent hover:bg-white/[0.07]'} ${FOCUS}`}>
+              <span aria-hidden>{r}</span><span className="text-zinc-400">{p.reacts[r] + (on ? 1 : 0)}</span></button>); })}
           <span className="ml-auto flex">
             <button type="button" onClick={() => act.remix(p)} aria-label="Remix: reply with your own post" className={ICONBTN}><Repeat2 size={18} aria-hidden /></button>
             <button type="button" aria-pressed={saved} aria-label={saved ? 'Remove from saved' : 'Save'} onClick={async () => act.toast((await communityRepo.toggleSave(p.id)) ? 'Saved.' : 'Removed from saved.')} className={ICONBTN}>
-              <Bookmark size={18} aria-hidden className={saved ? 'fill-current text-ink' : ''} /></button>
+              <Bookmark size={18} aria-hidden className={saved ? 'fill-current text-white' : ''} /></button>
           </span>
         </footer>
       </div>
@@ -405,7 +405,7 @@ function PostCard({ p, act }: { p: Post; act: CardActions }) {
 /** A credited photo. Never a broken frame: if the file fails to load, a quiet tile with the hub's name takes its place. */
 function Photo({ image, label }: { image: HubImage; label?: string }) {
   const [bad, setBad] = useState(false);
-  if (bad) return <div role="img" aria-label={image.alt} className="grid h-full w-full place-items-center bg-[radial-gradient(120%_90%_at_20%_10%,rgb(255_255_255/0.08),transparent_60%),linear-gradient(160deg,#18181b,#09090b)] text-[13px] font-semibold text-ink-soft"><span className="flex items-center gap-1.5"><MapPin size={15} aria-hidden />{label ?? 'Caravan'}</span></div>;
+  if (bad) return <div role="img" aria-label={image.alt} className="grid h-full w-full place-items-center bg-[radial-gradient(120%_90%_at_20%_10%,rgb(255_255_255/0.08),transparent_60%),linear-gradient(160deg,#18181b,#09090b)] text-[13px] font-semibold text-zinc-300"><span className="flex items-center gap-1.5"><MapPin size={15} aria-hidden />{label ?? 'Caravan'}</span></div>;
   // eslint-disable-next-line @next/next/no-img-element -- static export: images are pre-sized files in public/hubs
   return <img src={`${basePath()}${image.src}`} alt={image.alt} width={image.w} height={image.h} loading="lazy" decoding="async" onError={() => setBad(true)} className="h-full w-full object-cover" />;
 }
@@ -431,31 +431,31 @@ function MediaCard({ p, act }: { p: Post; act: CardActions }) {
   const s = useCommunity(), saved = s.saved.includes(p.id), hub = hubOf(p.hub);
   const replies = s.replies.filter(r => r.postId === p.id).length;
   return (
-    <article aria-label={p.title} data-media-card className={`relative overflow-hidden rounded-[22px] transition-colors duration-150 hover:border-tint/20 ${GLASS}`}>
-      <div className="relative aspect-[4/3] overflow-hidden bg-surface sm:aspect-[16/9]">
+    <article aria-label={p.title} data-media-card className={`relative overflow-hidden rounded-[22px] transition-colors duration-150 hover:border-white/20 ${GLASS}`}>
+      <div className="relative aspect-[4/3] overflow-hidden bg-zinc-900 sm:aspect-[16/9]">
         <Photo image={p.image!} label={hub?.label} />
         <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/70 to-transparent" />
         <Credit image={p.image!} />
       </div>
       <div className="grid gap-1 px-3.5 pt-2.5">
-        <p className="flex min-w-0 items-center gap-1.5 text-[12px] text-ink-soft">
-          {p.team ? <><TeamMark /><span className="font-semibold text-ink">Caravan team</span></> : <span className="font-semibold text-ink">{p.mine ? 'You' : p.author.name}</span>}
+        <p className="flex min-w-0 items-center gap-1.5 text-[12px] text-zinc-400">
+          {p.team ? <><TeamMark /><span className="font-semibold text-zinc-200">Caravan team</span></> : <span className="font-semibold text-zinc-200">{p.mine ? 'You' : p.author.name}</span>}
           {hub && <><span aria-hidden>·</span><span className="truncate">{hub.label}</span></>}
           <span aria-hidden>·</span><span className="shrink-0">{chName(p.channel)}</span>
         </p>
-        <h2 className="text-[17px] font-semibold leading-snug tracking-tight text-ink">
+        <h2 className="text-[17px] font-semibold leading-snug tracking-tight text-white">
           <button type="button" onClick={() => act.open(p)} aria-haspopup="dialog"
             className={`line-clamp-2 rounded text-left after:absolute after:inset-0 after:content-[''] ${FOCUS}`}>{p.title}</button>
         </h2>
-        <p className="line-clamp-1 text-[14px] text-ink-soft">{p.body}</p>
+        <p className="line-clamp-1 text-[14px] text-zinc-400">{p.body}</p>
       </div>
       <footer className="relative z-10 flex items-center gap-1 px-2 pb-2 pt-1" onClick={e => e.stopPropagation()}>
         <Votes id={p.id} base={p.votes} row />
-        <button type="button" onClick={() => act.open(p)} aria-haspopup="dialog" className={`inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-ink-soft hover:bg-tint/[0.07] hover:text-ink active:scale-[0.96] ${FOCUS}`}>
+        <button type="button" onClick={() => act.open(p)} aria-haspopup="dialog" className={`inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-zinc-300 hover:bg-white/[0.07] hover:text-white active:scale-[0.96] ${FOCUS}`}>
           <MessageSquare size={17} aria-hidden /><span className="tabular-nums">{replies}</span><span className="sr-only">replies</span></button>
         <span className="ml-auto flex">
           <button type="button" aria-pressed={saved} aria-label={saved ? 'Remove from saved' : 'Save'} onClick={async () => act.toast((await communityRepo.toggleSave(p.id)) ? 'Saved.' : 'Removed from saved.')} className={`${ICONBTN} active:scale-[0.94]`}>
-            <Bookmark size={18} aria-hidden className={saved ? 'fill-current text-ink' : ''} /></button>
+            <Bookmark size={18} aria-hidden className={saved ? 'fill-current text-white' : ''} /></button>
           <button type="button" aria-label="Share or copy link" onClick={() => void sharePost(p, act.toast)} className={`${ICONBTN} active:scale-[0.94]`}><Share2 size={18} aria-hidden /></button>
         </span>
       </footer>
@@ -473,28 +473,28 @@ function ReplyItem({ r, all, depth, postId, toast }: { r: Reply; all: Reply[]; d
       <div className="flex gap-2.5">
         <Avatar a={r.author} size={30} />
         <div className="grid min-w-0 flex-1 gap-1">
-          <p className="flex flex-wrap items-center gap-x-1.5 text-[13px]"><span className="font-bold text-ink">{r.mine ? 'You' : r.author.name}</span><span className="text-ink-soft">{r.author.school} · <span className="tabular-nums">{rel(r.at)}</span>{r.edited ? ' · edited' : ''}</span>{r.sample && <SampleTag />}</p>
+          <p className="flex flex-wrap items-center gap-x-1.5 text-[13px]"><span className="font-bold text-white">{r.mine ? 'You' : r.author.name}</span><span className="text-zinc-400">{r.author.school} · <span className="tabular-nums">{rel(r.at)}</span>{r.edited ? ' · edited' : ''}</span>{r.sample && <SampleTag />}</p>
           {editing ? (
             <form className="grid gap-2" onSubmit={async e => { e.preventDefault(); if (!text.trim()) return; await communityRepo.updateReply(r.id, text); setEditing(false); toast('Reply updated.'); }}>
               <label className="sr-only" htmlFor={`edit-${r.id}`}>Edit reply</label>
-              <textarea id={`edit-${r.id}`} value={text} onChange={e => setText(e.target.value)} rows={2} className="w-full rounded-xl border border-tint/12 bg-well/40 px-3 py-2 text-[15px] text-ink" />
-              <div className="flex gap-2"><button type="submit" className={`h-10 rounded-full bg-accent px-4 text-[13px] font-bold text-on-accent ${FOCUS}`}>Save</button><button type="button" onClick={() => { setEditing(false); setText(r.text); }} className={`h-10 rounded-full border border-tint/12 px-4 text-[13px] font-semibold ${FOCUS}`}>Cancel</button></div>
+              <textarea id={`edit-${r.id}`} value={text} onChange={e => setText(e.target.value)} rows={2} className="w-full rounded-xl border border-white/12 bg-black/40 px-3 py-2 text-[15px] text-white" />
+              <div className="flex gap-2"><button type="submit" className={`h-10 rounded-full bg-white px-4 text-[13px] font-bold text-zinc-950 ${FOCUS}`}>Save</button><button type="button" onClick={() => { setEditing(false); setText(r.text); }} className={`h-10 rounded-full border border-white/12 px-4 text-[13px] font-semibold ${FOCUS}`}>Cancel</button></div>
             </form>
-          ) : <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink">{r.text}</p>}
+          ) : <p className="whitespace-pre-line text-[15px] leading-relaxed text-zinc-200">{r.text}</p>}
           <div className="-ml-2 flex flex-wrap items-center gap-1">
             <Votes id={r.id} base={r.votes} row />
-            {depth < 2 && <button type="button" onClick={() => setReplying(!replying)} className={`inline-flex h-10 items-center gap-1 rounded-full px-3 text-[13px] font-semibold text-ink-soft hover:bg-tint/[0.07] ${FOCUS}`}><CornerDownRight size={15} aria-hidden />Reply</button>}
+            {depth < 2 && <button type="button" onClick={() => setReplying(!replying)} className={`inline-flex h-10 items-center gap-1 rounded-full px-3 text-[13px] font-semibold text-zinc-300 hover:bg-white/[0.07] ${FOCUS}`}><CornerDownRight size={15} aria-hidden />Reply</button>}
             {r.mine && !editing && <>
-              <button type="button" onClick={() => setEditing(true)} className={`inline-flex h-10 items-center gap-1 rounded-full px-3 text-[13px] font-semibold text-ink-soft hover:bg-tint/[0.07] ${FOCUS}`}><Pencil size={14} aria-hidden />Edit</button>
+              <button type="button" onClick={() => setEditing(true)} className={`inline-flex h-10 items-center gap-1 rounded-full px-3 text-[13px] font-semibold text-zinc-300 hover:bg-white/[0.07] ${FOCUS}`}><Pencil size={14} aria-hidden />Edit</button>
               {armed === r.id
                 ? <button type="button" onClick={() => { void communityRepo.deleteReply(r.id); toast('Reply deleted.'); }} className={`h-10 rounded-full bg-red-600 px-3 text-[13px] font-bold text-white ${FOCUS}`}>Delete reply?</button>
-                : <button type="button" onClick={() => arm(r.id)} className={`inline-flex h-10 items-center gap-1 rounded-full px-3 text-[13px] font-semibold text-danger hover:bg-tint/[0.07] ${FOCUS}`}><Trash2 size={14} aria-hidden />Delete</button>}
+                : <button type="button" onClick={() => arm(r.id)} className={`inline-flex h-10 items-center gap-1 rounded-full px-3 text-[13px] font-semibold text-red-400 hover:bg-white/[0.07] ${FOCUS}`}><Trash2 size={14} aria-hidden />Delete</button>}
             </>}
           </div>
           {replying && <ReplyBox postId={postId} parentId={r.id} label={`Reply to ${r.mine ? 'yourself' : r.author.name}`} onDone={() => setReplying(false)} toast={toast} />}
         </div>
       </div>
-      {kids.length > 0 && <ul className="ml-4 grid gap-3 border-l border-tint/10 pl-3 sm:ml-6">{kids.map(k => <ReplyItem key={k.id} r={k} all={all} depth={depth + 1} postId={postId} toast={toast} />)}</ul>}
+      {kids.length > 0 && <ul className="ml-4 grid gap-3 border-l border-white/10 pl-3 sm:ml-6">{kids.map(k => <ReplyItem key={k.id} r={k} all={all} depth={depth + 1} postId={postId} toast={toast} />)}</ul>}
     </li>
   );
 }
@@ -504,11 +504,11 @@ function ReplyBox({ postId, parentId, label, onDone, toast }: { postId: string; 
   const send = async () => { if (!t.trim()) return; await communityRepo.addReply(postId, parentId, t); setT(''); toast('Reply posted.'); onDone?.(); };
   return (
     <form className="grid gap-2" onSubmit={e => { e.preventDefault(); void send(); }}>
-      <label htmlFor={id} className="text-[12px] font-semibold text-ink-soft">{label}</label>
+      <label htmlFor={id} className="text-[12px] font-semibold text-zinc-400">{label}</label>
       <textarea id={id} value={t} onChange={e => setT(e.target.value)} rows={2} maxLength={1000} placeholder="Share what worked for you"
         onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void send(); } }}
-        className="w-full rounded-xl border border-tint/12 bg-well/40 px-3 py-2 text-base text-ink placeholder:text-ink-faint sm:text-[15px]" />
-      <button type="submit" disabled={!t.trim()} className={`h-10 justify-self-end rounded-full bg-accent px-4 text-[13px] font-bold text-on-accent disabled:opacity-40 ${FOCUS}`}>Reply</button>
+        className="w-full rounded-xl border border-white/12 bg-black/40 px-3 py-2 text-base text-white placeholder:text-zinc-500 sm:text-[15px]" />
+      <button type="submit" disabled={!t.trim()} className={`h-10 justify-self-end rounded-full bg-white px-4 text-[13px] font-bold text-zinc-950 disabled:opacity-40 ${FOCUS}`}>Reply</button>
     </form>
   );
 }
@@ -534,8 +534,8 @@ function Sheet({ label, onClose, children, wide }: { label: string; onClose: () 
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-stretch sm:justify-end">
       <motion.button {...scrimIn} type="button" aria-label="Close" tabIndex={-1} onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
       <motion.div {...sheetIn} ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label}
-        className={`relative grid max-h-[92dvh] w-full content-start gap-4 overflow-y-auto rounded-t-[26px] border border-tint/10 bg-canvas/95 p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-ink shadow-2xl backdrop-blur-xl outline-none sm:max-h-none sm:rounded-none sm:rounded-l-[26px] ${wide ? 'sm:w-[620px]' : 'sm:w-[520px]'}`}>
-        <div className="mx-auto h-1 w-10 rounded-full bg-tint/20 sm:hidden" aria-hidden />
+        className={`relative grid max-h-[92dvh] w-full content-start gap-4 overflow-y-auto rounded-t-[26px] border border-white/10 bg-zinc-950/95 p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-zinc-100 shadow-2xl backdrop-blur-xl outline-none sm:max-h-none sm:rounded-none sm:rounded-l-[26px] ${wide ? 'sm:w-[620px]' : 'sm:w-[520px]'}`}>
+        <div className="mx-auto h-1 w-10 rounded-full bg-white/20 sm:hidden" aria-hidden />
         {children}
       </motion.div>
     </div>
@@ -551,33 +551,33 @@ function Thread({ p, onClose, act }: { p: Post; onClose: () => void; act: CardAc
     <Sheet label={live.title} onClose={onClose} wide>
       <header className="flex items-start justify-between gap-3">
         <div className="grid gap-1">
-          <p className="flex flex-wrap items-center gap-1.5 text-[12px] font-bold text-ink-soft">{live.team && <><TeamMark /><span className="text-ink">Caravan team</span><span aria-hidden>·</span></>}{hub && <><span>{hub.label}</span><span aria-hidden>·</span></>}<span>#{chName(live.channel)}</span></p>
+          <p className="flex flex-wrap items-center gap-1.5 text-[12px] font-bold text-zinc-400">{live.team && <><TeamMark /><span className="text-zinc-200">Caravan team</span><span aria-hidden>·</span></>}{hub && <><span>{hub.label}</span><span aria-hidden>·</span></>}<span>#{chName(live.channel)}</span></p>
           <h2 className="text-[20px] font-bold leading-snug tracking-[-0.02em]">{live.title}</h2>
         </div>
         <button type="button" onClick={onClose} aria-label="Close" className={ICONBTN}><X size={18} aria-hidden /></button>
       </header>
       {/* overflow-clip, not hidden: a clipped (non-scrolling) box keeps its height inside the height-limited sheet grid. */}
-      {live.image && <div className="relative aspect-[16/9] overflow-clip rounded-2xl bg-surface"><Photo image={live.image} label={hub?.label} /><span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/70 to-transparent" /><Credit image={live.image} /></div>}
-      {live.body && <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink">{live.body}</p>}
+      {live.image && <div className="relative aspect-[16/9] overflow-clip rounded-2xl bg-zinc-900"><Photo image={live.image} label={hub?.label} /><span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/70 to-transparent" /><Credit image={live.image} /></div>}
+      {live.body && <p className="whitespace-pre-line text-[15px] leading-relaxed text-zinc-200">{live.body}</p>}
       {cta && <div className="grid gap-2">
         <a href={cta.url} target="_blank" rel="noopener noreferrer" className={`btn-primary inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-[14px] font-bold ${FOCUS}`}><Link2 size={16} aria-hidden />Read on {sourceHost(cta.url)}</a>
         <div className="flex items-center gap-1">
           <Votes id={live.id} base={live.votes} row />
           <span className="ml-auto flex">
-            <button type="button" aria-pressed={saved} aria-label={saved ? 'Remove from saved' : 'Save'} onClick={async () => act.toast((await communityRepo.toggleSave(live.id)) ? 'Saved.' : 'Removed from saved.')} className={ICONBTN}><Bookmark size={18} aria-hidden className={saved ? 'fill-current text-ink' : ''} /></button>
+            <button type="button" aria-pressed={saved} aria-label={saved ? 'Remove from saved' : 'Save'} onClick={async () => act.toast((await communityRepo.toggleSave(live.id)) ? 'Saved.' : 'Removed from saved.')} className={ICONBTN}><Bookmark size={18} aria-hidden className={saved ? 'fill-current text-white' : ''} /></button>
             <button type="button" aria-label="Share or copy link" onClick={() => void sharePost(live, act.toast)} className={ICONBTN}><Share2 size={18} aria-hidden /></button>
           </span>
         </div>
-        <p className="text-[12px] text-ink-soft">Written by the Caravan team from {cta.title}. Check the page for current details.</p>
+        <p className="text-[12px] text-zinc-400">Written by the Caravan team from {cta.title}. Check the page for current details.</p>
       </div>}
       {live.slides?.length ? <Slides slides={live.slides} /> : null}
       <MeetupBox p={live} />
-      {live.kind === 'prompt' && <button type="button" onClick={() => act.remix(live)} className={`inline-flex h-11 items-center justify-center gap-2 rounded-full border border-tint/15 text-[14px] font-bold ${FOCUS}`}><Repeat2 size={16} aria-hidden />Answer with your own post</button>}
+      {live.kind === 'prompt' && <button type="button" onClick={() => act.remix(live)} className={`inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/15 text-[14px] font-bold ${FOCUS}`}><Repeat2 size={16} aria-hidden />Answer with your own post</button>}
       <ReplyBox postId={live.id} parentId={null} label="Your reply" toast={act.toast} />
       <section aria-label="Replies" className="grid gap-3">
-        <h3 className="text-[15px] font-bold">Replies <span className="text-ink-soft tabular-nums">{all.length}</span></h3>
+        <h3 className="text-[15px] font-bold">Replies <span className="text-zinc-400 tabular-nums">{all.length}</span></h3>
         {top.length ? <ul className="grid gap-4">{top.map(r => <ReplyItem key={r.id} r={r} all={all} depth={0} postId={live.id} toast={act.toast} />)}</ul>
-          : <p className="text-[14px] text-ink-soft">No replies yet. Be the first.</p>}
+          : <p className="text-[14px] text-zinc-400">No replies yet. Be the first.</p>}
       </section>
     </Sheet>
   );
@@ -608,7 +608,7 @@ function Composer({ start, editing, onClose, toast, findSources }: { start: Draf
     setFound({ state: 'loading', links: [] });
     try { const links = await findSources(`${d.title} ${d.body}`.trim()); setFound({ state: 'done', links }); } catch { setFound({ state: 'error', links: [] }); }
   };
-  const field = `w-full rounded-xl border border-tint/12 bg-well/40 px-3 text-base text-ink placeholder:text-ink-faint sm:text-[15px] ${FOCUS}`;
+  const field = `w-full rounded-xl border border-white/12 bg-black/40 px-3 text-base text-white placeholder:text-zinc-500 sm:text-[15px] ${FOCUS}`;
   const preview: Post = { ...d, id: 'preview', slides: d.kind === 'cards' ? slides : undefined, author: ME, at: new Date().toISOString(), votes: 0, reacts: { '🔥': 0, '🫶': 0, '😂': 0 }, mine: true };
   return (
     <Sheet label={editing ? 'Edit post' : 'Create'} onClose={onClose} wide>
@@ -616,59 +616,59 @@ function Composer({ start, editing, onClose, toast, findSources }: { start: Draf
         <h2 className="text-[20px] font-bold tracking-[-0.02em]">{editing ? 'Edit post' : 'Create'}</h2>
         <button type="button" onClick={onClose} aria-label="Close" className={ICONBTN}><X size={18} aria-hidden /></button>
       </header>
-      <div role="radiogroup" aria-label="Format" className="grid grid-cols-3 gap-1 rounded-full border border-tint/10 p-1">
+      <div role="radiogroup" aria-label="Format" className="grid grid-cols-3 gap-1 rounded-full border border-white/10 p-1">
         {([['post', 'Post'], ['cards', 'Cards'], ['prompt', 'Prompt']] as const).map(([k, l]) => (
-          <button key={k} type="button" role="radio" aria-checked={d.kind === k} onClick={() => up({ kind: k })} className={`h-10 rounded-full text-[14px] font-bold ${d.kind === k ? 'bg-accent text-on-accent' : 'text-ink-soft hover:text-ink'} ${FOCUS}`}>{l}</button>
+          <button key={k} type="button" role="radio" aria-checked={d.kind === k} onClick={() => up({ kind: k })} className={`h-10 rounded-full text-[14px] font-bold ${d.kind === k ? 'bg-white text-zinc-950' : 'text-zinc-300 hover:text-white'} ${FOCUS}`}>{l}</button>
         ))}
       </div>
-      <p className="-mt-2 text-[13px] text-ink-soft">{d.kind === 'post' ? 'Text, with a time and place for meetups.' : d.kind === 'cards' ? 'Up to 5 cards people swipe through.' : 'Ask the community a question everyone can answer.'}</p>
-      <fieldset className="grid gap-2"><legend className="mb-1.5 text-[12px] font-semibold text-ink-soft">Channel</legend>
+      <p className="-mt-2 text-[13px] text-zinc-400">{d.kind === 'post' ? 'Text, with a time and place for meetups.' : d.kind === 'cards' ? 'Up to 5 cards people swipe through.' : 'Ask the community a question everyone can answer.'}</p>
+      <fieldset className="grid gap-2"><legend className="mb-1.5 text-[12px] font-semibold text-zinc-400">Channel</legend>
         <div className="flex flex-wrap gap-1.5">{CHANNELS.map(c => <button key={c.id} type="button" aria-pressed={d.channel === c.id} onClick={() => up({ channel: c.id, flair: d.flair.filter(f => FLAIRS[c.id].includes(f)) })} className={pillCls(d.channel === c.id)}>{c.name}</button>)}</div>
       </fieldset>
-      <label className="grid gap-1.5 text-[12px] font-semibold text-ink-soft">{d.kind === 'prompt' ? 'Your question' : 'Title'}
+      <label className="grid gap-1.5 text-[12px] font-semibold text-zinc-400">{d.kind === 'prompt' ? 'Your question' : 'Title'}
         <input value={d.title} onChange={e => up({ title: e.target.value })} maxLength={120} placeholder={d.kind === 'prompt' ? 'e.g. What do you wish you’d packed?' : 'Say it in one line'} className={`${field} h-11`} />
       </label>
-      <label className="grid gap-1.5 text-[12px] font-semibold text-ink-soft">{d.kind === 'prompt' ? 'How should people answer? (optional)' : d.kind === 'cards' ? 'Caption (optional)' : 'Post'}
+      <label className="grid gap-1.5 text-[12px] font-semibold text-zinc-400">{d.kind === 'prompt' ? 'How should people answer? (optional)' : d.kind === 'cards' ? 'Caption (optional)' : 'Post'}
         <textarea value={d.body} onChange={e => up({ body: e.target.value })} maxLength={2000} rows={d.kind === 'post' ? 4 : 2} className={`${field} py-2.5`} />
       </label>
       {d.kind === 'cards' && (
-        <fieldset className="grid gap-2"><legend className="mb-1.5 text-[12px] font-semibold text-ink-soft">Cards</legend>
+        <fieldset className="grid gap-2"><legend className="mb-1.5 text-[12px] font-semibold text-zinc-400">Cards</legend>
           {(d.slides ?? []).map((sl, k) => (
-            <div key={k} className="grid gap-1.5 rounded-xl border border-tint/10 p-2.5">
+            <div key={k} className="grid gap-1.5 rounded-xl border border-white/10 p-2.5">
               <div className="flex items-center gap-2">
-                <span className="text-[12px] font-bold text-ink-soft tabular-nums">Card {k + 1}</span>
+                <span className="text-[12px] font-bold text-zinc-400 tabular-nums">Card {k + 1}</span>
                 <div className="ml-auto flex gap-1" role="radiogroup" aria-label={`Card ${k + 1} colour`}>
                   {(Object.keys(TONES) as Tone[]).map(tn => <button key={tn} type="button" role="radio" aria-checked={sl.tone === tn} aria-label={tn}
                     onClick={() => up({ slides: (d.slides ?? []).map((x, j) => j === k ? { ...x, tone: tn } : x) })}
-                    className={`h-7 w-7 rounded-full border ${TONES[tn]} ${sl.tone === tn ? 'ring-2 ring-ink ring-offset-2 ring-offset-canvas' : ''} ${FOCUS}`} />)}
+                    className={`h-7 w-7 rounded-full border ${TONES[tn]} ${sl.tone === tn ? 'ring-2 ring-white ring-offset-2 ring-offset-zinc-950' : ''} ${FOCUS}`} />)}
                 </div>
-                {(d.slides ?? []).length > 1 && <button type="button" aria-label={`Remove card ${k + 1}`} onClick={() => up({ slides: (d.slides ?? []).filter((_, j) => j !== k) })} className={`grid h-9 w-9 place-items-center rounded-full text-ink-soft hover:bg-tint/[0.07] ${FOCUS}`}><X size={15} aria-hidden /></button>}
+                {(d.slides ?? []).length > 1 && <button type="button" aria-label={`Remove card ${k + 1}`} onClick={() => up({ slides: (d.slides ?? []).filter((_, j) => j !== k) })} className={`grid h-9 w-9 place-items-center rounded-full text-zinc-400 hover:bg-white/[0.07] ${FOCUS}`}><X size={15} aria-hidden /></button>}
               </div>
               <label className="sr-only" htmlFor={`slide-${k}`}>Card {k + 1} text</label>
               <textarea id={`slide-${k}`} value={sl.text} maxLength={180} rows={2} onChange={e => up({ slides: (d.slides ?? []).map((x, j) => j === k ? { ...x, text: e.target.value } : x) })} className={`${field} py-2`} placeholder="One idea per card" />
             </div>
           ))}
-          {(d.slides ?? []).length < 5 && <button type="button" onClick={() => up({ slides: [...(d.slides ?? []), { text: '', tone: (['sand', 'moss', 'rose', 'ink', 'sky'] as Tone[])[(d.slides ?? []).length % 5]! }] })} className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-dashed border-tint/20 text-[13px] font-semibold text-ink-soft ${FOCUS}`}><Plus size={15} aria-hidden />Add a card</button>}
+          {(d.slides ?? []).length < 5 && <button type="button" onClick={() => up({ slides: [...(d.slides ?? []), { text: '', tone: (['sand', 'moss', 'rose', 'ink', 'sky'] as Tone[])[(d.slides ?? []).length % 5]! }] })} className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-dashed border-white/20 text-[13px] font-semibold text-zinc-300 ${FOCUS}`}><Plus size={15} aria-hidden />Add a card</button>}
         </fieldset>
       )}
       {d.channel === 'meetups' && (
         <div className="grid gap-3 sm:grid-cols-2 [&>label]:min-w-0">
-          <label className="grid gap-1.5 text-[12px] font-semibold text-ink-soft">When (your time)<input type="datetime-local" value={toLocal(d.when)} onChange={e => up({ when: e.target.value ? new Date(e.target.value).toISOString() : undefined })} className={`${field} h-11`} /></label>
-          <label className="grid gap-1.5 text-[12px] font-semibold text-ink-soft">Where<input value={d.where ?? ''} onChange={e => up({ where: e.target.value })} placeholder="Building, room or address" className={`${field} h-11`} /></label>
-          <p className="text-[12px] text-ink-soft sm:col-span-2">Readers see this time in their own time zone.</p>
+          <label className="grid gap-1.5 text-[12px] font-semibold text-zinc-400">When (your time)<input type="datetime-local" value={toLocal(d.when)} onChange={e => up({ when: e.target.value ? new Date(e.target.value).toISOString() : undefined })} className={`${field} h-11`} /></label>
+          <label className="grid gap-1.5 text-[12px] font-semibold text-zinc-400">Where<input value={d.where ?? ''} onChange={e => up({ where: e.target.value })} placeholder="Building, room or address" className={`${field} h-11`} /></label>
+          <p className="text-[12px] text-zinc-400 sm:col-span-2">Readers see this time in their own time zone.</p>
         </div>
       )}
-      <fieldset className="grid gap-2"><legend className="mb-1.5 text-[12px] font-semibold text-ink-soft">Flair (up to 3)</legend>
+      <fieldset className="grid gap-2"><legend className="mb-1.5 text-[12px] font-semibold text-zinc-400">Flair (up to 3)</legend>
         <div className="flex flex-wrap gap-1.5">{FLAIRS[d.channel].map(f => { const on = d.flair.includes(f); return <button key={f} type="button" aria-pressed={on} disabled={!on && d.flair.length >= 3} onClick={() => up({ flair: toggle(d.flair, f) })} className={`${pillCls(on)} disabled:opacity-40`}>{on && <Check size={13} aria-hidden />}{f}</button>; })}</div>
       </fieldset>
       <div className="grid grid-cols-2 gap-3">
-        <label className="grid gap-1.5 text-[12px] font-semibold text-ink-soft">You are<select value={d.stage} onChange={e => up({ stage: e.target.value as Stage })} className={`${field} h-11`}>{STAGES.map(s => <option key={s}>{s}</option>)}</select></label>
-        <label className="grid gap-1.5 text-[12px] font-semibold text-ink-soft">Written in<select value={d.lang} onChange={e => up({ lang: e.target.value })} className={`${field} h-11`}>{LANGS.map(s => <option key={s}>{s}</option>)}</select></label>
+        <label className="grid gap-1.5 text-[12px] font-semibold text-zinc-400">You are<select value={d.stage} onChange={e => up({ stage: e.target.value as Stage })} className={`${field} h-11`}>{STAGES.map(s => <option key={s}>{s}</option>)}</select></label>
+        <label className="grid gap-1.5 text-[12px] font-semibold text-zinc-400">Written in<select value={d.lang} onChange={e => up({ lang: e.target.value })} className={`${field} h-11`}>{LANGS.map(s => <option key={s}>{s}</option>)}</select></label>
       </div>
 
-      <section aria-labelledby="help-h" className="grid gap-2.5 rounded-2xl border border-tint/10 bg-tint/[0.03] p-3.5">
-        <h3 id="help-h" className="flex items-center gap-1.5 text-[14px] font-bold"><Wand2 size={15} aria-hidden />Drafting help <span className="font-medium text-ink-soft">(optional)</span></h3>
-        <p className="text-[12px] text-ink-soft">These only suggest. Nothing in your draft changes, and nothing is posted, until you tap it yourself.</p>
+      <section aria-labelledby="help-h" className="grid gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5">
+        <h3 id="help-h" className="flex items-center gap-1.5 text-[14px] font-bold"><Wand2 size={15} aria-hidden />Drafting help <span className="font-medium text-zinc-400">(optional)</span></h3>
+        <p className="text-[12px] text-zinc-400">These only suggest. Nothing in your draft changes, and nothing is posted, until you tap it yourself.</p>
         <div className="flex flex-wrap gap-1.5">
           <button type="button" onClick={() => setSug(suggestTags(text))} className={pillCls(false)}>Suggest channel & flair</button>
           <button type="button" onClick={() => setChecks(draftChecks(d))} className={pillCls(false)}>Check before posting</button>
@@ -676,17 +676,17 @@ function Composer({ start, editing, onClose, toast, findSources }: { start: Draf
         </div>
         {sug && (
           <div className="grid gap-1.5 text-[13px]" aria-live="polite">
-            <p className="text-[12px] text-ink-soft">Matched from keywords in your draft, on this device.</p>
+            <p className="text-[12px] text-zinc-400">Matched from keywords in your draft, on this device.</p>
             {sug.channel ? <div className="flex flex-wrap items-center gap-1.5">
               <span>#{chName(sug.channel)}{sug.flair.length ? ` · ${sug.flair.join(', ')}` : ''}</span>
-              <button type="button" onClick={() => { up({ channel: sug.channel!, flair: sug.flair }); setSug(null); }} className={`h-9 rounded-full bg-accent px-3.5 text-[13px] font-bold text-on-accent ${FOCUS}`}>Use this</button>
+              <button type="button" onClick={() => { up({ channel: sug.channel!, flair: sug.flair }); setSug(null); }} className={`h-9 rounded-full bg-white px-3.5 text-[13px] font-bold text-zinc-950 ${FOCUS}`}>Use this</button>
             </div> : <p>No clear match. Pick a channel yourself.</p>}
           </div>
         )}
         {checks && <div aria-live="polite" className="text-[13px]">{checks.length ? <ul className="grid gap-1 pl-4 [list-style:disc]">{checks.map(c => <li key={c}>{c}</li>)}</ul> : <p>Looks good to post.</p>}</div>}
         {found.state !== 'idle' && (
           <div aria-live="polite" className="grid gap-1.5 text-[13px]">
-            <p className="text-[12px] text-ink-soft">From Caravan search, which reads official government and school pages. Open each link and check it says what you think before attaching.</p>
+            <p className="text-[12px] text-zinc-400">From Caravan search, which reads official government and school pages. Open each link and check it says what you think before attaching.</p>
             {found.state === 'loading' && <p>Looking…</p>}
             {found.state === 'error' && <p>Search isn’t reachable right now. Try again later.</p>}
             {found.state === 'done' && !found.links.length && <p>No official pages found for this draft.</p>}
@@ -700,16 +700,16 @@ function Composer({ start, editing, onClose, toast, findSources }: { start: Draf
       </section>
 
       <section aria-label="Preview" className="grid gap-1.5">
-        <p className="text-[12px] font-semibold text-ink-soft">Preview</p>
+        <p className="text-[12px] font-semibold text-zinc-400">Preview</p>
         <div className={`grid gap-2 rounded-[20px] p-4 ${GLASS}`}>
-          <p className="text-[12px] font-bold text-ink-soft">#{chName(d.channel)}{d.flair.length ? ` · ${d.flair.join(' · ')}` : ''}</p>
+          <p className="text-[12px] font-bold text-zinc-400">#{chName(d.channel)}{d.flair.length ? ` · ${d.flair.join(' · ')}` : ''}</p>
           <p className="text-[17px] font-bold">{d.title || 'Your title'}</p>
-          {d.body && <p className="line-clamp-3 text-[14px] text-ink-soft">{d.body}</p>}
+          {d.body && <p className="line-clamp-3 text-[14px] text-zinc-300">{d.body}</p>}
           {preview.slides?.length ? <Slides slides={preview.slides} /> : null}
           {d.channel === 'meetups' && <MeetupBox p={preview} />}
         </div>
       </section>
-      <button type="button" disabled={!ok} onClick={submit} className={`h-12 rounded-full bg-accent text-[15px] font-bold text-on-accent disabled:opacity-40 ${FOCUS}`}>{editing ? 'Save changes' : 'Post'}</button>
+      <button type="button" disabled={!ok} onClick={submit} className={`h-12 rounded-full bg-white text-[15px] font-bold text-zinc-950 disabled:opacity-40 ${FOCUS}`}>{editing ? 'Save changes' : 'Post'}</button>
     </Sheet>
   );
 }
@@ -718,26 +718,26 @@ function Composer({ start, editing, onClose, toast, findSources }: { start: Draf
 
 function Discover({ list, act }: { list: Post[]; act: CardActions }) {
   const s = useCommunity();
-  if (!list.length) return <p className="py-16 text-center text-ink-soft">Nothing here yet.</p>;
+  if (!list.length) return <p className="py-16 text-center text-zinc-400">Nothing here yet.</p>;
   return (
     <ul aria-label="Discover" className="-mx-4 h-[max(420px,calc(100dvh-22rem))] snap-y snap-mandatory overflow-y-auto px-4 [scrollbar-width:none] sm:mx-0 sm:h-[calc(100dvh-13rem)] sm:px-0 [&::-webkit-scrollbar]:hidden">
       {list.map(p => { const saved = s.saved.includes(p.id), replies = s.replies.filter(r => r.postId === p.id).length; return (
         <li key={p.id} className="h-full snap-start snap-always py-1.5">
           <article aria-label={p.title} className={`relative flex h-full flex-col justify-between gap-3 overflow-hidden rounded-[26px] p-5 ${GLASS}`}>
             <div className="grid gap-2 pr-14">
-              <p className="flex flex-wrap items-center gap-1.5 text-[12px] font-bold text-ink-soft">#{chName(p.channel)}{p.flair[0] && <span className="rounded-full border border-[rgb(var(--flair-rgb)/0.4)] px-2 py-0.5 text-[rgb(var(--flair-rgb))]">{p.flair[0]}</span>}{p.sample && <SampleTag />}</p>
-              <h3 className="text-[24px] font-extrabold leading-tight tracking-[-0.02em] text-ink sm:text-[28px]">{p.title}</h3>
+              <p className="flex flex-wrap items-center gap-1.5 text-[12px] font-bold text-zinc-400">#{chName(p.channel)}{p.flair[0] && <span className="rounded-full border border-orange-400/40 px-2 py-0.5 text-orange-200">{p.flair[0]}</span>}{p.sample && <SampleTag />}</p>
+              <h3 className="text-[24px] font-extrabold leading-tight tracking-[-0.02em] text-white sm:text-[28px]">{p.title}</h3>
             </div>
             <div className="min-h-0 flex-1 overflow-hidden pr-14">
-              {p.slides?.length ? <Slides slides={p.slides} big /> : <p className="line-clamp-[8] text-[17px] leading-relaxed text-ink">{p.body}</p>}
+              {p.slides?.length ? <Slides slides={p.slides} big /> : <p className="line-clamp-[8] text-[17px] leading-relaxed text-zinc-200">{p.body}</p>}
               <div className="mt-3"><MeetupBox p={p} /></div>
             </div>
-            <footer className="flex items-center gap-2.5 pr-14"><Avatar a={p.author} size={34} /><p className="min-w-0 text-[13px]"><span className="font-bold">{p.mine ? 'You' : p.author.name}</span> <span className="text-ink-soft">· {p.author.school} · {p.author.stage}</span></p></footer>
+            <footer className="flex items-center gap-2.5 pr-14"><Avatar a={p.author} size={34} /><p className="min-w-0 text-[13px]"><span className="font-bold">{p.mine ? 'You' : p.author.name}</span> <span className="text-zinc-400">· {p.author.school} · {p.author.stage}</span></p></footer>
             <div className="absolute bottom-5 right-3 grid justify-items-center gap-1.5">
               <Votes id={p.id} base={p.votes} />
               <button type="button" onClick={() => act.open(p)} aria-label={`Replies, ${replies}`} className={`${ICONBTN} flex-col text-[11px]`}><MessageSquare size={19} aria-hidden /></button>
               <button type="button" onClick={() => act.remix(p)} aria-label="Remix: reply with your own post" className={ICONBTN}><Repeat2 size={19} aria-hidden /></button>
-              <button type="button" aria-pressed={saved} aria-label={saved ? 'Remove from saved' : 'Save'} onClick={async () => act.toast((await communityRepo.toggleSave(p.id)) ? 'Saved.' : 'Removed from saved.')} className={ICONBTN}><Bookmark size={19} aria-hidden className={saved ? 'fill-current text-ink' : ''} /></button>
+              <button type="button" aria-pressed={saved} aria-label={saved ? 'Remove from saved' : 'Save'} onClick={async () => act.toast((await communityRepo.toggleSave(p.id)) ? 'Saved.' : 'Removed from saved.')} className={ICONBTN}><Bookmark size={19} aria-hidden className={saved ? 'fill-current text-white' : ''} /></button>
             </div>
           </article>
         </li>); })}
@@ -821,8 +821,8 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
   const rail = s.railOpen;
   const navBtn = (v: View, label: string, Icon: typeof Home, n?: number) => (
     <button key={v} type="button" onClick={() => go(v)} aria-current={view === v ? 'page' : undefined} title={rail ? undefined : label}
-      className={`flex h-11 items-center gap-3 rounded-xl px-3 text-[14px] ${view === v ? 'bg-tint/[0.09] font-bold text-ink' : 'text-ink-soft hover:bg-tint/[0.05] hover:text-ink'} ${FOCUS}`}>
-      <Icon size={19} aria-hidden className="shrink-0" />{rail && <span className="flex-1 text-left">{label}</span>}{rail && n !== undefined && <span className="text-[12px] text-ink-soft tabular-nums">{n}</span>}
+      className={`flex h-11 items-center gap-3 rounded-xl px-3 text-[14px] ${view === v ? 'bg-white/[0.09] font-bold text-white' : 'text-zinc-300 hover:bg-white/[0.05] hover:text-white'} ${FOCUS}`}>
+      <Icon size={19} aria-hidden className="shrink-0" />{rail && <span className="flex-1 text-left">{label}</span>}{rail && n !== undefined && <span className="text-[12px] text-zinc-400 tabular-nums">{n}</span>}
       {!rail && <span className="sr-only">{label}</span>}
     </button>
   );
@@ -831,19 +831,19 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
   const chips = hideNav || showFilterPills;
 
   return (
-    <div className="relative text-ink" style={{ fontFamily: 'var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif' }}>
+    <div className="relative text-zinc-100" style={{ fontFamily: 'var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif' }}>
       {/* Dec 16, 2026: a hosted page inside the app's own navigation (Account › Yours) stands alone: no rail, no side column. */}
       <div className={`grid gap-5 ${solo ? '' : hideNav ? 'xl:grid-cols-[minmax(0,1fr)_260px]' : rail ? 'lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_260px]' : 'lg:grid-cols-[60px_minmax(0,1fr)] xl:grid-cols-[60px_minmax(0,1fr)_260px]'}`}>
         {!solo && !hideNav && <nav aria-label="Community" className={`cv-hub-glass sticky top-3 hidden h-fit max-h-[calc(100dvh-1.5rem)] content-start gap-1 overflow-y-auto rounded-[22px] p-2 lg:grid ${GLASS}`}>
-          <button type="button" onClick={() => communityRepo.setRail(!rail)} aria-label={rail ? 'Collapse navigation' : 'Expand navigation'} aria-expanded={rail} className={`mb-1 flex h-10 items-center gap-2 rounded-xl px-3 text-ink-soft hover:text-ink ${FOCUS}`}>
+          <button type="button" onClick={() => communityRepo.setRail(!rail)} aria-label={rail ? 'Collapse navigation' : 'Expand navigation'} aria-expanded={rail} className={`mb-1 flex h-10 items-center gap-2 rounded-xl px-3 text-zinc-400 hover:text-white ${FOCUS}`}>
             {rail ? <PanelLeftClose size={18} aria-hidden /> : <PanelLeftOpen size={18} aria-hidden />}{rail && <span className="text-[12px] font-semibold">Collapse</span>}</button>
           {!hideNav && <>{navBtn('feed', 'Feed', Home)}{navBtn('discover', 'Discover', Compass)}{options && navBtn('options', 'Options', Scale)}{yours ? navBtn('mine', 'Yours', User) : <>{navBtn('saved', 'Saved', Bookmark, s.saved.length)}{navBtn('mine', 'Your posts', User, s.posts.filter(p => p.mine).length)}</>}</>}
-          <button type="button" onClick={newPost} className={`my-2 flex h-11 items-center justify-center gap-2 rounded-xl bg-accent text-[14px] font-bold text-on-accent hover:bg-accent-hover ${FOCUS}`}><Plus size={18} aria-hidden />{rail && 'Create'}{!rail && <span className="sr-only">Create</span>}</button>
-          {rail && <p className="px-3 pb-1 pt-2 text-[12px] font-semibold text-ink-soft">Channels</p>}
+          <button type="button" onClick={newPost} className={`my-2 flex h-11 items-center justify-center gap-2 rounded-xl bg-white text-[14px] font-bold text-zinc-950 hover:bg-zinc-200 ${FOCUS}`}><Plus size={18} aria-hidden />{rail && 'Create'}{!rail && <span className="sr-only">Create</span>}</button>
+          {rail && <p className="px-3 pb-1 pt-2 text-[12px] font-semibold text-zinc-400">Channels</p>}
           {CHANNELS.map(c => (
             <button key={c.id} type="button" onClick={() => { setChannel(c.id); if (view !== 'discover') setView('feed'); }} aria-current={channel === c.id ? 'true' : undefined} title={rail ? c.blurb : c.name}
-              className={`flex h-10 items-center gap-2.5 rounded-xl px-3 text-[13px] ${channel === c.id ? 'bg-tint/[0.09] font-bold text-ink' : 'text-ink-soft hover:bg-tint/[0.05]'} ${FOCUS}`}>
-              <Hash size={16} aria-hidden className="shrink-0" />{rail ? <><span className="min-w-0 flex-1 truncate text-left">{c.name}</span><span className="text-[12px] text-ink-soft tabular-nums">{counts[c.id]}</span></> : <span className="sr-only">{c.name}</span>}
+              className={`flex h-10 items-center gap-2.5 rounded-xl px-3 text-[13px] ${channel === c.id ? 'bg-white/[0.09] font-bold text-white' : 'text-zinc-300 hover:bg-white/[0.05]'} ${FOCUS}`}>
+              <Hash size={16} aria-hidden className="shrink-0" />{rail ? <><span className="min-w-0 flex-1 truncate text-left">{c.name}</span><span className="text-[12px] text-zinc-400 tabular-nums">{counts[c.id]}</span></> : <span className="sr-only">{c.name}</span>}
             </button>
           ))}
         </nav>}
@@ -851,9 +851,9 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
         {hosted ? <div className="min-w-0">{hostView}</div> : (
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="mr-auto text-[26px] font-extrabold tracking-[-0.03em] text-ink">{title}</h1>
-            {hideNav && <button type="button" onClick={newPost} className={`inline-flex h-11 items-center gap-2 rounded-full bg-accent px-4 text-[14px] font-bold text-on-accent hover:bg-accent-hover active:scale-[0.97] ${FOCUS}`}><Plus size={16} aria-hidden />Create</button>}
-            {onAsk && <button type="button" onClick={onAsk} className={`inline-flex h-11 items-center gap-2 rounded-full border border-tint/15 px-4 text-[14px] font-bold text-ink hover:border-tint/35 ${FOCUS}`}><Sparkles size={16} aria-hidden />Ask Caravan</button>}
+            <h1 className="mr-auto text-[26px] font-extrabold tracking-[-0.03em] text-white">{title}</h1>
+            {hideNav && <button type="button" onClick={newPost} className={`inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-bold text-zinc-950 hover:bg-zinc-200 active:scale-[0.97] ${FOCUS}`}><Plus size={16} aria-hidden />Create</button>}
+            {onAsk && <button type="button" onClick={onAsk} className={`inline-flex h-11 items-center gap-2 rounded-full border border-white/15 px-4 text-[14px] font-bold text-zinc-100 hover:border-white/35 ${FOCUS}`}><Sparkles size={16} aria-hidden />Ask Caravan</button>}
           </div>
           {v2 && <div role="group" aria-label="Hub" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
             {(['all', ...HUBS.map(h => h.id)] as HubChoice[]).map(h => (
@@ -862,17 +862,17 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
           </div>}
           <label className="relative block">
             <span className="sr-only">Search the community</span>
-            <Search size={17} aria-hidden className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-ink-soft" />
-            <input type="search" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape' && q) { e.preventDefault(); setQ(''); } }} placeholder="Search posts, schools, languages" className={`h-12 w-full rounded-full pl-11 pr-12 text-base text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] placeholder:text-ink-faint sm:text-[15px] [&::-webkit-search-cancel-button]:appearance-none ${GLASS} ${FOCUS}`} />
-            {q && <button type="button" aria-label="Clear search" onClick={() => setQ('')} className={`absolute right-0 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-ink-soft hover:text-ink ${FOCUS}`}><span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-tint/15"><X size={13} strokeWidth={2.5} /></span></button>}
+            <Search size={17} aria-hidden className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-zinc-400" />
+            <input type="search" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape' && q) { e.preventDefault(); setQ(''); } }} placeholder="Search posts, schools, languages" className={`h-12 w-full rounded-full pl-11 pr-12 text-base text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] placeholder:text-zinc-500 sm:text-[15px] [&::-webkit-search-cancel-button]:appearance-none ${GLASS} ${FOCUS}`} />
+            {q && <button type="button" aria-label="Clear search" onClick={() => setQ('')} className={`absolute right-0 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-zinc-300 hover:text-white ${FOCUS}`}><span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-white/15"><X size={13} strokeWidth={2.5} /></span></button>}
           </label>
-          {chips && <div className="sticky top-0 z-20 -mx-4 flex items-center gap-2 overflow-x-auto bg-canvas/80 px-4 py-2 backdrop-blur-xl [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
-            <div role="group" aria-label="Sort" className="flex shrink-0 gap-1 rounded-full border border-tint/10 p-1">
+          {chips && <div className="sticky top-0 z-20 -mx-4 flex items-center gap-2 overflow-x-auto bg-[#08080A]/80 px-4 py-2 backdrop-blur-xl [scrollbar-width:none] lg:mx-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none [&::-webkit-scrollbar]:hidden">
+            <div role="group" aria-label="Sort" className="flex shrink-0 gap-1 rounded-full border border-white/10 p-1">
               {([['hot', 'Hot', Flame], ['new', 'New', Clock], ['top', 'Top', TrendingUp]] as const).map(([k, l, I]) => (
-                <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)} className={`inline-flex h-10 items-center sm:h-8 gap-1 rounded-full px-3 text-[13px] font-bold ${sort === k ? 'bg-accent text-on-accent' : 'text-ink-soft hover:text-ink'} ${FOCUS}`}><I size={14} aria-hidden />{l}</button>
+                <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)} className={`inline-flex h-10 items-center sm:h-8 gap-1 rounded-full px-3 text-[13px] font-bold ${sort === k ? 'bg-white text-zinc-950' : 'text-zinc-300 hover:text-white'} ${FOCUS}`}><I size={14} aria-hidden />{l}</button>
               ))}
             </div>
-            <span aria-hidden className="h-6 w-px shrink-0 bg-tint/10" />
+            <span aria-hidden className="h-6 w-px shrink-0 bg-white/10" />
             <div role="group" aria-label="Channel" className="flex gap-1.5">
               <button type="button" aria-pressed={channel === 'all'} onClick={() => setChannel('all')} className={`${pillCls(channel === 'all')} max-sm:h-11`}>All</button>
               {CHANNELS.map(c => <button key={c.id} type="button" aria-pressed={channel === c.id} onClick={() => setChannel(c.id)} className={`${pillCls(channel === c.id)} max-sm:h-11 ${hideNav ? '' : 'lg:hidden'}`}>{c.name}</button>)}
@@ -883,41 +883,41 @@ export function CommunityHub({ onAsk, findSources, showFilterPills = false, your
             ? <Discover list={list} act={act} />
             : list.length
               ? <ul ref={postsRef} aria-label="Posts" className="grid grid-cols-[minmax(0,1fr)] gap-3">{list.map(p => <li key={p.id}>{card(p)}</li>)}</ul>
-              : <div className="grid justify-items-center gap-3 rounded-[22px] border border-dashed border-tint/15 p-10 text-center">
+              : <div className="grid justify-items-center gap-3 rounded-[22px] border border-dashed border-white/15 p-10 text-center">
                   <p className="font-bold">{view === 'saved' ? (s.saved.length ? 'No saved posts match' : 'Nothing saved yet') : view === 'mine' ? (q || channel !== 'all' ? 'None of your posts match' : 'You haven’t posted yet') : 'Nothing matches'}</p>
-                  {view === 'saved' && !s.saved.length ? <p className="text-[14px] text-ink-soft">Tap the bookmark on any post to keep it here.</p>
-                    : view === 'mine' && !q && channel === 'all' ? <button type="button" onClick={newPost} className={`h-10 rounded-full bg-accent px-4 text-[14px] font-bold text-on-accent ${FOCUS}`}>Create a post</button>
-                    : <button type="button" onClick={() => { setQ(''); setChannel('all'); if (v2) setHub('all'); }} className={`h-10 rounded-full border border-tint/15 px-4 text-[14px] font-semibold ${FOCUS}`}>{v2 && hub !== 'all' ? 'Show all hubs' : 'Clear filters'}</button>}
+                  {view === 'saved' && !s.saved.length ? <p className="text-[14px] text-zinc-400">Tap the bookmark on any post to keep it here.</p>
+                    : view === 'mine' && !q && channel === 'all' ? <button type="button" onClick={newPost} className={`h-10 rounded-full bg-white px-4 text-[14px] font-bold text-zinc-950 ${FOCUS}`}>Create a post</button>
+                    : <button type="button" onClick={() => { setQ(''); setChannel('all'); if (v2) setHub('all'); }} className={`h-10 rounded-full border border-white/15 px-4 text-[14px] font-semibold ${FOCUS}`}>{v2 && hub !== 'all' ? 'Show all hubs' : 'Clear filters'}</button>}
                 </div>)}
         </div>)}
 
         {!solo && <aside aria-label="Around the community" className="sticky top-3 hidden h-fit gap-3 xl:grid">
           <section className={`cv-hub-glass grid gap-2.5 rounded-[22px] p-4 ${GLASS}`}>
             <h2 className="flex items-center gap-1.5 text-[14px] font-bold"><Flame size={15} aria-hidden />Trending</h2>
-            {trending.map(p => <button key={p.id} type="button" onClick={() => setOpen(p)} className={`grid gap-0.5 rounded-lg text-left ${FOCUS}`}><span className="text-[13px] font-semibold leading-snug text-ink hover:underline">{p.title}</span><span className="text-[12px] text-ink-soft">#{chName(p.channel)}</span></button>)}
+            {trending.map(p => <button key={p.id} type="button" onClick={() => setOpen(p)} className={`grid gap-0.5 rounded-lg text-left ${FOCUS}`}><span className="text-[13px] font-semibold leading-snug text-white hover:underline">{p.title}</span><span className="text-[12px] text-zinc-400">#{chName(p.channel)}</span></button>)}
           </section>
           <section className={`cv-hub-glass grid gap-2.5 rounded-[22px] p-4 ${GLASS}`}>
             <h2 className="flex items-center gap-1.5 text-[14px] font-bold"><Clock size={15} aria-hidden />Meetups, your time</h2>
-            {upcoming.length ? upcoming.map(p => <button key={p.id} type="button" onClick={() => setOpen(p)} className={`grid gap-0.5 rounded-lg text-left ${FOCUS}`}><span className="text-[13px] font-semibold text-ink hover:underline">{p.title}</span><span className="text-[12px] text-ink-soft tabular-nums">{fmtIn(p.when!, viewerTz())}</span></button>)
-              : <p className="text-[13px] text-ink-soft">No meetups coming up.</p>}
+            {upcoming.length ? upcoming.map(p => <button key={p.id} type="button" onClick={() => setOpen(p)} className={`grid gap-0.5 rounded-lg text-left ${FOCUS}`}><span className="text-[13px] font-semibold text-white hover:underline">{p.title}</span><span className="text-[12px] text-zinc-400 tabular-nums">{fmtIn(p.when!, viewerTz())}</span></button>)
+              : <p className="text-[13px] text-zinc-400">No meetups coming up.</p>}
           </section>
         </aside>}
       </div>
 
       {/* Phones: thumb-reach bar (not inside the app's own navigation). */}
-      {!hideNav && <nav aria-label="Community" className={`cv-hub-glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 grid items-center rounded-[24px] border border-tint/10 bg-canvas/90 p-1.5 shadow-2xl backdrop-blur-xl lg:hidden ${bar.length === 4 ? 'grid-cols-4' : bar.length === 6 ? 'grid-cols-6' : 'grid-cols-5'}`}>
+      {!hideNav && <nav aria-label="Community" className={`cv-hub-glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 grid items-center rounded-[24px] border border-white/10 bg-zinc-950/90 p-1.5 shadow-2xl backdrop-blur-xl lg:hidden ${bar.length === 4 ? 'grid-cols-4' : bar.length === 6 ? 'grid-cols-6' : 'grid-cols-5'}`}>
         {/* One active pill that slides between tabs (transform only; no overshoot). */}
-        {barAt >= 0 && <span aria-hidden className="pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 rounded-[18px] bg-tint/[0.1] transition-transform duration-300 ease-snap motion-reduce:transition-none"
+        {barAt >= 0 && <span aria-hidden className="pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 rounded-[18px] bg-white/[0.1] transition-transform duration-300 ease-snap motion-reduce:transition-none"
           style={{ width: `calc((100% - 0.75rem) / ${bar.length})`, transform: `translateX(${barAt * 100}%)` }} />}
         {bar.map(([k, l, I]) => k === 'create'
-          ? <button key={k} type="button" onClick={newPost} aria-label="Create" className={`relative mx-auto grid h-12 w-12 place-items-center rounded-full bg-accent text-on-accent transition-transform active:scale-[0.97] ${FOCUS}`}><Plus size={22} aria-hidden /></button>
-          : <button key={k} type="button" onClick={() => go(k)} aria-current={view === k ? 'page' : undefined} className={`relative grid h-14 place-items-center content-center gap-0.5 rounded-[18px] text-[11px] font-semibold transition-[color,transform] active:scale-[0.97] ${view === k ? 'text-ink' : 'text-ink-soft'} ${FOCUS}`}><I size={20} aria-hidden />{l}</button>)}
+          ? <button key={k} type="button" onClick={newPost} aria-label="Create" className={`relative mx-auto grid h-12 w-12 place-items-center rounded-full bg-white text-zinc-950 transition-transform active:scale-[0.97] ${FOCUS}`}><Plus size={22} aria-hidden /></button>
+          : <button key={k} type="button" onClick={() => go(k)} aria-current={view === k ? 'page' : undefined} className={`relative grid h-14 place-items-center content-center gap-0.5 rounded-[18px] text-[11px] font-semibold transition-[color,transform] active:scale-[0.97] ${view === k ? 'text-white' : 'text-zinc-400'} ${FOCUS}`}><I size={20} aria-hidden />{l}</button>)}
       </nav>}
 
       <AnimatePresence>{open && <Thread key="thread" p={open} onClose={closeThread} act={act} />}</AnimatePresence>
       <AnimatePresence>{compose && <Composer key="compose" start={compose.start} editing={compose.editing} onClose={closeCompose} toast={toast} findSources={findSources} />}</AnimatePresence>
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-28 z-[60] flex justify-center lg:bottom-8">
-        {msg && <p className="rounded-full border border-tint/10 bg-canvas/95 px-4 py-2.5 text-[14px] shadow-xl backdrop-blur-xl">{msg}</p>}
+        {msg && <p className="rounded-full border border-white/10 bg-zinc-950/95 px-4 py-2.5 text-[14px] shadow-xl backdrop-blur-xl">{msg}</p>}
       </div>
     </div>
   );

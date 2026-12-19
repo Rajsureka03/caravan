@@ -10,8 +10,7 @@ import { BIO_MAX, INTERESTS_MAX, type ProfilePrivacy, type StudentProfile } from
 const owner = createLocalStore<StudentProfile>('caravan_profile_v1', SEED_PROFILES[0]!);
 const waves = createLocalStore<Record<string, boolean>>('caravan_profile_waves_v1', {});
 const mode = createLocalStore<'owner' | 'visitor'>('caravan_profile_mode_v1', 'owner');
-// null = follow the app's look (html[data-look]); a member's pick is kept. Dec 19, 2026.
-const theme = createLocalStore<'dark' | 'light' | null>('caravan_profile_theme_v1', null);
+const theme = createLocalStore<'dark' | 'light'>('caravan_profile_theme_v1', 'dark');
 
 /** Keeps stored data inside the schema's limits, whatever an older version saved. */
 export function clean(p: StudentProfile): StudentProfile {
@@ -32,5 +31,4 @@ export const profileRepo = {
 export const useOwnerProfile = () => clean(owner.use());
 export const useWaves = () => waves.use();
 export const useProfileMode = () => mode.use();
-const appLook = (): 'dark' | 'light' => (typeof document !== 'undefined' && document.documentElement.dataset.look === 'dark' ? 'dark' : 'light');
-export const useProfileTheme = (): 'dark' | 'light' => theme.use() ?? appLook();
+export const useProfileTheme = () => theme.use();

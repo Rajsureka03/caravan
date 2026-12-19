@@ -114,7 +114,7 @@ export function PeopleFeed({ query }: { query: string }) {
       </div>
       <div className="flex flex-wrap gap-2">
         <input value={city} onChange={e => setCity(e.target.value)} placeholder="Your city, like Atlanta" aria-label="Your city" autoComplete="address-level2"
-          className="h-11 min-w-0 flex-1 rounded-xl border border-tint/15 bg-transparent px-3.5 text-[16px] text-ink placeholder:text-ink-faint" />
+          className="h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-transparent px-3.5 text-[16px] text-ink placeholder:text-ink-faint" />
         <button type="submit" disabled={saving} className="btn-primary h-11 px-4">{saving ? 'Saving…' : 'Save city'}</button>
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-ink-soft">
@@ -146,16 +146,16 @@ export function PeopleFeed({ query }: { query: string }) {
               <li key={c.key} className="glass-card grid min-w-0 content-start gap-2.5 rounded-xl2 p-4">
                 <div className="flex min-w-0 items-start gap-3">
                   {c.avatarUrl ? <img src={c.avatarUrl} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
-                    : <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-tint/10 text-[15px] font-semibold text-ink">{c.name.slice(0, 1)}</span>}
+                    : <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 text-[15px] font-semibold text-ink">{c.name.slice(0, 1)}</span>}
                   <div className="min-w-0">
                     <p className="flex items-center gap-1 font-semibold text-ink"><span className="truncate">{c.name}</span>{c.verified && <BadgeCheck size={16} className="shrink-0 text-ink-soft" aria-label="School email verified" />}</p>
                     <p className="truncate text-[14px] text-ink-soft">{c.headline || (c.source === 'caravan' ? 'Caravan member' : '')}</p>
                   </div>
-                  <span className="ml-auto shrink-0 rounded-md border border-tint/15 px-2 py-0.5 text-[12px] font-medium text-ink-soft">{SOURCE_LABEL[c.source]}</span>
+                  <span className="ml-auto shrink-0 rounded-md border border-white/15 px-2 py-0.5 text-[12px] font-medium text-ink-soft">{SOURCE_LABEL[c.source]}</span>
                 </div>
                 {reasons.length > 0 && (
                   <ul aria-label="Why this match" className="flex flex-wrap gap-1.5">
-                    {reasons.slice(0, 5).map(r => <li key={r} className="rounded-lg bg-tint/[0.07] px-2 py-1 text-[13px] font-medium text-ink">{r}</li>)}
+                    {reasons.slice(0, 5).map(r => <li key={r} className="rounded-lg bg-white/[0.07] px-2 py-1 text-[13px] font-medium text-ink">{r}</li>)}
                   </ul>
                 )}
                 <div className="flex flex-wrap gap-2 pt-0.5">

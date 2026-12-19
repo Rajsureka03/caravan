@@ -132,7 +132,7 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
     <div className="grid gap-5">
       <PageHeader title="Events" intro="Upcoming campus and city events from campus calendars, Eventbrite, Meetup and Luma." />
 
-      <section aria-label="This week" className="glass-card grid grid-cols-3 divide-x divide-tint/[0.08] rounded-xl2 py-3">
+      <section aria-label="This week" className="glass-card grid grid-cols-3 divide-x divide-white/[0.08] rounded-xl2 py-3">
         {[
           [week.data ? String(weekItems.length) : week.error ? '—' : '…', 'events this week'],
           [week.data ? String(weekFree) : week.error ? '—' : '…', 'free this week'],
@@ -156,7 +156,7 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
                 {filter !== 'foryou' && ` · ${EVENT_FILTERS.find(f => f.k === filter)!.label}`}{free && ' · Free'}
                 {near && anchor && ` · closest first from ${anchor.source === 'geolocation' ? 'your location' : anchor.label}`}
                 {res.data?.checkedAt ? ` · collected ${new Date(res.data.checkedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : ''}
-                {filtered && <> · <button type="button" onClick={clear} className="min-h-11 font-medium text-ink underline decoration-tint/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear filters</button></>}
+                {filtered && <> · <button type="button" onClick={clear} className="min-h-11 font-medium text-ink underline decoration-white/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear filters</button></>}
               </p>
               {items.length ? (
                 <ul ref={eventsRef} className="grid gap-3" aria-label="Events">
@@ -166,7 +166,7 @@ export function EventsHub({ picks }: { picks?: ReactNode } = {}) {
                       <li key={e.id}>
                         {near && anchor && distanceOf(anchor, e.ll) !== null && <p className="mb-1 text-[12px] font-medium tabular-nums text-ink-soft">{fmtDistance(distanceOf(anchor, e.ll)!, e.llp)} away</p>}
                         <EventHitCard e={e} actions={
-                          <div className="-mb-1 grid gap-1 border-t border-tint/[0.06] pt-2">
+                          <div className="-mb-1 grid gap-1 border-t border-white/[0.06] pt-2">
                           <FriendsGoing a={attendance.get(e.id)} onOpen={() => setWho(e)} />
                           <div className="flex flex-wrap items-center gap-1">
                             <button type="button" aria-pressed={on} onClick={async () => { const was = on; await going.toggle(e); setGoingVer(v => v + 1); if (!was) setPass(e); }}

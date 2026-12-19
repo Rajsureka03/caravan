@@ -81,7 +81,7 @@ export function EventActions({ e, reg }: { e: EventHit; reg: ReturnType<typeof u
     catch { /* cancelled */ }
   };
   return (
-    <div className="-mb-1 flex flex-wrap gap-1 border-t border-tint/[0.06] pt-2">
+    <div className="-mb-1 flex flex-wrap gap-1 border-t border-white/[0.06] pt-2">
       <LinkBtn onClick={() => reg.toggle(e)} pressed={going}>{going && <Check size={16} aria-hidden />}{going ? 'Going' : 'I’m going'}</LinkBtn>
       <LinkBtn pressed={isSaved} onClick={() => { const on = saved.toggle({ kind: 'event', id: e.id, title: e.title, meta: e.venue, href: `/events/?q=${encodeURIComponent(e.title)}` }); toast(on ? 'Saved.' : 'Removed from Saved.'); }}>
         {isSaved ? <BookmarkCheck size={16} aria-hidden /> : <Bookmark size={16} aria-hidden />}{isSaved ? 'Saved' : 'Save'}

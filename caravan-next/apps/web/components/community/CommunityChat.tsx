@@ -30,17 +30,17 @@ function FromCommunity() {
     <section aria-labelledby="from-community-h" className="w-full max-w-xl text-left">
       <div className="mb-1.5 flex items-baseline justify-between px-1">
         <h2 id="from-community-h" className="text-[15px] font-semibold text-ink">From the community</h2>
-        <Link href="/feed/" className="inline-flex min-h-11 items-center px-1 text-[15px] font-medium text-ink underline decoration-tint/25 underline-offset-4 hover:decoration-tint/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">See all</Link>
+        <Link href="/feed/" className="inline-flex min-h-11 items-center px-1 text-[15px] font-medium text-ink underline decoration-white/25 underline-offset-4 hover:decoration-white/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">See all</Link>
       </div>
       <ul className="grid gap-1.5">
         {posts.map(p => (
           <li key={p.id}>
-            <Link href="/feed/" className="flex min-h-11 items-center gap-3 rounded-xl border border-tint/10 bg-tint/[0.04] px-3.5 py-2.5 transition-colors duration-150 hover:bg-tint/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+            <Link href="/feed/" className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 transition-colors duration-150 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-1 text-[15px] text-ink">{p.title}</span>
                 <span className="text-[13px] text-ink-soft">{p.channel}</span>
               </span>
-              {p.sample && <span className="shrink-0 rounded-full border border-tint/15 px-2 py-0.5 text-[12px] text-ink-soft">Sample</span>}
+              {p.sample && <span className="shrink-0 rounded-full border border-white/15 px-2 py-0.5 text-[12px] text-ink-soft">Sample</span>}
             </Link>
           </li>
         ))}
@@ -54,12 +54,12 @@ function FromCommunity() {
 function HubCommunity() {
   const [hub, setHub] = useHub(), { circles, guides } = useHubCircles(hub), base = basePath();
   const feed = (extra = '') => `/feed/?hub=${hub}${extra}`;
-  const row = 'flex min-h-11 items-center gap-3 rounded-xl border border-tint/10 bg-tint/[0.04] px-3 py-2 transition-colors duration-150 hover:bg-tint/[0.08] active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand';
+  const row = 'flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 transition-colors duration-150 hover:bg-white/[0.08] active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand';
   return (
     <section aria-labelledby="hub-community-h" className="grid w-full max-w-xl gap-3 text-left">
       <div className="flex items-baseline justify-between px-1">
         <h2 id="hub-community-h" className="text-[15px] font-semibold text-ink">From the community</h2>
-        <Link href={feed()} className="inline-flex min-h-11 items-center px-1 text-[15px] font-medium text-ink underline decoration-tint/25 underline-offset-4 hover:decoration-tint/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">See all</Link>
+        <Link href={feed()} className="inline-flex min-h-11 items-center px-1 text-[15px] font-medium text-ink underline decoration-white/25 underline-offset-4 hover:decoration-white/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">See all</Link>
       </div>
       <HubChips hub={hub} setHub={setHub} />
       <ul className="grid gap-1.5" aria-label="Guides">
@@ -68,7 +68,7 @@ function HubCommunity() {
             <Link href={`/feed/?post=${p.id}`} className={row}>
               {p.image && (
                 // eslint-disable-next-line @next/next/no-img-element -- static export: pre-sized files in public/hubs
-                <img src={`${base}${p.image.src}`} alt="" width={56} height={42} loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} className="h-[42px] w-14 shrink-0 rounded-lg bg-tint/[0.06] object-cover" />
+                <img src={`${base}${p.image.src}`} alt="" width={56} height={42} loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} className="h-[42px] w-14 shrink-0 rounded-lg bg-white/[0.06] object-cover" />
               )}
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-1 text-[15px] text-ink">{p.title}</span>
@@ -150,7 +150,7 @@ export function CommunityChat() {
             {BROWSE.map((b, i) => (
               <span key={b.href} className="flex items-center">
                 {i > 0 && <span aria-hidden className="text-ink-faint">·</span>}
-                <Link href={b.href} className="inline-flex min-h-11 items-center rounded-lg px-2 font-medium text-ink underline decoration-tint/25 underline-offset-4 transition-colors duration-150 hover:decoration-tint/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">{b.label}</Link>
+                <Link href={b.href} className="inline-flex min-h-11 items-center rounded-lg px-2 font-medium text-ink underline decoration-white/25 underline-offset-4 transition-colors duration-150 hover:decoration-white/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">{b.label}</Link>
               </span>
             ))}
           </nav>

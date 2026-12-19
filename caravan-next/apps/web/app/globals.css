@@ -47,10 +47,6 @@
   /* Text and accent as channels, for Tailwind's ink-* / brand-* (Dec 18, 2026). Monochrome defaults = the Dec 14 values. */
   --ink-rgb: 244 244 245; --ink-soft-rgb: 161 161 170; --ink-faint-rgb: 159 159 168;
   --brand-rgb: 244 244 245; --brand-ink-rgb: 228 228 231; --brand-hover-rgb: 255 255 255; --brand-soft: rgb(39 39 42 / 0.85);
-  /* Surface contract (Dec 18, 2026), dark values = the classes they replaced (zinc-950/900/800, white, zinc-950 text). */
-  --canvas-rgb: 9 9 11; --surface-rgb: 24 24 27; --surface-2-rgb: 39 39 42; --tint-rgb: 255 255 255;
-  --accent-rgb: 255 255 255; --accent-hover-rgb: 228 228 231; --on-accent-rgb: 9 9 11; --well-rgb: 0 0 0; --danger-rgb: 255 138 128; --flair-rgb: 254 215 170; --warm-rgb: 252 211 77; --warm-soft: rgb(69 26 3 / 0.55);
-  --focus-glow: rgb(255 255 255 / 0.18);
   color-scheme: dark; }
 /* The generated liquid tokens are light; the charcoal system overrides them here (2 selectors beat liquid-tokens.css). */
 :root:root {
@@ -358,19 +354,19 @@ html:has([data-msg-tabs]) { scrollbar-gutter: stable; }
 [data-theme="light"] .welcome-scrim { --welcome-scrim: rgb(255 255 255 / 0.7); }
 
 /* ======================================================================================================================
-   Black glass look (Dec 18, 2026), now the rollback: html[data-look="dark"] (a device with `lightTheme` saved off).
+   "Indigo glass" look (Dec 18, 2026 founder brief), only under html[data-look="indigo"] (switch `indigoGlass`).
    60% canvas: true black. 30% glass: cards rgba(22,22,26,.65) + 12px blur + 1px rgba(255,255,255,.11) rim + top highlight;
    sheets rgba(30,30,36,.80) + 24px blur; bars rgba(0,0,0,.72) + 16px blur. Text #F5F5F7 / #98989F.
-   Accent: neutral since Dec 18, 2026 (founder: "remove the purple ui color feel"). No coloured accent: primary
+   Accent: NEUTRAL since Dec 18, 2026 (founder: "remove the purple ui color feel"). The indigo accent is gone: primary
    buttons are the white button, active tabs and focus are white, no coloured glow. Category tones at 15% fill, text 6-8:1.
    Rims at 11% white are decorative (1.3:1); fields and pills get a stronger edge so their boundary reads.
    ====================================================================================================================== */
-html[data-look="dark"] {
+html[data-look="indigo"] {
   --spatial-canvas: #000000;
   --ink-rgb: 245 245 247; --ink-soft-rgb: 152 152 159; --ink-faint-rgb: 152 152 159;
   --brand-rgb: 244 244 245; --brand-ink-rgb: 228 228 231; --brand-hover-rgb: 255 255 255; --brand-soft: rgb(255 255 255 / 0.12);
-  --focus-glow: rgb(255 255 255 / 0.18); /* name kept: focus ring, now neutral */
-  --tone-coral: #FF6B6B; --tone-emerald: #10B981; --tone-amber: #F59E0B; --tone-blue: #A1A1AA;
+  --indigo-glow: rgb(255 255 255 / 0.18); /* name kept: focus ring, now neutral */
+  --tone-coral: #FF6B6B; --tone-emerald: #10B981; --tone-amber: #F59E0B; --tone-indigo: #A1A1AA;
   /* card */
   --gc-fill: rgb(22 22 26 / 0.65); --gc-fill-hover: rgb(30 30 36 / 0.72);
   --gc-edge: rgb(255 255 255 / 0.11); --gc-edge-hover: rgb(255 255 255 / 0.20);
@@ -391,7 +387,7 @@ html[data-look="dark"] {
   /* generated liquid tokens */
   --lg-canvas: #000000; --lg-ink: #F5F5F7; --lg-ink2: #98989F; --lg-accent: #F5F5F7; --lg-focus: #F5F5F7;
 }
-html[data-look="dark"] ::selection { background: rgb(255 255 255 / 0.28); }
+html[data-look="indigo"] ::selection { background: rgb(255 255 255 / 0.28); }
 @layer components {
   /* Named materials from the brief; the existing classes already follow the variables above. */
   .glass-modal { background-color: var(--gd-fill); border: 1px solid var(--gd-edge); box-shadow: var(--gd-shadow);
@@ -400,176 +396,36 @@ html[data-look="dark"] ::selection { background: rgb(255 255 255 / 0.28); }
     -webkit-backdrop-filter: var(--blur-nav, var(--blur-drawer)); backdrop-filter: var(--blur-nav, var(--blur-drawer)); }
 }
 /* Bars and the bottom dock: frosted black, not a sheet. */
-html[data-look="dark"] :is(nav.glass-float, nav.glass-drawer, header.glass-bar, .glass-bar) {
+html[data-look="indigo"] :is(nav.glass-float, nav.glass-drawer, header.glass-bar, .glass-bar) {
   background-color: var(--nav-fill); border-color: rgb(255 255 255 / 0.08); box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.06);
   -webkit-backdrop-filter: var(--blur-nav); backdrop-filter: var(--blur-nav);
 }
 /* Active tab: the shared sliding indicator is a brighter neutral glass. */
-html[data-look="dark"] nav [class*="glass-pill"][aria-hidden="true"] {
+html[data-look="indigo"] nav [class*="glass-pill"][aria-hidden="true"] {
   background-color: rgb(255 255 255 / 0.12) !important; border-color: rgb(255 255 255 / 0.28) !important;
   box-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none; /* already inside the frosted bar: no glass in glass */
 }
 /* Active bottom-bar / rail icon and label: white. Primary action: the base white button (no override). */
-html[data-look="dark"] nav a[aria-current="page"] { color: #FFFFFF; }
-html[data-look="dark"] :is(a, button, input, textarea, select, [tabindex]):focus-visible { box-shadow: 0 0 0 4px var(--focus-glow); }
+html[data-look="indigo"] nav a[aria-current="page"] { color: #FFFFFF; }
+html[data-look="indigo"] :is(a, button, input, textarea, select, [tabindex]):focus-visible { box-shadow: 0 0 0 4px var(--indigo-glow); }
 /* Category pills: tone at 15%, tone-coloured text, the label is always there (never colour alone). */
-html[data-look="dark"] [data-tone] { --tone: var(--tone-blue); }
-html[data-look="dark"] [data-tone="coral"] { --tone: var(--tone-coral); }
-html[data-look="dark"] [data-tone="emerald"] { --tone: var(--tone-emerald); }
-html[data-look="dark"] [data-tone="amber"] { --tone: var(--tone-amber); }
-html[data-look="dark"] .cat-pill[data-tone] {
+html[data-look="indigo"] [data-tone] { --tone: var(--tone-indigo); }
+html[data-look="indigo"] [data-tone="coral"] { --tone: var(--tone-coral); }
+html[data-look="indigo"] [data-tone="emerald"] { --tone: var(--tone-emerald); }
+html[data-look="indigo"] [data-tone="amber"] { --tone: var(--tone-amber); }
+html[data-look="indigo"] .cat-pill[data-tone] {
   background-color: color-mix(in srgb, var(--tone) 15%, transparent); border-color: color-mix(in srgb, var(--tone) 40%, transparent);
   color: var(--tone); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
 }
-html[data-look="dark"] .cat-pill[data-tone][aria-selected="true"] { border-color: var(--tone); }
-html[data-look="dark"] .cat-pill[data-tone] .cat-pill-on { background-color: color-mix(in srgb, var(--tone) 22%, transparent) !important; }
+html[data-look="indigo"] .cat-pill[data-tone][aria-selected="true"] { border-color: var(--tone); }
+html[data-look="indigo"] .cat-pill[data-tone] .cat-pill-on { background-color: color-mix(in srgb, var(--tone) 22%, transparent) !important; }
+/* The indigo glow behind empty states and profile headers was removed with the purple accent (Dec 18, 2026). */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  html[data-look="dark"] { --gc-fill: #16161A; --gd-fill: #1E1E24; --gp-fill: #16161A; --gi-fill: #16161A; --nav-fill: #000000;
+  html[data-look="indigo"] { --gc-fill: #16161A; --gd-fill: #1E1E24; --gp-fill: #16161A; --gi-fill: #16161A; --nav-fill: #000000;
     --gc-edge: rgb(255 255 255 / 0.28); --gp-edge: rgb(255 255 255 / 0.4); --gi-edge: rgb(255 255 255 / 0.4); }
 }
-/* Card inside a card: no second blur (rule above); under the dark look its tint is the same neutral glass, not zinc. */
-html[data-look="dark"] :is(.glass, .glass-card, .glass-float, .glass-drawer, .lg-overlay, .lg-feature, .sg-content) :is(.glass, .glass-card) {
+/* Card inside a card: no second blur (rule above); under the indigo look its tint is the same neutral glass, not zinc. */
+html[data-look="indigo"] :is(.glass, .glass-card, .glass-float, .glass-drawer, .lg-overlay, .lg-feature, .sg-content) :is(.glass, .glass-card) {
   background-color: rgb(36 36 44 / 0.55); border-color: rgb(255 255 255 / 0.11);
 }
-
-/* ======================================================================================================================
-   Light look + aura (Dec 19, 2026 founder brief; on for everyone, switch `lightTheme`): canvas #F7F8FA, white cards, slate
-   hairlines, blue (#2563EB) for the primary action, links, the active tab and focus. No grid. Behind everything, the aura
-   (components/glass/AuraBackground.tsx): blurred indigo / violet / cyan ribbons. Text #202B45 / #4B5563 / #5B6477.
-   Surface hierarchy: canvas #F7F8FA < card #FFFFFF (1px slate/8% edge, soft shadow) < inset panel #F1F3F6.
-   Bars and sheets: white; bars 88% white + 16px blur so content scrolls under them. Text contrast on white:
-   13.9:1, 7.6:1, 6.0:1. White on #2563EB is 5.2:1. A device with `lightTheme` saved off gets html[data-look="dark"]
-   (the black grid look above).
-   ====================================================================================================================== */
-html[data-look="light"] {
-  color-scheme: light;
-  --spatial-canvas: #F7F8FA;
-  --canvas-rgb: 247 248 250; --surface-rgb: 255 255 255; --surface-2-rgb: 241 243 246; --tint-rgb: 15 23 42;
-  --accent-rgb: 37 99 235; --accent-hover-rgb: 29 78 216; --on-accent-rgb: 255 255 255; --well-rgb: 255 255 255; --danger-rgb: 180 35 24; --flair-rgb: 181 71 8; --warm-rgb: 181 71 8; --warm-soft: #FFFAEB;
-  --ink-rgb: 32 43 69; --ink-soft-rgb: 75 85 99; --ink-faint-rgb: 91 100 119;
-  --brand-rgb: 37 99 235; --brand-ink-rgb: 29 78 216; --brand-hover-rgb: 29 78 216; --brand-soft: rgb(37 99 235 / 0.10);
-  --focus-glow: rgb(37 99 235 / 0.22);
-  --tone-coral: #B42318; --tone-emerald: #067647; --tone-amber: #B54708; --tone-blue: #175CD3;
-  /* input */
-  --gi-fill: #FFFFFF; --gi-fill-focus: #FFFFFF; --gi-edge: rgb(15 23 42 / 0.14); --gi-edge-focus: rgb(37 99 235 / 0.65);
-  --gi-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
-  /* pill */
-  --gp-fill: #FFFFFF; --gp-fill-hover: #F1F3F6; --gp-fill-on: rgb(37 99 235 / 0.10);
-  --gp-edge: rgb(15 23 42 / 0.12); --gp-edge-hover: rgb(15 23 42 / 0.22); --gp-edge-on: rgb(37 99 235 / 0.45);
-  --gp-shadow: 0 1px 1px rgb(15 23 42 / 0.03); --gp-shadow-on: none;
-  /* card */
-  --gc-fill: #FFFFFF; --gc-fill-hover: #FFFFFF; --gc-edge: rgb(15 23 42 / 0.08); --gc-edge-hover: rgb(15 23 42 / 0.16);
-  --gc-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 6px 20px -12px rgb(15 23 42 / 0.12);
-  /* sheets, menus, dialogs */
-  --gd-scrim: rgb(15 23 42 / 0.32); --gd-fill: #FFFFFF; --gd-edge: rgb(15 23 42 / 0.08);
-  --gd-shadow: 0 24px 64px -16px rgb(15 23 42 / 0.28);
-  /* bars */
-  --nav-fill: rgb(255 255 255 / 0.88); --blur-nav: blur(16px) saturate(180%);
-  /* content is solid: no blur on cards, pills or fields */
-  --blur-pill: none; --blur-card: none; --blur-input: none; --blur-drawer: none;
-  --glass-highlight: none; --glass-shadow: 0 6px 20px -12px rgb(15 23 42 / 0.12);
-  /* generated liquid tokens: back to their light values */
-  --lg-solid: #FFFFFF; --lg-solid2: #F1F3F6; --lg-canvas: #F7F8FA; --lg-ink: #202B45; --lg-ink2: #4B5563;
-  --lg-accent: #2563EB; --lg-focus: #2563EB; --lg-edge: rgb(15 23 42 / 0.08); --lg-edge-strong: rgb(15 23 42 / 0.16);
-  --lg-specular: transparent; --lg-contrast-edge: #111827;
-}
-html[data-look="light"] ::selection { background: rgb(37 99 235 / 0.18); }
-/* No grid or wash behind the app: the canvas is one flat neutral. */
-html[data-look="light"] .sg-mesh { background-color: #F7F8FA; background-image: none; }
-html[data-look="light"] .sg-lift { filter: none; }
-html[data-look="light"] .sg-elev { box-shadow: 0 16px 32px -16px rgb(15 23 42 / 0.22); }
-html[data-look="light"] .sg-surface::before { box-shadow: inset 0 1px 3px rgb(15 23 42 / 0.10); }
-html[data-look="light"] .glass-hover::after, html[data-look="light"] .sg-surface::after { background: rgb(15 23 42 / 0.02); }
-/* Bars and the bottom dock: frosted white. */
-html[data-look="light"] :is(nav.glass-float, nav.glass-drawer, header.glass-bar, .glass-bar, .lg-chrome) {
-  background-color: var(--nav-fill); border-color: rgb(15 23 42 / 0.08); box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
-  -webkit-backdrop-filter: var(--blur-nav); backdrop-filter: var(--blur-nav);
-}
-/* Active tab: a blue-tinted indicator and blue label. */
-html[data-look="light"] nav [class*="glass-pill"][aria-hidden="true"] {
-  background-color: rgb(37 99 235 / 0.10) !important; border-color: rgb(37 99 235 / 0.25) !important; box-shadow: none;
-}
-html[data-look="light"] nav a[aria-current="page"] { color: #1D4ED8; }
-/* Materials: text colours that were hard-coded for charcoal. */
-html[data-look="light"] .glass-input { color: #202B45; }
-html[data-look="light"] :is(.glass-input::placeholder, .glass-input ::placeholder) { color: #667085; }
-html[data-look="light"] :is(.glass-pill, .glass-chip) { color: #374151; }
-html[data-look="light"] :is(a, button, label).glass-pill:hover { color: #111827; }
-html[data-look="light"] .glass-pill:is([aria-pressed='true'], [aria-selected='true'], [aria-current='page'], [data-on='true']) { color: #1D4ED8; }
-html[data-look="light"] :is(.glass, .glass-card, .glass-float, .glass-drawer, .lg-overlay, .lg-feature, .sg-content) :is(.glass, .glass-card) {
-  background-color: #F8F9FB; border-color: rgb(15 23 42 / 0.08); box-shadow: none;
-}
-/* Buttons. */
-html[data-look="light"] .btn-primary { background-color: #2563EB; border-color: #2563EB; color: #FFFFFF; box-shadow: 0 1px 2px rgb(15 23 42 / 0.10); }
-html[data-look="light"] .btn-primary:hover { background-color: #1D4ED8; }
-html[data-look="light"] .btn-primary:focus-visible { outline-color: #2563EB; }
-html[data-look="light"] .btn-primary:disabled { background-color: #E5E7EB; border-color: #E5E7EB; color: #6B7280; }
-html[data-look="light"] .btn-tonal { background-color: rgb(37 99 235 / 0.08); border-color: rgb(37 99 235 / 0.22); color: #1D4ED8; box-shadow: none; }
-html[data-look="light"] .btn-tonal:hover:not(:disabled) { background-color: rgb(37 99 235 / 0.14); border-color: rgb(37 99 235 / 0.32); }
-html[data-look="light"] .btn-tonal:is([aria-pressed='true'], [data-done='true']) { background-color: #F1F3F6; border-color: rgb(15 23 42 / 0.14); color: #111827; }
-html[data-look="light"] .btn-secondary { color: #111827; }
-html[data-look="light"] .btn-secondary:hover { color: #111827; }
-html[data-look="light"] :is(.btn-primary, .btn-tonal, .btn-secondary, .btn-icon):focus-visible { outline-color: #2563EB; }
-html[data-look="light"] .btn-icon:hover { background-color: rgb(15 23 42 / 0.06); }
-html[data-look="light"] :is(a, button, input, textarea, select, [tabindex]):focus-visible { box-shadow: 0 0 0 4px var(--focus-glow); }
-html[data-look="light"] .field { color: #111827; }
-html[data-look="light"] .field:focus { --tw-ring-color: rgb(37 99 235 / 0.25); }
-html[data-look="light"] .check {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='7' fill='%23FFFFFF' stroke='%2398A2B3' stroke-width='1.5'/%3E%3C/svg%3E");
-}
-html[data-look="light"] .check:checked {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='7' fill='%232563EB'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-html[data-look="light"] .check:focus-visible { outline-color: #2563EB; }
-/* Category pills: tone at 8%, dark tone text (AA on white), the label always there. */
-html[data-look="light"] [data-tone] { --tone: var(--tone-blue); }
-html[data-look="light"] [data-tone="coral"] { --tone: var(--tone-coral); }
-html[data-look="light"] [data-tone="emerald"] { --tone: var(--tone-emerald); }
-html[data-look="light"] [data-tone="amber"] { --tone: var(--tone-amber); }
-html[data-look="light"] .cat-pill[data-tone] {
-  background-color: color-mix(in srgb, var(--tone) 8%, #FFFFFF); border-color: color-mix(in srgb, var(--tone) 28%, transparent);
-  color: var(--tone); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
-}
-html[data-look="light"] .cat-pill[data-tone][aria-selected="true"] { border-color: var(--tone); }
-html[data-look="light"] .cat-pill[data-tone] .cat-pill-on { background-color: color-mix(in srgb, var(--tone) 14%, #FFFFFF) !important; }
-/* Answer bubbles, welcome and auth backdrops: neutral, no lavender. */
-html[data-look="light"] .cv-bubble { color: #111827; background: #F1F3F6; border-color: rgb(15 23 42 / 0.06); box-shadow: none; }
-@media (hover: hover) and (pointer: fine) { html[data-look="light"] .cv-bubble:hover { background: #E9ECF1; } }
-html[data-look="light"] .spatial-frost { background: radial-gradient(60vmax 45vmax at 50% 38%, rgb(37 99 235 / 0.06), transparent 70%), rgb(246 247 249 / 0.92); }
-html[data-look="light"] .auth-backdrop { background: radial-gradient(55vmax 40vmax at 50% 18%, rgb(37 99 235 / 0.06), transparent 70%); }
-html[data-look="light"] .welcome-scrim { --welcome-scrim: rgb(246 247 249 / 0.8); }
-html[data-look="light"] gmp-place-autocomplete { color-scheme: light; }
-/* Accessibility fallbacks on light: solid white, firm edges. */
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  html[data-look="light"] :is(.glass, .glass-bar, .glass-float, .sg-surface, .lg-chrome, .lg-overlay, .lg-feature, .lg-solid, .lg-control, .glass-chip, .btn-secondary, .field,
-  .glass-input, .glass-pill, .glass-card, .glass-drawer) { background-color: #FFFFFF; border-color: rgb(15 23 42 / 0.3); }
-  html[data-look="light"] :is(nav.glass-float, nav.glass-drawer, header.glass-bar, .glass-bar) { background-color: #FFFFFF; -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
-@media (prefers-contrast: more) {
-  html[data-look="light"] :is(.glass, .glass-bar, .glass-float, .sg-surface, .lg-chrome, .lg-overlay, .lg-feature, .lg-solid, .lg-control, .glass-chip, .btn-secondary, .field,
-  .glass-input, .glass-pill, .glass-card, .glass-drawer) { border-color: #111827; }
-  html[data-look="light"] .glass-scrim { background-color: rgb(15 23 42 / 0.6); }
-}
-/* Aura (components/glass/AuraBackground.tsx), light look only. Feathered into the canvas at the edges; transform-only drift. */
-.aura { position: absolute; inset: 0; overflow: hidden; pointer-events: none; user-select: none; contain: strict;
-  -webkit-mask-image: radial-gradient(ellipse 115% 95% at 50% 38%, #000 52%, transparent 100%);
-  mask-image: radial-gradient(ellipse 115% 95% at 50% 38%, #000 52%, transparent 100%); }
-.aura-field { position: absolute; inset: -12%; transform-origin: 50% 0%; will-change: transform; }
-.aura-ribbon { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform;
-  animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
-.aura-indigo { filter: blur(100px); animation-name: aura-drift-a; animation-duration: 14s; }
-.aura-violet { filter: blur(110px); animation-name: aura-drift-b; animation-duration: 16s; }
-.aura-cyan { filter: blur(88px); animation-name: aura-drift-c; animation-duration: 12s; }
-@keyframes aura-drift-a { from { transform: translate3d(-3%, -2%, 0) rotate(-2deg); } to { transform: translate3d(3%, 2%, 0) rotate(2deg); } }
-@keyframes aura-drift-b { from { transform: translate3d(3%, 1%, 0) rotate(1.5deg); } to { transform: translate3d(-3%, -2%, 0) rotate(-1.5deg); } }
-@keyframes aura-drift-c { from { transform: translate3d(-2%, 2%, 0) rotate(1deg); } to { transform: translate3d(2.5%, -1%, 0) rotate(-1deg); } }
-.aura[data-paused] .aura-ribbon { animation-play-state: paused; }
-/* Reduce motion: a still, balanced aura (the ribbons rest at their centred position). */
-@media (prefers-reduced-motion: reduce) { .aura-ribbon { animation: none !important; } }
-/* Reduced transparency, more contrast, forced colours: no aura at all, the plain canvas. */
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) { .aura { display: none; } }
-/* Banding guard: a still, barely-there grain (2.5%) over the aura breaks up 8-bit gradient steps on SDR and OLED panels.
-   Painted once; no animation. */
-.aura::after { content: ''; position: absolute; inset: 0; opacity: 0.025; pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }

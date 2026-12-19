@@ -19,7 +19,7 @@ export function LiquidPill({ pressed, className, children, type = 'button', ...r
     <motion.button type={type} whileTap={tap} aria-pressed={pressed} {...rest}
       className={['inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13px] font-medium transition-colors duration-150',
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50',
-        on ? 'border border-brand bg-brand-fill text-on-accent' : 'lg-control text-ink-soft hover:text-ink', className].filter(Boolean).join(' ')}>
+        on ? 'border border-brand bg-brand-fill text-zinc-950' : 'lg-control text-ink-soft hover:text-ink', className].filter(Boolean).join(' ')}>
       {children}
     </motion.button>
   );

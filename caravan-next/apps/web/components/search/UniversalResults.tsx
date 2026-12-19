@@ -20,7 +20,7 @@ const MAIN_APP = 'https://caravan.rajsureka03.workers.dev';
 const NS = 'Not specified';
 const H = 'text-[17px] font-semibold tracking-tight text-ink';
 const SUB = 'text-[14px] font-semibold text-ink-soft';
-const LINK = 'inline-flex min-h-11 items-center gap-1 font-medium text-ink underline decoration-tint/30 underline-offset-4 hover:decoration-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand';
+const LINK = 'inline-flex min-h-11 items-center gap-1 font-medium text-ink underline decoration-white/30 underline-offset-4 hover:decoration-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand';
 
 export function UniversalResults({ r, uid, onClear, onSignIn, onMoreWeb }: { r: SearchResponse; uid: string; onClear: () => void; onSignIn: () => void; onMoreWeb?: () => void }) {
   return (
@@ -28,7 +28,7 @@ export function UniversalResults({ r, uid, onClear, onSignIn, onMoreWeb }: { r: 
       {r.filters.length > 0 && (
         <p className="flex flex-wrap items-center gap-x-2 text-[13px] text-ink-faint">
           <span>Filters: {r.filters.join(' · ')}{r.followUp ? ' (kept from your last search)' : ''}</span>
-          <button type="button" onClick={onClear} className="min-h-11 font-medium text-ink-soft underline decoration-tint/30 underline-offset-4 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear filters</button>
+          <button type="button" onClick={onClear} className="min-h-11 font-medium text-ink-soft underline decoration-white/30 underline-offset-4 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear filters</button>
         </p>
       )}
       {r.categories.map(c => (
@@ -79,7 +79,7 @@ function PersonCard({ m }: { m: PersonHit }) {
       <div className="flex min-w-0 items-start gap-3">
         {m.avatarUrl
           ? <img src={m.avatarUrl} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
-          : <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-tint/10 text-[15px] font-semibold text-ink">{m.name.slice(0, 1)}</span>}
+          : <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 text-[15px] font-semibold text-ink">{m.name.slice(0, 1)}</span>}
         <div className="min-w-0">
           <p className="flex items-center gap-1 font-semibold text-ink">
             <span className="truncate">{m.name}</span>
@@ -178,7 +178,7 @@ function Events({ e, id, onMoreWeb }: { e: NonNullable<SearchResponse['events']>
         <p className="text-[13px] text-ink-faint">{e.place ? `${e.place} · ` : ''}Eventbrite, Luma, Meetup and campus calendars · updated {fmtDate(e.checkedAt)}</p>
       </header>
       {total < SPARSE && (
-        <div role="status" className="grid gap-2 rounded-2xl border border-tint/15 p-3">
+        <div role="status" className="grid gap-2 rounded-2xl border border-white/15 p-3">
           <p className="text-[14px] text-ink-soft">
             {total === 0 ? 'No events found' : `Only ${total} event${total === 1 ? '' : 's'} found`}{e.place ? ` near ${e.place}` : ''}. Campus calendars go quiet during breaks.
           </p>
@@ -243,9 +243,9 @@ export function EventHitCard({ e, actions }: { e: EventHit; actions?: React.Reac
   return (
     <article className="glass-card grid gap-2 rounded-xl2 p-4">
       <p className="flex flex-wrap gap-1.5">
-        {web ? <span className={`${BADGE} bg-tint/[0.07] text-ink-soft`}>Web</span>
-          : [...new Set(e.sources.map(s => sourceName(s.name)))].map(s => <span key={s} className={`${BADGE} bg-tint/[0.1] text-ink`}>{s}</span>)}
-        {isFree(e.cost) && <span className={`${BADGE} border border-tint/20 text-ink`}>Free</span>}
+        {web ? <span className={`${BADGE} bg-white/[0.07] text-ink-soft`}>Web</span>
+          : [...new Set(e.sources.map(s => sourceName(s.name)))].map(s => <span key={s} className={`${BADGE} bg-white/[0.1] text-ink`}>{s}</span>)}
+        {isFree(e.cost) && <span className={`${BADGE} border border-white/20 text-ink`}>Free</span>}
       </p>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h4 className="min-w-0 text-[16px] font-semibold text-ink">{e.title}</h4>
@@ -319,7 +319,7 @@ function Sources({ list }: { list: Source[] }) {
 
 /** The closing line under every written answer, word for word (Dec 15, 2026 spec). */
 export const DISCLAIMER = "(informational only, not legal or official advice). For your specific situation, talk to your school's international student office (your dso) or an immigration attorney.";
-const Disclaimer = () => <p role="note" className="border-t border-tint/10 pt-3 text-[13px] leading-relaxed text-ink-faint">{DISCLAIMER}</p>;
+const Disclaimer = () => <p role="note" className="border-t border-white/10 pt-3 text-[13px] leading-relaxed text-ink-faint">{DISCLAIMER}</p>;
 
 type SrcKind = 'all' | 'official' | 'other';
 /**
@@ -334,7 +334,7 @@ function SourcesMenu({ list, note }: { list: Source[]; note?: string }) {
   const shown = list.filter(s => (kind === 'all' || (kind === 'official') === s.official)
     && words.every(w => `${pageName(s)} ${s.title} ${s.host}`.toLowerCase().includes(w)));
   return (
-    <details className="group rounded-2xl border border-tint/10 [&_summary::-webkit-details-marker]:hidden">
+    <details className="group rounded-2xl border border-white/10 [&_summary::-webkit-details-marker]:hidden">
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-3 text-[14px] font-medium text-ink hover:bg-ink/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
         <span>Sources &amp; links <span className="tabular-nums text-ink-faint">({list.length})</span></span>
         <ChevronDown size={18} aria-hidden className="shrink-0 text-ink-faint transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" />
@@ -343,17 +343,17 @@ function SourcesMenu({ list, note }: { list: Source[]; note?: string }) {
         {note && <p className="text-[13px] text-ink-faint">{note}</p>}
         {list.length > 3 && (
           <div className="flex flex-wrap items-center gap-2">
-            <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-tint/10 px-2.5">
+            <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 px-2.5">
               <Search size={15} aria-hidden className="shrink-0 text-ink-faint" />
               <span className="sr-only">Filter sources</span>
               <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Filter by title or site" autoComplete="off"
-                className="h-10 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-faint focus:outline-none sm:text-[14px]" />
+                className="h-10 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-zinc-500 focus:outline-none sm:text-[14px]" />
             </label>
             {mixed && (
               <div role="group" aria-label="Show" className="flex gap-1">
                 {(['all', 'official', 'other'] as const).map(k => (
                   <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}
-                    className={`h-10 rounded-full px-3 text-[13px] font-medium transition-colors duration-150 ${kind === k ? 'bg-ink text-on-accent' : 'text-ink-soft hover:bg-ink/[0.06]'}`}>
+                    className={`h-10 rounded-full px-3 text-[13px] font-medium transition-colors duration-150 ${kind === k ? 'bg-ink text-zinc-950' : 'text-ink-soft hover:bg-ink/[0.06]'}`}>
                     {k === 'all' ? 'All' : k === 'official' ? 'Official' : 'Other'}
                   </button>
                 ))}

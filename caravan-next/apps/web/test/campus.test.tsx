@@ -99,11 +99,9 @@ describe('Caravan Campus', () => {
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Join Diwali Night' })); });
     expect(state().joined).toEqual(['diwali']);
 
-    // Follows the app's look (the light look by default); a picked theme is kept.
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' })); });
-    expect(state().theme).toBe('dark');
-    expect(state().themeSet).toBe(true);
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Switch to light mode' })); });
+    expect(state().theme).toBe('light');
     await mount();
-    expect(screen.getByRole('button', { name: 'Switch to light mode' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Switch to dark mode' })).toBeTruthy();
   });
 });

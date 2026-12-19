@@ -51,7 +51,7 @@ export function ProfileHeroCard({ profile: p, mode, waved, onWave, onEdit, onPri
     <Link href="/settings?tab=profile" className="pf-focus inline-flex min-h-11 items-center justify-center rounded-full px-2 text-[15px] font-semibold underline decoration-current/40 underline-offset-4">{children}</Link>
   );
   return (
-    <section aria-label={`${p.full_name}'s profile`} className="pf-glass grid gap-4 rounded-[28px] px-4 pb-4 pt-6">
+    <section aria-label={`${p.full_name}'s profile`} className="pf-glass indigo-glow grid gap-4 rounded-[28px] px-4 pb-4 pt-6">
       <Avatar p={p} />
       <div className="grid gap-0.5 pt-2 text-center">
         <H className="pf-ink inline-flex items-center justify-center gap-1.5 text-[24px] font-semibold leading-tight tracking-[-0.02em]">

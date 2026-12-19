@@ -13,7 +13,7 @@ const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outli
  */
 export function SubHeaderTabs<T extends SubTab>({ label, tabs, current, group }: { label: string; tabs: readonly SubTabDef<T>[]; current: T | null; group: string }) {
   return (
-    <nav aria-label={label} className="sticky top-0 z-20 -mx-4 bg-canvas/80 px-4 py-2 backdrop-blur-xl">
+    <nav aria-label={label} className="sticky top-0 z-20 -mx-4 bg-[#08080A]/80 px-4 py-2 backdrop-blur-xl">
       <ul className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map(t => {
           const on = current === t.id;

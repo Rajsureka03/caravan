@@ -81,7 +81,7 @@ export function YoursHub({ posts, postCount, saved, savedCount, newPost }: { pos
   // Signed in (Dec 17, 2026, Raj): your real name, school and country of origin (lib/profile/account). Signed out: the
   // labelled Sample preview, as before.
   const owner = mine ?? stored, signedIn = !!mine;
-  const m = mounted ? mode : 'owner', dark = mounted && theme === 'dark';
+  const m = mounted ? mode : 'owner', dark = !mounted || theme === 'dark';
   const p = m === 'owner' ? (mounted ? owner : SEED_PROFILES[0]!) : profileRepo.others()[0]!;
 
   const events = bookmarks.items.filter(s => s.kind === 'event'), other = bookmarks.items.filter(s => s.kind !== 'event');

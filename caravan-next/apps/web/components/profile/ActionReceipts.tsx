@@ -46,7 +46,7 @@ export function ActionReceipts() {
             const m = r.meta, gates = Array.isArray(m.gates) ? (m.gates as RsvpGate[]) : [];
             const icon = r.kind === 'tsenta_handoff' ? <Send size={16} /> : r.kind.includes('intro') ? <UserPlus size={16} /> : <CalendarCheck size={16} />;
             return (
-              <li key={r.id} className="rounded-xl border border-tint/10 p-3">
+              <li key={r.id} className="rounded-xl border border-white/10 p-3">
                 <div className="flex items-start gap-2.5">
                   <span aria-hidden className="mt-0.5 text-brand">{icon}</span>
                   <div className="min-w-0 flex-1">

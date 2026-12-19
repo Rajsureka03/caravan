@@ -25,13 +25,13 @@ const fmtPosted = (d: string | null) => d ? 'posted ' + new Date(d + 'T12:00:00'
 function VisaFacts({ j }: { j: Job }) {
   return (
     <p className="flex flex-wrap gap-1.5">
-      {j.ev === 'says' && <span className={`${BADGE} bg-tint/[0.12] text-ink`}>Posting says it sponsors</span>}
-      {j.filings > 0 && <span className={`${BADGE} bg-tint/[0.08] text-ink tabular-nums`}>{j.filings.toLocaleString()} H-1B filings · {j.ef.toLocaleString()} entry-level</span>}
-      {j.o1 && <span className={`${BADGE} bg-tint/[0.12] text-ink`}>Posting offers O-1</span>}
-      {j.transfer && <span className={`${BADGE} bg-tint/[0.12] text-ink`}>H-1B transfer</span>}
-      {j.gc && <span className={`${BADGE} border border-tint/20 text-ink`}>Green card sponsor</span>}
-      {j.f1 && <span className={`${BADGE} border border-tint/20 text-ink`}>Mentions F-1 / OPT / CPT</span>}
-      {isUniversity(j.company) && <span className={`${BADGE} border border-tint/20 text-ink`}>University (often cap-exempt)</span>}
+      {j.ev === 'says' && <span className={`${BADGE} bg-white/[0.12] text-ink`}>Posting says it sponsors</span>}
+      {j.filings > 0 && <span className={`${BADGE} bg-white/[0.08] text-ink tabular-nums`}>{j.filings.toLocaleString()} H-1B filings · {j.ef.toLocaleString()} entry-level</span>}
+      {j.o1 && <span className={`${BADGE} bg-white/[0.12] text-ink`}>Posting offers O-1</span>}
+      {j.transfer && <span className={`${BADGE} bg-white/[0.12] text-ink`}>H-1B transfer</span>}
+      {j.gc && <span className={`${BADGE} border border-white/20 text-ink`}>Green card sponsor</span>}
+      {j.f1 && <span className={`${BADGE} border border-white/20 text-ink`}>Mentions F-1 / OPT / CPT</span>}
+      {isUniversity(j.company) && <span className={`${BADGE} border border-white/20 text-ink`}>University (often cap-exempt)</span>}
     </p>
   );
 }
@@ -53,7 +53,7 @@ function JobRow({ j, on, onOpen, fr }: { j: Job; on: boolean; onOpen: () => void
   const state = useCaravan(), saved = state.savedJobs.includes(j.apply_url), track = state.jobTrack[j.apply_url];
   return (
     <button type="button" onClick={onOpen} aria-current={on ? 'true' : undefined}
-      className={`glass-card grid w-full gap-1.5 rounded-xl2 p-4 text-left transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand ${on ? '!border-tint/40' : 'glass-card-lift'}`}>
+      className={`glass-card grid w-full gap-1.5 rounded-xl2 p-4 text-left transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand ${on ? '!border-white/40' : 'glass-card-lift'}`}>
       <span className="flex items-start justify-between gap-3">
         <span className="min-w-0">
           <span className="block text-[16px] font-semibold text-ink">{j.title}</span>
@@ -74,7 +74,7 @@ function JobRow({ j, on, onOpen, fr }: { j: Job; on: boolean; onOpen: () => void
 /** One piece of proof, worded so a member can check it: the visa types and where the words came from. */
 function Evidence({ e }: { e: SponsorshipEvidence }) {
   return (
-    <blockquote className="border-l-2 border-tint/20 pl-3 text-[14px] text-ink-soft">“{e.snippet}”
+    <blockquote className="border-l-2 border-white/20 pl-3 text-[14px] text-ink-soft">“{e.snippet}”
       <span className="block text-[12px] text-ink-faint">Visa type: {e.visas.length ? e.visas.join(' / ') : 'Visa sponsorship'} · matched phrase in the posting</span>
     </blockquote>
   );
@@ -86,7 +86,7 @@ function PeopleList({ title, list }: { title: string; list: JobFriend[] }) {
       <h4 className="text-[13px] font-semibold text-ink-soft">{title}<span className="tabular-nums text-ink-faint"> · {list.length}</span></h4>
       <ul className="grid gap-2" aria-label={title}>
         {list.map((f, i) => (
-          <li key={f.id ?? `${f.first_name}-${i}`} className="flex items-center gap-3 rounded-2xl border border-tint/[0.08] bg-tint/[0.06] px-3 py-2">
+          <li key={f.id ?? `${f.first_name}-${i}`} className="flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.06] px-3 py-2">
             <Avatar a={f} size={32} /><span className="text-[15px] text-ink">{f.first_name}{f.last_initial ? ` ${f.last_initial}.` : ''}</span>
           </li>
         ))}
@@ -120,8 +120,8 @@ function JobDetail({ j, fr }: { j: Job; fr: JobMatch }) {
         <h3 className="text-[15px] font-semibold text-ink">Visa sponsorship</h3>
         <VisaFacts j={j} />
         {j.evidence ? j.evidence.filter(e => e.kind === 'jd-phrase').map(e => <Evidence key={e.snippet} e={e} />) : <>
-          {quotes.map(([t, q]) => <blockquote key={t} className="border-l-2 border-tint/20 pl-3 text-[14px] text-ink-soft">“{q}”<span className="block text-[12px] text-ink-faint">From the job posting · {t}</span></blockquote>)}
-          {j.ev === 'says' && j.quote && <blockquote className="border-l-2 border-tint/20 pl-3 text-[14px] text-ink-soft">“{j.quote}”<span className="block text-[12px] text-ink-faint">From the job posting</span></blockquote>}
+          {quotes.map(([t, q]) => <blockquote key={t} className="border-l-2 border-white/20 pl-3 text-[14px] text-ink-soft">“{q}”<span className="block text-[12px] text-ink-faint">From the job posting · {t}</span></blockquote>)}
+          {j.ev === 'says' && j.quote && <blockquote className="border-l-2 border-white/20 pl-3 text-[14px] text-ink-soft">“{j.quote}”<span className="block text-[12px] text-ink-faint">From the job posting</span></blockquote>}
         </>}
         {j.filings > 0 && (
           <p className="text-[14px] text-ink-soft">
@@ -232,10 +232,10 @@ export function JobsBoard() {
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="group" aria-label="Filter jobs">
           <span className="sr-only">Visa type</span>
           {VISA_PICKS.map(v => <Chip key={v.k} on={visa === v.k} onClick={() => setParams({ vt: v.k === 'all' ? '' : v.k })}>{v.label}</Chip>)}
-          <span aria-hidden className="mx-1 w-px shrink-0 self-stretch bg-tint/10" />
+          <span aria-hidden className="mx-1 w-px shrink-0 self-stretch bg-white/10" />
           <span className="sr-only">Work mode</span>
           {WORK_PICKS.map(w => <Chip key={w.k} on={work.includes(w.k)} onClick={() => toggleWork(w.k)}>{w.label}</Chip>)}
-          <span aria-hidden className="mx-1 w-px shrink-0 self-stretch bg-tint/10" />
+          <span aria-hidden className="mx-1 w-px shrink-0 self-stretch bg-white/10" />
           <span className="sr-only">Minimum fit score</span>
           {FIT_PICKS.map(f => <Chip key={f} on={minFit === f} title={f ? `Fit score ${f} or higher, for new-grad and intern international students in STEM` : 'Any fit score'}
             onClick={() => setParams({ fit: f ? String(f) : '' })}>{f ? `Fit ${f}+` : 'Any fit'}</Chip>)}
@@ -248,7 +248,7 @@ export function JobsBoard() {
             {on.length > 0 && ` · ${on.map(k => JOB_FILTERS.find(f => f.k === k)!.label).join(', ')}`}
             {visa !== 'all' && ` · ${VISA_PICKS.find(v => v.k === visa)!.label}`}{work.length > 0 && ` · ${work.map(k => WORK_PICKS.find(w => w.k === k)!.label).join(', ')}`}{minFit > 0 && ` · Fit ${minFit}+`}{savedOnly && ` · Saved (${state.savedJobs.length})`}{trackOnly && ` · Tracking (${tracked})`}
             {res.data!.updated ? ` · updated ${new Date(res.data!.updated + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : ''}
-            {filtered && <> · <button type="button" onClick={clear} className="min-h-11 font-medium text-ink underline decoration-tint/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear filters</button></>}
+            {filtered && <> · <button type="button" onClick={clear} className="min-h-11 font-medium text-ink underline decoration-white/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Clear filters</button></>}
           </p>
           {list.length ? (
             <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">

@@ -48,7 +48,7 @@ export function rankJobs(jobs: Job[], query: string): Job[] {
 
 interface Data { jobs: { job: Job; t: TsentaJob }[]; events: { hit: EventHit; e: AgentEvent }[] }
 const EMPTY: Data = { jobs: [], events: [] };
-const TAG = 'inline-flex min-h-6 items-center rounded-full border border-tint/15 px-2 text-[12px] text-ink-soft';
+const TAG = 'inline-flex min-h-6 items-center rounded-full border border-white/15 px-2 text-[12px] text-ink-soft';
 const GATE_TAG = 'inline-flex min-h-6 items-center rounded-full border border-warm/50 bg-warm-soft px-2 text-[12px] text-warm';
 
 export function AgentCards({ query }: { query: string }) {
@@ -126,7 +126,7 @@ function JobsCard({ items, onNotMatch }: { items: { job: Job; t: TsentaJob }[]; 
   return (
     <Card icon={<Briefcase size={16} />} title="Matching roles">
       {items.map(({ job, t }) => (
-        <li key={t.id} className="rounded-xl border border-tint/10 p-2.5">
+        <li key={t.id} className="rounded-xl border border-white/10 p-2.5">
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-medium text-ink [overflow-wrap:anywhere]">{t.title}</p>
@@ -207,7 +207,7 @@ function EventsCard({ items, prefs, onNotMatch }: { items: { hit: EventHit; e: A
         const gates = rsvpGates(e), on = going(e.id);
         const qualifies = autoOn && prefs.autoRsvpEnabled && canAutoRsvp(e, prefs, { going: [], autoToday: 0, undone: [] }).allowed;
         return (
-          <li key={e.id} className="rounded-xl border border-tint/10 p-2.5">
+          <li key={e.id} className="rounded-xl border border-white/10 p-2.5">
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
                 <p className="text-[14px] font-medium text-ink [overflow-wrap:anywhere]">{e.title}</p>

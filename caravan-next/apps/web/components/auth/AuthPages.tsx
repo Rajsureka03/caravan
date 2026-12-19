@@ -98,7 +98,7 @@ function Password({ id, value, onChange, describedBy, invalid, autoComplete }: {
 function Banner({ tone, children }: { tone: 'error' | 'ok'; children: ReactNode }) {
   return tone === 'error'
     ? <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-warm/30 bg-warm-soft px-4 py-3 text-[14px] text-ink"><AlertCircle size={18} aria-hidden className="mt-px shrink-0 text-warm" /><div className="min-w-0 [overflow-wrap:anywhere]">{children}</div></div>
-    : <div role="status" className="flex items-start gap-2.5 rounded-xl border border-tint/[0.12] bg-tint/[0.06] px-4 py-3 text-[14px] text-ink"><Check size={18} aria-hidden className="mt-px shrink-0" /><div className="min-w-0">{children}</div></div>;
+    : <div role="status" className="flex items-start gap-2.5 rounded-xl border border-white/[0.12] bg-white/[0.06] px-4 py-3 text-[14px] text-ink"><Check size={18} aria-hidden className="mt-px shrink-0" /><div className="min-w-0">{children}</div></div>;
 }
 
 function Submit({ busy, label, busyLabel }: { busy: boolean; label: string; busyLabel: string }) {
@@ -110,7 +110,7 @@ function Submit({ busy, label, busyLabel }: { busy: boolean; label: string; busy
 }
 
 const Divider = () => (
-  <div className="flex items-center gap-3 text-[13px] text-ink-faint" aria-hidden><span className="h-px flex-1 bg-tint/[0.08]" />or<span className="h-px flex-1 bg-tint/[0.08]" /></div>
+  <div className="flex items-center gap-3 text-[13px] text-ink-faint" aria-hidden><span className="h-px flex-1 bg-white/[0.08]" />or<span className="h-px flex-1 bg-white/[0.08]" /></div>
 );
 
 /** Google's own account picker (popup, no redirect) on the main site's address; Facebook through Supabase. */
@@ -215,7 +215,7 @@ export function SignInPage() {
 
   if (mode === 'sent') return (
     <Frame title="Check your email" intro={`If ${email.trim()} has a Caravan account, a link to set a new password is on its way.`}
-      foot={<button type="button" onClick={() => setMode('in')} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink underline decoration-tint/30 underline-offset-4"><ArrowLeft size={16} aria-hidden />Back to sign in</button>}>
+      foot={<button type="button" onClick={() => setMode('in')} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink underline decoration-white/30 underline-offset-4"><ArrowLeft size={16} aria-hidden />Back to sign in</button>}>
       <Banner tone="ok">The link opens Caravan, where you choose the new password. Then sign in here with it.</Banner>
     </Frame>
   );
@@ -224,8 +224,8 @@ export function SignInPage() {
   return (
     <Frame title={reset ? 'Reset your password' : 'Sign in to Caravan'} intro={reset ? 'We’ll email you a link to choose a new one.' : 'Welcome back. Same account as the Caravan app.'}
       foot={reset
-        ? <button type="button" onClick={() => { setMode('in'); setFail(''); }} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink underline decoration-tint/30 underline-offset-4"><ArrowLeft size={16} aria-hidden />Back to sign in</button>
-        : <>New to Caravan? <Link href={`/signup/${qs}`} className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-tint/30 underline-offset-4">Create an account</Link></>}>
+        ? <button type="button" onClick={() => { setMode('in'); setFail(''); }} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink underline decoration-white/30 underline-offset-4"><ArrowLeft size={16} aria-hidden />Back to sign in</button>
+        : <>New to Caravan? <Link href={`/signup/${qs}`} className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-white/30 underline-offset-4">Create an account</Link></>}>
       {linkMsg && <Banner tone={linkMsg.tone}>{linkMsg.text}</Banner>}
       {fail && <Banner tone="error">{fail}</Banner>}
       {!reset && <><Providers mode="in" onDone={done} onError={setFail} /><Divider /></>}
@@ -237,7 +237,7 @@ export function SignInPage() {
           <Field label="Password" id="si-pw" error={errs.pw}>{a => <Password id={a.id} value={pw} onChange={setPw} describedBy={a.describedBy} invalid={a.invalid} autoComplete="current-password" />}</Field>
         )}
         {!reset && (
-          <button type="button" onClick={() => { setMode('reset'); setFail(''); setErrs({}); }} className="-mt-2 justify-self-end text-[14px] font-medium text-ink-soft underline decoration-tint/20 underline-offset-4 hover:text-ink min-h-11">Forgot password?</button>
+          <button type="button" onClick={() => { setMode('reset'); setFail(''); setErrs({}); }} className="-mt-2 justify-self-end text-[14px] font-medium text-ink-soft underline decoration-white/20 underline-offset-4 hover:text-ink min-h-11">Forgot password?</button>
         )}
         <Submit busy={busy} label={reset ? 'Send reset link' : 'Sign in'} busyLabel={reset ? 'Sending…' : 'Signing in…'} />
       </form>
@@ -276,7 +276,7 @@ export function SignUpPage() {
   if (session && !sent) return <SignedIn next={next} />;
   if (sent) return (
     <Frame title="Check your email" intro={`We sent a link to ${f.email.trim()}. Open it to confirm your account.`}
-      foot={<>Already confirmed? <Link href={`/signin/${qs}`} className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-tint/30 underline-offset-4">Sign in</Link></>}>
+      foot={<>Already confirmed? <Link href={`/signin/${qs}`} className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-white/30 underline-offset-4">Sign in</Link></>}>
       <div className="flex items-start gap-3 text-[15px] text-ink-soft"><MailCheck size={20} aria-hidden className="mt-0.5 shrink-0 text-ink" />The link brings you back here, signed in. It can take a minute to arrive; check spam too.</div>
     </Frame>
   );
@@ -302,7 +302,7 @@ export function SignUpPage() {
 
   return (
     <Frame wide title="Create your Caravan account" intro="Free. Find people, events and places near you."
-      foot={<>Already a member? <Link href={`/signin/${qs}`} className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-tint/30 underline-offset-4">Sign in</Link></>}>
+      foot={<>Already a member? <Link href={`/signin/${qs}`} className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-white/30 underline-offset-4">Sign in</Link></>}>
       {linkMsg && <Banner tone={linkMsg.tone}>{linkMsg.text}</Banner>}
       {fail && <Banner tone="error">{fail}{fail === MSG.exists && <> <Link href="/signin/" className="font-semibold underline underline-offset-4">Sign in</Link></>}</Banner>}
       <Providers mode="up" row onDone={done} onError={setFail} />

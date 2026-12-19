@@ -1,7 +1,5 @@
 'use client';
 import { motion, useReducedMotion, type MotionStyle } from 'framer-motion';
-import { useFlag } from '@/lib/flags';
-import { AuraBackground } from './AuraBackground';
 
 /**
  * Faint, slow-drifting blue light on the white canvas, so translucent glass has a luminance shift to refract.
@@ -17,10 +15,8 @@ const ORBS_DRIFT = false;
 
 export function AmbientMesh() {
   const still = useReducedMotion() ?? false;
-  const light = useFlag('lightTheme'); // the aura only exists in the light look (Dec 19, 2026)
   return (
     <div aria-hidden className="sg-mesh">
-      {light && <AuraBackground />}
       <div className="sg-mesh-plane">
       {ORBS.map((o, i) => (
         <motion.span key={i} className="sg-orb"

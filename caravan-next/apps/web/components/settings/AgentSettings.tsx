@@ -39,8 +39,8 @@ export function AgentSettings() {
         <h2 id="arsvp-h" className="text-[17px] font-semibold">Auto-RSVP</h2>
         <button type="button" role="switch" aria-checked={set.autoRsvpEnabled} aria-labelledby="arsvp-h"
           onClick={() => save({ autoRsvpEnabled: !set.autoRsvpEnabled })}
-          className={`relative h-11 w-[64px] shrink-0 rounded-full border transition-colors ${set.autoRsvpEnabled ? 'border-brand bg-brand' : 'border-tint/20 bg-tint/10'}`}>
-          <span aria-hidden className={`absolute top-1/2 size-7 -translate-y-1/2 rounded-full bg-accent transition-transform ${set.autoRsvpEnabled ? 'translate-x-[30px]' : 'translate-x-1.5'}`} />
+          className={`relative h-11 w-[64px] shrink-0 rounded-full border transition-colors ${set.autoRsvpEnabled ? 'border-brand bg-brand' : 'border-white/20 bg-white/10'}`}>
+          <span aria-hidden className={`absolute top-1/2 size-7 -translate-y-1/2 rounded-full bg-white transition-transform ${set.autoRsvpEnabled ? 'translate-x-[30px]' : 'translate-x-1.5'}`} />
         </button>
       </div>
       <p className="mt-1 text-[14px] text-ink-soft">Marks you going to free Caravan events with the tags you pick. Paid, waitlist and outside-sign-up events always ask you first.</p>
@@ -48,7 +48,7 @@ export function AgentSettings() {
         <legend className="text-[14px] font-medium">Tags</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {RSVP_TAGS.map(t => <button key={t} type="button" aria-pressed={set.autoRsvpTags.includes(t)} onClick={() => toggleTag(t)}
-            className={`min-h-11 rounded-full border px-3.5 text-[14px] capitalize disabled:opacity-50 ${set.autoRsvpTags.includes(t) ? 'border-brand bg-brand-soft text-ink' : 'border-tint/15 text-ink-soft'}`}>{t}</button>)}
+            className={`min-h-11 rounded-full border px-3.5 text-[14px] capitalize disabled:opacity-50 ${set.autoRsvpTags.includes(t) ? 'border-brand bg-brand-soft text-ink' : 'border-white/15 text-ink-soft'}`}>{t}</button>)}
         </div>
         <label className="mt-3 flex min-h-11 items-center justify-between gap-3 text-[14px]">At most per day
           <select className="field h-11 w-24" value={set.autoRsvpDailyCap} onChange={e => save({ autoRsvpDailyCap: Number(e.target.value) })}>
@@ -62,7 +62,7 @@ export function AgentSettings() {
       <h2 id="intro-h" className="text-[17px] font-semibold">Intros</h2>
       <div role="radiogroup" aria-labelledby="intro-h" className="mt-2 grid gap-2">
         {CONSENT_TIERS.map(t => (
-          <label key={t.k} className={`flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border p-3 ${set.introTier === t.k ? 'border-brand' : 'border-tint/10'}`}>
+          <label key={t.k} className={`flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border p-3 ${set.introTier === t.k ? 'border-brand' : 'border-white/10'}`}>
             <input type="radio" name="intro-tier" className="mt-1" checked={set.introTier === t.k} onChange={() => save({ introTier: t.k })} />
             <span><span className="block text-[15px] font-medium">{t.label}</span><span className="text-[13px] text-ink-soft">{t.desc}</span></span>
           </label>
@@ -96,7 +96,7 @@ export function AgentSettings() {
 
 function CommunityRow({ c, onChange }: { c: { community: string; visible: boolean; tier: ConsentTier | null }; onChange: (visible: boolean, tier: ConsentTier | null) => void }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-tint/10 p-2.5">
+    <li className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 p-2.5">
       <span className="min-w-0 text-[14px] capitalize [overflow-wrap:anywhere]">{c.community}</span>
       <span className="flex gap-2">
         <label className="flex min-h-11 items-center gap-2 text-[13px]"><input type="checkbox" checked={c.visible} onChange={e => onChange(e.target.checked, c.tier)} />Show me here</label>

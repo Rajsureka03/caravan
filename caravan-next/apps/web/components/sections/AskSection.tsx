@@ -260,7 +260,7 @@ export function AskSection({ variant = 'page', withMap = false, bar = true }: { 
             <ol className="grid gap-5" aria-live="polite">
               {turns.map(t => (
                 <motion.li key={t.id} id={`${idp}turn-${t.id}`} layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={apple} className={`grid gap-3 ${mapOpen ? 'scroll-mt-[calc(26dvh+8rem)] lg:scroll-mt-4' : 'scroll-mt-4'}`}>
-                  {t.kind === 'user' && <p className="ml-auto max-w-[85%] rounded-3xl rounded-br-lg glass-pill px-4 py-2.5 text-[15px] !text-ink [background-color:var(--gp-fill-on)] [border-color:var(--gp-edge-on)] [overflow-wrap:anywhere]">{t.text}</p>}
+                  {t.kind === 'user' && <p className="ml-auto max-w-[85%] rounded-3xl rounded-br-lg glass-pill px-4 py-2.5 text-[15px] !text-zinc-100 [background-color:var(--gp-fill-on)] [border-color:var(--gp-edge-on)] [overflow-wrap:anywhere]">{t.text}</p>}
                   {t.kind === 'ai' && <AiTurn t={t} busy={busy && t.id === lastAi?.id} />}
                   {t.kind === 'mod' && (
                     <div className="grid min-w-0 gap-3">
@@ -304,7 +304,7 @@ export function AskSection({ variant = 'page', withMap = false, bar = true }: { 
                 placeholder={sm && !panel ? 'Find people, events, communities, or get answers...' : 'Find people, events, or answers...'}
                 onChange={e => { setDraft(e.target.value); if (warn) setWarn(null); }}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(draft); } }}
-                className="max-h-36 min-h-11 flex-1 resize-none rounded-3xl bg-transparent px-4 py-2.5 text-base text-ink placeholder:text-ink-faint focus:outline-none [field-sizing:content]" />
+                className="max-h-36 min-h-11 flex-1 resize-none rounded-3xl bg-transparent px-4 py-2.5 text-base text-ink placeholder:text-zinc-500 focus:outline-none [field-sizing:content]" />
               {voice && (
                 <motion.button type="button" whileTap={tap} onClick={listen} aria-pressed={orb === 'listening'} aria-label={orb === 'listening' ? 'Stop listening' : 'Speak your question'}
                   className={`press-own btn-icon ${orb === 'listening' ? 'bg-brand-soft text-brand-ink' : ''}`}>
@@ -312,7 +312,7 @@ export function AskSection({ variant = 'page', withMap = false, bar = true }: { 
                 </motion.button>
               )}
               <motion.button type="submit" whileTap={tap} aria-label="Ask" disabled={!draft.trim() || busy}
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-colors duration-150 hover:bg-brand-hover disabled:bg-paper-line disabled:text-ink-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-zinc-950 shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-colors duration-150 hover:bg-brand-hover disabled:bg-paper-line disabled:text-ink-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
                 <ArrowUp size={20} aria-hidden />
               </motion.button>
             </div>

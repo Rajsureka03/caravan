@@ -100,10 +100,10 @@ export function PeopleHub() {
         </div>
         <Route m={m} />
         <p className="flex flex-wrap gap-1.5">
-          {stage && <span className="inline-flex h-6 items-center rounded-md bg-tint/[0.1] px-2 text-[12px] font-semibold text-ink">{stage}</span>}
-          {(m.open_to ?? []).slice(0, 2).map(t => <span key={t} className="inline-flex h-6 items-center rounded-md border border-tint/15 px-2 text-[12px] text-ink-soft">{openTo(t)}</span>)}
+          {stage && <span className="inline-flex h-6 items-center rounded-md bg-white/[0.1] px-2 text-[12px] font-semibold text-ink">{stage}</span>}
+          {(m.open_to ?? []).slice(0, 2).map(t => <span key={t} className="inline-flex h-6 items-center rounded-md border border-white/15 px-2 text-[12px] text-ink-soft">{openTo(t)}</span>)}
         </p>
-        {m.state === 'incoming' && m.request_note && <p className="rounded-xl bg-tint/[0.05] px-3 py-2 text-[14px] text-ink">“{m.request_note}”</p>}
+        {m.state === 'incoming' && m.request_note && <p className="rounded-xl bg-white/[0.05] px-3 py-2 text-[14px] text-ink">“{m.request_note}”</p>}
         <div className="mt-auto pt-1"><Action m={m} /></div>
       </article>
     );
@@ -126,7 +126,7 @@ export function PeopleHub() {
             )}
             <p className="text-sm text-ink-soft" aria-live="polite">
               <span className="tabular-nums">{list.length}</span> member{list.length === 1 ? '' : 's'}{summary && ` · ${summary}`}
-              {filtered && <> · <button type="button" onClick={reset} className="min-h-11 font-medium text-ink underline decoration-tint/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Reset filters</button></>}
+              {filtered && <> · <button type="button" onClick={reset} className="min-h-11 font-medium text-ink underline decoration-white/30 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Reset filters</button></>}
             </p>
             {list.length ? (
               <ul ref={peopleRef} aria-label="Caravan members" className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{list.slice(0, 90).map(m => <li key={m.id} className="min-w-0"><Card m={m} /></li>)}</ul>

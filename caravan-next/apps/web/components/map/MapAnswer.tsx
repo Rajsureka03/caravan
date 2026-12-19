@@ -235,9 +235,9 @@ function Events() {
                 <p className="text-[15px] font-semibold text-ink">{e.title}</p>
                 <p className="text-[13px] text-ink-soft">{when(e.start)} · {e.venue}{at ? ` · ${fmtDistance(meters(user, at))} away` : ''}</p>
                 <p className="mt-1 flex flex-wrap gap-1.5 text-[12px]">
-                  <span className="rounded-full border border-tint/15 px-2 py-0.5 text-ink-soft">{e.sources[0]?.name.replace(/Campus Engage|Localist|iCal/, 'Campus') ?? 'Caravan'}</span>
-                  {e.cost === 'Free' && <span className="rounded-full border border-tint/15 px-2 py-0.5 text-ink-soft">Free</span>}
-                  {why && <span className="rounded-full bg-accent px-2 py-0.5 font-semibold text-on-accent">{why}</span>}
+                  <span className="rounded-full border border-white/15 px-2 py-0.5 text-ink-soft">{e.sources[0]?.name.replace(/Campus Engage|Localist|iCal/, 'Campus') ?? 'Caravan'}</span>
+                  {e.cost === 'Free' && <span className="rounded-full border border-white/15 px-2 py-0.5 text-ink-soft">Free</span>}
+                  {why && <span className="rounded-full bg-zinc-100 px-2 py-0.5 font-semibold text-zinc-950">{why}</span>}
                 </p>
               </div>
               {at ? <button type="button" onClick={() => reopenMapDrawer({ id: `ev-${e.id}`, kind: 'event', label: e.title, sub: [when(e.start), e.venue].join(' · '), ...at })} className="btn-secondary h-11 shrink-0 gap-1.5"><MapPin size={16} aria-hidden />Show on map</button>

@@ -36,7 +36,6 @@ interface Circle { id: string; name: string; short: string; uni: string; members
 interface State {
   posts: Post[]; liked: string[]; reacted: Record<string, Reaction[]>; saved: string[]; hidden: string[]; joined: string[]; seen: string[];
   theme: 'dark' | 'light';
-  themeSet?: boolean; // true once the member picked a theme here
 }
 
 const CAT: Record<Cat, string> = { group: 'Campus group', event: 'Event', housing: 'Sublet', eats: 'Local eats', ride: 'Airport pickup', tip: 'F-1 / OPT tip', update: 'Update' };
@@ -91,16 +90,11 @@ function seed(now: number): Post[] {
 const KEY = 'caravan_campus_v1';
 const listeners = new Set<() => void>();
 let mem: State | null = null;
-// The theme follows the app's look (html[data-look]) until the member picks one here (themeSet). Dec 19, 2026.
-const lookTheme = (): State['theme'] => (typeof document !== 'undefined' && document.documentElement.dataset.look === 'dark' ? 'dark' : 'light');
-const fresh = (): State => ({ posts: seed(Date.now()), liked: [], reacted: {}, saved: [], hidden: [], joined: [], seen: [], theme: lookTheme() });
+const fresh = (): State => ({ posts: seed(Date.now()), liked: [], reacted: {}, saved: [], hidden: [], joined: [], seen: [], theme: 'dark' });
 function read(): State {
   if (mem) return mem;
   if (typeof window === 'undefined') return (mem = fresh());
-  try {
-    const raw = window.localStorage.getItem(KEY); mem = raw ? { ...fresh(), ...JSON.parse(raw) as State } : fresh();
-    if (!mem.themeSet) mem = { ...mem, theme: lookTheme() };
-  }
+  try { const raw = window.localStorage.getItem(KEY); mem = raw ? { ...fresh(), ...JSON.parse(raw) as State } : fresh(); }
   catch { mem = fresh(); }
   return mem!;
 }
@@ -130,7 +124,7 @@ export const campusRepo = {
   async toggleSave(id: string) { set(s => ({ saved: toggle(s.saved, id) })); return read().saved.includes(id); },
   async toggleJoin(id: string) { set(s => ({ joined: toggle(s.joined, id) })); return read().joined.includes(id); },
   async markSeen(id: string) { set(s => ({ seen: s.seen.includes(id) ? s.seen : [...s.seen, id] })); },
-  async setTheme(t: State['theme']) { set(() => ({ theme: t, themeSet: true })); },
+  async setTheme(t: State['theme']) { set(() => ({ theme: t })); },
 };
 
 /* ------------------------------------------------------------------ helpers */
@@ -148,19 +142,19 @@ function useTokens(theme: State['theme']) {
   const dark = theme === 'dark';
   return {
     dark,
-    canvas: dark ? 'bg-[#0B0B0D] text-zinc-100' : 'bg-[#F6F7F9] text-gray-900',
-    grid: dark ? 'rgba(255,255,255,0.045)' : 'transparent', // light: no grid (Dec 18, 2026)
-    glass: dark ? 'bg-zinc-900/55 border-white/10 backdrop-blur-xl' : 'bg-white border-slate-900/[0.08] shadow-[0_1px_2px_rgb(15_23_42/0.04)]',
-    glassStrong: dark ? 'bg-zinc-950/85 border-white/10 backdrop-blur-xl' : 'bg-white/90 border-slate-900/[0.08] backdrop-blur-xl',
-    soft: dark ? 'text-zinc-400' : 'text-gray-600',
-    faint: dark ? 'text-zinc-400' : 'text-[#667085]',
-    line: dark ? 'border-white/10' : 'border-slate-900/[0.08]',
+    canvas: dark ? 'bg-[#0B0B0D] text-zinc-100' : 'bg-[#F7F7F8] text-zinc-900',
+    grid: dark ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.06)',
+    glass: dark ? 'bg-zinc-900/55 border-white/10 backdrop-blur-xl' : 'bg-white/75 border-black/10 backdrop-blur-xl',
+    glassStrong: dark ? 'bg-zinc-950/85 border-white/10 backdrop-blur-xl' : 'bg-white/90 border-black/10 backdrop-blur-xl',
+    soft: dark ? 'text-zinc-400' : 'text-zinc-600',
+    faint: dark ? 'text-zinc-400' : 'text-zinc-500',
+    line: dark ? 'border-white/10' : 'border-black/10',
     hover: dark ? 'hover:bg-white/[0.06]' : 'hover:bg-black/[0.04]',
-    chip: dark ? 'border-white/10 text-zinc-300 hover:text-white' : 'border-slate-900/[0.12] bg-white text-gray-700 hover:text-gray-900',
-    chipOn: dark ? 'border-white bg-white text-zinc-950' : 'border-blue-600 bg-blue-600 text-white',
-    primary: dark ? 'bg-white text-zinc-950 hover:bg-zinc-200' : 'bg-blue-600 text-white hover:bg-blue-700',
-    field: dark ? 'bg-zinc-950/60 border-white/10 placeholder:text-zinc-500 text-zinc-100' : 'bg-white border-slate-900/[0.14] placeholder:text-[#667085] text-gray-900',
-    ring: dark ? 'focus-visible:outline-white' : 'focus-visible:outline-blue-600',
+    chip: dark ? 'border-white/10 text-zinc-300 hover:text-white' : 'border-black/10 text-zinc-700 hover:text-black',
+    chipOn: dark ? 'border-white bg-white text-zinc-950' : 'border-zinc-900 bg-zinc-900 text-white',
+    primary: dark ? 'bg-white text-zinc-950 hover:bg-zinc-200' : 'bg-zinc-900 text-white hover:bg-zinc-700',
+    field: dark ? 'bg-zinc-950/60 border-white/10 placeholder:text-zinc-500 text-zinc-100' : 'bg-white/80 border-black/10 placeholder:text-zinc-400 text-zinc-900',
+    ring: dark ? 'focus-visible:outline-white' : 'focus-visible:outline-zinc-900',
     tag: dark ? 'bg-white/[0.08] text-zinc-200' : 'bg-black/[0.05] text-zinc-800',
   };
 }
@@ -472,7 +466,7 @@ export function CampusSocial({ onHome, showFilterPills = false }: { onHome?: () 
         maskImage: 'radial-gradient(ellipse at 50% 0%, black 40%, transparent 85%)', WebkitMaskImage: 'radial-gradient(ellipse at 50% 0%, black 40%, transparent 85%)',
       }} />
 
-      <header className={`sticky top-0 z-30 border-b ${t.line} ${t.dark ? 'bg-[#0B0B0D]/70' : 'bg-white/85'} backdrop-blur-xl`}>
+      <header className={`sticky top-0 z-30 border-b ${t.line} ${t.dark ? 'bg-[#0B0B0D]/70' : 'bg-[#F7F7F8]/75'} backdrop-blur-xl`}>
         <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-3 px-4">
           {onHome && <button type="button" onClick={onHome} aria-label="Back to Caravan" className={`grid h-10 w-10 place-items-center rounded-full ${t.hover} ${FOCUS} ${t.ring}`}><ArrowLeft size={18} aria-hidden /></button>}
           <span className="text-[19px] font-bold tracking-[-0.03em]">campus</span>

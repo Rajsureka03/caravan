@@ -24,7 +24,7 @@ export function SocialFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className={`transition-[padding-left] duration-200 ease-snap motion-reduce:transition-none ${rail} ${railPage(path) ? ASK_RAIL_ROOM : ''}`}>
       {/* First tab stop on every page: jump past the rail and header straight to the page (Dec 16, 2026 audit). */}
-      <a href="#content" className="sr-only z-[60] rounded-full bg-accent px-4 py-2 text-[15px] font-semibold text-on-accent focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-ink">Skip to content</a>
+      <a href="#content" className="sr-only z-[60] rounded-full bg-white px-4 py-2 text-[15px] font-semibold text-black focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-white">Skip to content</a>
       <PrimaryNav />
       <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col overflow-x-clip">
         <header className="flex items-center justify-between gap-2 px-4 pb-1 pt-[max(0.75rem,env(safe-area-inset-top))]">

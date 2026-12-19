@@ -36,7 +36,7 @@ export function SettingsView({ fixed }: { fixed?: Tab }) {
             <div key={t.id} className="relative">
               {on && <motion.span layoutId="st-on" transition={apple} aria-hidden className="absolute inset-0 rounded-full glass-pill [background-color:var(--gp-fill-on)] [border-color:var(--gp-edge-on)]" />}
               <button id={`st-tab-${t.id}`} type="button" role="tab" aria-selected={on} aria-controls="st-panel" tabIndex={on ? 0 : -1} onClick={() => go(t.id)}
-                className={`relative inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[15px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${on ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}>
+                className={`relative inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[15px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${on ? 'text-zinc-100' : 'text-ink-soft hover:text-ink'}`}>
                 <t.icon size={16} aria-hidden />{t.label}
               </button>
             </div>

@@ -55,7 +55,7 @@ export function LocationShare({ className = '' }: { className?: string }) {
             Shared{cur?.label ? ` as “${cur.label}”` : ''} · updated {ago(cur?.updated_at)}</p>
           <label className="grid gap-1 text-[13px] text-ink-soft">Name this spot (optional)
             <input value={label} onChange={e => setLabel(e.target.value)} maxLength={80} placeholder="For example: Library, Tech Square"
-              className="min-h-11 rounded-xl border border-tint/15 bg-transparent px-3 text-[15px] text-ink placeholder:text-ink-faint focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand" />
+              className="min-h-11 rounded-xl border border-white/15 bg-transparent px-3 text-[15px] text-ink placeholder:text-ink-faint focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand" />
           </label>
           <button type="button" onClick={() => void shareHere()} disabled={busy} className="btn-tonal w-fit gap-1.5">
             {busy && <LoaderCircle size={15} aria-hidden className="animate-spin motion-reduce:animate-none" />}Update to where I am now
