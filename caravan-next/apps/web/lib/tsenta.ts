@@ -4,7 +4,7 @@
  * in a new tab, and log a receipt. It runs ONLY from a member's click (triggerTsentaOnClick refuses anything else); a
  * search may rank jobs but never reaches this file.
  *
- * TSENTA_URL: confirm the exact address with Raj before switching the `tsentaHandoff` flag on.
+ * TSENTA_URL: confirmed by Raj on Dec 18, 2026 (https://www.tsenta.com).
  */
 import { triggerTsentaOnClick, type TsentaJob, type UserGesture } from './agentPolicy';
 import { logReceipt, metric, type Receipt } from './agentApi';
