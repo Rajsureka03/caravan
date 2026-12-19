@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { MotionProvider } from '@/components/motion/MotionProvider';
+import { LookSync } from '@/components/shell/LookSync';
+import { LOOK_SCRIPT } from '@/lib/look';
 import './liquid-tokens.css';
 import './globals.css';
 
@@ -7,5 +9,10 @@ export const metadata: Metadata = { title: 'Caravan', description: 'Events, a fe
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#08080A', colorScheme: 'dark' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body><MotionProvider>{children}</MotionProvider></body></html>;
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} /></head>
+      <body><LookSync /><MotionProvider>{children}</MotionProvider></body>
+    </html>
+  );
 }

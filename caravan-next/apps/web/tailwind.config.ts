@@ -14,11 +14,13 @@ export default {
       colors: {
         // Monochrome charcoal (Dec 14, 2026). Text: zinc-100 primary, zinc-400 secondary; "faint" is #9F9FA8, one step
         // lighter than zinc-500, so 12-13px metadata keeps 4.5:1 on charcoal glass (zinc-500 is placeholders only).
-        ink: { DEFAULT: '#F4F4F5', soft: '#A1A1AA', faint: '#9F9FA8' },
+        // Dec 18, 2026: ink and brand read CSS variables (defaults in globals.css = the values above), so the `indigoGlass`
+        // look (html[data-look="indigo"]) can swap them without touching ~150 class names.
+        ink: { DEFAULT: 'rgb(var(--ink-rgb) / <alpha-value>)', soft: 'rgb(var(--ink-soft-rgb) / <alpha-value>)', faint: 'rgb(var(--ink-faint-rgb) / <alpha-value>)' },
         paper: { DEFAULT: '#08080A', card: 'rgb(24 24 27 / 0.50)', line: '#27272A' },
         // The accent is value, not hue: near-white for links, focus rings and the one primary action; "soft" is the
         // selected-pill charcoal.
-        brand: { DEFAULT: '#F4F4F5', soft: 'rgb(39 39 42 / 0.85)', ink: '#E4E4E7', fill: '#F4F4F5', hover: '#FFFFFF' },
+        brand: { DEFAULT: 'rgb(var(--brand-rgb) / <alpha-value>)', soft: 'var(--brand-soft)', ink: 'rgb(var(--brand-ink-rgb) / <alpha-value>)', fill: 'rgb(var(--brand-rgb) / <alpha-value>)', hover: 'rgb(var(--brand-hover-rgb) / <alpha-value>)' },
         // Warnings keep a muted amber so "remove that card number" still reads as a warning, not by colour alone (icon + words).
         warm: { DEFAULT: '#FCD34D', soft: 'rgb(69 26 3 / 0.55)' },
         glass: { DEFAULT: 'rgb(24 24 27 / 0.50)', strong: 'rgb(9 9 11 / 0.78)', edge: 'rgb(255 255 255 / 0.10)' },

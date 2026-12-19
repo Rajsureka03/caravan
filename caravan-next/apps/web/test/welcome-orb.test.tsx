@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
 // Welcome back flag orb (Dec 18, 2026): the country catalog and its flag files, the weighted cycle (popular-first, no quick
 // repeats), the flag prefix under /next, and the splash: unchanged with the flag off; with it on, a frosted welcome with the
-// orb (CSS fallback in jsdom, which has no WebGL), Previous / Next, a live caption and Continue.
+// orb (CSS fallback in jsdom, which has no WebGL). v2 (Dec 18): the members' welcome is ambient (no buttons, no caption),
+// sits under the tab bar, and after 2 s / one tap / Escape goes on to Feed once; tapping a tab goes there instead.
 import fs from 'node:fs';
 import path from 'node:path';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
+const nav = vi.hoisted(() => ({ path: '/', push: (() => {}) as (href: string) => void }));
+vi.mock('next/navigation', () => ({ usePathname: () => nav.path, useRouter: () => ({ push: (h: string) => nav.push(h), replace() {} }) }));
 // jsdom has no animation frames, so framer-motion's exit fade never ends: remove on close straight away.
 vi.mock('framer-motion', async () => ({ ...(await vi.importActual<object>('framer-motion')), AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 
@@ -17,6 +19,7 @@ beforeEach(() => {
   Object.defineProperty(window, 'localStorage', { configurable: true, value: store() });
   Object.defineProperty(window, 'sessionStorage', { configurable: true, value: store() });
   window.history.replaceState(null, '', '/');
+  nav.path = '/'; nav.push = vi.fn();
   window.matchMedia = vi.fn().mockImplementation((q: string) => ({ matches: reduce && q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as never;
   HTMLCanvasElement.prototype.getContext = (() => null) as never; // no WebGL in jsdom: the CSS orb
 });
@@ -75,45 +78,110 @@ describe('flag cycle', () => {
 });
 
 describe('Welcome back splash', () => {
-  it('flag off: the plain two-second splash, no orb', async () => {
+  const orbOn = () => window.localStorage.setItem('caravan-next.flags', JSON.stringify({ welcomeOrb: true }));
+  const layer = () => document.querySelector('[data-welcome-orb]') as HTMLElement | null;
+
+  it('flag off, signed out: the plain two-second splash, no orb, stays on the page', async () => {
     vi.useFakeTimers();
     const { Splash } = await import('../components/shell/Splash');
     render(<Splash />);
     await act(async () => { await vi.advanceTimersByTimeAsync(10); });
     expect(screen.getByRole('status').textContent).toContain('Welcome back');
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(layer()).toBeNull();
     expect(document.querySelector('.wfo-css, canvas')).toBeNull();
     await act(async () => { await vi.advanceTimersByTimeAsync(2100); });
     expect(screen.queryByText('Welcome back')).toBeNull();
+    expect(nav.push).not.toHaveBeenCalled();
   });
 
-  it('flag on: frosted welcome with the orb, Previous / Next, a live caption and Continue', async () => {
-    window.localStorage.setItem('caravan-next.flags', JSON.stringify({ welcomeOrb: true }));
-    reduce = true; // no automatic movement: the caption only changes on Next
+  it('orb welcome: ambient orb under the tab bar, no buttons or caption, greeting announced', async () => {
+    orbOn(); reduce = true;
     const { Splash } = await import('../components/shell/Splash');
     render(<Splash />);
     await act(async () => { await new Promise(r => setTimeout(r, 20)); });
-    const dlg = screen.getByRole('dialog', { name: 'Welcome back' });
-    expect(dlg.className).toContain('spatial-frost');
-    const caption = dlg.querySelector('[aria-live="polite"]')!;
-    const first = caption.textContent;
-    expect(first).toBeTruthy();
-    expect(dlg.querySelector('.wfo-css img')!.getAttribute('src')).toMatch(/^\/flags\/[a-z]{2}\.svg$/);
-    expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull(); // Reduce motion: nothing moves, so nothing to pause
-    fireEvent.click(screen.getByRole('button', { name: 'Next country' }));
-    const second = caption.textContent;
-    expect(second).not.toBe(first);
-    fireEvent.click(screen.getByRole('button', { name: 'Previous country' }));
-    expect(caption.textContent).toBe(first);
-    fireEvent.click(screen.getByRole('button', { name: 'Next country' }));
-    expect(caption.textContent).toBe(second); // forward again replays history, not a new draw
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-    await act(async () => { await new Promise(r => setTimeout(r, 400)); });
+    const el = layer()!;
+    expect(el.className).toContain('spatial-frost');
+    expect(el.className).toContain('z-[25]'); // the tab bar (z-30) stays above and usable
+    expect(el.querySelectorAll('button')).toHaveLength(0);
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('Welcome back');
+    const orb = el.querySelector('.wfo-css')!.parentElement!;
+    expect(orb.getAttribute('aria-hidden')).toBe('true');
+    expect(orb.className).toContain('pointer-events-none');
+    expect(el.querySelector('.wfo-css img')!.getAttribute('src')).toMatch(/^\/flags\/[a-z]{2}\.svg$/);
   });
 
-  it('flag on with motion: advances by itself, and Pause stops it', async () => {
-    window.localStorage.setItem('caravan-next.flags', JSON.stringify({ welcomeOrb: true }));
+  it('after 2 seconds it goes on to Feed, once', async () => {
+    orbOn(); vi.useFakeTimers();
+    const { Splash, ORB_SPLASH_MS } = await import('../components/shell/Splash');
+    expect(ORB_SPLASH_MS).toBe(2000);
+    render(<Splash />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(10); });
+    expect(layer()).not.toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+    expect(layer()).toBeNull();
+    expect(nav.push).toHaveBeenCalledTimes(1);
+    expect(nav.push).toHaveBeenCalledWith('/feed/');
+  });
+
+  it('one tap goes straight on to Feed; a second tap or the timer does nothing more', async () => {
+    orbOn(); vi.useFakeTimers();
+    const { Splash } = await import('../components/shell/Splash');
+    render(<Splash />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(10); });
+    const el = layer()!;
+    fireEvent.click(el); fireEvent.click(el);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+    expect(nav.push).toHaveBeenCalledTimes(1);
+    expect(layer()).toBeNull();
+  });
+
+  it('tapping a tab goes to that tab, not Feed', async () => {
+    orbOn(); vi.useFakeTimers();
+    const { Splash } = await import('../components/shell/Splash');
+    const r = render(<Splash />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(10); });
+    nav.path = '/events/';
+    r.rerender(<Splash />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+    expect(layer()).toBeNull();
+    expect(nav.push).not.toHaveBeenCalled();
+  });
+
+  it('already on Feed: fades away without navigating', async () => {
+    orbOn(); vi.useFakeTimers(); nav.path = '/feed/';
+    const { Splash } = await import('../components/shell/Splash');
+    render(<Splash />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(2100); });
+    expect(layer()).toBeNull();
+    expect(nav.push).not.toHaveBeenCalled();
+  });
+
+  it('a Strict Mode double mount still shows it once and navigates once', async () => {
+    orbOn(); vi.useFakeTimers();
+    const { StrictMode } = await import('react');
+    const { Splash } = await import('../components/shell/Splash');
+    render(<StrictMode><Splash /></StrictMode>);
+    await act(async () => { await vi.advanceTimersByTimeAsync(10); });
+    expect(document.querySelectorAll('[data-welcome-orb]')).toHaveLength(1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(2100); });
+    expect(nav.push).toHaveBeenCalledTimes(1);
+  });
+
+  it('the ambient CSS orb holds one flag: no buttons, no caption, no auto-advance', async () => {
+    vi.useFakeTimers();
+    const { WelcomeFlagOrb, TURN_S } = await import('../components/shell/WelcomeFlagOrb');
+    render(<WelcomeFlagOrb ambient first="IN" />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(10); });
+    expect(document.querySelector('[aria-live]')).toBeNull();
+    expect(document.querySelectorAll('button')).toHaveLength(0);
+    expect(document.querySelector('.wfo-css img')!.getAttribute('src')).toBe('/flags/in.svg');
+    await act(async () => { await vi.advanceTimersByTimeAsync(TURN_S * 3000); });
+    expect(document.querySelector('.wfo-css img')!.getAttribute('src')).toBe('/flags/in.svg');
+  });
+
+  it('the full orb (not the welcome) still advances by itself, and Pause stops it', async () => {
     vi.useFakeTimers();
     const { WelcomeFlagOrb, TURN_S } = await import('../components/shell/WelcomeFlagOrb');
     render(<WelcomeFlagOrb first="IN" />);
@@ -161,13 +229,14 @@ describe('orb for new members only', () => {
 
   it('a member who joined this week gets the orb', async () => {
     await withMember(new Date(Date.now() - 3 * 86_400_000).toISOString());
-    expect(screen.getByRole('dialog', { name: 'Welcome back, Maya' })).toBeTruthy();
+    expect(document.querySelector('[data-welcome-orb]')).not.toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('Welcome back, Maya');
     expect(document.querySelector('.wfo-css')).not.toBeNull();
   });
 
   it('an older member gets the plain welcome', async () => {
     await withMember(new Date(Date.now() - 90 * 86_400_000).toISOString());
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.querySelector('[data-welcome-orb]')).toBeNull();
     expect(screen.getByRole('status').textContent).toContain('Welcome back, Maya');
   });
 });
@@ -190,16 +259,11 @@ describe('missing flag file', () => {
 });
 
 describe('sign in backdrop', () => {
-  it('shows the frosted spatial backdrop only with the flag on', async () => {
+  it('shows the frosted spatial backdrop for everyone, no flag needed', async () => {
     vi.doMock('next/navigation', () => ({ usePathname: () => '/signin/', useRouter: () => ({ replace() {}, push() {} }), useSearchParams: () => new URLSearchParams() }));
     vi.doMock('next/link', () => ({ default: ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a> }));
     vi.resetModules();
     const { SignInPage } = await import('../components/auth/AuthPages');
-    const a = render(<SignInPage />);
-    await act(async () => { await new Promise(r => setTimeout(r, 10)); });
-    expect(document.querySelector('.auth-backdrop')).toBeNull();
-    a.unmount();
-    window.localStorage.setItem('caravan-next.flags', JSON.stringify({ welcomeOrb: true }));
     render(<SignInPage />);
     await act(async () => { await new Promise(r => setTimeout(r, 10)); });
     expect(document.querySelector('.auth-backdrop')).not.toBeNull();

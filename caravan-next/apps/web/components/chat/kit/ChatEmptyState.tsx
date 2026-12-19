@@ -6,7 +6,7 @@ export function ChatEmptyState({ title, text, starters, onStarter, action }: {
   title: string; text?: ReactNode; starters?: string[]; onStarter?: (s: string) => void; action?: ReactNode;
 }) {
   return (
-    <div className="grid content-start gap-3 px-1 py-3">
+    <div className="indigo-glow grid content-start gap-3 px-1 py-3">
       <div className="grid gap-1">
         <p className="text-[15px] font-semibold text-ink">{title}</p>
         {text && <p className="text-[14px] text-ink-soft">{text}</p>}

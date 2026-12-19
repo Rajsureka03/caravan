@@ -19,6 +19,9 @@ export const FLAGS = {
   /** Welcome back flag orb + the frosted backdrop on sign in / sign up (Dec 18, 2026). Since Dec 18 the orb is ON for members
    *  who joined in the last 14 days (Splash.NEW_MEMBER_DAYS); this flag turns it on for everyone on one device, for testing. */
   welcomeOrb: false,
+  /** "Indigo glass" look (Dec 18, 2026): true black canvas, glass tokens, Electric Indigo accent, coloured category pills.
+   *  Applied before first paint by LOOK_SCRIPT in app/layout.tsx (html[data-look="indigo"]); styles in globals.css. */
+  indigoGlass: false,
 } as const;
 export type Flag = keyof typeof FLAGS;
 const KEY = 'caravan-next.flags';

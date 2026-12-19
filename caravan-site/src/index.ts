@@ -131,6 +131,9 @@ async function route(req: Request, env: Env, ctx?: { waitUntil(p: Promise<unknow
     if (p === '/api/v1/integrations/whatsapp/webhook') return forwardWhatsAppWebhook(req, env, url);   // Dec 5, 2026 (Pass 154): Meta webhook alias → Supabase msg-wa-webhook
     if (p.startsWith('/api/')) return json({ error: 'not_found' }, 404);
     if (p === '/v2' || p === '/v2/') return Response.redirect(new URL('/', url).toString(), 301);   // old links to the side page
+    // Dec 18, 2026: old welcome-orb links. /next is a static export, so its next.config redirects would not apply here.
+    if (/^\/(revolve|orb)\/?$/.test(p)) return Response.redirect(new URL('/', url).toString(), 301);
+    if (/^\/next\/(revolve|orb)\/?$/.test(p)) return Response.redirect(new URL('/next/', url).toString(), 301);
     if (/^\/(d|js|i)\//.test(p) || p.startsWith('/next/_next/static/')) {   // Pass 376 (Raj): a missing hashed file must never be cached for a year (it broke school search for a member; Dec 15, 2026: also /next's build files, a mid-deploy 404 blanked Privacy)
       const r = await env.ASSETS.fetch(req); if (r.status === 200 || r.status === 304) return r;
       const h = new Headers(r.headers); h.set('cache-control', 'no-store'); return new Response(r.body, { status: r.status, headers: h });

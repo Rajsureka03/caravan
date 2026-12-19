@@ -69,8 +69,11 @@ const webglOk = () => {
  * flag on its inner sphere faces away it is swapped for the next country (lib/flagCycle), and the caption pill under it
  * (flag + name, aria-live polite) fades out and back with it. Pause stops the turn. Without WebGL, or with Reduce motion,
  * it is a CSS glass orb with Previous / Next (no automatic movement under Reduce motion).
+ *
+ * `ambient` (the members' welcome, Dec 18, 2026): purely visual. Hidden from assistive tech, ignores pointers, no caption
+ * and no buttons; the CSS fallback is a still glass orb with one flag.
  */
-export function WelcomeFlagOrb({ size = 240, first, onPausedChange }: { size?: number; first?: string; onPausedChange?: (paused: boolean) => void }) {
+export function WelcomeFlagOrb({ size = 240, first, onPausedChange, ambient = false }: { size?: number; first?: string; onPausedChange?: (paused: boolean) => void; ambient?: boolean }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const cycle = useRef(createFlagCycle({ first }));
   const [mode, setMode] = useState<'gl' | 'css' | null>(null);
@@ -107,10 +110,10 @@ export function WelcomeFlagOrb({ size = 240, first, onPausedChange }: { size?: n
   useEffect(() => {
     if (mode !== 'css') return;
     if (at.current < 0) step(1);
-    if (still) return;
+    if (still || ambient) return;
     const t = setInterval(() => { if (!pausedRef.current && !document.hidden) step(1); }, TURN_S * 1000);
     return () => clearInterval(t);
-  }, [mode, still, step]);
+  }, [mode, still, step, ambient]);
 
   /* ---------- WebGL orb */
   useEffect(() => {
@@ -186,9 +189,8 @@ export function WelcomeFlagOrb({ size = 240, first, onPausedChange }: { size?: n
   }, [mode, size]);
 
   const ctrl = 'inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-ink transition-colors duration-150 hover:bg-white/[0.12] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
-  return (
-    <div className="grid justify-items-center gap-4">
-      <div aria-hidden className="relative rounded-full shadow-[0_30px_80px_-30px_rgb(120_150_255/0.45)]" style={{ width: size, height: size }}>
+  const sphere = (
+      <div aria-hidden className="pointer-events-none relative rounded-full shadow-[0_30px_80px_-30px_rgb(120_150_255/0.45)]" style={{ width: size, height: size }}>
         {mode === 'gl' && <canvas ref={cv} className="block h-full w-full rounded-full" />}
         {mode === 'css' && (
           <span className="wfo-css absolute inset-0 overflow-hidden rounded-full">
@@ -199,6 +201,11 @@ export function WelcomeFlagOrb({ size = 240, first, onPausedChange }: { size?: n
           </span>
         )}
       </div>
+  );
+  if (ambient) return sphere;
+  return (
+    <div className="grid justify-items-center gap-4">
+      {sphere}
       <p aria-live="polite" className={`inline-flex min-h-9 items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] px-3.5 text-[14px] font-medium text-ink backdrop-blur-md transition-opacity duration-300 motion-reduce:transition-none ${shown && (captionOn || mode === 'css') ? 'opacity-100' : 'opacity-0'}`}>
         {shown && <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
